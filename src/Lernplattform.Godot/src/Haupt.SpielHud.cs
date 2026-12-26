@@ -59,7 +59,7 @@ public partial class Haupt
     private (HinweisOben.Stufe, string, string, string, bool)? _hudHinweisZuletzt;
 
     /// <summary>Ist das Spiel-Handy offen (die runden Knoepfe sind dann weg, wie in der App)?</summary>
-    private bool HudHandyOffen => _hudHandyFenster is { } f && IsInstanceValid(f) && f.Visible;
+    private bool HudHandyOffen => _hudHandyFenster is { } f && IsInstanceValid(f) && f.Visible && !HudHandyWarm;
 
     /// <summary>
     /// Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel). A 1.67.10 (Weisung GU-45bv Punkt 9): es wird nur verborgen und
@@ -921,6 +921,8 @@ public partial class Haupt
         // Oeffnen des Handys im Hintergrund rechnen; bis A 1.62.0 begann die Rechnung erst beim Antippen von „Karte“
         spiel.BusZeitenVorbereiten();
         _hudReiter = SpielHud.Start(start, HudUebersichtMoeglich());
+        // A 1.67.10: oeffnet jemand das Handy, waehrend es noch unsichtbar vorgebaut wird, ist es ab jetzt einfach offen
+        HudVorbauWarmEnde();
         HudHandyBauen();
         _hudHandyFenster!.Visible = true;
         HudHandyReiterZeigen(_hudReiter);
@@ -928,6 +930,127 @@ public partial class Haupt
     }
 
     private string _hudHandyBau = "";
+    private SpielAnbindung? _hudHandyKern;
+
+    /// <summary>true, solange <see cref="HudHandyVorbauen"/> die Seiten baut (kein Ereignis „Reiter“ im Bericht).</summary>
+    private bool _hudHandyVorbau;
+
+    /// <summary>Schritt des Vorbaus: 0 keiner, 1 Seiten gebaut und warten auf die Zeiten der Karte, ab 2 Bilder mit unsichtbarem Fenster, -1 fertig.</summary>
+    private int _hudVorbauSchritt;
+    private readonly Stopwatch _hudVorbauUhr = new();
+    private double _hudVorbauKnoten;
+
+    /// <summary>Bilder, in denen das fertige Handy unsichtbar im Bild steht (Godot legt dabei alle Seiten an und schreibt die Texte).</summary>
+    private const int HudVorbauBilder = 3;
+
+    /// <summary>Das Handy steht gerade unsichtbar im Bild (<see cref="HudVorbauSchrittTakt"/>), es ist nicht „offen“.</summary>
+    private bool HudHandyWarm => _hudVorbauSchritt >= 2;
+
+    /// <summary>Fuer <see cref="LadeFolge"/>: das Handy ist fertig vorgebaut (oder es gibt keins vorzubauen).</summary>
+    private bool HudHandyBereit => _hudVorbauSchritt <= 0;
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9, Messreihe Teil 58): Fenster und alle Reiter-Seiten des Spiel-Handys einmal bauen, sobald ein
+    /// Spielstand offen ist: beim Start aus der App, bevor das Startbild weggeht (<see cref="LadeFolge"/> wartet darauf), nach Platzwahl
+    /// oder Zugfahrt mit dem neuen Spielstand. Das Handy bleibt seit A 1.67.10 gebaut; ohne diesen Schritt baute das erste Oeffnen im
+    /// Spiel Fenster, Seite und Kartenbild (im Container Aufruf 48 statt 28 ms beim ersten Oeffnen). Ablauf: Fenster und die Seiten
+    /// Offen, Erledigt, Uebersicht sofort; die Karte, sobald die Zeiten zu Fuss/mit dem Bus im Hintergrund gerechnet sind (sonst
+    /// wartet der Bau auf sie, im Container 460 ms); dann steht das Fenster <see cref="HudVorbauBilder"/> Bilder unsichtbar
+    /// (durchsichtig, ohne Maus und Finger) im Bild, damit Godot die Seiten anlegt, die Texte setzt und das Bild der Stadt zeichnet:
+    /// das kostet ein Oeffnen beim ersten Mal sonst im Spiel. Gegenprobe <c>--ohne-handy-vorbau</c>.
+    /// </summary>
+    private void HudHandyVorbauen()
+    {
+        if (Arg("--ohne-handy-vorbau") || _kern?.Spiel is not { } spiel || _hudWurzel is null || _hudEbene is null || HudHandyOffen)
+        {
+            return;
+        }
+        HudVorbauWarmEnde();
+        _hudVorbauUhr.Restart();
+        _hudVorbauKnoten = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
+        HudHandyBauen();
+        spiel.BusZeitenVorbereiten();
+        HudVorbauSeiten(r => r != SpielHud.Reiter.Karte);
+        _hudVorbauSchritt = 1;
+    }
+
+    /// <summary>Seiten der Reiter bauen, fuer die <paramref name="welche"/> gilt (ohne Ereignis im Bericht, Fenster bleibt verborgen).</summary>
+    private void HudVorbauSeiten(Func<SpielHud.Reiter, bool> welche)
+    {
+        var vorher = _hudReiter;
+        _hudHandyVorbau = true;
+        try
+        {
+            foreach (var r in ReiterListe().Where(welche))
+            {
+                HudHandyReiterZeigen(r);
+            }
+        }
+        finally
+        {
+            _hudHandyVorbau = false;
+            _hudReiter = vorher;
+        }
+    }
+
+    /// <summary>Je Bild (auch hinter dem Startbild): den Vorbau weiterfuehren.</summary>
+    private void HudVorbauSchrittTakt()
+    {
+        if (_hudVorbauSchritt <= 0)
+        {
+            return;
+        }
+        if (_kern?.Spiel is not { } spiel || _hudHandyFenster is not { } f || !IsInstanceValid(f))
+        {
+            _hudVorbauSchritt = 0;
+            return;
+        }
+        if (_hudVorbauSchritt == 1)
+        {
+            // die Karte erst mit fertig gerechneten Zeiten (hoechstens 10 s warten, dann baut sie wie beim Oeffnen)
+            if (!spiel.BusZeitenBereit && _hudVorbauUhr.Elapsed.TotalSeconds < 10)
+            {
+                return;
+            }
+            HudVorbauSeiten(r => r == SpielHud.Reiter.Karte);
+            f.Modulate = Colors.Transparent;
+            f.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;
+            foreach (var s in _hudHandySeite.Values)
+            {
+                s.Box.Visible = true;
+            }
+            f.Visible = true;
+            _hudVorbauSchritt = 2;
+            HudHandyLegen();
+            return;
+        }
+        if (++_hudVorbauSchritt < 2 + HudVorbauBilder)
+        {
+            return;
+        }
+        HudVorbauWarmEnde();
+        f.Visible = false;
+        _hudVorbauSchritt = -1;
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"HANDY vorgebaut ms={_hudVorbauUhr.Elapsed.TotalMilliseconds:0} reiter={_hudHandySeite.Count} knoten={Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) - _hudVorbauKnoten:+0;-0;0}"));
+    }
+
+    /// <summary>Ende der unsichtbaren Bilder: Fenster wieder sichtbar zu machen, Maus und Finger wieder an, nur die Seite des Reiters.</summary>
+    private void HudVorbauWarmEnde()
+    {
+        if (!HudHandyWarm || _hudHandyFenster is not { } f || !IsInstanceValid(f))
+        {
+            return;
+        }
+        _hudVorbauSchritt = -1;
+        f.Modulate = Colors.White;
+        f.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Inherited;
+        foreach (var (art, s) in _hudHandySeite)
+        {
+            s.Box.Visible = art == _hudReiter;
+        }
+    }
+
     private HFlowContainer? _hudHandyReiterLeiste;
     private string _hudHandyReiterStand = "";
     private VBoxContainer? _hudHandySeiten;
@@ -941,10 +1064,12 @@ public partial class Haupt
     private void HudHandyBauen()
     {
         var stand = HudHandyBauStand();
-        if (_hudHandyFenster is { } alt && IsInstanceValid(alt) && stand == _hudHandyBau)
+        // ein neuer Spielstand (Platzwahl, Zugfahrt, Figur-Anlage) baut alles neu: die Knoepfe der Seiten tragen Aktionen des alten
+        if (_hudHandyFenster is { } alt && IsInstanceValid(alt) && stand == _hudHandyBau && ReferenceEquals(_hudHandyKern, _kern))
         {
             return;
         }
+        _hudHandyKern = _kern;
         if (_hudHandyFenster is { } weg && IsInstanceValid(weg))
         {
             weg.QueueFree();
@@ -1044,7 +1169,10 @@ public partial class Haupt
             return;
         }
         _hudReiter = r;
-        BerichtEreignis("Reiter " + r);
+        if (!_hudHandyVorbau)
+        {
+            BerichtEreignis("Reiter " + r);
+        }
         var uebersicht = HudUebersichtMoeglich();
         var liste = SpielHud.Reiterliste(spiel, uebersicht);
         var leisteStand = r + "|" + string.Join("|", liste.Select(x => x.Reiter + "=" + x.Text));
@@ -1098,7 +1226,7 @@ public partial class Haupt
     /// </summary>
     private void HudHandyLegen()
     {
-        if (!HudHandyOffen || _hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
+        if (_hudHandyFenster is not { Visible: true } || _hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
         {
             return;
         }
