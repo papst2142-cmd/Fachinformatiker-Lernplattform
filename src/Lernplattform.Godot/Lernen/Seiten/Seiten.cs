@@ -63,8 +63,14 @@ internal sealed class Seitenwahl
             case KarteikartenSeite k when gebaut:
                 k.Gezeigt();
                 break;
+            case HilfeSeite h:
+                h.Gezeigt();
+                break;
         }
     }
+
+    /// <summary>"Rundgang starten" (Hilfe); der Rundgang haengt sich hier an.</summary>
+    public event Action? RundgangStarten;
 
     /// <summary>Alle schon gebauten Seiten (fuer die Proben).</summary>
     public IEnumerable<Control> Gebaut => _seiten.Values;
@@ -80,6 +86,7 @@ internal sealed class Seitenwahl
         {
             "dashboard" => new DashboardSeite(_p, () => Zeige("dashboard"), Zeige),
             "cards" => new KarteikartenSeite(_p),
+            "help" => new HilfeSeite(_p, () => RundgangStarten?.Invoke()),
             _ => null,
         };
         if (seite is not null)

@@ -11,9 +11,15 @@ namespace Lernplattform.GodotLernen;
 /// </summary>
 internal static class SeitenProbe
 {
+    /// <summary>Zusatz nach dem Doppelpunkt (<c>help:offen</c> = Abschnitt lernen aufgeklappt, <c>&lt;id&gt;:unten</c> = ganz nach unten gerollt),
+    /// wie das Foto-Werkzeug der App.</summary>
+    private static string _zusatz = "";
+
     public static Control? Bauen(string id, Palette p, Action beenden)
     {
-        var rahmen = new Seitenwahl(p).Rahmen(id, beenden);
+        var teile = id.Split(':');
+        _zusatz = teile.Length > 1 ? teile[1] : "";
+        var rahmen = new Seitenwahl(p).Rahmen(teile[0], beenden);
         if (rahmen is null)
         {
             GD.PrintErr("SEITENPROBE FEHLER unbekannte Seite " + id);
@@ -36,8 +42,20 @@ internal static class SeitenProbe
                 await k.Geladen;
             }
         }
+        await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+        if (_zusatz == "offen")
+        {
+            foreach (var h in AlleSeiten(rahmen).OfType<HilfeSeite>())
+            {
+                h.Oeffnen("lernen");
+            }
+        }
         for (var i = 0; i < 20; i++)
         {
+            if (i == 5 && _zusatz == "unten" && AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree() && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s is not null && s.Size.X > 300) is { } rolle)
+            {
+                rolle.ScrollVertical = (int)rolle.GetVScrollBar().MaxValue;
+            }
             await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
         }
         await wirt.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
