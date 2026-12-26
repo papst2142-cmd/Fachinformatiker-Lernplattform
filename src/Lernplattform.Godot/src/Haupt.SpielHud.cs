@@ -1675,14 +1675,32 @@ public partial class HudSticks : Control
         ring.Setzen(new Vector2((float)b.X, (float)b.Y) * _m, r, _m, _card, _text);
         // nur der Knopf zeichnet neu (an seiner Stelle, nicht ueber Position: Godot rundet die Lage von Bedienelementen auf ganze
         // Bildpunkte, der Knopf saesse dann bis zu einem halben Bildpunkt anders als bisher)
-        knopf.Setzen(new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m, (float)b.KnopfR * _m, _m, _akzent, _text);
+        knopf.Setzen(new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m, (float)b.KnopfR * _m, _m, _akzent, _text,
+            b.KnopfX == b.X && b.KnopfY == b.Y);
     }
 }
 
-/// <summary>Ring eines Sticks (A 1.58.1): nur neu gezeichnet, wenn sich Mitte, Groesse oder Farbe aendern.</summary>
+/// <summary>
+/// Ring eines Sticks (A 1.58.1): nur neu gezeichnet, wenn sich Mitte, Groesse oder Farbe aendern. A 1.67.10 (GU-105): als eigenes Bild
+/// (<see cref="HudBild"/>, 1 statt 5 Aufrufe), dieselben Linien.
+/// </summary>
 public partial class HudStickRing : Control
 {
     private (Vector2 Mitte, float R, float M, Color Card, Color Text) _w;
+    private HudBild? _bild;
+
+    /// <summary>Ring als eigenes Bild (Vorgabe); aus nur fuer den Bildvergleich direkt gegen Bild.</summary>
+    public bool AlsBild { get; set; } = true;
+
+    public override void _Ready() => SetNotifyTransform(true);
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged)
+        {
+            QueueRedraw();
+        }
+    }
 
     public void Setzen(Vector2 mitte, float r, float m, Color card, Color text)
     {
@@ -1697,19 +1715,42 @@ public partial class HudStickRing : Control
     public override void _Draw()
     {
         var (mitte, r, m, card, text) = _w;
-        DrawCircle(mitte, r, card with { A = card.A * 0.75f }, true, -1, true);
-        DrawArc(mitte, r - (1.5f * m), 0, Mathf.Tau, 96, text with { A = text.A * 0.75f }, 3 * m, true);
+        if (!AlsBild || HudRund.Direkt)
+        {
+            HudBild.Direkt(this);
+            Malen(this);
+            return;
+        }
+        _bild ??= new HudBild(Malen);
+        var rand = r + 2;
+        if (!_bild.Zeichnen(this, new Rect2(mitte - new Vector2(rand, rand), new Vector2(2 * rand, 2 * rand)),
+            string.Create(CultureInfo.InvariantCulture, $"{mitte} {r} {m} {card} {text}")))
+        {
+            Malen(this);
+        }
+    }
+
+    private void Malen(CanvasItem c)
+    {
+        var (mitte, r, m, card, text) = _w;
+        c.DrawCircle(mitte, r, card with { A = card.A * 0.75f }, true, -1, true);
+        c.DrawArc(mitte, r - (1.5f * m), 0, Mathf.Tau, 96, text with { A = text.A * 0.75f }, 3 * m, true);
     }
 }
 
-/// <summary>Knopf eines Sticks (A 1.58.1): eigenes Teil, unter dem Daumen zeichnet nur er neu (der Ring bleibt).</summary>
+/// <summary>
+/// Knopf eines Sticks (A 1.58.1): eigenes Teil, unter dem Daumen zeichnet nur er neu (der Ring bleibt). A 1.67.10 (GU-105): in Ruhe
+/// (Knopf in der Mitte des Rings) als eigenes Bild (<see cref="HudBild"/>, 1 statt 5 Aufrufe); unter dem Daumen bewegt er sich um
+/// Bruchteile eines Bildpunkts, das Bild entstuende in jedem Bild neu, darum dann direkt wie bisher.
+/// </summary>
 public partial class HudStickKnopf : Control
 {
-    private (Vector2 Mitte, float K, float M, Color Akzent, Color Text) _w;
+    private (Vector2 Mitte, float K, float M, Color Akzent, Color Text, bool Ruhe) _w;
+    private HudBild? _bild;
 
-    public void Setzen(Vector2 mitte, float k, float m, Color akzent, Color text)
+    public void Setzen(Vector2 mitte, float k, float m, Color akzent, Color text, bool ruhe)
     {
-        var w = (mitte, k, m, akzent, text);
+        var w = (mitte, k, m, akzent, text, ruhe);
         if (w != _w)
         {
             _w = w;
@@ -1717,10 +1758,38 @@ public partial class HudStickKnopf : Control
         }
     }
 
+    public override void _Ready() => SetNotifyTransform(true);
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged)
+        {
+            QueueRedraw();
+        }
+    }
+
     public override void _Draw()
     {
-        var (mitte, k, m, akzent, text) = _w;
-        DrawCircle(mitte, k, akzent, true, -1, true);
-        DrawArc(mitte, k - m, 0, Mathf.Tau, 64, text, 2 * m, true);
+        var (mitte, k, m, akzent, text, ruhe) = _w;
+        if (!ruhe || HudRund.Direkt)
+        {
+            HudBild.Direkt(this);
+            Malen(this);
+            return;
+        }
+        _bild ??= new HudBild(Malen);
+        var rand = k + 2;
+        if (!_bild.Zeichnen(this, new Rect2(mitte - new Vector2(rand, rand), new Vector2(2 * rand, 2 * rand)),
+            string.Create(CultureInfo.InvariantCulture, $"{mitte} {k} {m} {akzent} {text}")))
+        {
+            Malen(this);
+        }
+    }
+
+    private void Malen(CanvasItem c)
+    {
+        var (mitte, k, m, akzent, text, _) = _w;
+        c.DrawCircle(mitte, k, akzent, true, -1, true);
+        c.DrawArc(mitte, k - m, 0, Mathf.Tau, 64, text, 2 * m, true);
     }
 }

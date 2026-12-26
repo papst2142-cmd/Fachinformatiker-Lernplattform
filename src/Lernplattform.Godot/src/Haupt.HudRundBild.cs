@@ -30,64 +30,29 @@ public partial class HudRund
     /// </summary>
     public bool AlsBild { get; set; } = true;
 
+    private HudBild? _bild;
+
     /// <summary>Wie oft dieser Knopf sein Bild neu gezeichnet hat (Beleg in der Messung: nur bei Aenderung).</summary>
-    public int BildNeu { get; private set; }
-
-    private static readonly CanvasItemMaterial Vormultipliziert = new() { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
-
-    private SubViewport? _brett;
-    private HudRundBrett? _brettFlaeche;
-    private string _brettStand = "";
+    public int BildNeu => _bild?.BildNeu ?? 0;
 
     public override void _Ready() => SetNotifyTransform(true);
 
     public override void _Draw()
     {
-        if (!AlsBild || Direkt || !Bildgenau(out var bruch))
+        if (!AlsBild || Direkt)
         {
-            if (Material is not null)
-            {
-                Material = null;
-                TextureFilter = TextureFilterEnum.ParentNode;
-            }
+            HudBild.Direkt(this);
             Malen(this);
             return;
         }
-        if (Material != Vormultipliziert)
-        {
-            Material = Vormultipliziert;
-            TextureFilter = TextureFilterEnum.Nearest;
-        }
+        _bild ??= new HudBild(Malen);
         var rand = KnopfBild.Rand(Leuchtet, Massstab);
-        var (bb, bh) = KnopfBild.Groesse(Size.X, Size.Y, rand);
-        var groesse = new Vector2I(bb, bh);
         var stand = string.Create(CultureInfo.InvariantCulture,
-            $"{groesse} {bruch.X:0.####} {bruch.Y:0.####} {Size} {Symbol} {Ecke} {Fuellung} {Rand} {SymbolFarbe} {SymbolAnteil} {Leuchtet} {Scheibe} {Massstab}");
-        if (_brett is null || _brettFlaeche is null)
+            $"{Size} {Symbol} {Ecke} {Fuellung} {Rand} {SymbolFarbe} {SymbolAnteil} {Leuchtet} {Scheibe} {Massstab}");
+        if (!_bild.Zeichnen(this, new Rect2(-rand, -rand, Size.X + (2 * rand), Size.Y + (2 * rand)), stand))
         {
-            _brettFlaeche = new HudRundBrett { Knopf = this, MouseFilter = MouseFilterEnum.Ignore };
-            _brett = new SubViewport
-            {
-                TransparentBg = true,
-                Disable3D = true,
-                GuiDisableInput = true,
-                RenderTargetClearMode = SubViewport.ClearMode.Always,
-                RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
-            };
-            _brett.AddChild(_brettFlaeche);
-            AddChild(_brett, false, InternalMode.Back);
+            Malen(this);
         }
-        if (stand != _brettStand)
-        {
-            _brettStand = stand;
-            _brett.Size = groesse;
-            _brettFlaeche.Size = groesse;
-            _brettFlaeche.Versatz = new Vector2(rand, rand) + bruch;
-            _brettFlaeche.QueueRedraw();
-            _brett.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-            BildNeu++;
-        }
-        DrawTextureRect(_brett.GetTexture(), new Rect2(-new Vector2(rand, rand) - bruch, groesse), false);
     }
 
     public override void _Notification(int what)
@@ -98,55 +63,5 @@ public partial class HudRund
         {
             QueueRedraw();
         }
-    }
-
-    /// <summary>
-    /// Nur ohne Drehung und Vergroesserung liegt das Bild Bildpunkt auf Bildpunkt; <paramref name="bruch"/> ist der Bruchteil der Stelle,
-    /// an der Godot den Knopf wirklich zeichnet (das Bild zeichnet ihn mit, damit die Glaettung der Linien genau wie direkt ausfaellt).
-    /// Godot legt jede Oberflaeche auf ganze Bildpunkte (Einstellung „snap controls to pixels“, <c>Control::_update_canvas_item_transform</c>
-    /// rundet ihre Lage zum Eltern-Teil), die Lage aus <c>GetGlobalTransformWithCanvas</c> ist dagegen ungerundet. Darum hier dieselbe
-    /// Rundung je Stufe bis zur Ebene; liegt dazwischen etwas anderes als eine Oberflaeche, zeichnet der Knopf direkt.
-    /// </summary>
-    private bool Bildgenau(out Vector2 bruch)
-    {
-        bruch = Vector2.Zero;
-        var runden = GetViewport()?.GuiSnapControlsToPixels ?? false;
-        var stufen = new List<Vector2>();
-        Node? k = this;
-        while (k is Control c)
-        {
-            if (c.Rotation != 0 || c.Scale != Vector2.One)
-            {
-                return false;
-            }
-            stufen.Add(c.Position);
-            k = c.GetParent();
-        }
-        if (k is not (CanvasLayer or Viewport))
-        {
-            return false;
-        }
-        var t = GetCanvasTransform();
-        if (!t.X.IsEqualApprox(Vector2.Right) || !t.Y.IsEqualApprox(Vector2.Down))
-        {
-            return false;
-        }
-        bruch = new Vector2((float)KnopfBild.Bruch(stufen.Select(p => (double)p.X), t.Origin.X, runden),
-            (float)KnopfBild.Bruch(stufen.Select(p => (double)p.Y), t.Origin.Y, runden));
-        return true;
-    }
-}
-
-/// <summary>Flaeche im Bild eines <see cref="HudRund"/>: zeichnet den Knopf mit den Linien von <see cref="HudRund.Malen"/>.</summary>
-public partial class HudRundBrett : Control
-{
-    public HudRund? Knopf { get; set; }
-
-    public Vector2 Versatz { get; set; }
-
-    public override void _Draw()
-    {
-        DrawSetTransform(Versatz);
-        Knopf?.Malen(this);
     }
 }

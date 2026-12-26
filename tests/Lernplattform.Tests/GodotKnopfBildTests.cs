@@ -69,20 +69,27 @@ public sealed class GodotKnopfBildTests
     [Fact]
     public void Quelltext_EinBildVormultipliziertMitGegenprobe()
     {
-        var bild = Quelle("Haupt.HudRundBild.cs");
+        var bild = Quelle("Haupt.HudBild.cs");
+        var rund = Quelle("Haupt.HudRundBild.cs");
         var hud = Quelle("Haupt.SpielHud.cs");
-        // im Spiel genau ein Aufruf: das Bild des Knopfs, mit der Mischung fuer vormultiplizierte Farben, ohne Glaettung beim Auflegen
-        Assert.Contains("DrawTextureRect(_brett.GetTexture()", bild, StringComparison.Ordinal);
+        // im Spiel genau ein Aufruf: das Bild des Teils, mit der Mischung fuer vormultiplizierte Farben, ohne Glaettung beim Auflegen
+        Assert.Contains("besitzer.DrawTextureRect(_brett.GetTexture()", bild, StringComparison.Ordinal);
         Assert.Contains("BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha", bild, StringComparison.Ordinal);
-        Assert.Contains("TextureFilter = TextureFilterEnum.Nearest", bild, StringComparison.Ordinal);
+        Assert.Contains("besitzer.TextureFilter = CanvasItem.TextureFilterEnum.Nearest", bild, StringComparison.Ordinal);
         // das Bild entsteht nur bei einer Aenderung (Godot zeichnet es einmal: UpdateMode.Once), sonst ist es aus
         Assert.Contains("RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled", bild, StringComparison.Ordinal);
-        Assert.Contains("if (stand != _brettStand)", bild, StringComparison.Ordinal);
+        Assert.Contains("if (voll != _stand)", bild, StringComparison.Ordinal);
         Assert.Contains("_brett.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;", bild, StringComparison.Ordinal);
         Assert.Contains("TransparentBg = true", bild, StringComparison.Ordinal);
+        Assert.Contains("Malen?.Invoke(this);", bild, StringComparison.Ordinal);
         // dieselben Linien wie bis A 1.67.9: Malen zeichnet in das Bild oder (Gegenprobe, gedreht) direkt
-        Assert.Contains("Knopf?.Malen(this);", bild, StringComparison.Ordinal);
-        Assert.Contains("if (!AlsBild || Direkt || !Bildgenau(out var bruch))", bild, StringComparison.Ordinal);
+        Assert.Contains("if (!AlsBild || Direkt)", rund, StringComparison.Ordinal);
+        Assert.Contains("if (!_bild.Zeichnen(this, new Rect2(-rand, -rand, Size.X + (2 * rand), Size.Y + (2 * rand)), stand))", rund, StringComparison.Ordinal);
+        // GU-105: Sticks (Ring immer, Knopf nur in Ruhe) ueber dasselbe Bild, Gegenprobe gilt mit
+        Assert.Contains("if (!AlsBild || HudRund.Direkt)", hud, StringComparison.Ordinal);
+        Assert.Contains("if (!ruhe || HudRund.Direkt)", hud, StringComparison.Ordinal);
+        Assert.Contains("b.KnopfX == b.X && b.KnopfY == b.Y);", hud, StringComparison.Ordinal);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(hud + rund, "_bild \\?\\?= new HudBild\\(Malen\\);").Count);
         Assert.Contains("internal void Malen(CanvasItem c)", hud, StringComparison.Ordinal);
         Assert.DoesNotContain("public override void _Draw()\n    {\n        var d = Math.Min(Size.X, Size.Y);", hud, StringComparison.Ordinal);
         // Gegenprobe und Anordnen (Knoepfe werden um Bruchteile gezogen) direkt
