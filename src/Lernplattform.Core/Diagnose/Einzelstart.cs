@@ -57,6 +57,10 @@ public static class Einzelstart
     /// <summary>Haelt dieser Prozess die Sperre?</summary>
     public static bool Gesperrt => _sperre is not null;
 
+    /// <summary>Nur zum Ablesen (Velopack-Probe 2c/2d): welche Antwort ein zweiter Start im letzten <see cref="Beanspruchen"/>
+    /// bekam ("da", "endet" oder "keine"); null, wenn die Sperre frei war. Aendert keinen Ablauf.</summary>
+    public static string? LetzteAntwort { get; private set; }
+
     /// <summary>Sperrt ohne zu warten. Belegt = ein anderer Prozess haelt sie; jeder andere Fehler: Sperre unbekannt.</summary>
     private static FileStream Versuchen(string ordner)
     {
@@ -396,6 +400,7 @@ public static class Einzelstart
         VordergrundErlauben();
         File.WriteAllBytes(signal, []);
         var antwort = AntwortWarten(ordner, token, antwortSekunden);
+        LetzteAntwort = antwort ?? "keine";
         if (antwort is null)
         {
             // E2: Signal liegen lassen und bis sperrSekunden auf Sperre und spaete Antwort achten
@@ -407,6 +412,7 @@ public static class Einzelstart
             }
             if (spaet == AntwortDa)
             {
+                LetzteAntwort = spaet;
                 var frei = SperreWarten(ordner, antwortSekunden);
                 return frei is not null ? (false, frei) : (true, null);
             }
@@ -416,6 +422,7 @@ public static class Einzelstart
                 return (false, null);
             }
             antwort = spaet;   // spaete Antwort "endet": nur noch auf die Sperre warten
+            LetzteAntwort = spaet;
         }
         Entfernen(signal);
         if (antwort == AntwortDa)

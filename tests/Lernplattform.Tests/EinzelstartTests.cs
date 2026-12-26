@@ -45,6 +45,7 @@ internal static class EinzelstartProbe
                 Console.Out.Flush();
                 Thread.Sleep(Timeout.Infinite);
             }
+            Console.Out.WriteLine("ANTWORT " + (Einzelstart.LetzteAntwort ?? "frei"));
             Console.Out.WriteLine("ERGEBNIS " + (ergebnis ? "start" : "beenden") + " " + (Einzelstart.Gesperrt ? "gesperrt" : "ohne"));
             Console.Out.Flush();
         }
@@ -166,6 +167,7 @@ public sealed class EinzelstartTests : IDisposable
         Assert.True(Einzelstart.Beanspruchen(_ordner.Pfad));
         var zeilen = await EinzelstartProbe.Beanspruchen(_ordner.Pfad, 3, 25);
         Assert.Equal("ERGEBNIS beenden ohne", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT da", zeilen);
         Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
         Assert.Empty(Wartende());   // Signal und Antwort aufgeraeumt
     }
@@ -210,6 +212,7 @@ public sealed class EinzelstartTests : IDisposable
         var zeilen = await zweiter;
         Assert.True(uhr.Elapsed < TimeSpan.FromSeconds(4), "nach endet gleich auf die Sperre gewartet, nicht erst nach der Antwortzeit");
         Assert.Equal("ERGEBNIS start gesperrt", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT endet", zeilen);
         Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
     }
 
@@ -221,6 +224,7 @@ public sealed class EinzelstartTests : IDisposable
         Einzelstart.Uebernehmen();   // niemand beantwortet Signale
         var zeilen = await EinzelstartProbe.Beanspruchen(_ordner.Pfad, 0.5, 1);
         Assert.Equal("ERGEBNIS start ohne", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT keine", zeilen);
         var log = Assert.Single(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
         Assert.StartsWith("LOG Mehrfachstart: Das laufende Programm hat nicht geantwortet (Antwort: keine) und die Sperre war nach 1 s noch belegt. Start ohne Sperre. Halter: pid "
             + Environment.ProcessId.ToString(CultureInfo.InvariantCulture) + ", gestartet ", log, StringComparison.Ordinal);

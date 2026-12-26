@@ -36,10 +36,17 @@ internal static class Program
         Fehlerprotokoll.Einrichten(version);
         // wie bisher in Lernplattform.Desktop: der Start ohne Bedienung (Start-Test) ist von der Sperre ausgenommen
         var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
-        if (!auto && Einzelstart.Unterstuetzt() && !Einzelstart.Beanspruchen(version: version))
+        if (!auto && Einzelstart.Unterstuetzt())
         {
-            Zeile(probe, "STARTER Einzelstart: laeuft schon, nach vorn geholt, endet still");
-            return 0;
+            var erster = Einzelstart.Beanspruchen(version: version);
+            // fuer die Probe: welche Antwort ein zweiter Start bekam (da = still enden, endet = auf die Sperre warten)
+            Zeile(probe, "STARTER Einzelstart antwort=" + (Einzelstart.LetzteAntwort ?? "frei") + " sperre="
+                + (Einzelstart.Gesperrt ? "ja" : "nein"));
+            if (!erster)
+            {
+                Zeile(probe, "STARTER Einzelstart: laeuft schon, nach vorn geholt, endet still");
+                return 0;
+            }
         }
         var spiel = StarterRegel.SpielPfad(AppContext.BaseDirectory, OperatingSystem.IsWindows());
         var start = new ProcessStartInfo(spiel) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(spiel)! };

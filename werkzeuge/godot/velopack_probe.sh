@@ -142,6 +142,10 @@ if [ "$VARIANTE" = C ]; then
   n=$(spiele)
   echo "EINZELSTART nach zweitem Start: Godot-Programme=$n neue_HAKEN=$(( $(zaehle "^HAKEN") - haken_vor ))"
   [ "$(zaehle "Einzelstart: laeuft schon")" -gt "$still_vor" ] || fehler "Einzelstart: der zweite Start endete nicht still"
+  # Gegenstueck zu 2d: waehrend das Godot-Programm laeuft, antwortet es "da" (2d verlangt "endet" beim Schliessen)
+  a=$(tr -d '\r' < "$HAKEN" | grep "^STARTER Einzelstart antwort=" | tail -n 1 | grep -oE "antwort=[a-z]+" || true)
+  echo "EINZELSTART zweiter Start $a"
+  [ "$a" = antwort=da ] || fehler "Einzelstart: der zweite Start bekam '$a' statt antwort=da"
   [ "$n" = 1 ] || fehler "Einzelstart: $n Godot-Programme statt 1"
   [ "$(zaehle "^HAKEN")" = "$haken_vor" ] || fehler "Einzelstart: der zweite Start hat das Godot-Programm gestartet"
   # gewartet wird auf die HAKEN-Zeile des zweiten Godot-Programms (billig), gezaehlt danach einmal mit tasklist
@@ -153,6 +157,49 @@ if [ "$VARIANTE" = C ]; then
   [ "$n" -ge 2 ] || fehler "Einzelstart-Gegenprobe: ohne Sperre kein zweites Godot-Programm gezaehlt (Pruefung blind)"
   sleep 3; beenden; sleep 2
   echo "Probe 2c: Einzelstart haelt, zweiter Start still, Gegenprobe zaehlt zwei"
+fi
+
+# 2d nur C (Weiter-Punkt 1 aus EE-16): Fenster normal schliessen (taskkill ohne /F = WM_CLOSE an das Godot-Programm), dann sofort
+#    ein zweiter Start. Der Godot-Dienst beantwortet ihn beim Schliessen mit "endet" (eigener Faden), der zweite Start wartet auf
+#    die Sperre, die der erste Starter mit dem Ende des Godot-Programms frei gibt, und startet dann selbst ein Godot-Programm.
+#    Dazu muss in haenger.log (Datenordner) die Start-Zeile des ersten Godot-Programms mit "Godot-Programm vom Starter" stehen.
+#    Gegenstueck: in 2c bekam der zweite Start "da" (die Antwort-Zeile unterscheidet also beide Wege).
+if [ "$VARIANTE" = C ]; then
+  LOG="$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/haenger.log"
+  zaehle() { tr -d '\r' < "$HAKEN" | grep -c "$1" || true; }
+  ueb_vor=$(zaehle "^STARTER Uebergabe"); "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
+  for _ in $(seq 1 300); do [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] && break; sleep 0.1; done
+  [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] || fehler "Schliessen: der Godot-Dienst hat in 30 s nicht uebernommen"
+  pid=$(tr -d '\r' < "$HAKEN" | grep "^STARTER spiel gestartet pid=" | tail -n 1 | grep -oE "pid=[0-9]+" | cut -d= -f2)
+  echo "SCHLIESSEN erstes Godot-Programm pid=$pid, Godot-Programme=$(spiele)"
+  echo "--- haenger.log (letzte 5 Zeilen) ---"; tail -n 5 "$LOG" 2>/dev/null | tr -d '\r' || echo "(keine Datei $LOG)"
+  tr -d '\r' < "$LOG" 2>/dev/null | grep -q "pid $pid | Godot-Programm vom Starter" \
+    || fehler "haenger.log ohne Start-Zeile 'pid $pid | Godot-Programm vom Starter' ($LOG)"
+  echo "SCHLIESSEN haenger.log: Start-Zeile des Godot-Programms vom Starter da"
+  ende_vor=$(zaehle "^STARTER spiel beendet"); antw_vor=$(zaehle "^STARTER Einzelstart antwort="); haken_vor=$(zaehle "^HAKEN")
+  s=$(jetzt)
+  taskkill //PID "$pid" > /dev/null 2>&1 || echo "taskkill ohne /F Rueckgabe $?"
+  k=$(jetzt)
+  "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
+  t_antw=-; t_ende=-; t_neu=-
+  for _ in $(seq 1 600); do
+    [ "$t_antw" != - ] || { [ "$(zaehle "^STARTER Einzelstart antwort=")" -gt "$antw_vor" ] && t_antw=$(( $(jetzt) - s )); }
+    [ "$t_ende" != - ] || { [ "$(zaehle "^STARTER spiel beendet")" -gt "$ende_vor" ] && t_ende=$(( $(jetzt) - s )); }
+    [ "$t_neu" != - ] || { [ "$(zaehle "^HAKEN")" -gt "$haken_vor" ] && t_neu=$(( $(jetzt) - s )); }
+    [ "$t_antw" != - ] && [ "$t_ende" != - ] && [ "$t_neu" != - ] && break
+    sleep 0.1
+  done
+  a=$(tr -d '\r' < "$HAKEN" | grep "^STARTER Einzelstart antwort=" | tail -n 1 || true)
+  echo "SCHLIESSEN taskkill_ms=$(( k - s )) erstes_ende_ms=$t_ende antwort_ms=$t_antw neues_godot_ms=$t_neu (ab WM_CLOSE)"
+  echo "SCHLIESSEN zweiter Start: $a"
+  echo "$a" | grep -q "antwort=endet sperre=ja" || fehler "Schliessen: der zweite Start bekam nicht 'endet' mit Sperre ($a)"
+  [ "$t_ende" != - ] || fehler "Schliessen: das erste Godot-Programm endete nach WM_CLOSE nicht in 60 s"
+  [ "$t_neu" != - ] || fehler "Schliessen: der zweite Start hat in 60 s kein Godot-Programm gestartet"
+  sleep 3
+  n=$(spiele); echo "SCHLIESSEN danach Godot-Programme=$n"
+  [ "$n" = 1 ] || fehler "Schliessen: $n Godot-Programme statt 1"
+  beenden; sleep 2
+  echo "Probe 2d: Schliessen beantwortet mit endet, zweiter Start startet danach selbst, haenger.log nennt den Starter"
 fi
 
 # 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)
