@@ -51,7 +51,9 @@ public partial class Haupt
     internal static bool ArkadeAusApp() =>
         AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0, Arkade: true };
 
-    private static bool LernProbeGewuenscht() => LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart");
+    // EE-W27: auch die Erststart-Probe des ersten Bilds (GodotLernen.BildProbe) oeffnet den Startbildschirm der einen App
+    private static bool LernProbeGewuenscht() => LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart")
+        || GodotLernen.BildProbe.Aktiv;
 
     private Uebergabe? _uebergabe;
     private GrafikwegStand? _grafikweg;

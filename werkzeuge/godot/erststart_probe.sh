@@ -63,7 +63,7 @@ while ((Get-Date) -lt $ende) {
         Start-Sleep -Milliseconds 50
       }
     } catch { $bild = "BILD fehler=$($_.Exception.GetType().Name)" }
-    "FENSTER ms=$ms pid=$($s.Id) $bild"
+    "FENSTER ms=$ms pid=$($s.Id) start_epoch=$(([DateTimeOffset]$s.StartTime).ToUnixTimeMilliseconds()) $bild"
     exit 0
   }
   Start-Sleep -Milliseconds 50
@@ -71,6 +71,14 @@ while ((Get-Date) -lt $ende) {
 "FENSTER fehlt"
 PS
 fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 | tr -d '\r'; }
+# EE-W27 (Plan EE-18 Abschnitt 2): Godot schreibt beim ersten fertigen Bild des Startbildschirms selbst eine Zeile
+# (LERNPLATTFORM_BILD_PROBE, GodotLernen.BildProbe); hier die Zeit seit dem Start des Starters (start_epoch aus FENSTER)
+godot_bild() {
+  local datei="$1" zeile="$2" se ge
+  se=$(echo "$zeile" | grep -oE "start_epoch=[0-9]+" | cut -d= -f2 || true)
+  ge=$(grep -oE " epoch=[0-9]+" "$datei" 2>/dev/null | tail -n 1 | cut -d= -f2 || true)
+  if [ -n "$se" ] && [ -n "$ge" ]; then echo "godot_bild_ms=$(( ge - se )) $(grep -oE "godot_ms=[0-9]+" "$datei" | tail -n 1)"; else echo "godot_bild fehlt"; fi
+}
 alles_beenden() { taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; sleep 2; }
 
 ROT=""
@@ -90,6 +98,8 @@ for runde in 1 2 3 4 5 6; do
     id="Fachinformatiker-Lernplattform-U1Erst-$weg"; inst="$(cygpath -u "$LOCALAPPDATA")/$id"
     [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
     [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
+    bprobe="$ARB/bild_${weg}_${runde}_erst.txt"; rm -f "$bprobe"
+    if [ $weg = neu ]; then export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")"; else unset LERNPLATTFORM_BILD_PROBE; fi
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
     # Ohne --silent wie beim Benutzer: Velopack 1.2.161 startet das Programm nach der Installation nur ohne --silent
     # (src/bins/src/commands/install.rs Zeile 252 "if !dialogs::get_silent() { Starting app... }"; Laeufe 51917433712 und
@@ -100,7 +110,9 @@ for runde in 1 2 3 4 5 6; do
       && echo "SETUP $weg runde=$runde startet das Programm (velopack.log: Starting app)" \
       || echo "FEHLER: SETUP $weg runde=$runde: velopack.log nennt kein Starting app"
     wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
-    echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms"
+    gb=""; [ $weg = app ] || gb=" $(godot_bild "$bprobe" "$erst")"
+    echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms$gb"
+    echo "$gb" | grep -oE "godot_bild_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/erstgodot_$weg.txt" || true
     if ! echo "$erst" | grep -q "ms="; then
       # Lauf 51917433712: heutige App ohne Fenster in 120 s; zeigen, was laeuft und was fehler.log sagt, dann weiter (rot am Ende)
       ROT="${ROT:-}Erster Start $weg runde $runde: kein Fenster in 120 s; "
@@ -111,11 +123,15 @@ for runde in 1 2 3 4 5 6; do
     echo "$erst" | grep -oE " ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt" || true
     echo "$erst" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/erstbild_$weg.txt" || true
     sleep 3; alles_beenden
+    bprobe="$ARB/bild_${weg}_${runde}_warm.txt"; rm -f "$bprobe"
+    if [ $weg = neu ]; then export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")"; else unset LERNPLATTFORM_BILD_PROBE; fi
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
     # die Uhr laedt Add-Type (C#-Uebersetzung, ~1-2 s): erst danach starten, sonst misst sie zu spaet
     sleep 4; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
     wait $uhr || true; warm=$(cat "$ARB/uhr.txt")
-    echo "WARMSTART $weg runde=$runde $warm"
+    gb=""; [ $weg = app ] || gb=" $(godot_bild "$bprobe" "$warm")"
+    echo "WARMSTART $weg runde=$runde $warm$gb"
+    echo "$gb" | grep -oE "godot_bild_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/warmgodot_$weg.txt" || true
     echo "$warm" | grep -oE " ms=[0-9]+" | cut -d= -f2 >> "$ARB/warm_$weg.txt" || true
     echo "$warm" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/warmbild_$weg.txt" || true
     sleep 3; alles_beenden
@@ -135,7 +151,8 @@ for runde in 1 2 3 4 5 6; do
   echo "NEUE-DATEI runde=$runde erster_ms=$a zweiter_ms=$b"
 done
 
-for art in erst warm erstbild warmbild; do
+unset LERNPLATTFORM_BILD_PROBE
+for art in erst warm erstbild warmbild erstgodot warmgodot; do
   for weg in app neu; do
     [ -s "$ARB/${art}_$weg.txt" ] || continue
     sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'

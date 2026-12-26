@@ -102,6 +102,8 @@ public partial class LernStart : Control
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        // EE-W27 (Plan EE-18 Abschnitt 2): erstes fertiges Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
+        BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
         KopfPruefen("start", start);
         if (Wert("--bild") is { } praefix)
