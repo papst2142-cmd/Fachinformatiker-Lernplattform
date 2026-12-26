@@ -375,7 +375,8 @@ public static partial class Modelle
                 n.Stange(new(0.15f - (i * 0.15f), 0.4f, z * 1.4f), new(0.2f - (i * 0.15f), 0f, z * 1.6f), 0.03f, 0.012f, 3);
             }
             n.Mit("#7a6a40").Ort().Stange(new(-0.25f, 0.3f, s * 0.2f), new(-0.5f, 0.3f, s * 0.3f), 0.04f, 0.04f, 3);
-            n.Mit("#d8ccb0").Ort(-0.58f, 0.3f, s * 0.32f, gx: 0.12f, gy: 0.1f, gz: 0.1f).Kugel(1f, 1, 0.3f, 3);
+            // Schere als grobe Kugel (20 statt 80 Dreiecke, ARK-68: Krake mit Finger auf dem breiten Handy lag bei 40 222)
+            n.Mit("#d8ccb0").Ort(-0.58f, 0.3f, s * 0.32f, gx: 0.12f, gy: 0.1f, gz: 0.1f).Kugel(1f, 0, 0.3f, 3);
             n.Mit("#5a4a2a").Ort(-0.72f, 0.32f, s * 0.32f, gx: 0.08f, gy: 0.04f, gz: 0.05f).Kugel(1f, 0);
             n.Mit("#7a6a40").Ort();
         }
