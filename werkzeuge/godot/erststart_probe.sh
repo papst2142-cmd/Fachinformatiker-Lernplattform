@@ -40,6 +40,7 @@ PS
 fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 | tr -d '\r'; }
 alles_beenden() { taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; sleep 2; }
 
+ROT=""
 echo "VIRENSCHUTZ $(powershell -NoProfile -Command '(Get-MpComputerStatus).RealTimeProtectionEnabled' 2>/dev/null | tr -d '\r' || echo unbekannt) (Echtzeitschutz an?)"
 
 # zwei Pakete je Weg (eigene Kennung, damit nichts vom anderen Weg liegen bleibt)
@@ -60,7 +61,13 @@ for runde in 1 2 3; do
     s=$(jetzt); "$ARB/feed_$weg/$id-win-Setup.exe" --silent || fehler "Setup $weg Rueckgabe $?"; setup_ms=$(( $(jetzt) - s ))
     wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
     echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms"
-    echo "$erst" | grep -q "ms=" || fehler "Erster Start $weg runde $runde: kein Fenster in 120 s"
+    if ! echo "$erst" | grep -q "ms="; then
+      # Lauf 51917433712: heutige App ohne Fenster in 120 s; zeigen, was laeuft und was fehler.log sagt, dann weiter (rot am Ende)
+      ROT="${ROT:-}Erster Start $weg runde $runde: kein Fenster in 120 s; "
+      echo "FEHLER: Erster Start $weg runde $runde: kein Fenster in 120 s"
+      powershell -NoProfile -Command 'Get-Process -Name Lernplattform,Spiel -ErrorAction SilentlyContinue | ForEach-Object { "PROZESS " + $_.ProcessName + " pid=" + $_.Id + " fenster=" + $_.MainWindowHandle + " titel=" + $_.MainWindowTitle }' | tr -d '\r' || true
+      tail -n 20 "$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/fehler.log" 2>/dev/null | tr -d '\r' | sed 's/^/FEHLERLOG /' || echo "FEHLERLOG (keine Datei)"
+    fi
     echo "$erst" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt"
     sleep 3; alles_beenden
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
@@ -85,4 +92,5 @@ for art in erst warm; do
     sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'
   done
 done
+[ -z "${ROT:-}" ] || fehler "$ROT"
 echo "Erststart-Probe: fertig (Werte ohne Grenze, Vergleich in der Meldung)"
