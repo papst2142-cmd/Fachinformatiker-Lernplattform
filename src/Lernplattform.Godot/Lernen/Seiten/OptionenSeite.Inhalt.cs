@@ -14,6 +14,9 @@ internal sealed partial class OptionenSeite
         Optionen.Ausbildung => Ausbildung(),
         Optionen.Tagesziel => Tagesziel(),
         Optionen.Lerninhalte => Lerninhalte(bereich),
+        Optionen.Optik => Optik(bereich),
+        Optionen.Vollbild => VollbildKarte(),
+        Optionen.Grafik => GrafikKarte(),
         _ => Platzhalterzeile(),
     };
 
