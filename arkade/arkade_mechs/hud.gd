@@ -91,20 +91,20 @@ func waffen() -> Array:   # [Bild, Name, Text, an, Anteil bereit, tot]
 		var art: String = s.bau[p]
 		if art == "": continue
 		var t := Daten.teil(p, art)
-		if art == "schild": o.append([bilder[art], "Schild", "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
+		if Daten.wie(p, art) == "schild": o.append([bilder["schild"], "Schild", "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
 		var w: Dictionary = s.waffe[p]; var u: float = 1.0 - w.t / (t.takt * s.w.takt) if t.takt > 0.5 else 1.0
 		if w.mun == 0: u = w.lad
-		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure").replace("Leichte Gatling", "Gatling").replace("Schwergewehr", "Schwer").replace("Zwillingsrohr", "Zwilling").replace("Laserschwert", "Schwert").replace("EMP-Gewehr", "EMP").replace("Raketenkasten", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
+		o.append([bilder.get(art, bilder.get(t.get("wie", ""))), t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure").replace("Leichte Gatling", "Gatling").replace("Schwergewehr", "Schwer").replace("Zwillingsrohr", "Zwilling").replace("Laserschwert", "Schwert").replace("EMP-Gewehr", "EMP").replace("Raketenkasten", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
 	return o
 func _aussen(W: float, H: float) -> void:
 	var s := k.spieler; var g := k.gegner; var d := k.d
 	draw_style_box(tafel, Rect2(28, 24, 320, 98)); Stil.text(self, Vector2(52, 68), d.ort, 36, Stil.C, 3); Stil.text(self, Vector2(52, 102), "Kampf %d von 3 · Rang %d" % [k.nummer + 1, d.rang], 23, Stil.M)
 	var x := W * 0.5 - 310; draw_style_box(tafel, Rect2(x, 24, 620, 124)); mech(g, Vector2(x + 18, 32), 0.83, true, schwach())
-	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.TEILE.rahmen[d.bau.rahmen].n + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
+	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.rahmenname(d.bau.rahmen) + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
 	if g.schirm() >= 0.0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schirm(), Stil.B if not g.schirm_bricht() else Stil.M)
 	Stil.balken(self, Rect2(x + 114, 108, 480, 13), g.anteil("rumpf"), Stil.R)
 	var y := H - 200; draw_style_box(tafel, Rect2(28, y, 470, 172)); mech(s, Vector2(46, y + 18), 1.05)
-	Stil.text(self, Vector2(164, y + 42), Daten.TEILE.rahmen[s.bau.rahmen].n, 30, Stil.C, 3)
+	Stil.text(self, Vector2(164, y + 42), Daten.rahmenname(s.bau.rahmen), 30, Stil.C, 3)
 	var hz := s.hitze / 100.0
 	for z in [["Rumpf", s.anteil("rumpf"), farbe(s.anteil("rumpf")), str(ceili(s.zonen.rumpf[0]))], ["Schild", s.schirm(), Stil.B if not s.schirm_bricht() else Stil.M, "%d %%" % roundi(100.0 * s.schirm())] if s.schirm() >= 0.0 else ["Antrieb", s.anteil("unten"), farbe(s.anteil("unten")), str(ceili(s.zonen.unten[0]))], ["Hitze", hz, Stil.O if hz < 0.8 else Stil.R, "%d %%" % roundi(s.hitze)]]:
 		y += 38; Stil.text(self, Vector2(164, y + 38), z[0], 23); Stil.balken(self, Rect2(262, y + 24, 140, 13), z[1], z[2]); Stil.text(self, Vector2(404, y + 38), z[3], 24, Stil.C, 3, 72, HORIZONTAL_ALIGNMENT_RIGHT)

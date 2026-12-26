@@ -136,7 +136,7 @@ func _rumpf_hochofen(_o: Dictionary) -> void:
 	punkte["kopf"] = t * Vector3(0, 3.2, 0)
 
 func _technik_rumpf(r: String) -> void:
-	if stil == "": super(r)
+	if stil == "" and r not in Entwurf.ARTEN: super(r)      # Nicos zehn Arten: keine Technik der alten Rahmen (Atlas faehrt ohne Beine, vorher Skriptfehler ohne Bild)
 
 # ================================================================ Beine
 func _zweibein(hy: float, s: float, r: float, o: Dictionary) -> void:

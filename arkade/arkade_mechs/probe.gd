@@ -22,6 +22,7 @@ const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "g
 func kampf(a: PackedStringArray) -> void:
 	var bn := a[2].split(":")[0]; var b: Dictionary = GUT.duplicate() if bn not in BAUTEN else BAUTEN[bn].duplicate(); b.unten = bn if bn not in BAUTEN else b.unten; seed(7)
 	for q in a[2].split(":").slice(1): b[q.split("=")[0]] = q.split("=")[1]      # Bau mit Aenderungen: titan2:arm1=praezision
+	if OS.has_environment("VORSCHLAG"): Daten.vorschlag = Daten.VORSCHLAG      # Spielbilder MX-6: Hauptwaffen der neuen Arten mit vorgeschlagener Wirkung
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, b, int(a[1])); m.kampf = k
 	m.anzeige(k)
 	var bot := Bot.new(k); if a.has("innen"): k.innen = true

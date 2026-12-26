@@ -188,7 +188,12 @@ static func waehlbar(gruppe: String, rahmen := "", platz := "") -> Dictionary:  
 		if rahmen != "" and TEILE[gruppe][k].get("nur", rahmen) != rahmen: continue
 		o[k] = TEILE[gruppe][k]
 	return o
-static func teil(platz: String, k: String) -> Dictionary: return TEILE[GRUPPE[platz]][k]
+static func teil(platz: String, k: String) -> Dictionary:
+	if vorschlag.is_empty() or not vorschlag.has(k): return TEILE[GRUPPE[platz]][k]
+	var t: Dictionary = TEILE[GRUPPE[platz]][k]; var v: Array = vorschlag[k]; var o: Dictionary = TEILE[v[0]][v[1]].duplicate(); o.erase("nur"); o.erase("t"); o.merge(t, true); o.wie = TEILE[v[0]][v[1]].get("wie", v[1]); return o
+# Vorschlag MX-6, NUR fuer Spielbilder (probe kampf mit VORSCHLAG=1): die Hauptwaffen der sieben neuen Arten kaempfen vorerst wie diese Waffe. Leer = Spiel wie bisher.
+const VORSCHLAG := {"rotation": ["arm", "gatling"], "sturm": ["arm", "gatling"], "klaue": ["arm", "klinge"], "faust": ["arm", "klinge"], "waben": ["arm", "schild"], "vipergewehr": ["arm", "schwer"], "doppel": ["arm", "kanone"], "artillerie": ["schulter", "moerser"]}
+static var vorschlag := {}
 
 static func werte(bau: Dictionary) -> Dictionary:
 	var ra := teil("rahmen", bau.rahmen); var un := teil("unten", bau.unten); var w := {}
