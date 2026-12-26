@@ -148,11 +148,24 @@ public partial class LernStart : Control
         }
         spielen.Pressed += () =>
         {
+            if (_appOrdner is null)
+            {
+                // Eine Engine U5 A1 (GU-109): in der einen App laeuft die Stadt im selben Prozess, "Zurueck" kommt hierher zurueck
+                StadtOeffnen();
+                return;
+            }
             // A 1.67.4: aus der App spielt "Spielen" wie immer weiter (die Stadt schreibt dann selbst Rueckgabe und Ende; das
             // Fenster-X bleibt seit A 1.67.7 ohne AutoAcceptQuit, Haupt beendet ueber GodotEnde)
             _appOrdner = null;
             GetTree().ChangeSceneToFile("res://Haupt.tscn");
         };
+        if (StadtProbeRunden() > 0)
+        {
+            // Eine Engine U5 A1: Probe "zwei Wechsel, ein Prozess" (mit --ende-nach endet jede Runde der Stadt von selbst)
+            _spielenKnopf = spielen;
+            spielen.EmitSignal(BaseButton.SignalName.Pressed);
+            return;
+        }
         if (messen || _args.Contains("--lernen"))
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
