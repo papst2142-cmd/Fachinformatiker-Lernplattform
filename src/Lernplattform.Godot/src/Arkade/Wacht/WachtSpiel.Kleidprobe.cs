@@ -13,7 +13,9 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// rechnet Koerper und Kleidung so, wie Godot sie zeichnet (jede Ecke ueber ihre Knochen und Gewichte), und zaehlt die Ecken des Koerpers, die durch Kutte,
 /// Gewand, Umhang oder Kapuze nach aussen stossen (mehr als 1 cm). Dazu dieselbe Kleidung mit der alten Bindung (jede Ecke starr an einem Knochen) als
 /// Gegenprobe: sie muss Durchstiche zeigen. Ausserdem je Huelle der Abstand zwischen Koerper und Stoff (90 von 100 Ecken liegen naeher), damit man sieht,
-/// dass der Stoff am Koerper haengt und nicht frei daneben.
+/// dass der Stoff am Koerper haengt und nicht frei daneben. Seit ARK-67 F3 ausserdem Arme und Haende: jede Kante von Ober- und Unterarm bzw. Hand und
+/// Fingern, die eine Flaeche des Stoffs schneidet und mehr als 1 cm dahinter reicht, zaehlt (Gegenprobe: die alte Form der Kleidung, Engel mit Stola als
+/// Drehkasten), dazu je Bewegung der kleinste Abstand der Haende zu Rumpf und Beinen (Ursache, wenn eine Hand den Stoff ueber den Beinen schneidet).
 /// </summary>
 public sealed partial class WachtSpiel
 {
@@ -29,8 +31,10 @@ public sealed partial class WachtSpiel
     {
         using var aus = new StreamWriter(datei) { AutoFlush = true };
         aus.WriteLine("boss;bewegung;zeit;huelle;geprueft;durch_neu;tiefe_neu_cm;durch_alt;tiefe_alt_cm;abstand_mitte_neu_cm");
+        aus.WriteLine("arm|hand;boss;bewegung;zeit;huelle;kanten_nah;durch_neu;tiefe_neu_cm;durch_alte_form_alle_huellen;tiefe_alte_form_cm");
         var fehler = new List<string>();
         var (summeNeu, summeAlt) = (0, 0);
+        var (armNeu, armAlt, handNeu, handAlt) = (0, 0, 0, 0);
         foreach (var art in new[] { WachtBossArt.Gloeckner, WachtBossArt.Donnerfuerst, WachtBossArt.Engel })
         {
             var figur = _bild.BossFigur(art);
@@ -45,14 +49,32 @@ public sealed partial class WachtSpiel
             var ruheInvers = Enumerable.Range(0, sk.GetBoneCount()).Select(i => sk.GetBoneGlobalRest(i).AffineInverse()).ToArray();
             var pruefNeu = new Huellen(neu, koerper);
             var pruefAlt = new Huellen(alt, koerper);
+            // ARK-67 F3: Arme (Oberarm, Unterarm, Hand mit Fingern) duerfen nie durch Kutte, Gewand, Umhang oder Stola gehen (keine Kante des Arms
+            // schneidet den Stoff und reicht mehr als 1 cm dahinter); durch eine Aermeloeffnung oder daneben ist frei. Gegenprobe: die alte Form (Engel: Stola als Drehkasten), gleiche Bindung
+            var arme = Armkanten(sk, koerper);
+            // Ursache fuer Haende im Stoff: wie nah kommen Hand und Finger in jeder Bewegung an Rumpf und Beine (Ecke zu Ecke)? Liegt eine Hand
+            // naeher am Koerper als der Stoff (2 bis 4 cm Luft), muss sie durch jeden Stoff, der dort den Koerper deckt
+            var handEcken = arme.Hand.SelectMany(x => new[] { x.A, x.B }).Distinct().ToArray();
+            var rumpfBeine = new[] { "pelvis", "spine_01", "spine_02", "spine_03", "thigh_l", "thigh_r", "calf_l", "calf_r" }.Select(sk.FindBone).ToHashSet();
+            var rumpfEcken = Enumerable.Range(0, koerper.Ruhe.Length).Where(i => rumpfBeine.Contains(koerper.Haupt(i))).ToArray();
+            var formAlt = new Huellen(WachtBossGestalt.KleidMitDaten(art, sk, koerper, false, alteForm: true), koerper);
             foreach (var bewegung in KleidBewegungen(art))
             {
                 var laenge = _bild.BewegungLaenge(bewegung);
+                var (handNah, handUnter3) = (float.MaxValue, 0);
                 for (var s = 0; s < 24; s++)
                 {
                     var zeit = laenge * s / 24;
                     figur.HaltungFuerProbe(bewegung, zeit);
                     var lage = Enumerable.Range(0, sk.GetBoneCount()).Select(sk.GetBoneGlobalPose).ToArray();
+                    var rumpf = rumpfEcken.Select(i => koerper.Bei(i, lage)).ToArray();
+                    foreach (var h in handEcken)
+                    {
+                        var v = koerper.Bei(h, lage);
+                        var d = rumpf.Min(r => r.DistanceTo(v)) * mass;
+                        handNah = MathF.Min(handNah, d);
+                        if (d < 0.03f) { handUnter3++; }
+                    }
                     var n = pruefNeu.Messen(lage, ruheInvers, grenze);
                     var a = pruefAlt.Messen(lage, ruheInvers, grenze);
                     foreach (var (teil, (name, _, _)) in neu.Huellen)
@@ -63,7 +85,23 @@ public sealed partial class WachtSpiel
                         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{WachtWelt.Schluessel(art)};{bewegung};{zeit:0.00};{name};{gn};{dn};{tn * mass * 100:0.0};{da};{ta * mass * 100:0.0};{ln * mass * 100:0.0}"));
                         if (dn > 0) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: {WachtWelt.Schluessel(art)} {bewegung} {zeit:0.00} s: {dn} Ecken durch {name}, bis {tn * mass * 100:0.0} cm ({pruefNeu.Wo(teil, sk)})")); }
                     }
+                    foreach (var (teilName, kanten) in new[] { ("arm", arme.Arm), ("hand", arme.Hand) })
+                    {
+                        var an = pruefNeu.ArmeMessen(lage, ruheInvers, grenze, kanten);
+                        var aa = formAlt.ArmeMessen(lage, ruheInvers, grenze, kanten);
+                        // die alte Form hat andere Huellen (Engel: Gewand und Stola): ihre Schnitte zusammen, je Bewegung und Zeitpunkt
+                        var (da, ta) = (aa.Values.Sum(x => x.Innen), aa.Values.Select(x => x.Tiefe).DefaultIfEmpty(0).Max());
+                        if (teilName == "arm") { armAlt += da; } else { handAlt += da; }
+                        foreach (var (teil, (name, _, _)) in neu.Huellen)
+                        {
+                            var (gn, dn, tn) = an[teil];
+                            if (teilName == "arm") { armNeu += dn; } else { handNeu += dn; }
+                            aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{teilName};{WachtWelt.Schluessel(art)};{bewegung};{zeit:0.00};{name};{gn};{dn};{tn * mass * 100:0.0};{da};{ta * mass * 100:0.0}"));
+                            if (dn > 0) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: {WachtWelt.Schluessel(art)} {bewegung} {zeit:0.00} s: {dn} Kanten {(teilName == "arm" ? "des Arms" : "der Hand")} durch {name}, bis {tn * mass * 100:0.0} cm ({pruefNeu.Wo(teil, sk)})")); }
+                        }
+                    }
                 }
+                aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"hand_am_koerper;{WachtWelt.Schluessel(art)};{bewegung};kleinster Abstand Hand zu Rumpf/Beinen {handNah * 100:0.0} cm;Hand-Ecken naeher als 3 cm (24 Zeitpunkte) {handUnter3}"));
             }
             if (art == WachtBossArt.Engel) { ScheinPruefen(aus, fehler, figur, sk, koerper, mass); }
             // wie weit ein Fuss je Schritt vor und zurueck geht (Schrittweite im Modell), fuer das Tempo der Gehbewegung
@@ -83,8 +121,36 @@ public sealed partial class WachtSpiel
         }
         foreach (var f in fehler) { aus.WriteLine(f); }
         aus.WriteLine($"summe: neu {summeNeu} Durchstiche, alte Bindung (Gegenprobe) {summeAlt}");
-        aus.WriteLine(summeNeu == 0 && summeAlt > 0 ? "ok: kein Durchstich, Gegenprobe rot" : "FEHLER gesamt");
+        aus.WriteLine($"summe arme (Ober- und Unterarm): neu {armNeu} Kanten durch den Stoff, alte Form (Gegenprobe) {armAlt}");
+        aus.WriteLine($"summe haende (Hand und Finger): neu {handNeu} Kanten durch den Stoff, alte Form {handAlt}");
+        aus.WriteLine(summeNeu == 0 && summeAlt > 0 && armNeu == 0 && armAlt > 0 && handNeu == 0 ? "ok: kein Durchstich, weder Arm noch Hand durch den Stoff, Gegenproben rot" : "FEHLER gesamt");
         GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Kanten des Koerpers, deren beide Ecken am staerksten an einem Armknochen haengen (Oberarm und alles darunter), getrennt: Arm (Ober- und
+    /// Unterarm) und Hand (Hand und Finger; eine Kante mit einer Ecke an der Hand zaehlt zur Hand).
+    /// </summary>
+    private static ((int A, int B)[] Arm, (int A, int B)[] Hand) Armkanten(Skeleton3D sk, WachtBossGestalt.Koerper koerper)
+    {
+        bool Unter(int b, string[] namen)
+        {
+            var wurzeln = namen.Select(sk.FindBone).ToArray();
+            for (; b >= 0; b = sk.GetBoneParent(b)) { if (wurzeln.Contains(b)) { return true; } }
+            return false;
+        }
+        var arm = Enumerable.Range(0, koerper.Ruhe.Length).Select(i => Unter(koerper.Haupt(i), ["upperarm_l", "upperarm_r"])).ToArray();
+        var hand = Enumerable.Range(0, koerper.Ruhe.Length).Select(i => Unter(koerper.Haupt(i), ["hand_l", "hand_r"])).ToArray();
+        var kanten = new HashSet<(int, int)>();
+        for (var d = 0; d + 2 < koerper.Dreiecke.Length; d += 3)
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                var (a, b) = (koerper.Dreiecke[d + j], koerper.Dreiecke[d + ((j + 1) % 3)]);
+                if (arm[a] && arm[b]) { kanten.Add(a < b ? (a, b) : (b, a)); }
+            }
+        }
+        return ([.. kanten.Where(x => !hand[x.Item1] && !hand[x.Item2])], [.. kanten.Where(x => hand[x.Item1] || hand[x.Item2])]);
     }
 
     /// <summary>
@@ -148,10 +214,12 @@ public sealed partial class WachtSpiel
         private readonly HashSet<(long, long)> _rand = [];
         private readonly HashSet<long> _randEcke = [];
         private readonly Dictionary<int, List<int>> _durch = [];
+        private readonly Dictionary<int, (float Von, float Bis)> _stoffHoehe = [];
 
         /// <summary>Welche Knochen und wo (Hoehe im Ruhemodell, Winkel um die Achse) die durchstossenden Ecken der letzten Messung haben.</summary>
         public string Wo(int teil, Skeleton3D sk) => string.Join(", ", _durch.GetValueOrDefault(teil, []).GroupBy(i => sk.GetBoneName(_koerper.Haupt(i)))
-            .Select(g => string.Create(CultureInfo.InvariantCulture, $"{g.Key} {g.Count()} y {g.Average(i => _koerper.Ruhe[i].Y):0.00} w {g.Average(i => Mathf.RadToDeg(MathF.Atan2(_koerper.Ruhe[i].Z, _koerper.Ruhe[i].X))):0}")));
+            .Select(g => string.Create(CultureInfo.InvariantCulture, $"{g.Key} {g.Count()} y {g.Average(i => _koerper.Ruhe[i].Y):0.00} w {g.Average(i => Mathf.RadToDeg(MathF.Atan2(_koerper.Ruhe[i].Z, _koerper.Ruhe[i].X))):0}")))
+            + (_stoffHoehe.TryGetValue(teil, out var h) ? string.Create(CultureInfo.InvariantCulture, $"; Stoff in Ruhe y {h.Von:0.00} bis {h.Bis:0.00}") : "");
 
         private static long Schluessel(Vector3 p) => ((long)MathF.Round(p.X * 4000) * 73856093L) ^ ((long)MathF.Round(p.Y * 4000) * 19349663L) ^ ((long)MathF.Round(p.Z * 4000) * 83492791L);
 
@@ -183,6 +251,120 @@ public sealed partial class WachtSpiel
             }
         }
 
+        /// <summary>
+        /// Wie weit eine Ecke des Koerpers nach aussen ueber dem Stoff liegt (positiv = draussen, negativ = darunter), gemessen am naechsten Punkt der
+        /// Huelle entlang ihrer Richtung nach aussen; null, wenn der naechste Punkt auf dem Rand liegt (Saum, Oeffnung, Aermelloch).
+        /// </summary>
+        private float? Seite(Vector3 v, int[] dreiecke, Vector3[] stoff)
+        {
+            var (best, bd) = (-1, float.MaxValue);
+            var bary = Vector3.Zero;
+            foreach (var d in dreiecke)
+            {
+                var (q, u) = Naechster(v, stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]);
+                var dd = v.DistanceSquaredTo(q);
+                if (dd < bd) { (best, bd, bary) = (d, dd, u); }
+            }
+            if (best < 0) { return null; }
+            // liegt der naechste Punkt auf dem Rand der Huelle (Saum unten, Kapuzenoeffnung, Schlitz), ist die Ecke nicht unter dem Stoff
+            var null_ = (bary.X < 1e-4f ? 1 : 0) + (bary.Y < 1e-4f ? 1 : 0) + (bary.Z < 1e-4f ? 1 : 0);
+            Vector3[] e3 = [_k.Ecken[best * 3], _k.Ecken[(best * 3) + 1], _k.Ecken[(best * 3) + 2]];
+            if (null_ == 2)
+            {
+                var ecke = bary.X >= 1e-4f ? e3[0] : bary.Y >= 1e-4f ? e3[1] : e3[2];
+                if (_randEcke.Contains(Schluessel(ecke))) { return null; }
+            }
+            else if (null_ == 1)
+            {
+                var (p, q2) = bary.X < 1e-4f ? (e3[1], e3[2]) : bary.Y < 1e-4f ? (e3[0], e3[2]) : (e3[0], e3[1]);
+                var (x, y) = (Schluessel(p), Schluessel(q2));
+                if (_rand.Contains(x < y ? (x, y) : (y, x))) { return null; }
+            }
+            // Richtung nach aussen: am naechsten Punkt gemittelt ueber alle Dreiecke, die ihn teilen (Falz zwischen zwei Flaechen)
+            var punkt = (stoff[best * 3] * bary.X) + (stoff[(best * 3) + 1] * bary.Y) + (stoff[(best * 3) + 2] * bary.Z);
+            var normale = Vector3.Zero;
+            foreach (var d in dreiecke)
+            {
+                var (q, _) = Naechster(v, stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]);
+                if (v.DistanceSquaredTo(q) <= bd + 1e-8f) { normale += (stoff[(d * 3) + 1] - stoff[d * 3]).Cross(stoff[(d * 3) + 2] - stoff[d * 3]).Normalized() * _aussen[d]; }
+            }
+            if (normale.LengthSquared() < 1e-12f) { return null; }
+            return (v - punkt).Dot(normale.Normalized());
+        }
+
+        /// <summary>
+        /// ARK-67 F3: je Huelle wie viele Kanten der Arme (beide Ecken an einem Armknochen) in der Naehe des Stoffs liegen, wie viele durch eine Flaeche
+        /// des Stoffs gehen und dabei mehr als <paramref name="grenze"/> hinter ihn reichen (Durchstich, gleiche Grenze wie beim Koerper), und wie tief.
+        /// Ein Arm durch eine Aermeloeffnung oder neben dem Stoff schneidet ihn nie. Die Tiefe misst, wie weit Ecken des Arms hinter der geschnittenen
+        /// Flaeche liegen (senkrecht zu ihr, nur Ecken, die auf die Flaeche fallen, bis 25 cm): eine Hand, die den Stoff nur streift, bleibt unter der Grenze.
+        /// </summary>
+        public Dictionary<int, (int Geprueft, int Innen, float Tiefe)> ArmeMessen(Transform3D[] lage, Transform3D[] ruheInvers, float grenze, (int A, int B)[] kanten)
+        {
+            var stoff = new Vector3[_k.Ecken.Length];
+            for (var e = 0; e < stoff.Length; e++) { stoff[e] = _k.Bei(e, lage, ruheInvers); }
+            var leib = new Dictionary<int, Vector3>();
+            foreach (var (a, b) in kanten)
+            {
+                if (!leib.ContainsKey(a)) { leib[a] = _koerper.Bei(a, lage); }
+                if (!leib.ContainsKey(b)) { leib[b] = _koerper.Bei(b, lage); }
+            }
+            var armEcken = leib.ToArray();
+            var ergebnis = new Dictionary<int, (int, int, float)>();
+            foreach (var (teil, dreiecke) in _dreiecke)
+            {
+                var (geprueft, durch, tiefe) = (0, 0, 0f);
+                var welche = _durch[teil] = [];
+                var kasten = dreiecke.Select(d => new Aabb(stoff[d * 3], Vector3.Zero).Expand(stoff[(d * 3) + 1]).Expand(stoff[(d * 3) + 2]).Grow(0.002f)).ToArray();
+                var (min, max) = (kasten[0].Position, kasten[0].End);
+                foreach (var k in kasten) { (min, max) = (min.Min(k.Position), max.Max(k.End)); }
+                var tiefeJe = new Dictionary<int, (float Tiefe, int Ecke)>();
+                _stoffHoehe.Remove(teil);
+                foreach (var (a, b) in kanten)
+                {
+                    var (p, q) = (leib[a], leib[b]);
+                    var (lo, hi) = (p.Min(q), p.Max(q));
+                    if (hi.X < min.X || hi.Y < min.Y || hi.Z < min.Z || lo.X > max.X || lo.Y > max.Y || lo.Z > max.Z) { continue; }
+                    geprueft++;
+                    for (var n = 0; n < dreiecke.Length; n++)
+                    {
+                        var k = kasten[n];
+                        if (hi.X < k.Position.X || hi.Y < k.Position.Y || hi.Z < k.Position.Z || lo.X > k.End.X || lo.Y > k.End.Y || lo.Z > k.End.Z) { continue; }
+                        var d = dreiecke[n];
+                        if (Geometry3D.SegmentIntersectsTriangle(p, q, stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]).VariantType == Variant.Type.Nil) { continue; }
+                        if (!tiefeJe.TryGetValue(d, out var t)) { t = tiefeJe[d] = Hinter(d, stoff, armEcken); }
+                        if (t.Tiefe <= grenze) { continue; }
+                        tiefe = MathF.Max(tiefe, t.Tiefe);
+                        var hy = _k.Ecken[d * 3].Y;
+                        _stoffHoehe[teil] = _stoffHoehe.TryGetValue(teil, out var alt) ? (MathF.Min(alt.Von, hy), MathF.Max(alt.Bis, hy)) : (hy, hy);
+                        durch++;
+                        welche.Add(t.Ecke);
+                        break;
+                    }
+                }
+                ergebnis[teil] = (geprueft, durch, tiefe);
+            }
+            return ergebnis;
+        }
+
+        /// <summary>Wie weit Ecken des Arms hinter einem Dreieck des Stoffs liegen (innen, senkrecht, nur was auf das Dreieck faellt, bis 25 cm).</summary>
+        private (float Tiefe, int Ecke) Hinter(int d, Vector3[] stoff, KeyValuePair<int, Vector3>[] arm)
+        {
+            var (a, b, c) = (stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]);
+            var n = (b - a).Cross(c - a).Normalized() * _aussen[d];
+            var (best, ecke) = (0f, -1);
+            foreach (var (i, v) in arm)
+            {
+                var sd = (v - a).Dot(n);
+                if (sd >= 0 || sd < -0.25f || -sd <= best) { continue; }
+                var (_, anteil) = Naechster(v - (n * sd), a, b, c);
+                var auf = v - (n * sd);
+                var punkt = (a * anteil.X) + (b * anteil.Y) + (c * anteil.Z);
+                if (auf.DistanceTo(punkt) > 0.005f) { continue; }
+                (best, ecke) = (-sd, i);
+            }
+            return (best, ecke);
+        }
+
         /// <summary>Je Huelle: wie viele Ecken geprueft, wie viele durchstossen, wie tief (Meter im Modell), Abstand Koerper-Stoff (90 von 100 naeher).</summary>
         public Dictionary<int, (int Geprueft, int Durch, float Tiefe, float Abstand)> Messen(Transform3D[] lage, Transform3D[] ruheInvers, float grenze)
         {
@@ -193,44 +375,13 @@ public sealed partial class WachtSpiel
             {
                 var (durch, tiefe, abstaende, geprueft) = (0, 0f, new List<float>(), 0);
                 var welche = _durch[teil] = [];
+                _stoffHoehe.Remove(teil);
                 var leib = _ecken[teil].Select(i => _koerper.Bei(i, lage)).ToArray();
                 for (var n = 0; n < leib.Length; n++)
                 {
                     var (i, v) = (_ecken[teil][n], leib[n]);
-                    var (best, bd) = (-1, float.MaxValue);
-                    var bary = Vector3.Zero;
-                    foreach (var d in dreiecke)
-                    {
-                        var (q, u) = Naechster(v, stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]);
-                        var dd = v.DistanceSquaredTo(q);
-                        if (dd < bd) { (best, bd, bary) = (d, dd, u); }
-                    }
-                    if (best < 0) { continue; }
-                    // liegt der naechste Punkt auf dem Rand der Huelle (Saum unten, Kapuzenoeffnung, Schlitz), ist die Ecke nicht unter dem Stoff
-                    var null_ = (bary.X < 1e-4f ? 1 : 0) + (bary.Y < 1e-4f ? 1 : 0) + (bary.Z < 1e-4f ? 1 : 0);
-                    Vector3[] e3 = [_k.Ecken[best * 3], _k.Ecken[(best * 3) + 1], _k.Ecken[(best * 3) + 2]];
-                    if (null_ == 2)
-                    {
-                        var ecke = bary.X >= 1e-4f ? e3[0] : bary.Y >= 1e-4f ? e3[1] : e3[2];
-                        if (_randEcke.Contains(Schluessel(ecke))) { continue; }
-                    }
-                    else if (null_ == 1)
-                    {
-                        var (p, q2) = bary.X < 1e-4f ? (e3[1], e3[2]) : bary.Y < 1e-4f ? (e3[0], e3[2]) : (e3[0], e3[1]);
-                        var (x, y) = (Schluessel(p), Schluessel(q2));
-                        if (_rand.Contains(x < y ? (x, y) : (y, x))) { continue; }
-                    }
-                    // Richtung nach aussen: am naechsten Punkt gemittelt ueber alle Dreiecke, die ihn teilen (Falz zwischen zwei Flaechen)
-                    var punkt = (stoff[best * 3] * bary.X) + (stoff[(best * 3) + 1] * bary.Y) + (stoff[(best * 3) + 2] * bary.Z);
-                    var normale = Vector3.Zero;
-                    foreach (var d in dreiecke)
-                    {
-                        var (q, _) = Naechster(v, stoff[d * 3], stoff[(d * 3) + 1], stoff[(d * 3) + 2]);
-                        if (v.DistanceSquaredTo(q) <= bd + 1e-8f) { normale += (stoff[(d * 3) + 1] - stoff[d * 3]).Cross(stoff[(d * 3) + 2] - stoff[d * 3]).Normalized() * _aussen[d]; }
-                    }
-                    if (normale.LengthSquared() < 1e-12f) { continue; }
+                    if (Seite(v, dreiecke, stoff) is not { } sd) { continue; }
                     geprueft++;
-                    var sd = (v - punkt).Dot(normale.Normalized());
                     if (sd > grenze) { durch++; tiefe = MathF.Max(tiefe, sd); welche.Add(i); }
                 }
                 // haengt der Stoff am Koerper? je Dreieck der Huelle der Abstand seiner Mitte zur naechsten bedeckten Ecke des Koerpers
