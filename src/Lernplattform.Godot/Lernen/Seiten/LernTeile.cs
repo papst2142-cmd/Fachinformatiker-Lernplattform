@@ -21,31 +21,22 @@ internal static class LernTeile
         return k;
     }
 
-    /// <summary>Schrift.KopfKarte der App: Karte mit Kopf (Strich 4x14 in akzent, Titel 11 fett GROSS in akzent, Unter 11 muted), Abstand 12.</summary>
+    /// <summary>
+    /// Schrift.KopfKarte der App: Karte mit Kopf (Strich 4x14 in akzent, Titel 11 fett GROSS in akzent, Unter 11 muted), Abstand 12.
+    /// Kopf wie Schrift.KartenKopf (<see cref="KartenKopf"/>): nebeneinander Titel 3/5, Unter 2/5 rechts; ab Faktor 1,3 oder wenn ein
+    /// Wort nicht in seine Spalte passt untereinander (Unter links unter dem Titel, Strich auf Hoehe der ersten Titelzeile).
+    /// </summary>
     public static PanelContainer KopfKarte(Palette p, string titel, string? unter, Control inhalt, string akzent = "accent", bool oben = false)
     {
-        var kopf = new HBoxContainer();
-        kopf.AddThemeConstantOverride("separation", 8);
-        var strich = new ColorRect { Color = AppStil.F(p, akzent), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        kopf.AddChild(strich);
-        var t = AppStil.Zeile(Beschriftungen.Gross(titel), 11, true, AppStil.F(p, akzent));
-        kopf.AddChild(t);
-        if (oben)
-        {
-            // App (oben: breit): Strich und Titel oben, wenn der Untertitel umbricht
-            strich.SizeFlagsVertical = t.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
-            strich.CustomMinimumSize = new Vector2(4, 14);
-            t.VerticalAlignment = VerticalAlignment.Top;
-        }
+        var strich = new ColorRect { Color = AppStil.F(p, akzent), CustomMinimumSize = new Vector2(4, 14) };
+        var t = AppStil.Text(Beschriftungen.Gross(titel), 11, true, AppStil.F(p, akzent));
+        Label? u = null;
         if (!string.IsNullOrEmpty(unter))
         {
-            var u = AppStil.Text(unter, 11, false, AppStil.F(p, "muted"));
-            u.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            u.HorizontalAlignment = HorizontalAlignment.Right;
-            kopf.AddChild(u);
+            u = AppStil.Text(unter, 11, false, AppStil.F(p, "muted"));
         }
         var stapel = AppStil.Stapel(12);
-        stapel.AddChild(kopf);
+        stapel.AddChild(new KartenKopf(strich, t, u, oben));
         stapel.AddChild(inhalt);
         return AppStil.Karte(stapel, p);
     }
@@ -62,9 +53,19 @@ internal static class LernTeile
 
     /// <summary>LernTeile.Themenliste der App: Aufklappliste mindestens 260 breit, card_alt, Rand 1 (60 % text), Ecken 4.</summary>
     /// <param name="fluent">Flaeche wie die Fluent-ComboBox ohne eigene Farbe (Optionen > Rahmenplan, <see cref="FluentFlaeche"/>).</param>
-    public static OptionButton Themenliste(Palette p, string name, bool fluent = false)
+    /// <param name="begrenzt">
+    /// U2 (Layoutprobe schmal 384): wie die ComboBox der App so breit wie der gewaehlte Eintrag (mindestens 260) und hoechstens so breit
+    /// wie der Platz; dafuer in einen <see cref="Begrenzer"/> setzen (<see cref="Begrenzt(OptionButton)"/>). Ohne: Godot-Art, so breit
+    /// wie der laengste Eintrag (schiebt im schmalen Aufbau die Seite ueber den Rand).
+    /// </param>
+    public static OptionButton Themenliste(Palette p, string name, bool fluent = false, bool begrenzt = false)
     {
         var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin, AccessibilityName = name };
+        if (begrenzt)
+        {
+            liste.FitToLongestItem = false;
+            liste.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;   // Mindestbreite ohne Text, die Breite setzt der Begrenzer
+        }
         var rand = p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
         AppStil.Flaechen(liste, AppStil.Kasten(fluent ? FluentFlaeche(p) : AppStil.F(p, "card_alt"), rand, 1, 4, 11, 5));
         AppStil.SchriftFarbe(liste, AppStil.F(p, "text"));
@@ -82,7 +83,9 @@ internal static class LernTeile
     /// 10/5, Hoehe 32, Schrift Normal; links ausgerichtet, so breit wie Platzhalter oder Text (mindestens, hoechstens), im Fokus Rand 2 Akzent.
     /// </summary>
     /// <param name="fluent">Flaeche wie die Fluent-TextBox ohne eigene Farbe (Optionen, <see cref="FluentFlaeche"/>).</param>
-    public static LineEdit Feld(Palette p, string platzhalter, int mindestens, int hoechstens, bool fluent = false)
+    /// <param name="begrenzt">U2 (Layoutprobe schmal 384): Wunschbreite nur als Meta "wunsch", Mindestbreite <paramref name="mindestens"/>;
+    /// in einen <see cref="Begrenzer"/> setzen (<see cref="Begrenzt(LineEdit)"/>), der hoechstens den Platz gibt wie die App.</param>
+    public static LineEdit Feld(Palette p, string platzhalter, int mindestens, int hoechstens, bool fluent = false, bool begrenzt = false)
     {
         var feld = new LineEdit { PlaceholderText = platzhalter, AccessibilityName = platzhalter, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         AppStil.Schrift(feld, AppStil.Normal, false);
@@ -100,11 +103,41 @@ internal static class LernTeile
             var schrift = AppStil.Schrift(AppStil.Normal, false);
             var text = string.IsNullOrEmpty(feld.Text) ? platzhalter : feld.Text;
             var b = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, AppStil.G(AppStil.Normal)).X + 22 + 2;
-            feld.CustomMinimumSize = new Vector2(Mathf.Clamp(Mathf.Ceil(b), mindestens, hoechstens), 32);
+            var wunsch = Mathf.Clamp(Mathf.Ceil(b), mindestens, hoechstens);
+            if (begrenzt)
+            {
+                feld.SetMeta("wunsch", wunsch);
+                feld.CustomMinimumSize = new Vector2(mindestens, 32);
+                (feld.GetParent() as Begrenzer)?.QueueSort();
+                return;
+            }
+            feld.CustomMinimumSize = new Vector2(wunsch, 32);
         }
         feld.TextChanged += _ => Breite();
         Breite();
         return feld;
+    }
+
+    /// <summary>Feld (mit <c>begrenzt</c> gebaut) im Begrenzer: so breit wie gewuenscht, hoechstens der Platz.</summary>
+    public static Begrenzer Begrenzt(LineEdit feld) => new(feld, () => (float)feld.GetMeta("wunsch", 0f));
+
+    /// <summary>
+    /// Themenliste (mit <c>begrenzt</c> gebaut) im Begrenzer: Wunschbreite wie die ComboBox der App = gewaehlter Text plus Innenabstand
+    /// und Pfeil, mindestens 260.
+    /// </summary>
+    public static Begrenzer Begrenzt(OptionButton liste)
+    {
+        var b = new Begrenzer(liste, () =>
+        {
+            var schrift = liste.GetThemeFont("font");
+            var groesse = liste.GetThemeFontSize("font_size");
+            var flaeche = liste.GetThemeStylebox("normal");
+            var text = schrift.GetStringSize(liste.Text, HorizontalAlignment.Left, -1, groesse).X;
+            var pfeil = liste.GetThemeIcon("arrow").GetWidth() + liste.GetThemeConstant("arrow_margin");
+            return Math.Max(260, Mathf.Ceil(text + flaeche.GetMinimumSize().X + pfeil));
+        });
+        liste.ItemSelected += _ => b.QueueSort();
+        return b;
     }
 
     /// <summary>Flaeche einer Fluent-TextBox ohne eigene Farbe, am Bild der App gemessen: hell 70 % Weiss, dunkel 40 % Schwarz ueber dem Grund.</summary>
@@ -250,5 +283,154 @@ internal sealed partial class OptionenListe : VBoxContainer
         {
             w.ButtonPressed = true;
         }
+    }
+}
+
+/// <summary>
+/// Gegenstueck zu HorizontalAlignment="Left" der App: Avalonia gibt einem Feld seine Wunschbreite, hoechstens aber den Platz. Godot kennt
+/// nur eine Mindestbreite, die sich bis zum Fenster durchschiebt (Layoutprobe schmal 384: Regel 4 "ragt ueber den Rand"). Der Begrenzer
+/// fuellt die Breite, setzt das Kind links mit min(Wunsch, Platz) und ist so hoch wie das Kind; versteckt sich mit dem Kind.
+/// </summary>
+internal sealed partial class Begrenzer : Container
+{
+    private readonly Control _kind;
+    private readonly Func<float> _wunsch;
+
+    public Begrenzer(Control kind, Func<float> wunsch)
+    {
+        _kind = kind;
+        _wunsch = wunsch;
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        MouseFilter = MouseFilterEnum.Pass;
+        AddChild(kind);
+        Visible = kind.Visible;
+        kind.VisibilityChanged += () => Visible = kind.Visible;
+    }
+
+    public override Vector2 _GetMinimumSize() => _kind.GetCombinedMinimumSize();
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationSortChildren)
+        {
+            FitChildInRect(_kind, new Rect2(0, 0, Math.Min(_wunsch(), Size.X), Size.Y));
+        }
+    }
+}
+
+/// <summary>
+/// Schrift.KartenKopf der App als Godot-Behaelter: Strich (4), Titel und Unterschrift mit je 8 Abstand. Nebeneinander (Spalten 3* und 2*,
+/// Unter rechtsbuendig) bis Faktor 1,3 (<c>UntereinanderAb</c>), sonst oder wenn das laengste Wort von Titel oder Unter nicht in seine
+/// Spalte passt untereinander (Zeilenabstand 2, Unter linksbuendig), damit nie ein Wort mitten getrennt wird (Layoutpruefung Regel 1).
+/// </summary>
+internal sealed partial class KartenKopf : Container
+{
+    private const float Abstand = 8;
+    private const double UntereinanderAb = 1.3;
+    private readonly ColorRect _strich;
+    private readonly Label _titel;
+    private readonly Label? _unter;
+    private readonly bool _oben;
+
+    public KartenKopf(ColorRect strich, Label titel, Label? unter, bool oben)
+    {
+        (_strich, _titel, _unter, _oben) = (strich, titel, unter, oben);
+        AddChild(strich);
+        AddChild(titel);
+        if (unter is not null)
+        {
+            AddChild(unter);
+        }
+    }
+
+    private static float LaengstesWort(Label l)
+    {
+        var schrift = l.GetThemeFont("font");
+        var groesse = l.GetThemeFontSize("font_size");
+        return l.Text.Split([' ', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => schrift.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X).DefaultIfEmpty(0).Max();
+    }
+
+    private bool Untereinander(float breite)
+    {
+        if (_unter is null)
+        {
+            return false;
+        }
+        if (AppStil.Faktor >= UntereinanderAb)
+        {
+            return true;
+        }
+        var (bt, bu) = Spalten(breite - _strich.CustomMinimumSize.X);
+        return bt > 0 && (LaengstesWort(_titel) > Mathf.Round(bt) || LaengstesWort(_unter) > Mathf.Round(bu));
+    }
+
+    /// <summary>
+    /// Breiten nebeneinander: Titel hoechstens 3/5 (wie die App, Spalte 3*), aber nur so breit wie sein Text; Unter den Rest. Godot
+    /// setzt Roboto auf ganze Bildpunkte und braucht fuer ein Wort bis 1 Punkt mehr als Avalonia; mit der starren 2/5-Spalte stuende
+    /// "Prüfungstrainer gesamt" (Dashboard, Erfolgsquote) schon bei normaler Schrift untereinander, die App zeigt es daneben.
+    /// </summary>
+    private (float Titel, float Unter) Spalten(float rest)
+    {
+        var schrift = _titel.GetThemeFont("font");
+        var text = schrift.GetStringSize(_titel.Text, HorizontalAlignment.Left, -1, _titel.GetThemeFontSize("font_size")).X;
+        var bt = Math.Min(rest * 3 / 5 - Abstand, Mathf.Ceil(text));
+        return (bt, rest - 2 * Abstand - bt);
+    }
+
+    private static float Hoehe(Control k, float breite)
+    {
+        if (!Mathf.IsEqualApprox(k.Size.X, breite))
+        {
+            k.Size = new Vector2(breite, k.Size.Y);
+        }
+        return k.GetCombinedMinimumSize().Y;
+    }
+
+    /// <summary>Lage von Titel und Unter: (Titel-Rechteck, Unter-Rechteck, Gesamthoehe).</summary>
+    private (Rect2 Titel, Rect2 Unter, float Hoehe, bool Untereinander) Rechnen(float breite)
+    {
+        var links = _strich.CustomMinimumSize.X + Abstand;
+        var rest = Math.Max(0, breite - _strich.CustomMinimumSize.X);
+        if (_unter is null)
+        {
+            var h = Math.Max(14, Hoehe(_titel, rest - Abstand));
+            return (new Rect2(links, 0, rest - Abstand, h), default, h, false);
+        }
+        if (Untereinander(breite))
+        {
+            var ht = Hoehe(_titel, rest - Abstand);
+            var hu = Hoehe(_unter, rest - Abstand);
+            return (new Rect2(links, 0, rest - Abstand, ht), new Rect2(links, ht + 2, rest - Abstand, hu), ht + 2 + hu, true);
+        }
+        var (bt, bu) = Spalten(rest);
+        var h1 = Hoehe(_titel, bt);
+        var h2 = Hoehe(_unter, bu);
+        var hoehe = Math.Max(14, Math.Max(h1, h2));
+        // wie die App (Bild Dashboard "Erfolgsquote"): bricht nur das Unter um, steht der Titel auf Hoehe der ersten Zeile
+        return (new Rect2(links, 0, bt, Math.Max(14, h1)), new Rect2(links + bt + Abstand, 0, bu, hoehe), hoehe, false);
+    }
+
+    public override Vector2 _GetMinimumSize() => Size.X <= 0 ? new Vector2(0, 14) : new Vector2(0, Rechnen(Size.X).Hoehe);
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationSortChildren)
+        {
+            return;
+        }
+        var (titel, unter, hoehe, untereinander) = Rechnen(Size.X);
+        var obenBuendig = untereinander || _oben;
+        _titel.VerticalAlignment = obenBuendig ? VerticalAlignment.Top : VerticalAlignment.Center;
+        FitChildInRect(_titel, titel);
+        if (_unter is not null)
+        {
+            _unter.HorizontalAlignment = untereinander ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            _unter.VerticalAlignment = _oben ? VerticalAlignment.Top : VerticalAlignment.Center;
+            FitChildInRect(_unter, unter);
+        }
+        // Strich mittig zur ersten Titelzeile (tick_top), sonst mittig zur Zeile
+        var y = obenBuendig ? Math.Max(0, MathF.Round((float)((11 * AppStil.Faktor * 1.17 - 14) / 2), 1)) : (titel.Size.Y - 14) / 2;
+        FitChildInRect(_strich, new Rect2(0, y, 4, 14));
     }
 }

@@ -145,7 +145,7 @@ internal sealed partial class KarteikartenSeite : ScrollContainer, ISeiteGeladen
             KartenTexte.Alle, f => Mit(k => k.SetzeFachbereich(f)));
         _status = new PillenReihe(_p, KartenTexte.StatusReiter, FragenStatus.Alle, s => Mit(k => k.SetzeStatus(s)));
         _modus = new PillenReihe(_p, KartenTexte.Modi, KartenTexte.Freitext, m => Mit(k => k.SetzeModus(m)));
-        _themen = LernTeile.Themenliste(_p, KartenTexte.Thema);
+        _themen = LernTeile.Themenliste(_p, KartenTexte.Thema, begrenzt: true);
         _themen.ItemSelected += i =>
         {
             if (!_themenSetzen && i >= 0)
@@ -156,7 +156,7 @@ internal sealed partial class KarteikartenSeite : ScrollContainer, ISeiteGeladen
         };
         _zaehltext = AppStil.Text("", AppStil.Klein, false, F("muted"));
         _liste.AddChild(KarteMit(_p, 6, LernTeile.Beschriftung(KartenTexte.Fachbereich, _p), _bereich, LernTeile.Beschriftung(KartenTexte.Status, _p), _status,
-            LernTeile.Beschriftung(KartenTexte.Thema, _p), _themen, _zaehltext, LernTeile.Beschriftung(KartenTexte.Lernmodus, _p), _modus));
+            LernTeile.Beschriftung(KartenTexte.Thema, _p), LernTeile.Begrenzt(_themen), _zaehltext, LernTeile.Beschriftung(KartenTexte.Lernmodus, _p), _modus));
 
         _untertitel = AppStil.Text("", AppStil.Klein, false, F("accent"));
         _statuszeile = AppStil.Text("", AppStil.Klein, true, F("muted"));

@@ -442,7 +442,10 @@ internal sealed partial class LerntageRasterFeld : Control
     {
         _monat = monat;
         var kopf = Bild.Mass("M", 11, false).Y;
-        CustomMinimumSize = new Vector2(7 * AppStil.M(28), kopf + monat.Wochen.Count * AppStil.M(32));
+        // Breite wie Avalonia: die App wuenscht 7 Kreise, bekommt aber im Stapel nur den Platz (Stretch) und zeichnet die Spalten mit
+        // mindestens Kreisbreite (SternSpalten). Eine Godot-Mindestbreite schoebe im schmalen Aufbau ab "Extra gross" die ganze Seite
+        // ueber den Rand (Layoutprobe Regel 4), darum nur die Hoehe als Mindestmass.
+        CustomMinimumSize = new Vector2(0, kopf + monat.Wochen.Count * AppStil.M(32));
         AccessibilityName = monat.Titel;
         QueueRedraw();
     }
@@ -453,10 +456,10 @@ internal sealed partial class LerntageRasterFeld : Control
         {
             return;
         }
-        var spalte = Size.X / 7;
         var kopf = Bild.Mass("M", 11, false).Y;
         var zeile = AppStil.M(32);
         var kreis = AppStil.M(28);
+        var spalte = Math.Max(Size.X / 7, kreis);
         for (var i = 0; i < 7; i++)
         {
             var n = Namen[i].ToString();
