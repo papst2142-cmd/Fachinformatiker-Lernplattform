@@ -38,6 +38,7 @@ public partial class LernStart : Control
 
     public override async void _Ready()
     {
+        BildProbe.Bereit();   // EE-W28 Punkt 3: nur mit LERNPLATTFORM_BILD_PROBE
         _args = ProbeArgumente.Lesen();
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
         // Farbwelt der App, Freitextfeld, am Handy/Tablet der Weg der App (AP1); Nico tippt selbst, die Zeiten gehen in den Bericht

@@ -216,6 +216,33 @@ public sealed class EinzelstartTests : IDisposable
         Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
     }
 
+    /// <summary>EE-W28 Punkt 4 (Probe C, Lauf 51957588821): endet das laufende Programm, ohne das Signal zu beantworten (es endete
+    /// zwischen zwei Abfragen), nimmt der zweite Start die Sperre, sobald sie frei ist, und wartet nicht die Antwortzeit ab
+    /// (hier 10 s; vorher kam der Start erst danach). Gegenprobe: solange die Sperre belegt ist, wartet er weiter.</summary>
+    [Fact]
+    public async Task SperreFreiOhneAntwort_GleichGenommen()
+    {
+        Assert.True(Einzelstart.Beanspruchen(_ordner.Pfad));
+        Einzelstart.Uebernehmen();   // niemand beantwortet Signale
+        var zweiter = EinzelstartProbe.Beanspruchen(_ordner.Pfad, 10, 25);
+        var uhr = Stopwatch.StartNew();
+        while (Wartende().Length == 0 && uhr.Elapsed < TimeSpan.FromSeconds(60))
+        {
+            Thread.Sleep(20);
+        }
+        Assert.NotEmpty(Wartende());
+        await Task.Delay(1500, TestContext.Current.CancellationToken);
+        Assert.False(zweiter.IsCompleted);   // Gegenprobe: Sperre belegt, keine Antwort = weiter warten
+        Einzelstart.FuerTests(text => _fehlerlog.Add(text));   // Prozessende ohne Antwort: Sperre frei
+        var frei = Stopwatch.StartNew();
+        var zeilen = await zweiter;
+        Assert.True(frei.Elapsed < TimeSpan.FromSeconds(3), "Sperre gleich genommen, nicht erst nach der Antwortzeit (10 s)");
+        Assert.Equal("ERGEBNIS start gesperrt", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT " + Einzelstart.AntwortFreiGeworden, zeilen);
+        Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
+        Assert.Empty(Wartende());
+    }
+
     /// <summary>Keine Antwort, Sperre bleibt belegt: Start ohne Sperre mit einem Eintrag in fehler.log, der den Halter nennt.</summary>
     [Fact]
     public async Task OhneAntwortStartOhneSperre()

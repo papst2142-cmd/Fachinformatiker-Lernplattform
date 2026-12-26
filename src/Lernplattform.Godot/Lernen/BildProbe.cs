@@ -3,37 +3,18 @@ using System.Globalization;
 namespace Lernplattform.GodotLernen;
 
 /// <summary>
-/// Eine Engine, U1 erster Start (Weisung EE-W27, Plan EE-18 Abschnitt 2): Probezeile beim ersten gezeichneten Bild des
-/// Startbildschirms. Von aussen (Bild des Fensters) taugt der Messweg fuer Godot nicht, weil die Stadt sich dauernd bewegt.
-/// Ohne die Umgebung <c>LERNPLATTFORM_BILD_PROBE</c> tut die Probe nichts (Programm unveraendert). Mit ihr oeffnet das
-/// Programm den Startbildschirm "Lernen | Spielen" (wie spaeter die eine App) und schreibt beim ersten fertigen Bild eine Zeile
-/// <c>BILD godot_ms=… epoch=…</c> in die genannte Datei (vollstaendiger Pfad): Zeit seit Start des Godot-Prozesses und die
-/// Uhrzeit in Millisekunden seit 1970 (UTC), damit die Probe die Zeit seit dem Start des Starters ausrechnen kann.
+/// Eine Engine, U1 erster Start (Weisung EE-W27, Plan EE-18 Abschnitt 2): Probezeilen am Startbildschirm, geschrieben ueber
+/// <see cref="Core.Diagnose.BildProbe"/> (dieselbe Zeile wie in der heutigen App). Von aussen (Bild des Fensters) taugte der
+/// Messweg fuer Godot nicht, weil die Stadt sich dauernd bewegt. Nur mit der Umgebung <c>LERNPLATTFORM_BILD_PROBE</c> oeffnet
+/// das Programm den Startbildschirm "Lernen | Spielen" (wie spaeter die eine App) und schreibt <c>BEREIT</c> beim Beginn und
+/// <c>BILD godot_ms=…</c> beim ersten fertigen Bild (Zeit seit Start des Godot-Prozesses); ohne sie ist es unveraendert.
 /// </summary>
 internal static class BildProbe
 {
-    public const string Umgebung = "LERNPLATTFORM_BILD_PROBE";
+    public static bool Aktiv => Core.Diagnose.BildProbe.Aktiv;
 
-    public static bool Aktiv => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable(Umgebung));
+    /// <summary>EE-W28 Punkt 3: Beginn des Startbildschirms (Godot und .NET sind da), um die Zeit bis zum Bild zu teilen.</summary>
+    public static void Bereit() => Core.Diagnose.BildProbe.Zeile("BEREIT");
 
-    public static void Schreiben(double godotMs)
-    {
-        var datei = System.Environment.GetEnvironmentVariable(Umgebung);
-        if (string.IsNullOrEmpty(datei))
-        {
-            return;
-        }
-        try
-        {
-            File.AppendAllText(datei, "BILD godot_ms=" + godotMs.ToString("0", CultureInfo.InvariantCulture)
-                + " epoch=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) + "\n");
-        }
-        catch (IOException)
-        {
-            // nur Probe: eine nicht schreibbare Datei aendert am Programm nichts
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-    }
+    public static void Schreiben(double godotMs) => Core.Diagnose.BildProbe.Zeile("BILD godot_ms=" + godotMs.ToString("0", CultureInfo.InvariantCulture));
 }

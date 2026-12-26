@@ -47,7 +47,7 @@ while ((Get-Date) -lt $ende) {
     $bild = "BILD unruhig"
     try {
       $h = $f.MainWindowHandle; $r = New-Object Fensterbild+RECT
-      $letzt = ""; $zuletzt = Get-Date; $wechsel = 0; $bende = (Get-Date).AddSeconds(20)
+      $letzt = ""; $zuletzt = Get-Date; $wechsel = 0; $zwei = ""; $t2 = $null; $bende = (Get-Date).AddSeconds(20)
       while ((Get-Date) -lt $bende) {
         $jetzt = Get-Date
         [void][Fensterbild]::GetWindowRect($h, [ref]$r); $w = $r.R - $r.L; $hh = $r.U - $r.O
@@ -55,10 +55,19 @@ while ((Get-Date) -lt $ende) {
           $bmp = New-Object System.Drawing.Bitmap $w, $hh; $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
           [void][Fensterbild]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose()
           $sb = New-Object System.Text.StringBuilder
-          for ($y = 0; $y -lt 18; $y++) { for ($x = 0; $x -lt 32; $x++) { [void]$sb.Append($bmp.GetPixel([int](($x + 0.5) * $w / 32), [int](($y + 0.5) * $hh / 18)).ToArgb()) } }
+          for ($y = 0; $y -lt 18; $y++) { for ($x = 0; $x -lt 32; $x++) { [void]$sb.Append($bmp.GetPixel([int](($x + 0.5) * $w / 32), [int](($y + 0.5) * $hh / 18)).ToArgb()).Append(',') } }
           $bmp.Dispose(); $neu = $sb.ToString()
-          if ($neu -ne $letzt) { $letzt = $neu; $zuletzt = $jetzt; $wechsel++ }
-          elseif (($jetzt - $zuletzt).TotalSeconds -ge 3) { $bild = "BILD bild_ms=$([int]($zuletzt - $s.StartTime).TotalMilliseconds) wechsel=$wechsel"; break }
+          if ($neu -ne $letzt) { $letzt = $neu; $zuletzt = $jetzt; $wechsel++; if ($wechsel -eq 2) { $zwei = $neu; $t2 = $jetzt } }
+          elseif (($jetzt - $zuletzt).TotalSeconds -ge 3) {
+            $bild = "BILD bild_ms=$([int]($zuletzt - $s.StartTime).TotalMilliseconds) wechsel=$wechsel"
+            # EE-W28 Punkt 3: bei mehr als zwei Wechseln, wo sich das Bild nach dem ersten Bild noch aendert (Zellen 32x18)
+            if ($wechsel -ge 3 -and $t2) {
+              $a = $zwei.Split(','); $b = $letzt.Split(','); $xs = @(); $ys = @()
+              for ($i = 0; $i -lt 576; $i++) { if ($a[$i] -ne $b[$i]) { $xs += ($i % 32); $ys += [int][math]::Floor($i / 32) } }
+              if ($xs.Count -gt 0) { $bild += " zweites_ms=$([int]($t2 - $s.StartTime).TotalMilliseconds) spaeter_anders=x$(($xs | Measure-Object -Minimum).Minimum)-$(($xs | Measure-Object -Maximum).Maximum)/y$(($ys | Measure-Object -Minimum).Minimum)-$(($ys | Measure-Object -Maximum).Maximum) zellen=$($xs.Count)" }
+            }
+            break
+          }
         }
         Start-Sleep -Milliseconds 50
       }
@@ -72,12 +81,21 @@ while ((Get-Date) -lt $ende) {
 PS
 fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 | tr -d '\r'; }
 # EE-W27 (Plan EE-18 Abschnitt 2): Godot schreibt beim ersten fertigen Bild des Startbildschirms selbst eine Zeile
-# (LERNPLATTFORM_BILD_PROBE, GodotLernen.BildProbe); hier die Zeit seit dem Start des Starters (start_epoch aus FENSTER)
+# (LERNPLATTFORM_BILD_PROBE, GodotLernen.BildProbe), die heutige App ebenso (Messwerte.BildProbeSchreiben, EE-W28 Punkt 2);
+# hier die Zeit seit dem Start des Programms, das der Benutzer startet (start_epoch aus FENSTER: Starter bzw. App)
 godot_bild() {
   local datei="$1" zeile="$2" se ge
   se=$(echo "$zeile" | grep -oE "start_epoch=[0-9]+" | cut -d= -f2 || true)
   ge=$(grep -oE " epoch=[0-9]+" "$datei" 2>/dev/null | tail -n 1 | cut -d= -f2 || true)
-  if [ -n "$se" ] && [ -n "$ge" ]; then echo "godot_bild_ms=$(( ge - se )) $(grep -oE "godot_ms=[0-9]+" "$datei" | tail -n 1)"; else echo "godot_bild fehlt"; fi
+  # Phasen (EE-W28 Punkt 3): Zeilen des Starters (STARTER, ms seit Starter-Start), von Godot (HAKEN, ms seit Godot-Start;
+  # BEREIT mit Uhrzeit), in ms ab Start des Programms, das der Benutzer startet
+  local phasen; phasen=$(awk -v se="$se" '/^STARTER args=/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "starter_main=%s ", a[2]}}
+    /^STARTER Einzelstart antwort/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "einzelstart=%s ", a[2]}}
+    /^STARTER Velopack-Schritt/ {printf "velopack_schritt "}
+    /^STARTER spiel gestartet/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "spiel_gestartet=%s ", a[2]}}
+    /^HAKEN/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "haken_seit_godot=%s ", a[2]}}
+    /^BEREIT/ {for(i=1;i<=NF;i++) if($i ~ /^epoch=/ && se != "") {split($i,a,"="); printf "bereit=%d ", a[2]-se}}' "$datei" 2>/dev/null || true)
+  if [ -n "$se" ] && [ -n "$ge" ]; then echo "bild_selbst_ms=$(( ge - se )) $(grep -oE "godot_ms=[0-9]+" "$datei" | tail -n 1 || true) $phasen"; else echo "godot_bild fehlt"; fi
 }
 alles_beenden() { taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; sleep 2; }
 
@@ -99,7 +117,7 @@ for runde in 1 2 3 4 5 6; do
     [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
     [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
     bprobe="$ARB/bild_${weg}_${runde}_erst.txt"; rm -f "$bprobe"
-    if [ $weg = neu ]; then export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")"; else unset LERNPLATTFORM_BILD_PROBE; fi
+    export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$bprobe")"
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
     # Ohne --silent wie beim Benutzer: Velopack 1.2.161 startet das Programm nach der Installation nur ohne --silent
     # (src/bins/src/commands/install.rs Zeile 252 "if !dialogs::get_silent() { Starting app... }"; Laeufe 51917433712 und
@@ -110,9 +128,9 @@ for runde in 1 2 3 4 5 6; do
       && echo "SETUP $weg runde=$runde startet das Programm (velopack.log: Starting app)" \
       || echo "FEHLER: SETUP $weg runde=$runde: velopack.log nennt kein Starting app"
     wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
-    gb=""; [ $weg = app ] || gb=" $(godot_bild "$bprobe" "$erst")"
+    gb=" $(godot_bild "$bprobe" "$erst")"
     echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms$gb"
-    echo "$gb" | grep -oE "godot_bild_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/erstgodot_$weg.txt" || true
+    echo "$gb" | grep -oE "bild_selbst_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/erstselbst_$weg.txt" || true
     if ! echo "$erst" | grep -q "ms="; then
       # Lauf 51917433712: heutige App ohne Fenster in 120 s; zeigen, was laeuft und was fehler.log sagt, dann weiter (rot am Ende)
       ROT="${ROT:-}Erster Start $weg runde $runde: kein Fenster in 120 s; "
@@ -124,14 +142,14 @@ for runde in 1 2 3 4 5 6; do
     echo "$erst" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/erstbild_$weg.txt" || true
     sleep 3; alles_beenden
     bprobe="$ARB/bild_${weg}_${runde}_warm.txt"; rm -f "$bprobe"
-    if [ $weg = neu ]; then export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")"; else unset LERNPLATTFORM_BILD_PROBE; fi
+    export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$bprobe")"
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
     # die Uhr laedt Add-Type (C#-Uebersetzung, ~1-2 s): erst danach starten, sonst misst sie zu spaet
     sleep 4; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
     wait $uhr || true; warm=$(cat "$ARB/uhr.txt")
-    gb=""; [ $weg = app ] || gb=" $(godot_bild "$bprobe" "$warm")"
+    gb=" $(godot_bild "$bprobe" "$warm")"
     echo "WARMSTART $weg runde=$runde $warm$gb"
-    echo "$gb" | grep -oE "godot_bild_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/warmgodot_$weg.txt" || true
+    echo "$gb" | grep -oE "bild_selbst_ms=-?[0-9]+" | cut -d= -f2 >> "$ARB/warmselbst_$weg.txt" || true
     echo "$warm" | grep -oE " ms=[0-9]+" | cut -d= -f2 >> "$ARB/warm_$weg.txt" || true
     echo "$warm" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/warmbild_$weg.txt" || true
     sleep 3; alles_beenden
@@ -151,8 +169,8 @@ for runde in 1 2 3 4 5 6; do
   echo "NEUE-DATEI runde=$runde erster_ms=$a zweiter_ms=$b"
 done
 
-unset LERNPLATTFORM_BILD_PROBE
-for art in erst warm erstbild warmbild erstgodot warmgodot; do
+unset LERNPLATTFORM_BILD_PROBE LERNPLATTFORM_STARTER_PROBE LERNPLATTFORM_HAKEN_PROBE
+for art in erst warm erstbild warmbild erstselbst warmselbst; do
   for weg in app neu; do
     [ -s "$ARB/${art}_$weg.txt" ] || continue
     sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'

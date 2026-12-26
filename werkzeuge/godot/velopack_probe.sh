@@ -224,7 +224,9 @@ if [ "$VARIANTE" = C ]; then
   a=$(tr -d '\r' < "$HAKEN" | grep "^STARTER Einzelstart antwort=" | tail -n 1 || true)
   echo "SCHLIESSEN zweiter_start_ab_ms=$(( k - s )) erstes_ende_ms=$t_ende antwort_ms=$t_antw neues_godot_ms=$t_neu (ab WM_CLOSE)"
   echo "SCHLIESSEN zweiter Start: $a"
-  echo "$a" | grep -q "antwort=endet sperre=ja" || fehler "Schliessen: der zweite Start bekam nicht 'endet' mit Sperre ($a)"
+  # EE-W28 Punkt 4 (Lauf 51957588821): endet das Godot-Programm zwischen zwei Abfragen (alle 400 ms), kommt kein "endet";
+  # dann nimmt der zweite Start die frei gewordene Sperre gleich (frei_geworden). Beides ist der richtige Weg, beide mit Sperre.
+  echo "$a" | grep -qE "antwort=(endet|frei_geworden) sperre=ja" || fehler "Schliessen: der zweite Start bekam weder 'endet' noch 'frei_geworden' mit Sperre ($a)"
   [ "$t_ende" != - ] || fehler "Schliessen: das erste Godot-Programm endete nach WM_CLOSE nicht in 60 s"
   [ "$t_neu" != - ] || fehler "Schliessen: der zweite Start hat in 60 s kein Godot-Programm gestartet"
   sleep 3

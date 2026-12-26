@@ -296,7 +296,12 @@ public partial class MainView : UserControl
         DetachedFromVisualTree += (_, _) => Schrift.Geaendert -= SchriftGeaendert;
         AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ =>
         {
-            Messwerte.ErstesBild ??= Messwerte.SeitStart.Elapsed.TotalMilliseconds;
+            if (Messwerte.ErstesBild is null)
+            {
+                Messwerte.ErstesBild = Messwerte.SeitStart.Elapsed.TotalMilliseconds;
+                // Eine Engine U1 (Weisung EE-W28 Punkt 2): erstes Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
+                Core.Diagnose.BildProbe.Zeile("BILD app");
+            }
             // Phase 5 W2: Startzeile der Messung, Herzschlag, Antworten auf einen zweiten Start
             Programm.Diagnosedienst.Verbinden(this);
             // Phase 5 BE10: Pruefung des letzten Updates und Suche beim Start (einmal je Programmstart)
