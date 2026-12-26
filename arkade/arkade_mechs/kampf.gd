@@ -123,10 +123,13 @@ func melden(t: String, dauer := 1.2) -> void: meldung = t; meldung_t = dauer
 # =============================================================== Zielen und Kamera
 # Masse der Aussenkamera. seite/breit: Abstand zur Schulter (breit mal halbe Breite des Mechs), hoch: ueber der Rumpfhoehe, *_nah: Zuschlag bei nahem Gegner (ab nah_ab Metern),
 # neben: Zuschlag, wenn der Gegner links vom Fadenkreuz steht, steig: wie stark sie steigt, wenn sie heranruecken muss, tief: groesster Blick nach unten
-const KAM_ALT := {seite = 3.1, breit = 0.0, seite_nah = 0.0, hoch = 1.5, hoch_nah = 0.0, weit = 11.5, steig = 0.28, tief = 0.62, nah_ab = 26.0, neben = 0.0, eng = 9.0, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 0.0, gross = 1.0}      # Testprogramm 1, nur noch Gegenprobe
-const KAM := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.6, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 3.0, gross = 0.7}      # ausgemessen mit der Probe sichttest
+const KAM_ALT := {seite = 3.1, breit = 0.0, seite_nah = 0.0, hoch = 1.5, hoch_nah = 0.0, weit = 11.5, steig = 0.28, tief = 0.62, nah_ab = 26.0, neben = 0.0, eng = 9.0, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 0.0, gross = 1.0, weit_eng = 0.0}      # Testprogramm 1, nur noch Gegenprobe
+const KAM := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.75, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 6.5, gross = 0.7, weit_eng = 4.0}      # ausgemessen mit der Probe sichttest; Gegner naeher als etwa 6 m: weich hoeher, zurueck und etwas mehr zur Seite (MX-W16)
+const KAM_1C := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.6, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 3.0, gross = 0.7, weit_eng = 0.0}      # Testprogramm 1c, nur fuer Bilder vorher
 static var kam: Dictionary = KAM.duplicate()
 func blickri() -> Vector3: return Basis.from_euler(Vector3(nick, gier, 0)) * Vector3(0, 0, -1)
+static var hart := false      # nur fuer die Gegenprobe kamweich: Uebergang mit Sprung statt weich
+static func _eng(d: float) -> float: return (1.0 if d < 5.25 else 0.0) if hart else smoothstep(6.5, 4.0, d)      # 0 ab 6,5 m, 1 ab 4 m Abstand
 func _kamlage() -> Transform3D:
 	var B := Basis.from_euler(Vector3(nick, gier, 0)); var p := spieler.global_position
 	if innen:
@@ -136,7 +139,7 @@ func _kamlage() -> Transform3D:
 	var nah := 0.0 if gegner.tot else smoothstep(kam.nah_ab, 6.0, q.length())      # je naeher der Gegner, desto breiter steht er im Bild: Kamera weiter zur Seite und hoeher
 	var vh := h / gegner.rumpfhoehe(); var gross := clampf(vh, kam.gross, 1.0); var klein := smoothstep(1.0, 1.6, vh) if kam.gross < 1.0 else 1.0      # einen groesseren Gegner sieht man ohnehin ueber dem eigenen Mech: Kamera bleibt flacher
 	var links := angle_difference(gier, atan2(-q.x, -q.z)); var neben := 0.0 if gegner.tot else smoothstep(0.0, 0.25, links) * (1.0 - smoothstep(0.55, 0.9, links))      # Gegner links vom Fadenkreuz stuende hinter dem eigenen Mech: Kamera weiter nach rechts
-	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah * gross + kam.hoch_eng * klein * smoothstep(6.5, 4.0, q.length()), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah; var zur := -(B * Vector3(0, 0, -1))
+	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah * gross + kam.hoch_eng * klein * _eng(q.length()), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah + kam.weit_eng * klein * _eng(q.length()); var zur := -(B * Vector3(0, 0, -1))
 	var l := Vector2(dreh.x, dreh.z).length()
 	if l > Arena.R - 0.8: dreh.x *= (Arena.R - 0.8) / l; dreh.z *= (Arena.R - 0.8) / l
 	var fuss := p + Vector3(0, 1.0, 0); var hin := dreh + zur * weit      # Saeule darf auch die Beine nicht verdecken, nicht nur die Blicklinie

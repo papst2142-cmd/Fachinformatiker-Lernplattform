@@ -231,11 +231,8 @@ func _rumpf_viper(_o: Dictionary) -> void:
 	for q in [0.14, 0.26]: b.dreh(H * _an(Vector3(0.13, q, -0.31)) * _vorn(), [[0.05, 0.0], [0.05, 0.05], [0.001, 0.06]], licht, Bau.GLAS, 10, 4.0)
 	b.riss(H, [[-0.30, 0.42, 0.05], [0.0, 0.58, 0.06], [0.34, 0.50, 0.05], [0.30, 0.34, 0.06]], f2)
 	b.stab(H * Vector3(0.26, 0.20, 0.10), H * Vector3(0.32, 0.95, 0.20), 0.018, ST, Bau.METALL, 6)
-	# Gewehr auf der Schulter
-	var G := T(Vector3(-0.80, 2.50, -0.06), 15, 26)
-	b.dreh(T(Vector3(-0.70, 1.78, 0.12)), [[0.26, -0.06], [0.30, 0.04], [0.22, 0.12], [0.16, 0.30]], DK, Bau.METALL, 14); b.kolben(t * Vector3(-0.50, 1.55, 0.86), G * Vector3(0, -0.10, 0.80), 0.07); b.kasten(G * _an(Vector3(0, -0.24, 0.10)), Vector3(0.24, 0.22, 0.44), ST, Bau.METALL)
-	_vipergewehr(G)
-	b.kasten(G * _an(Vector3(0, -0.52, 0.30), Basis(Vector3.RIGHT, 0.16)), Vector3(0.26, 0.36, 0.40), GRAU, Bau.METALL); _schlauch([Vector3(-0.26, 1.60, 1.24), Vector3(-0.52, 1.96, 1.16), Vector3(-0.70, 2.04, 0.56)], 0.08, GU)
+	# Gewehr auf der Schulter: im Spiel ein eigener Schulterplatz (MX-W16), sonst fest wie im Vorbild
+	if not spiel: _viper_schulter(-1.0, -1)
 	punkte["kopf"] = t * Vector3(0, 3.0, 0)
 
 # ================================================================ Spider: flache Wanne auf vier Beinen, zwei lange Rohre
@@ -364,10 +361,7 @@ func _rumpf_aegis(_o: Dictionary) -> void:
 		b.dreh(T(Vector3(x * 0.80, 0.66, 0.92)), [[0.10, 0.0], [0.13, 0.06], [0.08, 0.12], [0.08, 0.96], [0.13, 1.02], [0.10, 1.10], [0.001, 1.14]], DK, Bau.METALL, 14)
 		for q in 5: _ring(T(Vector3(x * 0.80, 0.66, 0.92)), 0.09, 0.22 + q * 0.16, 0.055, Color(0.70, 0.36, 0.12), Bau.METALL, 16)      # Spulensaeulen des Schildgenerators
 		b.kolben(t * Vector3(x * 0.54, 0.02, -0.60), t * Vector3(x * 0.84, 0.70, -0.70), 0.09)
-		# Zwillingsturm ueber der Schulter: vier Laeufe, davon je zwei uebereinander
-		var Q := T(Vector3(x * 1.52, 2.36, 0.02)); b.dreh(Q, [[0.30, -0.36], [0.34, -0.28], [0.24, -0.18], [0.24, -0.06]], DK, Bau.METALL, 16); _ring(Q, 0.33, -0.28, 0.04, ST, Bau.METALL)
-		b.stab(t * Vector3(x * 1.02, 1.76, 0.10), Q * Vector3(0, -0.30, 0), 0.13, DK, Bau.METALL, 9)
-		_zwillingsturm(Q, x)
+		if not spiel: _aegis_schulter(x, -1)      # Zwillingsturm: im Spiel ein eigener Schulterplatz (MX-W16)
 	b.facett(T(Vector3(0, 0.62, 0.92)), [[0.0, Bau.acht(0.44, 0.22, 0.10)], [0.14, Bau.acht(0.62, 0.34, 0.12)], [1.06, Bau.acht(0.62, 0.32, 0.12)], [1.22, Bau.acht(0.44, 0.20, 0.08)]], GRAU, Bau.METALL)
 	b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.40, -0.06], [0.44, 0.02], [0.38, 0.10], [0.32, 0.04]], f1, Bau.LACK, 24); b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.33, 0.04], [0.20, 0.08], [0.16, 0.16], [0.001, 0.18]], DK, Bau.METALL, 18); _ring(T(Vector3(0, 1.24, 1.22)) * _hinten(), 0.265, 0.075, 0.018, licht, Bau.GLAS, 24, 2.4)
 	for q in 6: b.kasten(T(Vector3(0, 1.24, 1.30)) * _an(O, Basis(Vector3.BACK, TAU * q / 6.0)) * _an(Vector3(0, 0.29, 0)), Vector3(0.06, 0.20, 0.06), ST, Bau.METALL)      # Schildgenerator
@@ -435,18 +429,24 @@ const HAND := {"titan": [[0.46, -1.94, -0.30], [0.52, -1.80, -0.62]], "phantom":
 # Gewehre mit Hand: der Unterarm steigt vom Ellbogen schraeg zum Griff an, das Gewehr liegt waagrecht darueber. So laufen Schaft und Gehaeuse ueber dem Unterarm statt durch ihn (MX-W14)
 const GEWEHRE := ["schwer", "emp", "sturm", "praezision"]
 # je Gewehr: Richtung Schulter -> Ellbogen (x nach aussen) und Steigung des Unterarms in Bogenmass. Gemessen mit den Pruefungen griff und koerper (MX-W14, MX-W15)
-static var HALTUNG := {"schwer": [Vector3(0.34, -0.75, -0.65), 0.50], "emp": [Vector3(0.34, -0.75, -0.65), 0.50], "sturm": [Vector3(0.34, -0.75, -0.65), 0.50], "praezision": [Vector3(0.34, -0.30, -0.95), 0.80]}
+static var HALTUNG := {"schwer": [Vector3(0.34, -0.75, -0.65), 0.50], "emp": [Vector3(0.34, -0.75, -0.65), 0.50], "sturm": [Vector3(0.34, -0.75, -0.65), 0.50], "praezision": [Vector3(0.34, -0.30, -0.95), 0.80],
+	"bastion/schwer": [Vector3(0.15, -0.62, -0.77), 0.30], "bastion/emp": [Vector3(0.15, -0.62, -0.77), 0.30],
+	"viper/schwer": [Vector3(0.15, -0.62, -0.77), 0.30], "viper/emp": [Vector3(0.15, -0.62, -0.77), 0.30],
+	"aegis/schwer": [Vector3(0.20, -0.50, -0.85), 0.30], "aegis/emp": [Vector3(0.20, -0.50, -0.85), 0.30]}      # je Art eigene Haltung, wo Waffen auf der Schulter im Weg sind (MX-W16)
 static var gewehr_tp1a := false      # nur fuer die Gegenproben: Schaft und Handschutz des Praezisionsgewehrs wie in Testprogramm 1a
 static var haltung_alt := ""      # nur fuer Gegenproben: "tp1a" = Unterarm waagrecht wie Testprogramm 1a, "tp1b" = Haltung wie Testprogramm 1b
 func _neig(art: String) -> float:
 	if not spiel or art not in GEWEHRE or ra in ["scout", "spider"] or haltung_alt == "tp1a": return 0.0
-	return 0.75 if haltung_alt == "tp1b" else HALTUNG[art][1]
+	return 0.75 if haltung_alt == "tp1b" else _haltung(art)[1]
+func _haltung(art: String) -> Array: return HALTUNG.get(ra + "/" + art, HALTUNG[art])      # eigene Haltung einer Art, sonst die des Gewehrs
 func _ellbogen(art: String, x: float) -> Vector3:
-	var v: Vector3 = HALTUNG[art][0] if _neig(art) > 0.0 and haltung_alt == "" else Vector3(0.34, -0.99, 0.16)
+	var v: Vector3 = _haltung(art)[0] if _neig(art) > 0.0 and haltung_alt == "" else Vector3(0.34, -0.99, 0.16)
 	return Vector3(x * v.x, v.y, v.z).normalized()
 var spiel := false      # Kampfhaltung mit tauschbaren Waffen; sonst die Haltung der Vorbilder
 func baue(o: Dictionary) -> void: spiel = o.get("spiel", false); super(o)
 func _schulterwaffe(x: float, i: int, art: String, R: Dictionary) -> void:
+	if (ra == "viper" and art == "vipergewehr") or (ra == "aegis" and art == "doppel"):      # Hauptwaffen von Viper und Aegis sitzen wie im Vorbild, aber auf einem eigenen Schulterplatz
+		var alt := t; t = t * _skal(R.r); b.knochen(nr["rumpf"]); call("_%s_schulter" % ra, x, i); t = alt; return
 	if art != "kasten9" or ra != "bastion": super(x, i, art, R); return
 	var Q := T(Vector3(x * 1.50, 2.36, -0.06) * R.r, 4) * _gr(R.r); K("schulter%d" % i, Transform3D(Basis(), Q.origin)); _raketenkasten(Q, x); punkte["schulter%d" % i] = Q * Vector3(0, 0, -1.0)
 # Jede Waffe an jedem Arm: F zeigt nach -Z, l = Laenge bis zur Handwurzel. hand = Art hat Haende und greift Gewehr und Schwert
@@ -646,6 +646,20 @@ func _praezision(G: Transform3D) -> void:      # Handwaffe: schlanker Schaft, EI
 	b.dreh(G * _an(Vector3(0, 0.58, -0.16)), [[0.07, 0.0], [0.07, 0.12], [0.001, 0.13]], ST, Bau.METALL, 10)
 	b.stab(G * Vector3(0.12, 0.10, 0.22), G * Vector3(0.34, 0.02, 0.30), 0.03, ST, Bau.METALL, 6); b.dreh(G * _an(Vector3(0.35, 0.015, 0.30)), [[0.001, -0.06], [0.055, -0.03], [0.055, 0.03], [0.001, 0.06]], DK, Bau.METALL, 8)
 	_griffstueck(G, "praezision")
+# Schultergewehr der Viper; i < 0: fest im Rumpf (Bildhaltung), sonst Schulterplatz i mit eigenem Knochen
+func _viper_schulter(x: float, i: int) -> void:
+	var G := T(Vector3(x * 0.80, 2.50, -0.06), 15, -x * 26)
+	b.dreh(T(Vector3(x * 0.70, 1.78, 0.12)), [[0.26, -0.06], [0.30, 0.04], [0.22, 0.12], [0.16, 0.30]], DK, Bau.METALL, 14); b.kolben(t * Vector3(x * 0.50, 1.55, 0.86), G * Vector3(0, -0.10, 0.80), 0.07)
+	_schlauch([Vector3(x * 0.26, 1.60, 1.24), Vector3(x * 0.52, 1.96, 1.16), Vector3(x * 0.70, 2.04, 0.56)], 0.08, GU)
+	if i >= 0: K("schulter%d" % i, Transform3D(Basis(), G.origin)); punkte["schulter%d" % i] = G * Vector3(0, 0, -2.0)
+	b.kasten(G * _an(Vector3(0, -0.24, 0.10)), Vector3(0.24, 0.22, 0.44), ST, Bau.METALL); _vipergewehr(G)
+	b.kasten(G * _an(Vector3(0, -0.52, 0.30), Basis(Vector3.RIGHT, 0.16)), Vector3(0.26, 0.36, 0.40), GRAU, Bau.METALL)
+# Zwillingsturm der Aegis ueber der Schulter: vier Laeufe, je zwei uebereinander; i wie oben
+func _aegis_schulter(x: float, i: int) -> void:
+	var Q := T(Vector3(x * 1.52, 2.36, 0.02)); b.stab(t * Vector3(x * 1.02, 1.76, 0.10), Q * Vector3(0, -0.30, 0), 0.13, DK, Bau.METALL, 9)
+	if i >= 0: K("schulter%d" % i, Transform3D(Basis(), Q.origin)); punkte["schulter%d" % i] = Q * Vector3(0, 0, -1.6)
+	b.dreh(Q, [[0.30, -0.36], [0.34, -0.28], [0.24, -0.18], [0.24, -0.06]], DK, Bau.METALL, 16); _ring(Q, 0.33, -0.28, 0.04, ST, Bau.METALL)
+	_zwillingsturm(Q, x)
 func _vipergewehr(G: Transform3D) -> void:      # Viper: schweres Gewehr, zwei Rohre uebereinander, Leuchtstreifen im Gehaeuse und zwischen den Rohren
 	var V := G * _vorn(); var OR := Color(1.0, 0.42, 0.06)
 	b.facett(V, [[-1.30, Bau.acht(0.16, 0.22, 0.05)], [-1.16, Bau.acht(0.24, 0.32, 0.07)], [-0.62, Bau.acht(0.25, 0.30, 0.07)], [-0.50, Bau.acht(0.20, 0.24, 0.05)]], f2)

@@ -50,7 +50,7 @@ const TEILE := {
 		"schild": {n = "Frontschild", t = "Wand vor dem Mech, stark gegen Geschosse, belegt einen Arm", e = 12, k = 400, s = 50, haelt = 300.0},
 		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Schuss durch alle Teile in einer Linie", sa = "projektil", e = 26, k = 1500, s = 120, schaden = 130.0, takt = 2.3, hitze = 22.0, v = 0.0, streu = 0.0, laden = 0.7}},
 	"schulter": {
-		"doppel": {n = "Schulter-Doppelkanone", bald = true, sa = "wucht", e = 16, k = 0, s = 0}, "artillerie": {n = "Artillerierohr", bald = true, sa = "wucht", e = 20, k = 0, s = 0},
+		"doppel": {n = "Schulter-Doppelkanone", bald = true, sa = "wucht", e = 16, k = 0, s = 0}, "vipergewehr": {n = "Schultergewehr der Viper", nur = "viper", bald = true, sa = "projektil", e = 16, k = 0, s = 0}, "artillerie": {n = "Artillerierohr", bald = true, sa = "wucht", e = 20, k = 0, s = 0},
 		"turm": {n = "Schulter-MG", bald = true, sa = "projektil", e = 14, k = 0, s = 0},
 		"schwarm": {n = "Schwarmraketen", bald = true, sa = "wucht", e = 18, schaden = 9.0, takt = 1.1, hitze = 9.0, v = 34.0, munition = 20, salve = 20, nachladen = 11.0, k = 0, s = 0}, "kuppel": {n = "Kuppelwerfer", bald = true, e = 24, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil auf dieser Schulter", e = 0, k = 0, s = 0},
@@ -164,7 +164,7 @@ const WISSEN := {
 # Die drei Arten des Testprogramms (MX-W11). Die alten Rahmen bleiben fuer die Pruefungen, im Hangar stehen sie nicht.
 static var rahmenwahl := ["scout", "bastion", "titan"]
 # Hauptwaffe je Art: fest verbaut, alle anderen Plaetze sind frei
-const HAUPT := {"scout": {arm1 = "mini"}, "bastion": {schulter0 = "kasten9", schulter1 = "kasten9"}, "titan": {arm1 = "schwer"}}
+const HAUPT := {"scout": {arm1 = "mini"}, "bastion": {schulter0 = "kasten9", schulter1 = "kasten9"}, "titan": {arm1 = "schwer"}, "viper": {schulter0 = "vipergewehr"}, "aegis": {schulter0 = "doppel", schulter1 = "doppel"}}      # Viper und Aegis: Schulterplaetze seit MX-W16
 const DAZU := {"bastion": {arm1 = "zwilling"}}      # bekommt der Platz, wenn dort eine Hauptwaffe wegfaellt
 static func fest(rahmen: String, platz: String) -> String: return HAUPT.get(rahmen, {}).get(platz, "")
 static func wie(platz: String, k: String) -> String: return teil(platz, k).get("wie", k)

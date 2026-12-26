@@ -262,6 +262,7 @@ func nahbild(a: PackedStringArray) -> void:
 func griff(a: PackedStringArray) -> void:
 	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := 0.0; var tut := {}; var o: Dictionary = q[0].merged({det = 1})
 	if a.size() > 7: o = o.merged({spiel = true, arm0 = a[7], arm1 = a[7]}, true)
+	if a.size() > 7: for p in ["schulter0", "schulter1"]: if Daten.fest(o.rahmen, p) != "": o[p] = Daten.fest(o.rahmen, p)      # Hauptwaffen auf der Schulter wie im Spiel (MX-W16)
 	var h := mech(o, O_, w, Vector3(0, 4, -30), q[1], q[2], q[3], 1.0, 1.0, tut); setz(h, STUFE[1]); licht(); var k := a[5].split_floats(",")
 	var u: Transform3D = h.L[h.nr["unterarm" + a[4]]]; var o_ := h.global_transform * (u * Vector3(0, 0, -1.1 * h.masse.s)); if a.size() <= 7: o_ = h.global_transform * (h.L[h.nr["unterarm" + a[4]]] * (h.umk[h.nr["unterarm" + a[4]]] * (h.punkte["arm" + a[4]] as Vector3)))
 	if a.size() > 8: o_ += h.global_transform.basis * Vector3(0, 0, -float(a[8]))      # Blickpunkt so weit nach vorn, dass Faust und Muendung ins Bild passen

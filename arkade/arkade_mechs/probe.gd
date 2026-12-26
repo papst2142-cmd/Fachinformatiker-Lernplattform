@@ -430,7 +430,7 @@ func _griffe(versatz: Vector3) -> Array:
 	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; var durch := 0; var starr := true; var wo_durch := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
 	for ra in Entwurf.ARTEN:
 		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
-			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
+			var h := Mech.new(); add_child(h); h.aufbauen(_koerper_bau(ra, w), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			var F: Array = h.masse.get("faeuste", []); haende += F.size()
 			var du := _durch(h.form); durch += du[0]; if not du[1]: starr = false
 			if du[0] > 0 and wo_durch == "": wo_durch = ra + " " + w
@@ -537,13 +537,17 @@ func _koerper_bild(h: Mech, A: Array) -> Array:      # [Schnitte, wo]
 						if OS.has_environment("ORT"): print("ORT waffe ", (t[0] + t[1] + t[2]) / 3.0, " mech ", (h.L[e.u.kn] * h.umk[e.u.kn]) * ((r[0] + r[1] + r[2]) / 3.0))
 						return [1, "%s (%s) an %s" % [e.u.art, h.nr.find_key(e.u.kn), c[1]]]      # ein Schnitt reicht: dieses Bild ist rot
 	return [0, wo]
+func _koerper_bau(ra: String, w: String) -> Dictionary:      # Hauptwaffen der Art wie im Spiel, freie Schultern mit Raketenwerfer (groesster Kasten; SCHULTER nur zum Messen)
+	var b := Daten.umbau(BAUTEN.titan1, ra).merged({arm0 = w, arm1 = w}, true)
+	for p in ["schulter0", "schulter1"]: if b[p] == "": b[p] = OS.get_environment("SCHULTER") if OS.has_environment("SCHULTER") else "raketen"
+	return b
 func _koerper(alt: bool) -> Array:
 	var n := 0; var bilder := 0; var wo := ""; var proben := 0; var je := {}; Mech.vorrat.clear()
 	if alt: Entwurf.haltung_alt = "tp1b"
 	elif OS.has_environment("HALTALT"): Entwurf.haltung_alt = OS.get_environment("HALTALT")
 	for ra in Entwurf.ARTEN:
 		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
-			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
+			var h := Mech.new(); add_child(h); h.aufbauen(_koerper_bau(ra, w), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			if OS.has_environment("NUR") and OS.get_environment("NUR") != ra + ":" + w: h.free(); continue
 			if OS.has_environment("WAFFE") and OS.get_environment("WAFFE") != w: h.free(); continue
 			var t0 := Time.get_ticks_msec(); var A := _koerper_vorbereiten(h); if A.is_empty(): h.free(); continue
@@ -565,9 +569,13 @@ func _koerper(alt: bool) -> Array:
 			h.free()
 	Entwurf.haltung_alt = ""; Mech.vorrat.clear(); return [n, bilder, proben, wo, je]
 func _halt_env() -> void:      # nur Messhilfe beim Einstellen (MX-W15)
+	if OS.has_environment("KAM"):
+		for q in OS.get_environment("KAM").split(","): Kampf.kam[q.split("=")[0]] = float(q.split("=")[1])
 	if OS.has_environment("HALTALT"): Entwurf.haltung_alt = OS.get_environment("HALTALT")
 	if OS.has_environment("NICK"): var f := OS.get_environment("NICK").split_floats(","); Mech.ARM_NICK = Vector2(f[0], f[1])
 	if OS.has_environment("HIEB"): var f := OS.get_environment("HIEB").split_floats(","); Mech.HIEB_DURCH = Vector2(f[0], f[1]); Mech.HIEB_AUS = Vector2(f[2], f[3])
+	if OS.has_environment("NICKART"):
+		for q in OS.get_environment("NICKART").split(";"): var w := q.split(":"); var f := w[1].split_floats(","); Mech.ARM_NICK_ART[w[0]] = Vector2(f[0], f[1])
 	if OS.has_environment("GIER"): var f := OS.get_environment("GIER").split_floats(","); Mech.ARM_GIER = Vector2(f[0], f[1])
 	if OS.has_environment("HALT"):
 		for q in OS.get_environment("HALT").split(";"): var w := q.split(":"); var f := w[1].split_floats(","); Entwurf.HALTUNG[w[0]] = [Vector3(f[0], f[1], f[2]), f[3]]
@@ -722,6 +730,21 @@ func _sichtsagt(name: String, e: Array, soll := true) -> void:
 func p_sicht() -> void:
 	_halt_env(); _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
 func p_sicht2() -> void: _sichtsagt("Gegner frei zu sehen, einfache und volle Bauplaene", _sichtlauf(["scout", "scout3", "bastion", "bastion2", "titan1", "titan3"]))
+# Kamera rueckt bei nahem Gegner weich: der Gegner kommt von 12 m auf 2 m heran, groesster Sprung der Kamera je Schritt (MX-W16).
+# Weich heisst: halber Schritt, halber Sprung. Ein echter Sprung bleibt gleich gross, wie fein man auch misst (keine feste Grenze in Metern)
+func _kamsprung(schritt: float) -> float:
+	var g := 0.0
+	for bn in ["scout2", "bastion3", "titan2"]:
+		var k := _kampf(BAUTEN[bn], 0); k.spieler.global_position = Vector3(0, 0, 0); k.gier = 0.0; k.nick = -0.3; var alt := Vector3.INF
+		for i in int(10.0 / schritt) + 1:
+			k.gegner.global_position = Vector3(0.8, 0, -12.0 + i * schritt); var o := k._kamlage().origin
+			if alt != Vector3.INF: g = maxf(g, o.distance_to(alt))
+			alt = o
+		k.free()
+	return g
+func p_kamweich() -> void:
+	var a := _kamsprung(0.04); var b := _kamsprung(0.01); sagt("Kamera rueckt bei nahem Gegner weich, ohne Sprung", b <= a * 0.5, "groesster Schritt %.3f m bei 4 cm, %.3f m bei 1 cm Gegnerweg" % [a, b])
+	Kampf.hart = true; var c := _kamsprung(0.04); var d := _kamsprung(0.01); Kampf.hart = false; sagt("  Gegenprobe: Uebergang mit Sprung faellt auf", d > c * 0.5, "%.3f m bei 4 cm, %.3f m bei 1 cm" % [c, d])
 func p_sichtalt() -> void:
 	Kampf.kam = Kampf.KAM_ALT; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate()
 func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=zahl ...]   Kamera ausmessen
