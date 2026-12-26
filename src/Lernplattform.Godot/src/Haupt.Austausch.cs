@@ -497,7 +497,7 @@ public partial class Haupt
             _endeGeschrieben = true;
             var r = RueckgabeJetzt(grund);
             BerichtAbschluss(grund);
-            GD.Print("STADT ende grund=" + grund + " pid=" + OS.GetProcessId());
+            GD.Print("STADT ende grund=" + grund + " pid=" + OS.GetProcessId() + " ms=" + Time.GetTicksMsec());
             QueueFree();
             StadtImProzess.Beenden(r);
             return;

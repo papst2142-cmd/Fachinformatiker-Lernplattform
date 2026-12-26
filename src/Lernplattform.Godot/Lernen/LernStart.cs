@@ -163,7 +163,10 @@ public partial class LernStart : Control
         {
             // Eine Engine U5 A1: Probe "zwei Wechsel, ein Prozess" (mit --ende-nach endet jede Runde der Stadt von selbst)
             _spielenKnopf = spielen;
-            spielen.EmitSignal(BaseButton.SignalName.Pressed);
+            if (!StadtProbeNachTausch())
+            {
+                spielen.EmitSignal(BaseButton.SignalName.Pressed);
+            }
             return;
         }
         if (messen || _args.Contains("--lernen"))
