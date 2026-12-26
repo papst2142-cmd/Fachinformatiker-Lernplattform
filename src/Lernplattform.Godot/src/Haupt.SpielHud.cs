@@ -146,6 +146,8 @@ public partial class Haupt
 
     private void HudBauen()
     {
+        // A 1.67.10 (GU-104): Gegenprobe, runde Knoepfe direkt zeichnen wie bis A 1.67.9 (Haupt.HudRundBild.cs)
+        HudRund.Direkt = Arg("--hud-knoepfe-direkt");
         _hudEbene = new CanvasLayer { Layer = 2 };
         AddChild(_hudEbene);
         (_hudFarbeCard, _hudFarbeText, _hudFarbeAkzent) = (HudFarbe("card"), HudFarbe("text"), HudFarbe("accent"));
@@ -1400,7 +1402,7 @@ public partial class HudRund : Control
 
     private Vector2 _druckBei;
 
-    public override void _Notification(int what)
+    private void NotificationKnopf(int what)
     {
         // Godot: die Rolle beginnt zu ziehen, dann ist es kein Tippen mehr
         if (what == NotificationScrollBegin && _unten)
@@ -1532,7 +1534,11 @@ public partial class HudRund : Control
         }
     }
 
-    public override void _Draw()
+    /// <summary>
+    /// Zeichnet den Knopf (Flaeche, Rand, Schein, Symbol) in <paramref name="c"/>: bis A 1.67.9 direkt im Bild, seit A 1.67.10 einmal
+    /// je Aenderung in das Bild des Knopfs (<see cref="AlsBild"/>, Haupt.HudRundBild.cs).
+    /// </summary>
+    internal void Malen(CanvasItem c)
     {
         var d = Math.Min(Size.X, Size.Y);
         var mitte = Size / 2;
@@ -1540,7 +1546,7 @@ public partial class HudRund : Control
         {
             var box = new StyleBoxFlat { BgColor = Fuellung };
             box.SetCornerRadiusAll((int)Ecke);
-            DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
+            c.DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
         }
         else if (Leuchtet || Scheibe)
         {
@@ -1559,7 +1565,7 @@ public partial class HudRund : Control
                 for (var x = -2f * Massstab; x < 3f * sigma; x += 1f)
                 {
                     var a = (160f / 255f) / (1f + Mathf.Exp(1.702f * x / sigma));
-                    DrawArc(mitte, kante + x + 0.5f, 0, Mathf.Tau, 96, akzent with { A = a }, 1f, false);
+                    c.DrawArc(mitte, kante + x + 0.5f, 0, Mathf.Tau, 96, akzent with { A = a }, 1f, false);
                 }
                 (fuellung, rand, zeichen) = (akzent with { A = 0.9f }, auf with { A = 0.7f }, auf);
             }
@@ -1567,19 +1573,19 @@ public partial class HudRund : Control
             {
                 (fuellung, rand, zeichen) = (new Color(0x18 / 255f, 0x20 / 255f, 0x28 / 255f, 0.47f), Colors.White with { A = 0.59f }, Colors.White);
             }
-            DrawCircle(mitte, d / 2, fuellung, true, -1, true);
-            DrawArc(mitte, (d / 2) - (dicke / 2), 0, Mathf.Tau, 64, rand, dicke, true);
-            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, zeichen);
+            c.DrawCircle(mitte, d / 2, fuellung, true, -1, true);
+            c.DrawArc(mitte, (d / 2) - (dicke / 2), 0, Mathf.Tau, 64, rand, dicke, true);
+            HudZeichnen.Symbol(c, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, zeichen);
             return;
         }
         else
         {
-            DrawCircle(mitte, d / 2, Fuellung, true, -1, true);
-            DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, Rand, 1.5f, true);
+            c.DrawCircle(mitte, d / 2, Fuellung, true, -1, true);
+            c.DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, Rand, 1.5f, true);
         }
         // App: Viewbox mit Rand 6 um das Raster 24 (gleich gross wie der Kreis abzueglich Rand)
         var s = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : d - 12;
-        HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s / 2, s / 2), s, SymbolFarbe);
+        HudZeichnen.Symbol(c, Symbol, mitte - new Vector2(s / 2, s / 2), s, SymbolFarbe);
     }
 }
 
