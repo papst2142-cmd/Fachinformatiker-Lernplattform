@@ -397,7 +397,7 @@ public sealed partial class AeBild : Node3D
 
     /// <summary>
     /// Landeplatz des Drachen: auf einem Ring 9-12 m um den Obelisken (flache Lichtung, ausserhalb der Plattform 3,2 m) der Punkt mit dem
-    /// groessten Abstand zum naechsten Baum, Gebaeude oder Riss; bei gleichem Abstand der suedlichere (zur Kamera des Spielers).
+    /// groessten Abstand zum naechsten Baum oder Gebaeude (ab 8 m gilt jeder Platz als frei), seitlich vom Obelisken bevorzugt.
     /// </summary>
     public static Vector3 Landeplatz(AeSim sim)
     {
@@ -415,7 +415,8 @@ public sealed partial class AeBild : Node3D
                     continue;
                 }
                 var frei = FreiRaum(sim, p);
-                var wert = frei + ((p.Z - AeKarte.Obelisk.Z) * 0.02f);
+                // seitlich (Osten/Westen) bevorzugt: vom Lager aus (Blick nach Norden) steht der Drache dann neben dem Obelisken, nicht davor
+                var wert = Mathf.Min(frei, 8f) + (Mathf.Abs(Mathf.Cos(a)) * 1.5f);
                 if (wert > besterWert)
                 {
                     (beste, besterWert) = (p, wert);

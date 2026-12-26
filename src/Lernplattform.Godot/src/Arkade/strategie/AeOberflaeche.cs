@@ -37,6 +37,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     }
 
     /// <summary>Rahmen der Meldung auf dem Bild (leer, wenn keine Meldung steht) und ihre Schriftfarbe.</summary>
+    public string MeldungText => _meldung.Text;
+
     public Rect2? MeldungRahmen => _meldungTafel.Visible ? _meldungTafel.GetGlobalRect() : null;
     private float _schrift = 1;
     public Action<GebArt>? Bauen;

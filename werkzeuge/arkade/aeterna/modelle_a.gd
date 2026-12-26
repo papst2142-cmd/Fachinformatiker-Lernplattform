@@ -23,36 +23,24 @@ static func zelt(b: Bau, t: Transform3D, f := ZELT) -> void:
 	var a := t * Vector3(-1.2, 0, 1.4); var bb := t * Vector3(1.2, 0, 1.4); var c := t * Vector3(0, 1.7, 1.5)
 	var a2 := t * Vector3(-1.2, 0, -1.4); var b2 := t * Vector3(1.2, 0, -1.4); var c2 := t * Vector3(0, 1.7, -1.5)
 	var m := t * Vector3(0, 0.6, 0)
-	b.viereck(a, c, c2, a2, f, 0.0, 0.0, m)
-	b.viereck(bb, c, c2, b2, f.darkened(0.12), 0.0, 0.0, m)
+	# Weisung AE-44 Fund 3: eine Dachseite war eine einzige glatte Flaeche in einer Farbe (von hinten bei Tag wie bei Nacht ein flacher
+	# Kasten ohne Form). Jetzt laeuft jede Seite in drei Bahnen von hell (oben am First, faengt Himmelslicht) nach dunkel (unten), mit
+	# dunklem Saum und einer Naht am First; dazu Firststange, Stangen an beiden Giebeln und gespannte Schnuere mit Heringen.
+	for seite in [[a, c, c2, a2, f], [bb, c, c2, b2, f.darkened(0.12)]]:
+		var u0: Vector3 = seite[0]; var o0: Vector3 = seite[1]; var o1: Vector3 = seite[2]; var u1: Vector3 = seite[3]; var fs: Color = seite[4]
+		var stufen := [0.0, 0.1, 0.4, 0.72, 1.0]
+		var farben := [fs.darkened(0.42), fs.darkened(0.16), fs, fs.lightened(0.1)]
+		for k in 4:
+			var s0: float = stufen[k]; var s1: float = stufen[k + 1]
+			b.viereck(u0.lerp(o0, s0), u0.lerp(o0, s1), u1.lerp(o1, s1), u1.lerp(o1, s0), farben[k], 0.0, 0.0, m)
 	b.dreieck(a2, b2, c2, f.darkened(0.05), 0.0, 0.0, m)
 	b.dreieck(a, bb, c, Color(0.22, 0.17, 0.12), 0.0, 0.0, m)
-	b.glied(c + Vector3(0, -0.1, 0), c2 + Vector3(0, -0.1, 0), 0.05, 0.05, HOLZ_D, 4)
-	# Weisung AE-44 Fund 3: eine Dachseite allein war eine glatte Flaeche ohne jede Form (von hinten bei Tag wie bei Nacht ein flacher
-	# Kasten). Jetzt Bahnen wie bei echtem Zeltstoff: dunkle Naehte quer und laengs, ein dunkler Saum am Boden, Firststange mit
-	# Stangen an beiden Giebeln und gespannte Schnuere mit Heringen. So bleibt die Form auch im Dunkeln an den Kanten erkennbar.
-	var naht := f.darkened(0.38)
-	for seite in [[a, c, c2, a2], [bb, c, c2, b2]]:
-		var u0: Vector3 = seite[0]; var o0: Vector3 = seite[1]; var o1: Vector3 = seite[2]; var u1: Vector3 = seite[3]
-		var n := (o0 - u0).cross(u1 - u0).normalized()
-		if n.dot(u0 - m) < 0.0:
-			n = -n
-		var aus := n * 0.025
-		# Saum unten
-		b.viereck(u0 + aus, u0.lerp(o0, 0.09) + aus, u1.lerp(o1, 0.09) + aus, u1 + aus, naht, 0.0, 0.0, m)
-		# Laengsnaht in halber Hoehe
-		b.viereck(u0.lerp(o0, 0.52) + aus, u0.lerp(o0, 0.57) + aus, u1.lerp(o1, 0.57) + aus, u1.lerp(o1, 0.52) + aus, naht, 0.0, 0.0, m)
-		# zwei Quernaehte (drei Bahnen)
-		for k in [0.33, 0.67]:
-			var q0 := u0.lerp(u1, k - 0.02); var q1 := u0.lerp(u1, k + 0.02)
-			var r0 := o0.lerp(o1, k - 0.02); var r1 := o0.lerp(o1, k + 0.02)
-			b.viereck(q0 + aus, r0 + aus, r1 + aus, q1 + aus, naht, 0.0, 0.0, m)
-	# Stangen an den Giebeln, Schnuere mit Heringen vorn und hinten
-	for g in [[c, t * Vector3(0, 0, 1.5), t * Vector3(0, 0, 2.6)], [c2, t * Vector3(0, 0, -1.5), t * Vector3(0, 0, -2.6)]]:
+	b.glied(c + Vector3(0, -0.02, 0), c2 + Vector3(0, -0.02, 0), 0.06, 0.06, HOLZ_D, 4)
+	for g in [[c, t * Vector3(0, 0, 1.5), t * Vector3(0, 0, 2.7)], [c2, t * Vector3(0, 0, -1.5), t * Vector3(0, 0, -2.7)]]:
 		var spitze: Vector3 = g[0]; var fuss: Vector3 = g[1]; var hering: Vector3 = g[2]
-		b.glied(fuss, spitze + (spitze - fuss).normalized() * 0.25, 0.05, 0.04, HOLZ_D, 4)
-		b.glied(spitze, hering, 0.015, 0.015, Color(0.85, 0.82, 0.7), 3)
-		b.glied(hering, hering + Vector3(0, 0.18, 0), 0.04, 0.03, HOLZ_D, 3)
+		b.glied(fuss, spitze + (spitze - fuss).normalized() * 0.3, 0.05, 0.04, HOLZ_D, 4)
+		b.glied(spitze, hering, 0.02, 0.02, Color(0.9, 0.86, 0.72), 3)
+		b.glied(hering, hering + Vector3(0, 0.2, 0), 0.04, 0.03, HOLZ_D, 3)
 
 static func feuer(b: Bau, t: Transform3D, brennt := true) -> void:
 	for k in 7:

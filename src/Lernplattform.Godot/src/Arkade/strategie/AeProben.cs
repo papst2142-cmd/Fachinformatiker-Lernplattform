@@ -285,7 +285,8 @@ public sealed partial class AeProben : Node
         }
         if (_rueckrufHeld is { Rueckruf: >= 0 } h && h.Rueckruf < _sim.W.RueckrufSekunden * 0.5f && Einmal("rueckruf_bild"))
         {
-            Halten(() => Aufnahme("Rueckruf_am_Lagerfeuer", AeKarte.Lager + new Vector3(0, 0, -6), 24, 0, 50, mess: true));
+            // die Meldung beim Umfallen steht nur 3,5 s; fuer die Kontrast-Pruefung bei Tag wird sie zur Aufnahme noch einmal gezeigt
+            Halten(() => Aufnahme("Rueckruf_am_Lagerfeuer", AeKarte.Lager + new Vector3(0, 0, -6), 24, 0, 50, mess: true, meldung: "Ein Forschender ist umgefallen: am Lagerfeuer zurückrufen"));
         }
         if (_rueckrufHeld is { Umgefallen: false } && Einmal("rueckruf_zurueck"))
         {
@@ -824,6 +825,8 @@ public sealed partial class AeProben : Node
         var img = GetViewport().GetTexture().GetImage();
         var datei = $"{_aus}/{name}_{_stufe}.png";
         img.SavePng(datei);
+        // Meldung im Bild gleich merken: sie steht nur 3,5 s, die Pruefungen danach brauchen laenger (sonst fiel sie aus der Kontrast-Pruefung)
+        var meldungImBild = _spiel.Oberflaeche.MeldungRahmen;
         TexteSammeln(_spiel.Oberflaeche);
         if (frei)
         {
@@ -837,7 +840,7 @@ public sealed partial class AeProben : Node
         {
             await WasserPruefen(name, img);
         }
-        if (_spiel.Oberflaeche.MeldungRahmen is { } mr)
+        if (meldungImBild is { } mr)
         {
             await KontrastPruefen(name, img, mr);
         }
@@ -1265,6 +1268,8 @@ public sealed partial class AeProben : Node
     private async Task KontrastPruefen(string name, Image spiel, Rect2 r)
     {
         var o = _spiel.Oberflaeche;
+        // die Meldung steht 3,5 s; die Pruefungen davor brauchen laenger: fuer das Vergleichsbild dieselbe Meldung noch einmal zeigen
+        _spiel.MeldenFuerProbe(o.MeldungText);
         o.MeldungOhnePlatte = true;
         await Bilder(2);
         var alt = GetViewport().GetTexture().GetImage();
@@ -1356,23 +1361,28 @@ public sealed partial class AeProben : Node
     private (Vector3 Fokus, float Abstand, float Dreh) DracheBlick()
     {
         var st = _spiel.Steuerung;
-        var fokus = (AeKarte.Obelisk + _bild.DracheLandeplatz) / 2;
+        var mitte = (AeKarte.Obelisk + _bild.DracheLandeplatz) / 2;
+        // mit grosser Tafel in der Mitte (Ende): Drache und Obelisk seitlich davon, dafuer den Blickpunkt zur Seite schieben
         foreach (var abstand in new[] { 30f, 34f, 38f, 44f, 50f })
+        foreach (var seite in new[] { 0f, -8f, 8f, -12f, 12f, -16f, 16f })
         {
             for (var i = 0; i < 24; i++)
             {
                 var dreh = (180 + (i * 15)) % 360;
+                var rechts = new Vector3(Mathf.Cos(Mathf.DegToRad(dreh)), 0, -Mathf.Sin(Mathf.DegToRad(dreh)));
+                var fokus = mitte + (rechts * seite);
                 (st.Dreh, st.Neigung) = (dreh, 40);
                 st.Schauen(fokus, abstand);
-                if (DracheSicht(_bild.DracheEcken().ToList()).Count == 0)
+                // dazu nichts Wichtiges (Forschende, Lager) unter einer Anzeige, wie in jedem Spielbild (Pruefung Frei)
+                if (DracheSicht(_bild.DracheEcken().ToList()).Count == 0 && Verdeckt().Funde.Count == 0)
                 {
-                    Zeile($"PROBE Drache: Landeplatz ({_bild.DracheLandeplatz.X:0.0}, {_bild.DracheLandeplatz.Z:0.0}), {AeBild.FreiRaum(_sim, _bild.DracheLandeplatz):0.0} m bis zur naechsten Baumkrone oder Hauswand; Blick {dreh} Grad aus {abstand} m");
+                    Zeile($"PROBE Drache: Landeplatz ({_bild.DracheLandeplatz.X:0.0}, {_bild.DracheLandeplatz.Z:0.0}), {AeBild.FreiRaum(_sim, _bild.DracheLandeplatz):0.0} m bis zur naechsten Baumkrone oder Hauswand; Blick {dreh} Grad aus {abstand} m, {seite} m zur Seite");
                     return (fokus, abstand, dreh);
                 }
             }
         }
         Zeile("FEHLER: Drache: kein Blick gefunden, in dem Drache und Obelisk ganz zu sehen sind");
-        return (fokus, 34, 200);
+        return (mitte, 34, 200);
     }
 
     /// <summary>Was am Drachen nicht zu sehen ist (leer = ganz im Bild und frei), fuer die gegebenen Ecken und den aktuellen Blick.</summary>
@@ -1399,6 +1409,10 @@ public sealed partial class AeProben : Node
             {
                 funde.Add("hinter Baum");
             }
+            else if (HinterObelisk(kamera.GlobalPosition, p))
+            {
+                funde.Add("hinter dem Obelisken");
+            }
         }
         var ob = _sim.Karte.Auf(AeKarte.Obelisk);
         foreach (var p in new[] { ob, ob + new Vector3(0, 7, 0) })
@@ -1409,6 +1423,23 @@ public sealed partial class AeProben : Node
             }
         }
         return funde;
+    }
+
+    /// <summary>Liegt der Obelisk (Plattform Radius 3,2 m bis 1,6 m hoch, Kristall Radius 1,2 m bis 9 m hoch) zwischen Kamera und Punkt?</summary>
+    private bool HinterObelisk(Vector3 von, Vector3 nach)
+    {
+        var o = _sim.Karte.Auf(AeKarte.Obelisk);
+        for (var i = 1; i < 80; i++)
+        {
+            var p = von.Lerp(nach, i / 80f);
+            var r = new Vector2(p.X - o.X, p.Z - o.Z).Length();
+            var y = p.Y - o.Y;
+            if ((r < 3.2f && y < 1.6f && y > -0.5f) || (r < 1.2f && y < 9f && y > -0.5f))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Liegt eine Baumkrone (Zylinder: Radius 1,35 x Groesse, Hoehe 1,1-3,6 x Groesse ueber dem Boden) zwischen Kamera und Punkt?</summary>
