@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/u1_android_probe.sh", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/u1_android_probe.sh", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -104,6 +104,12 @@ jobs:
       - name: Velopack-Probe Variante B (sofortiges Ende nach dem Velopack-Schritt)
         if: always()
         run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1b" B
+      - name: Starter ohne Fenster bauen (Weisung EE-W25, Antwort 1 = b)
+        if: always()
+        run: dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
+      - name: Velopack-Probe Variante C (Starter ohne Fenster, Godot-Programm daneben)
+        if: always()
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1c" C "$RUNNER_TEMP/starter"
 
   android:
     name: M2 Android (Godot-APK als Update der App, Emulator)

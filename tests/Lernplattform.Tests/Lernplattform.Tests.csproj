@@ -20,6 +20,8 @@
     <!-- A 0.53.2 (Sammelliste 256): stoerungsfeste Update-Quelle am PC und die alte Quelle fuer die Gegenprobe -->
     <Compile Include="..\..\src\Lernplattform.Desktop\LinienQuelle.cs" Link="LinienQuelle.cs" />
     <Compile Include="..\..\src\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="StoerungsfesteQuelle.cs" />
+    <!-- Eine Engine U1 (Weisung EE-W25): Regeln des Starters ohne Fenster, dieselbe Datei wie im Starter -->
+    <Compile Include="..\..\src\Lernplattform.Starter\StarterRegel.cs" Link="StarterRegel.cs" />
     <!-- Welle A 0.97.0 (Weisung P12-312 Punkt 3, W2): derselbe Teiler wie beim Bauen der App (ohne die MSBuild-Aufgabe) -->
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
     <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->

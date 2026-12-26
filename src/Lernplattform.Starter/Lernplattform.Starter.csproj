@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Eine Engine U1 (Weisung EE-W25, Antwort 1 = b): kleiner Starter ohne Fenster. Er heisst wie das Programm (Lernplattform.exe,
+       Programmname und Velopack-Kennung bleiben, CLAUDE.md "Namen"), nimmt die Velopack-Schritte (Installieren, Update,
+       Deinstallieren) ohne Fenster entgegen und startet sonst das Godot-Programm daneben. Noch nicht ausgeliefert: die
+       ausgelieferte App bleibt bis U6 Lernplattform.Desktop. Probe: werkzeuge/godot/velopack_probe.sh Variante C. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Lernplattform</AssemblyName>
+    <RootNamespace>Lernplattform.Starter</RootNamespace>
+    <ApplicationIcon>..\Lernplattform.App\Assets\icon.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+</Project>

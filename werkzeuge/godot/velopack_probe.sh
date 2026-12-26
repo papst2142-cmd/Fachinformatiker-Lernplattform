@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Eine Engine U1, Messung M1 (Plan EE-13, Weisung EE-W24): Velopack direkt im Godot-Programm, unter Windows in der CI.
-# Aufruf: velopack_probe.sh <Godot-Export Windows (Spiel.exe + data_...)> <Arbeitsordner> <A|B>
+# Aufruf: velopack_probe.sh <Godot-Export Windows (Spiel.exe + data_...)> <Arbeitsordner> <A|B|C> [Starter (dotnet publish)]
 #   A: Velopack beendet nach seinem Schritt mit Environment.Exit; B: der Haken beendet sofort (LERNPLATTFORM_HAKEN_SCHNELL=1)
+#   C (Weisung EE-W25, Antwort 1 = b): Lernplattform.exe ist der Starter ohne Fenster (src/Lernplattform.Starter), das
+#     Godot-Programm liegt als Spiel.exe daneben; Velopack-Schritte erreichen nur den Starter, das Godot-Programm darf dabei
+#     nie starten (sonst rot); das Update spielt das Godot-Programm ein wie in B
 # Ablauf (nur Probe, eigene Kennung, nichts wird ausgeliefert):
 #   1 der Export heisst Lernplattform.exe (wie das echte Programm) und wird als 0.0.1 und 0.0.2 gepackt (vpk pack)
 #   2 Setup 0.0.1 --silent: Velopack ruft das Programm mit --veloapp-install; der Haken (src/Start/VelopackHaken.cs) schreibt
@@ -15,7 +18,14 @@ trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
 EXPORT="$1"
 ARB="$2"
 VARIANTE="$3"
-case "$VARIANTE" in A) ;; B) export LERNPLATTFORM_HAKEN_SCHNELL=1 ;; *) echo "FEHLER: Variante A oder B"; exit 1 ;; esac
+STARTER="${4:-}"
+case "$VARIANTE" in
+  A) ;;
+  B) export LERNPLATTFORM_HAKEN_SCHNELL=1 ;;
+  C) export LERNPLATTFORM_HAKEN_SCHNELL=1
+     [ -f "$STARTER/Lernplattform.exe" ] || { echo "FEHLER: Variante C braucht den Starter (Lernplattform.exe) als 4. Angabe"; exit 1; } ;;
+  *) echo "FEHLER: Variante A, B oder C"; exit 1 ;;
+esac
 ID="Fachinformatiker-Lernplattform-U1Probe$VARIANTE"
 if [ "${CI:-}" != "true" ]; then echo "FEHLER: die Probe installiert ein Programm und laeuft nur in der CI (CI=true)"; exit 1; fi
 INST="$(cygpath -u "$LOCALAPPDATA")/$ID"
@@ -23,6 +33,8 @@ INST="$(cygpath -u "$LOCALAPPDATA")/$ID"
 mkdir -p "$ARB"
 HAKEN="$ARB/haken.txt"; : > "$HAKEN"
 export LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$HAKEN")" LERNPLATTFORM_HAKEN_VELOPACK=1
+[ "$VARIANTE" != C ] || export LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$HAKEN")"
+beenden() { taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; [ "$VARIANTE" != C ] || taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; }
 
 zeigen() {
   echo "--- haken.txt ---"; tr -d '\r' < "$HAKEN" || true
@@ -38,7 +50,7 @@ jetzt() { date +%s%3N; }
 for v in 0.0.1 0.0.2; do
   pub="$ARB/pub_$v"; rm -rf "$pub"; mkdir -p "$pub"
   cp -r "$EXPORT"/. "$pub/"
-  mv "$pub/Spiel.exe" "$pub/Lernplattform.exe"
+  if [ "$VARIANTE" = C ]; then cp -r "$STARTER"/. "$pub/"; else mv "$pub/Spiel.exe" "$pub/Lernplattform.exe"; fi
   echo "$v" > "$pub/probe_version.txt"
   s=$(jetzt)
   vpk pack -u "$ID" -v "$v" -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Probe" -o "$ARB/feed_$v" > "$ARB/pack_$v.log" 2>&1 \
@@ -54,7 +66,8 @@ echo "SETUP ms=$(( $(jetzt) - s ))"
 sleep 8
 # Setup startet das Programm nach der Installation (erster Start, volles Fenster); fuer die Probe beenden
 tasklist //FI "IMAGENAME eq Lernplattform.exe" | tr -d '\r' | grep -i Lernplattform && echo "ERSTER START laeuft nach Setup (erwartet)" || echo "ERSTER START: kein Prozess"
-taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true
+[ "$VARIANTE" != C ] || { tasklist //FI "IMAGENAME eq Spiel.exe" | tr -d '\r' | grep -i Spiel && echo "ERSTER START: Godot-Programm laeuft (vom Starter)" || echo "ERSTER START: kein Godot-Programm"; }
+beenden
 sleep 2
 test -f "$INST/current/Lernplattform.exe" || fehler "Setup hat nicht nach $INST installiert"
 grep -q "veloapp-install" "$HAKEN" || fehler "Haken sah --veloapp-install nicht"
@@ -73,7 +86,7 @@ done
 echo "UPDATE fertig nach $(( $(jetzt) - s )) ms, current = $ist"
 [ "$ist" = 0.0.2 ] || fehler "nach dem Update ist current nicht 0.0.2 ('$ist')"
 sleep 6
-taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true
+beenden
 grep -q "UPDATE angebot=0.0.2" "$HAKEN" || fehler "kein Angebot 0.0.2 im Haken"
 echo "Probe 3: Update 0.0.1 -> 0.0.2 eingespielt"
 
@@ -93,7 +106,18 @@ while read -r z; do
   schritt=$(echo "$z" | grep -oE -- "--veloapp-[a-z]+" | head -n 1 || true)
   echo "SCHRITT ${schritt:-ohne} $(echo "$z" | grep -oE "ms=[0-9]+" || true) $(echo "$z" | grep -oE "fenster=[0-9-]+" || true)"
 done < <(tr -d '\r' < "$HAKEN")
-if tr -d '\r' < "$HAKEN" | grep "veloapp-" | grep -qE "fenster=[1-9]"; then
+if [ "$VARIANTE" = C ]; then
+  # Velopack-Schritte nur im Starter (ohne Fenster); eine HAKEN-Zeile des Godot-Programms mit --veloapp- waere ein Blitz
+  tr -d '\r' < "$HAKEN" | grep "^STARTER" | grep -E "veloapp-" | sed 's/^/STARTER-SCHRITT /' || true
+  # normaler Start: Zeit des Starters bis das Godot-Programm gestartet ist (ms seit Start des Starters)
+  tr -d '\r' < "$HAKEN" | grep -E "^STARTER spiel gestartet" | sed 's/^/STARTER-START /' || true
+  schritte=$(tr -d '\r' < "$HAKEN" | grep "^STARTER args=--veloapp-" | grep -c . || true)
+  [ "$schritte" -ge 3 ] || fehler "Starter sah nur $schritte Velopack-Schritte (erwartet Installieren, Update, Deinstallieren)"
+  if tr -d '\r' < "$HAKEN" | grep "^HAKEN" | grep -q "veloapp-"; then
+    fehler "das Godot-Programm wurde bei einem Velopack-Schritt gestartet (Fenster)"
+  fi
+  echo "BEFUND: $schritte Velopack-Schritte nur im Starter ohne Fenster, das Godot-Programm startete bei keinem"
+elif tr -d '\r' < "$HAKEN" | grep "veloapp-" | grep -qE "fenster=[1-9]"; then
   echo "BEFUND: bei einem Velopack-Schritt war schon ein Fenster sichtbar"
 else
   echo "BEFUND: bei keinem Velopack-Schritt war ein Fenster sichtbar"

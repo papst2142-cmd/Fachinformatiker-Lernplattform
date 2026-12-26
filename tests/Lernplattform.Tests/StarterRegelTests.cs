@@ -1,0 +1,29 @@
+using Lernplattform.Starter;
+
+namespace Lernplattform.Tests;
+
+/// <summary>Eine Engine U1 (Weisung EE-W25, Antwort 1 = b): der Starter ohne Fenster startet bei Velopack-Schritten nie das
+/// Godot-Programm (sonst blitzt dessen Fenster wieder auf) und sonst das Godot-Programm daneben mit vollem Pfad.</summary>
+public class StarterRegelTests
+{
+    [Theory]
+    [InlineData("--veloapp-install", true)]
+    [InlineData("--veloapp-updated", true)]
+    [InlineData("--veloapp-obsolete", true)]
+    [InlineData("--veloapp-uninstall", true)]
+    [InlineData("--lernstart", false)]
+    [InlineData("", false)]
+    public void VelopackSchritt_Erkannt(string erstes, bool schritt)
+    {
+        Assert.Equal(schritt, StarterRegel.IstVelopackSchritt(erstes.Length == 0 ? [] : [erstes, "1.2.3"]));
+    }
+
+    [Fact]
+    public void SpielPfad_VollUndNebenDemStarter()
+    {
+        var ordner = Path.Combine(Path.GetTempPath(), "starter_probe", "current") + Path.DirectorySeparatorChar;
+        Assert.Equal(Path.Combine(Path.GetFullPath(ordner), "Spiel.exe"), StarterRegel.SpielPfad(ordner, windows: true));
+        Assert.Equal(Path.Combine(Path.GetFullPath(ordner), "Spiel"), StarterRegel.SpielPfad(ordner, windows: false));
+        Assert.True(Path.IsPathFullyQualified(StarterRegel.SpielPfad("relativ", windows: true)));
+    }
+}
