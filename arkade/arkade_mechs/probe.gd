@@ -129,6 +129,17 @@ func hieb(a: PackedStringArray) -> void:
 			if n == 4: break
 		k.eff.l.clear()
 	get_tree().quit()
+# nah <datei> [1c]   der schlechteste Blick der Sichtpruefung: Titan 4 m vor dem Gegner, Blick steil nach unten (MX-W16); 1c = Kamera aus Testprogramm 1c
+func nah(a: PackedStringArray) -> void:
+	if a.has("1c"): Kampf.kam = Kampf.KAM_1C.duplicate()
+	seed(7); var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, BAUTEN.titan2, 0); m.kampf = k; m.anzeige(k); k.set_process(false); k.phase = "kampf"; k.ki.t = 99.0
+	k.spieler.global_position = Vector3(-1.3, 0, -24.8); k.gegner.global_position = Vector3(-5.3, 0, -24.2); k.ki.d = k.ki.d.duplicate(); k.ki.d.feuer = 0.0
+	var q := k.gegner.global_position - k.spieler.global_position; k.gier = atan2(-q.x, -q.z); k.nick = -1.2
+	k.eingabe = func(_dt): return {lauf = Vector3.ZERO}
+	for i in 40: k.takt(1.0 / 60.0); k.eff.l.clear(); k.gegner.global_position = Vector3(-5.3, 0, -24.2); k.spieler.global_position = Vector3(-1.3, 0, -24.8); k.nick = -1.2
+	for j in 5: k.eff.l.clear(); k.bild(); await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(a[1]); get_tree().quit()
 # feinheit   Dreiecke der Kampf-Mechs je Rundungsstufe, mit und ohne aufgesetzte Technik
 func feinheit(_a: PackedStringArray) -> void:
 	for n in ["scout2", "bastion3", "titan2", "titan3"]:
