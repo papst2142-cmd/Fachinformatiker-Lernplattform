@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/layoutprobe.sh", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/layoutprobe.sh", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
