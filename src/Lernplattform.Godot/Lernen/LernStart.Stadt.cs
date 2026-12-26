@@ -77,18 +77,86 @@ public partial class LernStart
     /// <summary>Die Stadt ist zu und frei: Rueckgabe verarbeiten wie die App (U5 A2), Lern-Start wieder zeigen.</summary>
     private void StadtZurueck(Rueckgabe? r)
     {
-        RueckgabeVerarbeiten(r);
+        var weg = RueckgabeVerarbeiten(r);
         _zurueckAb = Time.GetTicksMsec();
         ProcessMode = ProcessModeEnum.Inherit;
         Visible = true;
+        if (weg is not null)
+        {
+            // A3: aus der Stadt in den Lernteil, „Zurueck“ dort oeffnet die Stadt wieder
+            Callable.From(() => LernWegOeffnen(weg, StadtOeffnen)).CallDeferred();
+            return;
+        }
         Callable.From(() => StadtZurueckGezeigt(r)).CallDeferred();
     }
 
-    private static void RueckgabeVerarbeiten(Rueckgabe? r)
+    private static LernWeg? RueckgabeVerarbeiten(Rueckgabe? r)
     {
         var daten = Lernplattform.Core.Daten.Ablage.Datenordner();
         var ergebnis = StadtRueckgabe.Verarbeiten(daten, new Lernplattform.Core.Daten.Einstellungen(daten), r);
         GD.Print("LERNPROBE stadt rueckgabe " + ergebnis.Zeile() + " laden_ms=" + (r is null ? "-" : Rueckgabe.Zahl(r.LadenMs)));
+        return ergebnis.LernWeg;
+    }
+
+    private Action? _lernZurueck;
+    private Button? _lernenKnopf;
+
+    /// <summary>
+    /// Eine Engine U5 A3 (Naht mit EE U2, abgestimmt 26.12.): Weg aus der Stadt in den Lernteil („Lernen“ am PC zu Hause oder in
+    /// der Firma, Quests „an den PC“, Suchtreffer der Tafel). Heute oeffnet er das vorhandene Lernen (Pruefungstrainer); U2 haengt die
+    /// Karten-Seite (Fachbereich, Thema) und die Suche an genau diese Methode. „Zurueck“ dort ruft <paramref name="zurueck"/> auf
+    /// (aus der Stadt: die Stadt wieder oeffnen). Signatur und Rueckruf bleiben so.
+    /// </summary>
+    public void LernWegOeffnen(LernWeg weg, Action? zurueck)
+    {
+        _lernZurueck = zurueck;
+        GD.Print("LERNPROBE lernweg art=" + weg.Art + " fach=" + (weg.Fachbereich ?? "-") + " thema=" + (weg.Thema ?? "-"));
+        if (_lernenKnopf is { } k)
+        {
+            k.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+        if (StadtProbeRunden() > 0)
+        {
+            LernWegProbe();
+        }
+    }
+
+    /// <summary>Probe A3: Lernseite sichtbar abwarten, dann „Zurueck“ (oeffnet die Stadt wieder) oder nach der letzten Runde Ende.</summary>
+    private async void LernWegProbe()
+    {
+        for (var i = 0; i < 600 && !LernenSichtbar; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        GD.Print("LERNPROBE lernweg seite_sichtbar=" + LernenSichtbar + " runde=" + StadtImProzess.Runden + " pid=" + OS.GetProcessId());
+        if (StadtImProzess.Runden >= StadtProbeRunden())
+        {
+            StadtProbeEnde();
+            return;
+        }
+        LernWegZurueck();
+    }
+
+    /// <summary>„Zurueck“ auf einer Lernseite, die aus der Stadt kam: Rueckruf statt Ende; false = kein solcher Weg offen.</summary>
+    private bool LernWegZurueck()
+    {
+        if (_lernZurueck is not { } z || !LernenSichtbar)
+        {
+            return false;
+        }
+        _lernZurueck = null;
+        if (_start is not null)
+        {
+            SeiteZeigen(lernen: false);
+        }
+        else
+        {
+            _lernSeite!.Visible = false;
+        }
+        GD.Print("LERNPROBE lernweg zurueck");
+        z();
+        return true;
     }
 
     /// <summary>Gegenprobe "tauschen": der Lern-Start ist frei; Rueckgabe verarbeiten und ihn neu laden (Probe zaehlt im neuen weiter).</summary>

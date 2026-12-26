@@ -131,6 +131,7 @@ public partial class LernStart : Control
         }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
+        _lernenKnopf = lernen;
         lernen.Pressed += () =>
         {
             if (_lernSeite is not null)
@@ -165,11 +166,11 @@ public partial class LernStart : Control
             _spielenKnopf = spielen;
             if (!StadtProbeNachTausch())
             {
-                spielen.EmitSignal(BaseButton.SignalName.Pressed);
+                // wie ein Tippen; der Start wartet danach weiter auf "Lernen" wie ohne Probe (A3 braucht diesen Weg)
+                spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
-            return;
         }
-        if (messen || _args.Contains("--lernen"))
+        else if (messen || _args.Contains("--lernen"))
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -191,7 +192,7 @@ public partial class LernStart : Control
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        if (_appOrdner is null)
+        if (_appOrdner is null && _lernZurueck is null)
         {
             start.QueueFree();
             _start = null;
@@ -604,7 +605,7 @@ public partial class LernStart : Control
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
     private void EineSeiteZurueck()
     {
-        if (ArkadeZurueck())
+        if (ArkadeZurueck() || LernWegZurueck())
         {
             return;
         }
@@ -635,6 +636,10 @@ public partial class LernStart : Control
         k.Pressed += () =>
         {
             GD.Print("LERNPROBE knopf zurueck_zur_app");
+            if (LernWegZurueck())
+            {
+                return;
+            }
             if (_appOrdner is null)
             {
                 GodotEnde.Beenden(GetTree());

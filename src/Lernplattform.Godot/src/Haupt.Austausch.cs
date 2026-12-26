@@ -475,6 +475,12 @@ public partial class Haupt
                 || jetzt >= _endeNachMs + EndeNachSpaetestensMs))
         {
             _endeNachMs = -1;
+            // Eine Engine U5 A3 (Probe): --ende-als-lernen endet wie "Lernen" am PC (Weg in den Lernteil) statt wie "Zurueck"
+            if (StadtImProzess.Aktiv && Arg("--ende-als-lernen"))
+            {
+                LernteilOeffnen(LernWeg.Karten(null, null));
+                return;
+            }
             Zurueck();
         }
     }
@@ -485,7 +491,7 @@ public partial class Haupt
     /// <summary>Ende der Runde: im selben Prozess zurueck in den Lern-Start, sonst Rueckgabe und Ende schreiben und beenden.</summary>
     private void RundeEnde(string grund)
     {
-        if (StadtImProzess.Aktiv)
+        if (_imProzess)
         {
             // Eine Engine U5 A1 (GU-109): zurueck in den Lern-Start desselben Prozesses, kein Programmende; erst alle Spielschritte
             SpielKernBeenden();
@@ -548,6 +554,9 @@ public partial class Haupt
     }
 
     private LernWeg? _lernWeg;
+
+    /// <summary>Diese Stadt lief im selben Prozess wie der Lernteil (auch nachdem ihre Runde beendet ist: nie ein Programmende).</summary>
+    private readonly bool _imProzess = StadtImProzess.Aktiv;
 
     /// <summary>
     /// Eine Engine U5 (Fund GU-110: nach "Zurueck" blieb die Stadt im Speicher, .NET 71 -> 169 -> 371 MB nach 1 bzw. 3 Runden):
