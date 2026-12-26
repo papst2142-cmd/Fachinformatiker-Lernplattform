@@ -61,9 +61,9 @@ for runde in 1 2 3; do
     # Ohne --silent wie beim Benutzer: Velopack 1.2.161 startet das Programm nach der Installation nur ohne --silent
     # (src/bins/src/commands/install.rs Zeile 252 "if !dialogs::get_silent() { Starting app... }"; Laeufe 51917433712 und
     # 51921331448: mit --silent startete nichts, darum "kein Fenster"). timeout, falls ein Velopack-Dialog stehen bliebe.
-    vlog="$(cygpath -u "$LOCALAPPDATA")/velopack/velopack.log"; vzeilen=$(cat "$vlog" 2>/dev/null | wc -l)
+    vlog="$(cygpath -u "$LOCALAPPDATA")/velopack/velopack.log"; vzeilen=0; [ ! -f "$vlog" ] || vzeilen=$(wc -l < "$vlog")
     s=$(jetzt); timeout 180 "$ARB/feed_$weg/$id-win-Setup.exe" || fehler "Setup $weg Rueckgabe $?"; setup_ms=$(( $(jetzt) - s ))
-    tail -n +$((vzeilen + 1)) "$vlog" 2>/dev/null | grep -q "Starting app" \
+    { tail -n +$((vzeilen + 1)) "$vlog" 2>/dev/null || true; } | grep -q "Starting app" \
       && echo "SETUP $weg runde=$runde startet das Programm (velopack.log: Starting app)" \
       || echo "FEHLER: SETUP $weg runde=$runde: velopack.log nennt kein Starting app"
     wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
