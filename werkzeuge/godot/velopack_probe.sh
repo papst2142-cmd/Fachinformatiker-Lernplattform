@@ -129,6 +129,20 @@ fi
 #    zweites Godot-Programm; die Zaehlung sieht es (sonst waere die Pruefung blind).
 if [ "$VARIANTE" = C ]; then
   spiele() { tasklist //FI "IMAGENAME eq Spiel.exe" | tr -d '\r' | grep -ci "^Spiel.exe" || true; }
+  # Name des Prozesses, dem das Fenster im Vordergrund gehoert (GetForegroundWindow)
+  cat > "$ARB/vorn.ps1" <<'PS'
+Add-Type -Namespace U1 -Name W -MemberDefinition @'
+[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint p);
+'@
+$p = [uint32]0
+[void][U1.W]::GetWindowThreadProcessId([U1.W]::GetForegroundWindow(), [ref]$p)
+if ($p -gt 0) { (Get-Process -Id $p).ProcessName } else { "keins" }
+PS
+  vorn() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/vorn.ps1")" 2>/dev/null | tr -d '\r' || echo "unbekannt"; }
+  # Lauf 51913903702 war ab 2b sehr langsam (ein Beenden 234 s, tail 11 s): vor 2c und 2d zeigen, was noch laeuft
+  lage() { echo "LAGE $1: Spiel=$(spiele) Starter=$(tasklist //FI "IMAGENAME eq Lernplattform.exe" | tr -d '\r' | grep -ci "^Lernplattform.exe" || true)"; }
+  lage "vor 2c"
   t=$(date +%s%3N); spiele > /dev/null; echo "TASKLIST ms=$(( $(date +%s%3N) - t ))"
   zaehle() { tr -d '\r' < "$HAKEN" | grep -c "$1" || true; }
   ueb_vor=$(zaehle "^STARTER Uebergabe"); "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
@@ -136,9 +150,20 @@ if [ "$VARIANTE" = C ]; then
   [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] || fehler "Einzelstart: der Godot-Dienst hat in 30 s nicht uebernommen"
   echo "EINZELSTART erster Start: Godot-Dienst hat uebernommen, Godot-Programme=$(spiele)"
   haken_vor=$(zaehle "^HAKEN"); still_vor=$(zaehle "Einzelstart: laeuft schon")
+  # Hinweis 2 aus EE-W26: kommt das Fenster beim zweiten Klick sicher nach vorn? Vorher holt Notepad den Vordergrund
+  # (Gegenprobe: vorn ist dann nicht Spiel), danach muss Spiel vorn sein.
+  notepad.exe & np=$!; sleep 3
+  vorn_vor=$(vorn); echo "EINZELSTART vorn vor dem zweiten Start: $vorn_vor"
   s=$(jetzt); timeout 30 "$INST/current/Lernplattform.exe" > /dev/null 2>&1; rc=$?
-  echo "EINZELSTART zweiter Start endete nach $(( $(jetzt) - s )) ms rc=$rc"
+  echo "EINZELSTART zweiter Start endete nach $(( $(jetzt) - s )) ms rc=$rc (so lange wartet der zweite Klick ohne Rueckmeldung)"
   sleep 3
+  vorn_nach=$(vorn); echo "EINZELSTART vorn nach dem zweiten Start: $vorn_nach"
+  taskkill //IM notepad.exe //F > /dev/null 2>&1 || true
+  # rot erst am Ende von 2d, damit 2d auch dann laeuft und gemeldet wird
+  VORN_FEHLER=""
+  [ "$vorn_vor" != Spiel ] || VORN_FEHLER="Vordergrund-Gegenprobe: Spiel war schon vor dem zweiten Start vorn (Pruefung blind)"
+  [ "$vorn_nach" = Spiel ] || VORN_FEHLER="Einzelstart: nach dem zweiten Start ist '$vorn_nach' vorn statt Spiel"
+  [ -z "$VORN_FEHLER" ] || echo "FEHLER: $VORN_FEHLER (rot nach Probe 2d)"
   n=$(spiele)
   echo "EINZELSTART nach zweitem Start: Godot-Programme=$n neue_HAKEN=$(( $(zaehle "^HAKEN") - haken_vor ))"
   [ "$(zaehle "Einzelstart: laeuft schon")" -gt "$still_vor" ] || fehler "Einzelstart: der zweite Start endete nicht still"
@@ -162,10 +187,14 @@ fi
 # 2d nur C (Weiter-Punkt 1 aus EE-16): Fenster normal schliessen (taskkill ohne /F = WM_CLOSE an das Godot-Programm), dann sofort
 #    ein zweiter Start. Der Godot-Dienst beantwortet ihn beim Schliessen mit "endet" (eigener Faden), der zweite Start wartet auf
 #    die Sperre, die der erste Starter mit dem Ende des Godot-Programms frei gibt, und startet dann selbst ein Godot-Programm.
-#    Dazu muss in haenger.log (Datenordner) die Start-Zeile des ersten Godot-Programms mit "Godot-Programm vom Starter" stehen.
+#    Dazu muss in haenger.log (Datenordner) die Start-Zeile des ersten Godot-Programms mit "Godot-Programm vom Starter" stehen,
+#    und fehler.log darf keine neue Zeile "Mehrfachstart" (Start ohne Sperre) haben.
 #    Gegenstueck: in 2c bekam der zweite Start "da" (die Antwort-Zeile unterscheidet also beide Wege).
 if [ "$VARIANTE" = C ]; then
   LOG="$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/haenger.log"
+  FLOG="$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/fehler.log"
+  lage "vor 2d"
+  mehrfach_vor=$(tr -d '\r' < "$FLOG" 2>/dev/null | grep -c "Mehrfachstart" || true)
   zaehle() { tr -d '\r' < "$HAKEN" | grep -c "$1" || true; }
   ueb_vor=$(zaehle "^STARTER Uebergabe"); "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
   for _ in $(seq 1 300); do [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] && break; sleep 0.1; done
@@ -177,8 +206,11 @@ if [ "$VARIANTE" = C ]; then
     || fehler "haenger.log ohne Start-Zeile 'pid $pid | Godot-Programm vom Starter' ($LOG)"
   echo "SCHLIESSEN haenger.log: Start-Zeile des Godot-Programms vom Starter da"
   ende_vor=$(zaehle "^STARTER spiel beendet"); antw_vor=$(zaehle "^STARTER Einzelstart antwort="); haken_vor=$(zaehle "^HAKEN")
+  # Lauf 51913903702: taskkill ohne /F kehrte erst nach 6,2 s zurueck, als das Godot-Programm schon zu war; der zweite Start kam
+  # so zu spaet und bekam "keine". Darum taskkill im Hintergrund und der zweite Start 0,5 s nach dem WM_CLOSE (Programm schliesst).
   s=$(jetzt)
-  taskkill //PID "$pid" > /dev/null 2>&1 || echo "taskkill ohne /F Rueckgabe $?"
+  ( taskkill //PID "$pid" > /dev/null 2>&1 || true; echo "SCHLIESSEN taskkill ohne /F kehrte nach $(( $(jetzt) - s )) ms zurueck" ) &
+  sleep 0.5
   k=$(jetzt)
   "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
   t_antw=-; t_ende=-; t_neu=-
@@ -190,7 +222,7 @@ if [ "$VARIANTE" = C ]; then
     sleep 0.1
   done
   a=$(tr -d '\r' < "$HAKEN" | grep "^STARTER Einzelstart antwort=" | tail -n 1 || true)
-  echo "SCHLIESSEN taskkill_ms=$(( k - s )) erstes_ende_ms=$t_ende antwort_ms=$t_antw neues_godot_ms=$t_neu (ab WM_CLOSE)"
+  echo "SCHLIESSEN zweiter_start_ab_ms=$(( k - s )) erstes_ende_ms=$t_ende antwort_ms=$t_antw neues_godot_ms=$t_neu (ab WM_CLOSE)"
   echo "SCHLIESSEN zweiter Start: $a"
   echo "$a" | grep -q "antwort=endet sperre=ja" || fehler "Schliessen: der zweite Start bekam nicht 'endet' mit Sperre ($a)"
   [ "$t_ende" != - ] || fehler "Schliessen: das erste Godot-Programm endete nach WM_CLOSE nicht in 60 s"
@@ -198,8 +230,14 @@ if [ "$VARIANTE" = C ]; then
   sleep 3
   n=$(spiele); echo "SCHLIESSEN danach Godot-Programme=$n"
   [ "$n" = 1 ] || fehler "Schliessen: $n Godot-Programme statt 1"
+  # fehler.log: der Weg ueber "endet" ist kein Fehler; eine Zeile "Mehrfachstart" hiesse Start ohne Sperre
+  echo "--- fehler.log (letzte 10 Zeilen) ---"; tail -n 10 "$FLOG" 2>/dev/null | tr -d '\r' || echo "(keine Datei $FLOG)"
+  mehrfach=$(( $(tr -d '\r' < "$FLOG" 2>/dev/null | grep -c "Mehrfachstart" || true) - mehrfach_vor ))
+  echo "SCHLIESSEN fehler.log neue Mehrfachstart-Zeilen=$mehrfach"
+  [ "$mehrfach" = 0 ] || fehler "Schliessen: fehler.log meldet Start ohne Sperre"
   beenden; sleep 2
   echo "Probe 2d: Schliessen beantwortet mit endet, zweiter Start startet danach selbst, haenger.log nennt den Starter"
+  [ -z "${VORN_FEHLER:-}" ] || fehler "$VORN_FEHLER"
 fi
 
 # 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)

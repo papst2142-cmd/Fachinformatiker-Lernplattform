@@ -104,11 +104,31 @@ jobs:
       - name: Velopack-Probe Variante B (sofortiges Ende nach dem Velopack-Schritt)
         if: always()
         run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1b" B
+
+  # Lauf 51913903702: A, B und C zusammen brauchten 25,5 von 30 min (C allein ~17 min, der Runner war langsam). C laeuft darum in
+  # einem eigenen Job auf einem eigenen Runner; die Zeitgrenze je Job bleibt 30 min.
+  windows-c:
+    name: M1 Windows C (Starter ohne Fenster, Einzelstart, Schliessen)
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows
+          path: export
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
       - name: Starter ohne Fenster bauen (Weisung EE-W25, Antwort 1 = b)
-        if: always()
         run: dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
       - name: Velopack-Probe Variante C (Starter ohne Fenster, Godot-Programm daneben)
-        if: always()
         run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1c" C "$RUNNER_TEMP/starter"
 
   android:
