@@ -16,6 +16,7 @@ internal static class SeitenProbe
         Control? seite = id switch
         {
             "dashboard" => new DashboardSeite(p, () => { }),
+            "cards" => new KarteikartenSeite(p),
             _ => null,
         };
         if (seite is null)
@@ -36,6 +37,10 @@ internal static class SeitenProbe
             foreach (var d in AlleSeiten(rahmen).OfType<DashboardSeite>())
             {
                 await d.Geladen;
+            }
+            foreach (var k in AlleSeiten(rahmen).OfType<KarteikartenSeite>())
+            {
+                await k.Geladen;
             }
         }
         for (var i = 0; i < 20; i++)
