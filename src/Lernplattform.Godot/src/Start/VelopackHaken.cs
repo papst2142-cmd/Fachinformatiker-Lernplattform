@@ -22,6 +22,10 @@ internal static class VelopackHaken
     /// <summary>Nur Probe: Ordner eines Velopack-Feeds; ist dort eine neuere Version, laedt der Haken sie und spielt sie ein
     /// (<c>ApplyUpdatesAndExit</c>), wie spaeter "Nach Updates suchen" im Godot-Programm.</summary>
     public const string UpdateUmgebung = "LERNPLATTFORM_HAKEN_UPDATE";
+    /// <summary>Nur Probe, Variante B: nach einem Velopack-Schritt endet der Prozess sofort (Linux/Mac <c>_exit</c>, Windows
+    /// <c>TerminateProcess</c>), ohne die Aufraeumarbeiten der halb gestarteten Engine. Variante A (ohne): Velopack beendet mit
+    /// <c>Environment.Exit</c>, dabei laufen Godots Abbau-Schritte (Lauf eine_engine_u1 Nr. 1: Absturz 139 unter Vulkan).</summary>
+    public const string SchnellUmgebung = "LERNPLATTFORM_HAKEN_SCHNELL";
 
 #pragma warning disable CA2255 // Modul-Start ist hier gewollt: frueher als jeder Godot-Knoten
     [ModuleInitializer]
@@ -44,6 +48,14 @@ internal static class VelopackHaken
             if (Environment.GetEnvironmentVariable(VelopackUmgebung) == "1")
             {
                 var app = VelopackApp.Build().SetAutoApplyOnStartup(false);
+                // Velopack ruft Installations-, Update- und Deinstallations-Schritte nur unter Windows auf (Linux/Mac: keine)
+                if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable(SchnellUmgebung) == "1")
+                {
+                    app = app.OnAfterInstallFastCallback(v => SofortEnde(datei, "install " + v))
+                        .OnAfterUpdateFastCallback(v => SofortEnde(datei, "updated " + v))
+                        .OnBeforeUpdateFastCallback(v => SofortEnde(datei, "obsolete " + v))
+                        .OnBeforeUninstallFastCallback(v => SofortEnde(datei, "uninstall " + v));
+                }
                 if (nativ is { Length: > 1 })
                 {
                     app = app.SetArgs(nativ[1..]);
@@ -62,6 +74,26 @@ internal static class VelopackHaken
             File.AppendAllText(datei, "HAKEN FEHLER " + e.GetType().Name + ": " + e.Message + "\n");
         }
     }
+
+    /// <summary>Variante B: Prozess sofort beenden (Rueckgabe 0), ohne Abbau der Engine und ohne atexit.</summary>
+    private static void SofortEnde(string datei, string schritt)
+    {
+        File.AppendAllText(datei, "SOFORTENDE " + schritt + "\n");
+        if (OperatingSystem.IsWindows())
+        {
+            TerminateProcess(GetCurrentProcess(), 0);
+        }
+        _exit(0);
+    }
+
+    [DllImport("libc", EntryPoint = "_exit")]
+    private static extern void _exit(int code);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool TerminateProcess(IntPtr prozess, uint code);
 
     private static void Einspielen(string datei, string feed)
     {

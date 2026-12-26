@@ -69,8 +69,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q && sudo apt-get install -y -q xvfb xdotool mesa-vulkan-drivers > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/velopack_haken_linux.sh ausgabe/u1/linux/Spiel ausgabe/u1/m1_linux 10 | tee ausgabe/u1/m1_linux.txt
-          # Velopack-Schritt muss das Programm mit 0 beenden, der normale Start muss weiterlaufen
-          ! grep "^LAUF install" ausgabe/u1/m1_linux.txt | grep -v "rc=0 " | grep -q .
+          # Beenden aus dem Haken (install) wird nur gezaehlt (Velopack ruft es unter Linux nie); der normale Start muss weiterlaufen
+          for art in normal install; do echo "ZAEHLUNG $art: $(grep "^LAUF $art " ausgabe/u1/m1_linux.txt | grep -oE "rc=[0-9a-z]+" | sort | uniq -c | tr '\n' ' ')"; done
           ! grep "^LAUF normal" ausgabe/u1/m1_linux.txt | grep -v "rc=lief" | grep -q .
       - uses: actions/upload-artifact@v7
         with:
@@ -98,8 +98,12 @@ jobs:
           path: export
       - name: vpk
         run: dotnet tool install -g vpk --version 1.2.161
-      - name: Velopack-Probe (eigene Probe-Kennung)
-        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1"
+      - name: Velopack-Probe Variante A (Velopack beendet mit Environment.Exit)
+        if: always()
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1a" A
+      - name: Velopack-Probe Variante B (sofortiges Ende nach dem Velopack-Schritt)
+        if: always()
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1b" B
 
   android:
     name: M2 Android (Godot-APK als Update der App, Emulator)

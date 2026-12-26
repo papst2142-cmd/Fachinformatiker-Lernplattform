@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Eine Engine U1, Messung M1 (Plan EE-13, Weisung EE-W24): Velopack direkt im Godot-Programm, unter Windows in der CI.
-# Aufruf: velopack_probe.sh <Godot-Export Windows (Spiel.exe + data_...)> <Arbeitsordner>
+# Aufruf: velopack_probe.sh <Godot-Export Windows (Spiel.exe + data_...)> <Arbeitsordner> <A|B>
+#   A: Velopack beendet nach seinem Schritt mit Environment.Exit; B: der Haken beendet sofort (LERNPLATTFORM_HAKEN_SCHNELL=1)
 # Ablauf (nur Probe, eigene Kennung, nichts wird ausgeliefert):
 #   1 der Export heisst Lernplattform.exe (wie das echte Programm) und wird als 0.0.1 und 0.0.2 gepackt (vpk pack)
 #   2 Setup 0.0.1 --silent: Velopack ruft das Programm mit --veloapp-install; der Haken (src/Start/VelopackHaken.cs) schreibt
@@ -13,7 +14,9 @@ set -Eeuo pipefail
 trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
 EXPORT="$1"
 ARB="$2"
-ID="Fachinformatiker-Lernplattform-U1Probe"
+VARIANTE="$3"
+case "$VARIANTE" in A) ;; B) export LERNPLATTFORM_HAKEN_SCHNELL=1 ;; *) echo "FEHLER: Variante A oder B"; exit 1 ;; esac
+ID="Fachinformatiker-Lernplattform-U1Probe$VARIANTE"
 if [ "${CI:-}" != "true" ]; then echo "FEHLER: die Probe installiert ein Programm und laeuft nur in der CI (CI=true)"; exit 1; fi
 INST="$(cygpath -u "$LOCALAPPDATA")/$ID"
 [ ! -e "$INST" ] || { echo "FEHLER: $INST gibt es schon (keine frische Probe)"; exit 1; }
@@ -94,4 +97,4 @@ if tr -d '\r' < "$HAKEN" | grep "veloapp-" | grep -qE "fenster=[1-9]"; then
 else
   echo "BEFUND: bei keinem Velopack-Schritt war ein Fenster sichtbar"
 fi
-echo "Velopack-Probe Godot: alles gut"
+echo "Velopack-Probe Godot Variante $VARIANTE: alles gut"

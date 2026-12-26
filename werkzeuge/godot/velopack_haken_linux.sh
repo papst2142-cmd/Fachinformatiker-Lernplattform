@@ -2,7 +2,10 @@
 # Eine Engine U1, Messung M1 (Plan EE-13, Weisung EE-W24): wann erreicht der Start des Godot-Programms den Velopack-Haken
 # (src/Start/VelopackHaken.cs, Modul-Start des .NET-Teils), und gibt es da schon ein Fenster? Linux unter Xvfb (xdotool).
 # Aufruf (in xvfb-run -s "... -noreset"): velopack_haken_linux.sh <Programm> <Ausgabeordner> <Laeufe>
-# Je Lauf zwei Starts: ohne Argumente (normaler Start, nach dem Haken weiter) und mit --veloapp-install (Velopack beendet).
+# Je Lauf zwei Starts: ohne Argumente (normaler Start, nach dem Haken weiter) und mit --veloapp-install (Velopack beendet mit
+# Environment.Exit). Velopack selbst ruft diese Schritte nur unter Windows auf; unter Linux zeigt der zweite Start nur, wie das
+# Beenden aus dem fruehen Haken ausgeht (Variante B mit sofortigem Ende gibt es nur unter Windows, velopack_probe.sh).
+# Bei Rueckgabe ausser 0 bzw. "lief" die letzten 25 Zeilen des Godot-Protokolls.
 # Zeilen LAUF <art> <n> fenster_ms=<erstes Fenster> ende_ms=<Prozessende> rc=<Rueckgabe> HAKEN ms=<Haken> ...
 set -uo pipefail
 P=$1; A=$2; N=$3
@@ -22,6 +25,7 @@ lauf() { # $1 Art, $2 Nummer, Rest Argumente
   done
   if kill -0 $pid 2>/dev/null; then kill $pid; wait $pid 2>/dev/null; rc=lief; else wait $pid; rc=$?; ende=$(( $(date +%s%3N) - t0 )); fi
   echo "LAUF $art $n fenster_ms=$fenster ende_ms=$ende rc=$rc $(tr '\n' ' ' < "$f" 2>/dev/null)"
+  case "$rc" in 0|lief) ;; *) grep -av "^ALSA" "$A/godot_${art}_$n.log" | tail -n 25 | cut -c1-250 | sed 's/^/  | /' ;; esac
 }
 for n in $(seq 1 "$N"); do
   lauf normal "$n"
