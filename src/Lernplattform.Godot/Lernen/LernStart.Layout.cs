@@ -1,0 +1,156 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// Eine Engine U6 (Teil GU, Plan EE-12): Layoutpruefung (Regeln 1 bis 14, <see cref="LayoutRegeln"/>) und Messpunkte (400 ms) auf dem
+/// Godot-Baum, gleich streng wie der Start-Test der App (<c>AutoMessung.LayoutAsync</c>: jede Seite in den Fenstergroessen schmal
+/// 384 x 832, Grenze ceil(720 x Schriftfaktor) x 880 und PC 1360 x 880; die Schriftstufe waehlt <c>--schrift</c>, je Stufe ein Lauf,
+/// Skript <c>werkzeuge/godot/layoutprobe.sh</c>). Schalter <c>--layoutprobe</c>: Start, Fragen-Lernen (Frage und Antwort), zurueck,
+/// Arkade-Liste (wenn die Karte da ist), Lernen noch einmal; dann Ende. Zeilen <c>LERNPROBE layout &lt;seite&gt; &lt;groesse&gt; frei</c>,
+/// <c>LERNPROBE messpunkt &lt;name&gt; &lt;ms&gt; ms</c>, Funde als <c>LERNPROBE FEHLER ...</c>.
+/// Gegenprobe <c>--layout-gegenprobe</c>: legt auf dem Startbildschirm eine Karte mit einem zu langen Wort, einem zu breiten Knopf
+/// ohne Namen und einem Nur-Lese-Feld in den echten Baum; die Pruefung muss dort (1), (2), (11) und (12) finden (Skript prueft das).
+/// </summary>
+public partial class LernStart
+{
+    /// <summary>Grenze je Messpunkt wie im Start-Test der App (Messpunkte 400 ms).</summary>
+    public const double MesspunktGrenzeMs = 400;
+
+    private bool LayoutProbe => _args.Contains("--layoutprobe");
+
+    private int _layoutFunde;
+
+    private static (string Name, int B, int H)[] LayoutGroessen() =>
+    [
+        ("schmal", 384, 832),
+        ("grenze", (int)Math.Ceiling(720 * AppStil.Faktor), 880),
+        ("pc", 1360, 880),
+    ];
+
+    private async Task LayoutPruefen(string seite, Control? wurzel)
+    {
+        if (!LayoutProbe)
+        {
+            return;
+        }
+        if (wurzel is null || !wurzel.IsVisibleInTree())
+        {
+            GD.Print($"LERNPROBE FEHLER layout {seite}: Seite nicht sichtbar");
+            _layoutFunde++;
+            return;
+        }
+        var fenster = GetWindow();
+        var vorher = fenster.Size;
+        foreach (var (name, b, h) in LayoutGroessen())
+        {
+            fenster.Size = new Vector2I(b, h);
+            await Bild();
+            await Bild();
+            var sicht = GetViewport().GetVisibleRect().Size;
+            var ist = $"{name} {sicht.X:0}x{sicht.Y:0}";
+            // wie die App (Sammelliste 196): die verlangte Groesse muss wirklich erreicht sein, sonst prueft sie still eine kleinere
+            if (sicht.X < b - LayoutRegeln.Toleranz || sicht.Y < h - LayoutRegeln.Toleranz)
+            {
+                GD.Print($"LERNPROBE FEHLER layout {seite} {ist}: Groesse {b}x{h} nicht erreicht (Bildschirm zu klein)");
+                _layoutFunde++;
+            }
+            var teile = LayoutSammler.Sammeln(wurzel);
+            var funde = LayoutRegeln.Pruefe(teile, sicht.X);
+            foreach (var f in funde)
+            {
+                GD.Print($"LERNPROBE FEHLER layout {seite} {ist} {_messung["schrift"]}: {f}");
+            }
+            _layoutFunde += funde.Count;
+            if (funde.Count == 0)
+            {
+                GD.Print($"LERNPROBE layout {seite} {ist} {_messung["schrift"]} frei ({teile.Count} Teile)");
+            }
+        }
+        fenster.Size = vorher;
+        await Bild();
+        await Bild();
+    }
+
+    /// <summary>Gegenprobe: eine Karte mit drei absichtlichen Fehlern in den echten Startbildschirm.</summary>
+    private void LayoutGegenprobeEinbauen(Control start)
+    {
+        if (!_args.Contains("--layout-gegenprobe"))
+        {
+            return;
+        }
+        var karte = new PanelContainer { Name = "LayoutGegenprobe", CustomMinimumSize = new Vector2(120, 0), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        karte.AddThemeStyleboxOverride("panel", LernThema.Kasten(AppStil.F(_palette, "card"), AppStil.F(_palette, "border"), 1, 8, 8));
+        var spalte = new VBoxContainer();
+        karte.AddChild(spalte);
+        var text = AppStil.Text("Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung", AppStil.Normal, false, AppStil.F(_palette, "text"));
+        text.CustomMinimumSize = new Vector2(100, 0);
+        spalte.AddChild(text);
+        // ein Knopf, der breiter ist als die Karte (feste Lage ausserhalb des Containers) und keinen Namen hat
+        var huelle = new Control { CustomMinimumSize = new Vector2(100, 40) };
+        huelle.AddChild(new Button { Size = new Vector2(400, 40), Position = new Vector2(0, 0), FocusMode = FocusModeEnum.All, Icon = null, AccessibilityName = "" });
+        spalte.AddChild(huelle);
+        spalte.AddChild(new LineEdit { Text = "nur lesen", Editable = false, CustomMinimumSize = new Vector2(100, 30), AccessibilityName = "Probe" });
+        karte.Position = new Vector2(20, 120);
+        start.AddChild(karte);
+        GD.Print("LERNPROBE layout gegenprobe eingebaut");
+    }
+
+    private double Messpunkt(string name, double ms)
+    {
+        var text = ms.ToString("0.0", CultureInfo.InvariantCulture);
+        if (ms > MesspunktGrenzeMs)
+        {
+            GD.Print($"LERNPROBE FEHLER messpunkt {name} {text} ms (Grenze {MesspunktGrenzeMs:0} ms)");
+            _layoutFunde++;
+        }
+        else
+        {
+            GD.Print($"LERNPROBE messpunkt {name} {text} ms");
+        }
+        return ms;
+    }
+
+    /// <summary>Ablauf nach der ersten Frage: Antwort, naechste Frage, zurueck, Arkade, Lernen noch einmal; dann Ende.</summary>
+    private async Task LayoutLauf(FragenLernen seite, double ersteFrageMs)
+    {
+        Messpunkt("lernen_oeffnen", ersteFrageMs);
+        await LayoutPruefen("frage", _lernSeite);
+        var t0 = SeitStart;
+        seite.ErsteOptionWaehlenUndEinreichen();
+        await Bild();
+        Messpunkt("antwort_zeigen", SeitStart - t0);
+        await LayoutPruefen("antwort", _lernSeite);
+        t0 = SeitStart;
+        seite.Weiter();
+        await Bild();
+        Messpunkt("naechste_frage", SeitStart - t0);
+        t0 = SeitStart;
+        EineSeiteZurueck();
+        await Bild();
+        Messpunkt("zurueck_zum_start", SeitStart - t0);
+        if (_arkadeKarte && _start is not null)
+        {
+            t0 = SeitStart;
+            ArkadeZeigen();
+            await Bild();
+            Messpunkt("arkade_oeffnen", SeitStart - t0);
+            await LayoutPruefen("arkade", _arkadeSeite);
+            t0 = SeitStart;
+            EineSeiteZurueck();
+            await Bild();
+            Messpunkt("arkade_zurueck", SeitStart - t0);
+        }
+        if (_lernenKnopf is { } lernen)
+        {
+            t0 = SeitStart;
+            lernen.EmitSignal(BaseButton.SignalName.Pressed);
+            await Bild();
+            Messpunkt("lernen_wieder", SeitStart - t0);
+        }
+        GD.Print($"LERNPROBE layout fertig funde={_layoutFunde}");
+        GodotEnde.Beenden(GetTree());
+    }
+}

@@ -36,8 +36,28 @@ public partial class LernStart : Control
     /// <summary>Millisekunden seit dem Start des Prozesses.</summary>
     private double SeitStart => ProzessStart + _uhr.Elapsed.TotalMilliseconds;
 
+    // EE-W29 Punkt 2: erster Start dieses Prozesses (danach ist jeder Startbildschirm der Rueckweg aus der Stadt)
+    private static bool _prozessGestartet;
+    private static bool _weiterZurStadt;
+
     public override async void _Ready()
     {
+        // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
+        var ersterStart = !_prozessGestartet;
+        _prozessGestartet = true;
+        if (!StartSzene.LernStartBleibt(ersterStart, OS.GetCmdlineArgs(), ProbeArgumente.Lesen(), GodotSpiel.Haupt.LernProbeGewuenscht()))
+        {
+            _weiterZurStadt = true;
+            GD.Print("STARTSZENE weiter zur Stadt");
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, StartSzene.Stadt);
+            return;
+        }
+        if (ersterStart)
+        {
+            // die Stadt soll beim spaeteren "Spielen" nicht noch einmal hierher wechseln (Haupt._Ready)
+            GodotSpiel.Haupt._lernstartGezeigt = true;
+            GD.Print("STARTSZENE startbildschirm");
+        }
         BildProbe.Bereit();   // EE-W28 Punkt 3: nur mit LERNPLATTFORM_BILD_PROBE
         _args = ProbeArgumente.Lesen();
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
@@ -107,6 +127,9 @@ public partial class LernStart : Control
         BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
         KopfPruefen("start", start);
+        // Eine Engine U6 (Teil GU): Layoutpruefung und Messpunkte auf dem Godot-Baum (LernStart.Layout.cs)
+        LayoutGegenprobeEinbauen(start);
+        await LayoutPruefen("start", start);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
@@ -171,7 +194,7 @@ public partial class LernStart : Control
                 spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
         }
-        else if (messen || _args.Contains("--lernen"))
+        else if (messen || _args.Contains("--lernen") || LayoutProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -198,7 +221,7 @@ public partial class LernStart : Control
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe"))
+        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe") && !LayoutProbe)
         {
             start.QueueFree();
             _start = null;
@@ -237,6 +260,11 @@ public partial class LernStart : Control
         var ersteFrage = SeitStart;
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
         KopfPruefen("frage", _lernSeite);
+        if (LayoutProbe)
+        {
+            await LayoutLauf(seite, Ms(ersteFrage - tipp));
+            return;
+        }
         if (_appOrdner is not null)
         {
             // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process

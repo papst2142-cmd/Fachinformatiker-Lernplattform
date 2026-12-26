@@ -62,7 +62,7 @@ public partial class Haupt
 
     // EE-W27: auch die Erststart-Probe des ersten Bilds (GodotLernen.BildProbe) oeffnet den Startbildschirm der einen App
     // Eine Engine U5 A1: die Stadt, die der Lern-Start im selben Prozess oeffnet, springt nie zurueck in den Lern-Start
-    private static bool LernProbeGewuenscht() => !StadtImProzess.Aktiv
+    internal static bool LernProbeGewuenscht() => !StadtImProzess.Aktiv
         && (LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart") || GodotLernen.BildProbe.Aktiv);
 
     private Uebergabe? _uebergabe;

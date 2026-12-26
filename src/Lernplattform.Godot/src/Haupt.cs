@@ -35,7 +35,8 @@ public partial class Haupt : StadtBild
     private double _abschnittAb;
     private string _letzterBericht = "";
 
-    private static bool _lernstartGezeigt;
+    // EE-W29 Punkt 2: setzt auch der Startbildschirm (Hauptszene), wenn er beim ersten Start bleibt
+    internal static bool _lernstartGezeigt;
 
     public override void _Ready()
     {

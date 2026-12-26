@@ -43,6 +43,9 @@ public static class GodotEnde
     private static SchlangenStand? _schlange;
     private static readonly System.Diagnostics.Stopwatch SchlangeUhr = new();
     private static long _schlangeErledigtTicks = -1;
+    private static bool _schlangeOhneHalten;
+    private static int _halteOffen;
+    private static bool _halteGemeldet;
 
     /// <summary>
     /// Nur mit <see cref="SchlangeMessenSchalter"/>: je Bild genau einen eigenen leeren Auftrag niedrigen Vorrangs anstehen lassen und
@@ -55,6 +58,7 @@ public static class GodotEnde
             return;
         }
         _schlange = new SchlangenStand();
+        _schlangeOhneHalten = Array.IndexOf(OS.GetCmdlineUserArgs(), SchlangeHalten.OhneSchalter) >= 0;
         SchlangeUhr.Start();
         baum.ProcessFrame += SchlangeBild;
         GD.Print("SCHLANGE messen ab_ms=" + VollGrenze());
@@ -76,6 +80,17 @@ public static class GodotEnde
         if (zeile is not null)
         {
             GD.Print(zeile);
+        }
+        // GU-45cj (SL 647): ab dem ersten "voll" die Schlange bis zum X selbst belegt halten (SchlangeHalten)
+        if (SchlangeHalten.Anstellen(true, _schlangeOhneHalten, _schlange.Voll, Volatile.Read(ref _halteOffen) != 0, _laeuft))
+        {
+            if (Interlocked.Exchange(ref _halteOffen, 1) == 0 && !_halteGemeldet)
+            {
+                _halteGemeldet = true;
+                GD.Print("SCHLANGE halten ms=" + SchlangeHalten.HalteMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+            WorkerThreadPool.AddTask(Callable.From(() => { Thread.Sleep(SchlangeHalten.HalteMs); Interlocked.Exchange(ref _halteOffen, 0); }),
+                highPriority: false, description: "GodotEnde Schlange halten");
         }
         if (!_schlange.Offen)
         {

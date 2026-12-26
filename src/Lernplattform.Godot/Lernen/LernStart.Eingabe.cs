@@ -25,7 +25,8 @@ public partial class LernStart
 
     private static void ControllerBelegungLesen()
     {
-        if (GodotSpiel.Haupt.EingabeOhneLoesung)
+        // EE-W29 Punkt 2: geht der Startbildschirm gleich weiter zur Stadt, liest die Stadt die Belegung selbst
+        if (GodotSpiel.Haupt.EingabeOhneLoesung || _weiterZurStadt)
         {
             return;
         }
