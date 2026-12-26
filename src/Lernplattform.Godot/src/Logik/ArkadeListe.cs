@@ -34,6 +34,19 @@ public static partial class ArkadeListe
     /// </summary>
     public const bool ImStartbildschirm = true;
 
+    /// <summary>
+    /// Weisung EE-W22 Antwort 3 (Nico 25.12.2026 23:57 "Ich moechte das nicht in den Optionen suchen"): die Mess-Probe der App
+    /// (Optionen &gt; "Probe: Lernen in Godot (Messung)", Uebergabe <c>lern_probe</c>) zeigt keine Arkade-Karte; die Arkade kommt erst
+    /// mit der fertigen App (Umbau U1-U6). Nur die Proben der CI schalten sie dort mit <see cref="ProbeSchalter"/> wieder ein (Beleg
+    /// "Lernstand bleibt unberuehrt" und Gegenprobe); die App gibt dem Godot-Teil nie Schalter mit.
+    /// </summary>
+    /// <param name="ausMessProbe">Der Godot-Teil laeuft als Mess-Probe aus der App.</param>
+    /// <param name="probeSchalter">Die Befehlszeile traegt <see cref="ProbeSchalter"/>.</param>
+    public static bool KarteZeigen(bool ausMessProbe, bool probeSchalter) => ImStartbildschirm && (!ausMessProbe || probeSchalter);
+
+    /// <summary>Schalter nur fuer CI-Proben: Arkade-Karte auch in der Mess-Probe (siehe <see cref="KarteZeigen"/>).</summary>
+    public const string ProbeSchalter = "--arkade-in-mess-probe";
+
     /// <summary>Kartenbild aus dem Spiel im Paket (<c>&lt;kennung&gt;/karte.png</c>, Spielbild quer); fehlt es, zeigt die Karte <see cref="ArkadeSpielEintrag.Symbol"/>.</summary>
     public const string KartenBildDatei = "karte.png";
 

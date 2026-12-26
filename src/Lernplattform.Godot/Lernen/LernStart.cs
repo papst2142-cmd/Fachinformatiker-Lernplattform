@@ -42,6 +42,9 @@ public partial class LernStart : Control
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
         // Farbwelt der App, Freitextfeld, am Handy/Tablet der Weg der App (AP1); Nico tippt selbst, die Zeiten gehen in den Bericht
         _appOrdner = GodotSpiel.Haupt.LernProbeOrdner();
+        // EE-W22 Antwort 3: in der Mess-Probe aus der App keine Arkade-Karte (eine Stelle: ArkadeListe.KarteZeigen)
+        _arkadeKarte = ArkadeListe.KarteZeigen(_appOrdner is not null, _args.Contains(ArkadeListe.ProbeSchalter));
+        GD.Print("LERNPROBE arkade karte=" + (_arkadeKarte ? "ja" : "nein") + " mess_probe=" + (_appOrdner is not null ? "ja" : "nein"));
         // A 1.67.7 (GU-45bh): das Fenster-X beendet nie Godot selbst, sondern ueber GodotEnde (_Notification), auch ohne App
         GetTree().AutoAcceptQuit = false;
         if (_appOrdner is not null)
@@ -107,8 +110,8 @@ public partial class LernStart : Control
         }
         // EE-W11: --arkade zeigt gleich die Arkade-Seite (Bild "_1b_arkade.png" mit --bild)
         // EE-W14: aus der App ueber Optionen > "Arkade" (Uebergabe arkade) gleich die Arkade-Liste; "Zurueck" dort fuehrt in die App
-        _arkadeAusApp = _appOrdner is not null && GodotSpiel.Haupt.ArkadeAusApp();
-        if (_args.Contains("--arkade") || _arkadeAusApp)
+        _arkadeAusApp = _appOrdner is not null && _arkadeKarte && GodotSpiel.Haupt.ArkadeAusApp();
+        if ((_args.Contains("--arkade") && _arkadeKarte) || _arkadeAusApp)
         {
             ArkadeZeigen();
             await Bild();
@@ -453,6 +456,7 @@ public partial class LernStart : Control
 
     /// <summary>A 1.67.4 (EE-W7): Austausch-Ordner der App, wenn die Probe aus den Optionen der App kam, sonst null.</summary>
     private string? _appOrdner;
+    private bool _arkadeKarte;
 
     /// <summary>
     /// A 1.67.4 (EE-W7): Messwerte der Probe aus der App, als eine Zeile in den Bericht (godot_start.log). A 1.67.6 (EE-W8 A4): als
@@ -887,7 +891,7 @@ public partial class LernStart : Control
         banner.AddChild(verlauf);
         var bannerText = AppStil.Stapel(6);
         bannerText.AddChild(AppStil.Text("Fachinformatiker Lernplattform", AppStil.Titel, true, F("on_accent")));
-        bannerText.AddChild(AppStil.Text(ArkadeListe.ImStartbildschirm ? "Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade" : "Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
+        bannerText.AddChild(AppStil.Text(_arkadeKarte ? "Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade" : "Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
         var bannerRand = new MarginContainer();
         foreach (var (seite, wert) in (ReadOnlySpan<(string, int)>)[("left", 20), ("right", 20), ("top", 18), ("bottom", 18)])
         {
@@ -904,8 +908,9 @@ public partial class LernStart : Control
         karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen, _startKarten));
         karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen, _startKarten));
         // EE-W11 (Nico 25.12. 14:55): dritte gleichwertige Wahl "Arkade" mit den fertigen Arkade-Spielen (LernStart.Arkade.cs);
-        // EE-W12 (Nico 15:57): nur bis Stadt 3, dann faellt sie hier weg (eine Stelle: ArkadeListe.ImStartbildschirm)
-        if (ArkadeListe.ImStartbildschirm)
+        // EE-W12 (Nico 15:57): nur bis Stadt 3, dann faellt sie hier weg (eine Stelle: ArkadeListe.ImStartbildschirm);
+        // EE-W22 Antwort 3: nie in der Mess-Probe aus der App (ArkadeListe.KarteZeigen)
+        if (_arkadeKarte)
         {
             var arkade = AppStil.Knopf("Arkade", true, p);
             arkade.Pressed += ArkadeZeigen;

@@ -5,7 +5,8 @@
 # oeffnet, das Spiel startet wie der Knopf "Spielen", laeuft einige Sekunden, kommt zur Liste zurueck, "Zurueck" fuehrt in die App
 # (Ende-Datei, Programmende). Vorher und nachher: Pruefsumme (SHA-256), Groesse und Aenderungszeit (ns) jeder Datei im Datenordner
 # ausser dem Austausch godot/ (den schreibt der Godot-Teil immer: Lebt, Ende, Startprotokoll). Jede Abweichung, jede neue und jede
-# fehlende Datei ist rot. Gegenprobe (--gegenprobe): nach dem Lauf schreibt das Skript selbst eine Zeile in den Lernstand; dann
+# fehlende Datei ist rot. Seit EE-W22 Antwort 3 zeigt die Mess-Probe der App keine Arkade; diese Probe schaltet sie mit
+# --arkade-in-mess-probe (nur CI, ArkadeListe.ProbeSchalter) wieder ein, damit der Beleg denselben Weg behaelt. Gegenprobe (--gegenprobe): nach dem Lauf schreibt das Skript selbst eine Zeile in den Lernstand; dann
 # MUSS die Pruefung rot sein, sonst ist sie blind.
 #   arkade_lernstand.sh <godot> <projekt|export> <pakete> <kennung> [--gegenprobe]
 #   <projekt|export> = Ordner mit project.godot (Editor-Lauf) oder ausfuehrbarer Export; <pakete> = Ausgabe von arkade_pakete.sh
@@ -36,7 +37,7 @@ else
 fi
 set +e
 LERNPLATTFORM_DATEN="$D/daten" LERNPLATTFORM_TON=aus timeout 300 "${AUFRUF[@]}" --rendering-driver opengl3 -- \
-  --austausch "$D/daten/godot" --arkade-pakete "$PAKETE" --arkade-start "$KENNUNG" --arkade-sekunden 5 --arkade-zurueck \
+  --austausch "$D/daten/godot" --arkade-pakete "$PAKETE" --arkade-start "$KENNUNG" --arkade-sekunden 5 --arkade-zurueck --arkade-in-mess-probe \
   > "$D/godot.log" 2>&1
 RC=$?
 set -e
@@ -44,7 +45,7 @@ grep -E "LERNPROBE (arkade|seite=|FEHLER)|ARKADE $KENNUNG (start|ende)" "$D/godo
 
 FEHLER=0
 [ "$RC" = 0 ] || { echo "FEHLER: Godot endete mit $RC (124 = Zeitgrenze 300 s)"; tail -20 "$D/godot.log"; FEHLER=1; }
-for muss in "LERNPROBE seite=arkade" "LERNPROBE arkade paket=Bereit kennung=$KENNUNG" "LERNPROBE arkade laeuft=$KENNUNG" \
+for muss in "LERNPROBE arkade karte=ja mess_probe=ja" "LERNPROBE seite=arkade" "LERNPROBE arkade paket=Bereit kennung=$KENNUNG" "LERNPROBE arkade laeuft=$KENNUNG" \
             "LERNPROBE arkade ende=$KENNUNG seite=arkade" "LERNPROBE arkade zurueck_zur_app"; do
   grep -qF "$muss" "$D/godot.log" || { echo "FEHLER: Zeile fehlt: $muss"; FEHLER=1; }
 done
