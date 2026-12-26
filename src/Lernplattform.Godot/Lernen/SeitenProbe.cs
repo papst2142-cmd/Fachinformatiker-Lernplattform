@@ -13,19 +13,12 @@ internal static class SeitenProbe
 {
     public static Control? Bauen(string id, Palette p, Action beenden)
     {
-        Control? seite = id switch
-        {
-            "dashboard" => new DashboardSeite(p, () => { }),
-            "cards" => new KarteikartenSeite(p),
-            _ => null,
-        };
-        if (seite is null)
+        var rahmen = new Seitenwahl(p).Rahmen(id, beenden);
+        if (rahmen is null)
         {
             GD.PrintErr("SEITENPROBE FEHLER unbekannte Seite " + id);
-            return null;
         }
-        var kopf = Core.Texte.Navigation.KopfPc.First(k => k.Id == id);
-        return new LernRahmen(p, kopf, seite, id, null, beenden);
+        return rahmen;
     }
 
     /// <summary>Nach dem Laden der Seite (Dashboard: Werte gerechnet) einige Bilder warten, dann das Bild speichern.</summary>

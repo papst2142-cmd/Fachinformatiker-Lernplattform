@@ -1,0 +1,95 @@
+using Godot;
+using Lernplattform.Core.Design;
+using Lernplattform.Core.Texte;
+
+namespace Lernplattform.GodotLernen.Seiten;
+
+/// <summary>
+/// U2 (EE-W31): Seitenwechsel des Lernteils wie <c>MainView.Zeige</c> der App: jede Seite wird beim ersten Oeffnen gebaut und danach
+/// behalten (beim Wiederzeigen nur aufgefrischt: Dashboard <c>Neu</c>, Karteikarten <c>Gezeigt</c>). Ein Fachbereich aus dem Dashboard
+/// oeffnet die Karteikarten mit diesem Fachbereich (open_cards(category)). Der Rahmen meldet das Antippen ueber <c>Oeffnen</c>.
+/// Seiten, die noch nicht im Godot-Teil stehen, oeffnen nichts (Zeile "SEITEN fehlt").
+/// </summary>
+internal sealed class Seitenwahl
+{
+    private readonly Palette _p;
+    private readonly Dictionary<string, Control> _seiten = [];
+    private LernRahmen? _rahmen;
+
+    public Seitenwahl(Palette p) => _p = p;
+
+    /// <summary>Gezeigte Seite (Kennung wie Navigation.KopfPc).</summary>
+    public string Aktuell { get; private set; } = "";
+
+    /// <summary>Rahmen mit der ersten Seite bauen und das Antippen anbinden.</summary>
+    public LernRahmen? Rahmen(string id, Action beenden)
+    {
+        var seite = Holen(id, out _);
+        if (seite is null)
+        {
+            return null;
+        }
+        Aktuell = id;
+        _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
+        _rahmen.Oeffnen += Zeige;
+        return _rahmen;
+    }
+
+    /// <summary>Seite zeigen (aus Seitenleiste, unterer Leiste, Kopf oder einer Seite).</summary>
+    public void Zeige(string id)
+    {
+        if (_rahmen is null)
+        {
+            return;
+        }
+        var fachbereich = Core.Inhalte.Fachbereiche.Alle.Contains(id) ? id : null;
+        var ziel = fachbereich is null ? id : "cards";
+        var seite = Holen(ziel, out var gebaut);
+        if (seite is null)
+        {
+            GD.Print("SEITEN fehlt " + ziel);
+            return;
+        }
+        Aktuell = ziel;
+        _rahmen.SeiteSetzen(seite, KopfBreit(ziel), ziel, KopfSchmal(ziel));
+        switch (seite)
+        {
+            case DashboardSeite d when gebaut:
+                d.Neu();
+                break;
+            case KarteikartenSeite k when fachbereich is not null:
+                k.SetzeFachbereich(fachbereich);
+                break;
+            case KarteikartenSeite k when gebaut:
+                k.Gezeigt();
+                break;
+        }
+    }
+
+    /// <summary>Alle schon gebauten Seiten (fuer die Proben).</summary>
+    public IEnumerable<Control> Gebaut => _seiten.Values;
+
+    private Control? Holen(string id, out bool gebaut)
+    {
+        gebaut = _seiten.TryGetValue(id, out var seite);
+        if (gebaut)
+        {
+            return seite;
+        }
+        seite = id switch
+        {
+            "dashboard" => new DashboardSeite(_p, () => Zeige("dashboard"), Zeige),
+            "cards" => new KarteikartenSeite(_p),
+            _ => null,
+        };
+        if (seite is not null)
+        {
+            _seiten[id] = seite;
+        }
+        return seite;
+    }
+
+    private static Kopftitel KopfBreit(string id) => Navigation.KopfPc.First(k => k.Id == id);
+
+    private static Kopftitel KopfSchmal(string id) => Navigation.KopfHandy.FirstOrDefault(k => k.Id == id) ?? KopfBreit(id);
+}
