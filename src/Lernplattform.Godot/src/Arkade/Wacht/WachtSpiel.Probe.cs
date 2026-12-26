@@ -424,6 +424,7 @@ public sealed partial class WachtSpiel
         // Fund 4 (ARK-46): liegt eine Warnung laenger als 0,25 s unter der Leiste, muss die Leiste durchsichtig sein (Gegenprobe --wacht-bossprobe-alt)
         using var warn = new StreamWriter(ordner + "/warnung.txt") { AutoFlush = true };
         _anzeige.AlteLeiste = Hat("--wacht-bossprobe-alt");
+        _anzeige.AlteTafel = Hat("--wacht-tafel-alt");
         var (unterZeit, warnFehler, warnGesehen, aktuell) = (0f, 0, 0, "");
         var (huelleNeu, huelleAlt) = (0, 0);
         _tafel.Schliessen();
@@ -556,6 +557,11 @@ public sealed partial class WachtSpiel
             // ARK-63 Fund 6: liegt keine Warnung unter der Leiste, muss sie voll zu sehen sein (sonst FEHLER); mit Warnung darf sie durchsichtig sein
             void LeistePruefen(string bild)
             {
+                // ARK-67 F9: die Ortstafel im Bild muss den Abschnitt des Raums nennen (Gegenprobe --wacht-tafel-alt)
+                var ort = _anzeige.Lage is { } lage ? _anzeige.OrtSoll(lage) : "";
+                var ortOk = _anzeige.GezeichneterOrt == ort;
+                warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{(ortOk ? "" : "FEHLER: ")}tafel {bild}: gezeichnet \"{_anzeige.GezeichneterOrt}\", soll \"{ort}\""));
+                if (!ortOk) { warnFehler++; }
                 var unter = _bild.WarnungIn(_anzeige.LeisteFlaeche);
                 warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"leiste {bild}: Warnung darunter {(unter ? "ja" : "nein")}, Sicht {_anzeige.LeisteSicht:0.00}"));
                 if (!unter && _anzeige.LeisteSicht < 0.99f) { warnFehler++; warn.WriteLine($"FEHLER: {bild}: Leiste blass ohne Warnung"); }

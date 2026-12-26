@@ -94,12 +94,14 @@ public sealed partial class WachtSpiel
     /// </summary>
     private void ScheinPruefen(StreamWriter aus, List<string> fehler, WachtAschling figur, Skeleton3D sk, WachtBossGestalt.Koerper koerper, float mass)
     {
-        var achse = new Vector3(0, 1, 0.35f).Normalized();
-        var q = achse.Cross(Vector3.Right).Normalized();
-        var r = achse.Cross(q);
+        // ARK-67 F8: der Schein folgt dem Kopfknochen und steht aufrecht in der Drehung der Figur (wie WachtAschling.ScheinFuehren)
         var modell = WachtBossGestalt.Modell(sk);
-        var ring = Enumerable.Range(0, 72).Select(i => modell * (WachtBossGestalt.ScheinMitte + (((q * MathF.Cos(i * MathF.Tau / 72)) + (r * MathF.Sin(i * MathF.Tau / 72))) * WachtBossGestalt.ScheinRadius))).ToArray();
-        var dicke = 0.015f * modell.Basis.Scale.X;
+        var aufrecht = modell.Basis.Orthonormalized();
+        var mm = modell.Basis.Y.Length();
+        var ring = WachtBossGestalt.ScheinLinie(72).ToArray();
+        var dicke = WachtBossGestalt.ScheinDicke * mm;
+        var hoehen = new List<float>();
+        var alteNeigung = new List<float>();
         var (kopf, ruecken) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
         var (kopfRuhe, rueckenRuhe) = (sk.GetBoneGlobalRest(kopf).AffineInverse(), sk.GetBoneGlobalRest(ruecken).AffineInverse());
         var (kleinstNeu, kleinstAlt) = (float.MaxValue, float.MaxValue);
@@ -117,14 +119,21 @@ public sealed partial class WachtSpiel
                 figur.HaltungFuerProbe(bewegung, laenge * s / 24);
                 var lage = Enumerable.Range(0, sk.GetBoneCount()).Select(sk.GetBoneGlobalPose).ToArray();
                 var leib = Enumerable.Range(0, koerper.Netz.Length).Select(i => koerper.Bei(i, lage)).ToArray();
-                float Abstand(Transform3D t) => ring.Min(p => { var w = t * p; return leib.Min(v => v.DistanceTo(w)); }) - dicke;
-                var neu = Abstand(lage[kopf] * kopfRuhe);
+                var schein = WachtBossGestalt.ScheinLage(lage[kopf].Origin, aufrecht, mm);
+                var neu = ring.Min(p => { var w = schein * p; return leib.Min(v => v.DistanceTo(w)); }) - dicke;
+                // Lage: die Achse des Rings liegt immer waagerecht (Ring senkrecht), gleich in jeder Haltung
+                hoehen.Add(MathF.Abs((schein.Basis * Vector3.Back).Normalized().Dot(aufrecht.Y)));
+                // Gegenprobe: der alte Ring am Kopfknochen (Achse im Modell 0 / 1 / 0,35): Winkel seiner Achse zur Senkrechten je Haltung
+                var alteAchse = ((lage[kopf] * kopfRuhe).Basis * (modell.Basis * new Vector3(0, 1, 0.35f))).Normalized();
+                alteNeigung.Add(Mathf.RadToDeg(MathF.Acos(Math.Clamp(alteAchse.Dot(aufrecht.Y), -1, 1))));
                 var alt = stabRuhe.Min(p => { var w = lage[ruecken] * rueckenRuhe * p; return kopfEcken.Min(i => leib[i].DistanceTo(w)); }) - stabDicke;
                 (kleinstNeu, kleinstAlt) = (MathF.Min(kleinstNeu, neu), MathF.Min(kleinstAlt, alt));
                 if (neu * mass < 0.01f) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: engel {bewegung} {laenge * s / 24:0.00} s: Heiligenschein {neu * mass * 100:0.0} cm am Koerper")); }
             }
         }
-        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"schein;engel;kleinster Abstand zum Koerper {kleinstNeu * mass * 100:0.0} cm (am Kopf); Gegenprobe alter Stab bis zum Kopf {kleinstAlt * mass * 100:0.0} cm"));
+        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"schein;engel;kleinster Abstand zum Koerper {kleinstNeu * mass * 100:0.0} cm (am Kopf); Gegenprobe alter Stab bis zum Kopf {kleinstAlt * mass * 100:0.0} cm; Neigung der Ringachse hoechstens {Mathf.RadToDeg(MathF.Asin(Math.Min(1, hoehen.Max()))):0.0} Grad; Gegenprobe alter Ring am Kopf: Achse {alteNeigung.Min():0} bis {alteNeigung.Max():0} Grad zur Senkrechten"));
+        if (alteNeigung.Max() - alteNeigung.Min() < 30) { fehler.Add("FEHLER: Gegenprobe alter Ring kippt nicht"); }
+        if (hoehen.Max() > 0.01f) { fehler.Add("FEHLER: Heiligenschein steht nicht in jeder Haltung senkrecht"); }
         if (kleinstAlt * mass >= 0.01f) { fehler.Add("FEHLER: Gegenprobe alter Stab beruehrt den Kopf nie"); }
     }
 

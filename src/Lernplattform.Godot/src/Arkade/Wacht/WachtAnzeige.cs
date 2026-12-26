@@ -64,8 +64,23 @@ public sealed partial class WachtAnzeige : Control
     /// <summary>Taste eines Feldes (0 bis 3): Maus-Zeichnung oder leer, Text, ob es ein Controller-Knopf ist.</summary>
     public Func<int, (string Maus, string Text, bool Knopf)> Tasten { get; set; } = _ => ("", "", false);
 
-    /// <summary>Wo der Held ist (oben links, Karte, Titel); null = die alte Halle ohne Dungeon.</summary>
-    public WachtLage? Lage { get; set; }
+    /// <summary>
+    /// Wo der Held ist (oben links, Karte, Titel); null = die alte Halle ohne Dungeon. Neu zeichnen, sobald sie sich aendert (ARK-67 F9: vorher
+    /// zeichnete nur <see cref="Zeigen"/> neu, das laeuft nicht, solange das Spiel steht, und die Ortstafel zeigte noch den vorigen Raum).
+    /// </summary>
+    public WachtLage? Lage
+    {
+        get => _lage;
+        set { _lage = value; if (!AlteTafel) { QueueRedraw(); } }
+    }
+
+    private WachtLage? _lage;
+
+    /// <summary>Gegenprobe ARK-67 F9: wie vorher nur im laufenden Spiel neu zeichnen.</summary>
+    public bool AlteTafel { get; set; }
+
+    /// <summary>Was die Ortstafel zuletzt wirklich gezeichnet hat (erste Zeile und Boss), fuer die Bossprobe.</summary>
+    public string GezeichneterOrt { get; private set; } = "";
 
     /// <summary>Karte zeigen (Tab).</summary>
     public bool Karte { get; set; }
@@ -99,6 +114,7 @@ public sealed partial class WachtAnzeige : Control
         // im vorigen Raum, bis das Spiel wieder lief; in der Bossprobe blieb sie das fuer jedes folgende Bild)
         LeisteSicht = 1;
         if (_leiste is not null) { _leiste.Modulate = Colors.White; }
+        if (!AlteTafel) { QueueRedraw(); }
     }
 
     /// <summary>Bildpunkte je Einheit der Skizze (1920 x 1080).</summary>
@@ -292,6 +308,9 @@ public sealed partial class WachtAnzeige : Control
         DrawPolyline([.. p, p[0]], farbe, MathF.Max(1, 1.6f * _f), true);
     }
 
+    /// <summary>Erste Zeile der Ortstafel und Boss des Abschnitts, wie sie fuer diese Lage stehen muessen.</summary>
+    public string OrtSoll(WachtLage l) => string.Format(CultureInfo.InvariantCulture, _t("ort_dungeon"), WachtGenerator.Abschnitte[l.Dungeon.Abschnitt], l.Dungeon.Nummer) + " | " + WachtGenerator.Bosse[l.Dungeon.Abschnitt];
+
     private void Ortstafel(WachtLage l)
     {
         var d = l.Dungeon;
@@ -304,6 +323,7 @@ public sealed partial class WachtAnzeige : Control
         _tafel = ("Ortstafel", rahmen);
         DrawRect(rahmen, Grund);
         Schreiben(_schrift.Titel, new Vector2(30, 44) * _f, oben, 30, Knochen);
+        GezeichneterOrt = OrtSoll(l);
         Schreiben(_schrift.Text, new Vector2(30, 76) * _f, raum, 21, Matt);
         for (var i = 0; i < 10; i++)
         {

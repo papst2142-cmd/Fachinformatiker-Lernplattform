@@ -12,7 +12,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// <item>Gloeckner: Moench in zerrissener Kutte mit Kapuze und Strickguertel, die Glocke haengt am Seil in seiner Faust.</item>
 /// <item>Donnerfuerst: breite eiserne Schulterstuecke mit Dornen, Brustpanzer, zerrissener Umhang, die Dornenkrone sitzt fest auf dem Kopf.</item>
 /// <item>Gefallener Engel: hager, langes zerschlissenes Gewand, Fluegel aus dicken Schwungfedern auf einem Fluegelknochen, der gebrochene
-/// Heiligenschein steckt auf einem Stab am Hinterkopf.</item>
+/// Heiligenschein steht senkrecht hinter dem Kopf (eigenes Netz, ARK-67 F8).</item>
 /// </list>
 /// Kleidung, Ruestung, Krone und Schein sind ein Netz, das an den Knochen der Figur haengt (Godots Skin aus der Ruhelage): es bewegt sich mit,
 /// ohne zu schweben, und kostet einen Zeichenaufruf. Glocke und Fluegel sind je ein eigenes Netz, weil sie pendeln bzw. schlagen.
@@ -687,18 +687,35 @@ public static class WachtBossGestalt
         f.Metall = 0.5f;
         f.Drehen([(rst, yst), (rst * 1.02f, yst - 0.025f)], um, 20, _ => Gold, oval: 0.8f, falten: 0.06f);
         f.Metall = 0;
-        // Heiligenschein: gebrochener goldener Ring, der frei ueber dem Kopf schwebt und mit ihm geht (am Kopfknochen, ohne Stab; ARK-63 Fund 2: der
-        // Stab aus dem Ruecken stach durch Kopf und Nacken, sobald der Engel den Kopf neigte)
-        f.Knochen = k("Head");
-        f.Folgt = ["Head"];
-        f.Metall = 0.5f;
-        f.Wulst(Gold, ScheinMitte, new Vector3(0, 1, 0.35f), ScheinRadius, 0.015f, 0.5f, 0.5f + 5.2f);
-        f.Metall = 0;
+        // der Heiligenschein ist ein eigenes Netz (Schein()), das dem Kopf folgt, aber immer aufrecht steht (ARK-67 F8)
     }
 
-    /// <summary>Heiligenschein (Meter im Modell): Mitte ueber dem Kopf (Scheitel bei 1,965 m) und Radius des Rings.</summary>
-    public static readonly Vector3 ScheinMitte = new(0, 2.11f, -0.05f);
-    public const float ScheinRadius = 0.12f;
+    /// <summary>Heiligenschein (Meter im Modell): Radius des Rings und Dicke.</summary>
+    public const float ScheinRadius = 0.12f, ScheinDicke = 0.015f;
+
+    /// <summary>
+    /// Mitte des Scheins gegenueber dem Kopfknochen (Meter im Modell, aufrecht: x links, y oben, z vorn): 0,48 m ueber dem Kopfknochen (in Ruhe
+    /// 2,05 m, Scheitel 1,965 m) und 0,24 m hinter ihm. Ausgemessen mit der Kleidprobe ueber alle Haltungen: naeher an den Kopf beruehrt der Ring in
+    /// Hit_Chest (Kopf schlaegt nach hinten) Kopf oder Hoerner; so bleiben mindestens 4 cm Luft.
+    /// </summary>
+    public static readonly Vector3 ScheinVersatz = new(0, 0.48f, -0.24f);
+
+    /// <summary>
+    /// Heiligenschein: gebrochener goldener Ring, senkrecht, die Luecke unten am Nacken. Er haengt nicht an den Knochen, sondern folgt dem Kopf und
+    /// bleibt aufrecht (ARK-67 F8: am Kopfknochen lag er je nach Haltung waagerecht ueber dem Kopf oder senkrecht dahinter; ARK-63 F2: kein Stab).
+    /// </summary>
+    public static ArrayMesh Schein()
+    {
+        var f = new Former(Transform3D.Identity) { Metall = 0.5f };
+        f.Wulst(Gold, Vector3.Zero, Vector3.Back, ScheinRadius, ScheinDicke, (MathF.PI / 2) + 0.5f, (MathF.PI / 2) + 0.5f + 5.2f);
+        return f.Netz();
+    }
+
+    /// <summary>Lage des Scheins: <paramref name="kopf"/> = Kopfknochen, <paramref name="aufrecht"/> = Drehung der Figur (y oben, z vorn), <paramref name="k"/> = Meter je Modellmeter.</summary>
+    public static Transform3D ScheinLage(Vector3 kopf, Basis aufrecht, float k) => new(aufrecht * Basis.FromScale(Vector3.One * k), kopf + (aufrecht * (ScheinVersatz * k)));
+
+    /// <summary>Punkte der Mittellinie des Scheins (im Netz von <see cref="Schein"/>), fuer Proben.</summary>
+    public static IEnumerable<Vector3> ScheinLinie(int n) => Enumerable.Range(0, n).Select(i => new Vector3(MathF.Cos(i * MathF.Tau / n), MathF.Sin(i * MathF.Tau / n), 0) * ScheinRadius);
 
     /// <summary>Was pendelt oder schlaegt (Meter in der Welt): Glocke am Seil (Ursprung = Faust) bzw. Fluegel (Ursprung = zwischen den Schultern); keins beim Donnerfuersten.</summary>
     public static ArrayMesh? Beweglich(WachtBossArt art)

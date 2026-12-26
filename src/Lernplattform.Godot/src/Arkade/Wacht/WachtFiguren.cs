@@ -243,7 +243,8 @@ public sealed partial class WachtAschling : Node3D
     private AschlingTun _tun;
     private WachtBossArt _art;
     private WachtBossTun _bossTun;
-    private MeshInstance3D? _schmuck, _gestalt;
+    private MeshInstance3D? _schmuck, _gestalt, _schein;
+    private Basis _modell;
     private int _schmuckKnochen = -1;
     private float _flattern;
     private float _treffer, _gluehen, _lauf, _drehung = float.NaN;
@@ -394,6 +395,11 @@ public sealed partial class WachtAschling : Node3D
             ((AnimationNodeAnimation)lauf.GetBlendPointNode(1)).Animation = "rpg/" + _bewegungen.Da(Gang);
             _gangTempo = GangTempo;
         }
+        if (art == WachtBossArt.Engel)
+        {
+            _modell = WachtBossGestalt.Modell(_skelett).Basis;
+            AddChild(_schein = new MeshInstance3D { Name = "Schein", Mesh = WachtBossGestalt.Schein(), MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
+        }
         if (WachtBossGestalt.Beweglich(art) is not { } beweglich) { return; }
         _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? "hand_r" : "spine_03");
         AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
@@ -414,6 +420,11 @@ public sealed partial class WachtAschling : Node3D
             var kleid = WachtBossGestalt.KleidMitDaten(_art, _skelett, koerper, false);
             var ruheInvers = Enumerable.Range(0, _skelett.GetBoneCount()).Select(i => _skelett.GetBoneGlobalRest(i).AffineInverse()).ToArray();
             for (var e = 0; e < kleid.Ecken.Length; e++) { yield return welt * kleid.Bei(e, lage, ruheInvers); }
+        }
+        if (_schein is not null)
+        {
+            var kasten = _schein.GetAabb();
+            for (var k = 0; k < 8; k++) { yield return _schein.GlobalTransform * kasten.GetEndpoint(k); }
         }
         if (_schmuck is not null)
         {
@@ -439,7 +450,7 @@ public sealed partial class WachtAschling : Node3D
         }
         _probeSpieler.Play("rpg/" + _bewegungen.Da(bewegung));
         _probeSpieler.Seek(zeit, true);
-        if (_zuletzt is { } g) { SchmuckFuehren(g, 0); }
+        if (_zuletzt is { } g) { SchmuckFuehren(g, 0); } else { ScheinFuehren(); }
     }
 
     private Aschling? _zuletzt;
@@ -509,6 +520,7 @@ public sealed partial class WachtAschling : Node3D
     /// </summary>
     private void SchmuckFuehren(Aschling g, float zeit)
     {
+        ScheinFuehren();
         if (_schmuck is null || _schmuckKnochen < 0) { return; }
         var knochen = _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_schmuckKnochen);
         var dreh = new Basis(Vector3.Up, Rotation.Y);
@@ -521,6 +533,15 @@ public sealed partial class WachtAschling : Node3D
         _flattern += zeit * (g.BossTun == WachtBossTun.Fliegt ? 9 : 2.2f);
         var weit = g.BossTun switch { WachtBossTun.Fliegt => 0.82f + (0.3f * MathF.Sin(_flattern)), WachtBossTun.Erschoepft => 0.62f, _ => 0.95f + (0.05f * MathF.Sin(_flattern)) };
         _schmuck.GlobalTransform = new Transform3D(dreh * Basis.FromScale(new Vector3(weit, g.BossTun == WachtBossTun.Erschoepft ? 0.8f : 1, 1)), knochen.Origin - (vorn * 0.18f));
+    }
+
+    /// <summary>Der Heiligenschein folgt dem Kopf und steht immer senkrecht dahinter, in der Drehung der Figur (ARK-67 F8).</summary>
+    private void ScheinFuehren(float rest = 1)
+    {
+        if (_schein is null) { return; }
+        var kopf = _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_skelett.FindBone("Head")).Origin;
+        var k = (_skelett.GlobalTransform.Basis * _modell).Y.Length();
+        _schein.GlobalTransform = WachtBossGestalt.ScheinLage(kopf, new Basis(Vector3.Up, Rotation.Y), k * rest);
     }
 
     /// <summary>Seitlicher Abstand der Glockenmitte von der Koerperachse, den sie mindestens braucht (Saum der Kutte, 0,30 m im Modell, plus Glockenrand, Meter).</summary>
@@ -553,6 +574,7 @@ public sealed partial class WachtAschling : Node3D
         var rest = Math.Clamp(1 - (Zerfall / (ZerfallDauer * 0.8f)), 0.01f, 1);
         if (_gestalt is not null) { _gestalt.Scale = new Vector3(1, rest, 1); _gestalt.Visible = rest > 0.02f; }
         if (_schmuck is not null) { _schmuck.Scale = Vector3.One * rest; _schmuck.Visible = rest > 0.02f; }
+        if (_schein is not null) { ScheinFuehren(rest); _schein.Visible = rest > 0.02f; }
         _baum.Advance(zeit);
         Farben(zeit);
         _haut.SetShaderParameter(UZerfall, Math.Clamp((Zerfall - 0.1f) / (ZerfallDauer - 0.12f), 0f, 1f));
