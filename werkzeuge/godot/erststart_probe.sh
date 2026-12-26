@@ -2,7 +2,7 @@
 # Eine Engine U1 Schritt 5 (Weisung EE-W26, Hinweis 1): erster Start nach der Installation, neuer Weg gegen die heutige App.
 # Aufruf: erststart_probe.sh <Godot-Export Windows> <Starter (dotnet publish)> <heutige App (dotnet publish Lernplattform.Desktop)> <Arbeitsordner>
 # Massstab "nie langsamer als A 1.67.9": gemessen wird je Weg vom Prozessstart von Lernplattform.exe (Velopack startet es am Ende
-# von Setup) bis das erste Fenster sichtbar ist (MainWindowHandle des Fenster-Programms ungleich 0):
+# von Setup, nur ohne --silent) bis das erste Fenster sichtbar ist (MainWindowHandle des Fenster-Programms ungleich 0):
 #   app:  heutige Avalonia-App (Lernplattform.exe = Fenster-Programm)
 #   neu:  Starter ohne Fenster (Lernplattform.exe) startet das Godot-Programm (Spiel.exe = Fenster-Programm)
 # Je Runde frisch installiert (eigene Probe-Kennung je Weg), erster Start durch Setup, danach ein zweiter (warmer) Start, dann
@@ -58,7 +58,14 @@ for runde in 1 2 3; do
     [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
     [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
-    s=$(jetzt); "$ARB/feed_$weg/$id-win-Setup.exe" --silent || fehler "Setup $weg Rueckgabe $?"; setup_ms=$(( $(jetzt) - s ))
+    # Ohne --silent wie beim Benutzer: Velopack 1.2.161 startet das Programm nach der Installation nur ohne --silent
+    # (src/bins/src/commands/install.rs Zeile 252 "if !dialogs::get_silent() { Starting app... }"; Laeufe 51917433712 und
+    # 51921331448: mit --silent startete nichts, darum "kein Fenster"). timeout, falls ein Velopack-Dialog stehen bliebe.
+    vlog="$(cygpath -u "$LOCALAPPDATA")/velopack/velopack.log"; vzeilen=$(cat "$vlog" 2>/dev/null | wc -l)
+    s=$(jetzt); timeout 180 "$ARB/feed_$weg/$id-win-Setup.exe" || fehler "Setup $weg Rueckgabe $?"; setup_ms=$(( $(jetzt) - s ))
+    tail -n +$((vzeilen + 1)) "$vlog" 2>/dev/null | grep -q "Starting app" \
+      && echo "SETUP $weg runde=$runde startet das Programm (velopack.log: Starting app)" \
+      || echo "FEHLER: SETUP $weg runde=$runde: velopack.log nennt kein Starting app"
     wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
     echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms"
     if ! echo "$erst" | grep -q "ms="; then
@@ -68,7 +75,7 @@ for runde in 1 2 3; do
       powershell -NoProfile -Command 'Get-Process -Name Lernplattform,Spiel -ErrorAction SilentlyContinue | ForEach-Object { "PROZESS " + $_.ProcessName + " pid=" + $_.Id + " fenster=" + $_.MainWindowHandle + " titel=" + $_.MainWindowTitle }' | tr -d '\r' || true
       tail -n 20 "$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/fehler.log" 2>/dev/null | tr -d '\r' | sed 's/^/FEHLERLOG /' || echo "FEHLERLOG (keine Datei)"
     fi
-    echo "$erst" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt"
+    echo "$erst" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt" || true
     sleep 3; alles_beenden
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
     sleep 1; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
