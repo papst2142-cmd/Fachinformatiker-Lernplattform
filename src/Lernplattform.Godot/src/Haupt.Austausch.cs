@@ -478,6 +478,14 @@ public partial class Haupt
             // Eine Engine U5 A3 (Probe): --ende-als-lernen endet wie "Lernen" am PC (Weg in den Lernteil) statt wie "Zurueck"
             if (StadtImProzess.Aktiv && Arg("--ende-als-lernen"))
             {
+                // Probe A3 (b): in der ersten Runde die Figur vorher woanders hinstellen (wie nach einem Gang), damit die naechste
+                // Runde zeigt, dass sie dorthin zurueckkommt und nicht am Eingang steht
+                if (Arg("--stadt-platz-probe") && StadtImProzess.Runden == 1 && _kern?.Spiel is { } sp && _d is not null)
+                {
+                    var (px, pz) = _d.NaechsteFrei(sp.FigurX + 6f, sp.FigurZ - 6f);
+                    sp.HinstellenFuerTests(px, pz);
+                    GD.Print("STADT figur_probe hingestellt " + FigurZeile());
+                }
                 LernteilOeffnen(LernWeg.Karten(null, null));
                 return;
             }
@@ -502,8 +510,10 @@ public partial class Haupt
             }
             _endeGeschrieben = true;
             var r = RueckgabeJetzt(grund);
+            // U5 A3: nur der Weg in den Lernteil kommt an denselben Platz zurueck
+            StadtImProzess.Platz = _lernWeg is not null ? _kern?.Spiel?.PlatzJetzt() : null;
             BerichtAbschluss(grund);
-            GD.Print("STADT ende grund=" + grund + " pid=" + OS.GetProcessId() + " ms=" + Time.GetTicksMsec());
+            GD.Print("STADT ende grund=" + grund + " pid=" + OS.GetProcessId() + " ms=" + Time.GetTicksMsec() + " " + FigurZeile());
             QueueFree();
             StadtImProzess.Beenden(r);
             return;
@@ -554,6 +564,10 @@ public partial class Haupt
     }
 
     private LernWeg? _lernWeg;
+
+    /// <summary>Probezeile: Ort im Spielstand, drinnen (Innenraum) oder draussen, Lage der Figur auf einen Zentimeter.</summary>
+    private string FigurZeile() => _kern?.Spiel is not { } s ? "figur=-"
+        : string.Create(CultureInfo.InvariantCulture, $"ort={s.Jetzt.Ort} innen={(s.ImInnenraum ? "ja" : "nein")} figur={s.FigurX:0.00},{s.FigurZ:0.00} blick={s.FigurRichtung:0}");
 
     /// <summary>Diese Stadt lief im selben Prozess wie der Lernteil (auch nachdem ihre Runde beendet ist: nie ein Programmende).</summary>
     private readonly bool _imProzess = StadtImProzess.Aktiv;

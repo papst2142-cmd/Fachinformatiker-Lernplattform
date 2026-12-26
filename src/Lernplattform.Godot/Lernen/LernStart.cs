@@ -175,6 +175,11 @@ public partial class LernStart : Control
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
+        else if (_args.Contains("--lern-eingabeprobe"))
+        {
+            // Eine Engine U5 A4: nur Controller-Knoepfe bedienen Start und Lernseite (LernStart.Eingabe.cs)
+            Callable.From(LernEingabeProbe).CallDeferred();
+        }
         await getippt.Task;
         var tipp = SeitStart;
         var daten = await laden;
@@ -193,7 +198,7 @@ public partial class LernStart : Control
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        if (_appOrdner is null && _lernZurueck is null)
+        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe"))
         {
             start.QueueFree();
             _start = null;
