@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Godot;
 using Lernplattform.Core.Design;
 using Lernplattform.Core.Spiel;
@@ -6,6 +7,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using Bau = Lernplattform.GodotTeil.TafelModell.Bau;
+using M = Lernplattform.GodotTeil.TafelModell;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -57,23 +59,27 @@ public partial class Haupt
     private (HinweisOben.Stufe, string, string, string, bool)? _hudHinweisZuletzt;
 
     /// <summary>Ist das Spiel-Handy offen (die runden Knoepfe sind dann weg, wie in der App)?</summary>
-    private bool HudHandyOffen => _hudHandyFenster is not null;
+    private bool HudHandyOffen => _hudHandyFenster is { } f && IsInstanceValid(f) && f.Visible;
 
-    /// <summary>Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel).</summary>
+    /// <summary>
+    /// Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel). A 1.67.10 (Weisung GU-45bv Punkt 9): es wird nur verborgen und
+    /// bleibt gebaut (bis A 1.67.9 geloescht und beim naechsten Oeffnen ganz neu gebaut).
+    /// </summary>
     private void HudHandyZu()
     {
-        if (_hudHandyFenster is not null) { BerichtEreignis("Handy zu"); }
-        _hudHandyFenster?.QueueFree();
-        _hudHandyFenster = null;
-        _hudHandyKarte = _hudHandyGeraet = null;
-        _hudHandyKopf = null;
+        if (!HudHandyOffen)
+        {
+            return;
+        }
+        BerichtEreignis("Handy zu");
+        _hudHandyFenster!.Visible = false;
     }
 
     /// <summary>
     /// Reiter des Handys, die andere Teile fuellen (P2-D: Offen/Erledigt = Questlog, P2-B: Karte). Ohne Umsetzung steht dort ein
-    /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="inhalt"/> gefuellt.
+    /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="seite"/> gefuellt.
     /// </summary>
-    partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+    partial void HandyReiterFuellen(SpielHud.Reiter reiter, HandySeite seite, Action schliessen, ref bool gefuellt);
 
     /// <summary>
     /// Ich-Sicht-Knopf (Auge, Weisung GP-64, umgesetzt von P2-B in Haupt.Kamera.cs): <paramref name="moeglich"/> = Kamera gefuehrt
@@ -897,6 +903,11 @@ public partial class Haupt
     // ---------- Spiel-Handy ----------
 
     /// <summary>Das Spiel-Handy oeffnen (Fenster „Handy“ mit X, Geraet mit Lautsprecher-Schlitz, Reiter wie die App).</summary>
+    /// <remarks>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): Fenster und Geraet werden nur einmal gebaut (neu nur bei anderem Massstab, anderer Schrift
+    /// oder Farbwelt, <see cref="HudHandyBauStand"/>); jeder Reiter ist eine eigene <see cref="HandySeite"/>, die nur Teile mit neuem
+    /// Stand baut. Lenovo A 1.67.9: Bilder bis 212 ms beim Auf- und Zuklappen; im Container baute das Oeffnen bis 296 ms.
+    /// </remarks>
     private void HudHandyZeigen(SpielHud.Reiter start)
     {
         if (_kern?.Spiel is not { } spiel || _hudWurzel is null)
@@ -909,9 +920,39 @@ public partial class Haupt
         // P12-902 (3): wie die App (SpielSeite.Questlog) die Zeiten zu Fuss / mit dem Bus fuer den Reiter „Karte“ schon beim
         // Oeffnen des Handys im Hintergrund rechnen; bis A 1.62.0 begann die Rechnung erst beim Antippen von „Karte“
         spiel.BusZeitenVorbereiten();
-        var uebersicht = HudUebersichtMoeglich();
-        _hudReiter = SpielHud.Start(start, uebersicht);
-        var huelle = new Control();
+        _hudReiter = SpielHud.Start(start, HudUebersichtMoeglich());
+        HudHandyBauen();
+        _hudHandyFenster!.Visible = true;
+        HudHandyReiterZeigen(_hudReiter);
+        HudHandyLegen();
+    }
+
+    private string _hudHandyBau = "";
+    private HFlowContainer? _hudHandyReiterLeiste;
+    private string _hudHandyReiterStand = "";
+    private VBoxContainer? _hudHandySeiten;
+    private readonly Dictionary<SpielHud.Reiter, HandySeite> _hudHandySeite = [];
+
+    /// <summary>Was das gebaute Fenster festlegt: Massstab, Schrift, Farbwelt und die Ebene, in der es liegt.</summary>
+    private string HudHandyBauStand() => string.Create(CultureInfo.InvariantCulture,
+        $"{TafelMassstab} {M.Schrift.Faktor} {M.Bau.Hex("card_alt")} {M.Bau.Hex("text")} {M.Bau.Hex("border_hi")} {_hudEbene?.GetInstanceId()}");
+
+    /// <summary>Fenster, Titel, Geraet und Rolle einmal bauen (verborgen); neu nur, wenn sich <see cref="HudHandyBauStand"/> aendert.</summary>
+    private void HudHandyBauen()
+    {
+        var stand = HudHandyBauStand();
+        if (_hudHandyFenster is { } alt && IsInstanceValid(alt) && stand == _hudHandyBau)
+        {
+            return;
+        }
+        if (_hudHandyFenster is { } weg && IsInstanceValid(weg))
+        {
+            weg.QueueFree();
+        }
+        _hudHandyBau = stand;
+        _hudHandySeite.Clear();
+        _hudHandyReiterStand = "";
+        var huelle = new Control { Visible = false };
         huelle.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var abdunkeln = new ColorRect { Color = new Color(0, 0, 0, 0.45f) };
         abdunkeln.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -931,41 +972,12 @@ public partial class Haupt
         // Schrift.Knopf); auf schmalen Handys brechen die Reiter wie in der App um (Fund C3)
         reiter.AddThemeConstantOverride("h_separation", 0);
         reiter.AddThemeConstantOverride("v_separation", 0);
+        _hudHandyReiterLeiste = reiter;
+        // je Reiter eine Seite (nur die gewaehlte ist sichtbar)
         var inhalt = new VBoxContainer();
-        inhalt.AddThemeConstantOverride("separation", (int)HudP(10));
+        inhalt.AddThemeConstantOverride("separation", 0);
         inhalt.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        void Fuellen(SpielHud.Reiter r)
-        {
-            _hudReiter = r;
-            BerichtEreignis("Reiter " + r);
-            foreach (var k in reiter.GetChildren())
-            {
-                k.QueueFree();
-            }
-            foreach (var (art, text) in SpielHud.Reiterliste(spiel, uebersicht))
-            {
-                reiter.AddChild(HudKnopf(text, betont: art == r, () => Fuellen(art)));
-            }
-            foreach (var k in inhalt.GetChildren())
-            {
-                k.QueueFree();
-            }
-            var gefuellt = false;
-            if (r == SpielHud.Reiter.Uebersicht)
-            {
-                HudUebersichtFuellen(inhalt, () => Fuellen(SpielHud.Reiter.Uebersicht), HudHandyZu, ref gefuellt);
-            }
-            else
-            {
-                HandyReiterFuellen(r, inhalt, HudHandyZu, ref gefuellt);
-            }
-            if (!gefuellt)
-            {
-                // Platz fuer den Teil, der diesen Reiter baut (Questlog P2-D, Karte P2-B)
-                inhalt.AddChild(HudLabel("", "Normal"));
-            }
-        }
-        Fuellen(_hudReiter);
+        _hudHandySeiten = inhalt;
         var schlitz = new Panel { CustomMinimumSize = new Vector2(HudP(56), HudP(6)), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         schlitz.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
@@ -1019,7 +1031,61 @@ public partial class Haupt
         _hudHandyFenster = huelle;
         // ueber allem (auch ueber der Kopfzeile), wie das Fenster der App
         _hudEbene!.AddChild(huelle);
-        HudHandyLegen();
+    }
+
+    /// <summary>
+    /// Reiter <paramref name="r"/> zeigen (beim Oeffnen und beim Antippen eines Reiters): Leiste der Reiter nur bei Aenderung neu,
+    /// die Seite des Reiters abgleichen (<see cref="HandySeite"/>), die anderen Seiten verbergen.
+    /// </summary>
+    private void HudHandyReiterZeigen(SpielHud.Reiter r)
+    {
+        if (_kern?.Spiel is not { } spiel || _hudHandyReiterLeiste is not { } reiter || _hudHandySeiten is not { } seiten)
+        {
+            return;
+        }
+        _hudReiter = r;
+        BerichtEreignis("Reiter " + r);
+        var uebersicht = HudUebersichtMoeglich();
+        var liste = SpielHud.Reiterliste(spiel, uebersicht);
+        var leisteStand = r + "|" + string.Join("|", liste.Select(x => x.Reiter + "=" + x.Text));
+        if (leisteStand != _hudHandyReiterStand)
+        {
+            _hudHandyReiterStand = leisteStand;
+            foreach (var k in reiter.GetChildren())
+            {
+                reiter.RemoveChild(k);
+                k.QueueFree();
+            }
+            foreach (var (art, text) in liste)
+            {
+                reiter.AddChild(HudKnopf(text, betont: art == r, () => HudHandyReiterZeigen(art)));
+            }
+        }
+        if (!_hudHandySeite.TryGetValue(r, out var seite))
+        {
+            var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            box.AddThemeConstantOverride("separation", (int)HudP(10));
+            seiten.AddChild(box);
+            _hudHandySeite[r] = seite = new HandySeite(box);
+        }
+        foreach (var (art, s) in _hudHandySeite)
+        {
+            s.Box.Visible = art == r;
+        }
+        var gefuellt = false;
+        if (r == SpielHud.Reiter.Uebersicht)
+        {
+            HudUebersichtFuellen(seite, () => HudHandyReiterZeigen(SpielHud.Reiter.Uebersicht), HudHandyZu, ref gefuellt);
+        }
+        else
+        {
+            HandyReiterFuellen(r, seite, HudHandyZu, ref gefuellt);
+        }
+        if (!gefuellt)
+        {
+            // Platz fuer den Teil, der diesen Reiter baut (Questlog P2-D, Karte P2-B)
+            seite.Abgleichen([new HandyTeil("leer", () => HudLabel("", "Normal"))]);
+        }
     }
 
     private PanelContainer? _hudHandyKarte;
@@ -1032,7 +1098,7 @@ public partial class Haupt
     /// </summary>
     private void HudHandyLegen()
     {
-        if (_hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
+        if (!HudHandyOffen || _hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
         {
             return;
         }
@@ -1051,19 +1117,19 @@ public partial class Haupt
     /// Reiter „Übersicht“: dieselben Bausteine wie die Seite der Tafel (<c>Tafel.UebersichtAlsReiter</c> von P2-C), gezeichnet wie
     /// die Tafel. Knoepfe, die eine Seite der Tafel oeffnen (Ticket, Platz wechseln), schliessen zuerst das Handy (wie die App).
     /// </summary>
-    private void HudUebersichtFuellen(VBoxContainer inhalt, Action neu, Action schliessen, ref bool gefuellt)
+    private void HudUebersichtFuellen(HandySeite seite, Action neu, Action schliessen, ref bool gefuellt)
     {
         if (_spielTafel is not { } tafel)
         {
             return;
         }
+        // A 1.67.10 (GU-45bv Punkt 9): nur Teile mit neuem Stand bauen
+        var teile = new List<HandyTeil>();
         foreach (var teil in tafel.UebersichtAlsReiter(neu, aktion => { schliessen(); aktion(); }))
         {
-            if (TafelZeichnen(teil) is { } c)
-            {
-                inhalt.AddChild(c);
-            }
+            teile.Add(new HandyTeil(HandyStand.Von(teil), () => TafelZeichnen(teil)));
         }
+        seite.Abgleichen(teile);
         gefuellt = true;
     }
 

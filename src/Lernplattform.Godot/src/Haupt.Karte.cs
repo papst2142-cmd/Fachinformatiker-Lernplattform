@@ -20,12 +20,28 @@ public partial class Haupt
 
     private static Color KarteFarbe(KarteModell.Farbe f) => Color.Color8(f.R, f.G, f.B, f.A);
 
+    /// <summary>Ring „Du“ eines Kartenbilds neu zeichnen (nach dem Oeffnen des Handys, die Figur kann woanders stehen).</summary>
+    private static void KarteDuNeu(Control? bild)
+    {
+        if (bild is not null && GodotObject.IsInstanceValid(bild) && bild.GetNodeOrNull<Control>("Du") is { } du)
+        {
+            du.QueueRedraw();
+        }
+    }
+
     /// <summary>
     /// Kartenbild fuer <paramref name="breite"/> Punkte (Hoehe aus der Stadt), <paramref name="schrift"/> = Schriftfaktor der App,
     /// <paramref name="punkt"/> = Bildpunkte je Punkt (Handy/PC). <paramref name="gewaehlt"/> bekommt die Kennung des angetippten Orts,
     /// <paramref name="gedrueckt"/> schon beim Druecken (Weg vorab rechnen, wie die App).
     /// </summary>
-    public Control KarteBildErzeugen(KarteModell m, float breite, float schrift, float punkt, Action<string> gewaehlt, Action<string>? gedrueckt = null)
+    /// <remarks>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): <paramref name="grund"/> = Farbe der Flaeche, auf der das Bild liegt (sie fuellt die runden
+    /// Ecken des eigenen Bilds der Stadt, so wie sie vorher durchschienen). Die Stadt (Strassen, Haeuser, Marken) und der Ring „Du“ sind zwei Ebenen. Der Ring liest
+    /// die Stelle der Figur bei jedem Zeichnen aus <paramref name="jetzt"/> (ohne Angabe aus <paramref name="m"/>), so bleibt das
+    /// Bild der Stadt beim naechsten Oeffnen des Handys stehen und nur der Ring wird neu gezeichnet (<see cref="KarteDuNeu"/>).
+    /// </remarks>
+    public Control KarteBildErzeugen(KarteModell m, float breite, float schrift, float punkt, Color grund, Action<string> gewaehlt,
+        Action<string>? gedrueckt = null, Func<KarteModell>? jetzt = null)
     {
         var bild = new Control
         {
@@ -38,7 +54,35 @@ public partial class Haupt
         };
         bild.SetMeta("vorlesen", m.BildName);
         var formen = m.Zeichnung(breite, schrift);
-        bild.Draw += () => KarteZeichnen(bild, formen, schrift, punkt);
+        formen.RemoveRange(formen.Count - KarteModell.DuAnzahl, KarteModell.DuAnzahl);
+        // A 1.67.10 (Weisung GU-45bv Punkt 9): die Stadt (82 Linienzuege, ueber 800 runde Ecken als Kreise, Flaechen, Schilder)
+        // zeichnet Godot einmal in ein eigenes Bild (SubViewport, Godots Weg fuer "einmal zeichnen, oft zeigen"); jedes Bild danach
+        // zeigt nur noch dieses Bild. Bis A 1.67.9 gingen alle Formen in jedem Bild an die Grafikkarte, solange der Reiter offen war
+        // (im Container jedes Bild etwa 35 ms laenger, am Lenovo Bilder bis 147 ms).
+        var px = new Vector2I((int)MathF.Ceiling(bild.CustomMinimumSize.X), (int)MathF.Ceiling(bild.CustomMinimumSize.Y));
+        var leinwand = new SubViewport
+        {
+            Size = new Vector2I(Math.Max(1, px.X), Math.Max(1, px.Y)),
+            Disable3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
+            GuiDisableInput = true,
+        };
+        var stadt = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        stadt.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        // erst die Flaeche darunter (in den runden Ecken sichtbar), dann die Stadt: dasselbe Bild wie vorher direkt auf dem Geraet,
+        // ohne Durchsichtigkeit (kein eigener Shader fuer das Mischen noetig)
+        stadt.Draw += () =>
+        {
+            stadt.DrawRect(new Rect2(Vector2.Zero, leinwand.Size), grund);
+            KarteZeichnen(stadt, formen, schrift, punkt);
+        };
+        leinwand.AddChild(stadt);
+        bild.AddChild(leinwand);
+        bild.Draw += () => bild.DrawTexture(leinwand.GetTexture(), Vector2.Zero);
+        var du = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Du" };
+        du.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        du.Draw += () => KarteZeichnen(du, (jetzt?.Invoke() ?? m).DuFormen(breite, schrift), schrift, punkt);
+        bild.AddChild(du);
         Vector2? druck = null;
         // A 1.59.1 (P12-866): je System nur eine Eingabeart (Android meldet jeden Finger zusaetzlich als Maus, wie Haupt.Spiel.cs)
         var handy = FingerWieHandy;

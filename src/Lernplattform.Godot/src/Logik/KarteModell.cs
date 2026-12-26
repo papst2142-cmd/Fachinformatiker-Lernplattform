@@ -229,9 +229,24 @@ public sealed class KarteModell
                 formen.Add(new(Art.TextMitte, [a], Weiss, Text: "!", Groesse: 10 * schrift, Fett: true));
             }
         }
-        var du = P(Figur);
-        formen.Add(new(Art.Kreis, [du], null, Cyan, 4, 12 * schrift));
-        formen.Add(new(Art.Kreis, [du], Marke, Radius: 4 * schrift));
+        formen.AddRange(DuFormen(breite, schrift));
         return formen;
+    }
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): Anzahl der Formen am Ende von <see cref="Zeichnung"/>, die nur die Stelle der Figur
+    /// zeigen (<see cref="DuFormen"/>); alles davor aendert sich nur mit der Stadt und den Aufgaben.
+    /// </summary>
+    public const int DuAnzahl = 2;
+
+    /// <summary>Ring „Du“ an der Stelle der Figur (die letzten <see cref="DuAnzahl"/> Formen der Zeichnung).</summary>
+    public List<Form> DuFormen(float breite, float schrift)
+    {
+        var du = StadtKarte.Bild(Figur, Massstab(breite));
+        return
+        [
+            new(Art.Kreis, [du], null, Cyan, 4, 12 * schrift),
+            new(Art.Kreis, [du], Marke, Radius: 4 * schrift),
+        ];
     }
 }
