@@ -133,7 +133,7 @@ public static class WachtBossGestalt
     /// <summary>Ein Dreieck mit Farbe und Knochen je Ecke; <see cref="Netz"/> macht daraus ein Godot-Netz.</summary>
     private sealed class Former
     {
-        private readonly List<(Vector3 P, Color C, int K, float M, string[]? Folgt, int Teil, Vector3 Innen, (float Huefte, float Saum, float Bein)? Rock)> _ecken = [];
+        private readonly List<(Vector3 P, Color C, int K, float M, string[]? Folgt, int Teil, Vector3 Innen, (float Huefte, float Saum, float Bein)? Rock, Vector3 Anker)> _ecken = [];
         private readonly Transform3D _ort;
         private readonly Transform3D _zurueck;
         private readonly Skeleton3D? _sk;
@@ -156,6 +156,12 @@ public static class WachtBossGestalt
         /// so verformt sich der Stoff mit dem Koerper darunter (ARK-56 Fund 1). null = starr am <see cref="Knochen"/> (Ruestung, Krone).
         /// </summary>
         public string[]? Folgt { get; set; }
+
+        /// <summary>
+        /// Wo die Gewichte einer Ecke gesucht werden (Lage im Modell zu einem Punkt im Modell, Vorgabe: die Ecke selbst). Der Aermel sucht sie auf der
+        /// Haut genau unter der Ecke: sonst lagen am Schultergelenk die Ecken des Schluesselbeins naeher als der Arm darunter (ARK-69).
+        /// </summary>
+        public Func<Vector3, Vector3>? Anker { get; set; }
 
         /// <summary>
         /// Gewand ab der Huefte (Kutte, Gewand des Engels): unterhalb von <c>Huefte</c> haengt der Stoff am Becken und je nach Seite am linken oder
@@ -188,6 +194,9 @@ public static class WachtBossGestalt
         /// <summary>Lage einer Ecke des Koerpers im Mass des Modells (Kopfknochen 1,569 m).</summary>
         public Vector3 ImModell(Vector3 ruhe) => _zurueck * ruhe;
 
+        /// <summary>Lage eines Knochens in der Ruhelage (im Modell).</summary>
+        public Vector3 KnochenOrt(string name) => _sk is null ? Vector3.Zero : ImModell(_sk.GetBoneGlobalRest(_sk.FindBone(name)).Origin);
+
         /// <summary>Ecken des Koerpers (im Modell), die an einem dieser Knochen haengen.</summary>
         public IEnumerable<Vector3> Koerperecken(string[] knochen)
         {
@@ -200,7 +209,7 @@ public static class WachtBossGestalt
         {
             if (Loch is not null && Loch((a + b + d) / 3)) { return; }
             var innen = Innen is null ? Vector3.Zero : _ort * Innen((a + b + d) / 3);
-            foreach (var p in new[] { a, b, d }) { _ecken.Add((_ort * p, c, p.Y < Grenze ? KnochenUnten : Knochen, Metall, Folgt, Teil, innen, Rock)); }
+            foreach (var p in new[] { a, b, d }) { _ecken.Add((_ort * p, c, p.Y < Grenze ? KnochenUnten : Knochen, Metall, Folgt, Teil, innen, Rock, _ort * (Anker is null ? p : Anker(p)))); }
         }
 
         public void Viereck(Color c, Vector3 a, Vector3 b, Vector3 d, Vector3 e)
@@ -370,14 +379,14 @@ public static class WachtBossGestalt
             var gemerkt = new Dictionary<(Vector3, string[]?), (int[], float[])>();
             for (var e = 0; e < _ecken.Count; e++)
             {
-                var (p, c, k, m, folgt, _, _, rock) = _ecken[e];
+                var (p, c, k, m, folgt, _, _, rock, anker) = _ecken[e];
                 st.SetColor(c);
                 st.SetUV(new Vector2(m, 0));
                 if (mitKnochen)
                 {
                     var (b, w) = alt || folgt is null || _koerper is null || _sk is null ? ([k, 0, 0, 0], [1, 0, 0, 0])
                         : rock is { } r && ImModell(p).Y < r.Huefte ? Rockgewicht(p, r)
-                        : gemerkt.TryGetValue((p, folgt), out var schon) ? schon : gemerkt[(p, folgt)] = Uebernehmen(p, folgt);
+                        : gemerkt.TryGetValue((anker, folgt), out var schon) ? schon : gemerkt[(anker, folgt)] = Uebernehmen(anker, folgt);
                     st.SetBones(b);
                     st.SetWeights(w);
                     Array.Copy(b, 0, knochen, e * 4, 4);
@@ -535,6 +544,7 @@ public static class WachtBossGestalt
         var umhang = ringe.Where(r => r.Y >= 1.279f).Select(r => r with { R = [.. r.R.Select(x => x + 0.015f)] }).ToList();
         Mantel(f, umhang, o, _ => KuttenStoff, 2, "Schulterumhang", ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], KutteDunkel, 0);
         RandSaum(f, umhang[^1], o, null, KuttenStoff, 0.07f, 0);
+        Kurzaermel(f, k, 7, KuttenStoff, KutteDunkel, 0);
         Kapuze(f, k);
     }
 
@@ -756,6 +766,78 @@ public static class WachtBossGestalt
     /// </summary>
     private static readonly string[] MitArm = ["upperarm_l", "upperarm_r"];
 
+    /// <summary>
+    /// Kurzer Aermel mit Schulterkappe an jeder Seite (ARK-69: die Schultern sind bedeckt). Ein Rohr um den Oberarm vom Schultergelenk nach innen
+    /// (<see cref="AermelVon"/>, dort steckt es unter dem Gewand) bis <see cref="AermelBis"/> des Oberarms; je Ring und Richtung so weit wie der Arm
+    /// darunter plus Luft (2 cm an der Schulter, 5 cm am Ende, dort knickt der Ellbogen). Der Stoff folgt der Haut von Ober- und Unterarm, die Gewichte
+    /// von der Haut genau unter jeder Ecke (<see cref="Former.Anker"/>). Ausgemessen mit der Kleidprobe: folgte der Stoff auch dem Schluesselbein, blieb
+    /// der Anfang des Aermels beim Heben des Arms (Spell_Double_Enter) zurueck und der Oberarm stiess durch (164 Ecken, 84 Kanten). Am Ende ein Rand in
+    /// der Farbe der Paspel. Eigene Huelle je Seite: die Kleidprobe prueft Oberarm und Arm-Kanten auch hier.
+    /// </summary>
+    private static void Kurzaermel(Former f, Func<string, int> k, int nr, Color stoff, Color rand, float metall)
+    {
+        const int Teile = 16;
+        foreach (var seite in new[] { "l", "r" })
+        {
+            var (s, e) = (f.KnochenOrt("upperarm_" + seite), f.KnochenOrt("lowerarm_" + seite));
+            var lang = s.DistanceTo(e);
+            var u = (e - s) / lang;
+            var v = (Vector3.Up - (u * Vector3.Up.Dot(u))).Normalized();
+            var w = u.Cross(v);
+            Vector3 Bei(float t, float grad, float r) => s + (u * (t * lang)) + (((v * MathF.Cos(Mathf.DegToRad(grad))) + (w * MathF.Sin(Mathf.DegToRad(grad)))) * r);
+            var arm = f.Koerperecken(["upperarm_" + seite]).Select(p => (T: (p - s).Dot(u) / lang, Q: p - s - (u * (p - s).Dot(u)))).ToList();
+            var stufen = Enumerable.Range(0, AermelRinge).Select(i => Mathf.Lerp(AermelVon, AermelBis, i / (float)(AermelRinge - 1))).ToArray();
+            var ringe = new List<float[]>();
+            foreach (var t in stufen)
+            {
+                // nach unten weiter (Glockenaermel): am Ende mehr Luft, dort knickt der Ellbogen
+                var luft = Mathf.Lerp(AermelLuft, AermelLuftEnde, (t - AermelVon) / (AermelBis - AermelVon));
+                var nah = arm.Where(a => MathF.Abs(a.T - t) < 0.08f).ToList();
+                var r = new float[Teile];
+                for (var i = 0; i < Teile; i++)
+                {
+                    var g = i * MathF.Tau / Teile;
+                    r[i] = nah.Where(a => MathF.Abs(Mathf.AngleDifference(MathF.Atan2(a.Q.Dot(w), a.Q.Dot(v)), g)) < 1.5f * MathF.Tau / Teile)
+                        .Select(a => a.Q.Length()).DefaultIfEmpty(0).Max();
+                }
+                var g2 = Enumerable.Range(0, Teile).Select(i => MathF.Max(r[i], MathF.Max(r[(i + Teile - 1) % Teile], r[(i + 1) % Teile]))).ToArray();
+                ringe.Add([.. Enumerable.Range(0, Teile).Select(i => ((g2[(i + Teile - 1) % Teile] + g2[i] + g2[(i + 1) % Teile]) / 3) + luft)]);
+            }
+            // zum Hals hin wird der Aermel nie enger als 95 Prozent des Rings darunter: innen am Schultergelenk liegt wenig Arm, ein Ring mit Delle
+            // stellte eine Flaeche quer vor den Arm
+            for (var j = ringe.Count - 2; j >= 0; j--) { for (var i = 0; i < Teile; i++) { ringe[j][i] = MathF.Max(ringe[j][i], ringe[j + 1][i] * 0.95f); } }
+            // Gewichte von der Haut genau unter der Ecke (zur Achse hin um die Luft dieses Rings)
+            f.Anker = p => { var t3 = (p - s).Dot(u); var q = p - s - (u * t3); var l = Mathf.Lerp(AermelLuft, AermelLuftEnde, ((t3 / lang) - AermelVon) / (AermelBis - AermelVon));
+                return s + (u * t3) + (q.Length() > l ? q * ((q.Length() - l) / q.Length()) : Vector3.Zero); };
+            f.Knochen = k("upperarm_" + seite);
+            f.Folgt = ["upperarm_" + seite, "lowerarm_" + seite];
+            var (von, bis) = (stufen[0], stufen[^1]);
+            f.Huelle(nr + (seite == "l" ? 0 : 1), "Aermel_" + seite, ["upperarm_" + seite], p => s + (u * Math.Clamp((p - s).Dot(u), von * lang, bis * lang)),
+                ruhe => f.ImModell(ruhe) is var m && ((m - s).Dot(u) / lang is var t2) && (t2 < von + 0.05f || t2 > bis - 0.02f));
+            for (var j = 0; j < ringe.Count - 1; j++)
+            {
+                for (var i = 0; i < Teile; i++)
+                {
+                    float G(int x) => x * 360f / Teile;
+                    f.Viereck(stoff, Bei(stufen[j], G(i), ringe[j][i]), Bei(stufen[j], G(i + 1), ringe[j][(i + 1) % Teile]),
+                        Bei(stufen[j + 1], G(i + 1), ringe[j + 1][(i + 1) % Teile]), Bei(stufen[j + 1], G(i), ringe[j + 1][i]));
+                }
+            }
+            f.OhneHuelle();
+            f.Anker = null;
+            f.Metall = metall;
+            for (var i = 0; i < Teile; i++)
+            {
+                f.Stab(rand, Bei(bis, i * 360f / Teile, ringe[^1][i] + 0.004f), Bei(bis, (i + 1) * 360f / Teile, ringe[^1][(i + 1) % Teile] + 0.004f), 0.006f, 4);
+            }
+            f.Metall = 0;
+        }
+    }
+
+    /// <summary>Aermel (ARK-69): von <c>AermelVon</c> (Anteil des Oberarms, unter 0 = zum Hals hin, unter dem Gewand) bis <c>AermelBis</c>, Luft zum Arm.</summary>
+    private const float AermelVon = -0.04f, AermelBis = 0.50f, AermelLuft = 0.02f, AermelLuftEnde = 0.05f;
+    private const int AermelRinge = 7;
+
     /// <summary>Ein Ring eines anliegenden Gewands: Hoehe, Mitte in der Tiefe und je Richtung (gleich viele Teile im Kreis, 0 = links, zum Vorn hin) der Radius.</summary>
     private sealed record Ring(float Y, float MitteZ, float[] R);
 
@@ -938,6 +1020,7 @@ public static class WachtBossGestalt
         f.Metall = 0;
         RandSaum(f, ringe[^1], o, Gold, GewandStoff, 0.16f, 0.5f);
         (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
+        Kurzaermel(f, k, 7, GewandStoff, Gold, 0.5f);
         // der Heiligenschein ist ein eigenes Netz (Schein()), das dem Kopf folgt, aber immer aufrecht steht (ARK-67 F8)
     }
 
