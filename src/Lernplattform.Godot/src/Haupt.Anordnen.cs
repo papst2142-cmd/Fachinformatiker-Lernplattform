@@ -151,7 +151,8 @@ public partial class Haupt
         };
         foreach (var k in KnopfAnordnung.Alle)
         {
-            var rund = new HudRund { Symbol = symbole[k], Scheibe = k is AK.Springen or AK.Knien or AK.Liegen, MouseFilter = Control.MouseFilterEnum.Ignore };
+            // A 1.67.10 (GU-104): beim Anordnen zieht der Finger die Knoepfe um Bruchteile von Bildpunkten, darum direkt gezeichnet
+            var rund = new HudRund { Symbol = symbole[k], Scheibe = k is AK.Springen or AK.Knien or AK.Liegen, MouseFilter = Control.MouseFilterEnum.Ignore, AlsBild = false };
             _anordnenKnoepfe[k] = rund;
             wurzel.AddChild(rund);
         }

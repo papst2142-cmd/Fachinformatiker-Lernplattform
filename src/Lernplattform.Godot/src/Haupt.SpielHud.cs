@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Godot;
 using Lernplattform.Core.Design;
 using Lernplattform.Core.Spiel;
@@ -6,6 +7,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using Bau = Lernplattform.GodotTeil.TafelModell.Bau;
+using M = Lernplattform.GodotTeil.TafelModell;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -57,23 +59,27 @@ public partial class Haupt
     private (HinweisOben.Stufe, string, string, string, bool)? _hudHinweisZuletzt;
 
     /// <summary>Ist das Spiel-Handy offen (die runden Knoepfe sind dann weg, wie in der App)?</summary>
-    private bool HudHandyOffen => _hudHandyFenster is not null;
+    private bool HudHandyOffen => _hudHandyFenster is { } f && IsInstanceValid(f) && f.Visible && !HudHandyWarm;
 
-    /// <summary>Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel).</summary>
+    /// <summary>
+    /// Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel). A 1.67.10 (Weisung GU-45bv Punkt 9): es wird nur verborgen und
+    /// bleibt gebaut (bis A 1.67.9 geloescht und beim naechsten Oeffnen ganz neu gebaut).
+    /// </summary>
     private void HudHandyZu()
     {
-        if (_hudHandyFenster is not null) { BerichtEreignis("Handy zu"); }
-        _hudHandyFenster?.QueueFree();
-        _hudHandyFenster = null;
-        _hudHandyKarte = _hudHandyGeraet = null;
-        _hudHandyKopf = null;
+        if (!HudHandyOffen)
+        {
+            return;
+        }
+        BerichtEreignis("Handy zu");
+        _hudHandyFenster!.Visible = false;
     }
 
     /// <summary>
     /// Reiter des Handys, die andere Teile fuellen (P2-D: Offen/Erledigt = Questlog, P2-B: Karte). Ohne Umsetzung steht dort ein
-    /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="inhalt"/> gefuellt.
+    /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="seite"/> gefuellt.
     /// </summary>
-    partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+    partial void HandyReiterFuellen(SpielHud.Reiter reiter, HandySeite seite, Action schliessen, ref bool gefuellt);
 
     /// <summary>
     /// Ich-Sicht-Knopf (Auge, Weisung GP-64, umgesetzt von P2-B in Haupt.Kamera.cs): <paramref name="moeglich"/> = Kamera gefuehrt
@@ -140,6 +146,8 @@ public partial class Haupt
 
     private void HudBauen()
     {
+        // A 1.67.10 (GU-104): Gegenprobe, runde Knoepfe direkt zeichnen wie bis A 1.67.9 (Haupt.HudRundBild.cs)
+        HudRund.Direkt = Arg("--hud-knoepfe-direkt");
         _hudEbene = new CanvasLayer { Layer = 2 };
         AddChild(_hudEbene);
         (_hudFarbeCard, _hudFarbeText, _hudFarbeAkzent) = (HudFarbe("card"), HudFarbe("text"), HudFarbe("accent"));
@@ -897,6 +905,11 @@ public partial class Haupt
     // ---------- Spiel-Handy ----------
 
     /// <summary>Das Spiel-Handy oeffnen (Fenster „Handy“ mit X, Geraet mit Lautsprecher-Schlitz, Reiter wie die App).</summary>
+    /// <remarks>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): Fenster und Geraet werden nur einmal gebaut (neu nur bei anderem Massstab, anderer Schrift
+    /// oder Farbwelt, <see cref="HudHandyBauStand"/>); jeder Reiter ist eine eigene <see cref="HandySeite"/>, die nur Teile mit neuem
+    /// Stand baut. Lenovo A 1.67.9: Bilder bis 212 ms beim Auf- und Zuklappen; im Container baute das Oeffnen bis 296 ms.
+    /// </remarks>
     private void HudHandyZeigen(SpielHud.Reiter start)
     {
         if (_kern?.Spiel is not { } spiel || _hudWurzel is null)
@@ -909,9 +922,178 @@ public partial class Haupt
         // P12-902 (3): wie die App (SpielSeite.Questlog) die Zeiten zu Fuss / mit dem Bus fuer den Reiter „Karte“ schon beim
         // Oeffnen des Handys im Hintergrund rechnen; bis A 1.62.0 begann die Rechnung erst beim Antippen von „Karte“
         spiel.BusZeitenVorbereiten();
-        var uebersicht = HudUebersichtMoeglich();
-        _hudReiter = SpielHud.Start(start, uebersicht);
-        var huelle = new Control();
+        _hudReiter = SpielHud.Start(start, HudUebersichtMoeglich());
+        // A 1.67.10: oeffnet jemand das Handy, waehrend es noch unsichtbar vorgebaut wird, ist es ab jetzt einfach offen
+        HudVorbauWarmEnde();
+        HudHandyBauen();
+        _hudHandyFenster!.Visible = true;
+        HudHandyReiterZeigen(_hudReiter);
+        HudHandyLegen();
+    }
+
+    private string _hudHandyBau = "";
+    private SpielAnbindung? _hudHandyKern;
+
+    /// <summary>true, solange <see cref="HudHandyVorbauen"/> die Seiten baut (kein Ereignis „Reiter“ im Bericht).</summary>
+    private bool _hudHandyVorbau;
+
+    /// <summary>Schritt des Vorbaus: 0 keiner, 1 Seiten gebaut und warten auf die Zeiten der Karte, ab 2 Bilder mit unsichtbarem Fenster, -1 fertig.</summary>
+    private int _hudVorbauSchritt;
+    private readonly Stopwatch _hudVorbauUhr = new();
+    private double _hudVorbauKnoten;
+
+    /// <summary>Bilder, in denen das fertige Handy unsichtbar im Bild steht (Godot legt dabei alle Seiten an und schreibt die Texte).</summary>
+    private const int HudVorbauBilder = 3;
+
+    /// <summary>Das Handy steht gerade unsichtbar im Bild (<see cref="HudVorbauSchrittTakt"/>), es ist nicht „offen“.</summary>
+    private bool HudHandyWarm => _hudVorbauSchritt >= 2;
+
+    /// <summary>Fuer <see cref="LadeFolge"/>: das Handy ist fertig vorgebaut (oder es gibt keins vorzubauen).</summary>
+    private bool HudHandyBereit => _hudVorbauSchritt <= 0;
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9, Messreihe Teil 58): Fenster und alle Reiter-Seiten des Spiel-Handys einmal bauen, sobald ein
+    /// Spielstand offen ist: beim Start aus der App, bevor das Startbild weggeht (<see cref="LadeFolge"/> wartet darauf), nach Platzwahl
+    /// oder Zugfahrt mit dem neuen Spielstand. Das Handy bleibt seit A 1.67.10 gebaut; ohne diesen Schritt baute das erste Oeffnen im
+    /// Spiel Fenster, Seite und Kartenbild (im Container Aufruf 48 statt 28 ms beim ersten Oeffnen). Ablauf: Fenster und die Seiten
+    /// Offen, Erledigt, Uebersicht sofort; die Karte, sobald die Zeiten zu Fuss/mit dem Bus im Hintergrund gerechnet sind (sonst
+    /// wartet der Bau auf sie, im Container 460 ms); dann steht das Fenster <see cref="HudVorbauBilder"/> Bilder unsichtbar
+    /// (durchsichtig, ohne Maus und Finger) im Bild, damit Godot die Seiten anlegt, die Texte setzt und das Bild der Stadt zeichnet:
+    /// das kostet ein Oeffnen beim ersten Mal sonst im Spiel. Gegenprobe <c>--ohne-handy-vorbau</c>.
+    /// </summary>
+    private void HudHandyVorbauen()
+    {
+        if (Arg("--ohne-handy-vorbau") || _kern?.Spiel is not { } spiel || _hudWurzel is null || _hudEbene is null || HudHandyOffen)
+        {
+            return;
+        }
+        HudVorbauWarmEnde();
+        _hudVorbauUhr.Restart();
+        _hudVorbauKnoten = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
+        HudHandyBauen();
+        spiel.BusZeitenVorbereiten();
+        HudVorbauSeiten(r => r != SpielHud.Reiter.Karte);
+        _hudVorbauSchritt = 1;
+    }
+
+    /// <summary>Seiten der Reiter bauen, fuer die <paramref name="welche"/> gilt (ohne Ereignis im Bericht, Fenster bleibt verborgen).</summary>
+    private void HudVorbauSeiten(Func<SpielHud.Reiter, bool> welche)
+    {
+        var vorher = _hudReiter;
+        _hudHandyVorbau = true;
+        try
+        {
+            foreach (var r in ReiterListe().Where(welche))
+            {
+                HudHandyReiterZeigen(r);
+            }
+        }
+        finally
+        {
+            _hudHandyVorbau = false;
+            _hudReiter = vorher;
+        }
+    }
+
+    /// <summary>Je Bild (auch hinter dem Startbild): den Vorbau weiterfuehren.</summary>
+    private void HudVorbauSchrittTakt()
+    {
+        if (_hudVorbauSchritt <= 0)
+        {
+            return;
+        }
+        if (_kern?.Spiel is not { } spiel || _hudHandyFenster is not { } f || !IsInstanceValid(f))
+        {
+            _hudVorbauSchritt = 0;
+            return;
+        }
+        if (_hudVorbauSchritt == 1)
+        {
+            // die Karte erst mit fertig gerechneten Zeiten (hoechstens 10 s warten, dann baut sie wie beim Oeffnen)
+            if (!spiel.BusZeitenBereit && _hudVorbauUhr.Elapsed.TotalSeconds < 10)
+            {
+                return;
+            }
+            HudVorbauSeiten(r => r == SpielHud.Reiter.Karte);
+            f.Modulate = HudVorbauDeckkraft();
+            f.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;
+            foreach (var s in _hudHandySeite.Values)
+            {
+                s.Box.Visible = true;
+            }
+            f.Visible = true;
+            _hudVorbauSchritt = 2;
+            HudHandyLegen();
+            return;
+        }
+        if (++_hudVorbauSchritt < 2 + HudVorbauBilder)
+        {
+            f.Modulate = HudVorbauDeckkraft();
+            return;
+        }
+        HudVorbauWarmEnde();
+        f.Visible = false;
+        _hudVorbauSchritt = -1;
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"HANDY vorgebaut ms={_hudVorbauUhr.Elapsed.TotalMilliseconds:0} reiter={_hudHandySeite.Count} knoten={Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) - _hudVorbauKnoten:+0;-0;0}"));
+    }
+
+    /// <summary>
+    /// Deckkraft des Fensters in den Bildern des Vorbaus (<see cref="HandyStand.VorbauDeckend"/>). Godot zeichnet ein CanvasItem gar
+    /// nicht, dessen Deckkraft unter <see cref="HandyStand.GodotZeichnetNichtUnter"/> liegt: durchsichtig legt Godot nur die Seiten an und setzt
+    /// die Texte; Schriftzeichen, Kartenbild und Zeichenwege kommen erst beim ersten echten Oeffnen dran (Fund Teil 59: erstes Oeffnen
+    /// der Karte bis 169 ms, ~60 ms ausserhalb von Logik und Zeichnen). Liegt eine deckende Ebene davor (Startbild Ebene 20,
+    /// schwarzes Bild des Zugwechsels Ebene 6, das Handy liegt in Ebene 2), zeichnet der Vorbau das Fenster deshalb voll; sonst
+    /// bleibt es durchsichtig. Gegenprobe <c>--handy-vorbau-durchsichtig</c>.
+    /// </summary>
+    private Color HudVorbauDeckkraft() =>
+        HandyStand.VorbauDeckend(StartbildVorn, _zugWechsel && _zugDecke is { Visible: true }, Arg("--handy-vorbau-durchsichtig"))
+            ? Colors.White
+            : Colors.Transparent;
+
+    /// <summary>Ende der unsichtbaren Bilder: Fenster wieder sichtbar zu machen, Maus und Finger wieder an, nur die Seite des Reiters.</summary>
+    private void HudVorbauWarmEnde()
+    {
+        if (!HudHandyWarm || _hudHandyFenster is not { } f || !IsInstanceValid(f))
+        {
+            return;
+        }
+        _hudVorbauSchritt = -1;
+        f.Modulate = Colors.White;
+        f.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Inherited;
+        foreach (var (art, s) in _hudHandySeite)
+        {
+            s.Box.Visible = art == _hudReiter;
+        }
+    }
+
+    private HFlowContainer? _hudHandyReiterLeiste;
+    private string _hudHandyReiterStand = "";
+    private VBoxContainer? _hudHandySeiten;
+    private readonly Dictionary<SpielHud.Reiter, HandySeite> _hudHandySeite = [];
+
+    /// <summary>Was das gebaute Fenster festlegt: Massstab, Schrift, Farbwelt und die Ebene, in der es liegt.</summary>
+    private string HudHandyBauStand() => string.Create(CultureInfo.InvariantCulture,
+        $"{TafelMassstab} {M.Schrift.Faktor} {M.Bau.Hex("card_alt")} {M.Bau.Hex("text")} {M.Bau.Hex("border_hi")} {_hudEbene?.GetInstanceId()}");
+
+    /// <summary>Fenster, Titel, Geraet und Rolle einmal bauen (verborgen); neu nur, wenn sich <see cref="HudHandyBauStand"/> aendert.</summary>
+    private void HudHandyBauen()
+    {
+        var stand = HudHandyBauStand();
+        // ein neuer Spielstand (Platzwahl, Zugfahrt, Figur-Anlage) baut alles neu: die Knoepfe der Seiten tragen Aktionen des alten
+        if (_hudHandyFenster is { } alt && IsInstanceValid(alt) && stand == _hudHandyBau && ReferenceEquals(_hudHandyKern, _kern))
+        {
+            return;
+        }
+        _hudHandyKern = _kern;
+        if (_hudHandyFenster is { } weg && IsInstanceValid(weg))
+        {
+            weg.QueueFree();
+        }
+        _hudHandyBau = stand;
+        _hudHandySeite.Clear();
+        _hudHandyReiterStand = "";
+        var huelle = new Control { Visible = false };
         huelle.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var abdunkeln = new ColorRect { Color = new Color(0, 0, 0, 0.45f) };
         abdunkeln.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -931,41 +1113,12 @@ public partial class Haupt
         // Schrift.Knopf); auf schmalen Handys brechen die Reiter wie in der App um (Fund C3)
         reiter.AddThemeConstantOverride("h_separation", 0);
         reiter.AddThemeConstantOverride("v_separation", 0);
+        _hudHandyReiterLeiste = reiter;
+        // je Reiter eine Seite (nur die gewaehlte ist sichtbar)
         var inhalt = new VBoxContainer();
-        inhalt.AddThemeConstantOverride("separation", (int)HudP(10));
+        inhalt.AddThemeConstantOverride("separation", 0);
         inhalt.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        void Fuellen(SpielHud.Reiter r)
-        {
-            _hudReiter = r;
-            BerichtEreignis("Reiter " + r);
-            foreach (var k in reiter.GetChildren())
-            {
-                k.QueueFree();
-            }
-            foreach (var (art, text) in SpielHud.Reiterliste(spiel, uebersicht))
-            {
-                reiter.AddChild(HudKnopf(text, betont: art == r, () => Fuellen(art)));
-            }
-            foreach (var k in inhalt.GetChildren())
-            {
-                k.QueueFree();
-            }
-            var gefuellt = false;
-            if (r == SpielHud.Reiter.Uebersicht)
-            {
-                HudUebersichtFuellen(inhalt, () => Fuellen(SpielHud.Reiter.Uebersicht), HudHandyZu, ref gefuellt);
-            }
-            else
-            {
-                HandyReiterFuellen(r, inhalt, HudHandyZu, ref gefuellt);
-            }
-            if (!gefuellt)
-            {
-                // Platz fuer den Teil, der diesen Reiter baut (Questlog P2-D, Karte P2-B)
-                inhalt.AddChild(HudLabel("", "Normal"));
-            }
-        }
-        Fuellen(_hudReiter);
+        _hudHandySeiten = inhalt;
         var schlitz = new Panel { CustomMinimumSize = new Vector2(HudP(56), HudP(6)), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         schlitz.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
@@ -1019,7 +1172,64 @@ public partial class Haupt
         _hudHandyFenster = huelle;
         // ueber allem (auch ueber der Kopfzeile), wie das Fenster der App
         _hudEbene!.AddChild(huelle);
-        HudHandyLegen();
+    }
+
+    /// <summary>
+    /// Reiter <paramref name="r"/> zeigen (beim Oeffnen und beim Antippen eines Reiters): Leiste der Reiter nur bei Aenderung neu,
+    /// die Seite des Reiters abgleichen (<see cref="HandySeite"/>), die anderen Seiten verbergen.
+    /// </summary>
+    private void HudHandyReiterZeigen(SpielHud.Reiter r)
+    {
+        if (_kern?.Spiel is not { } spiel || _hudHandyReiterLeiste is not { } reiter || _hudHandySeiten is not { } seiten)
+        {
+            return;
+        }
+        _hudReiter = r;
+        if (!_hudHandyVorbau)
+        {
+            BerichtEreignis("Reiter " + r);
+        }
+        var uebersicht = HudUebersichtMoeglich();
+        var liste = SpielHud.Reiterliste(spiel, uebersicht);
+        var leisteStand = r + "|" + string.Join("|", liste.Select(x => x.Reiter + "=" + x.Text));
+        if (leisteStand != _hudHandyReiterStand)
+        {
+            _hudHandyReiterStand = leisteStand;
+            foreach (var k in reiter.GetChildren())
+            {
+                reiter.RemoveChild(k);
+                k.QueueFree();
+            }
+            foreach (var (art, text) in liste)
+            {
+                reiter.AddChild(HudKnopf(text, betont: art == r, () => HudHandyReiterZeigen(art)));
+            }
+        }
+        if (!_hudHandySeite.TryGetValue(r, out var seite))
+        {
+            var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            box.AddThemeConstantOverride("separation", (int)HudP(10));
+            seiten.AddChild(box);
+            _hudHandySeite[r] = seite = new HandySeite(box);
+        }
+        foreach (var (art, s) in _hudHandySeite)
+        {
+            s.Box.Visible = art == r;
+        }
+        var gefuellt = false;
+        if (r == SpielHud.Reiter.Uebersicht)
+        {
+            HudUebersichtFuellen(seite, () => HudHandyReiterZeigen(SpielHud.Reiter.Uebersicht), HudHandyZu, ref gefuellt);
+        }
+        else
+        {
+            HandyReiterFuellen(r, seite, HudHandyZu, ref gefuellt);
+        }
+        if (!gefuellt)
+        {
+            // Platz fuer den Teil, der diesen Reiter baut (Questlog P2-D, Karte P2-B)
+            seite.Abgleichen([new HandyTeil("leer", () => HudLabel("", "Normal"))]);
+        }
     }
 
     private PanelContainer? _hudHandyKarte;
@@ -1032,7 +1242,7 @@ public partial class Haupt
     /// </summary>
     private void HudHandyLegen()
     {
-        if (_hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
+        if (_hudHandyFenster is not { Visible: true } || _hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
         {
             return;
         }
@@ -1051,19 +1261,19 @@ public partial class Haupt
     /// Reiter „Übersicht“: dieselben Bausteine wie die Seite der Tafel (<c>Tafel.UebersichtAlsReiter</c> von P2-C), gezeichnet wie
     /// die Tafel. Knoepfe, die eine Seite der Tafel oeffnen (Ticket, Platz wechseln), schliessen zuerst das Handy (wie die App).
     /// </summary>
-    private void HudUebersichtFuellen(VBoxContainer inhalt, Action neu, Action schliessen, ref bool gefuellt)
+    private void HudUebersichtFuellen(HandySeite seite, Action neu, Action schliessen, ref bool gefuellt)
     {
         if (_spielTafel is not { } tafel)
         {
             return;
         }
+        // A 1.67.10 (GU-45bv Punkt 9): nur Teile mit neuem Stand bauen
+        var teile = new List<HandyTeil>();
         foreach (var teil in tafel.UebersichtAlsReiter(neu, aktion => { schliessen(); aktion(); }))
         {
-            if (TafelZeichnen(teil) is { } c)
-            {
-                inhalt.AddChild(c);
-            }
+            teile.Add(new HandyTeil(HandyStand.Von(teil), () => TafelZeichnen(teil)));
         }
+        seite.Abgleichen(teile);
         gefuellt = true;
     }
 
@@ -1192,7 +1402,7 @@ public partial class HudRund : Control
 
     private Vector2 _druckBei;
 
-    public override void _Notification(int what)
+    private void NotificationKnopf(int what)
     {
         // Godot: die Rolle beginnt zu ziehen, dann ist es kein Tippen mehr
         if (what == NotificationScrollBegin && _unten)
@@ -1324,7 +1534,11 @@ public partial class HudRund : Control
         }
     }
 
-    public override void _Draw()
+    /// <summary>
+    /// Zeichnet den Knopf (Flaeche, Rand, Schein, Symbol) in <paramref name="c"/>: bis A 1.67.9 direkt im Bild, seit A 1.67.10 einmal
+    /// je Aenderung in das Bild des Knopfs (<see cref="AlsBild"/>, Haupt.HudRundBild.cs).
+    /// </summary>
+    internal void Malen(CanvasItem c)
     {
         var d = Math.Min(Size.X, Size.Y);
         var mitte = Size / 2;
@@ -1332,7 +1546,7 @@ public partial class HudRund : Control
         {
             var box = new StyleBoxFlat { BgColor = Fuellung };
             box.SetCornerRadiusAll((int)Ecke);
-            DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
+            c.DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
         }
         else if (Leuchtet || Scheibe)
         {
@@ -1351,7 +1565,7 @@ public partial class HudRund : Control
                 for (var x = -2f * Massstab; x < 3f * sigma; x += 1f)
                 {
                     var a = (160f / 255f) / (1f + Mathf.Exp(1.702f * x / sigma));
-                    DrawArc(mitte, kante + x + 0.5f, 0, Mathf.Tau, 96, akzent with { A = a }, 1f, false);
+                    c.DrawArc(mitte, kante + x + 0.5f, 0, Mathf.Tau, 96, akzent with { A = a }, 1f, false);
                 }
                 (fuellung, rand, zeichen) = (akzent with { A = 0.9f }, auf with { A = 0.7f }, auf);
             }
@@ -1359,19 +1573,19 @@ public partial class HudRund : Control
             {
                 (fuellung, rand, zeichen) = (new Color(0x18 / 255f, 0x20 / 255f, 0x28 / 255f, 0.47f), Colors.White with { A = 0.59f }, Colors.White);
             }
-            DrawCircle(mitte, d / 2, fuellung, true, -1, true);
-            DrawArc(mitte, (d / 2) - (dicke / 2), 0, Mathf.Tau, 64, rand, dicke, true);
-            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, zeichen);
+            c.DrawCircle(mitte, d / 2, fuellung, true, -1, true);
+            c.DrawArc(mitte, (d / 2) - (dicke / 2), 0, Mathf.Tau, 64, rand, dicke, true);
+            HudZeichnen.Symbol(c, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, zeichen);
             return;
         }
         else
         {
-            DrawCircle(mitte, d / 2, Fuellung, true, -1, true);
-            DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, Rand, 1.5f, true);
+            c.DrawCircle(mitte, d / 2, Fuellung, true, -1, true);
+            c.DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, Rand, 1.5f, true);
         }
         // App: Viewbox mit Rand 6 um das Raster 24 (gleich gross wie der Kreis abzueglich Rand)
         var s = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : d - 12;
-        HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s / 2, s / 2), s, SymbolFarbe);
+        HudZeichnen.Symbol(c, Symbol, mitte - new Vector2(s / 2, s / 2), s, SymbolFarbe);
     }
 }
 
@@ -1461,14 +1675,32 @@ public partial class HudSticks : Control
         ring.Setzen(new Vector2((float)b.X, (float)b.Y) * _m, r, _m, _card, _text);
         // nur der Knopf zeichnet neu (an seiner Stelle, nicht ueber Position: Godot rundet die Lage von Bedienelementen auf ganze
         // Bildpunkte, der Knopf saesse dann bis zu einem halben Bildpunkt anders als bisher)
-        knopf.Setzen(new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m, (float)b.KnopfR * _m, _m, _akzent, _text);
+        knopf.Setzen(new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m, (float)b.KnopfR * _m, _m, _akzent, _text,
+            b.KnopfX == b.X && b.KnopfY == b.Y);
     }
 }
 
-/// <summary>Ring eines Sticks (A 1.58.1): nur neu gezeichnet, wenn sich Mitte, Groesse oder Farbe aendern.</summary>
+/// <summary>
+/// Ring eines Sticks (A 1.58.1): nur neu gezeichnet, wenn sich Mitte, Groesse oder Farbe aendern. A 1.67.10 (GU-105): als eigenes Bild
+/// (<see cref="HudBild"/>, 1 statt 5 Aufrufe), dieselben Linien.
+/// </summary>
 public partial class HudStickRing : Control
 {
     private (Vector2 Mitte, float R, float M, Color Card, Color Text) _w;
+    private HudBild? _bild;
+
+    /// <summary>Ring als eigenes Bild (Vorgabe); aus nur fuer den Bildvergleich direkt gegen Bild.</summary>
+    public bool AlsBild { get; set; } = true;
+
+    public override void _Ready() => SetNotifyTransform(true);
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged)
+        {
+            QueueRedraw();
+        }
+    }
 
     public void Setzen(Vector2 mitte, float r, float m, Color card, Color text)
     {
@@ -1483,19 +1715,42 @@ public partial class HudStickRing : Control
     public override void _Draw()
     {
         var (mitte, r, m, card, text) = _w;
-        DrawCircle(mitte, r, card with { A = card.A * 0.75f }, true, -1, true);
-        DrawArc(mitte, r - (1.5f * m), 0, Mathf.Tau, 96, text with { A = text.A * 0.75f }, 3 * m, true);
+        if (!AlsBild || HudRund.Direkt)
+        {
+            HudBild.Direkt(this);
+            Malen(this);
+            return;
+        }
+        _bild ??= new HudBild(Malen);
+        var rand = r + 2;
+        if (!_bild.Zeichnen(this, new Rect2(mitte - new Vector2(rand, rand), new Vector2(2 * rand, 2 * rand)),
+            string.Create(CultureInfo.InvariantCulture, $"{mitte} {r} {m} {card} {text}")))
+        {
+            Malen(this);
+        }
+    }
+
+    private void Malen(CanvasItem c)
+    {
+        var (mitte, r, m, card, text) = _w;
+        c.DrawCircle(mitte, r, card with { A = card.A * 0.75f }, true, -1, true);
+        c.DrawArc(mitte, r - (1.5f * m), 0, Mathf.Tau, 96, text with { A = text.A * 0.75f }, 3 * m, true);
     }
 }
 
-/// <summary>Knopf eines Sticks (A 1.58.1): eigenes Teil, unter dem Daumen zeichnet nur er neu (der Ring bleibt).</summary>
+/// <summary>
+/// Knopf eines Sticks (A 1.58.1): eigenes Teil, unter dem Daumen zeichnet nur er neu (der Ring bleibt). A 1.67.10 (GU-105): in Ruhe
+/// (Knopf in der Mitte des Rings) als eigenes Bild (<see cref="HudBild"/>, 1 statt 5 Aufrufe); unter dem Daumen bewegt er sich um
+/// Bruchteile eines Bildpunkts, das Bild entstuende in jedem Bild neu, darum dann direkt wie bisher.
+/// </summary>
 public partial class HudStickKnopf : Control
 {
-    private (Vector2 Mitte, float K, float M, Color Akzent, Color Text) _w;
+    private (Vector2 Mitte, float K, float M, Color Akzent, Color Text, bool Ruhe) _w;
+    private HudBild? _bild;
 
-    public void Setzen(Vector2 mitte, float k, float m, Color akzent, Color text)
+    public void Setzen(Vector2 mitte, float k, float m, Color akzent, Color text, bool ruhe)
     {
-        var w = (mitte, k, m, akzent, text);
+        var w = (mitte, k, m, akzent, text, ruhe);
         if (w != _w)
         {
             _w = w;
@@ -1503,10 +1758,38 @@ public partial class HudStickKnopf : Control
         }
     }
 
+    public override void _Ready() => SetNotifyTransform(true);
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged)
+        {
+            QueueRedraw();
+        }
+    }
+
     public override void _Draw()
     {
-        var (mitte, k, m, akzent, text) = _w;
-        DrawCircle(mitte, k, akzent, true, -1, true);
-        DrawArc(mitte, k - m, 0, Mathf.Tau, 64, text, 2 * m, true);
+        var (mitte, k, m, akzent, text, ruhe) = _w;
+        if (!ruhe || HudRund.Direkt)
+        {
+            HudBild.Direkt(this);
+            Malen(this);
+            return;
+        }
+        _bild ??= new HudBild(Malen);
+        var rand = k + 2;
+        if (!_bild.Zeichnen(this, new Rect2(mitte - new Vector2(rand, rand), new Vector2(2 * rand, 2 * rand)),
+            string.Create(CultureInfo.InvariantCulture, $"{mitte} {k} {m} {akzent} {text}")))
+        {
+            Malen(this);
+        }
+    }
+
+    private void Malen(CanvasItem c)
+    {
+        var (mitte, k, m, akzent, text, _) = _w;
+        c.DrawCircle(mitte, k, akzent, true, -1, true);
+        c.DrawArc(mitte, k - m, 0, Mathf.Tau, 64, text, 2 * m, true);
     }
 }

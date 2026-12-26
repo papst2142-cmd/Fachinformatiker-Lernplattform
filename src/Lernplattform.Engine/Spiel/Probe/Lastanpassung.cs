@@ -157,6 +157,20 @@ public sealed class Lastanpassung
     /// <summary>Alle Umschaltungen dieser Sitzung (Zeit in Sekunden seit Beginn, Grund), hoechstens 50, die aeltesten fallen weg.</summary>
     public IReadOnlyList<string> Wechsel => _wechsel;
 
+    private long _wechselGesamt;
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 1/7): Zahl aller Umschaltungen dieser Sitzung (auch die, die aus <see cref="Wechsel"/> schon
+    /// herausgefallen sind); der Bericht nennt diese Zahl, nie die gekappte Laenge der Liste.
+    /// </summary>
+    public long WechselGesamt => _wechselGesamt;
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 1): wird bei jeder Umschaltung einmal gerufen (Zeit in Sekunden, Grund), nie je Bild; so
+    /// kann das Spiel den Wechsel mit der Zeit der Bildzeiten in den Bericht schreiben.
+    /// </summary>
+    public Action<double, string>? BeiWechsel { get; set; }
+
     /// <summary>Werte zum Zeichnen: die der Stufe, bei Waerme oder Last mit 75 % bzw. hoechstens 30 Bildern.</summary>
     public Grafikwerte Anwenden(Grafikwerte stufe)
     {
@@ -409,8 +423,8 @@ public sealed class Lastanpassung
         }
         var waerme = _waerme < 0 ? "nicht verfügbar" : _waerme.ToString(CultureInfo.InvariantCulture);
         var text = string.Create(CultureInfo.InvariantCulture,
-            $"Anpassung an Wärme und Last: an; jetzt {(Last || Warm ? "75 %" : "wie die Stufe")}{(Heiss ? ", höchstens 30 Bilder" : "")}{(HalberTakt ? ", höchstens " + HalbBilder + " Bilder (halber Takt)" : "")}; Wärmestatus {waerme}; Takt-Treue {_bilderGesamt - _zuSpaetGesamt} von {_bilderGesamt} Bildern im Takt{(_ladenGesamt > 0 ? $" (dazu {_ladenGesamt} Bilder mit Laden, zählen nicht)" : "")}; Wechsel {_wechsel.Count}");
-        return _wechsel.Count > 0 ? text + " (" + string.Join("; ", _wechsel.TakeLast(5)) + ")" : text;
+            $"Anpassung an Wärme und Last: an; jetzt {(Last || Warm ? "75 %" : "wie die Stufe")}{(Heiss ? ", höchstens 30 Bilder" : "")}{(HalberTakt ? ", höchstens " + HalbBilder + " Bilder (halber Takt)" : "")}; Wärmestatus {waerme}; Takt-Treue {_bilderGesamt - _zuSpaetGesamt} von {_bilderGesamt} Bildern im Takt{(_ladenGesamt > 0 ? $" (dazu {_ladenGesamt} Bilder mit Laden, zählen nicht)" : "")}; Wechsel {_wechselGesamt}");
+        return _wechsel.Count > 0 ? text + (_wechselGesamt > 5 ? " (die letzten 5: " : " (") + string.Join("; ", _wechsel.TakeLast(5)) + ")" : text;
     }
 
     private void Merken(double jetzt, string grund)
@@ -420,5 +434,7 @@ public sealed class Lastanpassung
             _wechsel.RemoveAt(0);
         }
         _wechsel.Add(string.Create(CultureInfo.InvariantCulture, $"{jetzt:0.0} s {grund}"));
+        _wechselGesamt++;
+        BeiWechsel?.Invoke(jetzt, grund);
     }
 }

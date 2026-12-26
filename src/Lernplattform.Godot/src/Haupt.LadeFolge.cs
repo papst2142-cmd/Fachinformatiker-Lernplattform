@@ -22,6 +22,8 @@ public partial class Haupt
     private bool LadenFertig()
     {
         MenueMelden();
+        // A 1.67.10 (GU-45bv Punkt 9): Vorbau des Spiel-Handys weiterfuehren (hinter dem Startbild und danach)
+        HudVorbauSchrittTakt();
         if (_ladeFertig)
         {
             return true;
@@ -34,7 +36,7 @@ public partial class Haupt
             LeuteVorwaermen();
         }
         var tafelGezeichnet = _spielTafel is not { } t || !t.Offen || _tafelGezeichnet == t.Fassung;
-        var z = new LadeFolge.Zustand(_d is not null, _vorwaermen < 0, MessungLaeuft, _kernErwartet, _kern is not null || _kernFehler, tafelGezeichnet);
+        var z = new LadeFolge.Zustand(_d is not null, _vorwaermen < 0, MessungLaeuft, _kernErwartet, _kern is not null || _kernFehler, tafelGezeichnet, HudHandyBereit);
         var fertig = LadefolgeAlt ? LadeFolge.AlterWeg(z) : LadeFolge.Fertig(z);
         var name = fertig ? "fertig" : LadeFolge.Name(z);
         if (name != _ladeName)

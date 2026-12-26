@@ -72,6 +72,12 @@ lauf() { # art nr schalter...
     echo "ENDEPROBE $art $nr: HAENGT (Prozess 20 s nach dem X noch da) | X $x | ${zust:-zustand=?}"
   else
     [ "$rc" = 139 ] && { absturz=$((absturz + 1)); rc139[$art]=$(( ${rc139[$art]:-0} + 1 )); }
+    # SL 641 (Weisung GU-45bz Punkt 5): bei einem Absturz die letzten Zeilen des Godot-Protokolls (Godots Absturz-Meldung mit
+    # Stapel, falls Godot sie noch schreiben konnte) ins Job-Protokoll, denn die Artefakte sind nicht ueberall lesbar
+    if [ "$rc" = 139 ]; then
+      echo "ENDEPROBE $art $nr ABSTURZ: letzte 40 Zeilen godot.log:"
+      tail -n 40 "$d/godot.log" | cut -c1-300 | sed "s/^/ENDEPROBE $art $nr ABSTURZ | /"
+    fi
     grep -aq "resources still in use at exit" "$d/godot.log" && resinuse[$art]=$(( ${resinuse[$art]:-0} + 1 ))
     echo "ENDEPROBE $art $nr: endet nach $ms ms | rc $rc | X $x | ${zust:-zustand=?} | $(grep -aoE 'GODOTENDE [a-z_]+( ms=[0-9]+)?' "$d/godot.log" | tail -n 1) | $(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1)"
   fi
