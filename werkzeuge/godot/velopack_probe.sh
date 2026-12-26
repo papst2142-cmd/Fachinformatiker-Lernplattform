@@ -73,26 +73,46 @@ test -f "$INST/current/Lernplattform.exe" || fehler "Setup hat nicht nach $INST 
 grep -q "veloapp-install" "$HAKEN" || fehler "Haken sah --veloapp-install nicht"
 echo "Probe 2: 0.0.1 installiert, Haken sah den Installationsschritt"
 
-# 2b nur C: normaler Start ueber den Starter gegen Start des Godot-Programms direkt, je 3 Mal abwechselnd; gemessen von hier
-#    (Aufruf) bis zur HAKEN-Zeile des Godot-Programms (Modul-Start). Der Starter darf den Start nicht spuerbar verlaengern.
+# 2b nur C: normaler Start ueber den Starter (NativeAOT) gegen Start des Godot-Programms direkt, 5 Runden, Reihenfolge je Runde
+#    gewechselt (ungerade Runde Starter zuerst, gerade direkt zuerst), damit kein Weg nur vom warmen Speicher des anderen
+#    lebt. Gemessen von hier (Aufruf) bis zur HAKEN-Zeile des Godot-Programms (Modul-Start); dazu je Lauf die eigene Zeit des
+#    Godot-Programms (ms= der HAKEN-Zeile, seit dessen Prozess-Start) und beim Starter seine Zeit bis "spiel gestartet".
+#    Der Starter darf den Start nicht spuerbar verlaengern (Meldung nennt alle Werte mit Streuung, keine Grenze ohne Nico).
 if [ "$VARIANTE" = C ]; then
-  bis_haken() { # $1 = Programm; Ausgabe ms bis eine neue HAKEN-Zeile da ist (oder FEHLT nach 60 s)
-    local vor; vor=$(grep -c "^HAKEN" "$HAKEN" || true); local s; s=$(jetzt)
+  rm -f "$ARB/normalstart_starter.txt" "$ARB/normalstart_direkt.txt"
+  bis_haken() { # $1 = Programm; Ausgabe "ms godot_ms starter_ms" bis eine neue HAKEN-Zeile da ist (oder FEHLT nach 60 s)
+    local vor; vor=$(grep -c "^HAKEN" "$HAKEN" || true); local vors; vors=$(grep -c "^STARTER spiel gestartet" "$HAKEN" || true)
+    local s; s=$(jetzt)
     "$1" > /dev/null 2>&1 &
     for _ in $(seq 1 600); do
-      [ "$(grep -c "^HAKEN" "$HAKEN" || true)" -gt "$vor" ] && { echo $(( $(jetzt) - s )); return; }
+      if [ "$(grep -c "^HAKEN" "$HAKEN" || true)" -gt "$vor" ]; then
+        local ms=$(( $(jetzt) - s ))
+        local g; g=$(tr -d '\r' < "$HAKEN" | grep "^HAKEN" | tail -n 1 | grep -oE "ms=[0-9]+" | head -n 1 | cut -d= -f2 || true)
+        local st=-
+        if [ "$(grep -c "^STARTER spiel gestartet" "$HAKEN" || true)" -gt "$vors" ]; then
+          st=$(tr -d '\r' < "$HAKEN" | grep "^STARTER spiel gestartet" | tail -n 1 | grep -oE " ms=[0-9]+" | cut -d= -f2 || true)
+        fi
+        echo "$ms ${g:--} ${st:--}"; return
+      fi
       sleep 0.1
     done
     echo FEHLT
   }
-  for i in 1 2 3; do
-    for weg in starter direkt; do
+  for i in 1 2 3 4 5; do
+    if [ $((i % 2)) -eq 1 ]; then wege="starter direkt"; else wege="direkt starter"; fi
+    for weg in $wege; do
       [ $weg = starter ] && prog="$INST/current/Lernplattform.exe" || prog="$INST/current/Spiel.exe"
-      ms=$(bis_haken "$prog")
-      echo "NORMALSTART $weg $i ms_bis_haken=$ms"
-      [ "$ms" != FEHLT ] || fehler "Normalstart $weg $i: keine HAKEN-Zeile in 60 s"
+      erg=$(bis_haken "$prog")
+      [ "$erg" != FEHLT ] || fehler "Normalstart $weg $i: keine HAKEN-Zeile in 60 s"
+      read -r ms g st <<< "$erg"
+      echo "NORMALSTART $weg $i ms_bis_haken=$ms godot_eigen_ms=$g starter_ms=$st"
+      echo "$ms" >> "$ARB/normalstart_$weg.txt"
       sleep 3; beenden; sleep 2
     done
+  done
+  # Zusammenfassung ueber ALLE Laeufe je Weg: kleinster, Median, groesster Wert
+  for weg in starter direkt; do
+    sort -n "$ARB/normalstart_$weg.txt" | awk -v w="$weg" '{a[NR]=$1} END {printf "NORMALSTART-REIHE %s n=%d min=%d median=%d max=%d\n", w, NR, a[1], a[int((NR+1)/2)], a[NR]}'
   done
 fi
 

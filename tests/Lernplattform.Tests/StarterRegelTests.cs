@@ -26,4 +26,18 @@ public class StarterRegelTests
         Assert.Equal(Path.Combine(Path.GetFullPath(ordner), "Spiel"), StarterRegel.SpielPfad(ordner, windows: false));
         Assert.True(Path.IsPathFullyQualified(StarterRegel.SpielPfad("relativ", windows: true)));
     }
+
+    /// <summary>Regel "nie langsamer" (Meldung EE-16): der Starter bleibt NativeAOT, sonst kostet er je Start die .NET-Laufzeit
+    /// mit JIT (Meldung EE-15: +250 bis 560 ms bis zur HAKEN-Zeile).</summary>
+    [Fact]
+    public void Starter_BleibtNativeAot()
+    {
+        var ordner = new DirectoryInfo(AppContext.BaseDirectory);
+        while (ordner is not null && !File.Exists(Path.Combine(ordner.FullName, "Directory.Build.props")))
+        {
+            ordner = ordner.Parent;
+        }
+        var projekt = File.ReadAllText(Path.Combine(ordner!.FullName, "src", "Lernplattform.Starter", "Lernplattform.Starter.csproj"));
+        Assert.Contains("<PublishAot>true</PublishAot>", projekt, StringComparison.Ordinal);
+    }
 }

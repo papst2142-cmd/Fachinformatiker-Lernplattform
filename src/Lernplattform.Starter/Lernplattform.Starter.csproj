@@ -10,6 +10,10 @@
     <RootNamespace>Lernplattform.Starter</RootNamespace>
     <ApplicationIcon>..\Lernplattform.App\Assets\icon.ico</ApplicationIcon>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Regel "nie langsamer" (Meldung EE-15: ueber den Starter +250 bis 560 ms bis zur HAKEN-Zeile): der Starter wird als
+         NativeAOT veroeffentlicht (kein JIT, keine .NET-Laufzeit zu laden). Lokal unter Linux gemessen je 20 Aufrufe bis
+         "spiel gestartet": mit JIT 40-43 ms, mit NativeAOT 4-6 ms. Velopack ist AOT-tauglich (Bau ohne Warnung). -->
+    <PublishAot>true</PublishAot>
   </PropertyGroup>
 
   <ItemGroup>
