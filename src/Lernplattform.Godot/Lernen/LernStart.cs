@@ -128,6 +128,17 @@ public partial class LernStart : Control
                 GodotEnde.Beenden(GetTree());
                 return;
             }
+            // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
+            if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
+            {
+                AddChild(rahmen);
+                if (Wert("--bild") is { } bild)
+                {
+                    await SeitenProbe.BildAsync(this, rahmen, bild);
+                    GodotEnde.Beenden(GetTree());
+                }
+                return;
+            }
         }
         var laden = Task.Run(() => programm ? LernDaten.AusProgramm(festerZufall) : LernDaten.Laden(Wert("--lernstand"), festerZufall));
         var start = StartBildschirm(out var lernen, out var spielen);
