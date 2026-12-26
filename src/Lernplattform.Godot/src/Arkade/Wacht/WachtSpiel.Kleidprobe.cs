@@ -45,7 +45,7 @@ public sealed partial class WachtSpiel
             var neu = WachtBossGestalt.KleidMitDaten(art, sk, koerper, false);
             var alt = WachtBossGestalt.KleidMitDaten(art, sk, koerper, true);
             var mass = MathF.Min(figur.Scale.X, MathF.Min(figur.Scale.Y, figur.Scale.Z));
-            var grenze = 0.01f / mass;
+            var grenze = StoffGrenze / mass;
             var ruheInvers = Enumerable.Range(0, sk.GetBoneCount()).Select(i => sk.GetBoneGlobalRest(i).AffineInverse()).ToArray();
             var pruefNeu = new Huellen(neu, koerper);
             var pruefAlt = new Huellen(alt, koerper);
@@ -184,7 +184,14 @@ public sealed partial class WachtSpiel
     /// aeussersten linken und rechten Ecke der obersten Reihe) und ihr seitlicher Abstand zur Wirbelsaeule (Gerade durch spine_03 und neck_01),
     /// gemessen quer zum Koerper (Richtung Schluesselbein rechts nach links). Dazu derselbe Abstand in der Ruhelage.
     /// </summary>
+    /// <remarks>Hoechstens 2 cm neben der Wirbelsaeule: Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</remarks>
     private const float UmhangGrenze = 0.02f;
+
+    /// <summary>Arm und Hand duerfen hoechstens 1 cm in den Stoff reichen (auch Koerper durch Stoff). Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</summary>
+    private const float StoffGrenze = 0.01f;
+
+    /// <summary>Der Heiligenschein bleibt mindestens 1 cm vom Kopf weg (Gegenprobe: der alte Stab kommt naeher). Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</summary>
+    private const float ScheinGrenze = 0.01f;
 
     private void UmhangMittig(StreamWriter aus, List<string> fehler, WachtAschling figur, Skeleton3D sk, WachtBossGestalt.Kleidung k, Transform3D[] ruheInvers, float mass)
     {
@@ -266,13 +273,13 @@ public sealed partial class WachtSpiel
                 alteNeigung.Add(Mathf.RadToDeg(MathF.Acos(Math.Clamp(alteAchse.Dot(aufrecht.Y), -1, 1))));
                 var alt = stabRuhe.Min(p => { var w = lage[ruecken] * rueckenRuhe * p; return kopfEcken.Min(i => leib[i].DistanceTo(w)); }) - stabDicke;
                 (kleinstNeu, kleinstAlt) = (MathF.Min(kleinstNeu, neu), MathF.Min(kleinstAlt, alt));
-                if (neu * mass < 0.01f) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: engel {bewegung} {laenge * s / 24:0.00} s: Heiligenschein {neu * mass * 100:0.0} cm am Koerper")); }
+                if (neu * mass < ScheinGrenze) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: engel {bewegung} {laenge * s / 24:0.00} s: Heiligenschein {neu * mass * 100:0.0} cm am Koerper")); }
             }
         }
         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"schein;engel;kleinster Abstand zum Koerper {kleinstNeu * mass * 100:0.0} cm (am Kopf); Gegenprobe alter Stab bis zum Kopf {kleinstAlt * mass * 100:0.0} cm; Neigung der Ringachse hoechstens {Mathf.RadToDeg(MathF.Asin(Math.Min(1, hoehen.Max()))):0.0} Grad; Gegenprobe alter Ring am Kopf: Achse {alteNeigung.Min():0} bis {alteNeigung.Max():0} Grad zur Senkrechten"));
         if (alteNeigung.Max() - alteNeigung.Min() < 30) { fehler.Add("FEHLER: Gegenprobe alter Ring kippt nicht"); }
         if (hoehen.Max() > 0.01f) { fehler.Add("FEHLER: Heiligenschein steht nicht in jeder Haltung senkrecht"); }
-        if (kleinstAlt * mass >= 0.01f) { fehler.Add("FEHLER: Gegenprobe alter Stab beruehrt den Kopf nie"); }
+        if (kleinstAlt * mass >= ScheinGrenze) { fehler.Add("FEHLER: Gegenprobe alter Stab beruehrt den Kopf nie"); }
     }
 
     /// <summary>Die Huellen einer Kleidung mit allem, was sich nicht mit der Haltung aendert (Kanten am Rand, Richtung nach aussen, gepruefte Ecken).</summary>

@@ -17,10 +17,10 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// </summary>
 public sealed partial class WachtSpiel
 {
-    /// <summary>So viel laenger als in der Ruhelage darf eine Kante werden, dann gilt sie als gerissen.</summary>
+    /// <summary>So viel laenger als in der Ruhelage darf eine Kante werden, dann gilt sie als gerissen. Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</summary>
     private const float RissGrenze = 1.5f;
 
-    /// <summary>Ein Stueck der Hand, das in der Ruhelage im Rest steckt, darf nie weiter als 1 mm (in der Halle, Rechengenauigkeit) davon weg sein.</summary>
+    /// <summary>Ein Stueck der Hand, das in der Ruhelage im Rest steckt, darf nie weiter als 1 mm (in der Halle, Rechengenauigkeit) davon weg sein. Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</summary>
     private const float LoseGrenze = 0.001f;
 
     private async void Handprobe(string datei)

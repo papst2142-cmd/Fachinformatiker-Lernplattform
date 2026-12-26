@@ -141,12 +141,15 @@ public sealed partial class WachtBild : Node3D
     /// Kamera um <paramref name="neigung"/> Grad von oben auf <paramref name="ziel"/>: aus <paramref name="fest"/> Metern, oder (ohne) aus mindestens
     /// 8,6 m und so weit, dass jeder Punkt der Huelle mit 4 Prozent Rand im Bild liegt (Oeffnung 30 Grad senkrecht).
     /// </summary>
+    /// <summary>Rand der Nahkamera: die Figur liegt mindestens 4 Prozent vom Bildrand weg. Nicos Grenze (Nico 26.12.2026 09:57 MEZ, Weisung ARK-73), aendern nur mit Nico.</summary>
+    private const float BildRand = 0.04f;
+
     private static Camera3D BossKamera(Vector3[] huelle, Vector3 ziel, float neigung, Vector2I groesse, float? fest = null)
     {
         var w = Mathf.DegToRad(neigung);
         var rueck = new Vector3(0, MathF.Sin(w), MathF.Cos(w));
         var hoch = new Vector3(0, MathF.Cos(w), -MathF.Sin(w));
-        var senkrecht = MathF.Tan(Mathf.DegToRad(15)) * 0.96f;
+        var senkrecht = MathF.Tan(Mathf.DegToRad(15)) * (1 - BildRand);
         var waagrecht = senkrecht * groesse.X / groesse.Y;
         var abstand = fest ?? huelle.Aggregate(8.6f, (m, p) =>
         {
