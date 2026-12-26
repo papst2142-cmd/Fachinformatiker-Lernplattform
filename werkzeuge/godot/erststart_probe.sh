@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Eine Engine U1 Schritt 5 (Weisung EE-W26, Hinweis 1): erster Start nach der Installation, neuer Weg gegen die heutige App.
+# Aufruf: erststart_probe.sh <Godot-Export Windows> <Starter (dotnet publish)> <heutige App (dotnet publish Lernplattform.Desktop)> <Arbeitsordner>
+# Massstab "nie langsamer als A 1.67.9": gemessen wird je Weg vom Prozessstart von Lernplattform.exe (Velopack startet es am Ende
+# von Setup) bis das erste Fenster sichtbar ist (MainWindowHandle des Fenster-Programms ungleich 0):
+#   app:  heutige Avalonia-App (Lernplattform.exe = Fenster-Programm)
+#   neu:  Starter ohne Fenster (Lernplattform.exe) startet das Godot-Programm (Spiel.exe = Fenster-Programm)
+# Je Runde frisch installiert (eigene Probe-Kennung je Weg), erster Start durch Setup, danach ein zweiter (warmer) Start, dann
+# deinstalliert. 3 Runden, Reihenfolge je Runde gewechselt. Alle Einzelwerte und je Weg kleinster/Median/groesster Wert.
+# Gegenprobe zur Vermutung Virenschutz: je Runde eine NEUE Programmdatei (Kopie von whoami.exe mit angehaengten Zufallsbytes,
+# also unbekannter Inhalt) zweimal starten; ist der erste Aufruf deutlich langsamer als der zweite, kostet jede neue Datei beim
+# ersten Start Zeit, unabhaengig vom Programm. Nur Probe in der CI, nichts wird ausgeliefert. Keine Grenze (Werte an Chat/Nico).
+set -Eeuo pipefail
+trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
+EXPORT="$1"; STARTER="$2"; APP="$3"; ARB="$4"
+[ "${CI:-}" = "true" ] || { echo "FEHLER: die Probe installiert Programme und laeuft nur in der CI (CI=true)"; exit 1; }
+[ -f "$STARTER/Lernplattform.exe" ] && [ -f "$APP/Lernplattform.exe" ] && [ -f "$EXPORT/Spiel.exe" ] \
+  || { echo "FEHLER: Export, Starter oder heutige App fehlt"; exit 1; }
+mkdir -p "$ARB"
+jetzt() { date +%s%3N; }
+fehler() { echo "FEHLER: $1"; exit 1; }
+
+# Fenster-Uhr: wartet (eigener PowerShell-Prozess, 50-ms-Takt) bis Lernplattform.exe laeuft und das Fenster-Programm ein
+# sichtbares Hauptfenster hat; Ausgabe "FENSTER ms=<seit Prozessstart Lernplattform.exe>" oder "FENSTER fehlt".
+cat > "$ARB/fenster.ps1" <<'PS'
+param([string]$Fenster, [int]$Sekunden, [string]$NachPid = "0")
+$ende = (Get-Date).AddSeconds($Sekunden)
+while ((Get-Date) -lt $ende) {
+  $s = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime | Select-Object -First 1
+  $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if ($s -and $f) {
+    $ms = [int]((Get-Date) - $s.StartTime).TotalMilliseconds
+    "FENSTER ms=$ms pid=$($s.Id)"
+    exit 0
+  }
+  Start-Sleep -Milliseconds 50
+}
+"FENSTER fehlt"
+PS
+fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 | tr -d '\r'; }
+alles_beenden() { taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; sleep 2; }
+
+echo "VIRENSCHUTZ $(powershell -NoProfile -Command '(Get-MpComputerStatus).RealTimeProtectionEnabled' 2>/dev/null | tr -d '\r' || echo unbekannt) (Echtzeitschutz an?)"
+
+# zwei Pakete je Weg (eigene Kennung, damit nichts vom anderen Weg liegen bleibt)
+for weg in app neu; do
+  pub="$ARB/pub_$weg"; rm -rf "$pub"; mkdir -p "$pub"
+  if [ $weg = app ]; then cp -r "$APP"/. "$pub/"; else cp -r "$EXPORT"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; fi
+  vpk pack -u "Fachinformatiker-Lernplattform-U1Erst-$weg" -v 0.0.1 -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Erststart" \
+    -o "$ARB/feed_$weg" > "$ARB/pack_$weg.log" 2>&1 || { tail -n 30 "$ARB/pack_$weg.log"; fehler "vpk pack $weg"; }
+done
+
+for runde in 1 2 3; do
+  if [ $((runde % 2)) -eq 1 ]; then wege="app neu"; else wege="neu app"; fi
+  for weg in $wege; do
+    id="Fachinformatiker-Lernplattform-U1Erst-$weg"; inst="$(cygpath -u "$LOCALAPPDATA")/$id"
+    [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
+    [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
+    fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
+    s=$(jetzt); "$ARB/feed_$weg/$id-win-Setup.exe" --silent || fehler "Setup $weg Rueckgabe $?"; setup_ms=$(( $(jetzt) - s ))
+    wait $uhr || true; erst=$(cat "$ARB/uhr.txt")
+    echo "ERSTSTART $weg runde=$runde $erst setup_ms=$setup_ms"
+    echo "$erst" | grep -q "ms=" || fehler "Erster Start $weg runde $runde: kein Fenster in 120 s"
+    echo "$erst" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt"
+    sleep 3; alles_beenden
+    fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
+    sleep 1; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
+    wait $uhr || true; warm=$(cat "$ARB/uhr.txt")
+    echo "WARMSTART $weg runde=$runde $warm"
+    echo "$warm" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/warm_$weg.txt" || true
+    sleep 3; alles_beenden
+    "$inst/Update.exe" --silent uninstall > /dev/null 2>&1 || echo "Update.exe uninstall $weg Rueckgabe $?"
+    for _ in $(seq 1 30); do [ -e "$inst/current/Lernplattform.exe" ] || break; sleep 2; done
+    [ ! -e "$inst/current/Lernplattform.exe" ] || fehler "Deinstallation $weg runde $runde hat current nicht entfernt"
+  done
+  # Gegenprobe Virenschutz: neue, unbekannte Programmdatei zweimal starten
+  neu="$ARB/neu_$runde.exe"; cp /c/Windows/System32/whoami.exe "$neu"; head -c 4096 /dev/urandom >> "$neu"
+  s=$(jetzt); "$neu" > /dev/null; a=$(( $(jetzt) - s )); s=$(jetzt); "$neu" > /dev/null; b=$(( $(jetzt) - s ))
+  echo "NEUE-DATEI runde=$runde erster_ms=$a zweiter_ms=$b"
+done
+
+for art in erst warm; do
+  for weg in app neu; do
+    [ -s "$ARB/${art}_$weg.txt" ] || continue
+    sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'
+  done
+done
+echo "Erststart-Probe: fertig (Werte ohne Grenze, Vergleich in der Meldung)"

@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/u1_android_probe.sh", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -130,6 +130,34 @@ jobs:
         run: dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
       - name: Velopack-Probe Variante C (Starter ohne Fenster, Godot-Programm daneben)
         run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1c" C "$RUNNER_TEMP/starter"
+
+  # U1 Schritt 5, Weisung EE-W26 Hinweis 1: erster Start nach der Installation, neuer Weg gegen die heutige App (A 1.67.9)
+  windows-erststart:
+    name: Erststart Windows (Starter und Godot gegen heutige App)
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows
+          path: export
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Starter und heutige App bauen
+        run: |
+          set -euo pipefail
+          dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
+          dotnet publish src/Lernplattform.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o "$RUNNER_TEMP/app"
+      - name: Erststart-Probe (3 Runden, wechselnde Reihenfolge)
+        run: bash werkzeuge/godot/erststart_probe.sh export "$RUNNER_TEMP/starter" "$RUNNER_TEMP/app" "$RUNNER_TEMP/erst"
 
   android:
     name: M2 Android (Godot-APK als Update der App, Emulator)
