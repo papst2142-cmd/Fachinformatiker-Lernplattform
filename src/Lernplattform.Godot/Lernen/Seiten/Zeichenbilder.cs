@@ -27,6 +27,21 @@ internal static class Bild
         c.DrawString(schrift, links + new Vector2(0, schrift.GetAscent(g) + (hoehe - schrift.GetHeight(g)) / 2), text, ausrichtung, breite, g, farbe);
     }
 
+    /// <summary>Gestrichelte Linie wie Avalonia DashStyle (an, aus in Punkten, Beginn mit Strich).</summary>
+    public static void Strichlinie(CanvasItem c, Vector2 von, Vector2 bis, float an, float aus, Color farbe, float breite)
+    {
+        var laenge = von.DistanceTo(bis);
+        if (laenge <= 0)
+        {
+            return;
+        }
+        var richtung = (bis - von) / laenge;
+        for (var s = 0f; s < laenge; s += an + aus)
+        {
+            c.DrawLine(von + richtung * s, von + richtung * Mathf.Min(laenge, s + an), farbe, breite);
+        }
+    }
+
     public static Vector2 Mass(string text, int groesse, bool fett) =>
         AppStil.Schrift(groesse, fett).GetStringSize(text, HorizontalAlignment.Left, -1, AppStil.G(groesse));
 
@@ -131,13 +146,17 @@ internal sealed partial class BalkenFeld : Control
     }
 }
 
-/// <summary>LinienDiagramm der App (Lernverlauf): Raster 5 Linien, Achsen-Texte, Flaeche im Verlauf (107/255 nach 0), Kurve 2,5, Punkte 4, Legende.</summary>
+/// <summary>LinienDiagramm der App (Lernverlauf, Fortschritt): Raster 5 Linien, Achsen-Texte, Flaeche im Verlauf (107/255 nach 0), Kurve 2,5,
+/// Punkte 4, Legende; wahlweise feste Obergrenze und gestrichelte Ziellinie (Tagesziel, green).</summary>
 internal sealed partial class LinienFeld : Control
 {
     private readonly Palette _p;
-    private readonly string _linie, _name;
-    private readonly IReadOnlyList<string> _beschriftungen;
-    private readonly IReadOnlyList<double> _werte;
+    private readonly string _linie;
+    private string _name;
+    private IReadOnlyList<string> _beschriftungen;
+    private IReadOnlyList<double> _werte;
+    private double? _fest;
+    private (double Wert, string Text)? _ziel;
 
     public LinienFeld(Palette p, float hoehe, string linie, IReadOnlyList<string> beschriftungen, string name, IReadOnlyList<double> werte)
     {
@@ -147,6 +166,14 @@ internal sealed partial class LinienFeld : Control
         CustomMinimumSize = new Vector2(0, hoehe * Mathf.Max(1, d * 0.75f + 0.25f));
         AccessibilityName = string.Join(", ", beschriftungen.Select((b, i) => b + " " + werte[i]));
         MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    /// <summary>set_data der App: eine Reihe; fest = Obergrenze der y-Achse; ziel = Ziellinie mit Text.</summary>
+    public void Daten(IReadOnlyList<string> beschriftungen, string name, IReadOnlyList<double> werte, double? fest = null, (double Wert, string Text)? ziel = null)
+    {
+        (_beschriftungen, _name, _werte, _fest, _ziel) = (beschriftungen, name, werte, fest, ziel);
+        AccessibilityName = string.Join(", ", beschriftungen.Select((b, i) => b + " " + werte[i]));
+        QueueRedraw();
     }
 
     private float Px(float w) => w * AppStil.G(11) / 11f;
@@ -159,7 +186,7 @@ internal sealed partial class LinienFeld : Control
             return;
         }
         var leise = AppStil.F(_p, "muted");
-        var (spitze, schritt) = Diagramm.Achse(_werte, null, null);
+        var (spitze, schritt) = Diagramm.Achse(_werte, _fest, _ziel?.Wert);
         var yTexte = Enumerable.Range(0, 5).Select(i => Diagramm.AchsenText(schritt * i)).ToList();
         var links = Mathf.Max(Px(42), yTexte.Max(t => Bild.Mass(t, 11, false).X) + Px(16));
         float rechts = Px(14), oben = Px(22), unten = Px(30);
@@ -177,7 +204,7 @@ internal sealed partial class LinienFeld : Control
             }
             else
             {
-                DrawDashedLine(new Vector2(links, y), new Vector2(breite - rechts, y), AppStil.F(_p, "border"), 1, 2, false);
+                Bild.Strichlinie(this, new Vector2(links, y), new Vector2(breite - rechts, y), 2, 4, AppStil.F(_p, "border"), 1);
             }
             Schreibe(yTexte[i], links - Px(8), y, "e", leise);
         }
@@ -223,6 +250,18 @@ internal sealed partial class LinienFeld : Control
                 DrawCircle(punkte[i], Px(4) + Px(1), AppStil.F(_p, "card"), true, -1, true);
                 DrawCircle(punkte[i], Px(4) - Px(1), farbe, true, -1, true);
             }
+        }
+        if (_ziel is { } ziel && ziel.Wert > 0 && ziel.Wert <= spitze)
+        {
+            // Avalonia-Striche sind Vielfache der Stiftbreite: [4, 2.67] x 1,5
+            var y = (float)(oben + flH - flH * (ziel.Wert / spitze));
+            var gruen = AppStil.F(_p, "green");
+            var dicke = Mathf.Max(1, Px(1.5f));
+            Bild.Strichlinie(this, new Vector2(links, y), new Vector2(breite - rechts, y), 4 * dicke, 2.67f * dicke, gruen, dicke);
+            var m = Bild.Mass(ziel.Text, 11, false);
+            Schreibe(ziel.Text, breite - rechts, oben - Px(10), "e", gruen);
+            var probe = breite - rechts - m.X - Px(6);
+            Bild.Strichlinie(this, new Vector2(probe - Px(18), oben - Px(10)), new Vector2(probe, oben - Px(10)), 4 * dicke, 2.67f * dicke, gruen, dicke);
         }
         var lx = links + Px(4);
         DrawCircle(new Vector2(lx + Px(4), oben - Px(10)), Px(4), farbe, true, -1, true);

@@ -41,6 +41,10 @@ internal static class SeitenProbe
             {
                 await k.Geladen;
             }
+            foreach (var f in AlleSeiten(rahmen).OfType<FortschrittSeite>())
+            {
+                await f.Geladen;
+            }
         }
         await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
         if (_zusatz == "offen")

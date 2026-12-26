@@ -21,6 +21,35 @@ internal static class LernTeile
         return k;
     }
 
+    /// <summary>Schrift.KopfKarte der App: Karte mit Kopf (Strich 4x14 in akzent, Titel 11 fett GROSS in akzent, Unter 11 muted), Abstand 12.</summary>
+    public static PanelContainer KopfKarte(Palette p, string titel, string? unter, Control inhalt, string akzent = "accent", bool oben = false)
+    {
+        var kopf = new HBoxContainer();
+        kopf.AddThemeConstantOverride("separation", 8);
+        var strich = new ColorRect { Color = AppStil.F(p, akzent), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        kopf.AddChild(strich);
+        var t = AppStil.Zeile(Beschriftungen.Gross(titel), 11, true, AppStil.F(p, akzent));
+        kopf.AddChild(t);
+        if (oben)
+        {
+            // App (oben: breit): Strich und Titel oben, wenn der Untertitel umbricht
+            strich.SizeFlagsVertical = t.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+            strich.CustomMinimumSize = new Vector2(4, 14);
+            t.VerticalAlignment = VerticalAlignment.Top;
+        }
+        if (!string.IsNullOrEmpty(unter))
+        {
+            var u = AppStil.Text(unter, 11, false, AppStil.F(p, "muted"));
+            u.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            u.HorizontalAlignment = HorizontalAlignment.Right;
+            kopf.AddChild(u);
+        }
+        var stapel = AppStil.Stapel(12);
+        stapel.AddChild(kopf);
+        stapel.AddChild(inhalt);
+        return AppStil.Karte(stapel, p);
+    }
+
     /// <summary>LernTeile.Pinsel der App: Farbname des Core auf die Farbwelt.</summary>
     public static Color Farbe(Palette p, string farbe) => AppStil.F(p, farbe switch
     {

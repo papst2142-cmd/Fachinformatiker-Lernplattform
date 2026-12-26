@@ -73,6 +73,9 @@ internal sealed class Seitenwahl
             case HilfeSeite h when gebaut:
                 h.Gezeigt();
                 break;
+            case FortschrittSeite f when gebaut:
+                f.Gezeigt();
+                break;
             case SucheSeite s:
                 s.Fokus();
                 break;
@@ -104,6 +107,30 @@ internal sealed class Seitenwahl
         }
     }
 
+    /// <summary>
+    /// "Jetzt üben" wie JetztUebenAsync der App: ohne Teile Hinweis; erster Teil Karteikarten -> Karteikarten ueben. Pruefungsfragen
+    /// (Pruefungstrainer eingebettet) folgen mit U3 (bis dahin Zeile "SEITEN fehlt").
+    /// </summary>
+    private async Task JetztUebenAsync(List<(string Quelle, List<string> Schluessel)> teile)
+    {
+        if (teile.Count == 0)
+        {
+            if (_rahmen is not null)
+            {
+                await Dialoge.Zeigen(_rahmen, _p, FortschrittTexte.Ueben, FortschrittTexte.UebenKeine, [Dialoge.Ok]);
+            }
+            return;
+        }
+        var (quelle, schluessel) = teile[0];
+        if (quelle == Core.Lernen.Quellen.Karte)
+        {
+            Zeige("cards");
+            (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Ueben(schluessel);
+            return;
+        }
+        GD.Print("SEITEN fehlt Ueben " + quelle);
+    }
+
     /// <summary>"Rundgang starten" (Hilfe); der Rundgang haengt sich hier an.</summary>
     public event Action? RundgangStarten;
 
@@ -123,6 +150,7 @@ internal sealed class Seitenwahl
             "cards" => new KarteikartenSeite(_p),
             "help" => new HilfeSeite(_p, () => RundgangStarten?.Invoke()),
             "search" => new SucheSeite(_p, TrefferOeffnen),
+            "progress" => new FortschrittSeite(_p, JetztUebenAsync),
             _ => null,
         };
         if (seite is not null)

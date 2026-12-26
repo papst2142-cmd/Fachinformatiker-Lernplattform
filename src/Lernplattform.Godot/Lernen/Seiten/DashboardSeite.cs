@@ -300,31 +300,8 @@ internal sealed partial class DashboardSeite : ScrollContainer
         return s;
     }
 
-    /// <summary>Schrift.KopfKarte der App: Karte mit Kopf (Strich 4x14 in akzent, Titel 11 fett GROSS in akzent, Unter 11 muted), Abstand 12.</summary>
-    private PanelContainer KopfKarte(string titel, string? unter, Control inhalt, string akzent = "accent", bool oben = false)
-    {
-        var kopf = new HBoxContainer();
-        kopf.AddThemeConstantOverride("separation", 8);
-        var strich = new ColorRect { Color = AppStil.F(_p, akzent), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        kopf.AddChild(strich);
-        var t = AppStil.Zeile(Beschriftungen.Gross(titel), 11, true, AppStil.F(_p, akzent));
-        kopf.AddChild(t);
-        if (oben)
-        {
-            // App (oben: breit): Strich und Titel oben, wenn der Untertitel umbricht
-            strich.SizeFlagsVertical = t.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            strich.CustomMinimumSize = new Vector2(4, 14);
-            t.VerticalAlignment = VerticalAlignment.Top;
-        }
-        if (!string.IsNullOrEmpty(unter))
-        {
-            var u = AppStil.Text(unter, 11, false, AppStil.F(_p, "muted"));
-            u.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            u.HorizontalAlignment = HorizontalAlignment.Right;
-            kopf.AddChild(u);
-        }
-        return AppStil.Karte(Stapel(12, kopf, inhalt), _p);
-    }
+    private PanelContainer KopfKarte(string titel, string? unter, Control inhalt, string akzent = "accent", bool oben = false) =>
+        LernTeile.KopfKarte(_p, titel, unter, inhalt, akzent, oben);
 
     /// <summary>Teilkachel der App: card_alt, Rand border, Ecken 12, innen 14/12; Titel 11 fett cyan, Name 14 fett, Knopf "Oeffnen".</summary>
     private PanelContainer Teilkachel(string titel, string name, string ziel, string knopfName)

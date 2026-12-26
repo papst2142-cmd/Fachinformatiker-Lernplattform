@@ -16,12 +16,16 @@ internal sealed partial class Klappe : PanelContainer
     private readonly Button _kopf;
     private readonly PanelContainer _inhalt;
     private readonly TextureRect _pfeil;
+    private readonly string _flaeche;
 
-    public Klappe(Palette p, Control kopf, Control inhalt, string name)
+    /// <param name="flaeche">Background des Expanders (Farbname).</param>
+    /// <param name="innen">Innenabstand des Inhalts (Fluent 16; Abdeckung Padding 0).</param>
+    /// <param name="karte">in einer Schrift.Karte (Hilfe) oder frei (Abdeckung).</param>
+    public Klappe(Palette p, Control kopf, Control inhalt, string name, string flaeche = "card", int innen = 16, bool karte = true)
     {
-        _p = p;
+        (_p, _flaeche) = (p, flaeche);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        AddThemeStyleboxOverride("panel", LernThema.Kasten(AppStil.F(p, "card"), AppStil.F(p, "border"), 1, 16, 0));
+        AddThemeStyleboxOverride("panel", karte ? LernThema.Kasten(AppStil.F(p, "card"), AppStil.F(p, "border"), 1, 16, 0) : new StyleBoxEmpty());
         var stapel = new VBoxContainer();
         stapel.AddThemeConstantOverride("separation", 0);
         _kopf = new Button { CustomMinimumSize = new Vector2(0, 48), AccessibilityName = name, FocusMode = FocusModeEnum.All };
@@ -50,14 +54,14 @@ internal sealed partial class Klappe : PanelContainer
         _kopf.Pressed += () => Offen = !Offen;
         stapel.AddChild(_kopf);
         _inhalt = new PanelContainer { Visible = false };
-        var innen = new MarginContainer();
+        var innenRand = new MarginContainer();
         foreach (var seite in (string[])["left", "right", "top", "bottom"])
         {
-            innen.AddThemeConstantOverride("margin_" + seite, 16);
+            innenRand.AddThemeConstantOverride("margin_" + seite, innen);
         }
         inhalt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        innen.AddChild(inhalt);
-        _inhalt.AddChild(innen);
+        innenRand.AddChild(inhalt);
+        _inhalt.AddChild(innenRand);
         stapel.AddChild(_inhalt);
         AddChild(stapel);
         Stil();
@@ -85,7 +89,7 @@ internal sealed partial class Klappe : PanelContainer
     {
         var offen = _inhalt.Visible;
         // am Bild der App gemessen: Kopf hell 70 % Weiss ueber card (Rand #CCCCCC), dunkel 80 % Schwarz ueber card (Rand #403B4A)
-        var karte = AppStil.F(_p, "card");
+        var karte = AppStil.F(_p, _flaeche);
         var kopfFlaeche = _p.Hell ? karte.Lerp(Colors.White, 0.7f) : karte.Lerp(Colors.Black, 0.8f);
         var kopfRand = _p.Hell ? new Color(0xCCCCCCFF) : new Color(0x403B4AFF);
         var kopf = LernThema.Kasten(kopfFlaeche, kopfRand, 1, 4, 0);
@@ -94,7 +98,7 @@ internal sealed partial class Klappe : PanelContainer
             kopf.CornerRadiusBottomLeft = kopf.CornerRadiusBottomRight = 0;
         }
         AppStil.Flaechen(_kopf, kopf);
-        var inhalt = LernThema.Kasten(AppStil.F(_p, "card"), AppStil.F(_p, "border"), 1, 4, 0);
+        var inhalt = LernThema.Kasten(AppStil.F(_p, _flaeche), AppStil.F(_p, "border"), 1, 4, 0);
         inhalt.BorderWidthTop = 0;
         inhalt.ContentMarginTop = 0;
         inhalt.CornerRadiusTopLeft = inhalt.CornerRadiusTopRight = 0;
