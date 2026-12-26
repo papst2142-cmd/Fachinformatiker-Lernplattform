@@ -60,7 +60,7 @@ test -f "$INST/current/Lernplattform.exe" || fehler "Setup hat nicht nach $INST 
 grep -q "veloapp-install" "$HAKEN" || fehler "Haken sah --veloapp-install nicht"
 echo "Probe 2: 0.0.1 installiert, Haken sah den Installationsschritt"
 
-# 3 Update ueber den UpdateManager im Godot-Programm
+# 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)
 s=$(jetzt)
 LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit)"
 echo "UPDATE-AUFRUF ms=$(( $(jetzt) - s ))"
@@ -85,13 +85,14 @@ echo "UNINSTALL ms=$(( $(jetzt) - s ))"
 [ ! -e "$INST/current/Lernplattform.exe" ] || fehler "Deinstallation hat current nicht entfernt"
 echo "Probe 4: deinstalliert"
 
-# Auswertung je Haken-Zeile: Schritt, ms bis Haken, sichtbare Fenster
-echo "--- Auswertung ---"
-tr -d '\r' < "$HAKEN" | grep "^HAKEN" | while read -r z; do
-  schritt=$(echo "$z" | grep -oE -- "--veloapp-[a-z]+" | head -n 1); schritt=${schritt:-ohne}
-  echo "SCHRITT $schritt $(echo "$z" | grep -oE "ms=[0-9]+") $(echo "$z" | grep -oE "fenster=[0-9-]+")"
-done
+# Auswertung je Haken-Zeile: Schritt, ms bis Haken, sichtbare Fenster (Protokolle zuerst, die Auswertung darf nie abbrechen)
 zeigen
+echo "--- Auswertung ---"
+while read -r z; do
+  case "$z" in HAKEN*) ;; *) continue ;; esac
+  schritt=$(echo "$z" | grep -oE -- "--veloapp-[a-z]+" | head -n 1 || true)
+  echo "SCHRITT ${schritt:-ohne} $(echo "$z" | grep -oE "ms=[0-9]+" || true) $(echo "$z" | grep -oE "fenster=[0-9-]+" || true)"
+done < <(tr -d '\r' < "$HAKEN")
 if tr -d '\r' < "$HAKEN" | grep "veloapp-" | grep -qE "fenster=[1-9]"; then
   echo "BEFUND: bei einem Velopack-Schritt war schon ein Fenster sichtbar"
 else

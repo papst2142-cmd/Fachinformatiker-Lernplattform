@@ -42,7 +42,7 @@ internal static class VelopackHaken
         {
             var ms = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds;
             var nativ = SystemArgumente();
-            File.AppendAllText(datei, "HAKEN ms=" + ms.ToString("0", CultureInfo.InvariantCulture)
+            File.AppendAllText(datei, "HAKEN uhr=" + DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " ms=" + ms.ToString("0", CultureInfo.InvariantCulture)
                 + " args=" + string.Join("|", Environment.GetCommandLineArgs())
                 + " nativ=" + (nativ is null ? "-" : string.Join("|", nativ))
                 + " fenster=" + (OperatingSystem.IsWindows() ? SichtbareFenster().ToString(CultureInfo.InvariantCulture) : "-") + "\n");
@@ -88,7 +88,7 @@ internal static class VelopackHaken
     /// <summary>Variante B: Prozess sofort beenden (Rueckgabe 0), ohne Abbau der Engine und ohne atexit.</summary>
     private static void SofortEnde(string datei, string schritt)
     {
-        File.AppendAllText(datei, "SOFORTENDE " + schritt + "\n");
+        File.AppendAllText(datei, "SOFORTENDE " + schritt + " uhr=" + DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + "\n");
         if (OperatingSystem.IsWindows())
         {
             TerminateProcess(GetCurrentProcess(), 0);
@@ -120,7 +120,14 @@ internal static class VelopackHaken
             return;
         }
         um.DownloadUpdates(neu);
-        File.AppendAllText(datei, "UPDATE geladen, einspielen\n");
+        if (Environment.GetEnvironmentVariable(SchnellUmgebung) == "1")
+        {
+            // Variante B: Velopack wartet auf das Ende dieses Prozesses und spielt dann ein; das Ende kommt sofort (spaeter: GodotEnde)
+            File.AppendAllText(datei, "UPDATE geladen, WaitExitThenApplyUpdates\n");
+            um.WaitExitThenApplyUpdates(neu.TargetFullRelease, silent: true, restart: false);
+            SofortEnde(datei, "nach WaitExitThenApplyUpdates");
+        }
+        File.AppendAllText(datei, "UPDATE geladen, ApplyUpdatesAndExit\n");
         um.ApplyUpdatesAndExit(neu);
     }
 
