@@ -10,6 +10,8 @@ namespace Lernplattform.GodotTeil;
 /// (<c>MainView.GodotSpielAsync</c>, Punkte 1 bis 4), macht die eine App gleich, im selben Prozess. Einstellungen nur ueber
 /// <see cref="Einstellungen.Aendern"/>, die Datei bleibt dieselbe. Die Wege in den Lernteil (Punkt 5) und der Fahrplan-Knopf
 /// (Punkt 6) gehen an den Lern-Start zurueck (<see cref="Ergebnis"/>), der sie oeffnet bzw. ausfuehrt. Ohne Godot (Tests).
+/// <para>Liegt bei der Lern-Oberflaeche (<c>Lernen/</c>), nicht beim Spiel: das Spiel schreibt einstellungen.json nie
+/// (<c>ControllerTests.GodotSpiel_SchreibtEinstellungenNie</c>), der eine Schreiber ist wie bisher die App-Seite.</para>
 /// </summary>
 public static class StadtRueckgabe
 {
