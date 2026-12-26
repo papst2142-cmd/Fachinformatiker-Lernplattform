@@ -149,6 +149,49 @@ internal sealed partial class OptionenSeite : ScrollContainer
         return gespeichert;
     }
 
+    /// <summary>Stelle der Optionen vor einem Neubau (<see cref="Neubau"/>): offene Gruppen, offene Karten, Vorlagen, Bildlauf.</summary>
+    public sealed record StelleDaten(bool[] Gruppen, string[] Bereiche, bool Vorlagen, int Bildlauf);
+
+    /// <summary>Die heutige Stelle merken (vor dem Neubau der Oberflaeche).</summary>
+    public StelleDaten Stelle() => new(
+        [.. _gruppen.Select(g => g.Offen)],
+        [.. _bereiche.Where(b => b.Value.Offen).Select(b => b.Key)],
+        _vorlagen?.Offen == true,
+        ScrollVertical);
+
+    /// <summary>
+    /// Nach dem Neubau dieselbe Stelle zeigen: Gruppen und Karten wie vorher auf- bzw. zugeklappt, Vorlagen, Bildlauf (nach dem
+    /// Ordnen im naechsten Bild, Godot misst erst dann).
+    /// </summary>
+    public void StelleSetzen(StelleDaten stelle)
+    {
+        _alleZugleich = true;   // mehrere Gruppen duerfen hier zugleich offen sein, wie vor dem Neubau
+        for (var i = 0; i < Math.Min(stelle.Gruppen.Length, _gruppen.Count); i++)
+        {
+            _gruppen[i].Offen = stelle.Gruppen[i];
+        }
+        foreach (var id in stelle.Bereiche)
+        {
+            if (_bereiche.TryGetValue(id, out var karte))
+            {
+                karte.Offen = true;
+            }
+        }
+        if (stelle.Vorlagen && _vorlagen is not null)
+        {
+            _vorlagen.Offen = true;
+        }
+        _alleZugleich = false;
+        _ = BildlaufAsync(stelle.Bildlauf);
+    }
+
+    private async Task BildlaufAsync(int y)
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        ScrollVertical = y;
+    }
+
     /// <summary>Layoutpruefung: alle Gruppen und Karten zugleich offen.</summary>
     public void AllesAufklappen()
     {

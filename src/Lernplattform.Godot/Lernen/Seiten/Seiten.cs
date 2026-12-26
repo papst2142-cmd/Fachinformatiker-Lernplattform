@@ -1,6 +1,7 @@
 using Godot;
 using Lernplattform.Core.Design;
 using Lernplattform.Core.Texte;
+using Lernplattform.Programm;
 
 namespace Lernplattform.GodotLernen.Seiten;
 
@@ -18,11 +19,61 @@ internal interface ISeiteGeladen
 /// </summary>
 internal sealed class Seitenwahl
 {
-    private readonly Palette _p;
+    private Palette _p;
     private readonly Dictionary<string, Control> _seiten = [];
     private LernRahmen? _rahmen;
+    private Action? _beenden;
 
     public Seitenwahl(Palette p) => _p = p;
+
+    /// <summary>
+    /// U4 (EE-W33): nach gespeicherter Schrift, Darstellung oder eigenen Farben die Oberflaeche neu bauen. Die App wendet das ueber
+    /// ihre Ressourcen sofort an; im Godot-Teil haengen Farben und Groessen fest an den Bausteinen, darum: Farbwelt wie
+    /// <c>Zustand.Palette</c> (mit eigenen Farben), Schriftfaktor der Stufe, alle Seiten verwerfen, Rahmen mit derselben Seite neu
+    /// (an derselben Stelle im Baum, mit eigenem Thema) und in den Optionen dieselbe Stelle zeigen.
+    /// </summary>
+    public event Action<LernRahmen>? Neugebaut;
+
+    private void Neubauen()
+    {
+        if (_rahmen is null)
+        {
+            return;
+        }
+        var alt = _rahmen;
+        var stelle = (_seiten.GetValueOrDefault("settings") as OptionenSeite)?.Stelle();
+        var eltern = alt.GetParent();
+        var platz = alt.GetIndex();
+        _p = Zustand.Palette(Zustand.Werte);
+        AppStil.Faktor = Zustand.SchriftFaktor(Core.Daten.Einstellungen.Schriftgroesse(Zustand.Werte));
+        foreach (var seite in _seiten.Values.Where(s => !s.IsInsideTree()))
+        {
+            seite.QueueFree();
+        }
+        _seiten.Clear();
+        _rahmen = null;
+        var id = Aktuell;
+        var seiteNeu = Holen(id, out _);
+        if (seiteNeu is null)
+        {
+            return;
+        }
+        _rahmen = new LernRahmen(_p, KopfBreit(id), seiteNeu, id, null, _beenden, KopfSchmal(id)) { Theme = LernThema.Bauen(_p) };
+        _rahmen.Oeffnen += Zeige;
+        if (eltern is not null)
+        {
+            eltern.RemoveChild(alt);
+            eltern.AddChild(_rahmen);
+            eltern.MoveChild(_rahmen, platz);
+        }
+        alt.QueueFree();
+        Gezeigt(seiteNeu, false, null);
+        if (stelle is not null && seiteNeu is OptionenSeite o)
+        {
+            o.StelleSetzen(stelle);
+        }
+        Neugebaut?.Invoke(_rahmen);
+    }
 
     /// <summary>Gezeigte Seite (Kennung wie Navigation.KopfPc).</summary>
     public string Aktuell { get; private set; } = "";
@@ -36,6 +87,7 @@ internal sealed class Seitenwahl
             return null;
         }
         Aktuell = id;
+        _beenden = beenden;
         _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
         _rahmen.Oeffnen += Zeige;
         Gezeigt(seite, false, null);
@@ -185,7 +237,7 @@ internal sealed class Seitenwahl
             "search" => new SucheSeite(_p, TrefferOeffnen),
             "progress" => new FortschrittSeite(_p, JetztUebenAsync),
             "notebook" => new NotizblockSeite(_p, NotizblockUeben),
-            "settings" => new OptionenSeite(_p),
+            "settings" => OptionenBauen(),
             _ => null,
         };
         if (seite is not null)
@@ -193,6 +245,13 @@ internal sealed class Seitenwahl
             _seiten[id] = seite;
         }
         return seite;
+    }
+
+    private OptionenSeite OptionenBauen()
+    {
+        var o = new OptionenSeite(_p);
+        o.Neubau += () => Callable.From(Neubauen).CallDeferred();   // nicht mitten im Toggled der alten Seite verwerfen
+        return o;
     }
 
     private static Kopftitel KopfBreit(string id) => Navigation.KopfPc.First(k => k.Id == id);

@@ -63,6 +63,19 @@ internal static class SeitenProbe
                 }
             }
         }
+        // U4 (EE-W33): "|wahl=<wert>" waehlt in den Optionen die Auswahl mit diesem Wert (Schrift, Darstellung) wie ein Antippen;
+        // danach baut die Seitenwahl die Oberflaeche neu (Bild zeigt den neuen Rahmen an derselben Stelle)
+        if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("wahl=", StringComparison.Ordinal)) is { } wahl)
+        {
+            await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+            await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+            var knopf = AlleSeiten(rahmen).OfType<CheckBox>().FirstOrDefault(c => c.HasMeta("wert") && c.GetMeta("wert").AsString() == wahl[5..]);
+            GD.Print("SEITENPROBE wahl " + wahl[5..] + (knopf is null ? " fehlt" : ""));
+            if (knopf is not null)
+            {
+                knopf.ButtonPressed = true;
+            }
+        }
         if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
         {
             foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
