@@ -69,7 +69,7 @@ jetzt() { date +%s%3N; }
 for v in 0.0.1 0.0.2; do
   pub="$ARB/pub_$v"; rm -rf "$pub"; mkdir -p "$pub"
   cp -r "$EXPORT"/. "$pub/"
-  if [ "$VARIANTE" = C ]; then cp -r "$STARTER"/. "$pub/"; else mv "$pub/Spiel.exe" "$pub/Lernplattform.exe"; fi
+  if [ "$VARIANTE" = C ]; then cp -r "$STARTER"/. "$pub/"; else mv "$pub/Spiel.exe" "$pub/Lernplattform.exe"; [ ! -f "$pub/Spiel.pck" ] || mv "$pub/Spiel.pck" "$pub/Lernplattform.pck"; fi
   echo "$v" > "$pub/probe_version.txt"
   s=$(jetzt)
   vpk pack -u "$ID" -v "$v" -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Probe" -o "$ARB/feed_$v" > "$ARB/pack_$v.log" 2>&1 \
@@ -219,12 +219,33 @@ if [ "$VARIANTE" = C ]; then
   echo "SCHLIESSEN haenger.log: Start-Zeile des Godot-Programms vom Starter da"
   ende_vor=$(zaehle "^STARTER spiel beendet"); antw_vor=$(zaehle "^STARTER Einzelstart antwort="); haken_vor=$(zaehle "^HAKEN")
   # Lauf 51913903702: taskkill ohne /F kehrte erst nach 6,2 s zurueck, als das Godot-Programm schon zu war; der zweite Start kam
-  # so zu spaet und bekam "keine". Darum taskkill im Hintergrund und der zweite Start 0,5 s nach dem WM_CLOSE (Programm schliesst).
-  s=$(jetzt)
-  ( taskkill //PID "$pid" > /dev/null 2>&1 || true; echo "SCHLIESSEN taskkill ohne /F kehrte nach $(( $(jetzt) - s )) ms zurueck" ) &
-  sleep 0.5
+  # so zu spaet und bekam "keine". Lauf 51998512453: mit taskkill im Hintergrund und 0,5 s Pause kam WM_CLOSE erst nach ~440 ms an,
+  # das Godot-Programm war ~140 ms spaeter ganz zu, der zweite Start (715 ms) fand nur noch die freie Sperre: der Weg "waehrend des
+  # Schliessens" war nicht geprueft. Darum sendet ein vorbereiteter Helfer (PowerShell, Add-Type vorher geladen) WM_CLOSE direkt
+  # an das Fenster (PostMessage, ohne Wartezeit von taskkill) und startet 30 ms danach selbst den zweiten Start.
+  cat > "$ARB/schliessen.ps1" <<'PS'
+param([int]$Ziel, [string]$Exe, [string]$Los)
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class Fensterpost { [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }
+"@
+$h = (Get-Process -Id $Ziel).MainWindowHandle
+"BEREIT fenster=$h"
+while (-not (Test-Path $Los)) { Start-Sleep -Milliseconds 10 }
+$ok = [Fensterpost]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+Start-Sleep -Milliseconds 30
+Start-Process -FilePath $Exe
+"GESENDET post=$ok"
+PS
+  los="$ARB/schliessen_los"; rm -f "$los"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/schliessen.ps1")" -Ziel "$pid" \
+    -Exe "$(cygpath -w "$INST/current/Lernplattform.exe")" -Los "$(cygpath -w "$los")" > "$ARB/schliessen.txt" 2>&1 &
+  for _ in $(seq 1 300); do grep -q "^BEREIT" "$ARB/schliessen.txt" 2>/dev/null && break; sleep 0.1; done
+  grep -q "^BEREIT fenster=[1-9]" "$ARB/schliessen.txt" || fehler "Schliessen: Helfer nicht bereit oder kein Fenster ($(tr -d '\r' < "$ARB/schliessen.txt" | tr '\n' ' '))"
+  s=$(jetzt); touch "$los"
+  for _ in $(seq 1 100); do grep -q "^GESENDET" "$ARB/schliessen.txt" && break; sleep 0.05; done
   k=$(jetzt)
-  "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
+  echo "SCHLIESSEN Helfer: $(tr -d '\r' < "$ARB/schliessen.txt" | tr '\n' ' ')"
   t_antw=-; t_ende=-; t_neu=-
   for _ in $(seq 1 600); do
     [ "$t_antw" != - ] || { [ "$(zaehle "^STARTER Einzelstart antwort=")" -gt "$antw_vor" ] && t_antw=$(( $(jetzt) - s )); }
