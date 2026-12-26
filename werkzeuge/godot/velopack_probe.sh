@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Eine Engine U1, Messung M1 (Plan EE-13, Weisung EE-W24): Velopack direkt im Godot-Programm, unter Windows in der CI.
+# Aufruf: velopack_probe.sh <Godot-Export Windows (Spiel.exe + data_...)> <Arbeitsordner>
+# Ablauf (nur Probe, eigene Kennung, nichts wird ausgeliefert):
+#   1 der Export heisst Lernplattform.exe (wie das echte Programm) und wird als 0.0.1 und 0.0.2 gepackt (vpk pack)
+#   2 Setup 0.0.1 --silent: Velopack ruft das Programm mit --veloapp-install; der Haken (src/Start/VelopackHaken.cs) schreibt
+#     Zeitpunkt, Argumente und sichtbare Fenster in haken.txt und ruft VelopackApp.Run mit den Argumenten des Systems
+#   3 Update 0.0.1 -> 0.0.2 aus dem eigenen Feed (UpdateManager im Godot-Programm, ApplyUpdatesAndExit)
+#   4 Deinstallation (Update.exe uninstall, Haken --veloapp-uninstall)
+# Gemessen je Velopack-Schritt: ms vom Prozessstart bis zum Haken, sichtbare Fenster in dem Moment, Dauer bis Prozessende.
+# Rot (Rueckgabe 1) mit Zeilen FEHLER: und allen Protokollen im Job-Log (Artefakte kann die Fachaufsicht nicht laden).
+set -Eeuo pipefail
+trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
+EXPORT="$1"
+ARB="$2"
+ID="Fachinformatiker-Lernplattform-U1Probe"
+if [ "${CI:-}" != "true" ]; then echo "FEHLER: die Probe installiert ein Programm und laeuft nur in der CI (CI=true)"; exit 1; fi
+INST="$(cygpath -u "$LOCALAPPDATA")/$ID"
+[ ! -e "$INST" ] || { echo "FEHLER: $INST gibt es schon (keine frische Probe)"; exit 1; }
+mkdir -p "$ARB"
+HAKEN="$ARB/haken.txt"; : > "$HAKEN"
+export LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$HAKEN")" LERNPLATTFORM_HAKEN_VELOPACK=1
+
+zeigen() {
+  echo "--- haken.txt ---"; tr -d '\r' < "$HAKEN" || true
+  for f in "$INST/velopack.log" "$INST/Velopack.log" "$(cygpath -u "$LOCALAPPDATA")/velopack.log"; do
+    [ -f "$f" ] && { echo "--- $f (letzte 80 Zeilen) ---"; tail -n 80 "$f" | tr -d '\r'; }
+  done
+  true
+}
+fehler() { echo "FEHLER: $1"; zeigen; exit 1; }
+jetzt() { date +%s%3N; }
+
+# 1 zwei Fassungen aus demselben Export (0.0.2 traegt eine Merkdatei, damit das Update sichtbar ist)
+for v in 0.0.1 0.0.2; do
+  pub="$ARB/pub_$v"; rm -rf "$pub"; mkdir -p "$pub"
+  cp -r "$EXPORT"/. "$pub/"
+  mv "$pub/Spiel.exe" "$pub/Lernplattform.exe"
+  echo "$v" > "$pub/probe_version.txt"
+  s=$(jetzt)
+  vpk pack -u "$ID" -v "$v" -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Probe" -o "$ARB/feed_$v" > "$ARB/pack_$v.log" 2>&1 \
+    || { tail -n 40 "$ARB/pack_$v.log"; fehler "vpk pack $v Rueckgabe (Pruefung VelopackApp im Programm?)"; }
+  grep -iE "warn|velopackapp" "$ARB/pack_$v.log" | head -n 10 || true
+  echo "PACK $v ms=$(( $(jetzt) - s ))"
+done
+
+# 2 Installieren
+s=$(jetzt)
+"$ARB/feed_0.0.1/$ID-win-Setup.exe" --silent || fehler "Setup.exe Rueckgabe $?"
+echo "SETUP ms=$(( $(jetzt) - s ))"
+sleep 8
+# Setup startet das Programm nach der Installation (erster Start, volles Fenster); fuer die Probe beenden
+tasklist //FI "IMAGENAME eq Lernplattform.exe" | tr -d '\r' | grep -i Lernplattform && echo "ERSTER START laeuft nach Setup (erwartet)" || echo "ERSTER START: kein Prozess"
+taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true
+sleep 2
+test -f "$INST/current/Lernplattform.exe" || fehler "Setup hat nicht nach $INST installiert"
+grep -q "veloapp-install" "$HAKEN" || fehler "Haken sah --veloapp-install nicht"
+echo "Probe 2: 0.0.1 installiert, Haken sah den Installationsschritt"
+
+# 3 Update ueber den UpdateManager im Godot-Programm
+s=$(jetzt)
+LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit)"
+echo "UPDATE-AUFRUF ms=$(( $(jetzt) - s ))"
+ist=""
+for _ in $(seq 1 60); do
+  ist="$(tr -d '\r\n' < "$INST/current/probe_version.txt" 2>/dev/null || true)"
+  [ "$ist" = 0.0.2 ] && break
+  sleep 2
+done
+echo "UPDATE fertig nach $(( $(jetzt) - s )) ms, current = $ist"
+[ "$ist" = 0.0.2 ] || fehler "nach dem Update ist current nicht 0.0.2 ('$ist')"
+sleep 6
+taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true
+grep -q "UPDATE angebot=0.0.2" "$HAKEN" || fehler "kein Angebot 0.0.2 im Haken"
+echo "Probe 3: Update 0.0.1 -> 0.0.2 eingespielt"
+
+# 4 Deinstallieren
+s=$(jetzt)
+"$INST/Update.exe" --silent uninstall || echo "Update.exe Rueckgabe $?"
+for _ in $(seq 1 30); do [ -e "$INST/current/Lernplattform.exe" ] || break; sleep 2; done
+echo "UNINSTALL ms=$(( $(jetzt) - s ))"
+[ ! -e "$INST/current/Lernplattform.exe" ] || fehler "Deinstallation hat current nicht entfernt"
+echo "Probe 4: deinstalliert"
+
+# Auswertung je Haken-Zeile: Schritt, ms bis Haken, sichtbare Fenster
+echo "--- Auswertung ---"
+tr -d '\r' < "$HAKEN" | grep "^HAKEN" | while read -r z; do
+  schritt=$(echo "$z" | grep -oE -- "--veloapp-[a-z]+" | head -n 1); schritt=${schritt:-ohne}
+  echo "SCHRITT $schritt $(echo "$z" | grep -oE "ms=[0-9]+") $(echo "$z" | grep -oE "fenster=[0-9-]+")"
+done
+zeigen
+if tr -d '\r' < "$HAKEN" | grep "veloapp-" | grep -qE "fenster=[1-9]"; then
+  echo "BEFUND: bei einem Velopack-Schritt war schon ein Fenster sichtbar"
+else
+  echo "BEFUND: bei keinem Velopack-Schritt war ein Fenster sichtbar"
+fi
+echo "Velopack-Probe Godot: alles gut"

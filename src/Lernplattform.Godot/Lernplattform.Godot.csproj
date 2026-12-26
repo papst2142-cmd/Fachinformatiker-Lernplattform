@@ -34,6 +34,9 @@
     <!-- Umstieg Godot (Weisung GU-11 Punkt 2): eigene Lieder als MP3/FLAC mit demselben SoundFlow-Leser wie die App
          (Version gleich Directory.Packages.props, Test GodotSpieltonTests); libminiaudio liegt mit im .NET-Teil unter spiel/ -->
     <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <!-- Eine Engine U1 (Plan EE-13, M1): Velopack im Godot-Programm selbst (Modul-Start src/Start/VelopackHaken.cs), Version
+         gleich Directory.Packages.props wie in Lernplattform.Desktop -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <Compile Include="..\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="Ton\SoundFlowLeser.cs" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->

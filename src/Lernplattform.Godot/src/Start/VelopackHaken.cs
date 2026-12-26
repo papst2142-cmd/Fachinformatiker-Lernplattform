@@ -1,0 +1,152 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Velopack;
+
+namespace Lernplattform.GodotSpiel.Start;
+
+/// <summary>
+/// Eine Engine, U1 Messung M1 (Plan EE-13, Weisung EE-W24): der frueheste Punkt im .NET-Teil des Godot-Programms. Der
+/// Modul-Start laeuft, bevor Godot den ersten Typ dieses Programms benutzt (Export: Einstieg GodotPlugins.Game.Main). Hier
+/// soll spaeter <c>VelopackApp.Run</c> stehen, wie heute ganz oben in <c>Lernplattform.Desktop/Program.Main</c>.
+/// Ohne die Umgebung <c>LERNPLATTFORM_HAKEN_PROBE</c> tut der Haken nichts (Programm unveraendert). Mit ihr schreibt er eine
+/// Zeile <c>HAKEN ms=… args=… nativ=…</c> in die genannte Datei: Zeit seit Prozessstart, was .NET als Startargumente sieht und
+/// was das System sieht. Mit <c>LERNPLATTFORM_HAKEN_VELOPACK=1</c> ruft er danach Velopack mit den Argumenten des Systems
+/// (Installations-Schritte enden dort mit dem Prozess).
+/// </summary>
+internal static class VelopackHaken
+{
+    public const string ProbeUmgebung = "LERNPLATTFORM_HAKEN_PROBE";
+    public const string VelopackUmgebung = "LERNPLATTFORM_HAKEN_VELOPACK";
+    /// <summary>Nur Probe: Ordner eines Velopack-Feeds; ist dort eine neuere Version, laedt der Haken sie und spielt sie ein
+    /// (<c>ApplyUpdatesAndExit</c>), wie spaeter "Nach Updates suchen" im Godot-Programm.</summary>
+    public const string UpdateUmgebung = "LERNPLATTFORM_HAKEN_UPDATE";
+
+#pragma warning disable CA2255 // Modul-Start ist hier gewollt: frueher als jeder Godot-Knoten
+    [ModuleInitializer]
+#pragma warning restore CA2255
+    internal static void Frueh()
+    {
+        var datei = Environment.GetEnvironmentVariable(ProbeUmgebung);
+        if (string.IsNullOrEmpty(datei))
+        {
+            return;
+        }
+        try
+        {
+            var ms = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds;
+            var nativ = SystemArgumente();
+            File.AppendAllText(datei, "HAKEN ms=" + ms.ToString("0", CultureInfo.InvariantCulture)
+                + " args=" + string.Join("|", Environment.GetCommandLineArgs())
+                + " nativ=" + (nativ is null ? "-" : string.Join("|", nativ))
+                + " fenster=" + (OperatingSystem.IsWindows() ? SichtbareFenster().ToString(CultureInfo.InvariantCulture) : "-") + "\n");
+            if (Environment.GetEnvironmentVariable(VelopackUmgebung) == "1")
+            {
+                var app = VelopackApp.Build().SetAutoApplyOnStartup(false);
+                if (nativ is { Length: > 1 })
+                {
+                    app = app.SetArgs(nativ[1..]);
+                }
+                File.AppendAllText(datei, "VELOPACK vor Run\n");
+                app.Run();
+                File.AppendAllText(datei, "VELOPACK nach Run (kein Installationsschritt)\n");
+                if (Environment.GetEnvironmentVariable(UpdateUmgebung) is { Length: > 0 } feed)
+                {
+                    Einspielen(datei, feed);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            File.AppendAllText(datei, "HAKEN FEHLER " + e.GetType().Name + ": " + e.Message + "\n");
+        }
+    }
+
+    private static void Einspielen(string datei, string feed)
+    {
+        var um = new UpdateManager(new Velopack.Sources.SimpleFileSource(new DirectoryInfo(feed)));
+        File.AppendAllText(datei, "UPDATE installiert=" + (um.IsInstalled ? um.CurrentVersion?.ToString() : "nein") + "\n");
+        if (!um.IsInstalled)
+        {
+            return;
+        }
+        var neu = um.CheckForUpdates();
+        File.AppendAllText(datei, "UPDATE angebot=" + (neu?.TargetFullRelease.Version.ToString() ?? "keins") + "\n");
+        if (neu is null)
+        {
+            return;
+        }
+        um.DownloadUpdates(neu);
+        File.AppendAllText(datei, "UPDATE geladen, einspielen\n");
+        um.ApplyUpdatesAndExit(neu);
+    }
+
+    /// <summary>Windows: sichtbare Fenster dieses Prozesses (0 = noch kein Fenster zu sehen).</summary>
+    internal static int SichtbareFenster()
+    {
+        var eigen = (uint)Environment.ProcessId;
+        var zahl = 0;
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out var pid);
+            if (pid == eigen && IsWindowVisible(h))
+            {
+                zahl++;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return zahl;
+    }
+
+    private delegate bool FensterRueckruf(IntPtr fenster, IntPtr wert);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(FensterRueckruf rueckruf, IntPtr wert);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr fenster, out uint pid);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr fenster);
+
+    /// <summary>Startargumente, wie das System sie dem Prozess gab (Linux /proc, Windows GetCommandLineW); sonst null.</summary>
+    internal static string[]? SystemArgumente()
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            return File.ReadAllText("/proc/self/cmdline").TrimEnd('\0').Split('\0');
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            var zeiger = CommandLineToArgvW(GetCommandLineW(), out var anzahl);
+            if (zeiger == IntPtr.Zero)
+            {
+                return null;
+            }
+            try
+            {
+                var liste = new string[anzahl];
+                for (var i = 0; i < anzahl; i++)
+                {
+                    liste[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr(zeiger, i * IntPtr.Size)) ?? "";
+                }
+                return liste;
+            }
+            finally
+            {
+                LocalFree(zeiger);
+            }
+        }
+        return null;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr GetCommandLineW();
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CommandLineToArgvW(IntPtr zeile, out int anzahl);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr zeiger);
+}
