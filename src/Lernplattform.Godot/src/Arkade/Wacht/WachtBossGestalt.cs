@@ -527,7 +527,7 @@ public static class WachtBossGestalt
         var rock = f.Anpassen([(0.19f, 0.98f), (0.22f, 0.78f), (0.25f, 0.55f), (0.28f, 0.32f), (0.30f, 0.15f)], new Vector3(0, 0, -0.01f), Oval, ["pelvis", "spine_01", .. Beine], 0.06f, Falten)[1..];
         RockDazu(ringe, rock, 0.95f, 0.70f, Oval, Falten);
         var o = Aermel;
-        Mantel(f, ringe, o, j => j % 2 == 0 ? KuttenStoff : KutteDunkel, 1, "Kutte", deckt, KutteDunkel, 0);
+        Mantel(f, ringe, o, _ => KuttenStoff, 1, "Kutte", deckt, KutteDunkel, 0);
         RandSaum(f, ringe[^1], o, null, KutteDunkel, 0.10f, 0);
         (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
         // Strick um den Bauch (Ring 1,00 m), 1,2 cm auf der Kutte, ein Ende haengt vorn herab
@@ -589,28 +589,68 @@ public static class WachtBossGestalt
     /// </summary>
     private static readonly (float R, float Y) KapuzeUnten = (0.14f, 1.56f);
 
-    /// <summary>Kapuze: vorn offen von diesem Winkel bis 180 Grad minus ihn (90 = vorn).</summary>
-    private const float KapuzeAuf = 55f;
+    /// <summary>Kapuze: vor dem Gesicht offen von diesem Winkel bis 180 Grad minus ihn (90 = vorn); ARK-70 H2 40 statt 55 Grad.</summary>
+    private const float KapuzeAuf = 40f;
 
-    /// <summary>Kapuze des Gloeckners (ARK-56): vorn offen, hinten ein Zipfel, die Hoerner wachsen durch zwei umsaeumte Schlitze.</summary>
+    /// <summary>Bis zu dieser Hoehe ist die Kapuze vor dem Gesicht ganz offen, bis <see cref="KapuzeZu"/> schliesst sich die Oeffnung (Stirn).</summary>
+    private const float KapuzeStirn = 1.83f, KapuzeZu = 1.90f;
+
+    /// <summary>Hinten (am Nacken) reicht der untere Rand der Kapuze so viel tiefer und weiter (Meter im Modell), ARK-70 H2.</summary>
+    private static readonly (float Tief, float R) KapuzeNacken = (0.09f, 0.04f);
+
+    /// <summary>
+    /// Kapuze des Gloeckners (ARK-56, ARK-70 H2): weich gerundet um den Schaedel (10 Ringe statt 6, ein Stoff ohne Streifen), vor dem Gesicht offen
+    /// mit dunklem Rand, oben ueber der Stirn geschlossen, hinten ein Zipfel. Der untere Teil folgt Hals und Ruecken (Gewichte der Haut darunter),
+    /// so faellt die Kapuze hinten in den Schulterumhang, auch wenn der Kopf nach vorn haengt (vorher folgte sie ganz dem Kopf und stand dann als
+    /// waagerechtes Fass). Die Hoerner wachsen durch zwei umsaeumte Schlitze.
+    /// </summary>
     private static void Kapuze(Former f, Func<string, int> k)
     {
-        // Kapuze um den Schaedel (er ist 0,26 m breit und 0,36 m tief): vorn offen, hinten ein Zipfel. Die Hoerner wachsen durch zwei Schlitze mit
-        // umsaeumtem Rand (vorher stachen sie mitten durch den Stoff)
         f.Knochen = k("Head");
-        f.Folgt = ["Head", "neck_01"];
-        (float, float)[] kapuze = [(KapuzeUnten.R, KapuzeUnten.Y), (0.18f, 1.64f), (0.175f, 1.76f), (0.15f, 1.86f), (0.10f, 1.93f), (0.0f, 1.965f)];
+        f.Folgt = ["Head", "neck_01", "spine_03"];
+        (float, float)[] kapuze = [(KapuzeUnten.R, KapuzeUnten.Y), (0.165f, 1.60f), (0.18f, 1.66f), (0.183f, 1.72f), (0.178f, 1.78f), (0.165f, 1.84f),
+            (0.14f, 1.89f), (0.10f, 1.935f), (0.05f, 1.96f), (0.0f, 1.97f)];
         var km = new Vector3(0, 0, -0.01f);
-        // angepasst nur an Hinterkopf und Seiten: das Gesicht liegt in der Oeffnung (55 bis 125 Grad), die Hoerner wachsen hindurch
-        bool NichtUnterKapuze(Vector3 p) => Horn(p) || Mathf.RadToDeg(MathF.Atan2((p.Z - km.Z) / 1.15f, p.X - km.X)) is var g && g > KapuzeAuf - 5 && g < 185 - KapuzeAuf;
-        kapuze = f.Anpassen(kapuze, km, 1.15f, ["Head"], 0.02f, ohne: NichtUnterKapuze, faellt: false);
+        const float Oval = 1.15f;
+        // angepasst nur an Hinterkopf und Seiten: das Gesicht liegt in der Oeffnung, die Hoerner wachsen hindurch
+        bool NichtUnterKapuze(Vector3 p) => Horn(p) || (p.Y < KapuzeZu && Mathf.RadToDeg(MathF.Atan2((p.Z - km.Z) / Oval, p.X - km.X)) is var g && g > KapuzeAuf - 5 && g < 185 - KapuzeAuf);
+        kapuze = f.Anpassen(kapuze, km, Oval, ["Head"], 0.02f, ohne: NichtUnterKapuze, faellt: false);
         var hoerner = f.Koerperecken(["Head"]).Where(Horn).ToList();
+        // halbe Breite der Gesichtsoeffnung um vorn (90 Grad) in jeder Hoehe: unten bis zur Stirn ganz, darueber schliesst sie sich
+        float Offen(float y) => y <= KapuzeStirn ? 90 - KapuzeAuf : y >= KapuzeZu ? 0 : (90 - KapuzeAuf) * MathF.Sqrt(1 - MathF.Pow((y - KapuzeStirn) / (KapuzeZu - KapuzeStirn), 2));
+        Vector3 P(int ring, float grad)
+        {
+            var w = Mathf.DegToRad(grad);
+            // hinten faellt der untere Rand weiter herab und liegt auf dem Ruecken (Nacken), so haengt die Kapuze am Ruecken, nicht nur am Kopf
+            // nur in der Mitte hinten (hoch 3), an den Seiten bleibt Platz fuer die Oberarme (mit "hoch 1" streifte der rechte Arm im Gehen bis 1,9 cm)
+            var mitteHinten = MathF.Pow(MathF.Max(0, -MathF.Sin(w)), 3);
+            var hinten = ring == 0 ? mitteHinten : ring == 1 ? 0.4f * mitteHinten : 0;
+            var r = kapuze[ring].Item1 + (KapuzeNacken.R * hinten);
+            return km + new Vector3(MathF.Cos(w) * r, kapuze[ring].Item2 - (KapuzeNacken.Tief * hinten), MathF.Sin(w) * r * Oval);
+        }
+        float Spalte2(int ring, int n, int teile) { var h = Offen(kapuze[ring].Item2); return Mathf.Lerp(90 + h, 450 - h, n / (float)teile); }
         f.Huelle(3, "Kapuze", ["Head"], Achse(km), Horn);
         // ein Schlitz dort, wo ein Horn die Huelle schneidet
         f.Loch = m => hoerner.Any(h => h.Y < 1.98f && h.DistanceTo(m) < 0.045f);
-        f.Drehen(kapuze, km, 24, i => i % 2 == 0 ? KuttenStoff : KutteDunkel, 180 - KapuzeAuf, 360 + KapuzeAuf, oval: 1.15f);
+        const int Teile = 24;
+        for (var r = 0; r < kapuze.Length - 1; r++)
+        {
+            for (var n = 0; n < Teile; n++)
+            {
+                f.Viereck(KuttenStoff, P(r, Spalte2(r, n, Teile)), P(r + 1, Spalte2(r + 1, n, Teile)), P(r + 1, Spalte2(r + 1, n + 1, Teile)), P(r, Spalte2(r, n + 1, Teile)));
+            }
+        }
         f.Loch = null;
         f.OhneHuelle();
+        // dunkler Rand um das Gesicht: an beiden Kanten der Oeffnung von unten bis zur Stirn, oben herum geschlossen
+        for (var r = 0; r < kapuze.Length - 1; r++)
+        {
+            foreach (var kante in new[] { 0, Teile })
+            {
+                var (a, b) = (P(r, Spalte2(r, kante, Teile)), P(r + 1, Spalte2(r + 1, kante, Teile)));
+                if (a.DistanceTo(b) > 0.002f) { f.Stab(KutteDunkel, a, b, 0.012f, 5); }
+            }
+        }
         foreach (var seite in new[] { -1f, 1f })
         {
             var wurzel = hoerner.Where(h => h.X * seite > 0 && h.Y < 1.98f).OrderBy(h => h.Y).Take(6).ToList();
@@ -618,9 +658,10 @@ public static class WachtBossGestalt
             var mittel = wurzel.Aggregate(Vector3.Zero, (a, b) => a + b) / wurzel.Count;
             f.Wulst(Hanf, mittel, new Vector3(seite, 0.6f, 0), 0.04f, 0.01f, teile: 12, rund: 4);
         }
-        f.Dreieck(KutteDunkel, new Vector3(-0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0, 1.66f, -0.38f));
-        f.Dreieck(KutteDunkel, new Vector3(0, kapuze[5].Item2 - 0.015f, -0.07f), new Vector3(-0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0, 1.66f, -0.38f));
-        f.Dreieck(KutteDunkel, new Vector3(0, kapuze[5].Item2 - 0.015f, -0.07f), new Vector3(0, 1.66f, -0.38f), new Vector3(0.09f, kapuze[4].Item2 - 0.03f, -0.15f));
+        // Zipfel hinten: von der Hoehe 1,90 m (hinter dem Scheitel) zum Nacken
+        f.Dreieck(KuttenStoff, new Vector3(-0.09f, 1.87f, -0.15f), new Vector3(0.09f, 1.87f, -0.15f), new Vector3(0, 1.66f, -0.38f));
+        f.Dreieck(KuttenStoff, new Vector3(0, 1.955f, -0.07f), new Vector3(-0.09f, 1.87f, -0.15f), new Vector3(0, 1.66f, -0.38f));
+        f.Dreieck(KuttenStoff, new Vector3(0, 1.955f, -0.07f), new Vector3(0, 1.66f, -0.38f), new Vector3(0.09f, 1.87f, -0.15f));
     }
 
     private static void Ruestung(Former f, Func<string, int> k, bool alteForm)
@@ -679,11 +720,11 @@ public static class WachtBossGestalt
     private static void UmhangAlt(Former f, Func<string, int> k) => UmhangMit(f, k, 0.21f, 0.33f);
 
     /// <summary>
-    /// Halbe Breite des Umhangs oben (1,46 m) und unten (0,50 m), Meter im Modell (ARK-69 Frage 2): oben haengt er nur zwischen den Schulterblaettern,
+    /// Halbe Breite des Umhangs oben (1,46 m) und unten (0,50 m), Meter im Modell. ARK-70 H1: oben 0,19 m, so haengt er an beiden Schultern (mit 0,11 m nur zwischen den Schulterblaettern, die Schulter im schiefen Stehen lag frei; 0,20 m noch Arm 0). ARK-69 Frage 2:
     /// so hat der Arm Platz, wenn er nach hinten ausholt (vorher 0,21 m: der Oberarm ging beim Blitz bis 44 cm durch den Umhang). Ausgemessen mit der
     /// Kleidprobe (Arm und Hand 0).
     /// </summary>
-    private const float UmhangOben = 0.11f, UmhangUnten = 0.24f;
+    private const float UmhangOben = 0.19f, UmhangUnten = 0.24f;
 
     private static void UmhangMit(Former f, Func<string, int> k, float breiteOben, float breiteUnten)
     {

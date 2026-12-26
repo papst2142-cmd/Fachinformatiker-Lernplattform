@@ -128,6 +128,7 @@ public sealed partial class WachtSpiel
                 vorher.QueueFree();
             }
             if (art == WachtBossArt.Engel) { ScheinPruefen(aus, fehler, figur, sk, koerper, mass); }
+            if (art == WachtBossArt.Donnerfuerst) { UmhangMittig(aus, fehler, figur, sk, neu, ruheInvers, mass); }
             // wie weit ein Fuss je Schritt vor und zurueck geht (Schrittweite im Modell), fuer das Tempo der Gehbewegung
             foreach (var gang in new[] { "Jog_Fwd", "Zombie_Walk_Fwd" })
             {
@@ -176,6 +177,52 @@ public sealed partial class WachtSpiel
             }
         }
         return ([.. kanten.Where(x => !hand[x.Item1] && !hand[x.Item2])], [.. kanten.Where(x => hand[x.Item1] || hand[x.Item2])]);
+    }
+
+    /// <summary>
+    /// ARK-70 H1: haengt der Umhang des Donnerfuersten mittig? In jeder Bewegung (je 24 Zeitpunkte) die Mitte seines Oberrands (Mitte zwischen der
+    /// aeussersten linken und rechten Ecke der obersten Reihe) und ihr seitlicher Abstand zur Wirbelsaeule (Gerade durch spine_03 und neck_01),
+    /// gemessen quer zum Koerper (Richtung Schluesselbein rechts nach links). Dazu derselbe Abstand in der Ruhelage.
+    /// </summary>
+    private const float UmhangGrenze = 0.02f;
+
+    private void UmhangMittig(StreamWriter aus, List<string> fehler, WachtAschling figur, Skeleton3D sk, WachtBossGestalt.Kleidung k, Transform3D[] ruheInvers, float mass)
+    {
+        var ecken = Enumerable.Range(0, k.Ecken.Length).Where(e => k.Teil[e / 3] > 0 && k.Huellen[k.Teil[e / 3]].Name == "Umhang").ToArray();
+        var oben = ecken.Max(e => k.Ecken[e].Y);
+        var rand = ecken.Where(e => k.Ecken[e].Y > oben - 0.005f).ToArray();
+        var (links, rechts) = (rand.MaxBy(e => k.Ecken[e].X), rand.MinBy(e => k.Ecken[e].X));
+        // Gegenprobe: ein Umhang, der oben nur die linke Haelfte deckt (Oberrand von ganz links bis zur Mitte), muss hier auffallen
+        var halb = rand.MinBy(e => MathF.Abs(k.Ecken[e].X));
+        var (sp, hals, kl, kr) = (sk.FindBone("spine_03"), sk.FindBone("neck_01"), sk.FindBone("clavicle_l"), sk.FindBone("clavicle_r"));
+        float Abstand(Transform3D[] lage, Vector3 l, Vector3 r)
+        {
+            var mitte = (l + r) / 2;
+            var (a, b) = (lage[sp].Origin, lage[hals].Origin);
+            var quer = (lage[kl].Origin - lage[kr].Origin).Normalized();
+            return (mitte - a).Dot(quer) * mass;
+        }
+        var ruhe = Enumerable.Range(0, sk.GetBoneCount()).Select(sk.GetBoneGlobalRest).ToArray();
+        var inRuhe = Abstand(ruhe, k.Ecken[links], k.Ecken[rechts]);
+        var (groesste, gegen) = (0f, float.MaxValue);
+        foreach (var bewegung in KleidBewegungen(WachtBossArt.Donnerfuerst))
+        {
+            var (laenge, je) = (_bild.BewegungLaenge(bewegung), 0f);
+            for (var s = 0; s < 24; s++)
+            {
+                figur.HaltungFuerProbe(bewegung, laenge * s / 24);
+                var lage = Enumerable.Range(0, sk.GetBoneCount()).Select(sk.GetBoneGlobalPose).ToArray();
+                var d = Abstand(lage, k.Bei(links, lage, ruheInvers), k.Bei(rechts, lage, ruheInvers));
+                je = MathF.Max(je, MathF.Abs(d));
+                gegen = MathF.Min(gegen, MathF.Abs(Abstand(lage, k.Bei(links, lage, ruheInvers), k.Bei(halb, lage, ruheInvers))));
+            }
+            groesste = MathF.Max(groesste, je);
+            aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"umhang_mitte;donnerfuerst;{bewegung};groesster seitlicher Abstand Oberrand-Mitte zur Wirbelsaeule {je * 100:0.0} cm"));
+        }
+        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"umhang_mitte;donnerfuerst;Ruhelage {inRuhe * 100:0.0} cm;hoechstens {groesste * 100:0.0} cm;Gegenprobe halber Umhang mindestens {gegen * 100:0.0} cm;Oberrand {k.Ecken[links]} bis {k.Ecken[rechts]}"));
+        // Grenze 2 cm: Vorschlag, liegt mit den anderen Pruefgrenzen bei Nico (ARK-69 Frage 3)
+        if (groesste > UmhangGrenze) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: Umhang des Donnerfuersten {groesste * 100:0.0} cm neben der Wirbelsaeule")); }
+        if (gegen <= UmhangGrenze) { fehler.Add("FEHLER: Gegenprobe halber Umhang faellt nicht auf"); }
     }
 
     /// <summary>
