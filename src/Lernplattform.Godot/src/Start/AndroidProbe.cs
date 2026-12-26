@@ -40,6 +40,14 @@ internal static class AndroidProbe
                 + " lad=" + Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
                 + " prozess=" + prozess
                 + " probe=" + (File.Exists(probe) ? File.ReadAllText(probe).Trim() : "fehlt"));
+            // Lauf eine_engine_u1 Nr. 2: ohne HOME rechnet .NET hier LocalApplicationData = /data; wo liegt die Probe der App wirklich?
+            var paket = prozess.Split(':')[0].Trim();
+            var basis = "/data/user/0/" + paket;
+            foreach (var gefunden in Directory.Exists(basis) ? Directory.EnumerateFiles(basis, "update_probe.txt", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }) : [])
+            {
+                Schreiben("U1FUND " + gefunden + " inhalt=" + File.ReadAllText(gefunden).Trim());
+            }
+            Schreiben("U1ENDE basis=" + basis + " vorhanden=" + (Directory.Exists(basis) ? "ja" : "nein"));
         }
         catch (Exception e)
         {

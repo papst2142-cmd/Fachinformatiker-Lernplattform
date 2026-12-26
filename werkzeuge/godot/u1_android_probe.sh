@@ -48,6 +48,7 @@ adb logcat -d > "$AUS/logcat_neu.txt" 2>&1
 grep -aE "AndroidRuntime|FATAL|Unhandled" "$AUS/logcat_neu.txt" | head -n 20 | cut -c1-300
 [ -n "$zeile" ] || fehler "keine Zeile U1DATEN (Modul-Start nicht erreicht oder Absturz)"
 echo "$zeile" | sed 's/.*U1DATEN/U1DATEN/'
+adb logcat -d -s LPU1:I | tr -d '\r' | grep -E "U1FUND|U1ENDE" | sed 's/.*\(U1FUND\|U1ENDE\)/\1/'
 if echo "$zeile" | grep -q "probe=angelegt von"; then
   echo "BEFUND: das Godot-Programm sieht den Datenordner der heutigen App (Datenordner-Probe gefunden)"
 else
