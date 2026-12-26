@@ -33,7 +33,7 @@ fehler() { echo "FEHLER: $1"; exit 1; }
 # Fenster-Uhr: wartet (eigener PowerShell-Prozess, 50-ms-Takt) bis Lernplattform.exe laeuft und das Fenster-Programm ein
 # sichtbares Hauptfenster hat; Ausgabe "FENSTER ms=<seit Prozessstart Lernplattform.exe>" oder "FENSTER fehlt".
 cat > "$ARB/fenster.ps1" <<'PS'
-param([string]$Fenster, [int]$Sekunden, [string]$NachPid = "0")
+param([string]$Fenster, [int]$Sekunden, [string]$NachPid = "0", [string]$Probe = "")
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -54,6 +54,16 @@ while ((Get-Date) -lt $ende) {
     $p = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime -ErrorAction Stop | Select-Object -First 1
     if ($p) { $s = [pscustomobject]@{ Id = $p.Id; StartTime = $p.StartTime } }
   } catch { }
+  # Weg appstarter (Lauf 52003091389: 2 von 6 Runden ohne Wert, der Starter endete ~20 ms nach dem Start und die Uhr sah ihn nie):
+  # Startzeit des Starters aus seiner eigenen Zeile "STARTER args=... uhr=HH:mm:ss.fff ms=N" (uhr - ms = seine StartTime), die
+  # letzte ohne Velopack-Schritt; die Probe-Datei ist je Start frisch. Nur mit -Probe (nur dieser Weg).
+  if ($Probe -and (Test-Path $Probe)) {
+    $z = Get-Content $Probe -ErrorAction SilentlyContinue | Where-Object { $_ -like "STARTER args=*" -and $_ -notlike "*veloapp*" } | Select-Object -Last 1
+    if ($z -and $z -match "uhr=(\d\d:\d\d:\d\d\.\d\d\d) ms=(\d+)") {
+      $u = [DateTime]::ParseExact($Matches[1], "HH:mm:ss.fff", [Globalization.CultureInfo]::InvariantCulture)
+      $s = [pscustomobject]@{ Id = 0; StartTime = $u.AddMilliseconds(-[int]$Matches[2]) }
+    } else { $s = $null }
+  }
   # nur ein Fenster-Programm, das nach diesem Lernplattform.exe gestartet wurde (kein Rest aus dem Start davor)
   $f = $null
   if ($s) { $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.StartTime -ge $s.StartTime } | Select-Object -First 1 }
@@ -97,7 +107,7 @@ while ((Get-Date) -lt $ende) {
 }
 "FENSTER fehlt"
 PS
-fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 | tr -d '\r'; }
+fenster_uhr() { powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ARB/fenster.ps1")" -Fenster "$1" -Sekunden 120 ${2:+-Probe "$2"} | tr -d '\r'; }
 # EE-W27 (Plan EE-18 Abschnitt 2): Godot schreibt beim ersten fertigen Bild des Startbildschirms selbst eine Zeile
 # (LERNPLATTFORM_BILD_PROBE, GodotLernen.BildProbe), die heutige App ebenso (Messwerte.BildProbeSchreiben, EE-W28 Punkt 2);
 # hier die Zeit seit dem Start des Programms, das der Benutzer startet (start_epoch aus FENSTER: Starter bzw. App)
@@ -146,7 +156,8 @@ for runde in 1 2 3 4 5 6; do
     [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
     bprobe="$ARB/bild_${weg}_${runde}_erst.txt"; rm -f "$bprobe"
     export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$bprobe")"
-    fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
+    uprobe=""; [ $weg != appstarter ] || uprobe="$(cygpath -w "$bprobe")"
+    fenster_uhr $fenster "$uprobe" > "$ARB/uhr.txt" & uhr=$!
     # Ohne --silent wie beim Benutzer: Velopack 1.2.161 startet das Programm nach der Installation nur ohne --silent
     # (src/bins/src/commands/install.rs Zeile 252 "if !dialogs::get_silent() { Starting app... }"; Laeufe 51917433712 und
     # 51921331448: mit --silent startete nichts, darum "kein Fenster"). timeout, falls ein Velopack-Dialog stehen bliebe.
@@ -171,7 +182,8 @@ for runde in 1 2 3 4 5 6; do
     sleep 3; alles_beenden
     bprobe="$ARB/bild_${weg}_${runde}_warm.txt"; rm -f "$bprobe"
     export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$bprobe")"
-    fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
+    uprobe=""; [ $weg != appstarter ] || uprobe="$(cygpath -w "$bprobe")"
+    fenster_uhr $fenster "$uprobe" > "$ARB/uhr.txt" & uhr=$!
     # die Uhr laedt Add-Type (C#-Uebersetzung, ~1-2 s): erst danach starten, sonst misst sie zu spaet
     sleep 4; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
     wait $uhr || true; warm=$(cat "$ARB/uhr.txt")
