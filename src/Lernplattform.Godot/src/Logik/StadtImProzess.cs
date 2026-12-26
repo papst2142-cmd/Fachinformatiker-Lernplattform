@@ -28,6 +28,12 @@ public static class StadtImProzess
     public static int Runden { get; private set; }
 
     /// <summary>
+    /// U5 A3: Platz der Figur, als die Stadt in den Lernteil ging („Lernen“, Quest „an den PC“, Suchtreffer); die naechste Stadt
+    /// stellt die Figur dorthin zurueck und leert ihn. null = kein Platz gemerkt (Start, „Zurueck“).
+    /// </summary>
+    public static Lernplattform.Core.Spiel.Probe.StadtSpiel.FigurPlatz? Platz { get; set; }
+
+    /// <summary>
     /// Uebergabe wie die App sie fuer eine Runde baut (<c>GodotStart.UebergabeFuer</c> und <c>MitRingFarben</c>): Stufe und bei
     /// „Eigene“ die Werte aus <paramref name="werte"/> (einstellungen.json), Datum aus <see cref="Festzeit"/>, Geraet, Version,
     /// Ringfarben der Farbwelt. Fehlt die Datei (<paramref name="werte"/> null), gelten die Vorgaben wie in der App ohne Datei.
