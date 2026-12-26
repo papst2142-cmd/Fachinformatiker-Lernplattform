@@ -24,6 +24,10 @@ public static class HandyStand
 {
     private static long _nieGleich;
 
+    private static long _nummer;
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, object> Nummern = new();
+
     private static readonly ConcurrentDictionary<Type, (PropertyInfo[] Werte, bool Verborgen)> Typen = new();
 
     private static readonly HashSet<string> Uebersprungen = new(StringComparer.Ordinal)
@@ -57,6 +61,14 @@ public static class HandyStand
 
     /// <summary>Ein Stand, der keinem anderen gleicht (Teil wird immer neu gebaut).</summary>
     public static string NieGleich() => "#neu" + Interlocked.Increment(ref _nieGleich).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45cb, E1): feste Nummer eines unveraenderlichen Objekts (etwa der <c>StadtSzene</c>), solange es lebt;
+    /// ein anderes Objekt bekommt nie dieselbe Nummer. So vergleicht der Stand die Eingabe selbst, ohne ihren Inhalt als Text zu bauen
+    /// (wie der Merker der Wege zu Fuss: neue Szene = neuer Merker).
+    /// </summary>
+    public static long Nummer(object o) =>
+        (long)Nummern.GetValue(o, _ => Interlocked.Increment(ref _nummer));
 
     /// <summary>Stand der Formen einer Karte (alle Werte, Punkte auf 0,01 genau).</summary>
     public static string Von(IEnumerable<KarteModell.Form> formen)

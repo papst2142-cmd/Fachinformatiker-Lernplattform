@@ -80,10 +80,8 @@ public partial class Haupt
         var teile = new List<HandyTeil>();
         void Zeichne(M.Control c) => teile.Add(new HandyTeil(HandyStand.Von(c), () => TafelZeichnen(c)));
         Zeichne(new M.TextBlock { Text = KarteModell.Hinweis, Groesse = 12 });
-        // Stand des Bilds: alle Formen ohne den Ring „Du“ bei fester Breite 100, dazu Massstab und Schrift
-        var stadt = m.Zeichnung(100, schrift);
-        stadt.RemoveRange(stadt.Count - KarteModell.DuAnzahl, KarteModell.DuAnzahl);
-        teile.Add(new HandyTeil(string.Create(CultureInfo.InvariantCulture, $"karte {punkt} {schrift} {m.BildName}\n") + HandyStand.Von(stadt), () =>
+        // Stand des Bilds aus seinen Eingaben (GU-45cb E1): Szene, Orte mit Aufgabe, Schrift und Massstab
+        teile.Add(new HandyTeil(m.StadtStand(punkt, schrift), () =>
         {
             // das Bild nimmt die ganze Breite des Reiters (wie HorizontalAlignment Stretch), Hoehe nach der Stadt
             // A 1.59.1 (P12-866): die Huelle laesst den Finger zur Rolle durch (Vorgabe von Control waere Stop)

@@ -110,6 +110,52 @@ public sealed class GodotHandyStandTests
     }
 
     /// <summary>
+    /// A 1.67.10 (Weisung GU-45cb, E1): der Stand des Kartenbilds kommt aus den Eingaben (Szene, Orte mit Aufgabe, Schrift, Massstab).
+    /// Gleicher Stand muss gleiches Bild heissen: wo der Stand gleich ist, ist der alte Stand aus allen Formen gleich; eine geaenderte
+    /// Aufgabe, Schrift oder Massstab gibt einen anderen Stand (Gegenprobe: das Bild wird neu gebaut).
+    /// </summary>
+    [Fact]
+    public void Karte_StandAusEingaben_GleichNurBeiGleichemBild()
+    {
+        using var ordner = new TempOrdner();
+        var spiel = GodotP2KameraTests.SpielMitFigur(ordner.Pfad).Spiel!;
+        static string Formen(KarteModell m, float schrift)
+        {
+            var z = m.Zeichnung(100, schrift);
+            return HandyStand.Von(z.Take(z.Count - KarteModell.DuAnzahl));
+        }
+        var offen = Questlog.Offen(spiel);
+        var a = new KarteModell(spiel, offen);
+        var b = new KarteModell(spiel, offen);
+        Assert.Equal(a.StadtStand(1.25f, 1f), b.StadtStand(1.25f, 1f));
+        Assert.Equal(Formen(a, 1f), Formen(b, 1f));
+        // Gegenprobe Aufgabe: ein anderer Ort mit Aufgabe (auch ohne jede Aufgabe) = anderer Stand und anderes Bild
+        var orte = a.Karte.Orte;
+        var mitAufgabe = orte.Where(o => o.Aufgabe).Select(o => o.Id).ToHashSet(StringComparer.Ordinal);
+        var anderesZiel = orte.First(o => !mitAufgabe.Contains(o.Id)).Id;
+        var ohne = new KarteModell(spiel, []);
+        var zusatz = new Questlog.Eintrag("probe", "Probe", "", "", "", false, [], false, anderesZiel);
+        var mehr = new KarteModell(spiel, [.. offen, zusatz]);
+        var staende = new[] { a, ohne, mehr }.Select(m => m.StadtStand(1.25f, 1f)).ToList();
+        Assert.Equal(3, staende.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(3, new[] { a, ohne, mehr }.Select(m => Formen(m, 1f)).Distinct(StringComparer.Ordinal).Count());
+        // Schrift und Massstab des Handys zaehlen
+        Assert.NotEqual(a.StadtStand(1.25f, 1f), a.StadtStand(1.25f, 1.5f));
+        Assert.NotEqual(Formen(a, 1f), Formen(a, 1.5f));
+        Assert.NotEqual(a.StadtStand(1.25f, 1f), a.StadtStand(1.5f, 1f));
+    }
+
+    /// <summary>Nummer eines Objekts: fest, solange es lebt; ein anderes Objekt hat nie dieselbe (neue Szene = neuer Stand).</summary>
+    [Fact]
+    public void Nummer_FestJeObjekt_AndereNieGleich()
+    {
+        var x = new object();
+        var y = new object();
+        Assert.Equal(HandyStand.Nummer(x), HandyStand.Nummer(x));
+        Assert.NotEqual(HandyStand.Nummer(x), HandyStand.Nummer(y));
+    }
+
+    /// <summary>
     /// A 1.67.10 (Fund Teil 59/60): Godot zeichnet ein CanvasItem mit Deckkraft unter 0,007 gar nicht. Der Vorbau des Handys zeichnet
     /// darum voll deckend, solange Startbild oder schwarzes Bild des Zugwechsels davor liegen, sonst durchsichtig (kein Aufblitzen);
     /// die Gegenprobe ist immer durchsichtig.

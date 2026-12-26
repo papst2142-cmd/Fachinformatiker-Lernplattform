@@ -155,6 +155,27 @@ public sealed class KarteModell
         return false;
     }
 
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45cb, E1): Stand des Kartenbilds aus seinen Eingaben statt aus den fertigen Formen. <see cref="Zeichnung"/>
+    /// ohne den Ring „Du“ haengt nur ab von der Szene (unveraenderlich, neue Stadt oder Jahreszeit = neue Szene), den Orten mit Aufgabe
+    /// (<see cref="StadtKarte.Orte"/> aus Szene und Aufgaben) und der Schrift; das Bild dazu vom Massstab des Handys
+    /// (<paramref name="punkt"/>). Bis dahin baute jedes Oeffnen alle Formen der Stadt und ihren Stand als Text (Container ~917 KB je
+    /// Oeffnen, GU-101).
+    /// </summary>
+    public string StadtStand(float punkt, float schrift)
+    {
+        var sb = new System.Text.StringBuilder(64);
+        sb.Append(CultureInfo.InvariantCulture, $"karte {punkt} {schrift} {BildName} szene {HandyStand.Nummer(Karte.Szene)} aufgaben");
+        foreach (var o in Karte.Orte)
+        {
+            if (o.Aufgabe)
+            {
+                sb.Append(' ').Append(o.Nr);
+            }
+        }
+        return sb.ToString();
+    }
+
     /// <summary>Alle Formen der Karte in Zeichenreihenfolge (wie <c>StadtKarteBild.Render</c>).</summary>
     public List<Form> Zeichnung(float breite, float schrift)
     {
