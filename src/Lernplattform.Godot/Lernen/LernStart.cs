@@ -667,6 +667,12 @@ public partial class LernStart : Control
         }
         if (what == (int)NotificationWMGoBackRequest)
         {
+            // U2 (GU 70): ein offener Rundgang wird wie in der App mit der Zurueck-Geste uebersprungen
+            if (RundgangEbene.Offen is { } rundgang)
+            {
+                rundgang.Ueberspringen();
+                return;
+            }
             GD.Print("LERNPROBE zurueck_taste seite=" + (LernenSichtbar ? "lernen" : "start"));
             EineSeiteZurueck();
         }

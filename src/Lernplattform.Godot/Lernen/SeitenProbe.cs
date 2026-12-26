@@ -15,11 +15,20 @@ internal static class SeitenProbe
     /// wie das Foto-Werkzeug der App.</summary>
     private static string _zusatz = "";
 
+    private static Palette? _palette;
+
     public static Control? Bauen(string id, Palette p, Action beenden)
     {
         var teile = id.Split(':');
         _zusatz = teile.Length > 1 ? teile[1] : "";
-        var rahmen = new Seitenwahl(p).Rahmen(teile[0], beenden);
+        var wahl = new Seitenwahl(p);
+        var rahmen = wahl.Rahmen(teile[0], beenden);
+        _palette = p;
+        if (rahmen is not null)
+        {
+            // U2 (GU 70): "Rundgang starten" der Hilfe oeffnet den Rundgang (RundgangEbene)
+            RundgangEbene.Anbinden(wahl, rahmen, p);
+        }
         if (rahmen is null)
         {
             GD.PrintErr("SEITENPROBE FEHLER unbekannte Seite " + id);
@@ -86,6 +95,12 @@ internal static class SeitenProbe
                     await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
                 }
             }
+        }
+        // U2 (GU 70): "rundgang=<n>" zeigt ueber der Seite den Rundgang (Probe, speichert nichts) auf Seite n (1 bis 5)
+        if (_zusatz.StartsWith("rundgang=", StringComparison.Ordinal) && _palette is not null
+            && RundgangEbene.Probe(wirt, _palette) is { } rundgang)
+        {
+            rundgang.Springen(int.Parse(_zusatz[9..], System.Globalization.CultureInfo.InvariantCulture) - 1);
         }
         for (var i = 0; i < 20; i++)
         {

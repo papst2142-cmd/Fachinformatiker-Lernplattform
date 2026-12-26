@@ -175,6 +175,17 @@ internal static class AppStil
         return s;
     }
 
+    /// <summary>
+    /// Pille der Auswahl (Views/Pillen der App): Godot zeichnet den Rand runder Kasten mit einem Glaettungssaum von 1, der den 1 breiten
+    /// Rand an den Rundungen dunkler macht als die App (Abweichungsliste GU 69 "Pillenrand rosiger"; gemessen an der linken Rundung von
+    /// "Netzwerk": Godot 213,194,236 gegen App 220,209,239). Mit Saum 0,5 ist die Rundung gleich der App (220,209,239).
+    /// </summary>
+    public static StyleBoxFlat PillenKasten(StyleBoxFlat kasten)
+    {
+        kasten.AntiAliasingSize = 0.5f;
+        return kasten;
+    }
+
     /// <summary>Alle Zustaende eines Knopfs auf dieselbe Flaeche (die App zeigt beim Darueberfahren nur den Zeiger).</summary>
     public static void Flaechen(Button k, StyleBox normal, StyleBox? aus = null)
     {

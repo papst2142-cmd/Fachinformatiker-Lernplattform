@@ -373,8 +373,10 @@ internal sealed partial class LernRahmen : HBoxContainer
         var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         rand.AddThemeConstantOverride("margin_top", unter ? 5 + 1 : 7 + 1);
         rand.AddThemeConstantOverride("margin_bottom", unter ? 5 + 1 : 7 + 1);   // + Rand des Fluent-Knopfs der App (Zeilenabstand 37 bzw. 29 wie die App; EE-W5: Unterpunkt-Text 13 jetzt aufgerundet 16 hoch wie die App, vorher 15 und hier 5 + 2)
-        rand.AddThemeConstantOverride("margin_left", unter ? 48 : 3 + 9);
-        rand.AddThemeConstantOverride("margin_right", 8);
+        // Unterpunkt: Rand 48 links und 8 rechts innerhalb des Fluent-Knopfs der App, der selbst 1 Rand hat (Abweichungsliste GU 69:
+        // ohne ihn war die Zeile 2 Bildpunkte breiter, "Wirtschafts- und Sozialkunde" brach nicht um wie in der App)
+        rand.AddThemeConstantOverride("margin_left", unter ? 48 + 1 : 3 + 9);
+        rand.AddThemeConstantOverride("margin_right", 8 + 1);
         rand.AddChild(inhalt);
         Label text;
         TextureRect? symbolBild = null;
