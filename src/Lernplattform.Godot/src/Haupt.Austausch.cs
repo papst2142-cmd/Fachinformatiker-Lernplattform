@@ -550,6 +550,27 @@ public partial class Haupt
     private LernWeg? _lernWeg;
 
     /// <summary>
+    /// Eine Engine U5 (Fund GU-110: nach "Zurueck" blieb die Stadt im Speicher, .NET 71 -> 169 -> 371 MB nach 1 bzw. 3 Runden):
+    /// statische Ereignisse und Rueckrufe, die auf diese Stadt zeigen, hielten sie nach dem Freigeben fest. Beim Verlassen des
+    /// Baums abmelden; frueher endete mit der Stadt der ganze Prozess, darum fiel es nie auf.
+    /// </summary>
+    private void StatischeAbmelden()
+    {
+        GodotEnde.VorDemEnde -= TonEnde;
+        Input.JoyConnectionChanged -= ControllerVerbindung;
+        GodotTeil.TafelModell.Kurzhinweis.Gezeigt -= KurzhinweisZeigen;
+        if (_eingabeKnoepfe)
+        {
+            HudRund.Gezaehlt -= _eingabe.Knopf;
+            _eingabeKnoepfe = false;
+        }
+        if (GodotTeil.TafelModell.Dialog.Anzeige == DialogZeigen)
+        {
+            GodotTeil.TafelModell.Dialog.Anzeige = null;
+        }
+    }
+
+    /// <summary>
     /// Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel in den Lernteil. Wie in der App verlaesst der Spieler das Spiel:
     /// alle Spielschritte werden geschrieben, die Rueckgabe nennt den Weg, die App oeffnet ihn nach der Runde.
     /// </summary>
@@ -565,6 +586,11 @@ public partial class Haupt
 
     public override void _Notification(int what)
     {
+        if (what == NotificationExitTree)
+        {
+            StatischeAbmelden();
+            return;
+        }
         // Phase 2 (Wunsch P2-C, Meldung GP-50): die Zurueck-Taste des Handys schliesst zuerst eine offene Seite der Tafel (wie
         // Escape); erst ohne offene Tafel geht es zurueck in die App. Darum beendet sich Godot nicht selbst (QuitOnGoBack aus).
         if (what == NotificationWMGoBackRequest)
