@@ -242,7 +242,10 @@ fi
 
 # 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)
 s=$(jetzt)
-LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit)"
+# Laeufe 51926300230/51931018159: Probe C hing bis zur Zeitgrenze des Jobs, ohne Protokoll; jeder Aufruf im Vordergrund
+# bekommt darum eine Zeitgrenze (120 s), damit ein Haengen als FEHLER-Zeile mit Ort im Protokoll steht
+echo "LAGE vor Update-Aufruf $(date +%T)"
+LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" timeout 120 "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit; 124 = haengt 120 s)"
 echo "UPDATE-AUFRUF ms=$(( $(jetzt) - s ))"
 ist=""
 for _ in $(seq 1 60); do
@@ -259,7 +262,8 @@ echo "Probe 3: Update 0.0.1 -> 0.0.2 eingespielt"
 
 # 4 Deinstallieren
 s=$(jetzt)
-"$INST/Update.exe" --silent uninstall || echo "Update.exe Rueckgabe $?"
+echo "LAGE vor Deinstallation $(date +%T)"
+timeout 120 "$INST/Update.exe" --silent uninstall || echo "Update.exe Rueckgabe $? (124 = haengt 120 s)"
 for _ in $(seq 1 30); do [ -e "$INST/current/Lernplattform.exe" ] || break; sleep 2; done
 echo "UNINSTALL ms=$(( $(jetzt) - s ))"
 [ ! -e "$INST/current/Lernplattform.exe" ] || fehler "Deinstallation hat current nicht entfernt"

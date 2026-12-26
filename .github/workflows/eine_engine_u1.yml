@@ -129,6 +129,8 @@ jobs:
       - name: Starter ohne Fenster bauen (Weisung EE-W25, Antwort 1 = b)
         run: dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
       - name: Velopack-Probe Variante C (Starter ohne Fenster, Godot-Programm daneben)
+        # eigene Zeitgrenze unter der des Jobs: haengt die Probe, endet der Schritt und das Protokoll bleibt (Lauf 51931018159)
+        timeout-minutes: 18
         run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1c" C "$RUNNER_TEMP/starter"
       # Lauf 51926300230: Probe C rot, danach hing "Post checkout" bis zur Zeitgrenze und das Protokoll ging verloren.
       # Zeigt, welche Programme noch laufen, und beendet sie, damit der Job endet und sein Protokoll bleibt.
@@ -136,8 +138,8 @@ jobs:
         if: always()
         timeout-minutes: 3
         run: |
-          tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner"
-          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do taskkill //IM $p //F > /dev/null 2>&1 || true; done
+          timeout 30 tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad|taskkill" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner (oder tasklist haengt)"
+          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do timeout 20 taskkill //IM $p //F > /dev/null 2>&1 || true; done
 
   # U1 Schritt 5, Weisung EE-W26 Hinweis 1: erster Start nach der Installation, neuer Weg gegen die heutige App (A 1.67.9)
   windows-erststart:
@@ -170,8 +172,8 @@ jobs:
         if: always()
         timeout-minutes: 3
         run: |
-          tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner"
-          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do taskkill //IM $p //F > /dev/null 2>&1 || true; done
+          timeout 30 tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad|taskkill" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner (oder tasklist haengt)"
+          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do timeout 20 taskkill //IM $p //F > /dev/null 2>&1 || true; done
 
   android:
     name: M2 Android (Godot-APK als Update der App, Emulator)
