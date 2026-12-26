@@ -13,6 +13,10 @@
 set -Eeuo pipefail
 trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
 EXPORT="$1"; STARTER="$2"; APP="$3"; ARB="$4"
+# EE-W28 Punkt 3: optional derselbe Export mit getrenntem Paket (Spiel.exe + Spiel.pck) als dritter Weg "pck"
+EXPORT_PCK="${5:-}"; WEGE="app neu"; [ -z "$EXPORT_PCK" ] || { [ -f "$EXPORT_PCK/Spiel.pck" ] || { echo "FEHLER: $EXPORT_PCK/Spiel.pck fehlt"; exit 1; }; WEGE="app neu pck"; }
+# EE-W28 Punkt 3: leere Update-Quelle, sonst findet die als 0.0.1 installierte App nach 3 s ein Update (wechsel=3)
+mkdir -p "$4/leere_quelle"; export LERNPLATTFORM_UPDATE_QUELLE="$(cygpath -w "$4/leere_quelle")"
 [ "${CI:-}" = "true" ] || { echo "FEHLER: die Probe installiert Programme und laeuft nur in der CI (CI=true)"; exit 1; }
 [ -f "$STARTER/Lernplattform.exe" ] && [ -f "$APP/Lernplattform.exe" ] && [ -f "$EXPORT/Spiel.exe" ] \
   || { echo "FEHLER: Export, Starter oder heutige App fehlt"; exit 1; }
@@ -103,15 +107,15 @@ ROT=""
 echo "VIRENSCHUTZ $(powershell -NoProfile -Command '(Get-MpComputerStatus).RealTimeProtectionEnabled' 2>/dev/null | tr -d '\r' || echo unbekannt) (Echtzeitschutz an?)"
 
 # zwei Pakete je Weg (eigene Kennung, damit nichts vom anderen Weg liegen bleibt)
-for weg in app neu; do
+for weg in $WEGE; do
   pub="$ARB/pub_$weg"; rm -rf "$pub"; mkdir -p "$pub"
-  if [ $weg = app ]; then cp -r "$APP"/. "$pub/"; else cp -r "$EXPORT"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; fi
+  if [ $weg = app ]; then cp -r "$APP"/. "$pub/"; elif [ $weg = pck ]; then cp -r "$EXPORT_PCK"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; else cp -r "$EXPORT"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; fi
   vpk pack -u "Fachinformatiker-Lernplattform-U1Erst-$weg" -v 0.0.1 -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Erststart" \
     -o "$ARB/feed_$weg" > "$ARB/pack_$weg.log" 2>&1 || { tail -n 30 "$ARB/pack_$weg.log"; fehler "vpk pack $weg"; }
 done
 
 for runde in 1 2 3 4 5 6; do
-  if [ $((runde % 2)) -eq 1 ]; then wege="app neu"; else wege="neu app"; fi
+  if [ $((runde % 2)) -eq 1 ]; then wege="$WEGE"; else wege="$(echo $WEGE | tr ' ' '\n' | tac | tr '\n' ' ')"; fi
   for weg in $wege; do
     id="Fachinformatiker-Lernplattform-U1Erst-$weg"; inst="$(cygpath -u "$LOCALAPPDATA")/$id"
     [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
@@ -178,7 +182,7 @@ done
 
 unset LERNPLATTFORM_BILD_PROBE LERNPLATTFORM_STARTER_PROBE LERNPLATTFORM_HAKEN_PROBE
 for art in erst warm erstbild warmbild erstselbst warmselbst; do
-  for weg in app neu; do
+  for weg in $WEGE; do
     [ -s "$ARB/${art}_$weg.txt" ] || continue
     sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'
   done
