@@ -116,7 +116,20 @@ public partial class LernStart : Control
         // EE-W5 Punkt 1 (Emulator-Bildpaare): --frage-b64 = Fragetext, wie ihn die Texterkennung im Bild der App las (Base64, UTF-8);
         // die Probe nimmt die aehnlichste Frage des Katalogs; --optionen-b64 = Antworten in der Reihenfolge der App (Zeilen)
         var frageHinweis = B64(Wert("--frage-b64"));
-        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null || frageHinweis is not null));
+        // U1 Schritt 3 (EE-W31): ohne Uebergabe der alten App und ohne --lernstand ist dies das Programm: Lernstand und Einstellungen
+        // schreibend ueber den Zustand (LernProgramm); die Mess-Probe der alten App und --lernstand lesen weiter eine Kopie
+        var festerZufall = feste is not null || frageHinweis is not null;
+        var programm = _appOrdner is null && Wert("--lernstand") is null;
+        if (programm)
+        {
+            LernProgramm.Starten();
+            if (LernProgramm.ProbeFertig)
+            {
+                GodotEnde.Beenden(GetTree());
+                return;
+            }
+        }
+        var laden = Task.Run(() => programm ? LernDaten.AusProgramm(festerZufall) : LernDaten.Laden(Wert("--lernstand"), festerZufall));
         var start = StartBildschirm(out var lernen, out var spielen);
         _start = start;
         AddChild(start);

@@ -1,0 +1,61 @@
+using Godot;
+using Lernplattform.GodotEngine;
+using Lernplattform.Programm;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// U1 Schritt 3 (EE-W31): der Godot-Teil ist das Programm. Er oeffnet den Lernstand und die Einstellungen schreibend ueber denselben
+/// Zustand wie die App (<see cref="Zustand"/>, aus <c>Lernplattform.App/Programm</c> mitgebaut): Datenordner aus
+/// <c>Ablage.Datenordner()</c>, Lernstand ueber <c>Lernstand</c>/<c>LernstandSchreiber</c>, Einstellungen nur ueber
+/// <c>Einstellungen.Aendern</c>. Nur die Mess-Probe aus der alten App (Uebergabe-Ordner) und die Probe mit <c>--lernstand</c>
+/// lesen weiter eine Kopie (<see cref="LernDaten.Laden"/>).
+/// </summary>
+internal static class LernProgramm
+{
+    /// <summary>true, sobald <see cref="Zustand.Starten"/> lief (einmal je Programmlauf).</summary>
+    public static bool Schreibend { get; private set; }
+
+    public static void Starten()
+    {
+        if (Schreibend)
+        {
+            return;
+        }
+        Schreibend = true;
+        Zustand.Fehlermeldung = text => Core.Diagnose.Fehlerprotokoll.Schreiben(text);
+        Zustand.Starten();
+        // wie Programmende.VorDemAbgleich der App: offene Eingaben speichern, dann BeimBeenden (einmal, auf jedem Weg zum Ende)
+        GodotEnde.VorDemEnde += Beenden;
+        GD.Print("LERNPROGRAMM schreibend datenordner=" + Core.Daten.Ablage.Datenordner() + " sicht=" + Zustand.Sicht);
+        // Probe der CI (werkzeuge/godot/sicherung_probe.sh): dieselbe Sicherung wie die App (Zustand.SicherungsProbe), danach Ende
+        if (System.Environment.GetEnvironmentVariable("LERNPLATTFORM_SICHERUNG_PROBE") is { Length: > 0 } probe)
+        {
+            Zustand.SicherungsProbe(probe);
+            GD.Print("LERNPROGRAMM sicherungsprobe geschrieben " + probe);
+            ProbeFertig = true;
+        }
+    }
+
+    /// <summary>true nach der Sicherungs-Probe: der Aufrufer beendet das Programm (GodotEnde).</summary>
+    public static bool ProbeFertig { get; private set; }
+
+    private static bool _beendet;
+
+    private static void Beenden()
+    {
+        if (_beendet)
+        {
+            return;
+        }
+        _beendet = true;
+        try
+        {
+            Zustand.Beenden();
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+        }
+    }
+}
