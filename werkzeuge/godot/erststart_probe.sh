@@ -44,8 +44,16 @@ public static class Fensterbild {
 }
 "@
 $ende = (Get-Date).AddSeconds($Sekunden)
+$s = $null
 while ((Get-Date) -lt $ende) {
-  $s = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime | Select-Object -First 1
+  # EE-W29 Weg appstarter (Lauf 51998512453): der Starter ohne Sperre endet gleich nach Process.Start. Wie bisher gilt der
+  # aelteste laufende Lernplattform.exe; laeuft keiner mehr, bleibt der zuletzt gesehene (Startzeit beim Sehen festgehalten: ein
+  # beendeter Prozess hat keine lesbare StartTime mehr, Sort-Object warf dann eine Ausnahme). Der kurze Velopack-Schritt
+  # (--veloapp-install) wird so wie bisher vom spaeteren Start abgeloest.
+  try {
+    $p = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime -ErrorAction Stop | Select-Object -First 1
+    if ($p) { $s = [pscustomobject]@{ Id = $p.Id; StartTime = $p.StartTime } }
+  } catch { }
   # nur ein Fenster-Programm, das nach diesem Lernplattform.exe gestartet wurde (kein Rest aus dem Start davor)
   $f = $null
   if ($s) { $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.StartTime -ge $s.StartTime } | Select-Object -First 1 }
