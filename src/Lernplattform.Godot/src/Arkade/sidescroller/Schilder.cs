@@ -27,6 +27,9 @@ public sealed partial class Schilder : Node3D
     /// <summary>Nur fuer die Gegenprobe: jede zweite Tafel haengt zu hoch, die anderen zu tief.</summary>
     public bool Falsch { get; set; }
 
+    /// <summary>Solange eine Tafel ueber dem Spiel offen ist, stehen keine Hinweise halb hinter ihr (ARK-66 L1); danach kommen sie wieder.</summary>
+    public bool Verdeckt { get; set; }
+
     public Schilder()
     {
     }
@@ -65,7 +68,7 @@ public sealed partial class Schilder : Node3D
         for (var i = 0; i < _alle.Count; i++)
         {
             var s = _alle[i];
-            s.Tafel.Visible = Mathf.Abs(s.Meter - kamera.Position.X) < (bild.X / 2 * jePunkt) + (s.Breite * gross);
+            s.Tafel.Visible = !Verdeckt && Mathf.Abs(s.Meter - kamera.Position.X) < (bild.X / 2 * jePunkt) + (s.Breite * gross);
             s.Tafel.Transform = new Transform3D(Basis.FromScale(Vector3.One * gross), new Vector3(s.Meter, unten + (Falsch ? (i % 2 == 0 ? 3 : -3) : 0), Tiefe));
         }
     }

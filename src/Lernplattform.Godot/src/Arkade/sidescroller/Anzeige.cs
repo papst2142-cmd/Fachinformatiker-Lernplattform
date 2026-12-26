@@ -185,6 +185,9 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
     public bool Fadenkreuz { get; set; }
 
+    /// <summary>Eine Tafel (Start, Teile-Wahl, Wissen, Pause, Ende) liegt ueber dem Spiel.</summary>
+    public bool TafelSichtbar => _tafel.Visible;
+
     /// <summary>Etappe der Endlosfahrt statt der Nummer des Abschnitts, 0 = Reise.</summary>
     public int Etappe { get; set; }
 

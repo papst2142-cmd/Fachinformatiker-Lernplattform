@@ -34,6 +34,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private bool _laeuft;
     private double _endeIn = -1;
     private bool _zaehlen;
+    private bool _hinweisFalsch;
     private SchilderPruefung? _pruefung;
     private double _zaehlZeit;
     private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
@@ -92,6 +93,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
         _welt.EisFalsch = angaben.Contains("--eis-falsch");
+        _hinweisFalsch = angaben.Contains("--hinweis-falsch");
         _anzeige.Einspaltig = angaben.Contains("--tafel-einspaltig");
         if (_zaehlen)
         {
@@ -276,6 +278,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             EndeTafel(r);
         }
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
+        // --hinweis-falsch: Gegenprobe der Pruefung, die Hinweise bleiben wie vor ARK-66 hinter der Tafel stehen
+        _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f, _laeuft ? _ziel = MausZiel() : _ziel);
         _anzeige.Zeigen(r, _welt.Kamera);
         BildMitschreiben();

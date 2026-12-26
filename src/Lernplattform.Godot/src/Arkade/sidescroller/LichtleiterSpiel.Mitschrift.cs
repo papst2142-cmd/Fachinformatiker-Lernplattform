@@ -52,5 +52,8 @@ public partial class LichtleiterSpiel
         }
         var (passt, wo, neben) = _anzeige.TafelImBild();
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"TAFEL {(passt ? "im Bild" : "RAGT HINAUS")} {(neben ? "nebeneinander" : "einspaltig")} {wo.Position.X:0},{wo.Position.Y:0} {wo.Size.X:0}x{wo.Size.Y:0} Bild {GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0} {titel}"));
+        // ARK-66 L1: neben oder unter einer offenen Tafel steht kein Hinweis
+        var hinweise = _welt.Schilder.ImBild(_welt.Kamera).Select(h => h.Name).ToList();
+        GD.Print("TAFEL Hinweise daneben: " + (hinweise.Count == 0 ? "keine" : "FEHLER " + string.Join(", ", hinweise)));
     }
 }
