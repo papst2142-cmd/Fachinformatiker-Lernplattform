@@ -27,7 +27,9 @@ param([string]$Fenster, [int]$Sekunden, [string]$NachPid = "0")
 $ende = (Get-Date).AddSeconds($Sekunden)
 while ((Get-Date) -lt $ende) {
   $s = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime | Select-Object -First 1
-  $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  # nur ein Fenster-Programm, das nach diesem Lernplattform.exe gestartet wurde (kein Rest aus dem Start davor)
+  $f = $null
+  if ($s) { $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.StartTime -ge $s.StartTime } | Select-Object -First 1 }
   if ($s -and $f) {
     $ms = [int]((Get-Date) - $s.StartTime).TotalMilliseconds
     "FENSTER ms=$ms pid=$($s.Id)"
@@ -86,6 +88,12 @@ for runde in 1 2 3; do
     "$inst/Update.exe" --silent uninstall > /dev/null 2>&1 || echo "Update.exe uninstall $weg Rueckgabe $?"
     for _ in $(seq 1 30); do [ -e "$inst/current/Lernplattform.exe" ] || break; sleep 2; done
     [ ! -e "$inst/current/Lernplattform.exe" ] || fehler "Deinstallation $weg runde $runde hat current nicht entfernt"
+    # Lauf 51926300230: nach der Deinstallation blieb der Ordner stehen; zeigen, was bleibt, dann wegraeumen (frische Runde)
+    for _ in $(seq 1 15); do [ -e "$inst" ] || break; sleep 2; done
+    if [ -e "$inst" ]; then
+      echo "REST $weg runde=$runde nach Deinstallation: $( (cd "$inst" && find . -maxdepth 2 | head -n 20 | tr '\n' ' ') || true)"
+      rm -rf "$inst" || fehler "Rest $inst laesst sich nicht entfernen"
+    fi
   done
   # Gegenprobe Virenschutz: neue, unbekannte Programmdatei zweimal starten
   neu="$ARB/neu_$runde.exe"; cp /c/Windows/System32/whoami.exe "$neu"; head -c 4096 /dev/urandom >> "$neu"
