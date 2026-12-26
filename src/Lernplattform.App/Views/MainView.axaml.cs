@@ -300,7 +300,7 @@ public partial class MainView : UserControl
             {
                 Messwerte.ErstesBild = Messwerte.SeitStart.Elapsed.TotalMilliseconds;
                 // Eine Engine U1 (Weisung EE-W28 Punkt 2): erstes Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
-                Messwerte.BildProbeSchreiben();
+                Core.Diagnose.BildProbe.Zeile("BILD app");
             }
             // Phase 5 W2: Startzeile der Messung, Herzschlag, Antworten auf einen zweiten Start
             Programm.Diagnosedienst.Verbinden(this);

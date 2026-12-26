@@ -27,6 +27,9 @@ public static class Einzelstart
     public const string Praefix = "vordergrund-";
     public const string AntwortDa = "da";
     public const string AntwortEndet = "endet";
+    /// <summary>EE-W28 Punkt 4 (Probe C, Lauf 51957588821): kein "endet", weil das laufende Programm zwischen zwei Abfragen
+    /// (alle 400 ms) endete; die Sperre wurde waehrend der Antwortzeit frei und der zweite Start nahm sie sofort.</summary>
+    public const string AntwortFreiGeworden = "frei_geworden";
 
     public const double AntwortSekunden = 3;
     public const double SperrSekunden = 25;    // 12 s Abgleich beim Beenden + 8 s Notausgang + Reserve
@@ -165,7 +168,8 @@ public static class Einzelstart
         }
     }
 
-    private static string? AntwortWarten(string ordner, string token, double sekunden)
+    /// <summary>_wait_answer: bis sekunden lang auf die Antwort warten; nach jeder fehlenden Antwort auch die Sperre versuchen (Antwort hat Vorrang).</summary>
+    private static (string? Antwort, FileStream? Sperre) AntwortOderFreieSperre(string ordner, string token, double sekunden)
     {
         var pfad = AntwortPfad(ordner, token);
         var ende = Stopwatch.GetTimestamp() + (long)(sekunden * Stopwatch.Frequency);
@@ -173,11 +177,18 @@ public static class Einzelstart
         {
             if (AntwortLesen(pfad) is { } text)
             {
-                return text;
+                return (text, null);
+            }
+            try
+            {
+                return (null, Versuchen(ordner));
+            }
+            catch (Belegt)
+            {
             }
             Thread.Sleep(TimeSpan.FromSeconds(SchrittSekunden));
         }
-        return null;
+        return (null, null);
     }
 
     private static string? AntwortLesen(string pfad)
@@ -405,7 +416,15 @@ public static class Einzelstart
         var signal = Path.Combine(ordner, Praefix + token + SignalEndung);
         VordergrundErlauben();
         File.WriteAllBytes(signal, []);
-        var antwort = AntwortWarten(ordner, token, antwortSekunden);
+        // EE-W28 Punkt 4: endet das laufende Programm, bevor es das Signal sieht (Abfrage alle 400 ms), kommt nie eine Antwort;
+        // darum waehrend der Antwortzeit auch die Sperre versuchen und sie gleich nehmen, wenn sie frei wird (vorher 3 s gewartet)
+        var (antwort, frueh) = AntwortOderFreieSperre(ordner, token, antwortSekunden);
+        if (frueh is not null)
+        {
+            Entfernen(signal);
+            LetzteAntwort = AntwortFreiGeworden;
+            return (false, frueh);
+        }
         LetzteAntwort = antwort ?? "keine";
         if (antwort is null)
         {

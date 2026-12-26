@@ -21,30 +21,6 @@ public static class Messwerte
 
     public static void Notiere(string text) => Zeilen.Add(text);
 
-    /// <summary>Eine Engine U1 (Weisung EE-W28 Punkt 2): Probezeile beim ersten Bild wie im Godot-Programm
-    /// (<c>GodotLernen.BildProbe</c>). Ohne die Umgebung <c>LERNPLATTFORM_BILD_PROBE</c> tut sie nichts. Mit ihr haengt sie
-    /// <c>BILD app epoch=…</c> (Millisekunden seit 1970, UTC) an die genannte Datei; die Erststart-Probe rechnet daraus die Zeit
-    /// seit dem Start des Programms.</summary>
-    public static void BildProbeSchreiben()
-    {
-        var datei = Environment.GetEnvironmentVariable("LERNPLATTFORM_BILD_PROBE");
-        if (string.IsNullOrEmpty(datei))
-        {
-            return;
-        }
-        try
-        {
-            File.AppendAllText(datei, "BILD app epoch=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) + "\n");
-        }
-        catch (IOException)
-        {
-            // nur Probe: eine nicht schreibbare Datei aendert am Programm nichts
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-    }
-
     public static void Reihe(string name, double ms)
     {
         if (!Reihen.TryGetValue(name, out var liste))

@@ -1,8 +1,8 @@
-using Lernplattform.Messung;
+using Lernplattform.Core.Diagnose;
 
 namespace Lernplattform.Tests;
 
-/// <summary>Eine Engine U1 (Weisung EE-W28 Punkt 2): die Probezeile der heutigen App beim ersten Bild schreibt nur mit der
+/// <summary>Eine Engine U1 (Weisung EE-W28 Punkt 2): die Probezeile beim ersten Bild (heutige App und Godot) schreibt nur mit der
 /// Umgebung LERNPLATTFORM_BILD_PROBE (Gegenprobe ohne Umgebung: keine Datei), und eine nicht schreibbare Datei aendert nichts.</summary>
 [Collection("Einzelstart")]
 public sealed class BildProbeTests
@@ -18,12 +18,12 @@ public sealed class BildProbeTests
         try
         {
             Environment.SetEnvironmentVariable(Umgebung, null);
-            Messwerte.BildProbeSchreiben();
+            BildProbe.Zeile("BILD app");
             Assert.False(File.Exists(datei));
 
             Environment.SetEnvironmentVariable(Umgebung, datei);
             var vor = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            Messwerte.BildProbeSchreiben();
+            BildProbe.Zeile("BILD app");
             var nach = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var zeile = Assert.Single(File.ReadAllLines(datei));
             Assert.StartsWith("BILD app epoch=", zeile, StringComparison.Ordinal);
@@ -32,7 +32,7 @@ public sealed class BildProbeTests
 
             // nicht schreibbar (Ordner statt Datei): keine Ausnahme
             Environment.SetEnvironmentVariable(Umgebung, ordner);
-            Messwerte.BildProbeSchreiben();
+            BildProbe.Zeile("BILD app");
         }
         finally
         {
