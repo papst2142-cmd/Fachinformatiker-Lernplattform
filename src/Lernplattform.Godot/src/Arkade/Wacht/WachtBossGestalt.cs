@@ -457,7 +457,8 @@ public static class WachtBossGestalt
     /// <summary>
     /// Masse in den Metern des Modells (Kopfknochen 1,569 m hoch, x links, y oben, z vorn); umgerechnet ueber die Ruhelage des Skeletts, damit es auch
     /// dann stimmt, wenn Godot das Skelett anders liegen hat. <paramref name="alt"/> = alte Bindung (Gegenprobe der Kleidprobe);
-    /// <paramref name="alteForm"/> = Gewand des Engels in der Form vor ARK-67 (Stola als Drehkasten, Gegenprobe Arme der Kleidprobe).
+    /// <paramref name="alteForm"/> = Kleidung in der Form vor ARK-67/ARK-69 (Engel: Stola als Drehkasten; Gloeckner: Kutte und Schulterumhang als
+    /// Drehkasten; Donnerfuerst: breiter Umhang), Gegenprobe Arme der Kleidprobe.
     /// </summary>
     public static Kleidung KleidMitDaten(WachtBossArt art, Skeleton3D sk, Koerper koerper, bool alt, bool alteForm = false)
     {
@@ -465,8 +466,8 @@ public static class WachtBossGestalt
         int K(string knochen) => sk.FindBone(knochen);
         switch (art)
         {
-            case WachtBossArt.Gloeckner: Kutte(f, K); break;
-            case WachtBossArt.Donnerfuerst: Ruestung(f, K); break;
+            case WachtBossArt.Gloeckner: if (alteForm) { KutteAlt(f, K); } else { Kutte(f, K); } break;
+            case WachtBossArt.Donnerfuerst: Ruestung(f, K, alteForm); break;
             default: if (alteForm) { GewandAlt(f, K); } else { Gewand(f, K); } break;
         }
         return f.Bauen(true, alt);
@@ -494,7 +495,51 @@ public static class WachtBossGestalt
     private static readonly string[] Rumpf = ["pelvis", "spine_01", "spine_02", "spine_03"];
     private static readonly string[] Beine = ["thigh_l", "thigh_r", "calf_l", "calf_r"];
 
+    /// <summary>
+    /// Kutte des Gloeckners in einem Stueck vom Hals bis zum Knoechel, gebaut wie das Gewand des Engels (ARK-69 Frage 2: vorher Kutte und
+    /// Schulterumhang als Drehkasten, der Arm kam mitten aus der Kutte). Oben liegt sie am Koerper an (2 cm Luft), an den Seiten je eine
+    /// Aermeloeffnung (<see cref="Aermel"/>) mit dunklem Rand, ab der Huefte der weite Rock in Falten, unten zerrissen. Darueber der kurze
+    /// Schulterumhang, ebenso anliegend (1,5 cm ueber der Kutte) mit denselben Oeffnungen, unten zerrissen; um den Bauch der Strick.
+    /// Die Kapuze bleibt, wie sie war.
+    /// </summary>
     private static void Kutte(Former f, Func<string, int> k)
+    {
+        (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_02"), 1.0f, k("pelvis"));
+        string[] oben = ["spine_02", "spine_03", "neck_01", "clavicle_l", "clavicle_r"];
+        f.Folgt = ["pelvis", "spine_01", .. oben, .. MitArm];
+        f.Rock = (0.95f, 0.15f, 0.9f);
+        string[] deckt = ["pelvis", "spine_01", .. oben, .. Beine];
+        const float Oval = 0.85f, Falten = 0.09f;
+        var ringe = Anliegend(f, 28, [1.56f, 1.52f, 1.48f, 1.44f, 1.40f, 1.36f, 1.32f, 1.28f, 1.24f, 1.20f, 1.15f, 1.10f, 1.05f, 1.00f, 0.95f],
+            ["pelvis", "spine_01", .. oben], ["pelvis", "spine_01", .. Beine], 0.02f);
+        // der Rock faellt von der Huefte (Ring 0,98 m wie die alte Kutte) und wird nach unten nie enger als 95 Prozent des Rings darueber, 6 cm
+        // ueber den Beinen. Ausgemessen mit der Kleidprobe: in der Hocke (Zombie_Idle) folgt der Rock den Beinen, und Ringe an Oberschenkel und Wade
+        // verschieben sich gegeneinander; mit 4 cm Luft und 32 Teilen stiessen dort 7 Ecken der Beine durch, mit 6 cm und 28 Teilen keine
+        var rock = f.Anpassen([(0.19f, 0.98f), (0.22f, 0.78f), (0.25f, 0.55f), (0.28f, 0.32f), (0.30f, 0.15f)], new Vector3(0, 0, -0.01f), Oval, ["pelvis", "spine_01", .. Beine], 0.06f, Falten)[1..];
+        RockDazu(ringe, rock, 0.95f, 0.70f, Oval, Falten);
+        var o = Aermel;
+        Mantel(f, ringe, o, j => j % 2 == 0 ? KuttenStoff : KutteDunkel, 1, "Kutte", deckt, KutteDunkel, 0);
+        RandSaum(f, ringe[^1], o, null, KutteDunkel, 0.10f, 0);
+        (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
+        // Strick um den Bauch (Ring 1,00 m), 1,2 cm auf der Kutte, ein Ende haengt vorn herab
+        f.Knochen = k("pelvis");
+        var bauch = ringe.First(r => MathF.Abs(r.Y - 1.00f) < 0.001f);
+        Vector3 Strick(int i) { var p = RingPunkt(bauch, i); var m = new Vector3(0, p.Y, bauch.MitteZ); return p + ((p - m).Normalized() * 0.022f); }
+        for (var i = 0; i < bauch.R.Length; i++) { f.Stab(Hanf, Strick(i), Strick(i + 1), 0.022f); }
+        var vorn = Strick(bauch.R.Length / 4) + new Vector3(0.06f, -0.01f, 0);
+        f.Stab(Hanf, vorn, vorn + new Vector3(0.03f, -0.37f, 0.04f), 0.018f);
+        f.Dorn(Hanf, vorn + new Vector3(0.03f, -0.33f, 0.04f), vorn + new Vector3(0.035f, -0.43f, 0.045f), 0.03f);
+        // Schulterumhang: dieselben Ringe bis 1,28 m, 1,5 cm weiter, mit denselben Oeffnungen; er folgt Hals, Brust und Schluesselbeinen
+        f.Knochen = k("neck_01");
+        f.Folgt = ["neck_01", "spine_03", "spine_02", "clavicle_l", "clavicle_r", .. MitArm];
+        var umhang = ringe.Where(r => r.Y >= 1.279f).Select(r => r with { R = [.. r.R.Select(x => x + 0.015f)] }).ToList();
+        Mantel(f, umhang, o, _ => KuttenStoff, 2, "Schulterumhang", ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], KutteDunkel, 0);
+        RandSaum(f, umhang[^1], o, null, KuttenStoff, 0.07f, 0);
+        Kapuze(f, k);
+    }
+
+    /// <summary>Nur fuer die Gegenprobe der Kleidprobe (ARK-69 Frage 2): die Kutte des Gloeckners, wie sie vor ARK-69 war (Schulterumhang als Drehkasten).</summary>
+    private static void KutteAlt(Former f, Func<string, int> k)
     {
         // Kutte vom Becken bis zur Brust, unten weit, in Falten und zerrissen. Sie folgt Rumpf und Beinen (Gewichte vom Koerper darunter) und ist so weit
         // geschnitten, dass sie den Koerper in der Ruhelage mit 3 cm Luft umschliesst (ARK-56 Fund 1)
@@ -525,20 +570,35 @@ public static class WachtBossGestalt
         f.Drehen(umhang, um, 20, _ => KuttenStoff, oval: 0.8f, falten: 0.06f);
         f.OhneHuelle();
         f.Saum(KuttenStoff, um, umhang[^1].Item1, umhang[^1].Item2, 0.07f, 20, falten: 0.06f, oval: 0.8f);
+        Kapuze(f, k);
+    }
+
+    /// <summary>
+    /// Unterer Rand der Kapuze (Radius, Hoehe im Modell). ARK-69: vorher 0,17 m bei 1,52 m, er lag auf den Schultern, und der Oberarm ging beim Gehen
+    /// bis 6 cm hindurch; jetzt sitzt er am Hals im Kragen des Schulterumhangs.
+    /// </summary>
+    private static readonly (float R, float Y) KapuzeUnten = (0.14f, 1.56f);
+
+    /// <summary>Kapuze: vorn offen von diesem Winkel bis 180 Grad minus ihn (90 = vorn).</summary>
+    private const float KapuzeAuf = 55f;
+
+    /// <summary>Kapuze des Gloeckners (ARK-56): vorn offen, hinten ein Zipfel, die Hoerner wachsen durch zwei umsaeumte Schlitze.</summary>
+    private static void Kapuze(Former f, Func<string, int> k)
+    {
         // Kapuze um den Schaedel (er ist 0,26 m breit und 0,36 m tief): vorn offen, hinten ein Zipfel. Die Hoerner wachsen durch zwei Schlitze mit
         // umsaeumtem Rand (vorher stachen sie mitten durch den Stoff)
         f.Knochen = k("Head");
         f.Folgt = ["Head", "neck_01"];
-        (float, float)[] kapuze = [(0.17f, 1.52f), (0.18f, 1.64f), (0.175f, 1.76f), (0.15f, 1.86f), (0.10f, 1.93f), (0.0f, 1.965f)];
+        (float, float)[] kapuze = [(KapuzeUnten.R, KapuzeUnten.Y), (0.18f, 1.64f), (0.175f, 1.76f), (0.15f, 1.86f), (0.10f, 1.93f), (0.0f, 1.965f)];
         var km = new Vector3(0, 0, -0.01f);
         // angepasst nur an Hinterkopf und Seiten: das Gesicht liegt in der Oeffnung (55 bis 125 Grad), die Hoerner wachsen hindurch
-        bool NichtUnterKapuze(Vector3 p) => Horn(p) || Mathf.RadToDeg(MathF.Atan2((p.Z - km.Z) / 1.15f, p.X - km.X)) is > 50 and < 130;
+        bool NichtUnterKapuze(Vector3 p) => Horn(p) || Mathf.RadToDeg(MathF.Atan2((p.Z - km.Z) / 1.15f, p.X - km.X)) is var g && g > KapuzeAuf - 5 && g < 185 - KapuzeAuf;
         kapuze = f.Anpassen(kapuze, km, 1.15f, ["Head"], 0.02f, ohne: NichtUnterKapuze, faellt: false);
         var hoerner = f.Koerperecken(["Head"]).Where(Horn).ToList();
         f.Huelle(3, "Kapuze", ["Head"], Achse(km), Horn);
         // ein Schlitz dort, wo ein Horn die Huelle schneidet
         f.Loch = m => hoerner.Any(h => h.Y < 1.98f && h.DistanceTo(m) < 0.045f);
-        f.Drehen(kapuze, km, 24, i => i % 2 == 0 ? KuttenStoff : KutteDunkel, 125, 415, oval: 1.15f);
+        f.Drehen(kapuze, km, 24, i => i % 2 == 0 ? KuttenStoff : KutteDunkel, 180 - KapuzeAuf, 360 + KapuzeAuf, oval: 1.15f);
         f.Loch = null;
         f.OhneHuelle();
         foreach (var seite in new[] { -1f, 1f })
@@ -553,7 +613,7 @@ public static class WachtBossGestalt
         f.Dreieck(KutteDunkel, new Vector3(0, kapuze[5].Item2 - 0.015f, -0.07f), new Vector3(0, 1.66f, -0.38f), new Vector3(0.09f, kapuze[4].Item2 - 0.03f, -0.15f));
     }
 
-    private static void Ruestung(Former f, Func<string, int> k)
+    private static void Ruestung(Former f, Func<string, int> k, bool alteForm)
     {
         // Schulterstuecke aus zwei Platten mit drei Dornen, deren Spitzen blau gluehen; Eisen bleibt starr am Oberarm
         f.Metall = 0.6f;
@@ -581,7 +641,7 @@ public static class WachtBossGestalt
         f.Metall = 0;
         f.Stab(Blitz, new Vector3(-0.12f, 1.38f, 0.14f), new Vector3(0.0f, 1.24f, 0.142f), 0.008f, 4);
         f.Stab(Blitz, new Vector3(0.0f, 1.24f, 0.142f), new Vector3(0.10f, 1.40f, 0.14f), 0.008f, 4);
-        UmhangBauen(f, k);
+        if (alteForm) { UmhangAlt(f, k); } else { UmhangBauen(f, k); }
         // Krone fest auf dem Schaedel (0,26 m breit, 0,33 m tief, oben bei 1,90 m): ovaler Reif, Dornen nach oben
         f.Knochen = k("Head");
         f.Folgt = null;
@@ -603,7 +663,19 @@ public static class WachtBossGestalt
     /// Oberschenkeln darunter), unterhalb des Gesaesses faellt er gerade herab; er folgt Rumpf, Schultern und Beinen (ARK-56 Fund 1: vorher stand er als
     /// duennes Brett mit Abstand dahinter, oben stiess der Buckel hindurch). Zwei Lagen Stoff, unten zerrissen.
     /// </summary>
-    private static void UmhangBauen(Former f, Func<string, int> k)
+    private static void UmhangBauen(Former f, Func<string, int> k) => UmhangMit(f, k, UmhangOben, UmhangUnten);
+
+    /// <summary>Nur fuer die Gegenprobe der Kleidprobe (ARK-69 Frage 2): der Umhang, wie er vor ARK-69 war (oben 0,21 m, unten 0,33 m breit, halbe Breite).</summary>
+    private static void UmhangAlt(Former f, Func<string, int> k) => UmhangMit(f, k, 0.21f, 0.33f);
+
+    /// <summary>
+    /// Halbe Breite des Umhangs oben (1,46 m) und unten (0,50 m), Meter im Modell (ARK-69 Frage 2): oben haengt er nur zwischen den Schulterblaettern,
+    /// so hat der Arm Platz, wenn er nach hinten ausholt (vorher 0,21 m: der Oberarm ging beim Blitz bis 44 cm durch den Umhang). Ausgemessen mit der
+    /// Kleidprobe (Arm und Hand 0).
+    /// </summary>
+    private const float UmhangOben = 0.11f, UmhangUnten = 0.24f;
+
+    private static void UmhangMit(Former f, Func<string, int> k, float breiteOben, float breiteUnten)
     {
         (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_03"), 1.2f, k("pelvis"));
         f.Folgt = [.. Rumpf, "clavicle_l", "clavicle_r"];
@@ -611,7 +683,7 @@ public static class WachtBossGestalt
         var ruecken = f.Koerperecken(deckt).ToList();
         const int Bahnen = 6, Reihen = 8;
         const float Oben = 1.46f, Unten = 0.50f, Luft = 0.03f;
-        float Breite(float y) => 0.21f + ((0.33f - 0.21f) * (Oben - y) / (Oben - Unten));
+        float Breite(float y) => breiteOben + ((breiteUnten - breiteOben) * (Oben - y) / (Oben - Unten));
         // je Reihe von oben nach unten: hinterste Stelle des Koerpers in dieser Hoehe, nie weiter vorn als darueber (der Stoff faellt)
         var tiefe = new float[Bahnen + 1, Reihen + 1];
         for (var j = 0; j <= Bahnen; j++)
@@ -658,133 +730,213 @@ public static class WachtBossGestalt
     }
 
     /// <summary>
+    /// Aermeloeffnung eines anliegenden Gewands an jeder Seite: ein Oval um die Achsel mit der Mitte <c>Mitte</c> (Hoehe im Modell), <c>Hoch</c> nach
+    /// oben und unten und <c>Grad</c> um die Seite herum (halbe Breite in der Mitte).
+    /// </summary>
+    public readonly record struct Oeffnung(float Mitte, float Hoch, float Grad)
+    {
+        /// <summary>Halbe Breite der Oeffnung in dieser Hoehe (Grad, 0 = geschlossen).</summary>
+        public float Halb(float y)
+        {
+            var dy = (y - Mitte) / Hoch;
+            return MathF.Abs(dy) >= 1 ? 0 : Grad * MathF.Sqrt(1 - (dy * dy));
+        }
+    }
+
+    /// <summary>
+    /// Aermeloeffnung von Engel und Gloeckner (ARK-69): eine normale Aermelgroesse, die Schultern bleiben bedeckt. Vorher (ARK-67) 1,38 m, 20 cm,
+    /// 55 Grad, weil die Oberarme in der Bewegungsdatei dicht am Rumpf lagen; mit der Armhaltung der Bosse (<see cref="WachtAschling.ArmHaltung"/>)
+    /// reicht diese, ausgemessen mit der Kleidprobe (Arm 0).
+    /// </summary>
+    public static readonly Oeffnung Aermel = new(1.40f, 0.15f, 44f);
+
+    /// <summary>
+    /// Der Stoff um die Schultern folgt auch den Oberarmen (ARK-69): so wandert der Rand der Aermeloeffnung mit, wenn der Arm beim Gehen und Zaubern
+    /// vor und zurueck schwingt, wie bei einem echten Aermel. Ohne das musste die Oeffnung so gross sein wie der ganze Weg des Arms.
+    /// </summary>
+    private static readonly string[] MitArm = ["upperarm_l", "upperarm_r"];
+
+    /// <summary>Ein Ring eines anliegenden Gewands: Hoehe, Mitte in der Tiefe und je Richtung (gleich viele Teile im Kreis, 0 = links, zum Vorn hin) der Radius.</summary>
+    private sealed record Ring(float Y, float MitteZ, float[] R);
+
+
+    /// <summary>
+    /// Ringe, die oben am Koerper anliegen: je Hoehe und Richtung so weit wie der weiteste Punkt des Koerpers darunter (Ecken an den Knochen
+    /// <paramref name="oben"/>, unter 1 m <paramref name="unten"/>) plus <paramref name="luft"/>, geglaettet (ARK-67 F3).
+    /// </summary>
+    private static List<Ring> Anliegend(Former f, int teile, float[] hoehen, string[] oben, string[] unten, float luft)
+    {
+        var ringe = new List<Ring>();
+        foreach (var y in hoehen)
+        {
+            var nah = f.Koerperecken(y < 1.0f ? unten : oben).Where(p => MathF.Abs(p.Y - y) < 0.03f).ToList();
+            var mz = (nah.Min(p => p.Z) + nah.Max(p => p.Z)) / 2;
+            var r = new float[teile];
+            for (var i = 0; i < teile; i++)
+            {
+                var w = i * MathF.Tau / teile;
+                // weitester Punkt des Koerpers in dieser Richtung (Faecher von 1,5 Teilen nach beiden Seiten)
+                r[i] = nah.Where(p => MathF.Abs(Mathf.AngleDifference(MathF.Atan2(p.Z - mz, p.X), w)) < 1.5f * MathF.Tau / teile)
+                    .Select(p => new Vector2(p.X, p.Z - mz).Length()).DefaultIfEmpty(0).Max();
+            }
+            for (var i = 0; i < teile; i++) { if (r[i] == 0) { r[i] = MathF.Max(r[(i + teile - 1) % teile], r[(i + 1) % teile]); } }
+            // glatt: erst das Groessere der Nachbarn (deckt), dann gemittelt
+            var g = Enumerable.Range(0, teile).Select(i => MathF.Max(r[i], MathF.Max(r[(i + teile - 1) % teile], r[(i + 1) % teile]))).ToArray();
+            ringe.Add(new Ring(y, mz, [.. Enumerable.Range(0, teile).Select(i => ((g[(i + teile - 1) % teile] + g[i] + g[(i + 1) % teile]) / 3) + luft)]));
+        }
+        return ringe;
+    }
+
+    /// <summary>
+    /// Unter den anliegenden Ringen weich in den weiten ovalen Rock (Umriss <paramref name="rock"/>, Radius und Hoehe), ab <paramref name="ganz"/> ganz
+    /// Rock; der Stoff wird nach unten nie enger, nach unten immer mehr Falten.
+    /// </summary>
+    private static void RockDazu(List<Ring> ringe, (float R, float Y)[] rock, float huefte, float ganz, float oval, float falten)
+    {
+        var teile = ringe[0].R.Length;
+        var oben = ringe[^1];
+        for (var j = 0; j < rock.Length; j++)
+        {
+            var (rr, y) = rock[j];
+            var t = Math.Clamp((huefte - y) / (huefte - ganz), 0, 1);
+            var falte = falten * (j + 1) / rock.Length;
+            var r = new float[teile];
+            for (var i = 0; i < teile; i++)
+            {
+                var w = i * MathF.Tau / teile;
+                var o = rr * oval / MathF.Sqrt((oval * oval * MathF.Cos(w) * MathF.Cos(w)) + (MathF.Sin(w) * MathF.Sin(w)));
+                r[i] = MathF.Max(ringe[^1].R[i] * 0.95f, Mathf.Lerp(MathF.Max(oben.R[i], o), o, t)) * (1 + (falte * MathF.Sin(w * 7)));
+            }
+            ringe.Add(new Ring(y, Mathf.Lerp(oben.MitteZ, -0.01f, t), r));
+        }
+    }
+
+    /// <summary>Ecke <paramref name="i"/> eines Rings im Modell.</summary>
+    private static Vector3 RingPunkt(Ring ring, int i)
+    {
+        var n = ring.R.Length;
+        var w = (((i % n) + n) % n) * MathF.Tau / n;
+        var r = ring.R[((i % n) + n) % n];
+        return new Vector3(MathF.Cos(w) * r, ring.Y, ring.MitteZ + (MathF.Sin(w) * r));
+    }
+
+    /// <summary>
+    /// Punkt auf einem Ring in jeder Richtung (Grad, 0 = links, 90 = vorn): auf der Strecke zwischen den beiden naechsten Ecken, so liegen Ecken,
+    /// die zwei Reihen teilen, immer genau aufeinander.
+    /// </summary>
+    private static Vector3 RingBei(Ring ring, float grad)
+    {
+        var t = ((grad % 360) + 360) % 360 / 360 * ring.R.Length;
+        var i = (int)MathF.Floor(t);
+        return RingPunkt(ring, i).Lerp(RingPunkt(ring, i + 1), t - i);
+    }
+
+    /// <summary>Wo ein Ring geschlossen ist: vorn von h bis 180 - h Grad, hinten von 180 + h bis 360 - h Grad (h = halbe Breite der Oeffnung).</summary>
+    private static (float Von, float Bis)[] Stuecke(Ring ring, Oeffnung o)
+    {
+        var h = o.Halb(ring.Y);
+        return [(h, 180 - h), (180 + h, 360 - h)];
+    }
+
+    /// <summary>Ecke <paramref name="n"/> von <paramref name="spalten"/> auf einem geschlossenen Stueck (Grad).</summary>
+    private static float Spalte((float Von, float Bis) st, int n, int spalten) => Mathf.Lerp(st.Von, st.Bis, n / (float)spalten);
+
+    /// <summary>Mitte eines Gewands in der Tiefe in jeder Hoehe (fuer "innen" der Huelle).</summary>
+    private static float MitteZ(List<Ring> ringe, float y) => y >= ringe[0].Y ? ringe[0].MitteZ : y <= ringe[^1].Y ? ringe[^1].MitteZ
+        : ringe.Zip(ringe.Skip(1)).Where(x => y <= x.First.Y && y >= x.Second.Y).Select(x => Mathf.Lerp(x.Second.MitteZ, x.First.MitteZ, (y - x.Second.Y) / (x.First.Y - x.Second.Y))).First();
+
+    /// <summary>
+    /// Der Stoff zwischen den Ringen als Huelle, mit den Aermeloeffnungen: jede Reihe teilt beide geschlossenen Stuecke in gleich viele Teile, so
+    /// laeuft der Rand der Oeffnung glatt schraeg von Ring zu Ring. Danach an jedem Rand einer Oeffnung eine Paspel.
+    /// </summary>
+    private static void Mantel(Former f, List<Ring> ringe, Oeffnung o, Func<int, Color> stoff, int nr, string name, string[] deckt, Color paspel, float metall)
+    {
+        var spalten = ringe[0].R.Length / 2;
+        f.Huelle(nr, name, deckt, p => new Vector3(0, p.Y, MitteZ(ringe, p.Y)));
+        for (var j = 0; j < ringe.Count - 1; j++)
+        {
+            var (oberer, unterer) = (Stuecke(ringe[j], o), Stuecke(ringe[j + 1], o));
+            for (var st = 0; st < 2; st++)
+            {
+                for (var c = 0; c < spalten; c++)
+                {
+                    f.Viereck(stoff(j), RingBei(ringe[j], Spalte(oberer[st], c, spalten)), RingBei(ringe[j + 1], Spalte(unterer[st], c, spalten)),
+                        RingBei(ringe[j + 1], Spalte(unterer[st], c + 1, spalten)), RingBei(ringe[j], Spalte(oberer[st], c + 1, spalten)));
+                }
+            }
+        }
+        f.OhneHuelle();
+        f.Metall = metall;
+        for (var j = 0; j < ringe.Count - 1; j++)
+        {
+            var (ho, hu) = (o.Halb(ringe[j].Y), o.Halb(ringe[j + 1].Y));
+            if (ho == 0 && hu == 0) { continue; }
+            foreach (var (go, gu) in new[] { (ho, hu), (180 - ho, 180 - hu), (180 + ho, 180 + hu), (360 - ho, 360 - hu) })
+            {
+                f.Stab(paspel, RingBei(ringe[j], go), RingBei(ringe[j + 1], gu), 0.006f, 4);
+            }
+        }
+        f.Metall = 0;
+    }
+
+    /// <summary>Ein schmales Band am oberen Rand, das schraeg nach aussen faellt (nur, wo der Ring geschlossen ist).</summary>
+    private static void Kragen(Former f, Ring oben, Oeffnung o, Color c)
+    {
+        var (mitte, spalten) = (new Vector3(0, oben.Y, oben.MitteZ), oben.R.Length / 2);
+        Vector3 K(float g) => RingBei(oben, g) + ((RingBei(oben, g) - mitte).Normalized() * 0.012f) + new Vector3(0, -0.025f, 0);
+        foreach (var stueck in Stuecke(oben, o))
+        {
+            for (var c2 = 0; c2 < spalten; c2++) { f.Viereck(c, RingBei(oben, Spalte(stueck, c2, spalten)), K(Spalte(stueck, c2, spalten)), K(Spalte(stueck, c2 + 1, spalten)), RingBei(oben, Spalte(stueck, c2 + 1, spalten))); }
+        }
+    }
+
+    /// <summary>
+    /// Zerrissener Saum am unteren Ring: wahlweise ein Band (<paramref name="band"/>, 3 cm), darunter Zacken bis <paramref name="lang"/>; nur wo der Ring
+    /// geschlossen ist.
+    /// </summary>
+    private static void RandSaum(Former f, Ring unten, Oeffnung o, Color? band, Color zacken, float lang, float metall)
+    {
+        var (mitte, spalten) = (new Vector3(0, unten.Y, unten.MitteZ), unten.R.Length / 2);
+        var tief = band is null ? 0 : 0.03f;
+        Vector3 S(float g) => ((RingBei(unten, g) - mitte) * 1.02f) + new Vector3(0, unten.Y - tief, unten.MitteZ);
+        foreach (var stueck in Stuecke(unten, o))
+        {
+            for (var c = 0; c < spalten; c++)
+            {
+                var (g0, g1) = (Spalte(stueck, c, spalten), Spalte(stueck, c + 1, spalten));
+                if (band is { } b) { f.Metall = metall; f.Viereck(b, RingBei(unten, g0), S(g0), S(g1), RingBei(unten, g1)); f.Metall = 0; }
+                var m = (S(g0) + S(g1)) / 2;
+                var zacke = lang * (0.55f + (0.45f * MathF.Abs(MathF.Sin(((stueck.Von > 90 ? spalten : 0) + c) * 2.3f))));
+                f.Dreieck(zacken, S(g0), new Vector3(m.X * 1.03f, m.Y - zacke, ((m.Z - unten.MitteZ) * 1.03f) + unten.MitteZ), S(g1));
+            }
+        }
+    }
+
+    /// <summary>
     /// Langes zerschlissenes Gewand des Engels in einem Stueck vom Hals bis unters Knie (ARK-67 F3: vorher Rock als Rohr und Stola als Drehkasten
     /// darueber, der Arm stach durch die Wand). Oben liegt es am Koerper an: je Hoehe und Richtung so weit wie der Koerper darunter plus 2 cm
-    /// (Hals, Brust, Schluesselbeine, Ruecken), damit ein Arm, der am Koerper haengt, draussen bleibt. An den Seiten hat es von der Achsel bis zur
-    /// Schulter je eine ovale Aermeloeffnung mit goldener Paspel (um die Achsel und dort, wo der Arm aus dem Rumpf kommt), durch die der Arm kommt.
-    /// Ab der Huefte geht es weich in den weiten Rock in Falten ueber, der den Beinen folgt. Goldener Rand am Kragen und am Saum.
+    /// (Hals, Brust, Schluesselbeine, Ruecken), damit ein Arm, der am Koerper haengt, draussen bleibt. An den Seiten je eine Aermeloeffnung
+    /// (<see cref="Aermel"/>) mit goldener Paspel, durch die der Arm kommt; die Schultern sind bedeckt. Ab der Huefte geht es weich in den weiten Rock
+    /// in Falten ueber, der den Beinen folgt. Goldener Rand am Kragen und am Saum.
     /// </summary>
     private static void Gewand(Former f, Func<string, int> k)
     {
         (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_02"), 1.0f, k("pelvis"));
         string[] oben = ["spine_02", "spine_03", "neck_01", "clavicle_l", "clavicle_r"];
-        f.Folgt = ["pelvis", "spine_01", .. oben];
+        f.Folgt = ["pelvis", "spine_01", .. oben, .. MitArm];
         f.Rock = (0.95f, 0.30f, 0.9f);
         string[] deckt = ["pelvis", "spine_01", .. oben, .. Beine];
-        const int Teile = 32;
-        const float Luft = 0.02f, Huefte = 0.95f, Oval = 0.85f, Falten = 0.10f;
-        // Ringe von oben nach unten: anliegend bis zur Huefte, dann Uebergang (bis 0,70 m) in den Rock
-        float[] anliegend = [1.56f, 1.52f, 1.48f, 1.44f, 1.40f, 1.36f, 1.32f, 1.28f, 1.24f, 1.20f, 1.15f, 1.10f, 1.05f, 1.00f, Huefte];
-        (float R, float Y)[] rock = [(0.19f, 0.82f), (0.20f, 0.70f), (0.23f, 0.45f), (0.25f, 0.30f)];
-        rock = f.Anpassen(rock, new Vector3(0, 0, -0.01f), Oval, ["pelvis", "spine_01", .. Beine], 0.04f, Falten);
-        var ringe = new List<(float Y, float MitteZ, float[] R)>();
-        foreach (var y in anliegend)
-        {
-            var nah = f.Koerperecken(y < 1.0f ? ["pelvis", "spine_01", .. Beine] : ["pelvis", "spine_01", .. oben]).Where(p => MathF.Abs(p.Y - y) < 0.03f).ToList();
-            var mz = (nah.Min(p => p.Z) + nah.Max(p => p.Z)) / 2;
-            var r = new float[Teile];
-            for (var i = 0; i < Teile; i++)
-            {
-                var w = i * MathF.Tau / Teile;
-                // weitester Punkt des Koerpers in dieser Richtung (Faecher von 1,5 Teilen nach beiden Seiten)
-                r[i] = nah.Where(p => MathF.Abs(Mathf.AngleDifference(MathF.Atan2(p.Z - mz, p.X), w)) < 1.5f * MathF.Tau / Teile)
-                    .Select(p => new Vector2(p.X, p.Z - mz).Length()).DefaultIfEmpty(0).Max();
-            }
-            for (var i = 0; i < Teile; i++) { if (r[i] == 0) { r[i] = MathF.Max(r[(i + Teile - 1) % Teile], r[(i + 1) % Teile]); } }
-            // glatt: erst das Groessere der Nachbarn (deckt), dann gemittelt
-            var g = Enumerable.Range(0, Teile).Select(i => MathF.Max(r[i], MathF.Max(r[(i + Teile - 1) % Teile], r[(i + 1) % Teile]))).ToArray();
-            ringe.Add((y, mz, [.. Enumerable.Range(0, Teile).Select(i => ((g[(i + Teile - 1) % Teile] + g[i] + g[(i + 1) % Teile]) / 3) + Luft)]));
-        }
-        // Uebergang und Rock: von der Form an der Huefte in den ovalen Rock (bei 0,70 m ganz Rock), der Stoff wird nach unten nie enger
-        var huefte = ringe[^1];
-        for (var j = 0; j < rock.Length; j++)
-        {
-            var (rr, y) = rock[j];
-            var t = Math.Clamp((Huefte - y) / (Huefte - 0.70f), 0, 1);
-            var falte = Falten * (j + 1) / rock.Length;
-            var mz = Mathf.Lerp(huefte.MitteZ, -0.01f, t);
-            var r = new float[Teile];
-            for (var i = 0; i < Teile; i++)
-            {
-                var w = i * MathF.Tau / Teile;
-                var oval = rr * Oval / MathF.Sqrt((Oval * Oval * MathF.Cos(w) * MathF.Cos(w)) + (MathF.Sin(w) * MathF.Sin(w)));
-                r[i] = MathF.Max(ringe[^1].R[i] * 0.95f, Mathf.Lerp(MathF.Max(huefte.R[i], oval), oval, t)) * (1 + (falte * MathF.Sin(w * 7)));
-            }
-            ringe.Add((y, mz, r));
-        }
-        Vector3 P(int ring, int i)
-        {
-            var (y, mz, r) = ringe[ring];
-            var w = (i % Teile) * MathF.Tau / Teile;
-            return new Vector3(MathF.Cos(w) * r[i % Teile], y, mz + (MathF.Sin(w) * r[i % Teile]));
-        }
-        // Punkt auf einem Ring in jeder Richtung (Grad, 0 = links, 90 = vorn): auf der Strecke zwischen den beiden naechsten Ecken des Rings, so
-        // liegen Ecken, die zwei Reihen teilen, immer genau aufeinander
-        Vector3 Q(int ring, float grad)
-        {
-            var t = ((grad % 360) + 360) % 360 / 360 * Teile;
-            var i = (int)MathF.Floor(t);
-            return P(ring, i).Lerp(P(ring, i + 1), t - i);
-        }
-        // Aermeloeffnungen: an jeder Seite ein Oval um die Achsel (Mitte 1,38 m Hoehe, 20 cm nach oben und unten, 55 Grad um die Seite). Je Ring
-        // ist das Gewand vorn von h bis 180 - h Grad und hinten von 180 + h bis 360 - h Grad geschlossen (h = halbe Breite der Oeffnung in dieser
-        // Hoehe); jede Reihe teilt beide Stuecke in gleich viele Teile, so laeuft der Rand der Oeffnung glatt schraeg von Ring zu Ring
-        static float Halb(float y)
-        {
-            var dy = (y - 1.38f) / 0.20f;
-            return MathF.Abs(dy) >= 1 ? 0 : 55f * MathF.Sqrt(1 - (dy * dy));
-        }
-        (float Von, float Bis)[] Stuecke(int ring) { var h = Halb(ringe[ring].Y); return [(h, 180 - h), (180 + h, 360 - h)]; }
-        const int Spalten = Teile / 2;
-        float MitteZ(float y) => y >= ringe[0].Y ? ringe[0].MitteZ : y <= ringe[^1].Y ? ringe[^1].MitteZ
-            : ringe.Zip(ringe.Skip(1)).Where(x => y <= x.First.Y && y >= x.Second.Y).Select(x => Mathf.Lerp(x.Second.MitteZ, x.First.MitteZ, (y - x.Second.Y) / (x.First.Y - x.Second.Y))).First();
-        float G((float Von, float Bis) st, int n) => Mathf.Lerp(st.Von, st.Bis, n / (float)Spalten);
-        f.Huelle(5, "Gewand", deckt, p => new Vector3(0, p.Y, MitteZ(p.Y)));
-        for (var j = 0; j < ringe.Count - 1; j++)
-        {
-            var (oberer, unterer) = (Stuecke(j), Stuecke(j + 1));
-            for (var st = 0; st < 2; st++)
-            {
-                for (var c = 0; c < Spalten; c++)
-                {
-                    f.Viereck(GewandStoff, Q(j, G(oberer[st], c)), Q(j + 1, G(unterer[st], c)), Q(j + 1, G(unterer[st], c + 1)), Q(j, G(oberer[st], c + 1)));
-                }
-            }
-        }
-        f.OhneHuelle();
-        // goldene Paspel an jedem Rand einer Oeffnung
+        const float Oval = 0.85f, Falten = 0.10f;
+        var ringe = Anliegend(f, 32, [1.56f, 1.52f, 1.48f, 1.44f, 1.40f, 1.36f, 1.32f, 1.28f, 1.24f, 1.20f, 1.15f, 1.10f, 1.05f, 1.00f, 0.95f],
+            ["pelvis", "spine_01", .. oben], ["pelvis", "spine_01", .. Beine], 0.02f);
+        var rock = f.Anpassen([(0.19f, 0.82f), (0.20f, 0.70f), (0.23f, 0.45f), (0.25f, 0.30f)], new Vector3(0, 0, -0.01f), Oval, ["pelvis", "spine_01", .. Beine], 0.04f, Falten);
+        RockDazu(ringe, rock, 0.95f, 0.70f, Oval, Falten);
+        var o = Aermel;
+        Mantel(f, ringe, o, _ => GewandStoff, 5, "Gewand", deckt, Gold, 0.5f);
         f.Metall = 0.5f;
-        for (var j = 0; j < ringe.Count - 1; j++)
-        {
-            var (ho, hu) = (Halb(ringe[j].Y), Halb(ringe[j + 1].Y));
-            if (ho == 0 && hu == 0) { continue; }
-            foreach (var (go, gu) in new[] { (ho, hu), (180 - ho, 180 - hu), (180 + ho, 180 + hu), (360 - ho, 360 - hu) })
-            {
-                f.Stab(Gold, Q(j, go), Q(j + 1, gu), 0.006f, 4);
-            }
-        }
-        // goldener Kragen: ein schmales Band, das vom oberen Rand schraeg nach aussen faellt (nur, wo das Gewand oben geschlossen ist)
-        var kragenMitte = new Vector3(0, ringe[0].Y, ringe[0].MitteZ);
-        Vector3 K(float g) => Q(0, g) + ((Q(0, g) - kragenMitte).Normalized() * 0.012f) + new Vector3(0, -0.025f, 0);
-        foreach (var stueck in Stuecke(0))
-        {
-            for (var c = 0; c < Spalten; c++) { f.Viereck(Gold, Q(0, G(stueck, c)), K(G(stueck, c)), K(G(stueck, c + 1)), Q(0, G(stueck, c + 1))); }
-        }
-        // goldener Saum unten, darunter die Zacken
-        var unten = ringe.Count - 1;
-        for (var i = 0; i < Teile; i++)
-        {
-            Vector3 S(int n) => ((P(unten, n) - new Vector3(0, ringe[unten].Y, ringe[unten].MitteZ)) * 1.02f) + new Vector3(0, ringe[unten].Y - 0.03f, ringe[unten].MitteZ);
-            f.Viereck(Gold, P(unten, i), S(i), S(i + 1), P(unten, i + 1));
-        }
+        Kragen(f, ringe[0], o, Gold);
         f.Metall = 0;
-        for (var i = 0; i < Teile; i++)
-        {
-            Vector3 S(int n) => ((P(unten, n) - new Vector3(0, ringe[unten].Y, ringe[unten].MitteZ)) * 1.02f) + new Vector3(0, ringe[unten].Y - 0.03f, ringe[unten].MitteZ);
-            var mitte = (S(i) + S(i + 1)) / 2;
-            var zacke = 0.16f * (0.55f + (0.45f * MathF.Abs(MathF.Sin(i * 2.3f))));
-            f.Dreieck(GewandStoff, S(i), new Vector3(mitte.X * 1.03f, mitte.Y - zacke, ((mitte.Z - ringe[unten].MitteZ) * 1.03f) + ringe[unten].MitteZ), S(i + 1));
-        }
+        RandSaum(f, ringe[^1], o, Gold, GewandStoff, 0.16f, 0.5f);
         (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
         // der Heiligenschein ist ein eigenes Netz (Schein()), das dem Kopf folgt, aber immer aufrecht steht (ARK-67 F8)
     }

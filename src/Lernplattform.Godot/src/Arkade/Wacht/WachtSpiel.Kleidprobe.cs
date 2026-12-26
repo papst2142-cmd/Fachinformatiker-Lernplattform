@@ -22,7 +22,7 @@ public sealed partial class WachtSpiel
     /// <summary>Was jeder Boss im Spiel tut: stehen, laufen und seine Angriffe (WachtAschling.Ausholen), der Engel kniet erschoepft.</summary>
     private static string[] KleidBewegungen(WachtBossArt art) => art switch
     {
-        WachtBossArt.Gloeckner => ["Zombie_Idle", WachtAschling.Gang, "Punch_Cross", "Spell_Double_Enter"],
+        WachtBossArt.Gloeckner => ["Zombie_Idle", WachtAschling.Gang, WachtAschling.GlockenHieb, "Spell_Double_Enter"],
         WachtBossArt.Donnerfuerst => ["Zombie_Idle", WachtAschling.Gang, "Spell_Simple_Shoot"],
         _ => ["Zombie_Idle", WachtAschling.Gang, "Spell_Simple_Shoot", "Spell_Double_Enter", WachtAschling.Erschoepft],
     };
@@ -34,7 +34,7 @@ public sealed partial class WachtSpiel
         aus.WriteLine("arm|hand;boss;bewegung;zeit;huelle;kanten_nah;durch_neu;tiefe_neu_cm;durch_alte_form_alle_huellen;tiefe_alte_form_cm");
         var fehler = new List<string>();
         var (summeNeu, summeAlt) = (0, 0);
-        var (armNeu, armAlt, handNeu, handAlt) = (0, 0, 0, 0);
+        var (armNeu, armAlt, handNeu, handAlt, handAltHaltung) = (0, 0, 0, 0, 0);
         foreach (var art in new[] { WachtBossArt.Gloeckner, WachtBossArt.Donnerfuerst, WachtBossArt.Engel })
         {
             var figur = _bild.BossFigur(art);
@@ -103,6 +103,30 @@ public sealed partial class WachtSpiel
                 }
                 aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"hand_am_koerper;{WachtWelt.Schluessel(art)};{bewegung};kleinster Abstand Hand zu Rumpf/Beinen {handNah * 100:0.0} cm;Hand-Ecken naeher als 3 cm (24 Zeitpunkte) {handUnter3}"));
             }
+            if (WachtAschling.ArmHaltung(art) is not null)
+            {
+                // ARK-69 Frage 1, Gegenprobe: dieselbe Kleidung mit der alten Armhaltung (Arme wie in der Bewegungsdatei); die Haende muessen dort durch den Stoff
+                WachtAschling.AlteHaltungFuerProbe = true;
+                var vorher = _bild.BossFigur(art);
+                WachtAschling.AlteHaltungFuerProbe = false;
+                AddChild(vorher);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var skAlt = vorher.ProbeTeile.Skelett;
+                foreach (var bewegung in KleidBewegungen(art))
+                {
+                    var (laenge, summe, tiefe) = (_bild.BewegungLaenge(bewegung), 0, 0f);
+                    for (var s = 0; s < 24; s++)
+                    {
+                        vorher.HaltungFuerProbe(bewegung, laenge * s / 24);
+                        var lage = Enumerable.Range(0, skAlt.GetBoneCount()).Select(skAlt.GetBoneGlobalPose).ToArray();
+                        var an = pruefNeu.ArmeMessen(lage, ruheInvers, grenze, arme.Hand);
+                        (summe, tiefe) = (summe + an.Values.Sum(x => x.Innen), MathF.Max(tiefe, an.Values.Select(x => x.Tiefe).DefaultIfEmpty(0).Max()));
+                    }
+                    handAltHaltung += summe;
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"hand_alte_haltung;{WachtWelt.Schluessel(art)};{bewegung};{summe};bis {tiefe * mass * 100:0.0} cm"));
+                }
+                vorher.QueueFree();
+            }
             if (art == WachtBossArt.Engel) { ScheinPruefen(aus, fehler, figur, sk, koerper, mass); }
             // wie weit ein Fuss je Schritt vor und zurueck geht (Schrittweite im Modell), fuer das Tempo der Gehbewegung
             foreach (var gang in new[] { "Jog_Fwd", "Zombie_Walk_Fwd" })
@@ -123,7 +147,8 @@ public sealed partial class WachtSpiel
         aus.WriteLine($"summe: neu {summeNeu} Durchstiche, alte Bindung (Gegenprobe) {summeAlt}");
         aus.WriteLine($"summe arme (Ober- und Unterarm): neu {armNeu} Kanten durch den Stoff, alte Form (Gegenprobe) {armAlt}");
         aus.WriteLine($"summe haende (Hand und Finger): neu {handNeu} Kanten durch den Stoff, alte Form {handAlt}");
-        aus.WriteLine(summeNeu == 0 && summeAlt > 0 && armNeu == 0 && armAlt > 0 && handNeu == 0 ? "ok: kein Durchstich, weder Arm noch Hand durch den Stoff, Gegenproben rot" : "FEHLER gesamt");
+        aus.WriteLine($"summe haende alte Armhaltung (Gegenprobe ARK-69, Bosse mit Gewand): {handAltHaltung} Kanten durch den Stoff");
+        aus.WriteLine(summeNeu == 0 && summeAlt > 0 && armNeu == 0 && armAlt > 0 && handNeu == 0 && handAltHaltung > 0 ? "ok: kein Durchstich, weder Arm noch Hand durch den Stoff, Gegenproben rot" : "FEHLER gesamt");
         GetTree().Quit();
     }
 

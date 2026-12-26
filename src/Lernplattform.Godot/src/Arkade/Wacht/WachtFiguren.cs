@@ -387,6 +387,13 @@ public sealed partial class WachtAschling : Node3D
         _haut.SetShaderParameter("hell", hell);
         _haut.SetShaderParameter("grau", grau);
         var ebenen = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
+        if (ArmHaltung(art) is { } haltung && !AlteHaltungFuerProbe)
+        {
+            // Bosse mit Gewand halten die Arme etwas vom Koerper weg, damit die Haende nie in den Rock greifen (ARK-69 Frage 1): eigene Bewegungen
+            _bibliothek = ArmeFrei(_skelett, _bibliothek, art, haltung);
+            _baum.RemoveAnimationLibrary("rpg");
+            _baum.AddAnimationLibrary("rpg", _bibliothek);
+        }
         _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett, _netz), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb });
         // Bosse gehen schwer im Schritt der Aschlinge statt zu joggen: beim Joggen schlagen Waden und Fersen so weit aus, dass weder Kutte noch Gewand
         // noch Umhang folgen (ARK-56 Fund 1, Kleidprobe). Das Tempo in Metern bleibt, nur die Bewegung ist eine andere
@@ -403,6 +410,65 @@ public sealed partial class WachtAschling : Node3D
         if (WachtBossGestalt.Beweglich(art) is not { } beweglich) { return; }
         _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? "hand_r" : "spine_03");
         AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
+    }
+
+    /// <summary>
+    /// Armhaltung der Bosse mit Gewand (Grad): so weit hebt jede Schulter den Oberarm seitlich vom Koerper weg (<c>Weg</c>) und nach vorn (<c>Vor</c>),
+    /// in jeder Bewegung zusaetzlich zu dem, was die Bewegungsdatei tut. In der Datei haengen die Haende in Ruhe, beim Zaubern und getroffen bis auf
+    /// 0,6 bis 1,1 cm an Beinen und Bauch (Kleidprobe AR-16); ein Rock mit Luft ueber den Beinen wird dort immer geschnitten. Ausgemessen mit der
+    /// Kleidprobe: 28 Grad weg und 16 nach vorn gibt Hand 0 fuer Engel und Gloeckner (14/6: Engel 692, Gloeckner 1 713 Kanten; 24/14: Gloeckner 76).
+    /// null = Arme wie in der Datei (Donnerfuerst: kein Gewand, sein Umhang liegt nur am Ruecken).
+    /// </summary>
+    public static (float Weg, float Vor)? ArmHaltung(WachtBossArt art) => art switch
+    {
+        WachtBossArt.Gloeckner or WachtBossArt.Engel => (28f, 16f),
+        _ => null,
+    };
+
+    /// <summary>Nur zum Pruefen (Kleidprobe, ARK-69): die Gegenprobe mit der alten Armhaltung (Arme wie in der Bewegungsdatei).</summary>
+    internal static bool AlteHaltungFuerProbe;
+
+    private static readonly Dictionary<WachtBossArt, AnimationLibrary> Haltungen = [];
+
+    /// <summary>
+    /// Die Bewegungen mit der Armhaltung des Bosses: jede Drehung der Oberarme bekommt vorweg eine Drehung in der Schulter (im Raum des Schluesselbeins
+    /// in Ruhe: um die Achse nach vorn vom Koerper weg, um die Achse zur Seite nach vorn). Ganz nur, solange der Oberarm haengt, waagerecht nicht mehr.
+    /// Nur die Spuren der beiden Oberarme aendern sich; einmal je Boss.
+    /// </summary>
+    private static AnimationLibrary ArmeFrei(Skeleton3D sk, AnimationLibrary quelle, WachtBossArt art, (float Weg, float Vor) haltung)
+    {
+        if (Haltungen.TryGetValue(art, out var fertig)) { return fertig; }
+        var modell = WachtBossGestalt.Modell(sk).Basis.Orthonormalized();
+        var (links, vorn) = (modell.X, modell.Z);
+        var oben = modell.Y;
+        var dreh = new Dictionary<string, (Quaternion Q, Basis Eltern, Vector3 Unterarm)>();
+        foreach (var (seite, s) in new[] { ("l", 1f), ("r", -1f) })
+        {
+            var arm = sk.FindBone("upperarm_" + seite);
+            var eltern = sk.GetBoneGlobalRest(sk.GetBoneParent(arm)).Basis.Orthonormalized();
+            // im Raum des Skeletts: erst seitlich weg (links um +vorn, rechts um -vorn), dann nach vorn (um die Achse nach links, Hand nach vorn)
+            var r = new Basis(links, -Mathf.DegToRad(haltung.Vor)) * new Basis(vorn, s * Mathf.DegToRad(haltung.Weg));
+            dreh[sk.GetBoneName(arm)] = ((eltern.Inverse() * r * eltern).GetRotationQuaternion(), eltern, sk.GetBoneRest(sk.FindBone("lowerarm_" + seite)).Origin.Normalized());
+        }
+        // ganz nur, wenn der Oberarm haengt: je hoeher er in der Bewegung steht (Ausholen, Hieb), desto weniger, waagerecht nichts mehr; sonst stiesse
+        // die Faust beim Glockenhieb in die Kapuze
+        float Haengt(Basis eltern, Quaternion lage, Vector3 unterarm) => Math.Clamp((eltern * new Basis(lage) * unterarm).Normalized().Dot(-oben) / 0.4f, 0, 1);
+        var neu = new AnimationLibrary();
+        foreach (var name in quelle.GetAnimationList())
+        {
+            var a = (Animation)quelle.GetAnimation(name).Duplicate();
+            for (var i = 0; i < a.GetTrackCount(); i++)
+            {
+                if (a.TrackGetType(i) != Animation.TrackType.Rotation3D || !dreh.TryGetValue(a.TrackGetPath(i).ToString().Split(':')[^1], out var d)) { continue; }
+                for (var k = 0; k < a.TrackGetKeyCount(i); k++)
+                {
+                    var lage = (Quaternion)a.TrackGetKeyValue(i, k);
+                    a.TrackSetKeyValue(i, k, (Quaternion.Identity.Slerp(d.Q, Haengt(d.Eltern, lage, d.Unterarm)) * lage).Normalized());
+                }
+            }
+            neu.AddAnimation(name, a);
+        }
+        return Haltungen[art] = neu;
     }
 
     /// <summary>
@@ -457,6 +523,12 @@ public sealed partial class WachtAschling : Node3D
 
     /// <summary>Gehen der Bosse mit Gewand und wie schnell diese Bewegung im Verhaeltnis zum Joggen vorankommt (Schrittweite durch Dauer, gemessen in der Kleidprobe: 1,09 zu 2,51).</summary>
     public const string Gang = "Zombie_Walk_Fwd";
+
+    /// <summary>
+    /// Bewegung des Gloeckners, wenn er die Glocke schwingt. Vorher Punch_Cross: dort stehen beide Faeuste als Deckung vor dem Kinn, in der Kapuze und vor der Brust (Kleidprobe AR-16: 643 Kanten der
+    /// Haende durch die Kapuze, auch mit der alten Armhaltung). Jetzt holt er mit einem Arm aus und schleudert die Glocke nach vorn (ARK-69).
+    /// </summary>
+    public const string GlockenHieb = "Spell_Simple_Shoot";
     private const float GangTempo = 1.091f / 2.506f;
     private float _gangTempo = 1;
 
@@ -469,7 +541,7 @@ public sealed partial class WachtAschling : Node3D
         var bewegung = angriff switch
         {
             // der Gloeckner schwingt die Glocke mit einem Hieb aus der Schulter; der Schwerthieb mit Ausfallschritt riss die Beine durch die Kutte
-            "glocke" => "Punch_Cross",
+            "glocke" => GlockenHieb,
             "welle" or "ruf" or "feuerkreis" => "Spell_Double_Enter",
             "blitz" or "federn" => "Spell_Simple_Shoot",
             _ => "",

@@ -573,7 +573,7 @@ public sealed partial class WachtSpiel
                 // Kampfhaltungen (ARK-56 Fund 1): je Boss zwei Bewegungen aus dem Kampf an der Stelle, an der sie am weitesten ausholen
                 (string, string, float)[] haltungen = boss.Art switch
                 {
-                    WachtBossArt.Gloeckner => [("glocke", "Punch_Cross", 0.45f), ("gehen", WachtAschling.Gang, 0.3f)],
+                    WachtBossArt.Gloeckner => [("glocke", WachtAschling.GlockenHieb, 0.45f), ("gehen", WachtAschling.Gang, 0.3f)],
                     WachtBossArt.Donnerfuerst => [("blitz", "Spell_Simple_Shoot", 0.5f), ("gehen", WachtAschling.Gang, 0.3f)],
                     _ => [("federn", "Spell_Simple_Shoot", 0.5f), ("erschoepft", WachtAschling.Erschoepft, 0.5f)],
                 };
