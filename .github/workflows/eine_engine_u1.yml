@@ -127,7 +127,7 @@ jobs:
     name: M1 Windows C (Starter ohne Fenster, Einzelstart, Schliessen)
     needs: export
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45   # EE-W28: ueber Vorbereitung + Probe 18 min + Aufraeumen 3 min, sonst geht das Protokoll verloren (BlobNotFound, Laeufe 51970262294, 51976603364)
     defaults:
       run:
         shell: bash
