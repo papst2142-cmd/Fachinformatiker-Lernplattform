@@ -31,7 +31,10 @@ void vertex() {
 }
 
 // OpenGL (Compatibility) nimmt alles, was ein Stoff ausgibt, als Bildschirmwerte und liefert Bilder mit source_color ungewandelt (ARK-63 2a,
-// gemessen in Meldung AR-15). Gerechnet wird in Lichtwerten, am Ende ausgeben(): dann zeigen Vulkan und OpenGL dasselbe.
+// gemessen in Meldung AR-15). Diese Stuecke sind aber durchsichtig: OpenGL mischt sie in Bildschirmwerten auf das fertige Bild, Vulkan in
+// Lichtwerten. Mit ausgeben() wurde der Schein in OpenGL 1,25- bis 1,31-mal heller als in Vulkan (Wachfeuer aus der Naehe, weisser Schleier),
+// ohne Umrechnung 0,93- bis 0,95-mal (AR-15). Genau gleich ginge nur mit einer Kopie des Bildes darunter (Kosten, Frage in AR-15); bis dahin
+// geben die Stuecke ihre Lichtwerte in beiden Darstellern unveraendert aus.
 vec3 lichtwert(vec3 c, bool bildschirm) {
 	return bildschirm ? mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)) : c;
 }
@@ -116,5 +119,5 @@ void fragment() {
 		ALBEDO = c * COLOR.a;
 		ALPHA = aussen * 0.35 * COLOR.a;
 	}
-	ALBEDO = ausgeben(ALBEDO, OUTPUT_IS_SRGB);
+	ALBEDO = ausgeben(ALBEDO, false);  // siehe oben: in beiden Darstellern Lichtwerte
 }

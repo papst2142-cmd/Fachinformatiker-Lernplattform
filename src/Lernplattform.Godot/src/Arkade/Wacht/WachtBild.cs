@@ -326,9 +326,16 @@ public sealed partial class WachtBild : Node3D
     /// <summary>Licht und Schatten nach Stufe, die Szene bleibt dieselbe.</summary>
     public void Grafik(ArkadeGrafik g)
     {
-        _mond.ShadowEnabled = g == ArkadeGrafik.Hoch;
-        // mit OpenGL zeichnet Godot fuer jedes Licht mit Schatten alles Beschienene noch einmal: dort wirft nur der Mond Schatten
-        _heldlicht.ShadowEnabled = g == ArkadeGrafik.Hoch && RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
+        // OpenGL (Compatibility) zeichnet jedes Licht mit Schatten in einem eigenen Durchgang und zaehlt ihn erst NACH der Umrechnung in
+        // Bildschirmwerte dazu: Mond mit Schatten plus Umgebungslicht ergab dort Bildschirmwert(Umgebung) + Bildschirmwert(Mond) statt
+        // Bildschirmwert(Umgebung + Mond), die Hallen wurden 1,2- bis 1,5-mal heller als in Vulkan (ARK-63, Meldung AR-15; auch mit Godots
+        // eigenem StandardMaterial3D gemessen). Ohne Schatten liegen alle Lichter im ersten Durchgang und beide Darsteller zeigen dasselbe.
+        // Darum werfen in OpenGL weder Mond noch Heldenlicht Schatten; das spart dort ausserdem den zweiten Durchgang.
+        // Gegenprobe: --wacht-gl-mondschatten laesst den Mond in OpenGL wieder Schatten werfen (Bossprobe zeigt dann die alte Helligkeit).
+        var gl = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
+        var mondGl = Array.IndexOf(OS.GetCmdlineUserArgs(), "--wacht-gl-mondschatten") >= 0;
+        _mond.ShadowEnabled = g == ArkadeGrafik.Hoch && (!gl || mondGl);
+        _heldlicht.ShadowEnabled = g == ArkadeGrafik.Hoch && !gl;
         _umgebung.GlowEnabled = g != ArkadeGrafik.Niedrig;
         _flecken = g != ArkadeGrafik.Hoch;
     }
