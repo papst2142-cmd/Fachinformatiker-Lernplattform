@@ -99,9 +99,11 @@ internal static class AppStil
     /// Zeilenabstand dazu (Godot setzt ihn auch nach der letzten Zeile: eine Zeile genau wie die App; mehrere Zeilen je ganze Zeile,
     /// die App rundet erst die Summe auf, darum je weitere Zeile hoechstens 1 Bildpunkt mehr).
     /// </summary>
-    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int grundgroesse, bool fett)
+    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int grundgroesse, bool fett) => SchriftRichTextGroesse(G(grundgroesse), fett);
+
+    /// <summary>Wie <see cref="SchriftRichText"/>, aber mit der wirklichen Groesse (LernText-Regel: verkleinerte Frage).</summary>
+    public static (Font Schrift, int Zeilenabstand) SchriftRichTextGroesse(int groesse, bool fett)
     {
-        var groesse = G(grundgroesse);
         var basis = fett ? LernThema.Fett : LernThema.Normal;
         var schluessel = (basis.GetInstanceId(), groesse);
         if (!VariantenRichText.TryGetValue(schluessel, out var w))

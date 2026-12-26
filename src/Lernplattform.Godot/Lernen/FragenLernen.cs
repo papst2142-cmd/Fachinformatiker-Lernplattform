@@ -107,11 +107,9 @@ internal sealed partial class FragenLernen : ScrollContainer
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             Text = TrainerTexte.StartHinweis,
         };
-        _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.G(AppStil.Gross));
-        var (frageSchrift, frageAbstand) = AppStil.SchriftRichText(AppStil.Gross, true);
-        _frage.AddThemeFontOverride("normal_font", frageSchrift);
         _frage.AddThemeColorOverride("default_color", F("text_soft"));
-        _frage.AddThemeConstantOverride("line_separation", frageAbstand);
+        FrageSchrift(AppStil.G(AppStil.Gross));
+        _frage.Resized += FrageGroesse;
         aufgabe.AddChild(_frage);
         aufgabe.AddChild(_optionen);
         _erklaerung = new LernText("", AppStil.Normal, false, F("text_dim"));   // App: LernText (lange Woerter bleiben ganz)
@@ -283,6 +281,36 @@ internal sealed partial class FragenLernen : ScrollContainer
     }
 
     private bool _frageAbgeglichen;
+    private int _frageGroesse;
+
+    /// <summary>Schrift der Frage in der wirklichen Groesse (Zeilenabstand neu, danach wieder gegen die App-Hoehe abgleichen).</summary>
+    private void FrageSchrift(int groesse)
+    {
+        _frageGroesse = groesse;
+        var (schrift, abstand) = AppStil.SchriftRichTextGroesse(groesse, true);
+        _frage.AddThemeFontSizeOverride("normal_font_size", groesse);
+        _frage.AddThemeFontOverride("normal_font", schrift);
+        _frage.AddThemeConstantOverride("line_separation", abstand);
+        _frageAbgeglichen = false;
+    }
+
+    /// <summary>
+    /// Die App zeigt die Frage als LernText ("Gross", halbfett): passt das laengste Wort nicht in die Zeile, wird nur die Frage so weit
+    /// verkleinert, dass es ganz bleibt, nie unter Stufe Normal (<see cref="GodotTeil.LernTextGroesse"/>).
+    /// </summary>
+    private void FrageGroesse()
+    {
+        if (_frage.Size.X <= 0)
+        {
+            return;
+        }
+        var g = GodotTeil.LernTextGroesse.Groesse(_frage.Text, _frage.Size.X, AppStil.G(AppStil.Gross), AppStil.Gross,
+            (w, n) => AppStil.Schrift(n, true).GetStringSize(w, HorizontalAlignment.Left, -1, n).X);
+        if (g != _frageGroesse)
+        {
+            FrageSchrift(g);
+        }
+    }
 
     /// <summary>
     /// EE-W5 Punkt 4: die Hoehe einer Zeile im RichTextLabel einmal gegen die App-Hoehe messen (Godot liefert die Inhaltshoehe) und
@@ -296,7 +324,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             return;
         }
         _frageAbgeglichen = true;
-        var soll = (int)AppStil.Schrift(AppStil.G(AppStil.Gross), true).GetHeight(AppStil.G(AppStil.Gross));
+        var soll = (int)AppStil.Schrift(_frageGroesse, true).GetHeight(_frageGroesse);
         var rest = soll - _frage.GetContentHeight();
         if (rest != 0)
         {
@@ -310,6 +338,7 @@ internal sealed partial class FragenLernen : ScrollContainer
         _punkte.Text = U.RichtigText;
         _uhr.Text = U.Uhr;
         _frage.Text = U.FrageText;
+        FrageGroesse();
         _erklaerung.Neu("");
         foreach (var k in _optionen.GetChildren())
         {
@@ -395,6 +424,7 @@ internal sealed partial class FragenLernen : ScrollContainer
         if (U.Weiter() is { } ergebnis)
         {
             _frage.Text = ergebnis.Text;
+            FrageGroesse();
             foreach (var k in _optionen.GetChildren())
             {
                 k.QueueFree();
