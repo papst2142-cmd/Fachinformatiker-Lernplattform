@@ -21,20 +21,177 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     /// <summary>A 1.67.6 (EE-W8 A1): <paramref name="kopfZusatz"/> steht rechts in der Kopfleiste vor Hilfe und Lupe (Knopf
     /// "Zurueck zur App", immer ohne Bildlauf sichtbar).</summary>
-    public LernRahmen(Palette p, Kopftitel kopf, Control seite, string? markiert = null, Control? kopfZusatz = null, Action? beenden = null)
+    public LernRahmen(Palette p, Kopftitel kopf, Control seite, string? markiert = null, Control? kopfZusatz = null, Action? beenden = null,
+        Kopftitel? kopfSchmal = null)
     {
         _p = p;
         _beenden = beenden;
         _kopfZusatz = kopfZusatz;
+        _kopfBreit = kopf;
+        _kopfSchmal = kopfSchmal ?? kopf;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddThemeConstantOverride("separation", 0);
-        AddChild(Seitenleiste(markiert));
+        _seitenleiste = Seitenleiste(markiert);
+        AddChild(_seitenleiste);
         var rechts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         rechts.AddThemeConstantOverride("separation", 0);
-        rechts.AddChild(Kopfleiste(kopf));
+        rechts.AddChild(Kopfleiste());
         seite.SizeFlagsVertical = SizeFlags.ExpandFill;
         rechts.AddChild(seite);
+        _untereLeiste = UntereLeiste(markiert ?? kopf.Id);
+        rechts.AddChild(_untereLeiste);
         AddChild(rechts);
+        AufbauWaehlen(1360);
+    }
+
+    /// <summary>Breite des Fensters, nicht der eigenen Flaeche: ist der Inhalt breiter als das Fenster, bliebe die eigene Breite stehen.</summary>
+    public override void _EnterTree()
+    {
+        var sicht = GetViewport();
+        sicht.SizeChanged += Neu;
+        Neu();
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= Neu;
+
+    private void Neu() => AufbauWaehlen(GetViewport().GetVisibleRect().Size.X);
+
+    private readonly Kopftitel _kopfBreit, _kopfSchmal;
+    private readonly Control _seitenleiste, _untereLeiste;
+    private Control _logo = null!;
+    private HFlowContainer _krumen = null!;
+    private MarginContainer _krumenRand = null!;
+    private HBoxContainer _kopfZeile = null!;
+    private VBoxContainer _kopfUnten = null!;
+    private MarginContainer? _zusatzHuelle;
+    private bool? _breit;
+
+    /// <summary>Schmaler Aufbau wie die App (MainView.AufbauWaehlen): unter 720 x Schriftfaktor keine Seitenleiste, dafuer die untere
+    /// Leiste und der Logo-Ring in der Kopfleiste; Brotkrumen kurz (Kopf am Handy).</summary>
+    public bool Breit => _breit ?? true;
+
+    /// <summary>MainView.BreitGrenze der App: 720 x Schriftfaktor.</summary>
+    public static double BreitGrenze => 720 * AppStil.Faktor;
+
+    private void AufbauWaehlen(float breite)
+    {
+        if (breite <= 0)
+        {
+            return;
+        }
+        var breit = breite >= BreitGrenze;
+        if (_breit != breit)
+        {
+            _breit = breit;
+            _seitenleiste.Visible = breit;
+            _untereLeiste.Visible = !breit;
+            _logo.Visible = !breit;
+            KrumenSetzen(breit ? _kopfBreit : _kopfSchmal);
+        }
+        KopfAnordnen(breite);
+    }
+
+    /// <summary>
+    /// MainView.KopfAnordnen der App: im schmalen Aufbau ab 160 % (Schrift.Gross) die Brotkrumen in einer eigenen Zeile unter Logo und
+    /// Symbolen (Rand 16/0/12/8), sonst daneben (Rand 16/6/12/6). Wie die App mit dem X (TitelNebenXZuLang) auch darunter, wenn der
+    /// laengste Teil neben den uebrigen Knoepfen nicht passt (in Godot steht dort "Zurueck zur App", Abweichung in
+    /// EE-Abweichungen_Godot.md).
+    /// </summary>
+    private void KopfAnordnen(float breite)
+    {
+        var unten = !Breit && (AppStil.Faktor >= 1.6 || KrumenZuLang(breite));
+        ZusatzAnordnen(breite, unten);
+        if (unten == (_krumenRand.GetParent() == _kopfUnten))
+        {
+            _kopfUnten.Visible = _kopfUnten.GetChildCount() > 0;
+            return;
+        }
+        _krumenRand.GetParent()?.RemoveChild(_krumenRand);
+        _krumenRand.AddThemeConstantOverride("margin_top", unten ? 0 : 6);
+        _krumenRand.AddThemeConstantOverride("margin_bottom", unten ? 8 : 6);
+        if (unten)
+        {
+            _kopfUnten.AddChild(_krumenRand);
+        }
+        else
+        {
+            _kopfZeile.AddChild(_krumenRand);
+            _kopfZeile.MoveChild(_krumenRand, 1);
+        }
+        _kopfUnten.Visible = _kopfUnten.GetChildCount() > 0;
+    }
+
+    /// <summary>
+    /// Nur Godot (der Knopf "Zurueck zur App" hat die App nicht): passt die Zeile mit Logo, Knopf und Symbolen im schmalen Aufbau nicht
+    /// ins Fenster (Stufe riesig bei 384), steht der Knopf links in der Zeile darunter (Rand 16, unten 5) ueber den Brotkrumen.
+    /// </summary>
+    private void ZusatzAnordnen(float breite, bool krumenUnten)
+    {
+        if (_zusatzHuelle is null)
+        {
+            return;
+        }
+        var belegt = 0f;
+        foreach (var c in _kopfZeile.GetChildren().OfType<Control>())
+        {
+            if (c != _krumenRand && c != _zusatzHuelle && c.Visible)
+            {
+                belegt += c.GetCombinedMinimumSize().X;
+            }
+        }
+        var unten = !Breit && krumenUnten && belegt + _zusatzHuelle.GetCombinedMinimumSize().X > breite + LayoutRegelnToleranz;
+        if (unten == (_zusatzHuelle.GetParent() == _kopfUnten))
+        {
+            return;
+        }
+        _zusatzHuelle.GetParent()?.RemoveChild(_zusatzHuelle);
+        _zusatzHuelle.AddThemeConstantOverride("margin_left", unten ? 16 : 0);
+        _zusatzHuelle.AddThemeConstantOverride("margin_right", unten ? 12 : 8);
+        _zusatzHuelle.AddThemeConstantOverride("margin_bottom", unten ? 5 : 0);
+        _zusatzHuelle.SizeFlagsHorizontal = unten ? SizeFlags.ShrinkBegin : SizeFlags.Fill;
+        if (unten)
+        {
+            _kopfUnten.AddChild(_zusatzHuelle);
+            _kopfUnten.MoveChild(_zusatzHuelle, 0);
+        }
+        else
+        {
+            _kopfZeile.AddChild(_zusatzHuelle);
+            _kopfZeile.MoveChild(_zusatzHuelle, _krumenRand.GetParent() == _kopfZeile ? 2 : 1);
+        }
+    }
+
+    private const float LayoutRegelnToleranz = 0.5f;
+
+    private bool KrumenZuLang(float breite)
+    {
+        var belegt = 16f + 12f;
+        foreach (var c in _kopfZeile.GetChildren().OfType<Control>())
+        {
+            if (c != _krumenRand && c.Visible)
+            {
+                belegt += c.GetCombinedMinimumSize().X;
+            }
+        }
+        var laengstes = _krumen.GetChildren().OfType<Control>().Select(c => c.GetCombinedMinimumSize().X).DefaultIfEmpty(0).Max();
+        return laengstes > breite - belegt;
+    }
+
+    private void KrumenSetzen(Kopftitel kopf)
+    {
+        foreach (var c in _krumen.GetChildren())
+        {
+            _krumen.RemoveChild(c);
+            c.QueueFree();
+        }
+        _krumen.AddChild(AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text")));
+        _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
+        if (kopf.Mitte is { } mitte)
+        {
+            _krumen.AddChild(AppStil.Zeile(mitte, AppStil.Klein, true, F("text")));
+            _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
+        }
+        _krumen.AddChild(AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent")));
     }
 
     private readonly Control? _kopfZusatz;
@@ -201,37 +358,117 @@ internal sealed partial class LernRahmen : HBoxContainer
         return k;
     }
 
-    /// <summary>Kopfleiste wie die App (bg, 56 hoch): Brotkrumen 12 fett (Seite in accent, "/" muted, Abstand 7), rechts Hilfe und Lupe (je 48, Symbol 24 text_dim, Rand rechts 6).</summary>
-    private Control Kopfleiste(Kopftitel kopf)
+    /// <summary>Kopfleiste wie die App (bg, 56 hoch): Brotkrumen 12 fett (Seite in accent, "/" muted, Abstand 7), rechts Hilfe und Lupe
+    /// (je 48, Symbol 24 text_dim, Rand rechts 6). Schmal links der Logo-Ring 30 (Rand 16/0/6/0) wie MainView.Logo der App.</summary>
+    private Control Kopfleiste()
     {
         // EE-W14 (Fund U1): die Kopfleiste waechst mit dem Knopf "Zurueck zur App" mit (je 5 Rand oben und unten wie bei Stufe normal,
-        // dort bleibt sie 56 hoch)
-        var hoehe = AppStil.KopfAltFuerGegenprobe ? 56 : Math.Max(56, AppStil.KnopfHoehe + 10);
-        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(0, hoehe) };
+        // dort bleibt sie 56 hoch); die App waechst mit der Schrift (56 x Faktor). Die 5 Rand gelten fuer die Zeile mit dem Knopf, auch
+        // wenn die Brotkrumen (schmal, ab 160 %) darunter stehen
+        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(0, AppStil.KopfAltFuerGegenprobe ? 56 : AppStil.M(56)) };
         leiste.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
-        var zeile = new HBoxContainer();
+        var stapel = new VBoxContainer();
+        stapel.AddThemeConstantOverride("separation", 0);
+        leiste.AddChild(stapel);
+        var zeile = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, AppStil.KopfAltFuerGegenprobe ? 0 : AppStil.KnopfHoehe + 10) };
         zeile.AddThemeConstantOverride("separation", 0);
-        leiste.AddChild(zeile);
-        var krumen = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        krumen.AddThemeConstantOverride("separation", 7);
-        krumen.AddChild(new Control { CustomMinimumSize = new Vector2(16 - 7, 0) });
-        krumen.AddChild(AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text")));
-        krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
-        if (kopf.Mitte is { } mitte)
-        {
-            krumen.AddChild(AppStil.Zeile(mitte, AppStil.Klein, true, F("text")));
-            krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
-        }
-        krumen.AddChild(AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent")));
-        zeile.AddChild(krumen);
+        stapel.AddChild(zeile);
+        _kopfZeile = zeile;
+        var logo = new MarginContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = false };
+        logo.AddThemeConstantOverride("margin_left", 16);
+        logo.AddThemeConstantOverride("margin_right", 6);
+        logo.AddChild(new LogoRing(_p, 30, 4, 10));
+        _logo = logo;
+        zeile.AddChild(logo);
+        _krumen = new HFlowContainer();
+        _krumen.AddThemeConstantOverride("h_separation", 7);
+        _krumen.AddThemeConstantOverride("v_separation", 1);
+        _krumenRand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _krumenRand.AddThemeConstantOverride("margin_left", 16);
+        _krumenRand.AddThemeConstantOverride("margin_right", 12);
+        _krumenRand.AddThemeConstantOverride("margin_top", 6);
+        _krumenRand.AddThemeConstantOverride("margin_bottom", 6);
+        _krumenRand.AddChild(_krumen);
+        zeile.AddChild(_krumenRand);
         if (_kopfZusatz is not null)
         {
-            zeile.AddChild(_kopfZusatz);
-            zeile.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
+            _zusatzHuelle = new MarginContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            _zusatzHuelle.AddThemeConstantOverride("margin_right", 8);
+            _zusatzHuelle.AddChild(_kopfZusatz);
+            zeile.AddChild(_zusatzHuelle);
         }
         zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe));
         zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche"));
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
+        _kopfUnten = new VBoxContainer { Visible = false };
+        _kopfUnten.AddThemeConstantOverride("separation", 0);
+        stapel.AddChild(_kopfUnten);
+        return leiste;
+    }
+
+    /// <summary>
+    /// Untere Leiste wie die App am Handy (Navigationsleisten.BaueUntereLeiste, Entwurf P12-271): gleich breite Spalten aus
+    /// <see cref="Navigation.Handy"/>, Flaeche sidebar, Strich 1 oben in border; je Spalte Rand oben 8 und unten 12, Pille
+    /// min(60 x f, 64) x 32 x min(f, 1,5) mit Symbol 24 x min(f, 1,35), Abstand 4 x f, Wort 11 x min(f, 1,5). Gewaehlt (die Seite oder
+    /// <see cref="Pruefungsteile.Eltern"/>): Pille in <see cref="Leistenpille"/>, Symbol accent, Wort text; sonst Symbol und Wort muted.
+    /// Nur Probe: die Spalten sind bedienbar (Fokus, Name), oeffnen aber noch keine Seiten.
+    /// </summary>
+    private Control UntereLeiste(string? markiert)
+    {
+        var f = (float)AppStil.Faktor;
+        var gewaehlt = markiert is null ? null
+            : Navigation.Handy.Any(e => e.Id == markiert) ? markiert : Pruefungsteile.Eltern(markiert, true);
+        var pilleFarbe = Color.FromHtml(Leistenpille.Farbe(_p));
+        var leiste = new PanelContainer { Visible = false };
+        leiste.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("sidebar"), BorderColor = F("border"), BorderWidthTop = 1 });
+        var raster = new HBoxContainer();
+        raster.AddThemeConstantOverride("separation", 0);
+        leiste.AddChild(raster);
+        var wortGroesse = (int)Math.Round(11 * Math.Min(f, 1.5f));
+        var symbolGroesse = (int)Math.Round(24 * Math.Min(f, 1.35f));
+        foreach (var punkt in Navigation.Handy)
+        {
+            var aktiv = punkt.Id == gewaehlt;
+            var k = new Button { AccessibilityName = punkt.Titel, FocusMode = FocusModeEnum.All, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = Vector2.Zero };
+            AppStil.Flaechen(k, new StyleBoxEmpty());
+            var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+            rand.AddThemeConstantOverride("margin_top", 8);
+            rand.AddThemeConstantOverride("margin_bottom", 12);
+            var spalte = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            spalte.AddThemeConstantOverride("separation", (int)Math.Round(4 * f));
+            rand.AddChild(spalte);
+            var pille = new PanelContainer
+            {
+                CustomMinimumSize = new Vector2(Math.Min(60 * f, 64), 32 * Math.Min(f, 1.5f)),
+                SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var form = new StyleBoxFlat { BgColor = aktiv ? pilleFarbe : Colors.Transparent };
+            form.SetCornerRadiusAll(999);
+            pille.AddThemeStyleboxOverride("panel", form);
+            pille.AddChild(new TextureRect
+            {
+                Texture = LernSymbol.Satz(punkt.Symbol, F(aktiv ? "accent" : "muted"), F("accent2"), aktiv ? pilleFarbe : F("sidebar"), symbolGroesse),
+                CustomMinimumSize = new Vector2(symbolGroesse, symbolGroesse),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+            spalte.AddChild(pille);
+            // gewaehlt: die App setzt das Wort halbfett, Godot hat nur normal und fett (Abweichung in EE-Abweichungen_Godot.md)
+            var wort = new Label { Text = punkt.Titel, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+            wort.AddThemeFontOverride("font", AppStil.Schrift(wortGroesse, aktiv));
+            wort.AddThemeFontSizeOverride("font_size", wortGroesse);
+            wort.AddThemeColorOverride("font_color", F(aktiv ? "text" : "muted"));
+            spalte.AddChild(wort);
+            k.AddChild(rand);
+            rand.SetAnchorsPreset(LayoutPreset.FullRect);
+            rand.MinimumSizeChanged += () => k.CustomMinimumSize = new Vector2(0, rand.GetCombinedMinimumSize().Y);
+            k.CustomMinimumSize = new Vector2(0, rand.GetCombinedMinimumSize().Y);
+            raster.AddChild(k);
+        }
         return leiste;
     }
 

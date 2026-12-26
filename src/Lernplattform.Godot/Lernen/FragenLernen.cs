@@ -20,7 +20,7 @@ internal sealed partial class FragenLernen : ScrollContainer
     private readonly Palette _p;
     private readonly Label _fortschritt, _punkte, _uhr, _pool, _anzahl;
     private readonly RichTextLabel _frage;
-    private readonly Label _erklaerung;
+    private readonly LernText _erklaerung;
     private readonly VBoxContainer _optionen = AppStil.Stapel(6);
     private readonly TextEdit _freitext = new();
     private readonly Button _einreichen, _abbrechen, _starten;
@@ -83,7 +83,7 @@ internal sealed partial class FragenLernen : ScrollContainer
 
         // Karte Fortschritt
         var kopf = new HBoxContainer();
-        _fortschritt = AppStil.Zeile(TrainerTexte.FortschrittLeer, AppStil.Normal, true, F("text_dim"));
+        _fortschritt = AppStil.Text(TrainerTexte.FortschrittLeer, AppStil.Normal, true, F("text_dim"));   // bricht um wie Schrift.Text der App (sonst bei riesig breiter als 384)
         _fortschritt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _punkte = AppStil.Zeile("", AppStil.Klein, false, F("muted"));
         _uhr = AppStil.Zeile(TrainerTexte.UhrLeer, AppStil.Normal, true, F("accent"));
@@ -114,7 +114,7 @@ internal sealed partial class FragenLernen : ScrollContainer
         _frage.AddThemeConstantOverride("line_separation", frageAbstand);
         aufgabe.AddChild(_frage);
         aufgabe.AddChild(_optionen);
-        _erklaerung = AppStil.Text("", AppStil.Normal, false, F("text_dim"));
+        _erklaerung = new LernText("", AppStil.Normal, false, F("text_dim"));   // App: LernText (lange Woerter bleiben ganz)
         // EE-W5 Punkt 4: wie die App immer sichtbar, auch leer (eine leere Zeile 17 hoch plus Abstand 10; vorher versteckt, die
         // Knoepfe darunter standen 27 Bildpunkte hoeher)
         aufgabe.AddChild(_erklaerung);
@@ -213,7 +213,9 @@ internal sealed partial class FragenLernen : ScrollContainer
     /// <summary>Aufklappliste "Thema" (LernTeile.Themenliste: Fluent ComboBox, mindestens 260 breit, card_alt, Rand 1, Ecken 4).</summary>
     private OptionButton Themenliste()
     {
-        var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = SizeFlags.ShrinkBegin, AccessibilityName = KartenTexte.Thema };
+        // wie die App (Pillen.Themenliste: MinWidth 260, MaxWidth 520): die Breite folgt dem gewaehlten Eintrag, nicht dem laengsten der
+        // Liste (Godots fit_to_longest_item machte die Seite bei 384 Punkten breiter als das Fenster)
+        var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = SizeFlags.ShrinkBegin, AccessibilityName = KartenTexte.Thema, FitToLongestItem = false };
         liste.AddItem(KartenTexte.Alle);
         foreach (var t in U.Themen)
         {
@@ -308,7 +310,7 @@ internal sealed partial class FragenLernen : ScrollContainer
         _punkte.Text = U.RichtigText;
         _uhr.Text = U.Uhr;
         _frage.Text = U.FrageText;
-        _erklaerung.Text = "";
+        _erklaerung.Neu("");
         foreach (var k in _optionen.GetChildren())
         {
             k.QueueFree();
@@ -382,7 +384,7 @@ internal sealed partial class FragenLernen : ScrollContainer
                 zeile.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), F(farbe), 1, 12, 10, 4));
             }
         }
-        _erklaerung.Text = a.Erklaerung;
+        _erklaerung.Neu(a.Erklaerung);
         _erklaerung.AddThemeColorOverride("font_color", F(a.Richtig ? "green" : "text_dim"));
         _punkte.Text = U.RichtigText;
         _einreichen.Text = a.Knopf;
@@ -398,7 +400,7 @@ internal sealed partial class FragenLernen : ScrollContainer
                 k.QueueFree();
             }
             _zeilen.Clear();
-            _erklaerung.Text = "";
+            _erklaerung.Neu("");
             _starten.Disabled = false;
             _abbrechen.Disabled = true;
             _einreichen.Disabled = true;
