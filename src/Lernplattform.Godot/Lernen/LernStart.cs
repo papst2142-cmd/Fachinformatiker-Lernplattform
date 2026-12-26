@@ -36,8 +36,28 @@ public partial class LernStart : Control
     /// <summary>Millisekunden seit dem Start des Prozesses.</summary>
     private double SeitStart => ProzessStart + _uhr.Elapsed.TotalMilliseconds;
 
+    // EE-W29 Punkt 2: erster Start dieses Prozesses (danach ist jeder Startbildschirm der Rueckweg aus der Stadt)
+    private static bool _prozessGestartet;
+    private static bool _weiterZurStadt;
+
     public override async void _Ready()
     {
+        // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
+        var ersterStart = !_prozessGestartet;
+        _prozessGestartet = true;
+        if (!StartSzene.LernStartBleibt(ersterStart, OS.GetCmdlineArgs(), ProbeArgumente.Lesen(), GodotSpiel.Haupt.LernProbeGewuenscht()))
+        {
+            _weiterZurStadt = true;
+            GD.Print("STARTSZENE weiter zur Stadt");
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, StartSzene.Stadt);
+            return;
+        }
+        if (ersterStart)
+        {
+            // die Stadt soll beim spaeteren "Spielen" nicht noch einmal hierher wechseln (Haupt._Ready)
+            GodotSpiel.Haupt._lernstartGezeigt = true;
+            GD.Print("STARTSZENE startbildschirm");
+        }
         BildProbe.Bereit();   // EE-W28 Punkt 3: nur mit LERNPLATTFORM_BILD_PROBE
         _args = ProbeArgumente.Lesen();
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,

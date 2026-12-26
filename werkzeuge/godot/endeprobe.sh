@@ -16,12 +16,17 @@
 # Zeilen: ENDEPROBE <art> <nr>: endet|HAENGT nach <ms> | rc | Zustand beim X; zum Schluss Spannweite und Zahl der Abstuerze (SL 641).
 # GU-45bj 2a: das Spiel laeuft mit --schlange-messen (meldet SCHLANGE voll|leer); das X kommt erst bei voller Schlange, und jeder Lauf
 # (Probe und Gegenprobe) zaehlt nur mit "GODOTENDE schlange=voll", sonst rot "Fall nicht getroffen" (vorher hing das vom Rechnertempo ab).
+# GU-45cj (SL 647, Lauf 51977498957 Probe 2 schlange=leer wartet_ms=49): "voll" war nur ein Augenblick, bis zum X war die Schlange
+# wieder leer. Das Spiel haelt sie jetzt mit --schlange-messen ab dem ersten "voll" bis zum X belegt (SchlangeHalten.cs, Zeile
+# "SCHLANGE halten"). Beleg je Lauf: "haltprobe" sendet das X absichtlich erst 1,5 s nach "voll" und muss trotzdem voll treffen;
+# "haltgegenprobe" (--schlange-ohne-halten, Stand vorher) wartet nach "voll" bis "SCHLANGE leer" und muss leer melden, sonst ist
+# der Beleg blind. Die Last-Probe laeuft ohne Halten (sie zaehlt Abstuerze, nicht die Schlange).
 set -uo pipefail
 G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}; B=${6:-3}; L=${7:-0}
 HIER=$(cd "$(dirname "$0")" && pwd)
 rm -rf "$aus"; mkdir -p "$aus"
 python3 -I "$HIER/fenster_x.py" atome > /dev/null || { echo "FEHLER: Atome nicht angelegt (python-xlib? Xvfb?)"; exit 1; }
-rot=0; zeiten=(); absturz=0; EINGABEN=0; declare -A rc139 resinuse
+rot=0; zeiten=(); absturz=0; EINGABEN=0; SPAET=0; WARTE_LEER=0; declare -A rc139 resinuse
 VORRAT="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Fachinformatiker Lernplattform Spiel"
 # Renderer wie der Grafikweg ihn fuer Vulkan schreibt (Haupt.Austausch WegFuerNaechstenStart): sonst bleibt ein frueherer Stand
 # (gl_compatibility) liegen. Wie die App ohne --rendering-driver starten: mit --rendering-driver vulkan nimmt Godot Forward+ statt Mobile
@@ -60,6 +65,14 @@ lauf() { # art nr schalter...
     kill -0 $pid 2>/dev/null || break
     sleep 0.05
   done
+  [ "$SPAET" -gt 0 ] && sleep "$(awk "BEGIN{print $SPAET/1000}")"
+  if [ "$WARTE_LEER" = 1 ]; then
+    for _ in $(seq 1 600); do
+      [ "$(grep -aoE '^SCHLANGE (voll|leer)' "$d/godot.log" | tail -n 1)" = "SCHLANGE leer" ] && break
+      kill -0 $pid 2>/dev/null || break
+      sleep 0.05
+    done
+  fi
   if [ "$EINGABEN" -gt 0 ]; then echo "ENDEPROBE $art $nr: $(python3 -I "$HIER/fenster_x.py" eingaben $pid "$EINGABEN" 2>&1 | tail -n 1)"; sleep 0.5; fi
   x=$(python3 -I "$HIER/fenster_x.py" schliessen $pid 2>&1 | tail -n 1)
   zust=$(grep -a LADEBILD "$d/godot.log" | tail -n 1 | grep -oE 'zustand=[a-z]+')
@@ -83,7 +96,7 @@ lauf() { # art nr schalter...
   fi
   # GU-45bj 2a: Probe und Gegenprobe zaehlen nur, wenn die Schlange beim X nachweislich voll war (sonst trifft der Lauf den Fall nicht)
   # (Last-Probe ausgenommen: dort zaehlt der Absturz nach vielen Eingaben, nicht die Schlange)
-  if [ "${art#last}" = "$art" ] && ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log"; then
+  if [ "${art#last}" = "$art" ] && [ "$art" != haltgegenprobe ] && ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log"; then
     echo "FEHLER: $art $nr: Fall nicht getroffen, Schlange beim X nicht voll ($(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1))"; rot=1
   fi
   pkill -9 -f -- "--austausch $d" 2>/dev/null
@@ -109,11 +122,24 @@ for i in $(seq 1 "$M"); do
   lauf gegenprobe "$i" --ende-ohne-leeren --ende-blocker
   [ "$LETZT" = HAENGT ] || { echo "FEHLER: Gegenprobe $i endete (ohne Leeren muss Godot haengen, sonst trifft die Probe den Fall nicht)"; rot=1; }
 done
+# GU-45cj: spaetes X mit Halten muss voll treffen; ohne Halten muss die Schlange vor dem X leer werden (Beleg nicht blind)
+SPAET=1500
+lauf haltprobe 1
+[ "$LETZT" = HAENGT ] && { echo "FEHLER: Haltprobe haengt"; rot=1; }
+grep -aq "^SCHLANGE halten" "$aus/haltprobe_1/godot.log" || { echo "FEHLER: Haltprobe ohne Zeile SCHLANGE halten"; rot=1; }
+SPAET=0; WARTE_LEER=1
+lauf haltgegenprobe 1 --schlange-ohne-halten
+WARTE_LEER=0
+if grep -aq "^GODOTENDE schlange=leer" "$aus/haltgegenprobe_1/godot.log"; then
+  echo "ENDEPROBE Halten-Gegenprobe OK: ohne Halten war die Schlange beim X leer ($(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$aus/haltgegenprobe_1/godot.log" | tail -n 1))"
+else
+  echo "FEHLER: Halten-Gegenprobe: ohne Halten blieb die Schlange voll, der Beleg ist blind"; rot=1
+fi
 EINGABEN=3000
 for i in $(seq 1 "$L"); do
-  lauf last "$i"
+  lauf last "$i" --schlange-ohne-halten
   case "$LETZT" in HAENGT|139) echo "FEHLER: Last-Probe $i: $LETZT"; rot=1;; esac
-  lauf last_ohne "$i" --ende-ohne-aufraeumen
+  lauf last_ohne "$i" --ende-ohne-aufraeumen --schlange-ohne-halten
 done
 EINGABEN=0
 if [ "$L" -gt 0 ]; then

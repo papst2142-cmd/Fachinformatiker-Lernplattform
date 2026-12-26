@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/layoutprobe.sh", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -297,3 +297,54 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
           script: bash werkzeuge/godot/u1_android_probe.sh aus/Lernplattform_Godot_x86_64.apk ausgabe/u1/Godot_als_App_x86_64.apk io.github.papst2142cmd.lernplattform.probe ausgabe/u1/m2
+
+  layoutprobe:
+    # Eine Engine U6 (Weisung GU-45ck, Nico 26.12.2026 19:41 "Jetzt, auch wenn rot"): Layoutpruefung der Lernseiten im Godot-Baum
+    # (Regeln 1-14 wie die App, 5 Schriftstufen x Wege Lernen/AP1 x Groessen schmal/Grenze/PC) und Messpunkte 400 ms, danach die
+    # Gegenprobe (muss die absichtlichen Fehler finden). Eigener Job in eine_engine_u1.yml (Absprache EE Teil 30), damit ein Rot die anderen Ergebnisse nicht verdeckt. Bekannt rot,
+    # bis die Lernseite den schmalen Aufbau hat (EE, U2); kein continue-on-error, kein Ueberspringen.
+    name: godot (Layoutpruefung und Messpunkte Lernseiten)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Layoutpruefung und Messpunkte (alle Stufen, Gegenprobe)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb > /dev/null
+          # Bildschirm groesser als 1360 x 880, sonst meldet die Probe "Groesse nicht erreicht"
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/godot/layoutprobe.sh "$GODOT" src/Lernplattform.Godot ausgabe/layoutprobe 2>&1 | tee ausgabe_layoutprobe.txt || true
+          # das Urteil faellt unten an der Zeile LAYOUTPROBE OK (erst alle Funde ins Protokoll)
+          # Funde je Lauf ins Protokoll (die Artefakte sind nicht ueberall lesbar)
+          for f in ausgabe/layoutprobe/*.funde.txt; do echo "== $(basename "$f"): $(grep -c 'FEHLER' "$f") Funde"; grep 'FEHLER' "$f" | cut -c1-220 | head -40 || true; done
+          grep -q "^LAYOUTPROBE OK" ausgabe_layoutprobe.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layoutprobe-funde
+          path: ausgabe/layoutprobe/
+          if-no-files-found: warn
