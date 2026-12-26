@@ -46,6 +46,8 @@ echo "PROZESSE $(adb shell ps -A -o NAME | tr -d '\r' | grep "^$PKG" | tr '\n' '
 adb shell setprop debug.lernplattform.u1 0
 adb logcat -d > "$AUS/logcat_neu.txt" 2>&1
 grep -aE "AndroidRuntime|FATAL|Unhandled" "$AUS/logcat_neu.txt" | head -n 20 | cut -c1-300
+# ohne U1DATEN: ganze Spur des Starts (Godot, .NET, nativer Absturz), nicht nur die letzten Zeilen
+[ -n "$zeile" ] || grep -aE "LPU1|godot|Godot|Fatal signal|DEBUG +:|libc +:|mono|dotnet|DOTNET|crash" "$AUS/logcat_neu.txt" | grep -v "GodotPluginRegistry" | head -n 120 | cut -c1-300
 [ -n "$zeile" ] || fehler "keine Zeile U1DATEN (Modul-Start nicht erreicht oder Absturz)"
 echo "$zeile" | sed 's/.*U1DATEN/U1DATEN/'
 adb logcat -d -s LPU1:I | tr -d '\r' | grep -E "U1FUND|U1ENDE" | sed 's/.*\(U1FUND\|U1ENDE\)/\1/'

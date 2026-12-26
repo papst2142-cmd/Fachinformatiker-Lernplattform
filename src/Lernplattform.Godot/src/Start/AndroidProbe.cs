@@ -31,6 +31,7 @@ internal static class AndroidProbe
             {
                 return;
             }
+            Schreiben("U1VOR Modul-Start erreicht, frage jetzt den App-Ordner");
             // Reihenfolge der Modul-Starts ist nicht festgelegt: die Anmeldung des App-Ordners zuerst (wiederholbar)
             AndroidAblage.Anmelden();
             var ordner = Ablage.Datenordner();
