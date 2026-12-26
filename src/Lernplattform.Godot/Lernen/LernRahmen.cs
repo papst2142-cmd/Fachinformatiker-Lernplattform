@@ -31,17 +31,82 @@ internal sealed partial class LernRahmen : HBoxContainer
         _kopfSchmal = kopfSchmal ?? kopf;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddThemeConstantOverride("separation", 0);
-        _seitenleiste = Seitenleiste(markiert);
+        _seitenleiste = Seitenleiste();
         AddChild(_seitenleiste);
-        var rechts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        rechts.AddThemeConstantOverride("separation", 0);
-        rechts.AddChild(Kopfleiste());
+        _rechts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _rechts.AddThemeConstantOverride("separation", 0);
+        _rechts.AddChild(Kopfleiste());
+        _seite = seite;
         seite.SizeFlagsVertical = SizeFlags.ExpandFill;
-        rechts.AddChild(seite);
-        _untereLeiste = UntereLeiste(markiert ?? kopf.Id);
-        rechts.AddChild(_untereLeiste);
-        AddChild(rechts);
+        _rechts.AddChild(seite);
+        _untereLeiste = UntereLeiste();
+        _rechts.AddChild(_untereLeiste);
+        AddChild(_rechts);
+        Markieren(markiert ?? kopf.Id);
+        _versionZeile.Visible = kopf.Id == Dashboard;
         AufbauWaehlen(1360);
+    }
+
+    /// <summary>
+    /// EE 31 (U2): Antippen einer Zeile der Seitenleiste, der unteren Leiste oder eines Kopf-Symbols (Hilfe "help", Lupe "search") mit
+    /// der Kennung wie in der App (Navigation.KopfPc, Seitenleiste, Navigation.Handy). Der Rahmen selbst oeffnet nichts.
+    /// </summary>
+    public event Action<string>? Oeffnen;
+
+    /// <summary>
+    /// EE 31 (U2): Seitenwechsel ohne Neubau des Rahmens (wie MainView.Zeige der App): die Seite tauschen, Brotkrumen (breit und schmal)
+    /// und Markierung beider Leisten setzen; die Versionszeile unter den Brotkrumen nur auf dem Dashboard wie die App. Die alte Seite
+    /// wird nur aus dem Baum genommen, nicht freigegeben (der Aufrufer darf sie wieder zeigen oder freigeben).
+    /// </summary>
+    public void SeiteSetzen(Control seite, Kopftitel kopf, string? markiert, Kopftitel? kopfSchmal = null)
+    {
+        if (seite != _seite)
+        {
+            var stelle = _seite.GetIndex();
+            _rechts.RemoveChild(_seite);
+            seite.SizeFlagsVertical = SizeFlags.ExpandFill;
+            _rechts.AddChild(seite);
+            _rechts.MoveChild(seite, stelle);
+            _seite = seite;
+        }
+        _kopfBreit = kopf;
+        _kopfSchmal = kopfSchmal ?? kopf;
+        KrumenSetzen(Breit ? _kopfBreit : _kopfSchmal);
+        _versionZeile.Visible = kopf.Id == Dashboard;
+        Markieren(markiert ?? kopf.Id);
+        KopfAnordnen(GetViewport()?.GetVisibleRect().Size.X ?? 1360);
+    }
+
+    /// <summary>Gezeigte Seite (fuer die Proben).</summary>
+    public Control Seite => _seite;
+
+    private const string Dashboard = "dashboard";
+    private Control _seite;
+    private readonly VBoxContainer _rechts;
+    private Label _versionZeile = null!;
+    private readonly Dictionary<string, (Button Knopf, LeistenZeile Zeile, TextureRect? Symbol, Label Text)> _seitenTeile = [];
+    private readonly Dictionary<string, (StyleBoxFlat Pille, TextureRect Symbol, Label Wort)> _untenTeile = [];
+
+    /// <summary>
+    /// Wie Navigationsleisten.Markiere der App: Seitenleiste = die Seite selbst oder ihr Eintrag aus <see cref="Pruefungsteile.Eltern"/>;
+    /// der Hauptpunkt traegt die Flaeche (auch fuer seinen Unterpunkt), der Unterpunkt wird fett in text. Untere Leiste ebenso mit
+    /// Eltern(id, unten).
+    /// </summary>
+    private void Markieren(string? id)
+    {
+        var seite = id is null ? "" : _seitenTeile.ContainsKey(id) ? id
+            : Pruefungsteile.Eltern(id, false) is { } e && _seitenTeile.ContainsKey(e) ? e : "";
+        var haupt = seite.Length > 0 && _seitenTeile[seite].Zeile.Art == LeistenArt.Unter ? Pruefungsteile.Oberpunkt(seite) ?? "" : seite;
+        foreach (var (kennung, teile) in _seitenTeile)
+        {
+            EintragStil(teile, teile.Zeile.Art == LeistenArt.Unter ? kennung == seite : kennung == haupt);
+        }
+        var unten = id is null ? "" : _untenTeile.ContainsKey(id) ? id
+            : Pruefungsteile.Eltern(id, true) is { } u && _untenTeile.ContainsKey(u) ? u : "";
+        foreach (var (kennung, teile) in _untenTeile)
+        {
+            UntenStil(kennung, teile, kennung == unten);
+        }
     }
 
     /// <summary>Breite des Fensters, nicht der eigenen Flaeche: ist der Inhalt breiter als das Fenster, bliebe die eigene Breite stehen.</summary>
@@ -56,7 +121,7 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     private void Neu() => AufbauWaehlen(GetViewport().GetVisibleRect().Size.X);
 
-    private readonly Kopftitel _kopfBreit, _kopfSchmal;
+    private Kopftitel _kopfBreit, _kopfSchmal;
     private readonly Control _seitenleiste, _untereLeiste;
     private Control _logo = null!;
     private HFlowContainer _krumen = null!;
@@ -210,7 +275,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         return (stufe + " " + v).Trim();
     }
 
-    private Control Seitenleiste(string? markiert)
+    private Control Seitenleiste()
     {
         var leiste = new PanelContainer { CustomMinimumSize = new Vector2(AppStil.M(244), 0) };   // waechst mit der Schrift wie die App (244 x Schrift.Normal / 14)
         var flaeche = new StyleBoxFlat { BgColor = F("sidebar"), BorderColor = F("border"), BorderWidthRight = 1 };
@@ -228,15 +293,14 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             // EE-W6 F6: wie die App (Navigationsleisten.Markiere) traegt der Hauptpunkt die Flaeche auch fuer seinen Unterpunkt, der
             // Unterpunkt selbst wird fett in text
-            obenStapel.AddChild(z.Art == LeistenArt.Gruppe ? Gruppenkopf(z.Titel)
-                : Eintrag(z, markiert is not null && (z.Id == markiert || (z.Art != LeistenArt.Unter && Pruefungsteile.Oberpunkt(markiert) == z.Id))));
+            obenStapel.AddChild(z.Art == LeistenArt.Gruppe ? Gruppenkopf(z.Titel) : Eintrag(z));
         }
         var unten = Rand(12, 8, 12, 12 - 1, out var untenStapel);   // Bildvergleich: auf App-Hoehe
         foreach (var z in Pruefungsteile.SeitenleisteUnten)
         {
-            untenStapel.AddChild(Eintrag(z, z.Id == markiert));
+            untenStapel.AddChild(Eintrag(z));
         }
-        var beenden = Eintrag(new LeistenZeile(LeistenArt.Eintrag, Pruefungsteile.Beenden, Navigation.ProgrammBeenden), false);
+        var beenden = Eintrag(new LeistenZeile(LeistenArt.Eintrag, Pruefungsteile.Beenden, Navigation.ProgrammBeenden), melden: false);
         beenden.Pressed += () =>
         {
             Godot.GD.Print("LERNPROBE knopf programm_beenden");
@@ -299,13 +363,11 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// Zeile wie die App: Hauptpunkt = Symbol 20 (Abstand links 9), 12 Abstand, Text 14 fett text, Rand oben/unten 7; gewaehlt
     /// Flaeche card_hi, Strich 3 links in accent, Symbol in accent. Unterpunkt = Text 13 text_dim, links 48, oben/unten 5.
     /// </summary>
-    private Button Eintrag(LeistenZeile z, bool gewaehlt)
+    private Button Eintrag(LeistenZeile z, bool melden = true)
     {
+        const bool gewaehlt = false;   // die Markierung setzt Markieren (EintragStil)
         var unter = z.Art == LeistenArt.Unter;
         var k = new Button { AccessibilityName = z.Titel, FocusMode = FocusModeEnum.All, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var flaeche = gewaehlt && !unter ? new StyleBoxFlat { BgColor = F("card_hi"), BorderColor = F("accent"), BorderWidthLeft = 3 } : new StyleBoxFlat { BgColor = Colors.Transparent };
-        flaeche.SetCornerRadiusAll(12);
-        AppStil.Flaechen(k, flaeche);
         var inhalt = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         inhalt.AddThemeConstantOverride("separation", 0);
         var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -315,6 +377,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         rand.AddThemeConstantOverride("margin_right", 8);
         rand.AddChild(inhalt);
         Label text;
+        TextureRect? symbolBild = null;
         if (unter)
         {
             text = AppStil.Text(z.Titel, 13, gewaehlt, F(gewaehlt ? "text" : "text_dim"));
@@ -330,6 +393,7 @@ internal sealed partial class LernRahmen : HBoxContainer
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
+            symbolBild = symbol;
             inhalt.AddChild(symbol);
             inhalt.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0), MouseFilter = MouseFilterEnum.Ignore });
             text = AppStil.Text(z.Titel, 14, true, F("text"));
@@ -355,7 +419,34 @@ internal sealed partial class LernRahmen : HBoxContainer
         // Button ordnet seine Kinder nicht: Mindesthoehe aus dem Inhalt (Text kann umbrechen)
         rand.MinimumSizeChanged += () => k.CustomMinimumSize = new Vector2(0, rand.GetCombinedMinimumSize().Y);
         k.CustomMinimumSize = new Vector2(0, rand.GetCombinedMinimumSize().Y);
+        var teile = (k, z, symbolBild, text);
+        EintragStil(teile, false);
+        if (melden && z.Id is { } id)
+        {
+            _seitenTeile[id] = teile;
+            k.Pressed += () => Oeffnen?.Invoke(id);
+        }
         return k;
+    }
+
+    /// <summary>Hervorhebung wie die App: Hauptpunkt gewaehlt card_hi, Strich 3 links accent, Symbol accent auf card_hi; Unterpunkt
+    /// gewaehlt fett in text, sonst normal in text_dim.</summary>
+    private void EintragStil((Button Knopf, LeistenZeile Zeile, TextureRect? Symbol, Label Text) t, bool gewaehlt)
+    {
+        var unter = t.Zeile.Art == LeistenArt.Unter;
+        var flaeche = gewaehlt && !unter ? new StyleBoxFlat { BgColor = F("card_hi"), BorderColor = F("accent"), BorderWidthLeft = 3 } : new StyleBoxFlat { BgColor = Colors.Transparent };
+        flaeche.SetCornerRadiusAll(12);
+        AppStil.Flaechen(t.Knopf, flaeche);
+        if (t.Symbol is not null)
+        {
+            t.Symbol.Texture = LernSymbol.Satz(Pruefungsteile.Symbole[t.Zeile.Id!], F(gewaehlt ? "accent" : "muted"), F("accent2"), F(gewaehlt ? "card_hi" : "sidebar"), AppStil.M(20));
+        }
+        if (unter)
+        {
+            AppStil.Schrift(t.Text, 13, gewaehlt);
+            t.Text.AddThemeConstantOverride("line_spacing", AppStil.MehrzeilenAusgleich(AppStil.G(13)));
+            t.Text.AddThemeColorOverride("font_color", F(gewaehlt ? "text" : "text_dim"));
+        }
     }
 
     /// <summary>Kopfleiste wie die App (bg, 56 hoch): Brotkrumen 12 fett (Seite in accent, "/" muted, Abstand 7), rechts Hilfe und Lupe
@@ -388,7 +479,12 @@ internal sealed partial class LernRahmen : HBoxContainer
         _krumenRand.AddThemeConstantOverride("margin_right", 12);
         _krumenRand.AddThemeConstantOverride("margin_top", 6);
         _krumenRand.AddThemeConstantOverride("margin_bottom", 6);
-        _krumenRand.AddChild(_krumen);
+        var titel = new VBoxContainer();
+        titel.AddThemeConstantOverride("separation", 1);
+        titel.AddChild(_krumen);
+        _versionZeile = AppStil.Zeile(Beschriftungen.Einsetzen(Navigation.Fusszeile, Version()), AppStil.Winzig, false, F("muted"));
+        titel.AddChild(_versionZeile);
+        _krumenRand.AddChild(titel);
         zeile.AddChild(_krumenRand);
         if (_kopfZusatz is not null)
         {
@@ -397,8 +493,8 @@ internal sealed partial class LernRahmen : HBoxContainer
             _zusatzHuelle.AddChild(_kopfZusatz);
             zeile.AddChild(_zusatzHuelle);
         }
-        zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe));
-        zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche"));
+        zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe, "help"));
+        zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search"));
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
         _kopfUnten = new VBoxContainer { Visible = false };
         _kopfUnten.AddThemeConstantOverride("separation", 0);
@@ -411,14 +507,11 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <see cref="Navigation.Handy"/>, Flaeche sidebar, Strich 1 oben in border; je Spalte Rand oben 8 und unten 12, Pille
     /// min(60 x f, 64) x 32 x min(f, 1,5) mit Symbol 24 x min(f, 1,35), Abstand 4 x f, Wort 11 x min(f, 1,5). Gewaehlt (die Seite oder
     /// <see cref="Pruefungsteile.Eltern"/>): Pille in <see cref="Leistenpille"/>, Symbol accent, Wort text; sonst Symbol und Wort muted.
-    /// Nur Probe: die Spalten sind bedienbar (Fokus, Name), oeffnen aber noch keine Seiten.
+    /// Antippen meldet <see cref="Oeffnen"/> mit der Kennung.
     /// </summary>
-    private Control UntereLeiste(string? markiert)
+    private Control UntereLeiste()
     {
         var f = (float)AppStil.Faktor;
-        var gewaehlt = markiert is null ? null
-            : Navigation.Handy.Any(e => e.Id == markiert) ? markiert : Pruefungsteile.Eltern(markiert, true);
-        var pilleFarbe = Color.FromHtml(Leistenpille.Farbe(_p));
         var leiste = new PanelContainer { Visible = false };
         leiste.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("sidebar"), BorderColor = F("border"), BorderWidthTop = 1 });
         var raster = new HBoxContainer();
@@ -428,7 +521,6 @@ internal sealed partial class LernRahmen : HBoxContainer
         var symbolGroesse = (int)Math.Round(24 * Math.Min(f, 1.35f));
         foreach (var punkt in Navigation.Handy)
         {
-            var aktiv = punkt.Id == gewaehlt;
             var k = new Button { AccessibilityName = punkt.Titel, FocusMode = FocusModeEnum.All, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = Vector2.Zero };
             AppStil.Flaechen(k, new StyleBoxEmpty());
             var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -443,26 +535,28 @@ internal sealed partial class LernRahmen : HBoxContainer
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
-            var form = new StyleBoxFlat { BgColor = aktiv ? pilleFarbe : Colors.Transparent };
+            var form = new StyleBoxFlat { BgColor = Colors.Transparent };
             form.SetCornerRadiusAll(999);
             pille.AddThemeStyleboxOverride("panel", form);
-            pille.AddChild(new TextureRect
+            var symbol = new TextureRect
             {
-                Texture = LernSymbol.Satz(punkt.Symbol, F(aktiv ? "accent" : "muted"), F("accent2"), aktiv ? pilleFarbe : F("sidebar"), symbolGroesse),
                 CustomMinimumSize = new Vector2(symbolGroesse, symbolGroesse),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
                 MouseFilter = MouseFilterEnum.Ignore,
-            });
+            };
+            pille.AddChild(symbol);
             spalte.AddChild(pille);
             // gewaehlt: die App setzt das Wort halbfett, Godot hat nur normal und fett (Abweichung in EE-Abweichungen_Godot.md)
             var wort = new Label { Text = punkt.Titel, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-            wort.AddThemeFontOverride("font", AppStil.Schrift(wortGroesse, aktiv));
             wort.AddThemeFontSizeOverride("font_size", wortGroesse);
-            wort.AddThemeColorOverride("font_color", F(aktiv ? "text" : "muted"));
             spalte.AddChild(wort);
+            var id = punkt.Id;
+            _untenTeile[id] = (form, symbol, wort);
+            UntenStil(id, _untenTeile[id], false);
+            k.Pressed += () => Oeffnen?.Invoke(id);
             k.AddChild(rand);
             rand.SetAnchorsPreset(LayoutPreset.FullRect);
             rand.MinimumSizeChanged += () => k.CustomMinimumSize = new Vector2(0, rand.GetCombinedMinimumSize().Y);
@@ -472,7 +566,21 @@ internal sealed partial class LernRahmen : HBoxContainer
         return leiste;
     }
 
-    private static Button Symbolknopf(Texture2D bild, string name)
+    /// <summary>Markierung einer Spalte der unteren Leiste wie Navigationsleisten.Markiere der App.</summary>
+    private void UntenStil(string id, (StyleBoxFlat Pille, TextureRect Symbol, Label Wort) t, bool aktiv)
+    {
+        var f = (float)AppStil.Faktor;
+        var pilleFarbe = Color.FromHtml(Leistenpille.Farbe(_p));
+        var symbolGroesse = (int)Math.Round(24 * Math.Min(f, 1.35f));
+        var wortGroesse = (int)Math.Round(11 * Math.Min(f, 1.5f));
+        var punkt = Navigation.Handy.First(e => e.Id == id);
+        t.Pille.BgColor = aktiv ? pilleFarbe : Colors.Transparent;
+        t.Symbol.Texture = LernSymbol.Satz(punkt.Symbol, F(aktiv ? "accent" : "muted"), F("accent2"), aktiv ? pilleFarbe : F("sidebar"), symbolGroesse);
+        t.Wort.AddThemeFontOverride("font", AppStil.Schrift(wortGroesse, aktiv));
+        t.Wort.AddThemeColorOverride("font_color", F(aktiv ? "text" : "muted"));
+    }
+
+    private Button Symbolknopf(Texture2D bild, string name, string id)
     {
         var k = new Button
         {
@@ -487,6 +595,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         var leer = new StyleBoxEmpty();
         leer.SetContentMarginAll(12);
         AppStil.Flaechen(k, leer);
+        k.Pressed += () => Oeffnen?.Invoke(id);
         return k;
     }
 }
