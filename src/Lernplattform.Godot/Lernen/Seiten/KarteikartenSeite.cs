@@ -11,7 +11,7 @@ namespace Lernplattform.GodotLernen.Seiten;
 /// U2 (EE-W31): Karteikarten wie Views/KarteikartenSeite der App. Ablauf und Texte aus <see cref="Karteikarten"/> (Core, schreibt ueber
 /// Zustand.Schreiber); drei Karten (Filter, Frage, Antwort) und die Knopfreihe Zurueck | Pruefen | Naechste wie die App.
 /// </summary>
-internal sealed partial class KarteikartenSeite : ScrollContainer
+internal sealed partial class KarteikartenSeite : ScrollContainer, ISeiteGeladen
 {
     private readonly Palette _p;
     private readonly VBoxContainer _liste;

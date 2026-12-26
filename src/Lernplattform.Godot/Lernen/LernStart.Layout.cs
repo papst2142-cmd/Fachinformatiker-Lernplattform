@@ -165,13 +165,8 @@ public partial class LernStart
     {
         foreach (var seite in wahl.Gebaut)
         {
-            var geladen = seite switch
-            {
-                DashboardSeite d => d.Geladen,
-                KarteikartenSeite k => k.Geladen,
-                _ => Task.CompletedTask,
-            };
-            await geladen;
+            // jede Seite mit Hintergrund-Laden meldet es ueber ISeiteGeladen (EE: keine Liste je Seite mehr noetig)
+            await (seite is ISeiteGeladen g ? g.Geladen : Task.CompletedTask);
         }
         await Bild();
         await Bild();

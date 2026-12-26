@@ -279,7 +279,14 @@ internal sealed partial class AnteilFeld : Control
                 }
             }
         }
-        DrawRect(r, farbe, false, 1);
+        Rand(r, farbe);
+    }
+
+    /// <summary>Stift 1 der App mittig auf der Kante: am Bild der App ein halb deckender Rand auf der Kante.</summary>
+    private void Rand(Rect2 r, Color farbe)
+    {
+        var halb = farbe with { A = farbe.A * 0.5f };
+        DrawRect(r, halb, false, 1);
     }
 
     public override void _Draw()
@@ -364,6 +371,7 @@ internal sealed partial class AnteilFeld : Control
             if (name == FortschrittTexte.AnteilRichtig)
             {
                 DrawRect(feld, richtig);
+                Rand(feld, richtig);
             }
             else
             {

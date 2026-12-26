@@ -33,17 +33,9 @@ internal static class SeitenProbe
         var baum = wirt.GetTree();
         if (rahmen.FindChild("*", true, false) is not null)
         {
-            foreach (var d in AlleSeiten(rahmen).OfType<DashboardSeite>())
+            foreach (var g in AlleSeiten(rahmen).OfType<ISeiteGeladen>())
             {
-                await d.Geladen;
-            }
-            foreach (var k in AlleSeiten(rahmen).OfType<KarteikartenSeite>())
-            {
-                await k.Geladen;
-            }
-            foreach (var f in AlleSeiten(rahmen).OfType<FortschrittSeite>())
-            {
-                await f.Geladen;
+                await g.Geladen;
             }
         }
         await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);

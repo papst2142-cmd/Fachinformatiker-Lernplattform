@@ -4,6 +4,12 @@ using Lernplattform.Core.Texte;
 
 namespace Lernplattform.GodotLernen.Seiten;
 
+/// <summary>Seite, die ihre Werte im Hintergrund laedt (Proben und Layoutpruefung warten darauf).</summary>
+internal interface ISeiteGeladen
+{
+    Task Geladen { get; }
+}
+
 /// <summary>
 /// U2 (EE-W31): Seitenwechsel des Lernteils wie <c>MainView.Zeige</c> der App: jede Seite wird beim ersten Oeffnen gebaut und danach
 /// behalten (beim Wiederzeigen nur aufgefrischt: Dashboard <c>Neu</c>, Karteikarten <c>Gezeigt</c>). Ein Fachbereich aus dem Dashboard

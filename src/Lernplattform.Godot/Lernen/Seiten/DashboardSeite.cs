@@ -13,7 +13,7 @@ namespace Lernplattform.GodotLernen.Seiten;
 /// Aktivitaeten und Kalender, AP1/AP2-Themen; breit (DashboardAnordnung.Breit) paarweise nebeneinander, sonst untereinander.
 /// Hinweiskarten (Fachrichtungs-Paket) folgen mit U4 (Pakete).
 /// </summary>
-internal sealed partial class DashboardSeite : ScrollContainer
+internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
 {
     private static readonly bool Pc = OS.GetName() != "Android";
     private static readonly (string A, string B)[] RingFarben = [("accent", "purple"), ("purple", "accent2"), ("blue", "accent"), ("accent2", "orange")];

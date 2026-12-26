@@ -17,7 +17,7 @@ namespace Lernplattform.GodotLernen.Seiten;
 /// Historie der Sessions, Pruefungen mit schwachen Themen und "Jetzt üben". Gerechnet wird im Hintergrund; beim erneuten Zeigen nur,
 /// wenn sich Lernstand, Einstellungen oder der Tag geaendert haben (wie die App, Weisung L-46 3a).
 /// </summary>
-internal sealed partial class FortschrittSeite : ScrollContainer
+internal sealed partial class FortschrittSeite : ScrollContainer, ISeiteGeladen
 {
     private readonly Palette _p;
     private readonly Func<List<(string Quelle, List<string> Schluessel)>, Task> _ueben;
