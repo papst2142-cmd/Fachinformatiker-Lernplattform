@@ -18,9 +18,9 @@ public sealed class GodotLernTextTests
     [Fact]
     public void LangesWort_VerkleinertBisEsPasst()
     {
-        var g = LernTextGroesse.Groesse("AP1 · Prüfungsfragen", 318, 35, 14, Breite);
-        Assert.True(Breite("Prüfungsfragen", g) <= 318);
-        Assert.True(Breite("Prüfungsfragen", g + 1) > 318);
+        var g = LernTextGroesse.Groesse("AP1 · Prüfungsfragen", 250, 35, 14, Breite);
+        Assert.True(g < 35 && Breite("Prüfungsfragen", g) <= 250);
+        Assert.True(Breite("Prüfungsfragen", g + 1) > 250);
     }
 
     [Fact]
