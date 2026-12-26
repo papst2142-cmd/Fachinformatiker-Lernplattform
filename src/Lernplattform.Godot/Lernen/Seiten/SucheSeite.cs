@@ -85,7 +85,7 @@ internal sealed partial class SucheSeite : ScrollContainer
     {
         var feld = new LineEdit { PlaceholderText = SucheTexte.Feld, AccessibilityName = SucheTexte.Feld, CustomMinimumSize = new Vector2(0, 32), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         AppStil.Schrift(feld, AppStil.Normal, false);
-        var rand = p.Hell ? new Color(0, 0, 0, 0.45f) : new Color(1, 1, 1, 0.45f);
+        var rand = p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
         var normal = AppStil.Kasten(AppStil.F(p, "card"), rand, 1, 4, 10, 5);
         var fokus = AppStil.Kasten(p.Hell ? Colors.White : Colors.Black, AppStil.Akzent(), 2, 4, 9, 4);
         feld.AddThemeStyleboxOverride("normal", normal);
@@ -94,7 +94,7 @@ internal sealed partial class SucheSeite : ScrollContainer
         var text = AppStil.F(p, "text");
         feld.AddThemeColorOverride("font_color", text);
         feld.AddThemeColorOverride("caret_color", text);
-        feld.AddThemeColorOverride("font_placeholder_color", AppStil.F(p, "muted"));
+        feld.AddThemeColorOverride("font_placeholder_color", p.Hell ? new Color(0, 0, 0, 0.3f) : new Color(1, 1, 1, 0.3f));
         return feld;
     }
 

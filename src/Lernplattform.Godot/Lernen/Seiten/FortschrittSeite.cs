@@ -508,12 +508,7 @@ internal sealed class AbdeckungKarte
     private Control Balken(AbdeckungWert wert, string farbe)
     {
         var balken = new ProgressBar { MinValue = 0, MaxValue = 100, Value = wert.Wert ?? 0, ShowPercentage = false, CustomMinimumSize = new Vector2(40, 6), Visible = wert.Wert is not null };
-        var grund = new StyleBoxFlat { BgColor = AppStil.F(_p, "card_hi") };
-        grund.SetCornerRadiusAll(3);
-        var voll = new StyleBoxFlat { BgColor = AppStil.F(_p, farbe) };
-        voll.SetCornerRadiusAll(3);
-        balken.AddThemeStyleboxOverride("background", grund);
-        balken.AddThemeStyleboxOverride("fill", voll);
+        LernTeile.Balken(balken, _p, farbe);
         return balken;
     }
 

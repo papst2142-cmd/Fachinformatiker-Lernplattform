@@ -88,6 +88,9 @@ internal sealed class Seitenwahl
             case FortschrittSeite f when gebaut:
                 f.Gezeigt();
                 break;
+            case NotizblockSeite n when gebaut:
+                n.Gezeigt();
+                break;
             case SucheSeite s:
                 s.Fokus();
                 break;
@@ -143,6 +146,21 @@ internal sealed class Seitenwahl
         GD.Print("SEITEN fehlt Ueben " + quelle);
     }
 
+    /// <summary>
+    /// Notizblock "Üben"/"Jetzt üben" wie NotizblockUebenAsync der App: Karteikarten mit den Fragen der Liste; Pruefungsfragen,
+    /// Szenarien und Testprojekte folgen mit U3 (bis dahin Zeile "SEITEN fehlt").
+    /// </summary>
+    private void NotizblockUeben(string quelle, List<object> schluessel, object? erste)
+    {
+        if (quelle == Core.Lernen.Quellen.Karte)
+        {
+            Zeige("cards");
+            (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Ueben(schluessel.Cast<string>());
+            return;
+        }
+        GD.Print("SEITEN fehlt Notizblock " + quelle);
+    }
+
     /// <summary>"Rundgang starten" (Hilfe); der Rundgang haengt sich hier an.</summary>
     public event Action? RundgangStarten;
 
@@ -163,6 +181,7 @@ internal sealed class Seitenwahl
             "help" => new HilfeSeite(_p, () => RundgangStarten?.Invoke()),
             "search" => new SucheSeite(_p, TrefferOeffnen),
             "progress" => new FortschrittSeite(_p, JetztUebenAsync),
+            "notebook" => new NotizblockSeite(_p, NotizblockUeben),
             _ => null,
         };
         if (seite is not null)

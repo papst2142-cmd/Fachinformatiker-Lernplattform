@@ -76,6 +76,46 @@ internal static class LernTeile
         return liste;
     }
 
+    /// <summary>
+    /// Einzeiliges Feld der App (Fluent-TextBox, Notizblock-Suche): card_alt, Rand 1 (60 % text wie die Themenliste), Ecken 4, Innenabstand
+    /// 10/5, Hoehe 32, Schrift Normal; links ausgerichtet, so breit wie Platzhalter oder Text (mindestens, hoechstens), im Fokus Rand 2 Akzent.
+    /// </summary>
+    public static LineEdit Feld(Palette p, string platzhalter, int mindestens, int hoechstens)
+    {
+        var feld = new LineEdit { PlaceholderText = platzhalter, AccessibilityName = platzhalter, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        AppStil.Schrift(feld, AppStil.Normal, false);
+        var rand = p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
+        var normal = AppStil.Kasten(AppStil.F(p, "card_alt"), rand, 1, 4, 10, 5);
+        feld.AddThemeStyleboxOverride("normal", normal);
+        feld.AddThemeStyleboxOverride("read_only", normal);
+        feld.AddThemeStyleboxOverride("focus", AppStil.Kasten(p.Hell ? Colors.White : Colors.Black, AppStil.Akzent(), 2, 4, 9, 4));
+        feld.AddThemeColorOverride("font_color", AppStil.F(p, "text"));
+        feld.AddThemeColorOverride("caret_color", AppStil.F(p, "text"));
+        // am Bild der App gemessen: Platzhalter 30 % Schwarz ueber card_alt (Fluent)
+        feld.AddThemeColorOverride("font_placeholder_color", p.Hell ? new Color(0, 0, 0, 0.3f) : new Color(1, 1, 1, 0.3f));
+        void Breite()
+        {
+            var schrift = AppStil.Schrift(AppStil.Normal, false);
+            var text = string.IsNullOrEmpty(feld.Text) ? platzhalter : feld.Text;
+            var b = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, AppStil.G(AppStil.Normal)).X + 22 + 2;
+            feld.CustomMinimumSize = new Vector2(Mathf.Clamp(Mathf.Ceil(b), mindestens, hoechstens), 32);
+        }
+        feld.TextChanged += _ => Breite();
+        Breite();
+        return feld;
+    }
+
+    /// <summary>ProgressBar der App (Hoehe 6): Spur card_hi, Fuellung in der Farbe.</summary>
+    public static void Balken(ProgressBar balken, Palette p, string farbe)
+    {
+        var grund = new StyleBoxFlat { BgColor = AppStil.F(p, "card_hi") };
+        grund.SetCornerRadiusAll(3);
+        var voll = new StyleBoxFlat { BgColor = AppStil.F(p, farbe) };
+        voll.SetCornerRadiusAll(3);
+        balken.AddThemeStyleboxOverride("background", grund);
+        balken.AddThemeStyleboxOverride("fill", voll);
+    }
+
     /// <summary>Mehrzeiliges Eingabefeld der App (TextBox AcceptsReturn, MinHeight 110, card_alt, text).</summary>
     public static TextEdit Eingabe(Palette p, string name, int hoehe = 110)
     {
@@ -122,8 +162,12 @@ internal sealed partial class PillenReihe : MarginContainer
         Waehle(gewaehlt);
     }
 
+    /// <summary>Gewaehlter Wert (Pillen.Wert der App).</summary>
+    public string Wert { get; private set; } = "";
+
     public void Waehle(string wert)
     {
+        Wert = wert;
         foreach (var (w, k, v) in _pillen)
         {
             var aktiv = w == wert;
