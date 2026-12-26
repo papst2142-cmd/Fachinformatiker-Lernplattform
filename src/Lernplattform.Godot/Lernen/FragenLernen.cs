@@ -107,7 +107,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             Text = TrainerTexte.StartHinweis,
         };
-        _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.Gross);
+        _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.G(AppStil.Gross));
         var (frageSchrift, frageAbstand) = AppStil.SchriftRichText(AppStil.Gross, true);
         _frage.AddThemeFontOverride("normal_font", frageSchrift);
         _frage.AddThemeColorOverride("default_color", F("text_soft"));
@@ -294,7 +294,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             return;
         }
         _frageAbgeglichen = true;
-        var soll = (int)AppStil.Schrift(AppStil.Gross, true).GetHeight(AppStil.Gross);
+        var soll = (int)AppStil.Schrift(AppStil.G(AppStil.Gross), true).GetHeight(AppStil.G(AppStil.Gross));
         var rest = soll - _frage.GetContentHeight();
         if (rest != 0)
         {

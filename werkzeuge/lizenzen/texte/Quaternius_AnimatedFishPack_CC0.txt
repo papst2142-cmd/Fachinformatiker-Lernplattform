@@ -1,0 +1,5 @@
+Quelle: Paketseite https://quaternius.com/packs/animatedfish.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite 5575315d4ce999398ca459dbe1f8179d1e69606073d3c52dd5d5451cf6d940b7. Die Seite nennt fuer "Animated Fish Pack" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Dem Paket selbst liegt keine Lizenzdatei bei (arkade/arkade_lichtleiter/modelle/HERKUNFT.md). Verwendet fuer die Fische Fish1 bis Fish3 mit der Bewegung Swim im Arkade-Spiel Lichtleiter. Hinweis: Die allgemeine Lizenzseite https://quaternius.com/license.html zeigt seit 28.08.2026 eine eigene Lizenz von Quaternius (Quaternius Asset License, QAL v1.0, "Last updated: 8/28/2026"); dieses Paket nennt auf seiner eigenen Seite weiterhin CC0 (Seite am 26.12.2026 erneut geprueft, gleiche Pruefsumme). Verwendet wird nur der schon genutzte Stand; neue Quaternius-Teile kommen nicht dazu.
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

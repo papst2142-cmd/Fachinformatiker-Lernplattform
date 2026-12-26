@@ -29,7 +29,7 @@ internal static class LernThema
         var fest = Schrift("JetBrainsMono-Regular.ttf");
         Normal = Schrift("Roboto-Regular.ttf", fest);
         Fett = Schrift("Roboto-Bold.ttf", fest);
-        var t = new Theme { DefaultFont = Normal, DefaultFontSize = 14 };
+        var t = new Theme { DefaultFont = Normal, DefaultFontSize = AppStil.G(AppStil.Normal) };   // EE-W11 U1: mit der Schriftstufe
         foreach (var art in (string[])["Label", "Button", "LineEdit", "TextEdit", "RichTextLabel"])
         {
             t.SetColor(art == "RichTextLabel" ? "default_color" : "font_color", art, Farbe(p, "text"));

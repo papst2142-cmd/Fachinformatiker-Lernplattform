@@ -1,0 +1,269 @@
+using System.Globalization;
+using System.Text.Json;
+using Godot;
+using Lernplattform.GodotSpiel.Figuren;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade;
+
+/// <summary>
+/// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
+/// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
+/// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
+/// </summary>
+public partial class Wirt : Control
+{
+    private string[] _angaben = [];
+    private string _kennung = "";
+    private Label _text = null!;
+    private CenterContainer _schirm = null!;
+    private Button _knopf = null!;
+    private string? _paket;
+    private double _seitZeile;
+    private int _bilder;
+    private double _laengstes;
+    private ArkadeGeraet? _geraet;
+    private AudioEffectRecord? _aufnahme;
+
+    public override void _Ready()
+    {
+        _angaben = OS.GetCmdlineUserArgs();
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Protokoll("FEHLER ohne Fang: " + e.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, e) => Protokoll("FEHLER in Aufgabe: " + e.Exception);
+        _paket = Wert("--paket") ?? PaketDaneben();
+        _kennung = Wert("--kennung") ?? PaketKennung(_paket) ?? ErsteKennung() ?? "";
+        Protokoll($"Start {Time.GetDatetimeStringFromSystem()} {_kennung}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorName()}, "
+            + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
+            + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}, "
+            + $"Controller [{string.Join(", ", Input.GetConnectedJoypads().Select(Input.GetJoyName))}], Beruehrungsbildschirm {(DisplayServer.IsTouchscreenAvailable() ? "ja" : "nein")}");
+        // SetAnchorsPreset allein behaelt die Groesse 0: der Text laege oben links statt in der Mitte
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        _schirm = new CenterContainer();
+        AddChild(_schirm);
+        _schirm.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var kasten = new VBoxContainer { CustomMinimumSize = new(560, 0) };
+        kasten.AddThemeConstantOverride("separation", 24);
+        _schirm.AddChild(kasten);
+        _text = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _text.AddThemeFontSizeOverride("font_size", 26);
+        kasten.AddChild(_text);
+        _knopf = new Button { Text = "Noch einmal spielen", CustomMinimumSize = new(0, 64), Visible = false };
+        _knopf.AddThemeFontSizeOverride("font_size", 24);
+        _knopf.Pressed += Starten;
+        kasten.AddChild(_knopf);
+        if (Wert("--pegel") is not null)
+        {
+            _aufnahme = new AudioEffectRecord { Format = AudioStreamWav.FormatEnum.Format16Bits };
+            AudioServer.AddBusEffect(0, _aufnahme);
+            _aufnahme.SetRecordingActive(true);
+            ArkadeTon.Aus = Hat("--pegel-alt");
+        }
+        // das Schliessen uebernimmt ArkadeEnde, siehe dort
+        GetTree().AutoAcceptQuit = false;
+        Starten();
+    }
+
+    private void Starten()
+    {
+        var szene = $"res://arkade/{_kennung}/start.tscn";
+        if (_paket is { } ordner)
+        {
+            var befund = ArkadeLader.Laden(ordner, _kennung, Wert("--app") ?? "1.67.3");
+            GD.Print($"WIRT Paket {befund.Status}: {befund.Grund}");
+            if (befund.Status != ArkadeStatus.Bereit)
+            {
+                Zeigen(befund.Text, false);
+                return;
+            }
+            szene = befund.Kopf!.Startszene;
+        }
+        if (Hat("--nur-pruefen"))
+        {
+            ArkadeEnde.Beenden(GetTree());
+            return;
+        }
+        var kontext = new ArkadeKontext
+        {
+            Kennung = _kennung,
+            Speicherort = $"user://arkade/{_kennung}/",
+            // ein PC mit Beruehrungsbildschirm oder Stifttablett bleibt ein PC: dort zielt die Maus
+            Touch = Hat("--touch") || (OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable()),
+            Ton = Hat("--stumm") ? 0 : 1,
+            Musik = Hat("--stumm") ? 0 : 1,
+            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
+            Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag"),
+            Protokoll = Protokoll,
+        };
+        var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
+        {
+            s.ErfolgErreicht += e => GD.Print("WIRT Erfolg " + e);
+            // erst nach dem laufenden Bild: ein Spiel darf sich auch schon beim Starten beenden
+            s.Beendet += p => Callable.From(() => Fertig(s, p)).CallDeferred();
+        });
+        // solange gespielt wird, ist der Startbildschirm weg: auch leer finge er sonst Klicks ab (Weisung ARK-10)
+        _schirm.Visible = Hat("--klickprobe-alt");
+        _knopf.Visible = false;
+        _text.Text = "";
+        if (spiel?.GetNodeOrNull<ArkadeGeraet>("Geraet") is { } geraet)
+        {
+            geraet.Gewechselt += () => Protokoll("Bedient mit " + geraet.Jetzt);
+            _geraet = geraet;
+        }
+        if (spiel is null)
+        {
+            GD.Print("WIRT Startszene fehlt: " + szene);
+            Zeigen("Das Spiel lässt sich nicht starten (Startszene fehlt).", false);
+        }
+        else if (Hat("--klickprobe"))
+        {
+            Klickprobe();
+        }
+    }
+
+    /// <summary>
+    /// Kommt die Maus ueberall beim Spiel an? Faehrt ein Raster ueber das ganze Fenster ab und fragt Godot, wer dort die Klicks bekaeme.
+    /// <c>--klickprobe-alt</c> laesst den leeren Startbildschirm liegen (Gegenprobe).
+    /// </summary>
+    private async void Klickprobe()
+    {
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        var (gross, alle, gefangen) = (GetViewport().GetVisibleRect().Size, 0, new List<Vector2>());
+        for (var x = 10f; x < gross.X; x += 20)
+        {
+            for (var y = 10f; y < gross.Y; y += 20)
+            {
+                GetViewport().PushInput(new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) }, true);
+                alle++;
+                if (GetViewport().GuiGetHoveredControl() is { } c && (c == this || c == _schirm || _schirm.IsAncestorOf(c)))
+                {
+                    gefangen.Add(new(x, y));
+                }
+            }
+        }
+        var bereich = gefangen.Count == 0 ? "" : $", von {gefangen.Aggregate((a, b) => a.Min(b)) - new Vector2(10, 10)} bis {gefangen.Aggregate((a, b) => a.Max(b)) + new Vector2(10, 10)}";
+        GD.Print($"KLICKPROBE {(gefangen.Count == 0 ? "gut" : "FEHLER")}: der Startbildschirm faengt {gefangen.Count} von {alle} Punkten{bereich}");
+        ArkadeEnde.Beenden(GetTree());
+    }
+
+    /// <summary>Jede Sekunde eine Zeile: Bilder, laengstes Bild, Speicher und wie viele Grafik-Programme der Treiber bisher bauen musste.</summary>
+    public override void _Process(double delta)
+    {
+        if (_aufnahme is not null && Wert("--pegel") is { } wav && Time.GetTicksMsec() > double.Parse(Wert("--dauer") ?? "30", CultureInfo.InvariantCulture) * 1000)
+        {
+            _aufnahme.SetRecordingActive(false);
+            _aufnahme.GetRecording().SaveToWav(wav);
+            _aufnahme = null;
+            ArkadeEnde.Beenden(GetTree());
+        }
+        _bilder++;
+        _laengstes = Math.Max(_laengstes, delta);
+        _seitZeile += delta;
+        if (_seitZeile < 1)
+        {
+            return;
+        }
+        static double Zahl(Performance.Monitor m) => Performance.GetMonitor(m);
+        var gebaut = Zahl(Performance.Monitor.PipelineCompilationsCanvas) + Zahl(Performance.Monitor.PipelineCompilationsMesh) + Zahl(Performance.Monitor.PipelineCompilationsSurface)
+            + Zahl(Performance.Monitor.PipelineCompilationsDraw) + Zahl(Performance.Monitor.PipelineCompilationsSpecialization);
+        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Zahl(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
+            + $"Grafik {Zahl(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Zahl(Performance.Monitor.ObjectNodeCount):0}, Objekte {Zahl(Performance.Monitor.ObjectCount):0}, "
+            + $"Maus {(_geraet is not null && IsInstanceValid(_geraet) && _geraet.Maus ? "zielt" : "aus")}, gebaut {gebaut:0}, Aufraeumen {GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
+        (_bilder, _laengstes, _seitZeile) = (0, 0, 0);
+    }
+
+    public override void _Notification(int was)
+    {
+        if (was == NotificationWMCloseRequest)
+        {
+            Protokoll("Fenster wird geschlossen");
+            ArkadeEnde.Beenden(GetTree());
+        }
+        else if (was == NotificationApplicationFocusOut || was == NotificationApplicationFocusIn)
+        {
+            Protokoll(was == NotificationApplicationFocusIn ? "Fenster vorn" : "Fenster nicht mehr vorn");
+        }
+        else if (was == NotificationExitTree)
+        {
+            Protokoll("Ende (ordentlich)");
+        }
+    }
+
+    private static void Protokoll(string zeile) => GD.Print(string.Create(CultureInfo.InvariantCulture, $"PROTOKOLL {Time.GetTicksMsec() / 1000.0:0.000} {zeile}"));
+
+    /// <summary>Der Mann aus der Stadt in Spielgroesse, Teile unveraendert, immer die Nahfassung (der Fernfassung fehlen aus der Naehe Stiefel). In der App baut sie das Spiel.</summary>
+    private static Node3D Stadtfigur(string kleidung)
+    {
+        var f = FigurModell.Bauen("mann", kleidung, "kurz", false, fern: false);
+        f.Wurzel.Scale = Vector3.One * f.Skala;
+        // Haar und Brauen sind grau gemalt und werden wie in der Stadt eingefaerbt (hier braun)
+        foreach (var netz in f.Haar.Concat(f.Haut))
+        {
+            for (var i = 0; i < netz.Mesh.GetSurfaceCount(); i++)
+            {
+                if (netz.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && m.ResourceName.Contains("Hair", StringComparison.Ordinal))
+                {
+                    var braun = (StandardMaterial3D)m.Duplicate();
+                    braun.AlbedoColor = new Color("6b4a33") / (141f / 255f);
+                    netz.SetSurfaceOverrideMaterial(i, braun);
+                }
+            }
+        }
+        return f.Wurzel;
+    }
+
+    private void Fertig(ArkadeSpiel spiel, int punkte)
+    {
+        GD.Print("WIRT Beendet " + punkte);
+        spiel.QueueFree();
+        Zeigen($"Spiel beendet. Punkte: {punkte}", true);
+    }
+
+    private void Zeigen(string text, bool nochmal)
+    {
+        _schirm.Visible = true;
+        _text.Text = text;
+        _knopf.Visible = nochmal;
+        if (nochmal)
+        {
+            _knopf.GrabFocus();
+        }
+        if (Hat("--nur-pruefen"))
+        {
+            ArkadeEnde.Beenden(GetTree());
+        }
+    }
+
+    private bool Hat(string name) => _angaben.Contains(name);
+
+    private string? Wert(string name)
+    {
+        var i = Array.IndexOf(_angaben, name);
+        return i >= 0 && i + 1 < _angaben.Length ? _angaben[i + 1] : null;
+    }
+
+    /// <summary>Im Testprogramm liegt das Paket neben dem Programm; im Editor gibt es keins.</summary>
+    private static string? PaketDaneben()
+    {
+        var ordner = Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? "", "paket");
+        return File.Exists(Path.Combine(ordner, ArkadePaket.KopfDatei)) ? ordner : null;
+    }
+
+    private static string? PaketKennung(string? ordner)
+    {
+        try
+        {
+            using var kopf = ordner is null ? null : JsonDocument.Parse(File.ReadAllText(Path.Combine(ordner, ArkadePaket.KopfDatei)));
+            return kopf?.RootElement.GetProperty("kennung").GetString();
+        }
+        catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    private static string? ErsteKennung() =>
+        DirAccess.Open("res://arkade")?.GetDirectories().FirstOrDefault(d => ResourceLoader.Exists($"res://arkade/{d}/start.tscn"));
+}

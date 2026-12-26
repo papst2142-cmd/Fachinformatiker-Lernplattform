@@ -1,0 +1,274 @@
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade;
+
+/// <summary>
+/// Gemeinsame Eingabe der Arkade-Spiele (Weisung ARK-2): Tastatur, Controller und Bildschirmknoepfe loesen dieselben Godot-Aktionen aus
+/// (<see cref="ArkadeBelegung"/>). Gilt nur, solange ein Spiel laeuft: <see cref="Einrichten"/> merkt sich, was es hinzufuegt, und
+/// <see cref="Aufraeumen"/> nimmt genau das wieder weg. Aktionen, die die Stadt schon hat (Patch 2a), behalten ihren Knopf.
+/// </summary>
+public static class ArkadeEingabe
+{
+    private static readonly List<string> NeueAktionen = [];
+    private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
+    private static IReadOnlyDictionary<string, string> _fingerNamen = new Dictionary<string, string>();
+    private const string LinkerStickHoch = "Stick hoch";
+    private static string _controllerZielt = LinkerStickHoch;
+
+    public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
+    {
+        Aufraeumen();
+        foreach (var (id, vorgabe, knopf) in ArkadeBelegung.Aufgaben)
+        {
+            var neu = Aktion(id);
+            foreach (var taste in (ArkadeBelegung.NurArkade(id) ? null : tasten?.Invoke(id)) ?? vorgabe)
+            {
+                TasteDazu(id, taste);
+            }
+            if (!neu)
+            {
+                continue;
+            }
+            KnopfDazu(id, knopf);
+        }
+        foreach (var (id, achse, richtung) in ArkadeBelegung.Sticks)
+        {
+            // Geh-Aktionen der Stadt (Patch 2a) behalten ihren Stick; alles, was hier neu ist, bekommt ihn
+            if (Aktion(id) || NeueAktionen.Contains(id))
+            {
+                InputMap.ActionSetDeadzone(id, 0.05f);
+                Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = richtung, Device = -1 });
+            }
+        }
+        // Menues mit Godot-Knoepfen: Steuerkreuz und Stick hat Godot schon belegt, A (waehlen) und B (zurueck) nicht
+        Ereignis("ui_accept", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });
+        Ereignis("ui_cancel", new InputEventJoypadButton { ButtonIndex = JoyButton.B, Device = -1 });
+    }
+
+    /// <summary>
+    /// Anderer Controller-Knopf nur fuer dieses Spiel (Namen wie in <see cref="ArkadeBelegung.Aufgaben"/>), nach <see cref="Einrichten"/>.
+    /// Der bisherige Knopf der Aktion, auch einer der Stadt, liegt so lange beiseite und kommt mit <see cref="Aufraeumen"/> zurueck.
+    /// </summary>
+    public static void Knopf(string aufgabe, string knopf)
+    {
+        BeiseiteLegen(aufgabe, e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight }));
+        KnopfDazu(aufgabe, knopf);
+    }
+
+    /// <summary>
+    /// Andere Taste nur fuer dieses Spiel (Namen wie die Tastenbelegung), z. B. wenn zwei seiner Aufgaben ab Werk dieselbe haben; sonst wie
+    /// <see cref="Knopf"/>. <see cref="ArkadeBelegung.Doppelt"/> mit <see cref="Womit"/> findet solche Zusammenstoeße.
+    /// </summary>
+    public static void Taste(string aufgabe, string taste)
+    {
+        BeiseiteLegen(aufgabe, e => e is InputEventKey);
+        TasteDazu(aufgabe, taste);
+    }
+
+    private static void BeiseiteLegen(string aufgabe, Func<InputEvent, bool> welche)
+    {
+        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(welche))
+        {
+            InputMap.ActionEraseEvent(aufgabe, e);
+            if (!NeueEreignisse.Remove((aufgabe, e)))
+            {
+                Beiseite.Add((aufgabe, e));
+            }
+        }
+    }
+
+    private static void TasteDazu(string aufgabe, string taste)
+    {
+        var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
+        if (code != Key.None)
+        {
+            Ereignis(aufgabe, new InputEventKey { Keycode = code, Device = -1 });
+        }
+        else if (taste.Length > 0)
+        {
+            GD.PushWarning($"Arkade: Taste {taste} fuer {aufgabe} ist unbekannt");
+        }
+    }
+
+    /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
+    public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
+
+    /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), z. B. „rechter Stick“; nach <see cref="Einrichten"/>.</summary>
+    public static void ControllerZielt(string womit) => _controllerZielt = womit;
+
+    /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
+    public static void MausTaste(string aufgabe, MouseButton taste) => Ereignis(aufgabe, new InputEventMouseButton { ButtonIndex = taste, Device = -1 });
+
+    /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
+    public static void MausSchiesst() => MausTaste(ArkadeBelegung.Schiessen, MouseButton.Left);
+
+    /// <summary>Rechte Maustaste und Mausrad wechseln zusaetzlich die Waffe. Das Rad meldet Druck und Loslassen im selben Augenblick: als Ereignis auswerten.</summary>
+    public static void MausWechselt()
+    {
+        foreach (var b in new[] { MouseButton.Right, MouseButton.WheelUp, MouseButton.WheelDown })
+        {
+            MausTaste(ArkadeBelegung.Waffe, b);
+        }
+    }
+
+    /// <summary>Richtung (x nach rechts, y nach oben, Laenge 1) von einem Punkt der Spielebene zum Mauszeiger; null, wenn er genau darauf liegt.</summary>
+    public static Vector2? MausRichtung(Camera3D kamera, Vector3 von)
+    {
+        var maus = kamera.GetViewport().GetMousePosition();
+        var getroffen = new Plane(Vector3.Back, von.Z).IntersectsRay(kamera.ProjectRayOrigin(maus), kamera.ProjectRayNormal(maus));
+        return getroffen is { } p && new Vector2(p.X - von.X, p.Y - von.Y) is { } r && r.Length() > 0.05f ? r.Normalized() : null;
+    }
+
+    /// <summary>Womit eine Aufgabe gerade ausgeloest wird, fuer Schilder und Hinweise: gelesen aus der echten Belegung.</summary>
+    public static IReadOnlyList<ArkadeZeichen> Zeichen(string aufgabe, ArkadeGeraet.Art geraet)
+    {
+        if (aufgabe == ArkadeBelegung.MausZielen)
+        {
+            return geraet switch
+            {
+                ArkadeGeraet.Art.Tastatur => [new(ArkadeZeichenForm.MausZeigen, "Maus bewegen")],
+                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, _controllerZielt)],
+                _ => [new(ArkadeZeichenForm.Wort, "von selbst")],
+            };
+        }
+        if (geraet == ArkadeGeraet.Art.Finger)
+        {
+            return [new(ArkadeZeichenForm.Wort, _fingerNamen.TryGetValue(aufgabe, out var name) ? name : aufgabe switch
+            {
+                ArkadeBelegung.Links or ArkadeBelegung.Rechts => "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
+                ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II", _ => aufgabe,
+            })];
+        }
+        if (!InputMap.HasAction(aufgabe))
+        {
+            return [];
+        }
+        var alle = InputMap.ActionGetEvents(aufgabe);
+        if (geraet == ArkadeGeraet.Art.Controller)
+        {
+            if (aufgabe is ArkadeBelegung.Links or ArkadeBelegung.Rechts)
+            {
+                return [new(ArkadeZeichenForm.Wort, "Stick")];
+            }
+            return [.. alle.Select(e => e switch
+            {
+                InputEventJoypadButton b => ArkadeBelegung.Knopfname((int)b.ButtonIndex),
+                InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft } => "LT",
+                InputEventJoypadMotion { Axis: JoyAxis.TriggerRight } => "RT",
+                _ => null,
+            }).OfType<string>().Take(1).Select(n => new ArkadeZeichen(ArkadeZeichenForm.Knopf, n))];
+        }
+        // die Maus zuerst: wo sie eine Aufgabe hat, ist sie der bequemere Weg
+        var maus = alle.OfType<InputEventMouseButton>().Select(e => e.ButtonIndex switch
+        {
+            MouseButton.Left => new ArkadeZeichen(ArkadeZeichenForm.MausLinks, "linke Maustaste"),
+            MouseButton.Right => new ArkadeZeichen(ArkadeZeichenForm.MausRechts, "rechte Maustaste"),
+            _ => new ArkadeZeichen(ArkadeZeichenForm.MausRad, "Mausrad"),
+        }).Distinct().ToList();
+        return maus.Count > 0 ? maus : [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))];
+    }
+
+    /// <summary>Tasten, Knoepfe und Abzuege, die eine Aufgabe jetzt wirklich ausloesen (fuer <see cref="ArkadeBelegung.Doppelt"/>).</summary>
+    public static IEnumerable<string> Womit(string aufgabe) => !InputMap.HasAction(aufgabe) ? [] : InputMap.ActionGetEvents(aufgabe).Select(e => e switch
+    {
+        InputEventKey k => "Taste " + Tastenname(k),
+        InputEventMouseButton m => "Maus " + m.ButtonIndex,
+        InputEventJoypadButton b => "Knopf " + (ArkadeBelegung.Knopfname((int)b.ButtonIndex) ?? b.ButtonIndex.ToString()),
+        InputEventJoypadMotion a => $"Achse {a.Axis} {(a.AxisValue < 0 ? "-" : "+")}",
+        _ => "",
+    });
+
+    private static string Tastenname(InputEventKey k)
+    {
+        var code = k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode;
+        return code switch
+        {
+            Key.Space => "Leertaste", Key.Escape => "Esc", Key.Shift => "Umschalt", Key.Ctrl => "Strg", Key.Enter => "Enter", Key.Backspace => "Rück",
+            Key.Left => "←", Key.Right => "→", Key.Up => "↑", Key.Down => "↓", Key.Delete => "Entf", _ => OS.GetKeycodeString(code),
+        };
+    }
+
+    public static void Aufraeumen()
+    {
+        foreach (var (aktion, ereignis) in NeueEreignisse)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.ActionEraseEvent(aktion, ereignis);
+            }
+        }
+        foreach (var aktion in NeueAktionen)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.EraseAction(aktion);
+            }
+        }
+        foreach (var (aktion, ereignis) in Beiseite)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.ActionAddEvent(aktion, ereignis);
+            }
+        }
+        _fingerNamen = new Dictionary<string, string>();
+        _controllerZielt = LinkerStickHoch;
+        Beiseite.Clear();
+        NeueEreignisse.Clear();
+        NeueAktionen.Clear();
+    }
+
+    /// <summary>Laufrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Tasten, Bildschirmknoepfen und Stick.</summary>
+    public static Vector2 Richtung()
+    {
+        var x = Achse(ArkadeBelegung.Links, ArkadeBelegung.Rechts) + Achse(ArkadeBelegung.StickLinks, ArkadeBelegung.StickRechts);
+        var y = Achse(ArkadeBelegung.Runter, ArkadeBelegung.Hoch) + Achse(ArkadeBelegung.StickRunter, ArkadeBelegung.StickHoch);
+        return new(Mathf.Clamp(x, -1, 1), Mathf.Clamp(y, -1, 1));
+    }
+
+    /// <summary>Zielrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Pfeiltasten und rechtem Stick.</summary>
+    public static Vector2 Ziel() =>
+        new(Achse(ArkadeBelegung.ZielLinks, ArkadeBelegung.ZielRechts), Achse(ArkadeBelegung.ZielRunter, ArkadeBelegung.ZielHoch));
+
+    private static float Achse(string minus, string plus) =>
+        ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(plus) - Input.GetActionRawStrength(minus));
+
+    private static bool Aktion(string id, float totzone = 0.5f)
+    {
+        if (InputMap.HasAction(id))
+        {
+            return false;
+        }
+        InputMap.AddAction(id, totzone);
+        NeueAktionen.Add(id);
+        return true;
+    }
+
+    private static void KnopfDazu(string id, string knopf)
+    {
+        if (ArkadeBelegung.Knopfnummer(knopf) is { } nr)
+        {
+            Ereignis(id, new InputEventJoypadButton { ButtonIndex = (JoyButton)nr, Device = -1 });
+        }
+        else if (ArkadeBelegung.Abzug(knopf) is { } achse)
+        {
+            Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = 1, Device = -1 });
+        }
+    }
+
+    private static void Ereignis(string id, InputEvent e)
+    {
+        if (!InputMap.ActionHasEvent(id, e))
+        {
+            InputMap.ActionAddEvent(id, e);
+            NeueEreignisse.Add((id, e));
+        }
+    }
+}
+
+/// <summary>Bild eines Bedienelements auf einem Schild.</summary>
+public enum ArkadeZeichenForm { Taste, Knopf, Wort, MausLinks, MausRechts, MausRad, MausZeigen }
+
+/// <summary>Ein Bedienelement: Form fuer das Bild, Text fuer Tafeln ohne Bild.</summary>
+public readonly record struct ArkadeZeichen(ArkadeZeichenForm Form, string Text);

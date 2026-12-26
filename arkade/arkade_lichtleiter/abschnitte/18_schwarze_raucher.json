@@ -1,0 +1,162 @@
+{
+ "nummer": 17,
+ "name": "Schwarze Raucher",
+ "licht": "nacht",
+ "wissen": "wissen_17",
+ "erfolg": "arkade_lichtleiter_17",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 41.1,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 58.0,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 60,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 75.7,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 89.5,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 100,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 106.1,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 122.3,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 125,
+   "art": "krabbe"
+  },
+  {
+   "meter": 138.3,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 150,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 150.9,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 163.1,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 177.4,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 193.9,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 200,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 207.4,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 220,
+   "art": "krabbe"
+  },
+  {
+   "meter": 222.4,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 236.3,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 240,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 253.4,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 271.0,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 285,
+   "art": "krabbe"
+  },
+  {
+   "meter": 285.5,
+   "art": "bruch",
+   "verdeckt": false
+  }
+ ],
+ "kulisse": {
+  "zufall": 217,
+  "wasser": "#1e0e10",
+  "sand": "#3e3a3c",
+  "dichte": {
+   "lavastein": 34,
+   "fels": 22,
+   "roehrenwurm": 28,
+   "klippe": 22
+  },
+  "landschaft": "feuergrund",
+  "ziel": "messsonde",
+  "stuecke": [],
+  "ventil": "schlot",
+  "versteck": "rauch"
+ }
+}

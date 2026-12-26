@@ -124,6 +124,12 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     public string LernProbe { get; init; } = "";
 
     /// <summary>
+    /// Weisung EE-W14 (frueher Arkade-Zugang, Lenovo-Test): mit <see cref="LernProbe"/> zusammen oeffnet der Godot-Teil gleich die
+    /// Arkade-Liste; "Zurueck" dort fuehrt in die App. Fehlt das Feld (aeltere App), bleibt alles wie bisher.
+    /// </summary>
+    public bool Arkade { get; init; }
+
+    /// <summary>
     /// A 1.67.0 (Weisung GU-45b Punkt 3 = a, Nico: die Wahl wirkt): die Einzelwerte der Grafik aus den Optionen der App (auch bei
     /// „Eigene“; bei festen Stufen die Werte der Stufe): Einfache Formen ab Entfernung, Kleingruen, Autos, Aufloesung, Bilder je
     /// Sekunde hoechstens. Das Spiel nimmt sie statt der Werte der <see cref="Stufe"/>. null = keine Angabe (aeltere App, Proben):
@@ -241,6 +247,10 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
         {
             o["lern_probe"] = LernProbe;
         }
+        if (Arkade)
+        {
+            o["arkade"] = true;
+        }
         if (Fenster is { } f)
         {
             o["fenster"] = f.Text();
@@ -301,6 +311,7 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 Vollbild = o["vollbild"] is JsonValue v && v.TryGetValue<bool>(out var vb) && vb,
                 Anordnen = o["anordnen"] is JsonValue an && an.TryGetValue<bool>(out var anb) && anb,
                 LernProbe = Austausch.Txt(o, "lern_probe"),
+                Arkade = o["arkade"] is JsonValue ark && ark.TryGetValue<bool>(out var arkb) && arkb,
                 Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
                 SpielPakete = SpielPaket.Lesen(o["spiel_pakete"] as JsonObject),
                 Werte = o["grafik_werte"] is JsonObject gw ? Grafikstufen.WerteLesen(gw) : null,

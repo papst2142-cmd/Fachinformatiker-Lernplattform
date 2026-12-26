@@ -1,0 +1,92 @@
+{
+ "name": "Abschnitt 2: Wartungsdeck", "startX": 2, "startY": 0, "abgrund": -13,
+ "waffen": [0], "ping": true, "rutschen": true, "stampfen": true,
+ "boeden": [
+  {"von": -12, "bis": 45, "y": 0}, {"von": 48.5, "bis": 106, "y": 0}, {"von": 110, "bis": 166, "y": 0},
+  {"von": 166, "bis": 200, "y": -5}, {"von": 200, "bis": 290, "y": 0}
+ ],
+ "platten": [{"x": 194.5, "y": -2.6, "breite": 3}],
+ "kisten": [
+  {"x": 12, "y": 0, "breit": 1, "hoch": 1}, {"x": 98, "y": 0, "breit": 2, "hoch": 1}, {"x": 224, "y": 0, "breit": 1, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 25, "bis": 27, "unten": 1, "oben": 9},
+  {"art": "balken", "von": 36, "bis": 41, "unten": 1, "oben": 9},
+  {"art": "tor", "von": 66, "bis": 66.8, "unten": 0, "oben": 3.2, "gruppe": "a"},
+  {"art": "balken", "von": 65.5, "bis": 67.3, "unten": 3.2, "oben": 9},
+  {"art": "wand", "von": 126, "bis": 127.4, "unten": 0, "oben": 3},
+  {"art": "balken", "von": 125.6, "bis": 127.8, "unten": 3, "oben": 9},
+  {"art": "balken", "von": 136, "bis": 150, "unten": 2.2, "oben": 9},
+  {"art": "balken", "von": 166, "bis": 172, "unten": -1.2, "oben": 0},
+  {"art": "boden", "von": 172, "bis": 175, "unten": -0.7, "oben": 0},
+  {"art": "balken", "von": 175, "bis": 189, "unten": -1.2, "oben": 0},
+  {"art": "balken", "von": 178, "bis": 180, "unten": 0, "oben": 9},
+  {"art": "tor", "von": 250, "bis": 250.8, "unten": 0, "oben": 3.2, "gruppe": "b"},
+  {"art": "balken", "von": 249.5, "bis": 251.3, "unten": 3.2, "oben": 9}
+ ],
+ "gegner": [
+  {"art": "sicherung", "von": 65.2, "bis": 65.2, "y": 3.9, "gruppe": "a"},
+  {"art": "krabbler", "von": 53, "bis": 59, "y": 0, "salve": 3},
+  {"art": "mine", "von": 80, "bis": 80, "y": 0},
+  {"art": "mine", "von": 91, "bis": 91, "y": 0},
+  {"art": "krabbler", "von": 90, "bis": 96, "y": 0, "jagt": true, "salve": 3},
+  {"art": "krabbler", "von": 143, "bis": 148, "y": 0, "hoch": true, "salve": 3},
+  {"art": "krabbler", "von": 182, "bis": 187, "y": -5, "salve": 3},
+  {"art": "krabbler", "von": 226, "bis": 230, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 231, "bis": 235, "y": 0, "salve": 3},
+  {"art": "auge", "von": 230, "bis": 234, "y": 4.6},
+  {"art": "auge", "von": 236, "bis": 240, "y": 3.6},
+  {"art": "sicherung", "von": 249.2, "bis": 249.2, "y": 3.9, "gruppe": "b"},
+  {"art": "sicherung", "von": 249.2, "bis": 249.2, "y": 6.3, "gruppe": "b"},
+  {"art": "mine", "von": 262, "bis": 262, "y": 0},
+  {"art": "mine", "von": 263.8, "bis": 263.8, "y": 0},
+  {"art": "mine", "von": 265.6, "bis": 265.6, "y": 0}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 7, "y": 0},
+  {"art": "pult", "x": 73, "y": 0},
+  {"art": "waffe", "x": 115, "y": 0, "nr": 1},
+  {"art": "pult", "x": 156, "y": 0},
+  {"art": "karte", "x": 183.5, "y": 0},
+  {"art": "truhe", "x": 185.5, "y": 0},
+  {"art": "pult", "x": 206, "y": 0},
+  {"art": "waffe", "x": 213, "y": 0, "nr": 2},
+  {"art": "schalter", "x": 276, "y": 0}
+ ],
+ "zellen": [
+  {"x": 12.5, "y": 2, "anzahl": 1}, {"x": 25.5, "y": 0.5, "anzahl": 2, "dx": 1}, {"x": 36.5, "y": 0.5, "anzahl": 5, "dx": 1},
+  {"x": 46, "y": 2.4, "anzahl": 3, "dx": 0.8}, {"x": 83, "y": 0.8, "anzahl": 3, "dx": 1}, {"x": 98.5, "y": 2, "anzahl": 2, "dx": 1},
+  {"x": 107, "y": 2.4, "anzahl": 3, "dx": 1}, {"x": 129.5, "y": 0.8, "anzahl": 4, "dx": 1}, {"x": 137, "y": 0.5, "anzahl": 6, "dx": 1},
+  {"x": 173.5, "y": -1.8, "anzahl": 3, "dx": 0, "dy": -1}, {"x": 177, "y": -4.2, "anzahl": 4, "dx": 1}, {"x": 194, "y": -1.8, "anzahl": 2, "dx": 1},
+  {"x": 216, "y": 0.8, "anzahl": 5, "dx": 1}, {"x": 253, "y": 0.8, "anzahl": 4, "dx": 1}, {"x": 268.5, "y": 0.8, "anzahl": 4, "dx": 1}
+ ],
+ "schilder": [
+  {"x": 7, "y": 0, "breite": 3.6, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 71.8, "y": 0, "breite": 3.4, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 155.6, "y": 0, "breite": 3.6, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 187.6, "y": 0, "breite": 3.8, "zeilen": [{"text": "Truhe öffnen", "tasten": ["handeln"]}]},
+  {"x": 206, "y": 0, "breite": 3.6, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 272.4, "y": 0, "breite": 5.2, "zeilen": [{"text": "Hauptschalter", "tasten": ["handeln"]}]},
+  {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Zum zweiten Hauptschalter!"}, {"text": "Pause", "tasten": ["arkade_pause"]}]},
+  {"x": 20.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Rutschen", "tasten": ["handeln"], "klein": "Beim Laufen drücken"}]},
+  {"x": 43.05, "y": 0, "breite": 4.1, "zeilen": [{"text": "Salve", "tasten": ["springen"], "klein": "Drei Schüsse, dann Pause"}]},
+  {"x": 61.4, "y": 0, "breite": 5.4, "zeilen": [{"text": "Tor gesperrt", "tasten": ["arkade_schiessen"], "klein": "Schieß die orange Sicherung aus."}]},
+  {"x": 76.6, "y": 0, "breite": 5.4, "zeilen": [{"text": "Vorsicht, Mine!", "tasten": ["arkade_schiessen"], "klein": "Von weitem abschießen"}]},
+  {"x": 86, "y": 0, "breite": 5.0, "zeilen": [{"text": "Minen treffen alle", "klein": "Locke den Krabbler hinein."}]},
+  {"x": 115.6, "y": 0, "breite": 5.8, "zeilen": [{"text": "Schrotflinte", "klein": "Drei Strahlen, stark aus der Nähe"}, {"text": "Waffe wechseln", "tasten": ["arkade_waffe"]}]},
+  {"x": 122.2, "y": 0, "breite": 4.6, "zeilen": [{"text": "Morsche Wand", "klein": "Nur die Schrotflinte bricht sie."}]},
+  {"x": 132.6, "y": 0, "breite": 5.0, "zeilen": [{"text": "Hohe Schüsse", "tasten": ["handeln"], "klein": "Rutsch darunter durch!"}]},
+  {"x": 161.6, "y": 0, "breite": 5.4, "zeilen": [{"text": "Stampfen", "tasten": ["handeln"], "klein": "In der Luft drücken"}]},
+  {"x": 173.5, "y": 0, "breite": 4.2, "zeilen": [{"text": "Morscher Boden", "klein": "Stampf ihn durch!"}]},
+  {"x": 182.9, "y": 0, "breite": 5.2, "nach": "karte", "zeilen": [{"text": "Notiz der Besatzung", "klein": "„NULL“ steht auf keinem Bauplan."}]},
+  {"x": 213.6, "y": 0, "breite": 5.8, "zeilen": [{"text": "Maschinengewehr", "klein": "Dauerfeuer gegen Gruppen"}, {"text": "Waffe wechseln", "tasten": ["arkade_waffe"]}]},
+  {"x": 245.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Zwei Sicherungen", "klein": "Eine sitzt ganz oben."}]},
+  {"x": 257.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Minenfeld", "klein": "Eine zündet die nächste."}]}
+ ],
+ "sprueche": [
+  {"wer": "Dr. Nachtweih", "text": "Schon wieder du? Hinter meinen Toren kommst du nicht weiter.", "dauer": 4, "nach": "pult1", "holo": 10.2},
+  {"wer": "Ping", "text": "Minen kann ich nicht abfangen. Halte Abstand!", "dauer": 3.5, "nach": "pult2"},
+  {"wer": "Ping", "text": "Da vorn sind gleich mehrere. Bleib in Bewegung!", "dauer": 3, "x": 217},
+  {"wer": "Ping", "text": "Der zweite Hauptschalter! Gleich ist es geschafft.", "dauer": 3, "x": 267}
+ ]
+}

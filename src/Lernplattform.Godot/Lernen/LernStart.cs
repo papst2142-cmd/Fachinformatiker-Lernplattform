@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Godot;
 using Lernplattform.GodotEngine;
+using Lernplattform.GodotTeil;
 using Lernplattform.Core.Design;
 
 namespace Lernplattform.GodotLernen;
@@ -13,7 +14,7 @@ namespace Lernplattform.GodotLernen;
 /// "Lernen | Spielen" in Godot, rein 2D, ohne Stadt. "Lernen" oeffnet sofort das Fragen-Lernen (<see cref="FragenLernen"/>) mit
 /// dem echten Core; "Spielen" laedt die Stadt wie heute (<c>res://Haupt.tscn</c>). Nur Probe: gestartet mit der Szene
 /// <c>res://Lernen/LernStart.tscn</c> auf der Befehlszeile; das Spiel und die App bleiben unveraendert.
-/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--ap1</c> (Weg der App am Tablet: Trainer eingebettet in AP1, EE-W6 F6), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
+/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--schrift normal|gross|sehr_gross|extra_gross|riesig</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--ap1</c> (Weg der App am Tablet: Trainer eingebettet in AP1, EE-W6 F6), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
 /// beantworten, Zeiten messen, beenden), <c>--aus &lt;datei&gt;</c> (JSON-Zeile anhaengen), <c>--bild &lt;praefix&gt;</c> (Bilder
 /// Startbildschirm, Frage, Antwort speichern), <c>--uhr &lt;s&gt;</c> (vor den Bildern s Sekunden warten, EE-W3 F2), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
 /// nur eine Kopie wird gelesen, nie geschrieben).</para>
@@ -41,6 +42,9 @@ public partial class LernStart : Control
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
         // Farbwelt der App, Freitextfeld, am Handy/Tablet der Weg der App (AP1); Nico tippt selbst, die Zeiten gehen in den Bericht
         _appOrdner = GodotSpiel.Haupt.LernProbeOrdner();
+        // EE-W22 Antwort 3: in der Mess-Probe aus der App keine Arkade-Karte (eine Stelle: ArkadeListe.KarteZeigen)
+        _arkadeKarte = ArkadeListe.KarteZeigen(_appOrdner is not null, _args.Contains(ArkadeListe.ProbeSchalter));
+        GD.Print("LERNPROBE arkade karte=" + (_arkadeKarte ? "ja" : "nein") + " mess_probe=" + (_appOrdner is not null ? "ja" : "nein"));
         // A 1.67.7 (GU-45bh): das Fenster-X beendet nie Godot selbst, sondern ueber GodotEnde (_Notification), auch ohne App
         GetTree().AutoAcceptQuit = false;
         if (_appOrdner is not null)
@@ -64,6 +68,7 @@ public partial class LernStart : Control
         // A 1.67.6 (EE-W8 A5): Zeichenzeit je Bild (Hauptprozessor und Grafikchip) fuer die Bildlauf-Messung
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");
+        AppStil.KopfAltFuerGegenprobe = _args.Contains("--kopf-alt");
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -72,8 +77,15 @@ public partial class LernStart : Control
         var skala = _appOrdner is not null ? GeraeteSkala() : double.Parse(Wert("--skala") ?? "1", CultureInfo.InvariantCulture);
         GetWindow().ContentScaleFactor = (float)skala;
         LernSymbol.Skala = (float)skala;   // vor dem Thema: Schrift-Varianten und Symbole haengen an der Skala
-        _palette = AppFarbwelt(GodotSpiel.Haupt.LernProbeFarbwelt())
-            ?? Farbwelt.Berechne(_args.Contains("--dunkel") ? Farbwelt.Dunkel : Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund);
+        // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
+        var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
+        _palette = Farbwelt.Berechne(wahl.Darstellung, wahl.Grundfarbe, wahl.Hintergrund);
+        // EE-W11 U1: Schriftstufe wie die Option "Schriftgroesse" der App (Schalter --schrift, sonst einstellungen.json, nur lesen),
+        // vor dem Bau der Oberflaeche: alle Bausteine rechnen ihre Groessen ueber AppStil.G/M um
+        var schrift = LernEinstellungen.Schriftwahl(_args, Core.Daten.Ablage.Datenordner());
+        AppStil.Faktor = schrift.Faktor;
+        _messung["schrift"] = schrift.Stufe;
+        GD.Print($"LERNPROBE schrift {schrift.Stufe} faktor {schrift.Faktor.ToString(CultureInfo.InvariantCulture)} quelle {schrift.Quelle}");
         _thema = LernThema.Bauen(_palette);
         Theme = _thema;
         SetAnchorsPreset(LayoutPreset.FullRect);
@@ -90,9 +102,30 @@ public partial class LernStart : Control
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        KartenPruefen("start", _startKarten);
+        KopfPruefen("start", start);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
+        }
+        // EE-W11: --arkade zeigt gleich die Arkade-Seite (Bild "_1b_arkade.png" mit --bild)
+        // EE-W14: aus der App ueber Optionen > "Arkade" (Uebergabe arkade) gleich die Arkade-Liste; "Zurueck" dort fuehrt in die App
+        _arkadeAusApp = _appOrdner is not null && _arkadeKarte && GodotSpiel.Haupt.ArkadeAusApp();
+        if ((_args.Contains("--arkade") && _arkadeKarte) || _arkadeAusApp)
+        {
+            ArkadeZeigen();
+            await Bild();
+            await Bild();
+            if (Wert("--bild") is { } praefixArkade)
+            {
+                Speichern(praefixArkade + "_1b_arkade.png");
+            }
+            // EE-W14 Probe: --arkade-start <kennung> startet das Spiel wie der Knopf "Spielen"; nach --arkade-sekunden <s> (Vorgabe 8)
+            // ein Bild (mit --bild) und der Rueckweg zur Arkade-Liste wie nach dem Spielende, dann ein Bild der Liste
+            if (Wert("--arkade-start") is { } kennung && ArkadeListe.Spiele.FirstOrDefault(s => s.Kennung == kennung) is { } spiel)
+            {
+                await ArkadeProbe(spiel, Wert("--bild"), double.Parse(Wert("--arkade-sekunden") ?? "8", CultureInfo.InvariantCulture));
+            }
         }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
@@ -178,6 +211,7 @@ public partial class LernStart : Control
         await Bild();
         var ersteFrage = SeitStart;
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
+        KopfPruefen("frage", _lernSeite);
         if (_appOrdner is not null)
         {
             // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process
@@ -422,6 +456,7 @@ public partial class LernStart : Control
 
     /// <summary>A 1.67.4 (EE-W7): Austausch-Ordner der App, wenn die Probe aus den Optionen der App kam, sonst null.</summary>
     private string? _appOrdner;
+    private bool _arkadeKarte;
 
     /// <summary>
     /// A 1.67.4 (EE-W7): Messwerte der Probe aus der App, als eine Zeile in den Bericht (godot_start.log). A 1.67.6 (EE-W8 A4): als
@@ -469,13 +504,6 @@ public partial class LernStart : Control
             return dpi > 0 ? dpi / 160.0 : 1;
         }
         return Math.Max(1, Math.Round(dpi / 96.0 * 4) / 4);
-    }
-
-    /// <summary>Farbwelt der App aus der Uebergabe ("darstellung|grundfarbe|hintergrund"); null = keine Angabe.</summary>
-    private static Palette? AppFarbwelt(string? text)
-    {
-        var t = text?.Split('|');
-        return t is { Length: 3 } && t.All(x => x.Length > 0) ? Farbwelt.Berechne(t[0], t[1], t[2]) : null;
     }
 
     /// <summary>
@@ -558,6 +586,10 @@ public partial class LernStart : Control
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
     private void EineSeiteZurueck()
     {
+        if (ArkadeZurueck())
+        {
+            return;
+        }
         if (_lernSeite is not null && _start is not null && LernenSichtbar)
         {
             SeiteZeigen(lernen: false);
@@ -771,6 +803,45 @@ public partial class LernStart : Control
 
     private void Speichern(string datei) => GetViewport().GetTexture().GetImage().SavePng(datei);
 
+    /// <summary>
+    /// EE-W14 (Fund U1): Knopf "Zurueck zur App" frei von Fensterrand und Nachbarn (<see cref="KopfRand"/>). Nachbarn sind alle
+    /// sichtbaren Bausteine der Seite ohne sichtbare Kinder (Text, Bilder, Knoepfe, Flaechen wie das Band), ohne den Knopf selbst und
+    /// ohne leere Platzhalter. Zeile <c>LERNPROBE kopf &lt;seite&gt; frei</c> oder je Fund <c>LERNPROBE FEHLER kopf &lt;seite&gt;: ...</c>.
+    /// </summary>
+    private void KopfPruefen(string name, Control? wurzel)
+    {
+        if (wurzel is null || _zurueckKnopf is not { } knopf || !knopf.IsVisibleInTree())
+        {
+            GD.Print($"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} nicht sichtbar");
+            return;
+        }
+        static KopfLage Lage(Control c, string n) => new(n, c.GlobalPosition.X, c.GlobalPosition.Y, c.Size.X, c.Size.Y);
+        var andere = new List<KopfLage>();
+        void Sammeln(Node n)
+        {
+            if (n == knopf)
+            {
+                return;
+            }
+            var kinder = n.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
+            if (n is Control c && c.IsVisibleInTree() && kinder.Count == 0 && c.GetType() != typeof(Control))
+            {
+                andere.Add(Lage(c, c is Label l ? "Text \"" + l.Text + "\"" : c is Button b && b.Text.Length > 0 ? "Knopf \"" + b.Text + "\"" : c.GetType().Name));
+            }
+            foreach (var k in kinder)
+            {
+                Sammeln(k);
+            }
+        }
+        Sammeln(wurzel);
+        var fenster = GetViewport().GetVisibleRect().Size;
+        var funde = KopfRand.Fehler(Lage(knopf, "Knopf"), fenster.X, fenster.Y, andere);
+        var r = knopf.GetGlobalRect();
+        GD.Print(funde.Count == 0
+            ? $"LERNPROBE kopf {name} frei (Knopf {r.Position.X:0} {r.Position.Y:0} {r.Size.X:0}x{r.Size.Y:0}, {andere.Count} Nachbarn)"
+            : string.Join("\n", funde.Select(f => $"LERNPROBE FEHLER kopf {name}: {f}")));
+    }
+
     private async Task Bild() => await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 
     /// <summary>
@@ -806,6 +877,12 @@ public partial class LernStart : Control
         logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Navigation.LogoZusatz, AppStil.Winzig, false, F("muted")));
         logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Beschriftungen.Einsetzen(Lernplattform.Core.Texte.Navigation.Fusszeile, LernRahmen.Version()), AppStil.Winzig, false, F("muted")));
         logo.AddChild(logoRechts);
+        // EE-W14 (Fund U1): die Logo-Zeile waechst mit dem Knopf "Zurueck zur App" mit (KopfRand), damit er oben 10 vom Rand und
+        // unten 8 vom Band bleibt; bei Stufe normal (Knopf 46) bleibt sie 34 hoch wie bisher
+        if (!AppStil.KopfAltFuerGegenprobe)
+        {
+            logo.CustomMinimumSize = new Vector2(0, Math.Max(34, AppStil.KnopfHoehe - 12));
+        }
         stapel.AddChild(logo);
         // Banner wie "Dein Lernstand" (Verlauf hero schraeg, Ecken 16, Titel 22 fett und Zeile 12 in on_accent)
         var banner = new PanelContainer();
@@ -814,7 +891,7 @@ public partial class LernStart : Control
         banner.AddChild(verlauf);
         var bannerText = AppStil.Stapel(6);
         bannerText.AddChild(AppStil.Text("Fachinformatiker Lernplattform", AppStil.Titel, true, F("on_accent")));
-        bannerText.AddChild(AppStil.Text("Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
+        bannerText.AddChild(AppStil.Text(_arkadeKarte ? "Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade" : "Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
         var bannerRand = new MarginContainer();
         foreach (var (seite, wert) in (ReadOnlySpan<(string, int)>)[("left", 20), ("right", 20), ("top", 18), ("bottom", 18)])
         {
@@ -823,12 +900,22 @@ public partial class LernStart : Control
         bannerRand.AddChild(bannerText);
         banner.AddChild(bannerRand);
         stapel.AddChild(banner);
-        var karten = new HBoxContainer();
-        karten.AddThemeConstantOverride("separation", 14);
+        // EE-W11: drei Karten; auf schmalen Bildschirmen (Handy hochkant) brechen sie um statt ueber den Rand zu ragen
+        var karten = AppStil.Umbruch(14, 14);
         lernen = AppStil.Knopf("Lernen", true, p);
         spielen = AppStil.Knopf("Spielen", true, p);
-        karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen));
-        karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen));
+        _startKarten.Clear();
+        karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen, _startKarten));
+        karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen, _startKarten));
+        // EE-W11 (Nico 25.12. 14:55): dritte gleichwertige Wahl "Arkade" mit den fertigen Arkade-Spielen (LernStart.Arkade.cs);
+        // EE-W12 (Nico 15:57): nur bis Stadt 3, dann faellt sie hier weg (eine Stelle: ArkadeListe.ImStartbildschirm);
+        // EE-W22 Antwort 3: nie in der Mess-Probe aus der App (ArkadeListe.KarteZeigen)
+        if (_arkadeKarte)
+        {
+            var arkade = AppStil.Knopf("Arkade", true, p);
+            arkade.Pressed += ArkadeZeigen;
+            karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade, _startKarten));
+        }
         stapel.AddChild(karten);
         lernen.CallDeferred(Control.MethodName.GrabFocus);
         // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
@@ -841,26 +928,42 @@ public partial class LernStart : Control
         knopf.SetAnchorsPreset(LayoutPreset.TopRight);
         knopf.GrowHorizontal = GrowDirection.Begin;
         knopf.OffsetRight = -16;
-        knopf.OffsetTop = 16 + 34 / 2 - AppStil.KnopfHoehe / 2;
+        // EE-W14 (Fund U1): oben nie naeher als 10 am Rand (Stufe normal: genau 10), mittig zur mitgewachsenen Logo-Zeile
+        knopf.OffsetTop = AppStil.KopfAltFuerGegenprobe ? 16 + 34 / 2 - AppStil.KnopfHoehe / 2 : Math.Max(10, 16 + 34 / 2 - AppStil.KnopfHoehe / 2);
         return huelle;
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>
-    private Control StartKarte(string symbol, string titel, string zeile, Button knopf)
+    private Control StartKarte(string symbol, string titel, string zeile, Button knopf, List<(Control Karte, Button Knopf)> reihe,
+        string? kopfText = null, string? bildPfad = null)
     {
         var p = _palette;
         Color F(string n) => AppStil.F(p, n);
         var inhalt = AppStil.Stapel(12);
+        // EE-W12 Fund 3: Kartenbild aus dem Spiel (Paket bringt karte.png mit), oben ueber die ganze Breite
+        if (bildPfad is not null && Image.LoadFromFile(bildPfad) is { } bild && !bild.IsEmpty())
+        {
+            inhalt.AddChild(new TextureRect
+            {
+                Texture = ImageTexture.CreateFromImage(bild),
+                CustomMinimumSize = new Vector2(0, 120),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                ClipContents = true,
+            });
+        }
         var kopf = new HBoxContainer();
         kopf.AddThemeConstantOverride("separation", 8);
         kopf.AddChild(new ColorRect { Color = F("accent"), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-        kopf.AddChild(AppStil.Zeile(titel.ToUpperInvariant(), AppStil.Winzig, true, F("accent")));
+        kopf.AddChild(AppStil.Zeile((kopfText ?? titel).ToUpperInvariant(), AppStil.Winzig, true, F("accent")));
         inhalt.AddChild(kopf);
         var zeileOben = new HBoxContainer();
         zeileOben.AddThemeConstantOverride("separation", 12);
         zeileOben.AddChild(new TextureRect
         {
-            Texture = LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
+            Texture = symbol == ArkadeSymbol ? LernSymbol.Automat(F("muted"), F("accent2"), F("card"), 40)
+                : ArkadeListe.Spiele.Any(s => s.Symbol == symbol) ? LernSymbol.Spiel(symbol, F("muted"), F("accent2"), F("card"), 40)
+                : LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
             CustomMinimumSize = new Vector2(40, 40),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
@@ -872,11 +975,16 @@ public partial class LernStart : Control
         texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
         zeileOben.AddChild(texte);
         inhalt.AddChild(zeileOben);
+        // EE-W12 Fund 1: Luecke schiebt den Knopf an den unteren Rand; die Karten einer Reihe sind gleich hoch (Umbruch fuellt die
+        // Reihenhoehe), so liegen die Knoepfe auch bei umbrochenem Text auf einer Linie (geprueft von KartenPruefen)
+        inhalt.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         knopf.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         knopf.CustomMinimumSize = new Vector2(140, AppStil.KnopfHoehe);
         inhalt.AddChild(knopf);
         var karte = AppStil.Karte(inhalt, p);
         karte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        karte.CustomMinimumSize = new Vector2(KarteMinBreite, 0);
+        reihe.Add((karte, knopf));
         return karte;
     }
 }

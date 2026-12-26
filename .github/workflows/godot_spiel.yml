@@ -105,6 +105,33 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh "$GODOT" src/Lernplattform.Godot ausgabe/starttest
+      # Weisung EE-W18 Punkt 2 (EE-9 Frage 1 = a): Arkade-Start und -Rueckkehr schreiben den Lernstand nicht. Beide Spiele der
+      # Arkade-Liste aus ihren echten Paketen, dazu die Gegenprobe (Skript schreibt selbst in den Lernstand, Pruefung MUSS rot sein)
+      - name: Arkade-Lernstand-Probe (beide Spiele und Gegenprobe, EE-W18)
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          GODOT="$GODOT" bash werkzeuge/godot/arkade_pakete.sh "$RUNNER_TEMP/arkade_pakete"
+          echo "Arkade-Pakete: $(( $(date +%s) - s )) s"
+          for k in $(grep -oE 'new\("arkade_[a-z0-9_]+"' src/Lernplattform.Godot/src/Logik/ArkadeListe.cs | cut -d'"' -f2); do
+            echo "::group::Lernstand-Probe $k"
+            xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/arkade_lernstand.sh "$GODOT" src/Lernplattform.Godot "$RUNNER_TEMP/arkade_pakete" "$k"
+            echo "::endgroup::"
+          done
+          # Gegenprobe: das Skript endet nur mit 0, wenn es das eigene Schreiben erkennt (Zeile GEGENPROBE OK), sonst FEHLER
+          echo "::group::Gegenprobe arkade_lichtleiter (Schreiben muss erkannt werden)"
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/arkade_lernstand.sh "$GODOT" src/Lernplattform.Godot "$RUNNER_TEMP/arkade_pakete" arkade_lichtleiter --gegenprobe | tee "$RUNNER_TEMP/gegenprobe.log"
+          grep -q "^GEGENPROBE OK" "$RUNNER_TEMP/gegenprobe.log"
+          echo "::endgroup::"
+          echo "Arkade-Lernstand-Probe gesamt: $(( $(date +%s) - s )) s"
+      # Weisung EE-W22 Antwort 3 (Nico 23:57 "nicht in den Optionen suchen"): die Mess-Probe der App startet ohne Arkade-Karte,
+      # Gegenprobe mit dem CI-Schalter --arkade-in-mess-probe (Karte da) MUSS rot sein
+      - name: Mess-Probe ohne Arkade-Karte (mit Gegenprobe, EE-W22)
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/messprobe_ohne_arkade.sh "$GODOT" src/Lernplattform.Godot
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/messprobe_ohne_arkade.sh "$GODOT" src/Lernplattform.Godot --gegenprobe | tee "$RUNNER_TEMP/messprobe_gegen.log"
+          grep -q "^GEGENPROBE OK" "$RUNNER_TEMP/messprobe_gegen.log"
       - name: Spieltest im Godot-Prozess (Phase 2, Kurzplan GP-44 A1/A2)
         working-directory: src/Lernplattform.Godot
         run: |

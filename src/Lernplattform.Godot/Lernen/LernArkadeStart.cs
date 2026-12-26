@@ -1,0 +1,58 @@
+using System.Reflection;
+using Godot;
+using Lernplattform.GodotSpiel.Arkade;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// Weisung EE-W14 (Plan EE-7 Abschnitt 2 Punkt 2): der Haken <see cref="LernStart.SpielStarten"/> an den Lader der Arkade-Grundlage.
+/// Godot macht die Arbeit: <see cref="ArkadeLader.Laden"/> prueft das Paket (Pruefsumme, nur eigene Dateien, App-Version) und laedt es mit
+/// <c>ProjectSettings.LoadResourcePack</c>, <see cref="ArkadeLader.Starten"/> haengt die Startszene im selben Prozess unter die Buehne der
+/// Lern-Oberflaeche (Spiel fuellt den Bildschirm). Ende des Spiels (auch "Verlassen" in der Pause) = Rueckweg zur Arkade-Liste
+/// (EE-W12 Antwort 2). Eigenbau hier nur das Zusammenstecken; Spielstaende liegen wie im Test-Wirt unter <c>user://arkade/&lt;kennung&gt;/</c>.
+/// </summary>
+internal static class LernArkadeStart
+{
+    /// <summary>Version der App ohne Stufe und Zusatz ("1.67.7"), gegen <c>braucht_app</c> des Pakets.</summary>
+    public static string AppVersion()
+    {
+        var a = typeof(Lernplattform.Core.Inhalte.Lerninhalte).Assembly;
+        return a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
+    }
+
+    /// <summary>Letzter Befund (fuer den Hinweis unter der Liste, wenn ein Paket nicht startet).</summary>
+    public static ArkadeBefund? LetzterBefund { get; private set; }
+
+    public static bool Starten(ArkadeSpielEintrag spiel, string pakete, Node buehne, Action rueckweg)
+    {
+        var befund = ArkadeLader.Laden(Path.Combine(pakete, spiel.Kennung), spiel.Kennung, AppVersion());
+        LetzterBefund = befund;
+        GD.Print($"LERNPROBE arkade paket={befund.Status} kennung={spiel.Kennung} grund={befund.Grund}");
+        if (befund.Status != ArkadeStatus.Bereit)
+        {
+            return false;
+        }
+        var kontext = new ArkadeKontext
+        {
+            Kennung = spiel.Kennung,
+            Speicherort = $"user://arkade/{spiel.Kennung}/",
+            Touch = OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable(),
+            Protokoll = z => GD.Print("ARKADE " + spiel.Kennung + " " + z),
+        };
+        var gestartet = ArkadeLader.Starten(buehne, befund.Kopf!.Startszene, kontext, s =>
+        {
+            s.ErfolgErreicht += e => GD.Print("LERNPROBE arkade erfolg=" + e);
+            s.Beendet += p =>
+            {
+                GD.Print("LERNPROBE arkade punkte=" + p);
+                Callable.From(rueckweg).CallDeferred();
+            };
+        });
+        if (gestartet is null)
+        {
+            GD.Print("LERNPROBE arkade startszene_fehlt=" + befund.Kopf.Startszene);
+        }
+        return gestartet is not null;
+    }
+}

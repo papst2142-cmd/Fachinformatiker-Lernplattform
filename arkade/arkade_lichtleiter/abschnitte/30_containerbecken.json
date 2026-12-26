@@ -1,0 +1,386 @@
+{
+ "nummer": 29,
+ "name": "Containerbecken",
+ "licht": "nacht",
+ "wissen": "wissen_29",
+ "erfolg": "arkade_lichtleiter_29",
+ "laenge": 310,
+ "tempo_ruhig": 1.9,
+ "tempo_normal": 2.25,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 18,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 40,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 41.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 52,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 55.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 72.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 86,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 86.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 100,
+   "art": "krabbe"
+  },
+  {
+   "meter": 101.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 115.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 120,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 129.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 135,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 147.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 160.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 174.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 182,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 188.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 200,
+   "art": "krabbe"
+  },
+  {
+   "meter": 202.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 214,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 220.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 230,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 234.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 246,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 250.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 264.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 278,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 280.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 295.6,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 229,
+  "wasser": "#0c2430",
+  "sand": "#8a8a78",
+  "dichte": {
+   "fels": 26,
+   "reifen": 10,
+   "fass": 10,
+   "gras": 24,
+   "poller": 6
+  },
+  "landschaft": "hafen",
+  "ziel": "kaimauer",
+  "stuecke": [
+   {
+    "modell": "container",
+    "meter": 4,
+    "tiefe": -7.36,
+    "drehung": -3.1,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 20.4,
+    "tiefe": -8.13,
+    "drehung": 0.2,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 33.3,
+    "tiefe": -7.75,
+    "drehung": 9.5,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 44.5,
+    "tiefe": -7.67,
+    "drehung": -5.5,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 57.5,
+    "tiefe": -6.0,
+    "drehung": -3.4,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 72.2,
+    "tiefe": -7.74,
+    "drehung": 4.6,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 85.9,
+    "tiefe": -8.49,
+    "drehung": -1.3,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 99.2,
+    "tiefe": -6.62,
+    "drehung": 1.3,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 111.1,
+    "tiefe": -6.98,
+    "drehung": -4.0,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 125.2,
+    "tiefe": -8.34,
+    "drehung": -1.8,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 141.2,
+    "tiefe": -7.45,
+    "drehung": 5.0,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 157.0,
+    "tiefe": -7.24,
+    "drehung": 2.9,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 170.3,
+    "tiefe": -7.15,
+    "drehung": 5.5,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 181.5,
+    "tiefe": -6.19,
+    "drehung": -2.7,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 192.9,
+    "tiefe": -8.55,
+    "drehung": -3.2,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 203.9,
+    "tiefe": -7.81,
+    "drehung": -1.7,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 219.0,
+    "tiefe": -7.6,
+    "drehung": 8.7,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 234.1,
+    "tiefe": -8.04,
+    "drehung": 7.5,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 249.5,
+    "tiefe": -6.1,
+    "drehung": 4.7,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 266.8,
+    "tiefe": -8.38,
+    "drehung": -4.4,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 284.1,
+    "tiefe": -8.93,
+    "drehung": 8.5,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 301.0,
+    "tiefe": -8.59,
+    "drehung": -7.0,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   },
+   {
+    "modell": "container",
+    "meter": 317.9,
+    "tiefe": -6.12,
+    "drehung": 7.4,
+    "kippen": 0.0,
+    "hoehe": 0.0,
+    "farbe": "#7d3033"
+   }
+  ]
+ }
+}
