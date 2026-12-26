@@ -116,6 +116,34 @@ if [ "$VARIANTE" = C ]; then
   done
 fi
 
+# 2c nur C (U1 Schritt 2): Einzelstart. Erster Start ueber den Starter; sobald der Godot-Dienst uebernommen hat, ein zweiter
+#    Start: er muss still enden (Zeile "Einzelstart: laeuft schon"), es darf kein zweites Godot-Programm laufen und keine neue
+#    HAKEN-Zeile kommen. Gegenprobe: ein dritter Start ohne Sperre (LERNPLATTFORM_MESSUNG_AUTO=1, wie der Start-Test) startet ein
+#    zweites Godot-Programm; die Zaehlung sieht es (sonst waere die Pruefung blind).
+if [ "$VARIANTE" = C ]; then
+  spiele() { tasklist //FI "IMAGENAME eq Spiel.exe" | tr -d '\r' | grep -ci "^Spiel.exe" || true; }
+  zaehle() { tr -d '\r' < "$HAKEN" | grep -c "$1" || true; }
+  ueb_vor=$(zaehle "^STARTER Uebergabe"); "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
+  for _ in $(seq 1 300); do [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] && break; sleep 0.1; done
+  [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] || fehler "Einzelstart: der Godot-Dienst hat in 30 s nicht uebernommen"
+  echo "EINZELSTART erster Start: Godot-Dienst hat uebernommen, Godot-Programme=$(spiele)"
+  haken_vor=$(zaehle "^HAKEN"); still_vor=$(zaehle "Einzelstart: laeuft schon")
+  s=$(jetzt); timeout 30 "$INST/current/Lernplattform.exe" > /dev/null 2>&1; rc=$?
+  echo "EINZELSTART zweiter Start endete nach $(( $(jetzt) - s )) ms rc=$rc"
+  sleep 3
+  n=$(spiele)
+  echo "EINZELSTART nach zweitem Start: Godot-Programme=$n neue_HAKEN=$(( $(zaehle "^HAKEN") - haken_vor ))"
+  [ "$(zaehle "Einzelstart: laeuft schon")" -gt "$still_vor" ] || fehler "Einzelstart: der zweite Start endete nicht still"
+  [ "$n" = 1 ] || fehler "Einzelstart: $n Godot-Programme statt 1"
+  [ "$(zaehle "^HAKEN")" = "$haken_vor" ] || fehler "Einzelstart: der zweite Start hat das Godot-Programm gestartet"
+  LERNPLATTFORM_MESSUNG_AUTO=1 "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
+  for _ in $(seq 1 300); do [ "$(spiele)" -ge 2 ] && break; sleep 0.1; done
+  n=$(spiele); echo "EINZELSTART Gegenprobe ohne Sperre: Godot-Programme=$n"
+  [ "$n" -ge 2 ] || fehler "Einzelstart-Gegenprobe: ohne Sperre kein zweites Godot-Programm gezaehlt (Pruefung blind)"
+  sleep 3; beenden; sleep 2
+  echo "Probe 2c: Einzelstart haelt, zweiter Start still, Gegenprobe zaehlt zwei"
+fi
+
 # 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)
 s=$(jetzt)
 LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit)"

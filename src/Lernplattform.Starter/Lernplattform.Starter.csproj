@@ -18,5 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="Velopack" />
+    <!-- U1 Schritt 2: Sperre gegen Mehrfachstart und Fehlerprotokoll aus dem Core (NativeAOT ohne Warnung, lokal +0-1 ms) -->
+    <ProjectReference Include="..\Lernplattform.Core\Lernplattform.Core.csproj" />
   </ItemGroup>
 </Project>

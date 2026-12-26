@@ -1,5 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Diagnose;
 using Velopack;
 
 namespace Lernplattform.Starter;
@@ -9,6 +12,9 @@ namespace Lernplattform.Starter;
 /// Deinstallieren das Hauptprogramm mit <c>--veloapp-…</c> auf; im Godot-Programm war dabei jedes Mal kurz ein leeres Fenster zu
 /// sehen (Meldung EE-14, Lauf eine_engine_u1 Nr. 6), und Godot 4.8 kennt keine Projekt-Einstellung fuer ein unsichtbares
 /// Startfenster. Der Starter erledigt diese Schritte ohne Fenster und startet sonst das Godot-Programm mit denselben Argumenten.
+/// U1 Schritt 2: der Starter haelt die Sperre gegen Mehrfachstart (<see cref="Einzelstart"/>) bis das Godot-Programm endet, damit ein
+/// zweiter Start nie ein Fenster zeigt; die zweiten Starts beantwortet er selbst mit "da", bis der Godot-Dienst
+/// (<c>StarterDienst</c>) die Uebergabe-Datei anlegt und das Antworten uebernimmt.
 /// Mit <c>LERNPLATTFORM_STARTER_PROBE</c> (voller Pfad einer Datei) schreibt er je Aufruf Zeilen fuer die Probe, sonst nichts.
 /// </summary>
 internal static class Program
@@ -26,15 +32,72 @@ internal static class Program
             Zeile(probe, "STARTER Velopack-Schritt ohne Ende durch Velopack, Spiel nicht gestartet");
             return 0;
         }
+        var version = Version();
+        Fehlerprotokoll.Einrichten(version);
+        // wie bisher in Lernplattform.Desktop: der Start ohne Bedienung (Start-Test) ist von der Sperre ausgenommen
+        var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
+        if (!auto && Einzelstart.Unterstuetzt() && !Einzelstart.Beanspruchen(version: version))
+        {
+            Zeile(probe, "STARTER Einzelstart: laeuft schon, nach vorn geholt, endet still");
+            return 0;
+        }
         var spiel = StarterRegel.SpielPfad(AppContext.BaseDirectory, OperatingSystem.IsWindows());
         var start = new ProcessStartInfo(spiel) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(spiel)! };
         foreach (var a in args)
         {
             start.ArgumentList.Add(a);
         }
+        string? uebergabe = null;
+        if (Einzelstart.Gesperrt)
+        {
+            uebergabe = StarterRegel.UebergabePfad(Einzelstart.Ordner ?? Ablage.Datenordner(), Environment.ProcessId);
+            Loeschen(uebergabe);
+            start.Environment[StarterRegel.UebergabeUmgebung] = uebergabe;
+        }
         using var prozess = Process.Start(start);
         Zeile(probe, "STARTER spiel gestartet pid=" + (prozess?.Id.ToString(CultureInfo.InvariantCulture) ?? "-"));
-        return prozess is null ? 1 : 0;
+        if (prozess is null)
+        {
+            return 1;
+        }
+        if (uebergabe is null)
+        {
+            return 0;
+        }
+        // bis das Godot-Programm endet: Sperre halten; zweite Starts beantworten, bis der Godot-Dienst uebernimmt
+        while (!prozess.WaitForExit(StarterRegel.UebergabeAbfrageMs))
+        {
+            if (File.Exists(uebergabe))
+            {
+                Einzelstart.Uebernehmen();
+                Zeile(probe, "STARTER Uebergabe an das Godot-Programm");
+                break;
+            }
+        }
+        prozess.WaitForExit();
+        Loeschen(uebergabe);
+        Zeile(probe, "STARTER spiel beendet code=" + prozess.ExitCode.ToString(CultureInfo.InvariantCulture));
+        return prozess.ExitCode;
+    }
+
+    private static void Loeschen(string pfad)
+    {
+        try
+        {
+            File.Delete(pfad);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>Anzeige wie in der App ("A 1.67.9"; ab 1.0 ohne Stufe).</summary>
+    private static string Version()
+    {
+        var a = typeof(Program).Assembly;
+        var stufe = a.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(m => m.Key == "Stufe")?.Value ?? "";
+        var v = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
+        return (stufe + " " + v).Trim();
     }
 
     private static void Zeile(string? datei, string text)
