@@ -179,6 +179,13 @@ public sealed partial class StadtSpiel
         _busVorab = (lage, Task.Run(() => ziele.Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => BusLohntAus(lage, id), StringComparer.Ordinal)));
     }
 
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): true, wenn <see cref="BusLohntVorab"/> fuer die heutige Lage nicht mehr warten muss (Rechnung
+    /// fertig, oder es gibt nichts im Voraus zu rechnen). Das Godot-Spiel baut die Seite „Karte“ des Handys erst dann vor.
+    /// </summary>
+    public bool BusZeitenBereit => BusVorabAlt.Value || Linie is null || Geht
+        || (_busVorab is { } v && v.Lage == BusLageJetzt() && v.Zeiten.IsCompleted);
+
     /// <summary>Wie <see cref="BusLohnt"/>; liegt die Rechnung im Voraus fuer genau diese Lage vor, aus ihr (wartet hoechstens auf ihren Rest).</summary>
     public (long ZuFuss, long Bus)? BusLohntVorab(string ziel)
     {

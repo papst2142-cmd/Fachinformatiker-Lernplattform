@@ -95,6 +95,8 @@ public partial class Haupt
         if (kern.Spiel is not null)
         {
             HudGeoeffnet(kern);
+            // A 1.67.10 (GU-45bv Punkt 9): das Spiel-Handy fuer diesen Spielstand einmal bauen (beim Start hinter dem Startbild)
+            HudHandyVorbauen();
             // A 1.62.0 (P12-861): alter Spielstand ohne Koerper der 3D-Figur: einmal "Mann oder Frau?" (nicht in Fotos und Bilderprobe)
             if (!Arg("--foto") && !Arg("--bilderprobe"))
             {
