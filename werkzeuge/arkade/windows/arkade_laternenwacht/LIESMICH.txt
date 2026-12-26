@@ -1,10 +1,9 @@
-﻿Laternenwacht - Testprogramm 5 für Windows
+﻿Laternenwacht - Testprogramm 6 für Windows
 ==========================================
 
-Das ist das erste kleine Stück der neuen Laternenwacht zum Ausprobieren: eine Halle
-der Klosterruine mit Aschlingen. Alles ist neu gebaut, von der alten Fassung ist
-nichts mehr zu sehen. Es gehört nicht zur Lernplattform, wird nicht installiert und
-ändert dort nichts.
+Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
+Dungeons, am Ende jedes Abschnitts ein Boss. Es gehört nicht zur Lernplattform, wird
+nicht installiert und ändert dort nichts.
 
 Starten
 1. Die zip-Datei mit der rechten Maustaste anklicken und "Alle extrahieren" wählen.
@@ -16,24 +15,45 @@ Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten (OpenGL).bat" nehmen.
 Ruckelt es: "Spiel starten (schwache Grafik).bat" nehmen.
 
-Maus
-  bewegen            die Figur schaut immer zum Zeiger, auch ohne Klick
-  links              auf den Boden: hingehen, auf einen Aschling: hinlaufen und
-                     zuschlagen, gedrückt halten: weitermachen
-  rechts             Seelenhieb rundum (2 Seelen)
+Am Anfang wählst du, wer die Laterne trägt (Wächter oder Wächterin). Beide spielen
+sich gleich, nur das Aussehen ist anders.
 
-Tasten
-  F                  mit der Laterne heilen (3 Seelen)
-  Leertaste          ausweichen, zum Zeiger hin
-  Q                  Eisenhaut: 6 Sekunden nur halber Schaden (3 Seelen)
-  Umschalt           stehen bleiben und zuschlagen
-  W A S D            gehen, geht zusätzlich zur Maus
-  Esc                Pause mit der ganzen Steuerung
+Steuerung (alle Tasten lassen sich in der Pause unter "Tasten ändern" umlegen)
+                     Maus und Tastatur     Controller
+  laufen, angreifen  Maus links            RT
+  Seelenhieb         Maus rechts           RB      rundum, kostet 2 Seelen
+  Eisenhaut          Q                     LB      halber Schaden, 3 Seelen
+  Laterne            E                     X       heilt, 3 Seelen
+  ausweichen         Leertaste             LT
+  stehen bleiben     Umschalt              -       und zuschlagen
+  Karte              Tab                   Back
+  Tasche             I                     Y
+  Pause              Esc                   Start
+  gehen              W A S D               linker Stick
+  zielen             Maus                  rechter Stick
+Die Figur schaut immer zum Mauszeiger. Mit der Maus links auf den Boden geht sie hin,
+auf einen Gegner läuft sie hin und schlägt zu.
 
-Was es schon gibt und was nicht
-Eine Halle, Schwert, zwei Kräfte, Laterne, Aschlinge und die Leiste unten. Besiegte
-Aschlinge lassen eine Seele zurück, sie füllt die Laterne. Ist die Halle still, kommen
-nach einer Weile neue Aschlinge durch das rote Tor. Weitere Räume, Beute, Ausrüstung
-und Karte gibt es noch nicht.
+Was es gibt
+- 3 Abschnitte, je 10 Dungeons aus mehreren Räumen, jeder Raum anders gebaut. Oben
+  stehen Dungeon, Raum und Schwierigkeit (Stufe 1 bis 30). Die Treppe hinab führt
+  weiter. Nebenräume abseits des Hauptwegs lohnen sich.
+- Bosse am Ende jedes Abschnitts: der Glöckner, der Donnerfürst und der gefallene
+  Engel. Wer den Boss besiegt, kommt in den nächsten Abschnitt.
+- Truhen mit Asche, Glutsteinen und Fundstücken (Kopf, Brust, Hände, Beine, Klinge,
+  Laterne, Ring). Leichte Rüstung macht schneller, schwere langsamer.
+- Tasche (I): Fundstücke anlegen, ablegen oder zu Asche machen, Glutsteine ins
+  Schwert oder in die Laterne setzen, drei gleiche Steine verschmelzen.
+- Wachfeuer im letzten Raum eines Dungeons: das Leben wird voll, und mit Asche stärkst
+  du Klinge, Leben und Laterne dauerhaft.
+- Schriftstücke an den Wänden erzählen nach und nach die Geschichte, dazu kleine
+  Texte "Hast du schon gewusst?".
+- Karte (Tab) zeigt die Räume, wo du bist und wo noch Gegner sind.
+
+Neu gegenüber Nummer 5
+Nummer 5 war nur eine einzelne Halle. Neu sind alle Dungeons, Räume, Karte, Truhen,
+Tasche, Rüstung, Glutsteine, Asche, Wachfeuer, die drei Bosse mit eigener Gestalt und
+Kleidung, die Schriftstücke, die Figurwahl und der Controller. Die Laterne liegt jetzt
+auf E (vorher F).
 
 Löschen: einfach den entpackten Ordner löschen.
