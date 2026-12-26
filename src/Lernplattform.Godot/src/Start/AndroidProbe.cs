@@ -31,12 +31,15 @@ internal static class AndroidProbe
             {
                 return;
             }
+            // Reihenfolge der Modul-Starts ist nicht festgelegt: die Anmeldung des App-Ordners zuerst (wiederholbar)
+            AndroidAblage.Anmelden();
             var ordner = Ablage.Datenordner();
             var probe = Path.Combine(ordner, "update_probe.txt");
             var prozess = File.Exists("/proc/self/cmdline") ? File.ReadAllText("/proc/self/cmdline").TrimEnd('\0').Replace('\0', ' ') : "-";
             Schreiben("U1DATEN ordner=" + ordner
                 + " vorhanden=" + (Directory.Exists(ordner) ? "ja" : "nein")
                 + " home=" + (Environment.GetEnvironmentVariable("HOME") ?? "-")
+                + " godot=" + Godot.OS.GetUserDataDir()
                 + " lad=" + Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
                 + " prozess=" + prozess
                 + " probe=" + (File.Exists(probe) ? File.ReadAllText(probe).Trim() : "fehlt"));

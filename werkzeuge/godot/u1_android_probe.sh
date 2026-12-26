@@ -53,5 +53,7 @@ if echo "$zeile" | grep -q "probe=angelegt von"; then
   echo "BEFUND: das Godot-Programm sieht den Datenordner der heutigen App (Datenordner-Probe gefunden)"
 else
   echo "BEFUND: das Godot-Programm sieht die Datenordner-Probe der heutigen App NICHT"
+  # seit dem Fund M2 (Ablage.AppOrdnerQuelle) muss es ihn sehen: sonst rot
+  fehler "Datenordner der App nicht gefunden"
 fi
 echo "M2-Probe: fertig"
