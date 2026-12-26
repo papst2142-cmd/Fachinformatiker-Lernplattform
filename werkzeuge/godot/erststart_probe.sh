@@ -167,6 +167,13 @@ for runde in 1 2 3 4 5 6; do
   neu="$ARB/neu_$runde.exe"; cp /c/Windows/System32/whoami.exe "$neu"; head -c 4096 /dev/urandom >> "$neu"
   s=$(jetzt); "$neu" > /dev/null; a=$(( $(jetzt) - s )); s=$(jetzt); "$neu" > /dev/null; b=$(( $(jetzt) - s ))
   echo "NEUE-DATEI runde=$runde erster_ms=$a zweiter_ms=$b"
+  # EE-W28 Punkt 3 (Lauf 51965491108): der Starter braucht beim ersten Start bis zu 1,3 s nur fuer Process.Start(Spiel.exe),
+  # danach 25 ms. Gegenprobe zum Verdacht "Groesse der neuen Programmdatei" (der Export bettet das Paket ein, embed_pck):
+  # dieselbe kleine Programmdatei, aufgefuellt auf die Groesse von Spiel.exe, zweimal starten
+  gross="$ARB/gross_$runde.exe"; cp /c/Windows/System32/whoami.exe "$gross"; head -c "$(stat -c %s "$EXPORT/Spiel.exe")" /dev/urandom >> "$gross"
+  s=$(jetzt); "$gross" > /dev/null; a=$(( $(jetzt) - s )); s=$(jetzt); "$gross" > /dev/null; b=$(( $(jetzt) - s ))
+  echo "NEUE-GROSSE-DATEI runde=$runde bytes=$(stat -c %s "$gross") erster_ms=$a zweiter_ms=$b (Spiel.exe $(stat -c %s "$EXPORT/Spiel.exe") Bytes)"
+  rm -f "$gross"
 done
 
 unset LERNPLATTFORM_BILD_PROBE LERNPLATTFORM_STARTER_PROBE LERNPLATTFORM_HAKEN_PROBE
