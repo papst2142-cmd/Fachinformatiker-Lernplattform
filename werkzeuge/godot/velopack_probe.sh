@@ -73,6 +73,29 @@ test -f "$INST/current/Lernplattform.exe" || fehler "Setup hat nicht nach $INST 
 grep -q "veloapp-install" "$HAKEN" || fehler "Haken sah --veloapp-install nicht"
 echo "Probe 2: 0.0.1 installiert, Haken sah den Installationsschritt"
 
+# 2b nur C: normaler Start ueber den Starter gegen Start des Godot-Programms direkt, je 3 Mal abwechselnd; gemessen von hier
+#    (Aufruf) bis zur HAKEN-Zeile des Godot-Programms (Modul-Start). Der Starter darf den Start nicht spuerbar verlaengern.
+if [ "$VARIANTE" = C ]; then
+  bis_haken() { # $1 = Programm; Ausgabe ms bis eine neue HAKEN-Zeile da ist (oder FEHLT nach 60 s)
+    local vor; vor=$(grep -c "^HAKEN" "$HAKEN" || true); local s; s=$(jetzt)
+    "$1" > /dev/null 2>&1 &
+    for _ in $(seq 1 600); do
+      [ "$(grep -c "^HAKEN" "$HAKEN" || true)" -gt "$vor" ] && { echo $(( $(jetzt) - s )); return; }
+      sleep 0.1
+    done
+    echo FEHLT
+  }
+  for i in 1 2 3; do
+    for weg in starter direkt; do
+      [ $weg = starter ] && prog="$INST/current/Lernplattform.exe" || prog="$INST/current/Spiel.exe"
+      ms=$(bis_haken "$prog")
+      echo "NORMALSTART $weg $i ms_bis_haken=$ms"
+      [ "$ms" != FEHLT ] || fehler "Normalstart $weg $i: keine HAKEN-Zeile in 60 s"
+      sleep 3; beenden; sleep 2
+    done
+  done
+fi
+
 # 3 Update ueber den UpdateManager im Godot-Programm (A: ApplyUpdatesAndExit, B: WaitExitThenApplyUpdates und sofortiges Ende)
 s=$(jetzt)
 LERNPLATTFORM_HAKEN_UPDATE="$(cygpath -w "$ARB/feed_0.0.2")" "$INST/current/Lernplattform.exe" || echo "Programm Rueckgabe $? (ApplyUpdatesAndExit)"
