@@ -426,11 +426,13 @@ func p_schwert() -> void:
 		var r1: float = k.gegner.zonen.values().reduce(func(a, z): return a + z[0], 0.0); sagt("Schwert auf %d m: %s" % [ab, "Treffer" if ab < 10.0 else "nichts (Gegenprobe)"], (r1 < r0) == (ab < 10.0), "%.0f Schaden, %d Hiebe" % [r0 - r1, sp.gefeuert]); k.free()
 # 13 Jede Handwaffe sitzt im Griff: Mitte und Richtung des Griffstuecks gegen die geschlossene Faust, in jedem Bild von Gehen, Schiessen, Schlagen
 func _griffe(versatz: Vector3) -> Array:
-	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
+	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; var durch := 0; var starr := true; var wo_durch := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
 	for ra in Entwurf.ARTEN:
 		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
 			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			var F: Array = h.masse.get("faeuste", []); haende += F.size()
+			var du := _durch(h.form); durch += du[0]; if not du[1]: starr = false
+			if du[0] > 0 and wo_durch == "": wo_durch = ra + " " + w
 			if F.is_empty() and ra not in ["scout", "spider"]: weit = 99.0; wo = ra + " ohne Faust"
 			for n in 150:
 				var u := n / 25.0; h.tick(1.0 / 60.0, {lauf = Vector3(sin(u), 0, -1), ziel = h.global_position + Vector3(sin(u * 2.0) * 14.0, 4.0 + 3.0 * cos(u), -14), feuer = true, stoss = n == 90}); h.hitze = 0.0; bilder += 1
@@ -442,14 +444,42 @@ func _griffe(versatz: Vector3) -> Array:
 			h.free()
 	for ra in ["titan", "phantom", "specter"]:      # Bildhaltung der Vorbilder
 		var f := Mech.forme({rahmen = ra, unten = "raeder" if ra == "specter" else "zweibein", arme = ["", ""], schultern = ["", ""], panzer = 0, module = [""], det = 0}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.3)
+		var du := _durch(f); durch += du[0]; if not du[1]: starr = false
+		if du[0] > 0 and wo_durch == "": wo_durch = ra + " Bildhaltung"
 		for e in f.masse.faeuste:
 			var best := 99.0; var sch := 0.0; haende += 1
 			for g in f.masse.griffe: if (g.p as Vector3).distance_to(e.p) < best: best = g.p.distance_to(e.p); sch = rad_to_deg((g.a as Vector3).angle_to(e.a))
 			if best > weit: weit = best; wo = ra + " Bildhaltung"
 			schief = maxf(schief, sch)
-	Entwurf.griff_versatz = Vector3.ZERO; Mech.vorrat.clear(); return [weit, schief, haende, bilder, wo]
+	Entwurf.griff_versatz = Vector3.ZERO; Mech.vorrat.clear(); return [weit, schief, haende, bilder, wo, durch, starr, wo_durch]
+# Unterarm gegen Waffe: jede Kante des einen Netzes gegen jedes Dreieck des anderen (beide Richtungen). Unterarm und Waffe haengen am selben Knochen, die Lage ist in jedem Bild gleich
+func _durch(f: Dictionary) -> Array:
+	var b: Bau = f.bau; var n := 0; var starr := true
+	for u in f.masse.get("unterarme", []):
+		var A := []; var W := []; var ba := AABB(); var bw := AABB(); var erst := [true, true]
+		for i in range(u.von, u.bis, 3):
+			if b.bo[i * 4] != u.kn or b.gw[i * 4] < 0.999 or b.bo[i * 4 + 4] != u.kn or b.bo[i * 4 + 8] != u.kn: continue
+			A.append([b.v[i], b.v[i + 1], b.v[i + 2]])
+		for i in range(u.wv, u.wb, 3):
+			if b.bo[i * 4] != u.kn: starr = false
+			W.append([b.v[i], b.v[i + 1], b.v[i + 2]])
+		for t in A: for p in t: ba = AABB(p, Vector3.ZERO) if erst[0] else ba.expand(p); erst[0] = false
+		for t in W: for p in t: bw = AABB(p, Vector3.ZERO) if erst[1] else bw.expand(p); erst[1] = false
+		var Ak := A.filter(func(t): return _box(t).intersects(bw)); var Wk := W.filter(func(t): return _box(t).intersects(ba))
+		for X in [[Ak, Wk], [Wk, Ak]]:
+			for t in X[0]:
+				for k in 3:
+					var p: Vector3 = t[k]; var q: Vector3 = t[(k + 1) % 3]; var bq := AABB(p, Vector3.ZERO).expand(q)
+					for r in X[1]:
+						if not _box(r).intersects(bq): continue
+						if Geometry3D.segment_intersects_triangle(p, q, r[0], r[1], r[2]) != null: n += 1
+	return [n, starr]
+static func _box(t: Array) -> AABB: return AABB(t[0], Vector3.ZERO).expand(t[1]).expand(t[2]).grow(0.001)
 func p_griff() -> void:
 	var g := _griffe(Vector3.ZERO); sagt("Jede Handwaffe sitzt fest im Griff", g[0] < 0.02 and g[1] < 1.0, "%d Haende, %d Bilder, groesster Abstand %.3f m, %.1f Grad, %s" % [g[2], g[3], g[0], g[1], g[4]])
+	sagt("Kein Unterarm steckt in seiner Waffe", g[5] == 0 and g[6], "%d Schnitte Unterarm/Waffe, %s, %s" % [g[5], "starr am Unterarm" if g[6] else "NICHT starr", g[7] if g[7] != "" else "nirgends"])
+	Entwurf.neigung = 0.0; Entwurf.gewehr_tp1a = true; var t := _griffe(Vector3.ZERO); Entwurf.neigung = 0.75; Entwurf.gewehr_tp1a = false
+	sagt("  Gegenprobe: Haltung und Schaft aus Testprogramm 1a fallen auf", t[5] > 0, "%d Schnitte, zuerst %s" % [t[5], t[7]])
 	var s := _griffe(Vector3(0, 0.05, 0)); sagt("  Gegenprobe: 5 cm neben der Hand faellt auf", s[0] >= 0.02, "%.3f m" % s[0])
 	s = _griffe(Vector3(-0.04, 0.44, -0.10)); sagt("  Gegenprobe: alte Lage des Titan-Gewehrs faellt auf", s[0] >= 0.02, "%.2f m" % s[0])
 # 14 Kein Fenster aendert Groesse oder Lage, solange es offen ist (ARK-59)
@@ -561,6 +591,19 @@ func _rund(b: Bau) -> float:      # kleinster Abstand einer Flaechenmitte vom Mi
 	var r := 0.0; for p in P: r = maxf(r, bx.get_center().distance_to(p))
 	var o := 1.0; for i in range(0, P.size(), 3): o = minf(o, bx.get_center().distance_to((P[i] + P[i + 1] + P[i + 2]) / 3.0) / r)
 	return o
+func _vorlack(b: Bau) -> Array:      # vor dem Gehaeuse (z < -1.0) bis zum Lauf (z > -2.3): Ecken in der Hauptfarbe des Mechs und Hoehe des Handschutzes (unter dem Zielfernrohr)
+	var n := 0; var lo := INF; var hi := -INF
+	for i in b.v.size():
+		var p := b.v[i]; if p.z > -1.0 or p.z < -2.15: continue
+		if absf(b.c[i].r - Kampf.ROT.r) + absf(b.c[i].g - Kampf.ROT.g) + absf(b.c[i].b - Kampf.ROT.b) < 0.01: n += 1
+	for i in range(0, b.v.size(), 3):      # Mittelschnitt des Handschutzes bei z = -1.6, x = 0 (ohne Zweibein und Fernrohr)
+		var P := []
+		for k in 3:
+			var a: Vector3 = b.v[i + k]; var c: Vector3 = b.v[i + (k + 1) % 3]
+			if (a.z + 1.6) * (c.z + 1.6) < 0.0: P.append(a.lerp(c, (-1.6 - a.z) / (c.z - a.z)))
+		if P.size() == 2 and P[0].x * P[1].x <= 0.0 and absf(P[0].x - P[1].x) > 1e-6:
+			var y: float = lerpf(P[0].y, P[1].y, -P[0].x / (P[1].x - P[0].x)); if y < 0.3: lo = minf(lo, y); hi = maxf(hi, y)
+	return [n, hi - lo]
 func _laeufe(b: Bau, z: float) -> int:      # wie viele getrennte Rohre ein Schnitt quer durch den Lauf zeigt
 	var I := []
 	for i in range(0, b.v.size(), 3):
@@ -574,6 +617,8 @@ func _laeufe(b: Bau, z: float) -> int:      # wie viele getrennte Rohre ein Schn
 func p_formen() -> void:
 	var g := _rund(_netz(func(e): e.waffe(Transform3D(), "plasma"))); sagt("Plasmakugel ist rund, auch beim groebsten Mech", g > 0.97, "%.3f" % g)
 	var s := _rund(_netz(func(e): e.b.dreh(Transform3D(), [[0.10, 0.45], [0.30, 0.55], [0.42, 0.82], [0.38, 1.10], [0.20, 1.32], [0.01, 1.36]], Color(0.16, 0.42, 1.0), Bau.GLAS, 16, 1.1))); sagt("  Gegenprobe: Kugel aus Testprogramm 1 faellt auf", s < 0.97, "%.3f" % s)
+	var vl := _vorlack(_netz(func(e): e.waffe(Transform3D(), "praezision"))); sagt("Praezisionsgewehr: vor dem Gehaeuse kein Mech-Lack, Handschutz schlank", vl[0] == 0 and vl[1] <= 0.22, "%d Ecken in Lackfarbe, Handschutz %.2f m hoch" % vl)
+	Entwurf.gewehr_tp1a = true; vl = _vorlack(_netz(func(e): e.waffe(Transform3D(), "praezision"))); Entwurf.gewehr_tp1a = false; sagt("  Gegenprobe: Handschutz aus Testprogramm 1a faellt auf", vl[0] > 0 or vl[1] > 0.22, "%d Ecken, %.2f m" % vl)
 	var l := _laeufe(_netz(func(e): e.waffe(Transform3D(), "praezision")), -3.4); sagt("Praezisionsgewehr hat einen Lauf", l == 1, "%d" % l)
 	l = _laeufe(_netz(func(e): e._vipergewehr(Transform3D())), -3.4); sagt("  Gegenprobe: Doppelrohr der Viper zaehlt zwei", l == 2, "%d" % l)
 const SICHT_MIN := 0.5; const SICHT_5 := 0.75      # Vorschlag MX-5a, die Grenze legt Nico fest
