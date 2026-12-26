@@ -162,7 +162,7 @@ internal sealed partial class NotizblockSeite : ScrollContainer, ISeiteGeladen
         _seite.AddChild(AppStil.Karte(FortschrittSeite.Stapel(8, AppStil.Text(NotizblockTexte.UebersichtTitel, AppStil.Mittel, true, F("text")),
             AppStil.Text(NotizblockTexte.UebersichtUnter, AppStil.Klein, false, F("muted")), _kacheln), _p));
 
-        _suche = LernTeile.Feld(_p, NotizblockTexte.SucheHinweis, 260, 520);
+        _suche = LernTeile.Feld(_p, NotizblockTexte.SucheHinweis, 260, 520, begrenzt: true);
         _suche.TextChanged += _ => _sucheSpaeter.Start();
         _fachbereich = new PillenReihe(_p, Fachbereiche.Alle.Select(f => (f, Fachbereiche.Kurzname[f])).Prepend((FragenStatus.Alle, NotizblockTexte.Alle)),
             FragenStatus.Alle, _ =>
@@ -172,7 +172,7 @@ internal sealed partial class NotizblockSeite : ScrollContainer, ISeiteGeladen
             });
         _bereich = new PillenReihe(_p, Quellen.Alle.Select(q => (q, NotizblockTexte.QuelleMehrzahl[q])).Prepend((FragenStatus.Alle, NotizblockTexte.Alle)),
             FragenStatus.Alle, _ => Neu());
-        _thema = LernTeile.Themenliste(_p, NotizblockTexte.Thema);
+        _thema = LernTeile.Themenliste(_p, NotizblockTexte.Thema, begrenzt: true);
         _thema.ItemSelected += i =>
         {
             if (!_themenSetzen && i >= 0)
@@ -183,8 +183,8 @@ internal sealed partial class NotizblockSeite : ScrollContainer, ISeiteGeladen
         _status = new PillenReihe(_p, NotizblockTexte.StatusPillen, FragenStatus.Ueben, _ => Neu());
         _antworten = new PillenReihe(_p, [(NotizblockTexte.Aus, NotizblockTexte.AusText), (NotizblockTexte.An, NotizblockTexte.AnText)], NotizblockTexte.Aus,
             AlleUmschalten);
-        _seite.AddChild(AppStil.Karte(FortschrittSeite.Stapel(6, Ueberschrift(NotizblockTexte.Suche), _suche, Ueberschrift(NotizblockTexte.Fachbereich), _fachbereich,
-            Ueberschrift(NotizblockTexte.Bereich), _bereich, Ueberschrift(NotizblockTexte.Thema), _thema, Ueberschrift(NotizblockTexte.Status), _status,
+        _seite.AddChild(AppStil.Karte(FortschrittSeite.Stapel(6, Ueberschrift(NotizblockTexte.Suche), LernTeile.Begrenzt(_suche), Ueberschrift(NotizblockTexte.Fachbereich), _fachbereich,
+            Ueberschrift(NotizblockTexte.Bereich), _bereich, Ueberschrift(NotizblockTexte.Thema), LernTeile.Begrenzt(_thema), Ueberschrift(NotizblockTexte.Status), _status,
             Ueberschrift(NotizblockTexte.Musterantworten), _antworten), _p));
         ThemenZeigen();
 
