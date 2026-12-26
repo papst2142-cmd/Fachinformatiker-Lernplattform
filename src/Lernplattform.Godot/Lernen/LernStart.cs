@@ -128,6 +128,12 @@ public partial class LernStart : Control
                 GodotEnde.Beenden(GetTree());
                 return;
             }
+            // U6 (GU 69): Layoutpruefung und Messpunkte ueber alle Seiten der Seitenwahl (LernStart.Layout.cs)
+            if (LayoutProbe && _args.Contains("--seiten"))
+            {
+                await SeitenLayoutLauf();
+                return;
+            }
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {
@@ -194,6 +200,11 @@ public partial class LernStart : Control
             LaufendSchreiben();
             await Bild();
             GD.Print("LERNPROBE bereit seite=start lernen " + TippProbe.Text(TippProbe.Bildpunkte(lernen)) + " zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!)));
+        }
+        if (_appOrdner is null)
+        {
+            // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
+            SpielTeil.Oeffnen = StadtOeffnen;
         }
         spielen.Pressed += () =>
         {
@@ -646,6 +657,11 @@ public partial class LernStart : Control
             if (what == (int)NotificationWMCloseRequest)
             {
                 GodotEnde.Beenden(GetTree());
+            }
+            else if (what == (int)NotificationApplicationPaused)
+            {
+                // U5 (GU 69): Handy im Hintergrund wie leben.Deactivated der App (der Lern-Start bleibt auch bei offener Stadt im Baum)
+                SpielTeil.Hintergrund();
             }
             return;
         }

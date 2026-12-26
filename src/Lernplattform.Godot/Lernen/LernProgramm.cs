@@ -27,6 +27,8 @@ internal static class LernProgramm
         Zustand.Starten();
         // wie Programmende.VorDemAbgleich der App: offene Eingaben speichern, dann BeimBeenden (einmal, auf jedem Weg zum Ende)
         GodotEnde.VorDemEnde += Beenden;
+        // U5 (GU 69): Entfernen eines Pakets gesperrt, solange die Figur in seiner Stadt ist (wie SpielStart.EntfernenSperre der App)
+        PaketDienst.SpielSperre = SpielTeil.Sperre;
         GD.Print("LERNPROGRAMM schreibend datenordner=" + Core.Daten.Ablage.Datenordner() + " sicht=" + Zustand.Sicht);
         // Probe der CI (werkzeuge/godot/sicherung_probe.sh): dieselbe Sicherung wie die App (Zustand.SicherungsProbe), danach Ende
         if (System.Environment.GetEnvironmentVariable("LERNPLATTFORM_SICHERUNG_PROBE") is { Length: > 0 } probe)
@@ -51,6 +53,8 @@ internal static class LernProgramm
         _beendet = true;
         try
         {
+            // U5 (GU 69): wie Programmende.VorDemAbgleich der App erst Halt und Spielschritte, dann geht der Schreiber zu
+            SpielTeil.VorDemEnde();
             Zustand.Beenden();
         }
         catch (Exception fehler)

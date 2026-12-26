@@ -42,6 +42,12 @@ internal sealed class Seitenwahl
         {
             return;
         }
+        if (id == SpielTeil.Seite)
+        {
+            // U5 (GU 69): wie MainView.Zeige der App hat das Spiel keine Seite, es oeffnet die Stadt im selben Prozess
+            SpielTeil.Oeffnen?.Invoke();
+            return;
+        }
         var fachbereich = Core.Inhalte.Fachbereiche.Alle.Contains(id) ? id : null;
         var ziel = fachbereich is null ? id : "cards";
         var seite = Holen(ziel, out var gebaut);
