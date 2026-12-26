@@ -34,7 +34,14 @@ mkdir -p "$ARB"
 HAKEN="$ARB/haken.txt"; : > "$HAKEN"
 export LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$HAKEN")" LERNPLATTFORM_HAKEN_VELOPACK=1
 [ "$VARIANTE" != C ] || export LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$HAKEN")"
-beenden() { taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true; [ "$VARIANTE" != C ] || taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true; }
+# Lauf eine_engine_u1 51904430308: ein einziges Beenden brauchte bis 10 min (Probe lief in die Zeitgrenze). Jede Dauer wird gezeigt.
+beenden() {
+  local s; s=$(date +%s%3N)
+  taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true
+  local m; m=$(date +%s%3N)
+  [ "$VARIANTE" != C ] || taskkill //IM Spiel.exe //F > /dev/null 2>&1 || true
+  echo "BEENDEN lernplattform_ms=$(( m - s )) spiel_ms=$(( $(date +%s%3N) - m ))"
+}
 
 zeigen() {
   echo "--- haken.txt ---"; tr -d '\r' < "$HAKEN" || true
@@ -122,6 +129,7 @@ fi
 #    zweites Godot-Programm; die Zaehlung sieht es (sonst waere die Pruefung blind).
 if [ "$VARIANTE" = C ]; then
   spiele() { tasklist //FI "IMAGENAME eq Spiel.exe" | tr -d '\r' | grep -ci "^Spiel.exe" || true; }
+  t=$(date +%s%3N); spiele > /dev/null; echo "TASKLIST ms=$(( $(date +%s%3N) - t ))"
   zaehle() { tr -d '\r' < "$HAKEN" | grep -c "$1" || true; }
   ueb_vor=$(zaehle "^STARTER Uebergabe"); "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
   for _ in $(seq 1 300); do [ "$(zaehle "^STARTER Uebergabe")" -gt "$ueb_vor" ] && break; sleep 0.1; done
@@ -136,8 +144,11 @@ if [ "$VARIANTE" = C ]; then
   [ "$(zaehle "Einzelstart: laeuft schon")" -gt "$still_vor" ] || fehler "Einzelstart: der zweite Start endete nicht still"
   [ "$n" = 1 ] || fehler "Einzelstart: $n Godot-Programme statt 1"
   [ "$(zaehle "^HAKEN")" = "$haken_vor" ] || fehler "Einzelstart: der zweite Start hat das Godot-Programm gestartet"
+  # gewartet wird auf die HAKEN-Zeile des zweiten Godot-Programms (billig), gezaehlt danach einmal mit tasklist
+  haken_vor=$(zaehle "^HAKEN"); s=$(jetzt)
   LERNPLATTFORM_MESSUNG_AUTO=1 "$INST/current/Lernplattform.exe" > /dev/null 2>&1 &
-  for _ in $(seq 1 300); do [ "$(spiele)" -ge 2 ] && break; sleep 0.1; done
+  for _ in $(seq 1 600); do [ "$(zaehle "^HAKEN")" -gt "$haken_vor" ] && break; sleep 0.1; done
+  echo "EINZELSTART Gegenprobe: HAKEN des zweiten Godot-Programms nach $(( $(jetzt) - s )) ms"
   n=$(spiele); echo "EINZELSTART Gegenprobe ohne Sperre: Godot-Programme=$n"
   [ "$n" -ge 2 ] || fehler "Einzelstart-Gegenprobe: ohne Sperre kein zweites Godot-Programm gezaehlt (Pruefung blind)"
   sleep 3; beenden; sleep 2
