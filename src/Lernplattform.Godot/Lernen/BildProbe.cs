@@ -16,7 +16,13 @@ internal static class BildProbe
 
     public static bool Aktiv => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable(Umgebung));
 
-    public static void Schreiben(double godotMs)
+    /// <summary>EE-W28 Punkt 3: Zeile <c>BEREIT epoch=…</c> zu Beginn des Startbildschirms (Godot und .NET sind da, die Szene
+    /// beginnt), damit die Probe die Zeit bis zum ersten Bild in Abschnitte teilen kann.</summary>
+    public static void Bereit() => Anhaengen("BEREIT");
+
+    public static void Schreiben(double godotMs) => Anhaengen("BILD godot_ms=" + godotMs.ToString("0", CultureInfo.InvariantCulture));
+
+    private static void Anhaengen(string text)
     {
         var datei = System.Environment.GetEnvironmentVariable(Umgebung);
         if (string.IsNullOrEmpty(datei))
@@ -25,8 +31,7 @@ internal static class BildProbe
         }
         try
         {
-            File.AppendAllText(datei, "BILD godot_ms=" + godotMs.ToString("0", CultureInfo.InvariantCulture)
-                + " epoch=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) + "\n");
+            File.AppendAllText(datei, text + " epoch=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) + "\n");
         }
         catch (IOException)
         {
