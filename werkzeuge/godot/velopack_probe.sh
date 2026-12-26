@@ -35,6 +35,18 @@ HAKEN="$ARB/haken.txt"; : > "$HAKEN"
 export LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$HAKEN")" LERNPLATTFORM_HAKEN_VELOPACK=1
 [ "$VARIANTE" != C ] || export LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$HAKEN")"
 # Lauf eine_engine_u1 51904430308: ein einziges Beenden brauchte bis 10 min (Probe lief in die Zeitgrenze). Jede Dauer wird gezeigt.
+# Probe C (EE-W28 Punkt 4, Lauf 51970160967): in 2d stand das ganze Skript 140 s still (sleep 0.5 bis zur naechsten Zeile),
+# danach hing beenden bis zur Zeitgrenze. Eine Uhr-Wache schreibt alle 5 s Uhrzeit und freien Speicher (Windows-Speicher ueber
+# /proc/meminfo von Git Bash); am Ende (auch bei Zeitgrenze im naechsten Schritt) stehen alle Luecken ueber 8 s und die letzten Zeilen.
+WACHE="$ARB/uhr_wache.txt"; mkdir -p "$ARB"; : > "$WACHE"
+( while :; do echo "UHR $(date +%s%3N) $(date +%T) frei_mb=$(awk '/^MemFree/ {print int($2/1024)}' /proc/meminfo 2>/dev/null) auslager_frei_mb=$(awk '/^SwapFree/ {print int($2/1024)}' /proc/meminfo 2>/dev/null)" >> "$WACHE"; sleep 5; done ) &
+WACHE_PID=$!
+wache_zeigen() {
+  kill "$WACHE_PID" 2> /dev/null || true
+  awk 'NR>1 && $2-v>8000 {printf "WACHE LUECKE %d ms vor %s (frei vorher %s, danach %s)\n", $2-v, $3, f, $4} {v=$2; f=$4}' "$WACHE" 2>/dev/null || true
+  tail -n 3 "$WACHE" 2>/dev/null | sed 's/^/WACHE /' || true
+}
+trap wache_zeigen EXIT
 beenden() {
   local s; s=$(date +%s%3N)
   taskkill //IM Lernplattform.exe //F > /dev/null 2>&1 || true

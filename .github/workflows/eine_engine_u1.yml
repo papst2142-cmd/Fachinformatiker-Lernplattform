@@ -154,6 +154,9 @@ jobs:
         if: always()
         timeout-minutes: 3
         run: |
+          # EE-W28 Punkt 4: Uhr-Wache der Probe C auch nach einer Zeitgrenze zeigen (Luecken ueber 8 s, letzte Zeilen)
+          awk 'NR>1 && $2-v>8000 {printf "WACHE LUECKE %d ms vor %s\n", $2-v, $3} {v=$2}' "$RUNNER_TEMP/u1c/uhr_wache.txt" 2>/dev/null || true
+          tail -n 5 "$RUNNER_TEMP/u1c/uhr_wache.txt" 2>/dev/null | sed 's/^/WACHE /' || true
           timeout 30 tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad|taskkill" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner (oder tasklist haengt)"
           for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do timeout 20 taskkill //IM $p //F > /dev/null 2>&1 || true; done
 
