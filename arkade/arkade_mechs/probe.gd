@@ -441,6 +441,7 @@ func _griffe(versatz: Vector3) -> Array:
 	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; var durch := 0; var starr := true; var wo_durch := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
 	for ra in Entwurf.ARTEN:
 		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
+			if not Daten.erlaubt("arm0", w, ra) and not OS.has_environment("GESPERRT"): continue      # gesperrte Paare gibt es im Spiel nicht (MX-W17); GESPERRT nur zum Messen
 			var h := Mech.new(); add_child(h); h.aufbauen(_koerper_bau(ra, w), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			var F: Array = h.masse.get("faeuste", []); haende += F.size()
 			var du := _durch(h.form); durch += du[0]; if not du[1]: starr = false
@@ -558,6 +559,7 @@ func _koerper(alt: bool) -> Array:
 	elif OS.has_environment("HALTALT"): Entwurf.haltung_alt = OS.get_environment("HALTALT")
 	for ra in Entwurf.ARTEN:
 		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
+			if not Daten.erlaubt("arm0", w, ra) and not OS.has_environment("GESPERRT"): continue      # gesperrte Paare gibt es im Spiel nicht (MX-W17); GESPERRT nur zum Messen
 			var h := Mech.new(); add_child(h); h.aufbauen(_koerper_bau(ra, w), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			if OS.has_environment("NUR") and OS.get_environment("NUR") != ra + ":" + w: h.free(); continue
 			if OS.has_environment("WAFFE") and OS.get_environment("WAFFE") != w: h.free(); continue
@@ -614,6 +616,19 @@ func p_text() -> void:
 	for w in [["scout", "bastion", "titan"], ["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
 	Daten.rahmenwahl = alt
 	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
+	# Gesperrte Teile (MX-W17): die Werkstatt nennt den Grund in zwei Zeilen der festen Tafel, ein Rahmenwechsel baut das Teil aus
+	var st := Stand.new("user://pruefung_s.json"); st.neu(); var fehlt := []; var lang := []; var raus := []
+	for g in ["arm"]:
+		for k in Daten.TEILE[g]:
+			for ra in Daten.TEILE[g][k].get("nicht", []):
+				if Daten.erlaubt("arm0", k, ra): fehlt.append(ra + " " + k)
+				var h: String = "Nicht am Rahmen %s: %s" % [Daten.rahmenname(ra), Daten.TEILE[g][k].warum]      # Viper und Aegis haben noch keine Werte: dort nur der Text
+				if Daten.TEILE.rahmen.has(ra): st.d.bau = BAUTEN.titan1.merged({rahmen = ra}, true); h = st.hindernis("arm0", k)
+				if not (h.begins_with("Nicht am Rahmen") and Daten.rahmenname(ra) in h): fehlt.append(ra + " " + k)
+				if Stil.f2.get_multiline_string_size(h, HORIZONTAL_ALIGNMENT_LEFT, 346, 22).y > 2.05 * Stil.f2.get_height(22): lang.append(h)
+				if Daten.umbau(BAUTEN.titan1.merged({arm0 = k, arm1 = k}, true), ra).arm0 == k: raus.append(ra + " " + k)
+	sagt("Gesperrte Teile nennen den Grund und passen in die Tafel", fehlt.is_empty() and lang.is_empty() and raus.is_empty(), "fehlt %s, zu lang %s, bleibt nach Rahmenwechsel %s" % [fehlt, lang, raus])
+	st.d.bau = BAUTEN.titan1.duplicate(); sagt("  Gegenprobe: am Titan ist das Praezisionsgewehr nicht gesperrt", not st.hindernis("arm0", "praezision").begins_with("Nicht am Rahmen"), st.hindernis("arm0", "praezision"))
 func _texte() -> Array:
 	var f := []
 	for z in Daten.PLAETZE.size() * Daten.rahmenwahl.size():

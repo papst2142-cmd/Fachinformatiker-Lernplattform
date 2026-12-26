@@ -31,7 +31,7 @@ const TEILE := {
 	# "bald" = gebaut und fuer die Spielbilder gebraucht, im Testprogramm noch nicht waehlbar
 	"arm": {
 		"saege": {n = "Säge", bald = true, sa = "projektil", e = 10, k = 0, s = 0}, "hammer": {n = "Hammer", bald = true, sa = "wucht", e = 10, k = 0, s = 0},
-		"sturm": {n = "Sturmgewehr", bald = true, sa = "projektil", e = 12, k = 0, s = 0}, "praezision": {n = "Präzisionsgewehr", bald = true, sa = "projektil", e = 18, k = 0, s = 0},
+		"sturm": {n = "Sturmgewehr", bald = true, sa = "projektil", e = 12, k = 0, s = 0}, "praezision": {n = "Präzisionsgewehr", bald = true, sa = "projektil", e = 18, k = 0, s = 0, nicht = ["bastion", "viper", "aegis"], warum = "der lange Schaft stößt an die Schulterwaffe"},
 		"faust": {n = "Hydraulikfaust", bald = true, sa = "wucht", e = 10, k = 0, s = 0}, "rotation": {n = "Rotationskanone", bald = true, sa = "projektil", e = 18, k = 0, s = 0},
 		"klaue": {n = "Bergeklaue", bald = true, sa = "wucht", e = 10, k = 0, s = 0}, "waben": {n = "Wabenschild", bald = true, e = 12, k = 0, s = 0},
 		"granat": {n = "Granatwerfer", bald = true, sa = "wucht", e = 12, schaden = 40.0, takt = 0.8, hitze = 6.0, v = 30.0, streu = 1.0, k = 0, s = 0},
@@ -173,8 +173,11 @@ static func umbau(bau: Dictionary, rahmen: String) -> Dictionary:
 	var b := bau.duplicate(); b.rahmen = rahmen
 	for p in ["arm0", "arm1", "schulter0", "schulter1"]:
 		if fest(rahmen, p) != "": b[p] = fest(rahmen, p)
-		elif teil(p, b[p]).get("nur", rahmen) != rahmen: b[p] = DAZU.get(rahmen, {}).get(p, "")
+		elif teil(p, b[p]).get("nur", rahmen) != rahmen or not erlaubt(p, b[p], rahmen): b[p] = DAZU.get(rahmen, {}).get(p, "")
 	return b
+# Teile, die an einzelne Rahmen nicht passen (MX-W17): Liste "nicht" und Grund "warum" am Teil
+static func erlaubt(platz: String, k: String, rahmen: String) -> bool: return rahmen not in teil(platz, k).get("nicht", [])
+static func rahmenname(rahmen: String) -> String: return TEILE.rahmen[rahmen].n if TEILE.rahmen.has(rahmen) else rahmen.capitalize()
 static func kniff(bau: Dictionary) -> String: return TEILE.rahmen.get(bau.rahmen, {}).get("kniff", "")
 # Teile, die im Hangar zur Wahl stehen
 static func waehlbar(gruppe: String, rahmen := "", platz := "") -> Dictionary:      # mit Rahmen und Platz: nur, was dort hinpasst

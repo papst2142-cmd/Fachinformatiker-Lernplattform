@@ -30,6 +30,7 @@ func hindernis(platz: String, k: String) -> String:
 	var b := plan(platz, k); var w := Daten.werte(b)
 	if platz != "rahmen" and Daten.fest(d.bau.rahmen, platz) not in ["", k]: return "Hier sitzt die Hauptwaffe, sie ist fest verbaut"
 	if platz != "rahmen" and Daten.teil(platz, k).get("nur", d.bau.rahmen) != d.bau.rahmen: return "Passt nur an den Rahmen %s" % Daten.TEILE.rahmen[Daten.teil(platz, k).nur].n
+	if platz != "rahmen" and not Daten.erlaubt(platz, k, d.bau.rahmen): return "Nicht am Rahmen %s: %s" % [Daten.rahmenname(d.bau.rahmen), Daten.teil(platz, k).warum]
 	if not w.motor_passt: return "Motor Stufe %d passt nicht in den Rahmen %s" % [Daten.teil("motor", b.motor).stufe, Daten.teil("rahmen", b.rahmen).n]
 	if w.rest < 0: return "Dem Motor fehlen %d Energie" % -w.rest
 	if not Daten.frei(d.lager, d.bau, platz, k):
