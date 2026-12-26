@@ -182,6 +182,7 @@ internal sealed class Seitenwahl
             "search" => new SucheSeite(_p, TrefferOeffnen),
             "progress" => new FortschrittSeite(_p, JetztUebenAsync),
             "notebook" => new NotizblockSeite(_p, NotizblockUeben),
+            "calc" => new RechnerSeite(_p),
             _ => null,
         };
         if (seite is not null)

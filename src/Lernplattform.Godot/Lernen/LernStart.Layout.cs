@@ -116,7 +116,7 @@ public partial class LernStart
 
     /// <summary>
     /// U6 (GU 69, Schalter <c>--layoutprobe --seiten</c>): der Lernteil der einen App ueber die Seitenwahl (wie <c>MainView.Zeige</c>):
-    /// Dashboard im Rahmen, dann jede Seite der Kopfleiste (<c>Navigation.KopfPc</c>, ohne das Spiel) ueber denselben Weg wie ein
+    /// Dashboard im Rahmen, dann jede Seite der Kopfleiste (<c>Navigation.KopfPc</c>, ohne das Spiel und seine Orte) ueber denselben Weg wie ein
     /// Antippen. Je Seite Messpunkt <c>seite_&lt;id&gt;</c> (bis zum ersten Bild) und Layoutpruefung in allen drei Groessen, nachdem die
     /// Seite ihre Werte geladen hat. Seiten, die der Godot-Teil noch nicht hat, stehen in der Zeile <c>LERNPROBE seiten offen</c>
     /// (U2 baut sie; mit der Umstellung der Hauptszene muss die Zeile leer sein).
@@ -140,7 +140,9 @@ public partial class LernStart
         await LayoutPruefen("dashboard", rahmen);
         var offen = new List<string>();
         var geprueft = 1;
-        foreach (var id in Core.Texte.Navigation.KopfPc.Select(k => k.Id).Where(id => id is not "dashboard" and not SpielTeil.Seite).Distinct())
+        // ohne das Spiel und seine Orte (Bereich SPIEL: Brotkrumen der Stadt, keine Seiten des Lernteils)
+        foreach (var id in Core.Texte.Navigation.KopfPc.Where(k => k.Bereich != "SPIEL").Select(k => k.Id)
+                     .Where(id => id is not "dashboard" and not SpielTeil.Seite).Distinct())
         {
             t0 = SeitStart;
             wahl.Zeige(id);
