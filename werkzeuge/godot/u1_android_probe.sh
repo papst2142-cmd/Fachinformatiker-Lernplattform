@@ -5,7 +5,9 @@
 # Aufruf: u1_android_probe.sh <heutige Probe-APK (App + Godot im Prozess :spiel)> <Godot-APK (gleiche Kennung, hoeherer Code)> <Kennung> <Ausgabe>
 #   1 heutige App installieren und starten: sie legt update_probe.txt im Datenordner an ("angelegt von <Version>")
 #   2 Godot-APK darueber installieren (adb install -r): klappt nur bei gleicher Kennung und gleichem Schluessel (Update-Weg)
-#   3 starten wie vom Startbildschirm; der Modul-Start (src/Start/AndroidProbe.cs) schreibt U1DATEN ins Systemprotokoll
+#   3 starten in den kuenftigen Start-Bildschirm (LernStart, Zusatz ee_args=--lernstart; er braucht den Datenordner sofort);
+#     die Probe (src/Start/AndroidProbe.cs) schreibt U1DATEN ins Systemprotokoll, sobald der Datenordner zum ersten Mal gefragt
+#     wurde (nie aus dem Modul-Start: dort beendet jeder Godot-Aufruf unter Android den Prozess)
 #   4 Befund: Start-Activity, Prozess, Datenordner, ob die Datenordner-Probe der App zu sehen ist
 set -uo pipefail
 ALT=$1; NEU=$2; PKG=$3; AUS=$4
@@ -32,7 +34,7 @@ echo "NEU $(code)"
 adb shell setprop debug.lernplattform.u1 1
 adb logcat -c
 s=$(date +%s%3N)
-starten
+adb shell am start -n "$PKG/com.godot.game.GodotAppLauncher" --es ee_args --lernstart > "$AUS/start_neu.txt" 2>&1
 zeile=""
 for _ in $(seq 1 60); do
   zeile=$(adb logcat -d -s LPU1:I | tr -d '\r' | grep -m1 "U1DATEN" || true)

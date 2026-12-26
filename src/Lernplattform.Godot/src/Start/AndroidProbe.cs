@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Start;
 /// Eine Engine, U1 Messung M2 (Plan EE-13, Weisung EE-W24): startet das Godot-Programm als eigene APK (Start-Activity, ohne die
 /// .NET-Android-App), welchen Datenordner sieht dann der Core? Nur wenn die Systemeigenschaft <c>debug.lernplattform.u1</c> = 1
 /// ist (setzt nur die Emulator-Probe per <c>adb shell setprop</c>), schreibt der Modul-Start eine Zeile ins Systemprotokoll
-/// (Kennung <c>LPU1</c>): Datenordner laut <see cref="Ablage"/>, HOME, Prozess und die Datenordner-Probe der App
+/// (Kennung <c>LPU1</c>), sobald das Programm den Datenordner zum ersten Mal braucht: Datenordner laut <see cref="Ablage"/>, HOME, Prozess und die Datenordner-Probe der App
 /// (<c>update_probe.txt</c>). Sonst geschieht nichts.
 /// </summary>
 internal static class AndroidProbe
@@ -31,16 +31,29 @@ internal static class AndroidProbe
             {
                 return;
             }
-            Schreiben("U1VOR Modul-Start erreicht, frage jetzt den App-Ordner");
-            // Reihenfolge der Modul-Starts ist nicht festgelegt: die Anmeldung des App-Ordners zuerst (wiederholbar)
-            AndroidAblage.Anmelden();
+            // nie Godot aus dem Modul-Start fragen (Lauf auf bf05d50: Absturz direkt nach U1VOR); gemeldet wird erst, wenn das
+            // Programm selbst den Datenordner braucht (Start-Bildschirm LernStart), auf einem Hilfsfaden mit dem fertigen Wert
+            Schreiben("U1VOR Modul-Start erreicht, warte auf den ersten Datenordner");
+            AndroidAblage.Nachher = godot => ThreadPool.QueueUserWorkItem(_ => Melden(godot));
+        }
+        catch (Exception e)
+        {
+            // nie weiterwerfen: eine Ausnahme aus dem Modul-Start laesst den ganzen .NET-Teil scheitern (Lauf eine_engine_u1 Nr. 3)
+            Fehler(e);
+        }
+    }
+
+    private static void Melden(string godot)
+    {
+        try
+        {
             var ordner = Ablage.Datenordner();
             var probe = Path.Combine(ordner, "update_probe.txt");
             var prozess = File.Exists("/proc/self/cmdline") ? File.ReadAllText("/proc/self/cmdline").TrimEnd('\0').Replace('\0', ' ') : "-";
             Schreiben("U1DATEN ordner=" + ordner
                 + " vorhanden=" + (Directory.Exists(ordner) ? "ja" : "nein")
                 + " home=" + (Environment.GetEnvironmentVariable("HOME") ?? "-")
-                + " godot=" + Godot.OS.GetUserDataDir()
+                + " godot=" + godot
                 + " lad=" + Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
                 + " prozess=" + prozess
                 + " probe=" + (File.Exists(probe) ? File.ReadAllText(probe).Trim() : "fehlt"));
@@ -55,14 +68,18 @@ internal static class AndroidProbe
         }
         catch (Exception e)
         {
-            // nie weiterwerfen: eine Ausnahme aus dem Modul-Start laesst den ganzen .NET-Teil scheitern (Lauf eine_engine_u1 Nr. 3)
-            try
-            {
-                Schreiben("U1DATEN FEHLER " + e.GetType().Name + ": " + e.Message);
-            }
-            catch (Exception)
-            {
-            }
+            Fehler(e);
+        }
+    }
+
+    private static void Fehler(Exception e)
+    {
+        try
+        {
+            Schreiben("U1DATEN FEHLER " + e.GetType().Name + ": " + e.Message);
+        }
+        catch (Exception)
+        {
         }
     }
 
