@@ -107,6 +107,9 @@ public partial class LernStart : Control
         BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
         KopfPruefen("start", start);
+        // Eine Engine U6 (Teil GU): Layoutpruefung und Messpunkte auf dem Godot-Baum (LernStart.Layout.cs)
+        LayoutGegenprobeEinbauen(start);
+        await LayoutPruefen("start", start);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
@@ -171,7 +174,7 @@ public partial class LernStart : Control
                 spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
         }
-        else if (messen || _args.Contains("--lernen"))
+        else if (messen || _args.Contains("--lernen") || LayoutProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -198,7 +201,7 @@ public partial class LernStart : Control
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe"))
+        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe") && !LayoutProbe)
         {
             start.QueueFree();
             _start = null;
@@ -237,6 +240,11 @@ public partial class LernStart : Control
         var ersteFrage = SeitStart;
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
         KopfPruefen("frage", _lernSeite);
+        if (LayoutProbe)
+        {
+            await LayoutLauf(seite, Ms(ersteFrage - tipp));
+            return;
+        }
         if (_appOrdner is not null)
         {
             // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process
