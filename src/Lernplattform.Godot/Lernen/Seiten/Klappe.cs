@@ -89,7 +89,9 @@ internal sealed partial class Klappe : PanelContainer
     {
         var offen = _inhalt.Visible;
         // am Bild der App gemessen: Kopf hell 70 % Weiss ueber card (Rand #CCCCCC), dunkel 80 % Schwarz ueber card (Rand #403B4A)
-        var karte = AppStil.F(_p, _flaeche);
+        // Der Kopf der Fluent-Expander ist halb durchsichtig ueber dem, was darunter liegt (der Karte), nicht ueber der eigenen
+        // Flaeche: Vorlagen (Flaeche card_alt) hat in der App einen weissen Kopf (Bild app_settings_auf_optik)
+        var karte = AppStil.F(_p, "card");
         var kopfFlaeche = _p.Hell ? karte.Lerp(Colors.White, 0.7f) : karte.Lerp(Colors.Black, 0.8f);
         var kopfRand = _p.Hell ? new Color(0xCCCCCCFF) : new Color(0x403B4AFF);
         var kopf = LernThema.Kasten(kopfFlaeche, kopfRand, 1, 4, 0);

@@ -128,6 +128,8 @@ public partial class LernStart : Control
                 GodotEnde.Beenden(GetTree());
                 return;
             }
+            // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
+            LernVollbild.Starten();
             // U6 (GU 69): Layoutpruefung und Messpunkte ueber alle Seiten der Seitenwahl (LernStart.Layout.cs)
             if (LayoutProbe && _args.Contains("--seiten"))
             {

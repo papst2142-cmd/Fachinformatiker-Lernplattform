@@ -280,12 +280,15 @@ internal sealed partial class OptionenSeite
             }
             var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
             rand.AddThemeConstantOverride("margin_left", 28);
-            rand.AddThemeConstantOverride("margin_top", 6);
-            rand.AddThemeConstantOverride("margin_bottom", 6);
+            // Fluent-RadioButton der App: Inhalt ohne Innenabstand oben, Kreis mittig in der ersten 32 hohen Zeile (nicht in
+            // der Mitte des ganzen Knopfs); am Bild app_settings_auf_grafik gemessen: Stufen 44 auseinander, Kreise auf gleicher Hoehe
+            rand.AddThemeConstantOverride("margin_top", 0);
+            rand.AddThemeConstantOverride("margin_bottom", 0);
             rand.AddChild(texte);
             wahl.AddChild(rand);
             rand.SetAnchorsPreset(LayoutPreset.FullRect);
             rand.MinimumSizeChanged += () => wahl.CustomMinimumSize = new Vector2(0, Math.Max(32, rand.GetCombinedMinimumSize().Y));
+            wahl.Resized += () => wahl.AddThemeConstantOverride("check_v_offset", (int)Math.Round(16 - wahl.Size.Y / 2));
             wahl.Toggled += an =>
             {
                 if (_setzen || !an)
