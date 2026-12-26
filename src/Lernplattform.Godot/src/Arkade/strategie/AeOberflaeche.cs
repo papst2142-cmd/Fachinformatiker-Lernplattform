@@ -278,7 +278,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         WesenArt.Echse => "Schatten-Echse",
         WesenArt.Baum => "Wandelnder Baum",
         WesenArt.Netzweber => "Netzweber",
-        WesenArt.Schwarm => "Schwarm",
+        WesenArt.Schwarm => "Mottenschwarm", // Name wie Tabelle WESEN von Teil B (AEB-11)
         WesenArt.Golem => "Runen-Golem",
         _ => "Irrgeist",
     };
