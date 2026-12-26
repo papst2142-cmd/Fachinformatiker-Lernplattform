@@ -20,7 +20,7 @@ internal sealed partial class FragenLernen : ScrollContainer
     private readonly Palette _p;
     private readonly Label _fortschritt, _punkte, _uhr, _pool, _anzahl;
     private readonly RichTextLabel _frage;
-    private readonly Label _erklaerung;
+    private readonly LernText _erklaerung;
     private readonly VBoxContainer _optionen = AppStil.Stapel(6);
     private readonly TextEdit _freitext = new();
     private readonly Button _einreichen, _abbrechen, _starten;
@@ -83,7 +83,7 @@ internal sealed partial class FragenLernen : ScrollContainer
 
         // Karte Fortschritt
         var kopf = new HBoxContainer();
-        _fortschritt = AppStil.Zeile(TrainerTexte.FortschrittLeer, AppStil.Normal, true, F("text_dim"));
+        _fortschritt = AppStil.Text(TrainerTexte.FortschrittLeer, AppStil.Normal, true, F("text_dim"));   // bricht um wie Schrift.Text der App (sonst bei riesig breiter als 384)
         _fortschritt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _punkte = AppStil.Zeile("", AppStil.Klein, false, F("muted"));
         _uhr = AppStil.Zeile(TrainerTexte.UhrLeer, AppStil.Normal, true, F("accent"));
@@ -107,14 +107,12 @@ internal sealed partial class FragenLernen : ScrollContainer
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             Text = TrainerTexte.StartHinweis,
         };
-        _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.G(AppStil.Gross));
-        var (frageSchrift, frageAbstand) = AppStil.SchriftRichText(AppStil.Gross, true);
-        _frage.AddThemeFontOverride("normal_font", frageSchrift);
         _frage.AddThemeColorOverride("default_color", F("text_soft"));
-        _frage.AddThemeConstantOverride("line_separation", frageAbstand);
+        FrageSchrift(AppStil.G(AppStil.Gross));
+        _frage.Resized += FrageGroesse;
         aufgabe.AddChild(_frage);
         aufgabe.AddChild(_optionen);
-        _erklaerung = AppStil.Text("", AppStil.Normal, false, F("text_dim"));
+        _erklaerung = new LernText("", AppStil.Normal, false, F("text_dim"));   // App: LernText (lange Woerter bleiben ganz)
         // EE-W5 Punkt 4: wie die App immer sichtbar, auch leer (eine leere Zeile 17 hoch plus Abstand 10; vorher versteckt, die
         // Knoepfe darunter standen 27 Bildpunkte hoeher)
         aufgabe.AddChild(_erklaerung);
@@ -213,7 +211,9 @@ internal sealed partial class FragenLernen : ScrollContainer
     /// <summary>Aufklappliste "Thema" (LernTeile.Themenliste: Fluent ComboBox, mindestens 260 breit, card_alt, Rand 1, Ecken 4).</summary>
     private OptionButton Themenliste()
     {
-        var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = SizeFlags.ShrinkBegin, AccessibilityName = KartenTexte.Thema };
+        // wie die App (Pillen.Themenliste: MinWidth 260, MaxWidth 520): die Breite folgt dem gewaehlten Eintrag, nicht dem laengsten der
+        // Liste (Godots fit_to_longest_item machte die Seite bei 384 Punkten breiter als das Fenster)
+        var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = SizeFlags.ShrinkBegin, AccessibilityName = KartenTexte.Thema, FitToLongestItem = false };
         liste.AddItem(KartenTexte.Alle);
         foreach (var t in U.Themen)
         {
@@ -281,6 +281,36 @@ internal sealed partial class FragenLernen : ScrollContainer
     }
 
     private bool _frageAbgeglichen;
+    private int _frageGroesse;
+
+    /// <summary>Schrift der Frage in der wirklichen Groesse (Zeilenabstand neu, danach wieder gegen die App-Hoehe abgleichen).</summary>
+    private void FrageSchrift(int groesse)
+    {
+        _frageGroesse = groesse;
+        var (schrift, abstand) = AppStil.SchriftRichTextGroesse(groesse, true);
+        _frage.AddThemeFontSizeOverride("normal_font_size", groesse);
+        _frage.AddThemeFontOverride("normal_font", schrift);
+        _frage.AddThemeConstantOverride("line_separation", abstand);
+        _frageAbgeglichen = false;
+    }
+
+    /// <summary>
+    /// Die App zeigt die Frage als LernText ("Gross", halbfett): passt das laengste Wort nicht in die Zeile, wird nur die Frage so weit
+    /// verkleinert, dass es ganz bleibt, nie unter Stufe Normal (<see cref="GodotTeil.LernTextGroesse"/>).
+    /// </summary>
+    private void FrageGroesse()
+    {
+        if (_frage.Size.X <= 0)
+        {
+            return;
+        }
+        var g = GodotTeil.LernTextGroesse.Groesse(_frage.Text, _frage.Size.X, AppStil.G(AppStil.Gross), AppStil.Gross,
+            (w, n) => AppStil.Schrift(n, true).GetStringSize(w, HorizontalAlignment.Left, -1, n).X);
+        if (g != _frageGroesse)
+        {
+            FrageSchrift(g);
+        }
+    }
 
     /// <summary>
     /// EE-W5 Punkt 4: die Hoehe einer Zeile im RichTextLabel einmal gegen die App-Hoehe messen (Godot liefert die Inhaltshoehe) und
@@ -294,7 +324,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             return;
         }
         _frageAbgeglichen = true;
-        var soll = (int)AppStil.Schrift(AppStil.G(AppStil.Gross), true).GetHeight(AppStil.G(AppStil.Gross));
+        var soll = (int)AppStil.Schrift(_frageGroesse, true).GetHeight(_frageGroesse);
         var rest = soll - _frage.GetContentHeight();
         if (rest != 0)
         {
@@ -308,7 +338,8 @@ internal sealed partial class FragenLernen : ScrollContainer
         _punkte.Text = U.RichtigText;
         _uhr.Text = U.Uhr;
         _frage.Text = U.FrageText;
-        _erklaerung.Text = "";
+        FrageGroesse();
+        _erklaerung.Neu("");
         foreach (var k in _optionen.GetChildren())
         {
             k.QueueFree();
@@ -382,7 +413,7 @@ internal sealed partial class FragenLernen : ScrollContainer
                 zeile.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), F(farbe), 1, 12, 10, 4));
             }
         }
-        _erklaerung.Text = a.Erklaerung;
+        _erklaerung.Neu(a.Erklaerung);
         _erklaerung.AddThemeColorOverride("font_color", F(a.Richtig ? "green" : "text_dim"));
         _punkte.Text = U.RichtigText;
         _einreichen.Text = a.Knopf;
@@ -393,12 +424,13 @@ internal sealed partial class FragenLernen : ScrollContainer
         if (U.Weiter() is { } ergebnis)
         {
             _frage.Text = ergebnis.Text;
+            FrageGroesse();
             foreach (var k in _optionen.GetChildren())
             {
                 k.QueueFree();
             }
             _zeilen.Clear();
-            _erklaerung.Text = "";
+            _erklaerung.Neu("");
             _starten.Disabled = false;
             _abbrechen.Disabled = true;
             _einreichen.Disabled = true;

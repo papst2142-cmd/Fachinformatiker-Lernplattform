@@ -99,9 +99,11 @@ internal static class AppStil
     /// Zeilenabstand dazu (Godot setzt ihn auch nach der letzten Zeile: eine Zeile genau wie die App; mehrere Zeilen je ganze Zeile,
     /// die App rundet erst die Summe auf, darum je weitere Zeile hoechstens 1 Bildpunkt mehr).
     /// </summary>
-    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int grundgroesse, bool fett)
+    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int grundgroesse, bool fett) => SchriftRichTextGroesse(G(grundgroesse), fett);
+
+    /// <summary>Wie <see cref="SchriftRichText"/>, aber mit der wirklichen Groesse (LernText-Regel: verkleinerte Frage).</summary>
+    public static (Font Schrift, int Zeilenabstand) SchriftRichTextGroesse(int groesse, bool fett)
     {
-        var groesse = G(grundgroesse);
         var basis = fett ? LernThema.Fett : LernThema.Normal;
         var schluessel = (basis.GetInstanceId(), groesse);
         if (!VariantenRichText.TryGetValue(schluessel, out var w))
@@ -327,9 +329,13 @@ internal sealed partial class Verlauf : Control
 internal sealed partial class LogoRing : Control
 {
     private readonly Color _a, _b;
+    private readonly float _dicke, _punkt;
 
-    public LogoRing(Palette p, float groesse)
+    /// <summary>Seitenleiste: Dicke 5, Punkt 12; schmaler Aufbau wie die App (MainView.Logo): Ring 30, Dicke 4, Punkt 10.</summary>
+    public LogoRing(Palette p, float groesse, float dicke = 5, float punkt = 12)
     {
+        _dicke = dicke;
+        _punkt = punkt;
         _a = AppStil.F(p, "accent");
         _b = AppStil.F(p, "accent2");
         // der Grundring (ring_bg) lag ganz unter dem vollen Verlauf und war nie zu sehen (A 1.67.6: nicht mehr gezeichnet)
@@ -346,7 +352,7 @@ internal sealed partial class LogoRing : Control
     public override void _Draw()
     {
         var g = Mathf.Min(Size.X, Size.Y);
-        const float dicke = 5;
+        var dicke = _dicke;
         var mitte = Size / 2;
         var r = (g - dicke) / 2;
         if (AltFuerGegenprobe)
@@ -357,7 +363,7 @@ internal sealed partial class LogoRing : Control
         {
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), RingDreiecke, RingPunkte(mitte, r, dicke / 2), RingFarben(_a, _b));
         }
-        DrawCircle(mitte, 6, _b, true, -1, true);
+        DrawCircle(mitte, _punkt / 2, _b, true, -1, true);
     }
 
     /// <summary>Nur Gegenprobe der Bildlauf-Messung (LernStart <c>--logo-alt</c>): der Ring wie bis A 1.67.4 aus 96 Boegen.</summary>

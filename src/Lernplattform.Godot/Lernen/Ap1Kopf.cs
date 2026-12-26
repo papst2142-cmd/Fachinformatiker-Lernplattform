@@ -16,6 +16,9 @@ internal static class Ap1Kopf
     /// <summary>Breite der Segment-Leiste am PC und Tablet (SegmentLeiste.BreiteHoechstens, Seite ab 600 breit).</summary>
     private const int SegmentBreite = 420;
 
+    /// <summary>PruefungsteilSeite.BreitAb der App: ab dieser Breite der Seite steht die Segment-Leiste fest 420 breit links.</summary>
+    private const int BreitAb = 600;
+
     /// <param name="zurueck">A 1.67.6 (EE-W8 A3): "← Zurück" blaettert eine Seite zurueck (in der Probe zum Startbildschirm).</param>
     public static Control Bauen(Palette p, Fachrichtung fr, Action? zurueck = null)
     {
@@ -48,7 +51,16 @@ internal static class Ap1Kopf
     /// </summary>
     private static Control Segment(Palette p, int ap1, int ap2)
     {
-        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(SegmentBreite, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        // wie die App (SegmentLeiste mit breit = Seite ab PruefungsteilSeite.BreitAb 600): breit fest 420 links, schmal ueber die ganze Breite
+        var leiste = new PanelContainer();
+        void Breite()
+        {
+            var breit = leiste.GetParentControl() is not { } eltern || eltern.Size.X + 32 >= BreitAb;
+            leiste.CustomMinimumSize = new Vector2(breit ? SegmentBreite : 0, 0);
+            leiste.SizeFlagsHorizontal = breit ? Control.SizeFlags.ShrinkBegin : Control.SizeFlags.Fill;
+        }
+        leiste.Ready += () => leiste.GetParentControl()!.Resized += Breite;
+        Breite();
         leiste.AddThemeStyleboxOverride("panel", AppStil.Kasten(AppStil.F(p, "card_alt"), AppStil.F(p, "border"), 1, 14, 3, 3));
         var reihe = new HBoxContainer();
         reihe.AddThemeConstantOverride("separation", 0);
@@ -97,8 +109,10 @@ internal static class Ap1Kopf
         };
         knopf.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         zeile.AddChild(knopf);
-        var text = AppStil.Zeile(titel, AppStil.Normal, true, AppStil.F(p, "text_soft"));
+        // die App nimmt LernText (bricht um, lange Woerter bleiben ganz) im Rest der Zeile
+        var text = new LernText(titel, AppStil.Normal, true, AppStil.F(p, "text_soft"));
         text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         zeile.AddChild(text);
         return zeile;
     }

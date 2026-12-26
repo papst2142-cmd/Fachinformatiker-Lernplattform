@@ -267,7 +267,8 @@ public partial class LernStart : Control
             seite.Eingebettet();
             seite.SizeFlagsVertical = SizeFlags.ExpandFill;
             huelle.AddChild(seite);
-            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil, ZurueckZurAppKnopf(), Beenden);
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil, ZurueckZurAppKnopf(), Beenden,
+                Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: false));
             AddChild(_lernSeite);
             if (feste is { Count: > 0 })
             {
@@ -276,7 +277,8 @@ public partial class LernStart : Control
         }
         else
         {
-            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite, null, ZurueckZurAppKnopf(), Beenden);
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite, null, ZurueckZurAppKnopf(), Beenden,
+                Lernplattform.Core.Texte.Navigation.KopfHandy.First(k => k.Id == "quiz"));
             AddChild(_lernSeite);
         }
         seite.Starten(feste);
