@@ -320,7 +320,7 @@ public class KatalogTests
             .Where(d => endungen.Contains(Path.GetExtension(d), StringComparer.OrdinalIgnoreCase))
             .Where(d => !d.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(t => t is "bin" or "obj"));
         var projekte = Directory.GetDirectories(Path.Combine(wurzel, "src"), "Lernplattform.*");
-        Assert.Equal(8, projekte.Length); // seit A 0.63.0 mit Grundlagen und Engine, seit A 1.55.0 mit Godot (Godot-Teil), seit A 1.61.0 mit GodotEngine (Stadt-Darstellung)
+        Assert.Equal(9, projekte.Length); // seit A 0.63.0 mit Grundlagen und Engine, seit A 1.55.0 mit Godot (Godot-Teil), seit A 1.61.0 mit GodotEngine (Stadt-Darstellung), seit Eine Engine U1 mit Starter
         var funde = projekte.SelectMany(Dateien).Where(Nennt).Select(d => Path.GetRelativePath(wurzel, d)).ToList();
         foreach (var gemeinsam in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props" })
         {
