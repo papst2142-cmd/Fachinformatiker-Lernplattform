@@ -51,7 +51,14 @@ internal static class AndroidProbe
         }
         catch (Exception e)
         {
-            Schreiben("U1DATEN FEHLER " + e.GetType().Name + ": " + e.Message);
+            // nie weiterwerfen: eine Ausnahme aus dem Modul-Start laesst den ganzen .NET-Teil scheitern (Lauf eine_engine_u1 Nr. 3)
+            try
+            {
+                Schreiben("U1DATEN FEHLER " + e.GetType().Name + ": " + e.Message);
+            }
+            catch (Exception)
+            {
+            }
         }
     }
 

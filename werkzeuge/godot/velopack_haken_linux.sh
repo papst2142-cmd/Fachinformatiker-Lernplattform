@@ -9,7 +9,8 @@
 # Zeilen LAUF <art> <n> fenster_ms=<erstes Fenster> ende_ms=<Prozessende> rc=<Rueckgabe> HAKEN ms=<Haken> ...
 set -uo pipefail
 P=$1; A=$2; N=$3
-mkdir -p "$A"
+# vollstaendiger Pfad: Godot wechselt beim Start in den Ordner des Programms (Lauf eine_engine_u1 Nr. 3)
+mkdir -p "$A"; A=$(realpath "$A")
 export LERNPLATTFORM_HAKEN_VELOPACK=1
 lauf() { # $1 Art, $2 Nummer, Rest Argumente
   local art=$1 n=$2; shift 2

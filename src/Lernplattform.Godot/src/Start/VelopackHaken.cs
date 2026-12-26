@@ -11,7 +11,8 @@ namespace Lernplattform.GodotSpiel.Start;
 /// Modul-Start laeuft, bevor Godot den ersten Typ dieses Programms benutzt (Export: Einstieg GodotPlugins.Game.Main). Hier
 /// soll spaeter <c>VelopackApp.Run</c> stehen, wie heute ganz oben in <c>Lernplattform.Desktop/Program.Main</c>.
 /// Ohne die Umgebung <c>LERNPLATTFORM_HAKEN_PROBE</c> tut der Haken nichts (Programm unveraendert). Mit ihr schreibt er eine
-/// Zeile <c>HAKEN ms=… args=… nativ=…</c> in die genannte Datei: Zeit seit Prozessstart, was .NET als Startargumente sieht und
+/// Zeile <c>HAKEN ms=… args=… nativ=…</c> in die genannte Datei (vollstaendiger Pfad: Godot wechselt beim Start in den
+/// Ordner des Programms): Zeit seit Prozessstart, was .NET als Startargumente sieht und
 /// was das System sieht. Mit <c>LERNPLATTFORM_HAKEN_VELOPACK=1</c> ruft er danach Velopack mit den Argumenten des Systems
 /// (Installations-Schritte enden dort mit dem Prozess).
 /// </summary>
@@ -71,7 +72,16 @@ internal static class VelopackHaken
         }
         catch (Exception e)
         {
-            File.AppendAllText(datei, "HAKEN FEHLER " + e.GetType().Name + ": " + e.Message + "\n");
+            // Lauf eine_engine_u1 Nr. 3: eine Ausnahme, die den Modul-Start verlaesst, laesst den ganzen .NET-Teil scheitern ("Failed
+            // to get GodotPlugins initialization function pointer", Absturz 139). Darum hier nie weiterwerfen.
+            try
+            {
+                File.AppendAllText(datei, "HAKEN FEHLER " + e.GetType().Name + ": " + e.Message + "\n");
+            }
+            catch (Exception)
+            {
+                Console.Error.WriteLine("HAKEN FEHLER " + e.GetType().Name + ": " + e.Message);
+            }
         }
     }
 
