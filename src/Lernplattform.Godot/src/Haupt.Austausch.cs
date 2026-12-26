@@ -25,6 +25,11 @@ public partial class Haupt
     /// <summary>Ordner des Austauschs oder null (nicht aus der App gestartet).</summary>
     private static string? AustauschOrdner()
     {
+        // Eine Engine U5 A1 (GU-109): Stadt im selben Prozess wie der Lernteil = wie aus der App, Uebergabe im Speicher
+        if (StadtImProzess.Aktiv)
+        {
+            return StadtImProzess.Ordner;
+        }
         if (_ausApp is null)
         {
             var a = AlleArgs();
@@ -37,23 +42,28 @@ public partial class Haupt
 
     private static bool AusApp => AustauschOrdner() is not null;
 
+    /// <summary>Uebergabe dieser Runde: im selben Prozess aus dem Speicher (<see cref="StadtImProzess"/>), sonst aus der Datei der App.</summary>
+    private static Uebergabe? UebergabeAus(string ordner) =>
+        StadtImProzess.Aktiv ? StadtImProzess.Uebergabe : Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
+
     /// <summary>A 1.67.4 (EE-W7): Ordner des Austauschs, wenn die App die Lern-Probe wuenscht (Uebergabe lern_probe), sonst null.</summary>
     internal static string? LernProbeOrdner() =>
-        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0 }
+        AustauschOrdner() is { } ordner && UebergabeAus(ordner) is { LernProbe.Length: > 0 }
             ? ordner : null;
 
     /// <summary>A 1.67.4 (EE-W7): Farbwelt der App fuer die Lern-Probe ("darstellung|grundfarbe|hintergrund") oder null.</summary>
     internal static string? LernProbeFarbwelt() =>
-        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe: { Length: > 0 } f }
+        AustauschOrdner() is { } ordner && UebergabeAus(ordner) is { LernProbe: { Length: > 0 } f }
             ? f : null;
 
     /// <summary>EE-W14: die App wuenscht gleich die Arkade-Liste (Uebergabe arkade zusammen mit lern_probe).</summary>
     internal static bool ArkadeAusApp() =>
-        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0, Arkade: true };
+        AustauschOrdner() is { } ordner && UebergabeAus(ordner) is { LernProbe.Length: > 0, Arkade: true };
 
     // EE-W27: auch die Erststart-Probe des ersten Bilds (GodotLernen.BildProbe) oeffnet den Startbildschirm der einen App
-    private static bool LernProbeGewuenscht() => LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart")
-        || GodotLernen.BildProbe.Aktiv;
+    // Eine Engine U5 A1: die Stadt, die der Lern-Start im selben Prozess oeffnet, springt nie zurueck in den Lern-Start
+    private static bool LernProbeGewuenscht() => !StadtImProzess.Aktiv
+        && (LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart") || GodotLernen.BildProbe.Aktiv);
 
     private Uebergabe? _uebergabe;
     private GrafikwegStand? _grafikweg;
@@ -98,7 +108,7 @@ public partial class Haupt
         StartAbschnitt("bereit");
         // GP-51 Punkt 4: ausgeliefert wird nur der Release-Export (Titel ohne "(DEBUG)"); CI prueft diese Zeile im Paket
         GD.Print("BAU " + BauArt() + " (Fenstertitel ohne \"(DEBUG)\" nur im Release-Export)");
-        if (!EinzigerStart(ordner))
+        if (!StadtImProzess.Aktiv && !EinzigerStart(ordner))
         {
             // GP-50 Fund 2: laeuft schon ein Godot-Teil mit diesem Austausch (zweiter Druck, waehrend der erste noch startete),
             // beendet sich dieser zweite sofort: nie zwei Messungen nebeneinander, nichts wird geschrieben
@@ -106,18 +116,26 @@ public partial class Haupt
             GodotEnde.Beenden(GetTree());
             return true;
         }
-        _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
+        _uebergabe = UebergabeAus(ordner);
         GD.Print("AUSTAUSCH ordner=" + ordner + " uebergabe=" + (_uebergabe is null ? "fehlt oder ungueltig (Vorgaben)" : _uebergabe.ToString()));
         UebernahmeStart();
-        FensterWieApp();
-        // alte Ende-Marke einer frueheren Runde nie als Ende dieser Runde lesen (die App loescht sie auch vor dem Start)
-        try
+        if (StadtImProzess.Aktiv)
         {
-            File.Delete(Path.Combine(ordner, Austausch.EndeDatei));
+            // Eine Engine U5 A1: das Fenster gehoert schon der einen App (kein zweites Fenster, keine Ende-Datei einer App)
+            GD.Print("STADT im_prozess runde=" + StadtImProzess.Runden + " pid=" + OS.GetProcessId());
         }
-        catch (IOException e)
+        else
         {
-            GD.PrintErr("AUSTAUSCH ende.txt nicht geloescht: " + e.Message);
+            FensterWieApp();
+            // alte Ende-Marke einer frueheren Runde nie als Ende dieser Runde lesen (die App loescht sie auch vor dem Start)
+            try
+            {
+                File.Delete(Path.Combine(ordner, Austausch.EndeDatei));
+            }
+            catch (IOException e)
+            {
+                GD.PrintErr("AUSTAUSCH ende.txt nicht geloescht: " + e.Message);
+            }
         }
         if (DisplayServer.GetName() == "headless")
         {
@@ -133,6 +151,15 @@ public partial class Haupt
         GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}"
             + (gesperrt is null ? "" : " startweg=opengl"));
         _startPlan = $"Plan {plan.Tun} {plan.Weg} ({plan.Grund})";
+        if (StadtImProzess.Aktiv && plan.Tun != GrafikwegTun.Spielen)
+        {
+            // Eine Engine U5 A1: im selben Prozess wie der Lernteil misst die Stadt keinen Grafikweg und startet nie neu (ein Neustart
+            // fiele in den Lern-Start, Probe GU-110: neue Prozess-ID); der Grafikweg der einen App wird beim Start des Programms
+            // gewaehlt (U1). Nichts schreiben, mit dem jetzigen Weg spielen.
+            GD.Print("GRAFIKWEG im_prozess ohne_messung plan=" + plan.Tun + " weg=" + AktuellerWeg());
+            _grafikwegZeile = "Grafikweg: " + (stand ?? new GrafikwegStand()).Zeile();
+            return false;
+        }
         return PlanAusfuehren(ordner, plan);
     }
 
@@ -453,10 +480,44 @@ public partial class Haupt
     }
 
     /// <summary>"Zurueck": Rueckgabe und Ende schreiben, dann beenden.</summary>
-    private void Zurueck()
+    private void Zurueck() => RundeEnde("zurueck");
+
+    /// <summary>Ende der Runde: im selben Prozess zurueck in den Lern-Start, sonst Rueckgabe und Ende schreiben und beenden.</summary>
+    private void RundeEnde(string grund)
     {
-        AustauschEnde("zurueck");
+        if (StadtImProzess.Aktiv)
+        {
+            // Eine Engine U5 A1 (GU-109): zurueck in den Lern-Start desselben Prozesses, kein Programmende; erst alle Spielschritte
+            SpielKernBeenden();
+            TonEnde();
+            if (_endeGeschrieben)
+            {
+                return;
+            }
+            _endeGeschrieben = true;
+            var r = RueckgabeJetzt(grund);
+            BerichtAbschluss(grund);
+            GD.Print("STADT ende grund=" + grund + " pid=" + OS.GetProcessId() + " ms=" + Time.GetTicksMsec());
+            QueueFree();
+            StadtImProzess.Beenden(r);
+            return;
+        }
+        AustauschEnde(grund);
         GodotEnde.Beenden(GetTree());
+    }
+
+    /// <summary>Rueckgabe dieser Runde (Weg, Ladezeit, Bilder/s der letzten Messung und die Wuensche an die App).</summary>
+    private Rueckgabe RueckgabeJetzt(string grund)
+    {
+        var e = _laufend.Anzahl > 0 ? _laufend.Fertig("ende") : null;
+        return new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund)
+        {
+            LernWeg = _lernWeg,
+            UmbauGesehen = _umbau.Gesehen,
+            Knoepfe = _anordnenErgebnis,
+            Belastung = Lernplattform.Core.Spiel.Probe.Belastung.Letzte,
+            FahrplanKnopf = _fahrplanKnopf,
+        };
     }
 
     private bool _endeGeschrieben;
@@ -466,22 +527,15 @@ public partial class Haupt
     {
         // Phase 2 Welle 1 (GP-44 A3): erst alle Spielschritte schreiben, dann ende.txt (danach liest die App den Spielstand neu)
         SpielKernBeenden();
-        if (_endeGeschrieben || AustauschOrdner() is not { } ordner || _messPhase >= 0)
+        // Eine Engine U5 A1: im selben Prozess schreibt die Stadt keine Rueckgabe- und Ende-Datei (Fenster zu = ganze App endet)
+        if (_endeGeschrieben || StadtImProzess.Aktiv || AustauschOrdner() is not { } ordner || _messPhase >= 0)
         {
             return;
         }
         _endeGeschrieben = true;
         try
         {
-            var e = _laufend.Anzahl > 0 ? _laufend.Fertig("ende") : null;
-            var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund)
-            {
-                LernWeg = _lernWeg,
-                UmbauGesehen = _umbau.Gesehen,
-                Knoepfe = _anordnenErgebnis,
-                Belastung = Lernplattform.Core.Spiel.Probe.Belastung.Letzte,
-                FahrplanKnopf = _fahrplanKnopf,
-            };
+            var r = RueckgabeJetzt(grund);
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
             GD.Print("AUSTAUSCH ende grund=" + grund);
@@ -496,14 +550,34 @@ public partial class Haupt
     private LernWeg? _lernWeg;
 
     /// <summary>
+    /// Eine Engine U5 (Fund GU-110: nach "Zurueck" blieb die Stadt im Speicher, .NET 71 -> 169 -> 371 MB nach 1 bzw. 3 Runden):
+    /// statische Ereignisse und Rueckrufe, die auf diese Stadt zeigen, hielten sie nach dem Freigeben fest. Beim Verlassen des
+    /// Baums abmelden; frueher endete mit der Stadt der ganze Prozess, darum fiel es nie auf.
+    /// </summary>
+    private void StatischeAbmelden()
+    {
+        GodotEnde.VorDemEnde -= TonEnde;
+        Input.JoyConnectionChanged -= ControllerVerbindung;
+        GodotTeil.TafelModell.Kurzhinweis.Gezeigt -= KurzhinweisZeigen;
+        if (_eingabeKnoepfe)
+        {
+            HudRund.Gezaehlt -= _eingabe.Knopf;
+            _eingabeKnoepfe = false;
+        }
+        if (GodotTeil.TafelModell.Dialog.Anzeige == DialogZeigen)
+        {
+            GodotTeil.TafelModell.Dialog.Anzeige = null;
+        }
+    }
+
+    /// <summary>
     /// Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel in den Lernteil. Wie in der App verlaesst der Spieler das Spiel:
     /// alle Spielschritte werden geschrieben, die Rueckgabe nennt den Weg, die App oeffnet ihn nach der Runde.
     /// </summary>
     internal void LernteilOeffnen(LernWeg weg)
     {
         _lernWeg = weg;
-        AustauschEnde("lernen");
-        GodotEnde.Beenden(GetTree());
+        RundeEnde("lernen");
     }
 
     /// <summary>Die Wege der Tafel in den Lernteil (wie <c>SpielWege</c> der App), fuer die Tafel des Godot-Teils.</summary>
@@ -512,6 +586,11 @@ public partial class Haupt
 
     public override void _Notification(int what)
     {
+        if (what == NotificationExitTree)
+        {
+            StatischeAbmelden();
+            return;
+        }
         // Phase 2 (Wunsch P2-C, Meldung GP-50): die Zurueck-Taste des Handys schliesst zuerst eine offene Seite der Tafel (wie
         // Escape); erst ohne offene Tafel geht es zurueck in die App. Darum beendet sich Godot nicht selbst (QuitOnGoBack aus).
         if (what == NotificationWMGoBackRequest)
@@ -527,8 +606,7 @@ public partial class Haupt
                 return;
             }
             TonEnde();
-            AustauschEnde("zurueck");
-            GodotEnde.Beenden(GetTree());
+            RundeEnde("zurueck");
         }
         else if (what == NotificationWMCloseRequest)
         {
