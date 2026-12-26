@@ -50,6 +50,17 @@ internal static class SeitenProbe
                 h.Oeffnen("lernen");
             }
         }
+        if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
+        {
+            foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
+            {
+                await s.SuchenAsync(_zusatz[5..]);
+                while (!s.Fertig)
+                {
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                }
+            }
+        }
         for (var i = 0; i < 20; i++)
         {
             if (i == 5 && _zusatz == "unten" && AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree() && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s is not null && s.Size.X > 300) is { } rolle)

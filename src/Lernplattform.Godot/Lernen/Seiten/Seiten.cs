@@ -32,6 +32,7 @@ internal sealed class Seitenwahl
         Aktuell = id;
         _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
         _rahmen.Oeffnen += Zeige;
+        Gezeigt(seite, false, null);
         return _rahmen;
     }
 
@@ -52,6 +53,12 @@ internal sealed class Seitenwahl
         }
         Aktuell = ziel;
         _rahmen.SeiteSetzen(seite, KopfBreit(ziel), ziel, KopfSchmal(ziel));
+        Gezeigt(seite, gebaut, fachbereich);
+    }
+
+    /// <summary>Nach dem Zeigen wie MainView.Zeige der App (Auffrischen, Fokus).</summary>
+    private static void Gezeigt(Control seite, bool gebaut, string? fachbereich)
+    {
         switch (seite)
         {
             case DashboardSeite d when gebaut:
@@ -63,8 +70,36 @@ internal sealed class Seitenwahl
             case KarteikartenSeite k when gebaut:
                 k.Gezeigt();
                 break;
-            case HilfeSeite h:
+            case HilfeSeite h when gebaut:
                 h.Gezeigt();
+                break;
+            case SucheSeite s:
+                s.Fokus();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// open_search_hit wie TrefferOeffnenAsync der App: Hilfe-Abschnitt aufklappen, Karteikarte anspringen. Pruefungsfragen, Szenarien
+    /// und Optionen folgen mit ihren Seiten (bis dahin Zeile "SEITEN fehlt").
+    /// </summary>
+    private void TrefferOeffnen(Core.Suche.SuchTreffer treffer, string anfrage)
+    {
+        switch (treffer.Art)
+        {
+            case Core.Hilfe.RundgangTexte.SucheArt:
+                Zeige("help");
+                if (Core.Hilfe.HilfeTexte.Abschnitte.FirstOrDefault(a => a.Titel == treffer.Titel) is { } abschnitt && _seiten.GetValueOrDefault("help") is HilfeSeite h)
+                {
+                    h.Oeffnen(abschnitt.Id);
+                }
+                break;
+            case SucheTexte.ArtKarte:
+                Zeige("cards");
+                (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Springen(treffer.Titel);
+                break;
+            default:
+                GD.Print("SEITEN fehlt Treffer " + treffer.Art);
                 break;
         }
     }
@@ -87,6 +122,7 @@ internal sealed class Seitenwahl
             "dashboard" => new DashboardSeite(_p, () => Zeige("dashboard"), Zeige),
             "cards" => new KarteikartenSeite(_p),
             "help" => new HilfeSeite(_p, () => RundgangStarten?.Invoke()),
+            "search" => new SucheSeite(_p, TrefferOeffnen),
             _ => null,
         };
         if (seite is not null)
