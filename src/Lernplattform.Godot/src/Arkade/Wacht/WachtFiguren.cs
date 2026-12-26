@@ -408,7 +408,7 @@ public sealed partial class WachtAschling : Node3D
             AddChild(_schein = new MeshInstance3D { Name = "Schein", Mesh = WachtBossGestalt.Schein(), MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
         }
         if (WachtBossGestalt.Beweglich(art) is not { } beweglich) { return; }
-        _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? "hand_r" : "spine_03");
+        _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? GlockenHand : "spine_03");
         AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
     }
 
@@ -529,6 +529,9 @@ public sealed partial class WachtAschling : Node3D
     /// Haende durch die Kapuze, auch mit der alten Armhaltung). Jetzt holt er mit einem Arm aus und schleudert die Glocke nach vorn (ARK-69).
     /// </summary>
     public const string GlockenHieb = "Spell_Simple_Shoot";
+
+    /// <summary>Die Glocke haengt in der linken Faust: in <see cref="GlockenHieb"/> holt der linke Arm aus (vorher rechts beim Faustschlag).</summary>
+    public const string GlockenHand = "hand_l";
     private const float GangTempo = 1.091f / 2.506f;
     private float _gangTempo = 1;
 
