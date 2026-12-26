@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotLernen.Seiten;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotLernen;
@@ -111,6 +112,69 @@ public partial class LernStart
             GD.Print($"LERNPROBE messpunkt {name} {text} ms");
         }
         return ms;
+    }
+
+    /// <summary>
+    /// U6 (GU 69, Schalter <c>--layoutprobe --seiten</c>): der Lernteil der einen App ueber die Seitenwahl (wie <c>MainView.Zeige</c>):
+    /// Dashboard im Rahmen, dann jede Seite der Kopfleiste (<c>Navigation.KopfPc</c>, ohne das Spiel) ueber denselben Weg wie ein
+    /// Antippen. Je Seite Messpunkt <c>seite_&lt;id&gt;</c> (bis zum ersten Bild) und Layoutpruefung in allen drei Groessen, nachdem die
+    /// Seite ihre Werte geladen hat. Seiten, die der Godot-Teil noch nicht hat, stehen in der Zeile <c>LERNPROBE seiten offen</c>
+    /// (U2 baut sie; mit der Umstellung der Hauptszene muss die Zeile leer sein).
+    /// </summary>
+    private async Task SeitenLayoutLauf()
+    {
+        var wahl = new Seitenwahl(_palette);
+        var t0 = SeitStart;
+        var rahmen = wahl.Rahmen("dashboard", () => GodotEnde.Beenden(GetTree()));
+        if (rahmen is null)
+        {
+            GD.Print("LERNPROBE FEHLER seiten: Dashboard baut nicht");
+            GD.Print("LERNPROBE layout fertig funde=1");
+            GodotEnde.Beenden(GetTree());
+            return;
+        }
+        AddChild(rahmen);
+        await Bild();
+        Messpunkt("seite_dashboard", SeitStart - t0);
+        await SeitenGeladen(wahl);
+        await LayoutPruefen("dashboard", rahmen);
+        var offen = new List<string>();
+        var geprueft = 1;
+        foreach (var id in Core.Texte.Navigation.KopfPc.Select(k => k.Id).Where(id => id is not "dashboard" and not SpielTeil.Seite).Distinct())
+        {
+            t0 = SeitStart;
+            wahl.Zeige(id);
+            await Bild();
+            if (wahl.Aktuell != id)
+            {
+                offen.Add(id);
+                continue;
+            }
+            Messpunkt("seite_" + id, SeitStart - t0);
+            await SeitenGeladen(wahl);
+            await LayoutPruefen(id, rahmen);
+            geprueft++;
+        }
+        GD.Print($"LERNPROBE seiten geprueft={geprueft} offen={offen.Count} {string.Join(",", offen)}");
+        GD.Print($"LERNPROBE layout fertig funde={_layoutFunde}");
+        GodotEnde.Beenden(GetTree());
+    }
+
+    /// <summary>Wartet, bis jede gebaute Seite ihre Werte geladen hat (Dashboard, Karteikarten), dann zwei Bilder.</summary>
+    private async Task SeitenGeladen(Seitenwahl wahl)
+    {
+        foreach (var seite in wahl.Gebaut)
+        {
+            var geladen = seite switch
+            {
+                DashboardSeite d => d.Geladen,
+                KarteikartenSeite k => k.Geladen,
+                _ => Task.CompletedTask,
+            };
+            await geladen;
+        }
+        await Bild();
+        await Bild();
     }
 
     /// <summary>Ablauf nach der ersten Frage: Antwort, naechste Frage, zurueck, Arkade, Lernen noch einmal; dann Ende.</summary>
