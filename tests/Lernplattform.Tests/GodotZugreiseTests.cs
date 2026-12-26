@@ -128,11 +128,15 @@ public sealed class GodotZugreiseTests
         Assert.True(satz.Neu(dort.Spiel), "neue Szene ohne Neuanlage der Schilder");
         Assert.False(satz.Neu(dort.Spiel));
         var orte = dort.Spiel.Szene.Orte.Select(o => o.Id).ToList();
-        var neu = KameraSchilder.Liste(dort.Spiel).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        var neuListe = KameraSchilder.Liste(dort.Spiel);
+        var neu = neuListe.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(orte);
         Assert.All(orte, o => Assert.Contains(o, neu));
-        // Gegenprobe: mit den Schildern der alten Stadt fehlte mindestens ein Ort der neuen Stadt
-        Assert.Contains(orte, o => !alt.Contains(o));
+        // Schilder stehen an den Orten der neuen Stadt (Punkt = Schild des Orts der neuen Szene)
+        Assert.All(dort.Spiel.Szene.Orte, o => Assert.Contains(neuListe, s => s.Id == o.Id && s.Punkt == o.Schild));
+        // Gegenprobe: ohne Neuanlage stuenden Schilder der alten Stadt im Bild, deren Ort es in der neuen Stadt nicht gibt (die
+        // Probe-Stadt hat einen Teil der Orte von Stadt 1 an derselben Stelle, aber z. B. kein "zuhause"; Fund GU-45bs H1 „Amt“)
+        Assert.Contains(alt, id => !neu.Contains(id));
         Assert.NotEqual(alt, neu);
         dort.Beenden();
     }
