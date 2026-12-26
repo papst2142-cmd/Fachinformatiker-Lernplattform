@@ -32,6 +32,21 @@ public static class HandyStand
         nameof(M.Karte.Aktion),
     };
 
+    /// <summary>
+    /// Deckkraft, unter der Godot ein CanvasItem samt Kindern gar nicht zeichnet (Godot 4.8 <c>RendererCanvasCull::_cull_canvas_item</c>:
+    /// <c>if (modulate.a &lt; 0.007) return;</c>).
+    /// </summary>
+    public const float GodotZeichnetNichtUnter = 0.007f;
+
+    /// <summary>
+    /// A 1.67.10 (Fund Teil 59/60): ob der Vorbau das Spiel-Handy in seinen unsichtbaren Bildern voll deckend zeichnen darf. Nur
+    /// dann zeichnet Godot es wirklich (Schriftzeichen, Kartenbild, Zeichenwege beim ersten Mal); durchsichtig (Deckkraft unter
+    /// <see cref="GodotZeichnetNichtUnter"/>) legt Godot nur Seiten und Texte an. Voll deckend nur, solange eine deckende Ebene davor
+    /// liegt (Startbild, schwarzes Bild des Zugwechsels), sonst saehe man das Handy kurz aufblitzen.
+    /// </summary>
+    public static bool VorbauDeckend(bool startbildVorn, bool zugDeckeSichtbar, bool gegenprobeDurchsichtig) =>
+        !gegenprobeDurchsichtig && (startbildVorn || zugDeckeSichtbar);
+
     /// <summary>Stand eines Bausteins mit allen Kindern.</summary>
     public static string Von(M.Control c)
     {

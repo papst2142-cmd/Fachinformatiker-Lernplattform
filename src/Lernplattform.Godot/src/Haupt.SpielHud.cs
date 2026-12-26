@@ -1013,7 +1013,7 @@ public partial class Haupt
                 return;
             }
             HudVorbauSeiten(r => r == SpielHud.Reiter.Karte);
-            f.Modulate = Colors.Transparent;
+            f.Modulate = HudVorbauDeckkraft();
             f.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;
             foreach (var s in _hudHandySeite.Values)
             {
@@ -1026,6 +1026,7 @@ public partial class Haupt
         }
         if (++_hudVorbauSchritt < 2 + HudVorbauBilder)
         {
+            f.Modulate = HudVorbauDeckkraft();
             return;
         }
         HudVorbauWarmEnde();
@@ -1034,6 +1035,19 @@ public partial class Haupt
         GD.Print(string.Create(CultureInfo.InvariantCulture,
             $"HANDY vorgebaut ms={_hudVorbauUhr.Elapsed.TotalMilliseconds:0} reiter={_hudHandySeite.Count} knoten={Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) - _hudVorbauKnoten:+0;-0;0}"));
     }
+
+    /// <summary>
+    /// Deckkraft des Fensters in den Bildern des Vorbaus (<see cref="HandyStand.VorbauDeckend"/>). Godot zeichnet ein CanvasItem gar
+    /// nicht, dessen Deckkraft unter <see cref="HandyStand.GodotZeichnetNichtUnter"/> liegt: durchsichtig legt Godot nur die Seiten an und setzt
+    /// die Texte; Schriftzeichen, Kartenbild und Zeichenwege kommen erst beim ersten echten Oeffnen dran (Fund Teil 59: erstes Oeffnen
+    /// der Karte bis 169 ms, ~60 ms ausserhalb von Logik und Zeichnen). Liegt eine deckende Ebene davor (Startbild Ebene 20,
+    /// schwarzes Bild des Zugwechsels Ebene 6, das Handy liegt in Ebene 2), zeichnet der Vorbau das Fenster deshalb voll; sonst
+    /// bleibt es durchsichtig. Gegenprobe <c>--handy-vorbau-durchsichtig</c>.
+    /// </summary>
+    private Color HudVorbauDeckkraft() =>
+        HandyStand.VorbauDeckend(StartbildVorn, _zugWechsel && _zugDecke is { Visible: true }, Arg("--handy-vorbau-durchsichtig"))
+            ? Colors.White
+            : Colors.Transparent;
 
     /// <summary>Ende der unsichtbaren Bilder: Fenster wieder sichtbar zu machen, Maus und Finger wieder an, nur die Seite des Reiters.</summary>
     private void HudVorbauWarmEnde()

@@ -108,4 +108,29 @@ public sealed class GodotHandyStandTests
         var nochmal = new KarteModell(spiel, Questlog.Offen(spiel)).Zeichnung(436f, 1f);
         Assert.Equal(HandyStand.Von(stadt), HandyStand.Von(nochmal.Take(nochmal.Count - KarteModell.DuAnzahl)));
     }
+
+    /// <summary>
+    /// A 1.67.10 (Fund Teil 59/60): Godot zeichnet ein CanvasItem mit Deckkraft unter 0,007 gar nicht. Der Vorbau des Handys zeichnet
+    /// darum voll deckend, solange Startbild oder schwarzes Bild des Zugwechsels davor liegen, sonst durchsichtig (kein Aufblitzen);
+    /// die Gegenprobe ist immer durchsichtig.
+    /// </summary>
+    [Fact]
+    public void Vorbau_ZeichnetNurHinterDeckenderEbeneVoll()
+    {
+        Assert.True(HandyStand.VorbauDeckend(startbildVorn: true, zugDeckeSichtbar: false, gegenprobeDurchsichtig: false));
+        Assert.True(HandyStand.VorbauDeckend(false, true, false));
+        Assert.False(HandyStand.VorbauDeckend(false, false, false));
+        Assert.False(HandyStand.VorbauDeckend(true, true, gegenprobeDurchsichtig: true));
+        Assert.Equal(0.007f, HandyStand.GodotZeichnetNichtUnter);
+    }
+
+    /// <summary>Die Deckkraft des Vorbaus kommt nur aus <see cref="HandyStand.VorbauDeckend"/>, nie fest durchsichtig (Quelle).</summary>
+    [Fact]
+    public void Vorbau_DeckkraftNurUeberDieRegel()
+    {
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.SpielHud.cs"));
+        Assert.DoesNotContain("f.Modulate = Colors.Transparent", quelle, StringComparison.Ordinal);
+        Assert.Equal(2, quelle.Split("f.Modulate = HudVorbauDeckkraft();").Length - 1);
+        Assert.Contains("HandyStand.VorbauDeckend(StartbildVorn,", quelle, StringComparison.Ordinal);
+    }
 }
