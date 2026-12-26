@@ -89,7 +89,10 @@ godot_bild() {
   ge=$(grep -oE " epoch=[0-9]+" "$datei" 2>/dev/null | tail -n 1 | cut -d= -f2 || true)
   # Phasen (EE-W28 Punkt 3): Zeilen des Starters (STARTER, ms seit Starter-Start), von Godot (HAKEN, ms seit Godot-Start;
   # BEREIT mit Uhrzeit), in ms ab Start des Programms, das der Benutzer startet
-  local phasen; phasen=$(awk -v se="$se" '/^STARTER spiel gestartet/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "spiel_gestartet=%s ", a[2]}}
+  local phasen; phasen=$(awk -v se="$se" '/^STARTER args=/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "starter_main=%s ", a[2]}}
+    /^STARTER Einzelstart antwort/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "einzelstart=%s ", a[2]}}
+    /^STARTER Velopack-Schritt/ {printf "velopack_schritt "}
+    /^STARTER spiel gestartet/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "spiel_gestartet=%s ", a[2]}}
     /^HAKEN/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "haken_seit_godot=%s ", a[2]}}
     /^BEREIT/ {for(i=1;i<=NF;i++) if($i ~ /^epoch=/ && se != "") {split($i,a,"="); printf "bereit=%d ", a[2]-se}}' "$datei" 2>/dev/null || true)
   if [ -n "$se" ] && [ -n "$ge" ]; then echo "bild_selbst_ms=$(( ge - se )) $(grep -oE "godot_ms=[0-9]+" "$datei" | tail -n 1 || true) $phasen"; else echo "godot_bild fehlt"; fi
