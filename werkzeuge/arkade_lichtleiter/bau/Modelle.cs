@@ -463,7 +463,9 @@ public static partial class Modelle
     private static Netz Tang()
     {
         const float Hoehe = 2.2f;
-        const int Stufen = 7;
+        // eine Stufe: der Stiel ist gerade und gleichmaessig duenner, tang.gdshader neigt den ganzen Halm (vorher sieben Stufen fuer einen
+        // Bogen, ARK-68: 36 Dreiecke weniger je Halm, der Tangwald hat bis zu 317 Halme im Bild)
+        const int Stufen = 1;
         var n = new Netz();
         n.Mit("#1f6b46");
         for (var i = 0; i < Stufen; i++)

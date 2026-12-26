@@ -271,15 +271,38 @@ public sealed partial class Meereswelt : Node3D
         }
     }
 
+    /// <summary>Eine Kugel liegt wenigstens teilweise im Sichtkegel (die Ebenen zeigen nach aussen).</summary>
+    private static bool ImKegel(Plane[] ebenen, Vector3 mitte, float halbmesser)
+    {
+        foreach (var e in ebenen)
+        {
+            if (e.DistanceTo(mitte) > halbmesser)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void KulisseZeigen(float mitte)
     {
         var grund = _abschnitt.Grund(mitte) - _abschnitt.Tiefer;
+        // nur zeichnen, was ins Bild der Kamera reicht (ARK-68): Kugel um das Modell gegen die sechs Ebenen des Sichtkegels; die Schar selbst
+        // hat einen riesigen Umriss und wird von Godot nie ausgelassen, jedes Stueck ausserhalb kostete sonst Dreiecke
+        var kegel = _kamera.GetFrustum();
+        var ebenen = new Plane[kegel.Count];
+        for (var i = 0; i < ebenen.Length; i++)
+        {
+            ebenen[i] = kegel[i];
+        }
         foreach (var (name, liste) in _kulisse)
         {
+            var umriss = _scharen[name].Multimesh.Mesh.GetAabb();
+            // halber Meter dazu: Tang und Gras wiegen sich im Stoff ueber ihren Umriss hinaus
+            var halbmesser = (umriss.Size.Length() / 2f) + 0.5f;
             foreach (var (ort, farbe) in liste)
             {
-                // je weiter hinten, desto breiter der sichtbare Streifen
-                if (Mathf.Abs(ort.Origin.X - mitte) < _halb + 2f - (ort.Origin.Z * 0.62f) + (name switch { "container" or "rohr" => 4f, "wrack" => 9f, "klippe" => 3f, _ => 1.5f }))
+                if (ImKegel(ebenen, ort * umriss.GetCenter(), halbmesser * ort.Basis.Scale[(int)ort.Basis.Scale.Abs().MaxAxisIndex()]))
                 {
                     _scharen[name].Dazu(ort, farbe);
                 }
@@ -291,7 +314,13 @@ public sealed partial class Meereswelt : Node3D
             // wandert im Kreis mit dem Bild
             var x = mitte - 26f + Mathf.PosMod(f.Ort.X - mitte + 26f, 52f);
             f.Ort.X = x;
-            _scharen[f.Art].Dazu(new Transform3D(Basis.Identity, f.Ort + new Vector3(0, grund + (Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f), 0)), new Color(1, 1, 1, f.Phase / 6f));
+            var fisch = new Transform3D(Basis.Identity, f.Ort + new Vector3(0, grund + (Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f), 0));
+            // Fische ausserhalb des Bildes kosten nur Dreiecke (ARK-68); sie schwimmen weiter und kommen wieder herein
+            var umriss = _scharen[f.Art].Multimesh.Mesh.GetAabb();
+            if (ImKegel(ebenen, fisch * umriss.GetCenter(), (umriss.Size.Length() / 2f) + 0.5f))
+            {
+                _scharen[f.Art].Dazu(fisch, new Color(1, 1, 1, f.Phase / 6f));
+            }
         }
         foreach (var (ort, groesse, tempo) in _blasen)
         {
