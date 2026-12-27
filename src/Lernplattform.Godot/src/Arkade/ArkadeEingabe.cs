@@ -13,8 +13,11 @@ public static class ArkadeEingabe
     private static readonly List<string> NeueAktionen = [];
     private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
     private static IReadOnlyDictionary<string, string> _fingerNamen = new Dictionary<string, string>();
-    private const string LinkerStickHoch = "Stick hoch";
-    private static string _controllerZielt = LinkerStickHoch;
+    private const string RechterStick = "rechter Stick", LinkerStick = "linker Stick";
+    private static string _controllerZielt = RechterStick;
+
+    /// <summary>Das Spiel hat Sticks auf dem Bildschirm (<see cref="ArkadeTouchSticks"/>): Schilder nennen sie fuer den Finger.</summary>
+    internal static bool TouchSticks { get; set; }
 
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
@@ -55,6 +58,12 @@ public static class ArkadeEingabe
         BeiseiteLegen(aufgabe, e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight }));
         KnopfDazu(aufgabe, knopf);
     }
+
+    /// <summary>
+    /// Zweiter Controller-Knopf fuer dieselbe Aufgabe, nach <see cref="Einrichten"/> und <see cref="Knopf"/>. Wer mit dem rechten Stick zielt, hat
+    /// keinen Daumen fuer A, B, X und Y frei: was er dabei tun koennen soll, liegt zusaetzlich auf LB oder LT (ARK-86).
+    /// </summary>
+    public static void KnopfZusaetzlich(string aufgabe, string knopf) => KnopfDazu(aufgabe, knopf);
 
     /// <summary>
     /// Andere Taste nur fuer dieses Spiel (Namen wie die Tastenbelegung), z. B. wenn zwei seiner Aufgaben ab Werk dieselbe haben; sonst wie
@@ -111,7 +120,7 @@ public static class ArkadeEingabe
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
     public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
 
-    /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), z. B. „rechter Stick“; nach <see cref="Einrichten"/>.</summary>
+    /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), falls nicht mit dem rechten Stick; nach <see cref="Einrichten"/>.</summary>
     public static void ControllerZielt(string womit) => _controllerZielt = womit;
 
     /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
@@ -138,7 +147,8 @@ public static class ArkadeEingabe
     }
 
     /// <summary>Womit eine Aufgabe gerade ausgeloest wird, fuer Schilder und Hinweise: gelesen aus der echten Belegung.</summary>
-    public static IReadOnlyList<ArkadeZeichen> Zeichen(string aufgabe, ArkadeGeraet.Art geraet)
+    /// <param name="alle">Beim Controller auch der zweite Knopf (<see cref="KnopfZusaetzlich"/>), fuer Uebersichten.</param>
+    public static IReadOnlyList<ArkadeZeichen> Zeichen(string aufgabe, ArkadeGeraet.Art geraet, bool alle = false)
     {
         if (aufgabe == ArkadeBelegung.MausZielen)
         {
@@ -146,14 +156,14 @@ public static class ArkadeEingabe
             {
                 ArkadeGeraet.Art.Tastatur => [new(ArkadeZeichenForm.MausZeigen, "Maus bewegen")],
                 ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, _controllerZielt)],
-                _ => [new(ArkadeZeichenForm.Wort, "von selbst")],
+                _ => [new(ArkadeZeichenForm.Wort, _fingerNamen.TryGetValue(aufgabe, out var zielt) ? zielt : TouchSticks ? RechterStick : "von selbst")],
             };
         }
         if (geraet == ArkadeGeraet.Art.Finger)
         {
             return [new(ArkadeZeichenForm.Wort, _fingerNamen.TryGetValue(aufgabe, out var name) ? name : aufgabe switch
             {
-                ArkadeBelegung.Links or ArkadeBelegung.Rechts => "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
+                ArkadeBelegung.Links or ArkadeBelegung.Rechts => TouchSticks ? LinkerStick : "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
                 ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II", _ => aufgabe,
             })];
         }
@@ -161,29 +171,29 @@ public static class ArkadeEingabe
         {
             return [];
         }
-        var alle = InputMap.ActionGetEvents(aufgabe);
+        var belegt = InputMap.ActionGetEvents(aufgabe);
         if (geraet == ArkadeGeraet.Art.Controller)
         {
             if (aufgabe is ArkadeBelegung.Links or ArkadeBelegung.Rechts)
             {
-                return [new(ArkadeZeichenForm.Wort, "Stick")];
+                return [new(ArkadeZeichenForm.Wort, LinkerStick)];
             }
-            return [.. alle.Select(e => e switch
+            return [.. belegt.Select(e => e switch
             {
                 InputEventJoypadButton b => ArkadeBelegung.Knopfname((int)b.ButtonIndex),
                 InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft } => "LT",
                 InputEventJoypadMotion { Axis: JoyAxis.TriggerRight } => "RT",
                 _ => null,
-            }).OfType<string>().Take(1).Select(n => new ArkadeZeichen(ArkadeZeichenForm.Knopf, n))];
+            }).OfType<string>().Take(alle ? 2 : 1).Select(n => new ArkadeZeichen(ArkadeZeichenForm.Knopf, n))];
         }
         // die Maus zuerst: wo sie eine Aufgabe hat, ist sie der bequemere Weg
-        var maus = alle.OfType<InputEventMouseButton>().Select(e => e.ButtonIndex switch
+        var maus = belegt.OfType<InputEventMouseButton>().Select(e => e.ButtonIndex switch
         {
             MouseButton.Left => new ArkadeZeichen(ArkadeZeichenForm.MausLinks, "linke Maustaste"),
             MouseButton.Right => new ArkadeZeichen(ArkadeZeichenForm.MausRechts, "rechte Maustaste"),
             _ => new ArkadeZeichen(ArkadeZeichenForm.MausRad, "Mausrad"),
         }).Distinct().ToList();
-        return maus.Count > 0 ? maus : [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))];
+        return maus.Count > 0 ? maus : [.. belegt.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))];
     }
 
     /// <summary>Tasten, Knoepfe und Abzuege, die eine Aufgabe jetzt wirklich ausloesen (fuer <see cref="ArkadeBelegung.Doppelt"/>).</summary>
@@ -230,7 +240,8 @@ public static class ArkadeEingabe
             }
         }
         _fingerNamen = new Dictionary<string, string>();
-        _controllerZielt = LinkerStickHoch;
+        _controllerZielt = RechterStick;
+        TouchSticks = false;
         Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
@@ -241,7 +252,7 @@ public static class ArkadeEingabe
     /// Windows meldet so ein Geraet weiter, mit einer stehenden Achse. Godot haelt dann die Aktion dieser Achse gedrueckt, bis ein neuer Wert kommt.
     /// Darum zaehlt eine Achse erst, wenn sie wirklich benutzt wurde: einmal in der Totzone gesehen (Ruhe wie ein echter Stick) oder um mehr als
     /// <see cref="AchseLebt"/> bewegt. Bis dahin werden ihre Aktionen sofort wieder losgelassen; Tastatur und Maus ueberstimmt sie nie.
-    /// Gelesen werden nur echte Gamepads (Godot kennt die Zuordnung).
+    /// Gelesen werden nur echte Gamepads (<see cref="ArkadeBelegung.EchtesGamepad"/>).
     /// </summary>
     public const float AchseLebt = 0.25f;
 
@@ -249,6 +260,9 @@ public static class ArkadeEingabe
 
     /// <summary>Probe: so tun, als waere ein echtes Gamepad angeschlossen (ohne Geraet kennt Godot keins).</summary>
     public static Func<int, bool>? EchtesGamepadFuerProbe;
+
+    /// <summary>Probe: so tun, als liefe das Spiel auf Android (true) oder nicht (false).</summary>
+    public static bool? AndroidFuerProbe;
 
     /// <summary>Gegenprobe der Geisterprobe: die alte Fassung, jede Achse zaehlt sofort.</summary>
     public static bool OhneAchsenwache;
@@ -289,7 +303,7 @@ public static class ArkadeEingabe
         {
             return true;
         }
-        var echt = EchtesGamepadFuerProbe?.Invoke(j.Device) ?? Input.IsJoyKnown(j.Device);
+        var echt = ArkadeBelegung.EchtesGamepad(EchtesGamepadFuerProbe?.Invoke(j.Device) ?? Input.IsJoyKnown(j.Device), AndroidFuerProbe ?? OS.HasFeature("android"));
         var k = (j.Device, j.Axis);
         var frei = Achsen.TryGetValue(k, out var alt) && alt.Frei;
         // in der Ruhe gesehen oder deutlich bewegt: eine echte Hand (eine stehende Achse meldet immer denselben Wert ausserhalb der Ruhe)
@@ -316,12 +330,22 @@ public static class ArkadeEingabe
         return new(Mathf.Clamp(x, -1, 1), Mathf.Clamp(y, -1, 1));
     }
 
-    /// <summary>Zielrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Pfeiltasten und rechtem Stick.</summary>
-    public static Vector2 Ziel() =>
-        new(Achse(ArkadeBelegung.ZielLinks, ArkadeBelegung.ZielRechts), Achse(ArkadeBelegung.ZielRunter, ArkadeBelegung.ZielHoch));
+    /// <summary>Zielrichtung: x nach rechts, y nach oben, Laenge 0 bis 1, aus Pfeiltasten, rechtem Stick und rechtem Stick auf dem Bildschirm.</summary>
+    public static Vector2 Ziel()
+    {
+        var (x, y) = ArkadeBelegung.StickOhneTotzone(Roh(ArkadeBelegung.ZielLinks, ArkadeBelegung.ZielRechts), Roh(ArkadeBelegung.ZielRunter, ArkadeBelegung.ZielHoch));
+        return new(x, y);
+    }
 
-    private static float Achse(string minus, string plus) =>
-        ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(plus) - Input.GetActionRawStrength(minus));
+    /// <summary>
+    /// Frei zielen wie mit der Maus (Weisung ARK-86): Richtung des rechten Sticks rundum, Laenge 1; null, solange er ruht. Gegenstueck zu
+    /// <see cref="MausRichtung"/>, der Stick geht vor.
+    /// </summary>
+    public static Vector2? ZielRichtung() => Ziel() is var z && z.Length() >= ArkadeBelegung.ZieltAb ? z.Normalized() : null;
+
+    private static float Achse(string minus, string plus) => ArkadeBelegung.OhneTotzone(Roh(minus, plus));
+
+    private static float Roh(string minus, string plus) => Input.GetActionRawStrength(plus) - Input.GetActionRawStrength(minus);
 
     private static bool Aktion(string id, float totzone = 0.5f)
     {

@@ -10,9 +10,15 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
 2. `arkade/<kennung>/start.tscn`: die Wurzel hat ein Skript, das von `ArkadeSpiel` ableitet und `Beginnen()` überschreibt.
    Alles über `Kontext` (Speicherort, Ton, Musik, Grafik, Touch, Figur). Ende mit `Beenden(punkte)`, auch beim Verlassen über die Pause;
    Erfolg mit `Erfolg(kennung)`.
-3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen über `ArkadeEingabe.Ziel()`.
-   Bildschirmknöpfe lösen dieselben Aktionen aus (`Input.ActionPress`). Braucht ein Spiel einen anderen Controller-Knopf:
-   `ArkadeEingabe.Knopf(aufgabe, "A")` nach `Einrichten`; gilt nur, solange das Spiel läuft.
+3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen mit dem rechten Stick über
+   `ArkadeEingabe.ZielRichtung()` (rundum 360 Grad, Länge 1, `null` = losgelassen) oder `Ziel()` (mit Länge, für Zeiger und Kamera).
+   Braucht ein Spiel einen anderen Controller-Knopf: `ArkadeEingabe.Knopf(aufgabe, "A")` nach `Einrichten`, einen zweiten dazu:
+   `KnopfZusaetzlich(aufgabe, "LB")`; beides gilt nur, solange das Spiel läuft.
+   Jedes Spiel ist auch am Tablet voll spielbar, mit Controller und mit dem Finger:
+   `ArkadeTouchSticks` legt links und rechts einen Stick auf den Bildschirm (Godots `VirtualJoystick`), die dieselben Aktionen auslösen
+   wie die Sticks des Controllers; `ZiehenLoestAus` = Aufgabe, die gedrückt ist, solange der rechte gezogen wird (Schießen).
+   `ArkadeTouchKnoepfe` legt runde Knöpfe dazu. Beide sind nur beim Bedienen mit dem Finger zu sehen; in Pause und Tafeln `An = false`.
+   Einhängen: Sticks nach `Einrichten`, dann Knöpfe, dann Tafeln. Vorbild: `jumprun/Anzeige.cs`.
 4. Meldungen „invalid UID … using text path instead“ beim Laden aus dem Paket sind ohne Folge (Godot nimmt den Pfad).
 
 ## Bauen und starten
