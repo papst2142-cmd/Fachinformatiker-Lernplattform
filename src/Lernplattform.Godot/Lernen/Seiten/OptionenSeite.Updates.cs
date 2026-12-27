@@ -82,7 +82,65 @@ internal sealed partial class OptionenSeite
         var panel = AppStil.Stapel(10);
         panel.AddChild(reihe);
         panel.AddChild(schalterZeile);
+        panel.AddChild(VerknuepfungsReihe());
         return panel;
+    }
+
+    /// <summary>Knopf "Verknüpfung anlegen" (Proben).</summary>
+    internal Button? VerknuepfungKnopf { get; private set; }
+
+    /// <summary>Zeile neben "Verknüpfung anlegen" (Proben).</summary>
+    internal Label? VerknuepfungZeile { get; private set; }
+
+    /// <summary>
+    /// Phase 6 W2 (VE5, app_gui 7206) wie die App: "Verknüpfung anlegen" mit Zeile (Klein, text_dim), nur unter Linux im installierten
+    /// AppImage; das Anlegen laeuft im Hintergrund, solange ist der Knopf gesperrt. Nach "Ja" in der Rueckfrage beim Start und beim
+    /// Einhaengen der Seite liest die Zeile den Stand neu (SeitenSicht der App).
+    /// </summary>
+    private Control VerknuepfungsReihe()
+    {
+        var unterstuetzt = VerknuepfungDienst.Unterstuetzt;
+        var knopf = LernTeile.Knopf(VerknuepfungTexte.Anlegen, true, _p);
+        var stand = AppStil.Text(unterstuetzt ? VerknuepfungDienst.StatusText() : VerknuepfungTexte.Keine, AppStil.Klein, false,
+            AppStil.F(_p, "text_dim"));
+        stand.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        knopf.Pressed += async () =>
+        {
+            knopf.Disabled = true;
+            try
+            {
+                stand.Text = await VerknuepfungDienst.AnlegenUndMeldenAsync();
+            }
+            finally
+            {
+                knopf.Disabled = false;
+            }
+        };
+        var reihe = AppStil.Umbruch(16, 6);
+        reihe.Visible = unterstuetzt;
+        reihe.AddChild(knopf);
+        reihe.AddChild(stand);
+        if (unterstuetzt)
+        {
+            void Neu() => Callable.From(() =>
+            {
+                if (IsInstanceValid(stand))
+                {
+                    stand.Text = VerknuepfungDienst.StatusText();
+                }
+            }).CallDeferred();
+            VerknuepfungDienst.Geaendert += Neu;
+            reihe.TreeExiting += () => VerknuepfungDienst.Geaendert -= Neu;
+            reihe.TreeEntered += () =>
+            {
+                VerknuepfungDienst.Geaendert -= Neu;
+                VerknuepfungDienst.Geaendert += Neu;
+                Neu();
+            };
+        }
+        VerknuepfungKnopf = knopf;
+        VerknuepfungZeile = stand;
+        return reihe;
     }
 
     private void UpdateZeile(Label zeile, string text, string farbe)

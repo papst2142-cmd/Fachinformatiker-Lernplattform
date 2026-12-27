@@ -47,6 +47,7 @@
     <Compile Include="..\Lernplattform.App\Programm\Messpunktdienst.cs" Link="Lernen\App\Messpunktdienst.cs" />
     <Compile Include="..\Lernplattform.App\Programm\HardwareDienst.Werte.cs" Link="Lernen\App\HardwareDienst.Werte.cs" />
     <Compile Include="..\Lernplattform.App\Programm\UpdateDienst.cs" Link="Lernen\App\UpdateDienst.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\VerknuepfungDienst.cs" Link="Lernen\App\VerknuepfungDienst.cs" />
     <Compile Include="..\Lernplattform.Desktop\Updater.cs" Link="Lernen\App\Updater.cs" />
     <Compile Include="..\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="Lernen\App\StoerungsfesteQuelle.cs" />
     <Compile Include="..\Lernplattform.Desktop\LinienQuelle.cs" Link="Lernen\App\LinienQuelle.cs" />
@@ -62,6 +63,8 @@
     <!-- Umstieg Godot (GU-02, Luecke L3): dieselben Toene wie die App (CC0, toene.json), gelesen von TonGodot.Lesen -->
     <EmbeddedResource Include="..\..\LICENSE.txt;..\..\THIRD_PARTY_NOTICES.txt;..\..\THIRD_PARTY_LICENSES.txt" LogicalName="texte/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\Lernplattform.App\Assets\Toene\*.*" LogicalName="toene/%(Filename)%(Extension)" Visible="false" />
+    <!-- U6 (EE-W34): Programmsymbol fuer die Linux-Verknuepfung (VerknuepfungDienst.Symbol) -->
+    <EmbeddedResource Include="..\Lernplattform.App\Assets\icon.png" LogicalName="symbol/icon.png" Visible="false" />
   </ItemGroup>
   <!-- Oberflaechen-Probe EE-W3 F1: Lerninhalte auf dem Weg der App (Lernen/LernDaten.cs). Beim Bauen entstehen dieselben Teile wie
        beim Bauen der App (LernenTeile.targets, Teiler werkzeuge/bau/LernenTeile.cs: Lern-Listen geteilt und an den Paket-Stellen

@@ -42,6 +42,9 @@ public partial class LernStart
         UpdateDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
         UpdateDienst.Ende = () => GodotEnde.Beenden(GetTree());
         UpdateDienst.Aus = HauptwegProbe;
+        // U6 (EE-W34): Linux-Verknuepfung wie die App (Rueckfrage beim Start, Knopf in der Karte Updates)
+        VerknuepfungDienst.Anzeige = UpdateDienst.Anzeige;
+        VerknuepfungDienst.Aus = HauptwegProbe;
         _lernSeite = rahmen;
         AddChild(rahmen);
         SeiteZeigen(lernen: true);
@@ -77,6 +80,12 @@ public partial class LernStart
             GD.Print("HAUPTWEG startablauf " + schritte);
             // Welle A 1.5.0 (Weisung P12-358, Nico 1a): fehlen der gewaehlten Fachrichtung die Inhalte, einmal die Rueckfrage
             await FachrichtungsPaketDienst.BeimStartAsync();
+            // Phase 6 W2 (maybe_ask_shortcut) wie die App: unter Linux im AppImage einmal fragen, 400 ms nach dem Rundgang, sonst nach 2,5 s
+            if (VerknuepfungDienst.Unterstuetzt)
+            {
+                await Task.Delay(schritte.Rundgang ? 400 : 2500);
+                await VerknuepfungDienst.StartFrageAsync();
+            }
         }
         catch (Exception fehler)
         {
