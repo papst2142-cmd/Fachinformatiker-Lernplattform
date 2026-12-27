@@ -11,13 +11,19 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// Tasche (Schritt 5 und 6, Weisung ARK-31 Fund 1, Vorbild „wie Diablo“): links die Figur mit ihren Plaetzen (Kopf, Brust, Haende, Beine, Klinge mit
 /// zwei Fassungen, Laterne mit zwei Fassungen, Ring), in der Mitte 8 Faecher als gleich grosse Kaestchen und darunter die Zaehler, rechts die Werte
 /// dessen, worauf die Maus zeigt oder was der Controller gewaehlt hat. Linke Maustaste (Controller A) tut das Erste, rechte (Controller Y, Taste Entf)
-/// das Zweite; was es jeweils tut, steht rechts mit dem Maus-Zeichen. Am Wachfeuer kommt die Reihe „Staerken mit Asche“ dazu.
+/// das Zweite; was es jeweils tut, steht rechts mit dem Maus-Zeichen. Der Finger waehlt nur aus, und rechts liegen beide Handlungen als Knoepfe: er hat
+/// keine zweite Taste, und die Werte will man lesen, bevor etwas geschieht (ARK-86a). Am Wachfeuer kommt die Reihe „Staerken mit Asche“ dazu.
 /// Jede Handlung baut die Tafel neu; der Fokus bleibt auf demselben Kaestchen.
 /// </summary>
 public sealed partial class WachtTafel
 {
     /// <summary>Was rechts steht: Name, Werte, und was linke und rechte Maustaste tun (leer = nichts).</summary>
-    private readonly record struct Wert(string Titel, string[] Zeilen, string Links = "", string Rechts = "");
+    private readonly record struct Wert(string Titel, string[] Zeilen, string Links = "", string Rechts = "")
+    {
+        public Action? TunLinks { get; init; }
+
+        public Action? TunRechts { get; init; }
+    }
 
     private string _fokus = "";
 
@@ -54,8 +60,9 @@ public sealed partial class WachtTafel
         foreach (var z in new[] { "hover", "focus", "pressed", "hover_pressed" }) { k.AddThemeStyleboxOverride(z, Feld(new Color("1f2a38"), Gold, 3)); }
         foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" }) { k.AddThemeColorOverride(n, Knochen); }
         k.MouseEntered += () => k.GrabFocus();
+        wert = wert with { TunLinks = links, TunRechts = rechts };
         k.FocusEntered += () => { _fokus = schluessel; zeigen(wert); };
-        if (links is not null) { k.Pressed += links; }
+        if (links is not null) { k.Pressed += () => { if (!Finger()) { links(); } }; }
         if (rechts is not null)
         {
             k.GuiInput += e =>
@@ -68,6 +75,19 @@ public sealed partial class WachtTafel
             };
         }
         alle[schluessel] = k;
+        return k;
+    }
+
+    /// <summary>Handlung als Knopf fuer den Finger, so breit wie die Spalte rechts.</summary>
+    private Button Handlung(string text, Action tun, string name)
+    {
+        var k = Knopf(text, tun, true);
+        k.Name = "Handlung" + name;
+        k.CustomMinimumSize = new Vector2(G(330), G(64));
+        k.AddThemeFontSizeOverride("font_size", G(24));
+        foreach (var (zustand, farbe) in new[] { ("normal", "dc9f3c"), ("hover", "f5c268"), ("pressed", "c98a2c") }) { k.AddThemeStyleboxOverride(zustand, Kasten(new Color(farbe), Messing, 0, 12, 8)); }
+        // die Auswahl bleibt auf dem Kaestchen, sonst wechselten die Werte unter dem Finger
+        k.FocusMode = FocusModeEnum.None;
         return k;
     }
 
@@ -88,7 +108,7 @@ public sealed partial class WachtTafel
 
     private static string Steinbild(WachtStein s) => "stein_" + s.ToString().ToLowerInvariant();
 
-    public void Tasche(WachtBesitz b, bool amFeuer, Grund grund, bool controller, Action geaendert, Action zu)
+    public void Tasche(WachtBesitz b, bool amFeuer, Grund grund, Action geaendert, Action zu)
     {
         var t = _t;
         string F(string schluessel, params object[] werte) => string.Format(CultureInfo.InvariantCulture, t(schluessel), werte);
@@ -118,11 +138,16 @@ public sealed partial class WachtTafel
                     (l.AutowrapMode, l.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(330), 0));
                     info.AddChild(l);
                 }
-                foreach (var (was, maus, knopf) in new[] { (w.Links, "maus_links", "A"), (w.Rechts, "maus_rechts", "Y") })
+                foreach (var (was, tun, maus, knopf) in new[] { (w.Links, w.TunLinks, "maus_links", "A"), (w.Rechts, w.TunRechts, "maus_rechts", "Y") })
                 {
                     if (was.Length == 0) { continue; }
+                    if (Finger() && tun is not null)
+                    {
+                        info.AddChild(Handlung(was, tun, knopf));
+                        continue;
+                    }
                     var zeile = Abstand(new HBoxContainer(), "separation", G(10));
-                    zeile.AddChild(controller ? Kappe(knopf, 22, true) : new TextureRect { Texture = _zeichen.Bild(maus, _f * 0.55f), StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+                    zeile.AddChild(Controller() ? Kappe(knopf, 22, true) : new TextureRect { Texture = _zeichen.Bild(maus, _f * 0.55f), StretchMode = TextureRect.StretchModeEnum.KeepCentered });
                     var l = Text(was, _schrift.Text, 20, Gold);
                     (l.AutowrapMode, l.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(280), 0));
                     zeile.AddChild(l);

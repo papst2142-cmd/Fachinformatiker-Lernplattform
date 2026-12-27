@@ -71,7 +71,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (!Hat("--wacht-truheprobe-alt")) { foreach (var (aufgabe, knopf) in WachtSteuerung.Knoepfe) { ArkadeEingabe.Knopf(aufgabe, knopf); } }
         _frau = Lesen("figur.txt")?.Trim() == "frau";
         _besitz = new WachtBesitz(WachtStaerkung.Lesen(Lesen("staerke.json")));
-        AddChild(_zeiger = new WachtZeiger(Kontext.Touch && !OS.HasFeature("pc")));
+        AddChild(_zeiger = new WachtZeiger(Kontext.Touch));
         AddChild(_ton = new WachtTon());
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
 
@@ -86,7 +86,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         ebene.AddChild(_anzeige = new WachtAnzeige { Visible = false });
         _anzeige.Beginnen(_zeichen, schrift, T, _bild.Bildpunkt, _welt);
         _anzeige.WarnungIn = r => _bild.WarnungIn(r);
-        ebene.AddChild(_tafel = new WachtTafel());
+        FingerEinrichten(ebene);
+        ebene.AddChild(_tafel = new WachtTafel { Finger = () => Finger, Controller = () => Controller });
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
         // die Karte weicht jeder offenen Tafel (ARK-46 Fund 6): beim Oeffnen und Schliessen zeichnet sich die Anzeige neu, auch in der Pause
@@ -123,6 +124,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _zeichen.Vergessen();
         _anzeige.Mass(f);
         _tafel.Mass(f);
+        FingerLegen(g, f);
         _zeiger.Bilder(_zeichen, Math.Clamp(f, 0.55f, 2));
     }
 
@@ -166,13 +168,15 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private IReadOnlyList<WachtTafel.Zeile> Zeilen(bool nurUmbelegbar = false) =>
         [.. WachtSteuerung.Liste.Where(e => nurUmbelegbar ? WachtSteuerung.Umbelegbar(e) : !e.Gehen).Select(e => new WachtTafel.Zeile(T(e.Text), Womit(e.Aufgabe), e.Feld, nurUmbelegbar ? "" : Knopf(e.Aufgabe), e.Aufgabe))];
 
-    private string Fuss() => string.Format(CultureInfo.InvariantCulture, T("fuss"), string.Join(" ", new[] { ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts }.Select(a => Womit(a).Text)));
+    private string Fuss() => Finger ? T("fuss_finger") : string.Format(CultureInfo.InvariantCulture, T("fuss"), string.Join(" ", new[] { ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts }.Select(a => Womit(a).Text)));
 
     /// <summary>Zeichen unter einem Feld der Leiste: Maus-Zeichen, Tastenname oder mit Controller der Knopf.</summary>
     private (string Maus, string Text, bool Knopf) Leistenzeichen(int feld)
     {
         var aufgabe = WachtSteuerung.Leiste[feld].Aufgabe;
         if (Controller) { return ("", Knopf(aufgabe), true); }
+        // mit dem Finger tragen die Knoepfe am Rand dieselben Bilder wie die Felder, ein Tastenname waere falsch
+        if (Finger) { return ("", "", false); }
         var w = Womit(aufgabe);
         return (w.Maus, w.Text, false);
     }
@@ -202,7 +206,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         });
     }
 
-    private void Starttafel() => _tafel.Start(T("tafel"), Zeilen(), Fuss(), T("los"), Los);
+    private void Starttafel() => _tafel.Start(T("tafel"), Finger ? FingerZeilen() : Zeilen(), Fuss(), T("los"), Los);
 
     private void Tastentafel()
     {
@@ -386,7 +390,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         Pausetafel();
     }
 
-    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(), (T("weiter"), Spielen), (T("bestenliste"), Bestentafel), (T("tasten"), Tastentafel), (T("neu"), Neu), (T("verlassen"), Verlassen));
+    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Finger ? FingerZeilen() : Zeilen(), Fuss(),
+        [(T("weiter"), Spielen), (T("bestenliste"), Bestentafel), .. Finger ? [] : new (string, Action)[] { (T("tasten"), Tastentafel) }, (T("neu"), Neu), (T("verlassen"), Verlassen)]);
 
     private void Neu()
     {
@@ -458,7 +463,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(ArkadeBelegung.Stehen) };
         }
         var ziel = OhneZielstick ? Vector2.Zero : ArkadeEingabe.Ziel();
-        var schlag = _haelt || e.Klick;
+        // der Bildschirm-Stick drueckt die Aufgabe ohne Ereignis, darum hier der Zustand statt _haelt
+        var schlag = _haelt || e.Klick || (Finger && Input.IsActionPressed(ArkadeBelegung.Schiessen));
         return e with { Klick = false, Halten = false, Schlag = schlag, Richtung = ziel.Length() > 0.3f ? Zielrichtung(ziel) : schlag && ImVisier(2.4f, 70) is { } g ? g.Ort - _welt.Ort : null };
     }
 
@@ -476,6 +482,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     public override void _Process(double delta)
     {
         if (_welt is null) { return; }
+        FingerZeigen();
         var zeit = MathF.Min((float)delta, 0.1f);
         // die beiden Figuren der Wahl stehen wie im Spiel, leicht zur Seite gedreht
         foreach (var v in _vorschau) { v.Held.Zeigen(_welt, new NVec(0.3f, 1), Vector3.Zero, zeit); }
@@ -530,7 +537,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         (_laeuft, _inTasche) = (false, true);
         _ton.Leise(true);
         _zeiger.Ueber(false);
-        _tafel.Tasche(_besitz, _welt.AmFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), Controller, () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
+        _tafel.Tasche(_besitz, _welt.AmFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
     }
 
     /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; ist hier noch keiner dran, ist er verwittert und gibt ein wenig Asche.</summary>
@@ -551,6 +558,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_welt is null) { return; }
         GetTree().Root.SizeChanged -= Masse;
         ArkadeEingabe.Aufraeumen();
+        Input.EmulateMouseFromTouch = _mausAusFinger;
         _wege.Dispose();
         ProbeEnde();
     }

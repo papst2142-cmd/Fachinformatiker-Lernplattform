@@ -85,6 +85,9 @@ public sealed partial class WachtAnzeige : Control
     /// <summary>Karte zeigen (Tab).</summary>
     public bool Karte { get; set; }
 
+    /// <summary>Mit dem Finger liegt die Karte in der Mitte, rechts sind die Knoepfe.</summary>
+    public bool KarteMitte { get; set; }
+
     private float _titelAlter = 99;
 
     /// <summary>Beim Betreten eines Dungeons: Titel fuer 3 Sekunden.</summary>
@@ -357,7 +360,7 @@ public sealed partial class WachtAnzeige : Control
             breit = MathF.Max(breit, MathF.Max(Breite(_schrift.Titel, kartentitel, 26) + 60, 2 * (58 + legende + 16)));
         }
         var hoch = ((maxY + 1) * Abst) + 220;
-        var o = new Vector2(Size.X / _f - breit - 40, 200);
+        var o = new Vector2(KarteMitte ? ((Size.X / _f) - breit) / 2 : (Size.X / _f) - breit - 40, 200);
         _tafel = ("Karte", new Rect2(o * _f, new Vector2(breit, hoch) * _f));
         KarteFlaeche = _tafel.Value.Rahmen;
         DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));

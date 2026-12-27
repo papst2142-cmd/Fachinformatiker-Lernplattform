@@ -15,7 +15,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// Nur zum Pruefen (Weisungen ARK-80 und ARK-86). <c>--wacht-geisterprobe datei</c>: ein ausgeschalteter, aber angemeldeter Controller meldet stehende
 /// Achsen; 60 s lang bewegt sich nichts, danach wirken alle Tasten. <c>--wacht-controllerprobe datei</c>: der Held zielt mit dem rechten Stick in acht
 /// Richtungen des Bildes und trifft jedes Mal genau den Gegner dort, laeuft mit dem linken Stick, nutzt jeden Knopf und bedient die Tafeln.
-/// <c>--wacht-eingabeprobe-alt</c> ist die Gegenprobe mit dem alten Stand (ohne Achsenwache bzw. ohne rechten Stick).
+/// <c>--wacht-fingerprobe ordner</c> (mit <c>--touch</c>, ARK-86a): dasselbe nur mit Fingern auf dem Bildschirm, dazu ein unbekannter Controller am Tablet.
+/// <c>--wacht-eingabeprobe-alt</c> ist die Gegenprobe mit dem alten Stand (ohne Achsenwache, ohne rechten Stick bzw. mit Godots Maus aus dem Finger).
 /// </summary>
 public sealed partial class WachtSpiel
 {
@@ -220,7 +221,7 @@ public sealed partial class WachtSpiel
         // Tasche am Wachfeuer mit vollen Faechern und allem, was man dort tun kann
         for (var (i, z) = (0, WachtZufall.Aus(_startzahl, 78)); i < WachtBesitz.Faecher; i++) { _besitz.Aufnehmen(WachtBeute.Fund(z, 6 + i)); }
         _besitz.AscheDazu(5000);
-        _tafel.Tasche(_besitz, true, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), true, () => { }, Spielen);
+        _tafel.Tasche(_besitz, true, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { }, Spielen);
         await Bilderlang(3);
         Erreichbar("Tasche am Wachfeuer");
         _tafel.Ende(T("gefallen"), "", (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
@@ -242,6 +243,165 @@ public sealed partial class WachtSpiel
         await Bilderlang(3);
         Belegt("LT rollt", _welt.Tun == HeldTun.Weicht);
         Achse(JoyAxis.TriggerLeft, 0);
+        ProbeFertig();
+    }
+
+    private static void Beruehren(int finger, Vector2 ort, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = finger, Position = ort, Pressed = an });
+
+    private static void Ziehen(int finger, Vector2 ort) => Input.ParseInputEvent(new InputEventScreenDrag { Index = finger, Position = ort });
+
+    /// <summary>Kurz auf einen Punkt tippen.</summary>
+    private async Task Antippen(Vector2 ort, int finger = 0)
+    {
+        Beruehren(finger, ort, true);
+        await Bilderlang(3);
+        Beruehren(finger, ort, false);
+        await Bilderlang(3);
+    }
+
+    /// <summary>Auf den Knopf der offenen Tafel mit dieser Aufschrift tippen; false = es gibt ihn nicht.</summary>
+    private async Task<bool> TafelAntippen(string text)
+    {
+        if (_tafel.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.IsVisibleInTree() && b.Text == text) is not { } k) { return false; }
+        await Antippen(k.GetGlobalRect().GetCenter());
+        return true;
+    }
+
+    private async void Fingerprobe(string ordner)
+    {
+        _probeAus = new StreamWriter(ordner + "/ergebnis.txt") { AutoFlush = true };
+        async Task Foto(string name) { await Bilderlang(6); GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{name}.png"); }
+        await Bilderlang(5);
+        await Foto("1_figurwahl");
+        await TafelAntippen(T("weiter"));
+        await Foto("2_start");
+        await TafelAntippen(T("los"));
+        Belegt("Figurwahl und Starttafel angetippt, das Spiel laeuft, Sticks und Knoepfe sind da", _laeuft && _sticks.Visible && _knoepfe.An);
+        var bild = new Rect2(Vector2.Zero, GetViewport().GetVisibleRect().Size);
+        Belegt("alle Knoepfe ganz im Bild und keiner ueber einem anderen oder ueber einem Stick", _fingerKnoepfe.All(k => bild.Encloses(new Rect2(k.Mitte - (Vector2.One * k.R), Vector2.One * k.R * 2))
+            && _fingerKnoepfe.All(a => a == k || a.Mitte.DistanceTo(k.Mitte) > a.R + k.R) && new[] { false, true }.All(r => _sticks.Mitte(r).DistanceTo(k.Mitte) > k.R + (142 * _fingerMass))));
+
+        var zug = 130 * _fingerMass;
+        for (var k = 0; k < 8; k++)
+        {
+            var w = k * MathF.PI / 4;
+            var stick = new Vector2(MathF.Cos(w), MathF.Sin(w));
+            var ziel = await Gegnerbuehne(stick);
+            var falsch = await Gegnerbuehne(-stick, false);
+            var (vorher, anderer) = (ziel.Leben, falsch.Leben);
+            var mitte = _sticks.Mitte(true);
+            Beruehren(0, mitte, true);
+            Ziehen(0, mitte + (new Vector2(stick.X, -stick.Y) * zug));
+            await Bilderlang(3);
+            var hin = _bild.Bildpunkt(WachtBild.Welt(ziel.Ort)) - _bild.Bildpunkt(WachtBild.Welt(_welt.Ort));
+            var blick = _bild.Bildpunkt(WachtBild.Welt(_welt.Ort + _welt.Blick)) - _bild.Bildpunkt(WachtBild.Welt(_welt.Ort));
+            var daneben = Mathf.RadToDeg(MathF.Abs(hin.AngleTo(blick)));
+            for (var ab = _welt.Uhr; _welt.Uhr - ab < 1.2f && ziel.Leben == vorher && falsch.Leben == anderer;) { ziel.Stoss = falsch.Stoss = default; await Bilderlang(1); }
+            if (k == 1) { await Foto("3_kampf"); }
+            Beruehren(0, mitte, false);
+            await Bilderlang(2);
+            Belegt(string.Create(CultureInfo.InvariantCulture, $"rechter Stick {k * 45} Grad: Blick {daneben:0.0} Grad neben dem Gegner im Bild, Gegner {vorher} -> {ziel.Leben}, der hinter dem Helden {anderer} -> {falsch.Leben}"),
+                daneben < 3 && ziel.Leben < vorher && falsch.Leben == anderer);
+        }
+        // nur der linke Daumen: gehen, nicht schlagen
+        await Gegnerbuehne(Vector2.Zero);
+        var (von, links, schlaege) = (_welt.Ort, _sticks.Mitte(false), 0);
+        Beruehren(0, links, true);
+        Ziehen(0, links + new Vector2(zug, 0));
+        for (var ab = _welt.Uhr; _welt.Uhr - ab < 0.4f;) { await Bilderlang(1); schlaege += _welt.Tun == HeldTun.Schlaegt ? 1 : 0; }
+        Belegt($"linker Stick geht nach rechts und schlaegt dabei nicht ({schlaege} Bilder mit einem Schlag)", NVec.Dot(_welt.Ort - von, Halle(Vector2.Right)) > 0.3f && schlaege == 0);
+        // dazu mit dem zweiten Finger nach links zielen, mit dem dritten eine Kraft
+        var rechts = _sticks.Mitte(true);
+        Beruehren(1, rechts, true);
+        Ziehen(1, rechts - new Vector2(zug, 0));
+        await Spielzeit(0.3f);
+        Belegt("beide Sticks zugleich: nach rechts gehen, nach links schauen und schlagen", NVec.Dot(_welt.Blick, Halle(Vector2.Left)) > 0.9f && Input.IsActionPressed(ArkadeBelegung.Schiessen));
+        Beruehren(1, rechts, false);
+        Beruehren(0, links, false);
+        await Bilderlang(3);
+        Belegt("losgelassen: nichts bleibt gedrueckt", ArkadeEingabe.Richtung() == Vector2.Zero && ArkadeEingabe.Ziel() == Vector2.Zero && !Input.IsActionPressed(ArkadeBelegung.Schiessen));
+
+        foreach (var (aufgabe, name, tut) in new (string, string, Func<bool>)[]
+        {
+            (ArkadeBelegung.Kraft1, "Seelenhieb", () => _welt.Tun == HeldTun.Hiebt), (ArkadeBelegung.Kraft2, "Eisenhaut", () => _welt.Eisen > 0),
+            (ArkadeBelegung.Laterne, "Laterne", () => _welt.Seelenvorrat < _zahlen.Held.SeelenStart), (ArkadeBelegung.Ausweichen, "Rolle", () => _welt.Tun == HeldTun.Weicht),
+            (ArkadeBelegung.Karte, "Karte auf", () => _anzeige.Karte), (ArkadeBelegung.Karte, "Karte zu", () => !_anzeige.Karte),
+            (ArkadeBelegung.Pause, "Pause", () => !_laeuft),
+        })
+        {
+            if (name == "Karte zu") { await Foto("4_karte"); }
+            else { await Gegnerbuehne(Vector2.Zero); }
+            var ort = _fingerKnoepfe.First(k => k.Aufgabe == aufgabe).Mitte;
+            var geht = false;
+            Beruehren(0, ort, true);
+            for (var i = 0; i < 12; i++) { await Bilderlang(1); geht |= tut(); }
+            Beruehren(0, ort, false);
+            await Bilderlang(3);
+            Belegt("Knopf " + name, geht);
+        }
+        Belegt("in der Pause sind Sticks und Knoepfe weg", !_sticks.Visible && !_knoepfe.An);
+        await Foto("5_pause");
+        Belegt("Pause: Bestenliste angetippt", await TafelAntippen(T("bestenliste")));
+        Belegt("Bestenliste: Dungeon 1 angetippt", await TafelAntippen("1"));
+        await Foto("6_bestenliste");
+        await TafelAntippen(T("zurueck"));
+        await TafelAntippen(T("weiter"));
+        Belegt("Weiter: das Spiel laeuft", _laeuft);
+
+        // Tasche: antippen waehlt nur aus, der Knopf rechts handelt; beides, was die Maus mit links und rechts tut
+        await Gegnerbuehne(Vector2.Zero);
+        for (var (i, z) = (0, WachtZufall.Aus(_startzahl, 78)); i < WachtBesitz.Faecher; i++) { _besitz.Aufnehmen(WachtBeute.Fund(z, 6 + i)); }
+        await Antippen(_fingerKnoepfe.First(k => k.Aufgabe == ArkadeBelegung.Ausruestung).Mitte);
+        Belegt("Knopf Tasche", _inTasche);
+        await Antippen(_tafel.Mitte("fach_2")!.Value);
+        Belegt($"Fach angetippt: gewaehlt ({_tafel.Fokus}), noch nichts geschehen", _tafel.Fokus == "fach_2" && _besitz.Fach.All(f => f is not null) && _besitz.Getragen.Count == 0);
+        await Foto("7_tasche");
+        async Task Handeln(string knopf)
+        {
+            if (_tafel.FindChild("Handlung" + knopf, true, false) is Button b) { await Antippen(b.GetGlobalRect().GetCenter()); }
+        }
+        await Handeln("A");
+        Belegt("Anlegen", _besitz.Getragen.Count == 1);
+        await Antippen(_tafel.Mitte("fach_3")!.Value);
+        var asche = _besitz.Asche;
+        await Handeln("Y");
+        Belegt($"Zu Asche ({asche} -> {_besitz.Asche})", _besitz.Asche > asche);
+        await TafelAntippen(T("zurueck"));
+        Belegt("Tasche zu, das Spiel laeuft", _laeuft && !_inTasche);
+        // am Wachfeuer: staerken und Steine einsetzen, in Schwert und Laterne
+        _besitz.AscheDazu(5000);
+        _besitz.SteinDazu(WachtStein.Klein, 9);
+        _tafel.Tasche(_besitz, true, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { }, Spielen);
+        _laeuft = false;
+        await Bilderlang(3);
+        foreach (var (kasten, knopf, was, tut) in new (string, string, string, Func<bool>)[]
+        {
+            ("staerke_Klinge", "A", "Staerken", () => _besitz.Staerkung.Stufe(WachtStaerkung.Art.Klinge) == 1), ("stein_Klein", "A", "Stein ins Schwert", () => _besitz.SchwertFassung.Any(s => s is not null)),
+            ("stein_Klein", "Y", "Stein in die Laterne", () => _besitz.LaternenFassung.Any(s => s is not null)), ("fassung_True_0", "A", "Stein herausnehmen", () => _besitz.SchwertFassung[0] is null),
+            ("verschmelzen_Klein", "A", "Verschmelzen", () => _besitz.Steine(WachtStein.Mittel) == 1),
+        })
+        {
+            await Antippen(_tafel.Mitte(kasten)!.Value);
+            await Handeln(knopf);
+            Belegt("Wachfeuer: " + was, tut());
+        }
+        await Foto("8_wachfeuer");
+        await TafelAntippen(T("zurueck"));
+
+        // Controller am Tablet: ein Modell, das Godot nicht kennt (Android meldet viele so), muss trotzdem steuern
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => false;
+        ArkadeEingabe.AndroidFuerProbe = !Hat("--wacht-eingabeprobe-alt");
+        await Gegnerbuehne(Vector2.Zero);
+        foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.LeftY, JoyAxis.RightX, JoyAxis.RightY }) { Achse(a, 0); }
+        await Bilderlang(3);
+        von = _welt.Ort;
+        Achse(JoyAxis.LeftX, 1);
+        Achse(JoyAxis.RightX, -1);
+        await Spielzeit(0.4f);
+        var (weit, schaut) = (NVec.Dot(_welt.Ort - von, Halle(Vector2.Right)), NVec.Dot(_welt.Blick, Halle(Vector2.Left)));
+        Belegt(string.Create(CultureInfo.InvariantCulture, $"unbekannter Controller am Tablet: geht nach rechts ({weit:0.00} m), schaut nach links ({schaut:0.00}), die Bildschirm-Sticks sind weg ({Geraet.Jetzt})"), weit > 0.3f && schaut > 0.9f && !_sticks.Visible);
+        Achse(JoyAxis.LeftX, 0);
+        Achse(JoyAxis.RightX, 0);
         ProbeFertig();
     }
 

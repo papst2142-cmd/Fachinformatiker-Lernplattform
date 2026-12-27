@@ -29,6 +29,11 @@ public sealed partial class WachtTafel : Control
 
     private Action<string>? _wartet;
 
+    /// <summary>Womit gerade gespielt wird: danach richten sich Spalten, Zeichen und die Knoepfe fuer den Finger.</summary>
+    public Func<bool> Finger { get; init; } = () => false;
+
+    public Func<bool> Controller { get; init; } = () => false;
+
     public void Beginnen(WachtZeichen zeichen, WachtSchrift schrift)
     {
         (_zeichen, _schrift) = (zeichen, schrift);
@@ -155,7 +160,7 @@ public sealed partial class WachtTafel : Control
         var g = Abstand(Abstand(new GridContainer { Columns = controller ? 4 : 3, SizeFlagsHorizontal = SizeFlags.ShrinkCenter }, "h_separation", G(24)), "v_separation", G(8));
         foreach (var kopf in (string[])[.. _kopf.Take(controller ? 4 : 3)])
         {
-            g.AddChild(Text(kopf, _schrift.Text, groesse - 9, new Color("9a8f7c")));
+            g.AddChild(Text(kopf == _kopf[0] && Finger() ? _t("kopf_finger") : kopf, _schrift.Text, groesse - 9, new Color("9a8f7c")));
         }
         foreach (var z in zeilen)
         {
@@ -282,7 +287,7 @@ public sealed partial class WachtTafel : Control
     /// <summary>Waehrend auf eine neue Taste gewartet wird, nimmt die Tafel den naechsten Druck selbst (Escape bricht ab).</summary>
     public override void _Input(InputEvent e)
     {
-        if (_wartet is null || !e.IsPressed() || e.IsEcho()) { return; }
+        if (_wartet is null || !e.IsPressed() || e.IsEcho() || e is InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation }) { return; }
         string? womit = e switch
         {
             InputEventKey k when (k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode) is var c && c != Key.Escape => OS.GetKeycodeString(c),
