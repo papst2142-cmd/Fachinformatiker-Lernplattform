@@ -1,7 +1,7 @@
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>Was der Spieler gerade tut (aus den Godot-Aktionen, fuer alle Geraete gleich).</summary>
-/// <param name="Ziel">Punkt der Spielebene, auf den die Maus zeigt; ohne ihn hilft das Spiel beim Zielen (Tastatur, Controller, Finger).</param>
+/// <param name="Ziel">Punkt der Spielebene, auf den Maus oder Zielstick zeigen; ohne ihn hilft das Spiel beim Zielen (nur Tasten, Zielstick in Ruhe).</param>
 public readonly record struct Eingabe(float X, float Y, bool Echolot, bool Greifarm, (float X, float Y)? Ziel = null);
 
 public enum Ausgang
@@ -647,7 +647,7 @@ public sealed partial class Regeln
 
     /// <summary>
     /// Gezielt wird nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
-    /// Treffen“). Fuer Tastatur, Controller und Finger gleich; mit der Maus geht es genau zum Zeiger, auch nach hinten.
+    /// Treffen“), solange niemand selbst zielt; mit Maus oder Zielstick geht es genau dorthin, auch nach hinten.
     /// </summary>
     private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, (float X, float Y)? ziel)
     {
@@ -660,17 +660,43 @@ public sealed partial class Regeln
         return lang > 0.05f ? (zx / lang, zy / lang) : (1f, 0f);
     }
 
-    /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
-    public (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    /// <summary>So nah (Grad) muss ein Stoerer an der Richtung des Zielsticks liegen, damit ein Wurf genau auf ihm endet.</summary>
+    private const float StickWinkel = 9;
+
+    /// <summary>
+    /// Zielstick rundum (ARK-86): ein Stick nennt nur Richtung und Ausschlag (<paramref name="zx"/>, <paramref name="zy"/>, zusammen hoechstens 1), keinen
+    /// Punkt wie die Maus. Das Echolot braucht nur die Richtung. Der Wurf reicht so weit, wie der Stick ausgeschlagen ist, und endet genau auf einem
+    /// Stoerer, der in dieser Richtung liegt.
+    /// </summary>
+    public (float X, float Y) StickZiel(float zx, float zy)
     {
-        var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
+        var lang = MathF.Sqrt((zx * zx) + (zy * zy));
+        var (rx, ry) = lang > 0 ? (zx / lang, zy / lang) : (1f, 0f);
+        if (AmArm is not { } m)
+        {
+            return (BootX + (rx * StickWeite), BootY + (ry * StickWeite));
+        }
+        var grenze = MathF.Cos(StickWinkel * MathF.PI / 180f);
+        var ziele = Stoerer(mitMinen: false).Concat(BossWurfziel is { } b ? [b] : []).Select(z => (z.X, z.Y, Weit: Abstand(z.X, z.Y, m.X, m.Y)))
+            .Where(z => z.Weit > 0.05f && z.Weit <= _w.WurfWeite && (((z.X - m.X) * rx) + ((z.Y - m.Y) * ry)) / z.Weit >= grenze).OrderBy(z => z.Weit).ToList();
+        return ziele.Count > 0 ? (ziele[0].X, ziele[0].Y) : (m.X + (rx * _w.WurfWeite * MathF.Min(1f, lang)), m.Y + (ry * _w.WurfWeite * MathF.Min(1f, lang)));
+    }
+
+    /// <summary>So weit vor dem Boot steht das Fadenkreuz, wenn der Stick mit dem Echolot zielt.</summary>
+    private const float StickWeite = 4.5f;
+
+    private IEnumerable<(float X, float Y)> Stoerer(bool mitMinen) => _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
             .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : [])
             .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : [])
             .Concat(mitMinen ? NeueRingziele() : []);
+
+    /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
+    public (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    {
         var bester = float.MaxValue;
         (float X, float Y)? ziel = null;
-        foreach (var (x, y) in ziele)
+        foreach (var (x, y) in Stoerer(mitMinen))
         {
             var dy = y - vonY;
             var dx = x - vonX;

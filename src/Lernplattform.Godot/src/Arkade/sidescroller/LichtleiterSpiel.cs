@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// laufenden Signal. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
 /// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe (dazu SCHILDER, EISFINGER und TAFEL, Gegenproben <c>--schild-falsch</c>, <c>--eis-falsch</c> und <c>--tafel-einspaltig</c>),
-/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--geisterachse</c> prueft einen ausgeschalteten Controller (ARK-80), <c>--alles-offen</c> gibt die ganze Seekarte frei.
+/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--geisterachse</c> prueft einen ausgeschalteten Controller (ARK-80), <c>--zielprobe</c> Maus, Controller und Finger (ARK-86), <c>--alles-offen</c> gibt die ganze Seekarte frei.
 /// </summary>
 public partial class LichtleiterSpiel : ArkadeSpiel
 {
@@ -62,7 +62,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         GetViewport().Msaa3D = Kontext.Grafik switch { ArkadeGrafik.Hoch => Viewport.Msaa.Msaa4X, ArkadeGrafik.Mittel => Viewport.Msaa.Msaa2X, _ => Viewport.Msaa.Disabled };
         _klang = new Klang(Kontext.Ton, Kontext.Musik);
         AddChild(_klang);
-        _anzeige = new Anzeige(_texte) { Finger = Kontext.Touch };
+        _anzeige = new Anzeige(_texte, Geraet) { Finger = Kontext.Touch };
         _anzeige.PauseGedrueckt += Pausieren;
         AddChild(_anzeige);
         // das gemeinsame Fadenkreuz haelt den Zeiger fest; gezeichnet wird es mit der Anzeige, das spart seine Zeichenaufrufe
@@ -74,9 +74,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             ArkadeEingabe.MausTaste(Tasten.Echolot, MouseButton.Left);
             ArkadeEingabe.MausTaste(Tasten.Greifarm, MouseButton.Right);
         }
+        Tasten.Abzuege();
         Input.JoyConnectionChanged += ControllerWechsel;
         // auf den Schildern steht, was auf den Bildschirmknoepfen dieses Spiels steht
-        ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
+        ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "linker Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
         var angaben = OS.GetCmdlineUserArgs();
         MitschriftBeginnen(angaben);
         _allesOffen = angaben.Contains("--alles-offen");
@@ -100,9 +101,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             _anzeige.TafelOffen += TafelPruefen;
         }
         Bereitmachen();
-        BestenLaden(!angaben.Contains("--wiedergabe") && !angaben.Contains("--geisterachse") && !angaben.Contains("--geisterachse-ohne"));
+        BestenLaden(!angaben.Contains("--wiedergabe") && !angaben.Contains("--geisterachse") && !angaben.Contains("--geisterachse-ohne") && !angaben.Contains("--zielprobe"));
         GeisterachseBeginnen(angaben);
-        if (_geist)
+        ZielprobeBeginnen(angaben);
+        if (_geist || _zielprobe)
         {
             return;
         }
@@ -257,6 +259,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             // vor allem anderen: die Probe kann den Abschnitt eben neu angefangen haben
             GeistBild(Math.Min(delta, 0.25));
         }
+        if (_zielprobe && _bereit)
+        {
+            ZielprobeBild();
+        }
         if (_regeln is not { } r)
         {
             return;
@@ -295,11 +301,35 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
         // --hinweis-falsch: Gegenprobe der Pruefung, die Hinweise bleiben wie vor ARK-66 hinter der Tafel stehen
         _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
-        _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f, _laeuft ? _ziel = MausZiel() : _ziel);
+        _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f, _laeuft ? _ziel = Zielpunkt(r) : _ziel);
+        // zielt ein Stick, steht das Fadenkreuz am Zielpunkt
+        _anzeige.StickKreuz = _laeuft && _stickZielt && _ziel is { } z ? _welt.Kamera.UnprojectPosition(new Vector3(z.X, z.Y, 0)) : null;
         _anzeige.Zeigen(r, _welt.Kamera);
         BildMitschreiben();
         Zaehlen(delta);
         _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _welt.AnkerPunkte, _anzeige.Felder(), dt);
+    }
+
+    private bool _stickZielt;
+    /// <summary>Mit dem Finger gezogene Richtung fuer die Mine am Arm: der Daumen muss den Stick loslassen, um den Wurf zu druecken.</summary>
+    private Vector2? _wurfRichtung;
+
+    /// <summary>
+    /// Wohin gerade gezielt wird: der Zielstick (Controller oder Bildschirm, ARK-86) geht vor, sonst die Maus; null = niemand zielt, dann hilft das Spiel.
+    /// </summary>
+    private (float X, float Y)? Zielpunkt(Regeln r)
+    {
+        var stick = ArkadeEingabe.ZielRichtung() is null ? (Vector2?)null : ArkadeEingabe.Ziel();
+        if (r.AmArm is null || Geraet.Jetzt != ArkadeGeraet.Art.Finger)
+        {
+            _wurfRichtung = null;
+        }
+        else if (stick is not null)
+        {
+            _wurfRichtung = stick;
+        }
+        _stickZielt = (stick ??= _wurfRichtung) is not null;
+        return stick is { } s ? r.StickZiel(s.X, s.Y) : MausZiel();
     }
 
     /// <summary>Am PC faehrt W A S D, die Maus zielt (Nico 24.12.2026): der Punkt der Spielebene unter dem Zeiger, sonst null.</summary>
@@ -331,7 +361,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private void Rechnen(Regeln r)
     {
-        var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen(MausZiel());
+        var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen(Zielpunkt(r)) is var t && r.AmArm is not null && _anzeige.NurGezogen ? t with { Echolot = false } : t;
         _schritt++;
         _mitschrift?.WriteLine("E " + Aufzeichnung.Schreiben(e));
         foreach (var m in r.Schritt(e))

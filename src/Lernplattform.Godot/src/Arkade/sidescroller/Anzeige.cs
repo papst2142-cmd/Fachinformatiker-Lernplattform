@@ -7,8 +7,9 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 public readonly record struct Tafelknopf(string Text, Action Tun, string Dazu = "");
 
 /// <summary>
-/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Bildschirm-Stick und Tafeln.
-/// Der Stick ist probeweise Godots <see cref="VirtualJoystick"/> (Antwort zu Meldung SS-1); er loest dieselben Aktionen aus wie Tastatur und Controller.
+/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Sticks und Knoepfe fuer den Finger und Tafeln.
+/// Sticks und Knoepfe kommen aus der gemeinsamen Grundlage (<see cref="ArkadeTouchSticks"/>, <see cref="ArkadeTouchKnoepfe"/>) und loesen dieselben Aktionen aus wie der
+/// Controller. Gezeichnet werden sie mit der uebrigen Anzeige in <see cref="Zeichenflaeche"/>: das spart ihre eigenen Zeichenaufrufe.
 /// </summary>
 public sealed partial class Anzeige : CanvasLayer
 {
@@ -26,9 +27,11 @@ public sealed partial class Anzeige : CanvasLayer
     private readonly PanelContainer _tafel = new() { Visible = false };
     private Button? _erster, _gedrueckt;
     private VBoxContainer? _textSpalte;
-    private readonly VirtualJoystick _stick = new();
-    private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
-    private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
+    private readonly ArkadeTouchSticks _sticks;
+    private readonly ArkadeTouchKnoepfe _runde;
+    private readonly ArkadeGeraet _geraet;
+    /// <summary>Flaechen der beiden Sticks und wo sie in Ruhe stehen; <c>Wo</c> = wo der Daumen sie gerade haelt.</summary>
+    private (Rect2 Flaeche, Vector2 Ruhe, Vector2 Wo, int Finger) _stickLinks = (default, default, default, -1), _stickRechts = (default, default, default, -1);
     private const float Breite = 520;
 
     private Abschnitt _abschnitt = new();
@@ -45,9 +48,12 @@ public sealed partial class Anzeige : CanvasLayer
     public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => _tafel.Visible
         ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => !b.Disabled).Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter())) : [];
 
-    public Anzeige(IReadOnlyDictionary<string, string> texte)
+    public Anzeige(IReadOnlyDictionary<string, string> texte, ArkadeGeraet geraet)
     {
-        _texte = texte;
+        (_texte, _geraet) = (texte, geraet);
+        // rechts ziehen zielt und schickt gleich den Schall dorthin
+        _sticks = new ArkadeTouchSticks(geraet) { ZiehenLoestAus = Tasten.Echolot, Modulate = Colors.Transparent };
+        _runde = new ArkadeTouchKnoepfe(RundeKnoepfe) { Modulate = Colors.Transparent };
         _flaeche = new Zeichenflaeche(this);
     }
 
@@ -81,9 +87,8 @@ public sealed partial class Anzeige : CanvasLayer
     {
         _flaeche.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_flaeche);
-        AddChild(_stick);
-        AddChild(_greifarm);
-        AddChild(_echolot);
+        AddChild(_sticks);
+        AddChild(_runde);
         _pause.Pressed += () => PauseGedrueckt?.Invoke();
         AddChild(_pause);
         _schleier.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -91,13 +96,16 @@ public sealed partial class Anzeige : CanvasLayer
         _mitte.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _mitte.AddChild(_tafel);
         AddChild(_mitte);
-        (_stick.ActionLeft, _stick.ActionRight, _stick.ActionUp, _stick.ActionDown) = (ArkadeBelegung.StickLinks, ArkadeBelegung.StickRechts, ArkadeBelegung.StickHoch, ArkadeBelegung.StickRunter);
-        _stick.JoystickMode = VirtualJoystick.JoystickModeEnum.Dynamic;
         GetViewport().SizeChanged += Anordnen;
+        _geraet.Gewechselt += FingerZeigen;
         Anordnen();
     }
 
-    public override void _ExitTree() => GetViewport().SizeChanged -= Anordnen;
+    public override void _ExitTree()
+    {
+        GetViewport().SizeChanged -= Anordnen;
+        _geraet.Gewechselt -= FingerZeigen;
+    }
 
     /// <summary>
     /// Alle Kaesten der Tafeln kommen aus einem Bild (nebeneinander, siehe <see cref="Form"/>), und alle Schrift liegt eine Ebene darueber:
@@ -159,21 +167,59 @@ public sealed partial class Anzeige : CanvasLayer
         // so breit wie der Name des Abschnitts, damit er nie unter das Pausezeichen laeuft
         _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), (LeisteUnten - LeisteOben) * m);
         _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), LeisteOben * m);
-        // Finger: Stick links, Greifarm innen, Echolot aussen (Konzept Abschnitt 4)
-        _stick.JoystickSize = 170 * m;
-        _stick.TipSize = 62 * m;
-        _stick.Size = new Vector2(Mathf.Min(420 * m, bild.X * 0.4f), 330 * m);
-        _stick.Position = new Vector2(rand.Links, bild.Y - _stick.Size.Y);
-        _stick.InitialOffsetRatio = new Vector2(125 * m / _stick.Size.X, 1f - (100 * m / _stick.Size.Y));
-        Knopf(_echolot, new Vector2(bild.X - rand.Rechts - (100 * m), bild.Y - (100 * m)), 62 * m);
-        Knopf(_greifarm, new Vector2(bild.X - rand.Rechts - (250 * m), bild.Y - (90 * m)), 62 * m);
+        // Finger: links steuern, rechts zielen und senden, dazwischen in Reichweite des rechten Daumens Greifarm und Echolot (ARK-86a)
+        var hoch = 330 * m;
+        var links = new Rect2(rand.Links, bild.Y - hoch, Mathf.Min(420 * m, bild.X * 0.35f), hoch);
+        var rechts = new Rect2(bild.X - rand.Rechts - (240 * m), bild.Y - hoch, 240 * m, hoch);
+        _stickLinks = (links, new Vector2(rand.Links + (125 * m), bild.Y - (100 * m)), default, -1);
+        _stickRechts = (rechts, new Vector2(bild.X - rand.Rechts - (120 * m), bild.Y - (100 * m)), default, -1);
+        _sticks.Legen(links, _stickLinks.Ruhe, rechts, _stickRechts.Ruhe, StickGross * m);
+        (_greifarmOrt, _echolotOrt) = (new Vector2(bild.X - rand.Rechts - (290 * m), bild.Y - (78 * m)), new Vector2(bild.X - rand.Rechts - (420 * m), bild.Y - (78 * m)));
         FingerZeigen();
+    }
 
-        static void Knopf(TouchScreenButton k, Vector2 mitte, float radius)
+    private const float StickGross = 170, KnopfRadius = 58;
+    private Vector2 _greifarmOrt, _echolotOrt;
+
+    private IEnumerable<ArkadeKnopf> RundeKnoepfe() =>
+        [new(Tasten.Greifarm, _texte["greifarm"], _greifarmOrt, KnopfRadius * Mass), new(Tasten.Echolot, _texte["echolot"], _echolotOrt, KnopfRadius * Mass)];
+
+    /// <summary>Wo ein Bedienelement fuer den Finger liegt, in Bildpunkten (fuer Proben).</summary>
+    public Vector2 FingerOrt(string was) => was switch { "links" => _stickLinks.Ruhe, "rechts" => _stickRechts.Ruhe, "pause" => _pause.GetGlobalRect().GetCenter(), Tasten.Greifarm => _greifarmOrt, _ => _echolotOrt };
+
+    /// <summary>Halbmesser der Sticks in Bildpunkten (fuer Proben).</summary>
+    public float StickRadius => StickGross / 2 * Mass;
+
+    /// <summary>Das Echolot ist nur gedrueckt, weil der rechte Stick auf dem Bildschirm gezogen wird: mit einer Mine am Arm zielt das den Wurf und sendet nichts.</summary>
+    public bool NurGezogen => _runde.Visible && _echolotFinger < 0;
+
+    private int _echolotFinger = -1;
+
+    /// <summary>Merkt sich nur, wo die Daumen die Sticks halten, damit sie dort gezeichnet werden; die Eingabe selbst kommt aus der Grundlage.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is not InputEventScreenTouch t || !_runde.Visible)
         {
-            k.Shape = new CircleShape2D { Radius = radius * 1.15f };
-            k.ShapeCentered = false;
-            k.Position = mitte;
+            return;
+        }
+        if (!t.Pressed)
+        {
+            _stickLinks.Finger = _stickLinks.Finger == t.Index ? -1 : _stickLinks.Finger;
+            _stickRechts.Finger = _stickRechts.Finger == t.Index ? -1 : _stickRechts.Finger;
+            _echolotFinger = _echolotFinger == t.Index ? -1 : _echolotFinger;
+            return;
+        }
+        if (RundeKnoepfe().FirstOrDefault(k => k.Mitte.DistanceTo(t.Position) < k.R * 1.25f) is { R: > 0 } knopf)
+        {
+            _echolotFinger = knopf.Aufgabe == Tasten.Echolot ? t.Index : _echolotFinger;
+        }
+        else if (_stickLinks is { Finger: < 0 } && _stickLinks.Flaeche.HasPoint(t.Position))
+        {
+            (_stickLinks.Wo, _stickLinks.Finger) = (t.Position, t.Index);
+        }
+        else if (_stickRechts is { Finger: < 0 } && _stickRechts.Flaeche.HasPoint(t.Position))
+        {
+            (_stickRechts.Wo, _stickRechts.Finger) = (t.Position, t.Index);
         }
     }
 
@@ -185,6 +231,9 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
     public bool Fadenkreuz { get; set; }
 
+    /// <summary>Zielt ein Stick, steht das Fadenkreuz hier statt am Mauszeiger (Bildpunkte); null = kein Stick zielt.</summary>
+    public Vector2? StickKreuz { get; set; }
+
     /// <summary>Eine Tafel (Start, Teile-Wahl, Wissen, Pause, Ende) liegt ueber dem Spiel.</summary>
     public bool TafelSichtbar => _tafel.Visible;
 
@@ -195,8 +244,14 @@ public sealed partial class Anzeige : CanvasLayer
 
     private void FingerZeigen()
     {
+        // liegt ein Controller am Tablet, verschwinden Sticks und Knoepfe, bis wieder ein Finger tippt
         var an = _finger && !_tafel.Visible;
-        (_stick.Visible, _greifarm.Visible, _echolot.Visible) = (an, an, an);
+        _sticks.An = an;
+        _runde.An = an && _geraet.Jetzt == ArkadeGeraet.Art.Finger;
+        if (!_runde.An)
+        {
+            (_stickLinks.Finger, _stickRechts.Finger, _echolotFinger) = (-1, -1, -1);
+        }
         _flaeche.QueueRedraw();
     }
 
@@ -228,12 +283,13 @@ public sealed partial class Anzeige : CanvasLayer
         yield return ("Signal", SignalFeld);
         yield return ("Abschnitt", new Rect2(_pause.Position, _pause.Size));
         yield return ("Punkte", PunkteFeld);
-        if (_stick.Visible)
+        if (_runde.Visible)
         {
-            yield return ("Stick", new Rect2(_stick.Position, _stick.Size));
-            foreach (var k in new[] { _greifarm, _echolot })
+            yield return ("Stick", _stickLinks.Flaeche);
+            yield return ("Zielstick", _stickRechts.Flaeche);
+            foreach (var k in RundeKnoepfe())
             {
-                yield return ("Knopf", new Rect2(k.Position - (Vector2.One * 62 * Mass), Vector2.One * 124 * Mass));
+                yield return ("Knopf", new Rect2(k.Mitte - (Vector2.One * k.R), Vector2.One * 2 * k.R));
             }
         }
     }
@@ -761,10 +817,14 @@ public sealed partial class Anzeige : CanvasLayer
             Rund(_a.PunkteFeld, 10 * m, Grund);
             _schrift.Add((_a.PunkteFeld.Position + new Vector2(14 * m, 28 * m), _a.PunkteText, Colors.White));
 
-            if (_a._greifarm.Visible)
+            if (_a._runde.Visible)
             {
-                Knopf(_a._greifarm, "greifarm", Tasten.Greifarm);
-                Knopf(_a._echolot, "echolot", Tasten.Echolot);
+                foreach (var k in _a.RundeKnoepfe())
+                {
+                    Knopf(k);
+                }
+                Stick(_a._stickLinks.Finger >= 0 ? _a._stickLinks.Wo : _a._stickLinks.Ruhe, ArkadeEingabe.Richtung(), _a._stickLinks.Finger >= 0);
+                Stick(_a._stickRechts.Finger >= 0 ? _a._stickRechts.Wo : _a._stickRechts.Ruhe, ArkadeEingabe.Ziel(), _a._stickRechts.Finger >= 0);
             }
             // Ring am Bruch oder Netz: wie weit ist geflickt oder geschnitten
             var ringe = r.Brueche.Where(b => b is { Geflickt: false, Vorbei: false, Fortschritt: > 0 })
@@ -779,9 +839,9 @@ public sealed partial class Anzeige : CanvasLayer
                     Kreis(wo + (Vector2.Up.Rotated(Mathf.Tau * i / 90) * 46 * m), 4 * m, Hell);
                 }
             }
-            if (_a.Fadenkreuz)
+            if (_a.Fadenkreuz || _a.StickKreuz is not null)
             {
-                var maus = GetLocalMousePosition();
+                var maus = _a.StickKreuz ?? GetLocalMousePosition();
                 // erst dunkel und breiter, dann hell: auf jedem Hintergrund zu sehen
                 foreach (var (farbe, dick) in new[] { (new Color(0, 0, 0, 0.65f), 5 * m), (Hell, 2.4f * m) })
                 {
@@ -802,11 +862,20 @@ public sealed partial class Anzeige : CanvasLayer
                 DrawString(schrift, wo, text, HorizontalAlignment.Left, -1, gross, farbe);
             }
 
-            void Knopf(TouchScreenButton k, string text, string aktion)
+            void Knopf(ArkadeKnopf k)
             {
-                Kreis(k.Position, 62 * m, Input.IsActionPressed(aktion) ? KnopfGedrueckt : Knopfgrund);
-                Kreis(k.Position, 62 * m, new Color(1, 1, 1, 0.8f), reif: true);
-                _schrift.Add((k.Position + new Vector2(-Breit(_a._texte[text]) / 2, 7 * m), _a._texte[text], Colors.White));
+                Kreis(k.Mitte, k.R, Input.IsActionPressed(k.Aufgabe) ? KnopfGedrueckt : Knopfgrund);
+                Kreis(k.Mitte, k.R, new Color(1, 1, 1, 0.8f), reif: true);
+                _schrift.Add((k.Mitte + new Vector2(-Breit(k.Text) / 2, 7 * m), k.Text, Colors.White));
+            }
+
+            void Stick(Vector2 mitte, Vector2 lage, bool gehalten)
+            {
+                var radius = _a.StickRadius;
+                Kreis(mitte, radius, Knopfgrund with { A = gehalten ? 0.55f : 0.4f });
+                Kreis(mitte, radius, gehalten ? Hell : new Color(1, 1, 1, 0.6f), reif: true);
+                var spitze = mitte + (new Vector2(lage.X, -lage.Y).LimitLength(1) * radius * 0.7f);
+                Kreis(spitze, radius * 0.42f, gehalten ? Hell with { A = 0.8f } : new Color(1, 1, 1, 0.5f));
             }
         }
     }
