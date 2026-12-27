@@ -15,7 +15,15 @@ internal static partial class Dialoge
     public static Task<int> Zeigen(Node wirt, Palette p, string titel, string text, IReadOnlyList<string> knoepfe) =>
         Zeigen(wirt, p, titel, AppStil.Text(text, AppStil.Normal, false, AppStil.F(p, "text")), knoepfe);
 
-    public static Task<int> Zeigen(Node wirt, Palette p, string titel, Control inhalt, IReadOnlyList<string> knoepfe)
+    /// <summary>Wie viele Dialoge gerade offen sind (Dialog.Offen der App).</summary>
+    public static int Offen { get; private set; }
+
+    public static Task<int> Zeigen(Node wirt, Palette p, string titel, Control inhalt, IReadOnlyList<string> knoepfe) =>
+        Zeigen(wirt, p, titel, inhalt, knoepfe, null);
+
+    /// <summary>Wie oben; <paramref name="vorbereiten"/> bekommt die Knoepfe vor dem Zeigen (Dialog.Zeigen der App mit Knopf-Rueckruf).</summary>
+    public static Task<int> Zeigen(Node wirt, Palette p, string titel, Control inhalt, IReadOnlyList<string> knoepfe,
+        Action<IReadOnlyList<Button>>? vorbereiten)
     {
         var fertig = new TaskCompletionSource<int>();
         var ebene = new DialogEbene(knoepfe.Count - 1, fertig);
@@ -54,6 +62,8 @@ internal static partial class Dialoge
         schicht.AddChild(ebene);
         wirt.GetTree().Root.AddChild(schicht);
         ebene.Schicht = schicht;
+        vorbereiten?.Invoke(knopfListe);
+        Offen++;
         if (knopfListe.Count > 0)
         {
             knopfListe[0].CallDeferred(Control.MethodName.GrabFocus, true);   // Fokus ohne Ring wie Focus() der App (Ring nur nach Tastatur)
@@ -67,8 +77,11 @@ internal static partial class Dialoge
 
         public void Schliessen(int nr)
         {
+            if (fertig.TrySetResult(nr))
+            {
+                Offen--;
+            }
             Schicht?.QueueFree();
-            fertig.TrySetResult(nr);
         }
 
         public override void _UnhandledInput(InputEvent e)

@@ -1,0 +1,80 @@
+using Godot;
+using Lernplattform.Core.Hilfe;
+using Lernplattform.GodotLernen.Seiten;
+using Lernplattform.Programm;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// U1-4 (EE-W34): der Hauptweg des Programms ohne Avalonia. "Lernen" auf dem Startbildschirm oeffnet den Lernteil wie das Fenster der
+/// App (Seitenwahl mit Rahmen, erste Seite "Start"/Dashboard), der Rundgang haengt an "Rundgang starten", und danach laeuft der
+/// Startablauf der App (StartAblaufAsync): Frage nach der Fachrichtung bzw. Vergleich des Merkers, Rundgang wenn faellig, Rueckfrage
+/// zum Fachrichtungs-Paket. Nur ohne Probe-Schalter; alle Proben behalten ihren Weg.
+/// </summary>
+public partial class LernStart
+{
+    private Seitenwahl? _wahl;
+
+    /// <summary>Hauptweg statt Probe-Weg: das Programm ohne Uebergabe der alten App und ohne Probe-Schalter.</summary>
+    private bool HauptwegGewuenscht(bool programm) => programm && _appOrdner is null && _args.Length == 0;
+
+    /// <summary>
+    /// Probe des Hauptwegs: mit <c>LERNPLATTFORM_HAUPTWEG_PROBE=1</c> tippt der Start selbst auf "Lernen" (ohne Schalter nach "--",
+    /// denn jeder Schalter dort fuehrt zu den Proben bzw. zur Stadt, StartSzene).
+    /// </summary>
+    private static bool HauptwegProbe => System.Environment.GetEnvironmentVariable("LERNPLATTFORM_HAUPTWEG_PROBE") == "1";
+
+    private async Task HauptwegZeigen()
+    {
+        var wahl = new Seitenwahl(_palette);
+        _wahl = wahl;
+        var rahmen = wahl.Rahmen("dashboard", () => GodotEnde.Beenden(GetTree()));
+        if (rahmen is null)
+        {
+            return;
+        }
+        RundgangEbene.Anbinden(wahl, this, _palette);
+        wahl.Neugebaut += neu => _lernSeite = neu;   // Schrift/Farbe: der Rahmen wird an derselben Stelle neu gebaut
+        FachrichtungsPaketDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
+        FachrichtungsPaketDienst.DialogOffen = () => Dialoge.Offen > 0;
+        _lernSeite = rahmen;
+        AddChild(rahmen);
+        SeiteZeigen(lernen: true);
+        GD.Print("HAUPTWEG seitenwahl dashboard");
+        await StartAblaufAsync(wahl);
+    }
+
+    /// <summary>StartAblaufAsync der App: bei nur lesbaren Einstellungen erscheint nichts von selbst.</summary>
+    private async Task StartAblaufAsync(Seitenwahl wahl)
+    {
+        try
+        {
+            var schritte = await AusbildungFrage.Ablauf(Zustand.Einstellungen.NurAnzeige, false, () => Zustand.Werte,
+                () => Task.Run(() =>
+                {
+                    var lernstand = Zustand.Lernstand;
+                    var schreiber = Zustand.Schreiber;
+                    return new StartLage(Einrichten.HatDaten(lernstand.Pfad), lernstand.NurLesenGrund is null,
+                        Core.Pruefung.Ausbildung.Gewaehlt(schreiber), Core.Pruefung.Ausbildung.Gespeichert(schreiber));
+                }),
+                async () =>
+                {
+                    await AusbildungAblauf.FrageAsync(this, _palette);
+                    wahl.Zeige(wahl.Aktuell);
+                },
+                async () =>
+                {
+                    await AusbildungAblauf.VergleichenAsync(this, _palette);
+                    wahl.Zeige(wahl.Aktuell);
+                },
+                async () => await RundgangEbene.Starten(this, _palette));
+            GD.Print("HAUPTWEG startablauf " + schritte);
+            // Welle A 1.5.0 (Weisung P12-358, Nico 1a): fehlen der gewaehlten Fachrichtung die Inhalte, einmal die Rueckfrage
+            await FachrichtungsPaketDienst.BeimStartAsync();
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+        }
+    }
+}

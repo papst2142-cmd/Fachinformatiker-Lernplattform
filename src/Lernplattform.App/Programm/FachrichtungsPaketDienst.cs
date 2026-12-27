@@ -1,6 +1,8 @@
 using Lernplattform.Core.Pakete;
 using Lernplattform.Core.Texte;
+#if !GODOT
 using Lernplattform.Views;
+#endif
 
 namespace Lernplattform.Programm;
 
@@ -13,6 +15,24 @@ namespace Lernplattform.Programm;
 public static class FachrichtungsPaketDienst
 {
     private static readonly HashSet<string> Gezeigt = new(StringComparer.Ordinal);
+
+#if GODOT
+    /// <summary>U1-4 (EE-W34): im Godot-Teil zeigt der Lernteil die Rueckfragen (Dialoge); ohne Anzeige gilt der letzte Knopf.</summary>
+    public static Func<string, string, string[], Task<int>>? Anzeige { get; set; }
+
+    /// <summary>U1-4: ist gerade ein Dialog offen (dann kein Hinweis beim Start)?</summary>
+    public static Func<bool>? DialogOffen { get; set; }
+
+    private static class Dialog
+    {
+        public const string Ok = "OK";
+
+        public static object? Offen => DialogOffen?.Invoke() == true ? Ok : null;
+
+        public static Task<int> Zeigen(string titel, string text, params string[] knoepfe) =>
+            Anzeige?.Invoke(titel, text, knoepfe) ?? Task.FromResult(knoepfe.Length - 1);
+    }
+#endif
 
     /// <summary>
     /// Hinweis oben in der Lernansicht (Nico 3a): ein neuerer Stand des Pakets der Sicht ist angeboten (letzte Suche) und der
