@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -103,6 +103,12 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "finger":
                 await Finger();
+                break;
+            case "speicher_wege":
+                await SpeicherWege();
+                break;
+            case "speicher_bild":
+                await SpeicherBild();
                 break;
             case "geisterachse":
                 await Geisterachse();
@@ -1161,6 +1167,56 @@ public sealed partial class AeSpielprobe : Node
         await Bild("Finger_Uebersicht");
         await TippKnopf("Weiter");
         Pruefen("Uebersicht auf und mit „Weiter“ zu", offen && !_spiel.Oberflaeche.PauseOffen, $"{offen}", immer: true);
+    }
+
+    // ---------------- Belastung (27.12.2026: ein Durchlauf brach einmal mit "malloc(): unsorted double linked list corrupted" ab). Mit
+    // MALLOC_CHECK_=3 und libc_malloc_debug starten; ein Speicherfehler beendet das Programm, bevor "Ende" im Protokoll steht.
+    private async Task SpeicherWege()
+    {
+        var r = new RandomNumberGenerator { Seed = 5 };
+        GetViewport().Disable3D = true;
+        var (backen, suchen) = (0, 0);
+        var t0 = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - t0 < 90000)
+        {
+            var mitte = Sim.Karte.Auf(AeKarte.Lager + new Vector3(r.RandfRange(-30, 30), 0, r.RandfRange(-20, 20)));
+            if (r.Randf() < 0.7f)
+            {
+                Sim.Wege.Kreis($"belastung{r.RandiRange(0, 30)}", mitte, r.RandfRange(0.6f, 3));
+            }
+            else
+            {
+                Sim.Wege.Weg($"belastung{r.RandiRange(0, 30)}");
+            }
+            Sim.Wege.Backen();
+            backen++;
+            for (var i = 0; i < 40; i++, suchen++)
+            {
+                Sim.Wege.Suche(mitte, AeKarte.Lager + new Vector3(r.RandfRange(-40, 40), 0, r.RandfRange(-40, 40)));
+            }
+            await Bilder(1);
+        }
+        Pruefen("Wegnetz unter Last", backen > 100, $"{backen} mal gebacken, {suchen} Wege gesucht", immer: true);
+    }
+
+    private async Task SpeicherBild()
+    {
+        var n = 0;
+        var t0 = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - t0 < 90000)
+        {
+            await Bilder(1);
+            // wie die Bildpruefungen der Durchlauf-Probe: Bild holen, verdoppeln, nichts selbst freigeben (das macht der Aufraeumer von C#)
+            var bild = GetViewport().GetTexture().GetImage();
+            var k = (Image)bild.Duplicate();
+            k.Resize(320, 180);
+            n++;
+            if (n % 7 == 0)
+            {
+                GC.Collect();
+            }
+        }
+        Pruefen("Bilder holen unter Last", n > 50, $"{n} Bilder", immer: true);
     }
 
     // ---------------- ARK-80: Geisterachse eines ausgeschalteten Controllers
