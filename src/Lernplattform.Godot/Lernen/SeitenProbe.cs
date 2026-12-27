@@ -110,6 +110,21 @@ internal static class SeitenProbe
                 abschluss.ProbeHinweis(true);
             }
         }
+        // U3 (GU 72): "probe=<n>" zeigt im Pruefungstrainer die Probe der App (0 Frage, 1 Ergebnis), "klausur=<n>" die Art Prüfung mit der
+        // Ansicht n von KlausurTeil.Probe (0 Uebersicht SI, 1 AE, 2 DV mit Meldungen); speichert nichts
+        if (AlleSeiten(rahmen).OfType<Seiten.TrainerSeite>().FirstOrDefault() is { } trainer)
+        {
+            if (_zusatz.StartsWith("probe=", StringComparison.Ordinal))
+            {
+                trainer.Probe(int.Parse(_zusatz[6..], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            if (_zusatz.StartsWith("klausur=", StringComparison.Ordinal))
+            {
+                trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
+                await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                trainer.Klausur?.Probe(int.Parse(_zusatz[8..], System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
         // U2 (GU 70): "rundgang=<n>" zeigt ueber der Seite den Rundgang (Probe, speichert nichts) auf Seite n (1 bis 5)
         if (_zusatz.StartsWith("rundgang=", StringComparison.Ordinal) && _palette is not null
             && RundgangEbene.Probe(wirt, _palette) is { } rundgang)

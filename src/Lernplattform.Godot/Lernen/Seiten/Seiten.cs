@@ -176,6 +176,10 @@ internal sealed class Seitenwahl
             case AbschlussprojektSeite ap when gebaut:
                 ap.Gezeigt();
                 break;
+            case TrainerSeite t when gebaut:
+                // U3 (GU 72): on_show des Pruefungstrainers (laufende Pruefung geht vor, sonst Pool neu)
+                t.Gezeigt();
+                break;
             case OptionenSeite o:
                 o.Gezeigt();
                 break;
@@ -204,6 +208,11 @@ internal sealed class Seitenwahl
                 Zeige("cards");
                 (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Springen(treffer.Titel);
                 break;
+            case SucheTexte.ArtQuiz:
+                // U3 (GU 72): Pruefungsfrage im Pruefungstrainer (eingebettet in AP1/AP2 folgt mit den Pruefungsteilen)
+                Zeige("quiz");
+                (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Springen(treffer.Titel);
+                break;
             default:
                 GD.Print("SEITEN fehlt Treffer " + treffer.Art);
                 break;
@@ -231,7 +240,24 @@ internal sealed class Seitenwahl
             (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Ueben(schluessel);
             return;
         }
-        GD.Print("SEITEN fehlt Ueben " + quelle);
+        // U3 (GU 72): sonst Pruefungsfragen im Pruefungstrainer (eingebettet in AP1/AP2 folgt mit den Pruefungsteilen); nach der Runde
+        // Rueckfrage zum naechsten Teil wie JetztUebenAsync der App
+        var rest = teile.Skip(1).ToList();
+        Zeige("quiz");
+        Func<Task>? nachher = null;
+        if (rest.Count > 0 && _rahmen is not null)
+        {
+            nachher = async () =>
+            {
+                var (naechste, fragen) = rest[0];
+                if (await Dialoge.Zeigen(_rahmen, _p, FortschrittTexte.WeiterTitel, FortschrittTexte.WeiterText(naechste, fragen.Count),
+                        [TrainerTexte.Ja, TrainerTexte.Nein]) == 0)
+                {
+                    await JetztUebenAsync(rest);
+                }
+            };
+        }
+        (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Ueben(schluessel, reihenfolgeBehalten: true, nachher: nachher);
     }
 
     /// <summary>
@@ -244,6 +270,12 @@ internal sealed class Seitenwahl
         {
             Zeige("cards");
             (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Ueben(schluessel.Cast<string>());
+            return;
+        }
+        if (quelle == Core.Lernen.Quellen.Quiz)
+        {
+            Zeige("quiz");
+            (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Ueben(schluessel.Cast<string>(), reihenfolgeBehalten: erste is not null);
             return;
         }
         GD.Print("SEITEN fehlt Notizblock " + quelle);
@@ -285,6 +317,8 @@ internal sealed class Seitenwahl
             "testproject" => new SzenarioSeite(_p, Core.Lernen.Quellen.Projekt, vorlage => AlsVorlage(vorlage)),
             // U3 (GU 71): Abschlussprojekt wie die App (6 Reiter, PDF und Text aus dem Core)
             "abschluss" => new AbschlussprojektSeite(_p),
+            // U3 (GU 72): Pruefungstrainer (Übung und Prüfung im echten Format)
+            "quiz" => new TrainerSeite(_p),
             _ => null,
         };
         if (seite is not null)

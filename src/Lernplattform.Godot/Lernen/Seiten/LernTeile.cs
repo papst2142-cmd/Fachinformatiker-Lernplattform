@@ -203,6 +203,19 @@ internal sealed partial class PillenReihe : MarginContainer
     /// <summary>Gewaehlter Wert (Pillen.Wert der App).</summary>
     public string Wert { get; private set; } = "";
 
+    /// <summary>Pillen.Beschriften der App: Text einer Pille aendern (Umschalter "Anlagen (n)").</summary>
+    public void Beschriften(string wert, string text)
+    {
+        foreach (var (w, k, _) in _pillen.Where(x => x.Wert == wert))
+        {
+            k.Text = text;
+            k.AccessibilityName = text;
+        }
+    }
+
+    /// <summary>Pillen.Text der App: Text einer Pille.</summary>
+    public string Text(string wert) => _pillen.FirstOrDefault(x => x.Wert == wert).Knopf?.Text ?? "";
+
     public void Waehle(string wert)
     {
         Wert = wert;
