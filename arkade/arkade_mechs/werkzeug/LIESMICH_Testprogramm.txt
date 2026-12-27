@@ -1,0 +1,7 @@
+Schweiss, Stahl und Mechs - Testprogramm 1 (Windows)
+
+1. ZIP-Datei ganz entpacken.
+2. Mechs_TP1.exe doppelt anklicken. Warnt Windows vor einer unbekannten App: "Weitere Informationen", dann "Trotzdem ausfuehren".
+3. Alle Tasten stehen auf der Tafel am Anfang und bei Esc (Pause). Dort auch Lautstaerke, Grafik und Fenster oder Vollbild.
+
+Braucht eine Grafikkarte mit Vulkan. Der Spielstand liegt nur auf diesem Rechner. Lizenzen: LIZENZEN.txt und Schrift_OFL.txt.
