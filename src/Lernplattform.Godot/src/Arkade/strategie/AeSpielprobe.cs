@@ -52,7 +52,22 @@ public sealed partial class AeSpielprobe : Node
         }
     }
 
+    /// <summary>Ein Fehler in der Probe selbst ist rot und beendet sie (sonst liefe das Spiel ohne Probe weiter).</summary>
     private async void Ablauf()
+    {
+        try
+        {
+            await Ablauf1();
+        }
+        catch (Exception e)
+        {
+            Zeile($"FEHLER: Probe abgebrochen: {e.Message}");
+            Zeile($"SPIELPROBE Ende: {_fehler} Fehler");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async Task Ablauf1()
     {
         await Bilder(3);
         while (!Sim.Wege.Bereit)
@@ -383,6 +398,7 @@ public sealed partial class AeSpielprobe : Node
         br.Fortschritt = 1;
         Sim.FertigFuerProbe(br);
         Sim.Aufdecken(AeKarte.Ader, 14);
+        Sim.Aufdecken(AeKarte.Lager, 34); // Platz fuer alle Gebaeude
         // Holzlager: Voraussetzung fuer die Balliste
         Sim.Bauplan(GebArt.Lager2, Sim.Lager!.Pos, 0, pruefen: false);
         Sim.Lager!.Fortschritt = 1;
@@ -427,7 +443,8 @@ public sealed partial class AeSpielprobe : Node
             }
         }
         // Steinmauer: Anfang und Ende anklicken
-        var a0 = Platz(GebArt.Steinmauer, AeKarte.Lager + new Vector3(-6, 0, -15));
+        // (freie Strecke von 8 m suchen: die zwei Mauerstuecke stehen 2 m und 6 m hinter dem Anfang)
+        var a0 = Platz(GebArt.Steinmauer, AeKarte.Lager + new Vector3(-6, 0, -15), 2, 6);
         if (!_gegen)
         {
             await Schauen(a0 + new Vector3(4, 0, 0), 26);
@@ -447,6 +464,10 @@ public sealed partial class AeSpielprobe : Node
             Pruefen("Steinmauer haelt mehr als doppelt so viel wie die Palisade", Sim.W.Gebaeude[GebArt.Steinmauer].Leben > 2 * Sim.W.Gebaeude[GebArt.Palisade].Leben, $"{Sim.W.Gebaeude[GebArt.Steinmauer].Leben:0} gegen {Sim.W.Gebaeude[GebArt.Palisade].Leben:0}", immer: true);
         }
         ob.BauOffen = false;
+        await Schauen(AeKarte.Lager + new Vector3(0, 0, 4), 40);
+        await Bilder(3);
+        var m = _spiel.Bild.Messen();
+        Pruefen("Lager mit allen Gebaeuden haelt die Grenzen (125 000 Dreiecke, 32 Aufrufe)", m.Dreiecke <= 125000 && m.Aufrufe + m.Schattenaufrufe <= 32, $"{m.Dreiecke} Dreiecke, {m.Aufrufe} + {m.Schattenaufrufe} Schatten-Aufrufe", immer: true);
         await Bild("Tag");
         await Einzeln(gesetzt, "Tag");
         var orte = gesetzt.ToDictionary(x => x.Key, x => x.Value.Pos);
@@ -462,7 +483,7 @@ public sealed partial class AeSpielprobe : Node
         // Wirkung: Blockhaus, Laterne sofort; der Rest ueber Spielzeit
         Pruefen("Blockhaus gibt 8 Schlafplaetze", Sim.S.Gebaeude.Where(g => g.Fertig && g.Art == GebArt.Blockhaus).Sum(g => Sim.W.Gebaeude[g.Art].Plaetze) == 8, $"{Sim.Plaetze} insgesamt");
         Pruefen("Laternenpfahl gibt Licht", Sim.ImLicht(orte[GebArt.Laternenpfahl] + new Vector3(3, 0, 0)), "3 m daneben");
-        var krank = Sim.S.Leute.First(p => p.Beruf == Beruf.Arbeiter);
+        var krank = Sim.HeldVon(Beruf.Professor)!; // kein Arbeiter: der koennte schon fest an einem Haus sein
         for (var i = 0; i < AeWerte.Waren; i++)
         {
             Sim.S.Vorrat[i] = 200;
@@ -611,20 +632,29 @@ public sealed partial class AeSpielprobe : Node
     }
 
     /// <summary>Naechster erlaubter Platz um den Ort.</summary>
-    private Vector3 Platz(GebArt art, Vector3 ort)
+    private Vector3 Platz(GebArt art, Vector3 ort, params float[] dazu)
     {
         for (var r = 0f; r < 22; r += 1)
         {
             for (var w = 0f; w < 6.2f; w += 0.4f)
             {
                 var q = Sim.Karte.Auf(ort + (new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * r));
-                if (Sim.Bauverbot(art, q) is null)
+                if (Sim.Bauverbot(art, q) is null && dazu.All(d => Sim.Bauverbot(art, Sim.Karte.Auf(q + new Vector3(d, 0, 0))) is null))
                 {
                     return q;
                 }
             }
         }
-        throw new InvalidOperationException($"kein Platz fuer {art}");
+        var warum = new Dictionary<string, int>();
+        for (var x = -22; x <= 22; x += 2)
+        {
+            for (var z = -22; z <= 22; z += 2)
+            {
+                var g = Sim.Bauverbot(art, Sim.Karte.Auf(ort + new Vector3(x, 0, z))) ?? "frei";
+                warum[g] = warum.GetValueOrDefault(g) + 1;
+            }
+        }
+        throw new InvalidOperationException($"kein Platz fuer {art}: {string.Join(", ", warum.Select(x => $"{x.Key} {x.Value}"))}");
     }
 
     // ---------------- AE-60: Figuren ruckeln (mit --fixed-fps 60 starten, dann ist jedes Bild genau 1/60 s)

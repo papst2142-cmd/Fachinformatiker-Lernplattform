@@ -880,7 +880,7 @@ public sealed partial class AeBild : Node3D
             var gew = Auswahl.Contains(p.Id) ? 1f : 0f;
             mm.SetInstanceColor(i, Colors.White);
             var phase = p.Laeuft ? p.Zeigen.Phase(p.Phase, Anteil) : 0;
-            var j = Jacke(p.Beruf);
+            var j = Jacke(p.Beruf).SrgbToLinear(); // wie alle Modellfarben linear, sonst wirken die Jacken fast weiss
             mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B + (2 * MathF.Round(beugen * 32)), (Math.Min(phase, 0.999f) * 0.5f) + (gew * 0.5f)));
             var m = Maske(p);
             if (m != 0)
@@ -910,7 +910,8 @@ public sealed partial class AeBild : Node3D
         {
             _kopf.Multimesh.SetInstanceTransform(i, kopf[i].T);
             _kopf.Multimesh.SetInstanceColor(i, Colors.White);
-            _kopf.Multimesh.SetInstanceCustomData(i, new Color(kopf[i].C.R, kopf[i].C.G, kopf[i].C.B + (2 * MathF.Round(kopf[i].B * 32)), kopf[i].Metall));
+            var hut = kopf[i].C.SrgbToLinear();
+            _kopf.Multimesh.SetInstanceCustomData(i, new Color(hut.R, hut.G, hut.B + (2 * MathF.Round(kopf[i].B * 32)), kopf[i].Metall));
         }
     }
 

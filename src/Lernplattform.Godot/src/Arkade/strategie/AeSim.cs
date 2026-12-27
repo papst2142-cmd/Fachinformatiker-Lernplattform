@@ -1799,7 +1799,7 @@ public sealed class AeSim
             return;
         }
         var ziel = g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos;
-        if (!Laufen(p, ziel, g.Art == GebArt.Bruecke ? 1.5f : W.Gebaeude[g.Art].Radius + 1.4f))
+        if (!Laufen(p, ziel, g.Art == GebArt.Bruecke ? 2.8f : W.Gebaeude[g.Art].Radius + 1.4f))
         {
             return;
         }
@@ -1881,7 +1881,7 @@ public sealed class AeSim
             return;
         }
         var ziel = g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos;
-        if (Laufen(p, ziel, g.Art == GebArt.Bruecke ? 1.5f : W.Gebaeude[g.Art].Radius + 1.4f))
+        if (Laufen(p, ziel, g.Art == GebArt.Bruecke ? 2.8f : W.Gebaeude[g.Art].Radius + 1.4f))
         {
             var i = (int)p.Last!.Value;
             g.Geliefert[i] += p.Menge;
