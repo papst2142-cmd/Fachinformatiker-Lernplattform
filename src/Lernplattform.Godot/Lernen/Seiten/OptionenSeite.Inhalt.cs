@@ -27,6 +27,7 @@ internal sealed partial class OptionenSeite
         Optionen.Rundgang => RundgangUndHilfe(),
         Optionen.Ueber => Ueber(),
         Optionen.Beenden => BeendenKarte(),
+        Optionen.Pakete => PaketeKarte(),
         _ => Platzhalterzeile(),
     };
 
