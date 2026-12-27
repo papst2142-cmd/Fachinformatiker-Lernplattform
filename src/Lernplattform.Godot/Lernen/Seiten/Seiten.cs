@@ -143,6 +143,10 @@ internal sealed class Seitenwahl
             case NotizblockSeite n when gebaut:
                 n.Gezeigt();
                 break;
+            case SzenarioSeite z when gebaut:
+                // U3 (GU 70): on_show der Szenarien und Testprojekte
+                z.Gezeigt();
+                break;
             case OptionenSeite o:
                 o.Gezeigt();
                 break;
@@ -239,6 +243,10 @@ internal sealed class Seitenwahl
             "notebook" => new NotizblockSeite(_p, NotizblockUeben),
             "settings" => OptionenBauen(),
             "calc" => new RechnerSeite(_p),
+            // U3 (GU 70): AP1-/AP2-Szenarien und Testprojekt wie die App (Testprojekt "Als Vorlage" folgt mit dem Abschlussprojekt)
+            "ap1scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap1),
+            "scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap2),
+            "testproject" => new SzenarioSeite(_p, Core.Lernen.Quellen.Projekt),
             _ => null,
         };
         if (seite is not null)
