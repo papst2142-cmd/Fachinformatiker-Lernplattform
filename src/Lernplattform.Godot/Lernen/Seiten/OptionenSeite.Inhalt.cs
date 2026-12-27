@@ -28,6 +28,7 @@ internal sealed partial class OptionenSeite
         Optionen.Ueber => Ueber(),
         Optionen.Beenden => BeendenKarte(),
         Optionen.Pakete => PaketeKarte(),
+        Optionen.Diagnose => DiagnoseKarte(bereich),
         _ => Platzhalterzeile(),
     };
 
@@ -42,6 +43,7 @@ internal sealed partial class OptionenSeite
         }
         RahmenplanNeu();
         _tageszielNeu?.Invoke();
+        DiagnoseNeu();
     }
 
     /// <summary>Alle Gruppen zu (die Karten darin bleiben, wie sie sind); danach wieder nur eine offen.</summary>

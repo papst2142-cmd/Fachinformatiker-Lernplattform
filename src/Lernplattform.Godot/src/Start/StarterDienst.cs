@@ -62,7 +62,8 @@ public partial class StarterDienst : Node
         if (_seitHerz >= Haenger.TaktMs)
         {
             _seitHerz = 0;
-            Haenger.Herzschlag();
+            // Verspaetung ab 2 s als "blockiert" in die Leistungsmessung (wie _heartbeat der App)
+            Lernplattform.Programm.Diagnosedienst.Blockiert(Haenger.Herzschlag());
         }
         _seitAbfrage += delta * 1000;
         if (_seitAbfrage >= Einzelstart.AbfrageMs)

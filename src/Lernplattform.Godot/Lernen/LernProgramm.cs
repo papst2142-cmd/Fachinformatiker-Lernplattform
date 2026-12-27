@@ -25,6 +25,8 @@ internal static class LernProgramm
         Schreibend = true;
         Zustand.Fehlermeldung = text => Core.Diagnose.Fehlerprotokoll.Schreiben(text);
         Zustand.Starten();
+        // wie App.axaml.cs: Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
+        Diagnosedienst.Starten(Zustand.Werte);
         // wie Programmende.VorDemAbgleich der App: offene Eingaben speichern, dann BeimBeenden (einmal, auf jedem Weg zum Ende)
         GodotEnde.VorDemEnde += Beenden;
         // U5 (GU 69): Entfernen eines Pakets gesperrt, solange die Figur in seiner Stadt ist (wie SpielStart.EntfernenSperre der App)
@@ -59,7 +61,10 @@ internal static class LernProgramm
         {
             // U5 (GU 69): wie Programmende.VorDemAbgleich der App erst Halt und Spielschritte, dann geht der Schreiber zu
             SpielTeil.VorDemEnde();
+            // wie Programmende.VorDemAbgleich der App: erst die Messung schreiben, dann den Lernstand schliessen
+            Diagnosedienst.Beenden();
             Zustand.Beenden();
+            Diagnosedienst.NachDemAbgleich();
         }
         catch (Exception fehler)
         {
