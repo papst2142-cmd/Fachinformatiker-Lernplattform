@@ -57,7 +57,8 @@ public sealed partial class Neustart : ArkadeSpiel
     private Node3D? _knopf;
     private float[] _zuckt = [];
     private float _rest, _zeit, _stromZiel, _strom, _kameraX, _kameraY, _schildAn, _wackeln;
-    private bool _dauerfeuer, _springen, _aktion, _waffe, _rad;
+    /// <summary>Es wird geschossen; <c>_angetippt</c> = dauerhaft an, wenn Schießen nur angetippt wird.</summary>
+    private bool _dauerfeuer, _angetippt, _springen, _aktion, _waffe, _rad;
     private readonly ArkadeFadenkreuz _kreuz = new();
     private Einstellung _einstellung = new();
 
@@ -66,7 +67,7 @@ public sealed partial class Neustart : ArkadeSpiel
     {
         public bool Ruhig { get; init; }
 
-        /// <summary>false = Schießen antippen (Dauerfeuer an/aus), true = gedrueckt halten; ohne eigene Wahl auf Touch antippen, sonst halten.</summary>
+        /// <summary>false = Schießen antippen (Dauerfeuer an/aus), true = gedrueckt halten; ohne eigene Wahl mit dem Finger antippen, sonst halten.</summary>
         public bool? Halten { get; init; }
     }
 
@@ -77,6 +78,10 @@ public sealed partial class Neustart : ArkadeSpiel
         foreach (var (aufgabe, knopf) in Steuerung.Knoepfe)
         {
             ArkadeEingabe.Knopf(aufgabe, knopf);
+        }
+        foreach (var (aufgabe, knopf) in Steuerung.Zusatz)
+        {
+            ArkadeEingabe.KnopfZusaetzlich(aufgabe, knopf);
         }
         if (!Kontext.Touch)
         {
@@ -150,7 +155,13 @@ public sealed partial class Neustart : ArkadeSpiel
             }
         };
         _anzeige.RuhigGeaendert += r => { _lauf.Schwierigkeit(r); Merken(_einstellung with { Ruhig = r }); };
-        _anzeige.HaltenGeaendert += h => { _dauerfeuer = false; Merken(_einstellung with { Halten = h }); };
+        _anzeige.HaltenGeaendert += h => { _dauerfeuer = _angetippt = false; Merken(_einstellung with { Halten = h }); };
+        // ein Controller am Tablet schießt gehalten wie am PC, der Finger angetippt
+        Geraet.Gewechselt += () =>
+        {
+            _angetippt = false;
+            _anzeige.Einstellen(_einstellung.Ruhig, Halten);
+        };
         AddChild(_anzeige);
         _anzeige.AddChild(_kreuz);
         _anzeige.Einstellen(_einstellung.Ruhig, Halten);
@@ -231,7 +242,7 @@ public sealed partial class Neustart : ArkadeSpiel
 
     private string Text(string datei) => FileAccess.GetFileAsString($"{_ordner}/{datei}") is { Length: > 0 } t ? t : throw new InvalidOperationException("Datei fehlt im Paket: " + datei);
 
-    private bool Halten => _einstellung.Halten ?? !Kontext.Touch;
+    private bool Halten => _einstellung.Halten ?? Geraet.Jetzt != ArkadeGeraet.Art.Finger;
 
     private string Gespeichert(string datei) => FileAccess.FileExists(Kontext.Speicherort + datei) ? FileAccess.GetFileAsString(Kontext.Speicherort + datei) : "{}";
 
@@ -418,8 +429,9 @@ public sealed partial class Neustart : ArkadeSpiel
             _laufKennung = _kennung;
         }
         (_gezaehlt, _ergebnis, _durchErgebnis) = (false, null, null);
-        _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen, Probe ? [] : _fortschritt.Waffen) { Zielhilfe = Kontext.Touch };
-        (_dauerfeuer, _rest, _strom, _stromZiel) = (false, 0, -30, -30);
+        _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen, Probe ? [] : _fortschritt.Waffen);
+        (_dauerfeuer, _angetippt) = (false, false);
+        (_rest, _strom, _stromZiel) = (0, -30, -30);
         if (_level.Stimmung == "erinnerung")
         {
             _strom = _stromZiel = 9999;
@@ -533,6 +545,8 @@ public sealed partial class Neustart : ArkadeSpiel
         // beim Rutschen und Stampfen sind die Haende beschaeftigt: das Fadenkreuz wird grau
         _kreuz.Farbe = _dauerfeuer && _lauf.HaendeVoll ? new("9aa3b5") : new("2fe6d6");
         Zeichnen(dt);
+        // nach der Kamera, sonst haengt das Fadenkreuz beim Laufen ein Bild hinterher
+        _kreuz.Stick = Stickziel() is { } z && _lauf.WaffeNr >= 0 && !_anzeige.Steht && !_lauf.Geschafft ? Zielpunkt(z) : null;
         KlangDauern(vergangen);
         TrefferMessen(vergangen, steht, _schub);
         ProbeBild();
@@ -690,6 +704,22 @@ public sealed partial class Neustart : ArkadeSpiel
 
     private Mesh SicherungNetz(GegnerAngabe g, bool an) => g.Gruppe == "null" ? Formen.NullSicherung(an, g.Weg) : Formen.Sicherung(an);
 
+    /// <summary>Gegenprobe der Zielprobe: die alte Fassung, der linke Stick zielt nach oben immer schraeg, der rechte tut nichts.</summary>
+    private bool _altesZielen;
+
+    /// <summary>So weit vor der Figur (Meter) steht das Fadenkreuz, wenn ein Stick zielt.</summary>
+    private const float KreuzWeit = 4;
+
+    /// <summary>ARK-86: der rechte Stick (Controller oder Bildschirm) zielt rundum wie die Maus.</summary>
+    private Vector2? Stickziel() => _altesZielen ? null : ArkadeEingabe.ZielRichtung();
+
+    private Vector2 Zielpunkt(Vector2 richtung)
+    {
+        var g = GetViewport().GetVisibleRect().Size;
+        var rand = g.Y * 0.05f;
+        return _kamera.UnprojectPosition(new(_lauf.X + (richtung.X * KreuzWeit), _lauf.Y + Lauf.Anschlag + (richtung.Y * KreuzWeit), 0)).Clamp(new(rand, rand), g - new Vector2(rand, rand));
+    }
+
     private void Takten(float dt)
     {
         if (_mitMaus)
@@ -701,17 +731,18 @@ public sealed partial class Neustart : ArkadeSpiel
         _sperre -= dt;
         var frei = _sperre <= 0;
         var r = ArkadeEingabe.Richtung();
-        if (Halten)
-        {
-            _dauerfeuer = _lauf.WaffeNr >= 0 && Input.IsActionPressed(ArkadeBelegung.Schiessen);
-        }
-        else if (frei && Input.IsActionJustPressed(ArkadeBelegung.Schiessen) && _lauf.WaffeNr >= 0)
-        {
-            _dauerfeuer = !_dauerfeuer;
-        }
-        (_springen, _aktion, _waffe) = (frei && Input.IsActionPressed(ArkadeBelegung.Springen), frei && Input.IsActionPressed(ArkadeBelegung.Handeln), Input.IsActionPressed(ArkadeBelegung.Waffe) || _rad);
-        var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, r.Y > 0.6f, _springen, _dauerfeuer, _aktion, _waffe,
-            _kreuz.An && ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Anschlag, 0)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
+        var finger = Geraet.Jetzt == ArkadeGeraet.Art.Finger;
+        var stick = Stickziel();
+        _angetippt ^= !Halten && frei && Input.IsActionJustPressed(ArkadeBelegung.Schiessen) && _lauf.WaffeNr >= 0;
+        // auf dem Bildschirm schießt der rechte Stick, solange er deutlich gezogen ist: ein zweiter rechter Daumen fehlt
+        _dauerfeuer = _lauf.WaffeNr >= 0 && ((Halten ? Input.IsActionPressed(ArkadeBelegung.Schiessen) : _angetippt) || (finger && stick is not null && ArkadeEingabe.Ziel().Length() > ArkadeBelegung.GezogenAb));
+        // ebenso springt und handelt dort auch der linke Stick (steil nach oben oder unten), damit man dabei zielen kann
+        var steil = finger && Math.Abs(r.Y) > 0.6f && Math.Abs(r.Y) > 0.8f * Math.Abs(r.X) ? Math.Sign(r.Y) : 0;
+        r.X = finger ? Math.Clamp(r.X * 1.5f, -1, 1) : r.X;
+        _lauf.Zielhilfe = finger;
+        (_springen, _aktion, _waffe) = (frei && (steil > 0 || Input.IsActionPressed(ArkadeBelegung.Springen)), frei && (steil < 0 || Input.IsActionPressed(ArkadeBelegung.Handeln)), Input.IsActionPressed(ArkadeBelegung.Waffe) || _rad);
+        var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, _altesZielen ? r.Y > 0.6f : stick is null && Input.IsActionPressed(ArkadeBelegung.Hoch), _springen, _dauerfeuer, _aktion, _waffe,
+            (stick ?? (_kreuz.An ? ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Anschlag, 0)) : null)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
         _rest += dt;
         while (_rest >= Lauf.Dt)
         {
@@ -752,7 +783,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         var d = _level.Dinge[_lesen.Dequeue()];
         _anzeige.Lesen(d.Art == "wissen" ? "Hast du schon gewusst?  " + d.Titel : "Tablet", d.Art == "wissen" ? d.Text : "„" + d.Text + "“", LesenVorrat());
-        (_springen, _aktion, _dauerfeuer, _ruheSeit) = (false, false, false, 0);
+        (_springen, _aktion, _dauerfeuer, _angetippt, _ruheSeit) = (false, false, false, false, 0);
     }
 
     private void Geschehen(Ereignis e)
@@ -769,6 +800,10 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         TrefferMerken(e.Was);
         _abgefeuert += e.Was == Was.Schuss ? 1 : 0;
+        if (e.Was == Was.Schuss && _zielprobe.Length > 0)
+        {
+            _schussOrte.Add(new(e.X, e.Y));
+        }
         if (e.Was is not (Was.Schuss or Was.Aufprall or Was.Zelle))
         {
             Kontext.Protokoll?.Invoke($"{e.Was} nach {_lauf.Zeit:0.00} s x {_lauf.X:0.0} y {_lauf.Y:0.0}");
@@ -1448,7 +1483,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         foreach (var s in _lauf.Schuesse)
         {
-            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), s.Eigen ? Figur.WaffenTiefe * Math.Sign(s.Vx) : 0.3f);
+            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), s.Eigen ? Figur.Tiefe(s.Vx, MathF.Atan2(s.Vy, MathF.Abs(s.Vx))) : 0.3f);
             if (s.Eigen)
             {
                 Dazu(o, 0.5f, 0.13f, MathF.Atan2(s.Vy, s.Vx), tuerkis, 1);

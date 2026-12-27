@@ -2,7 +2,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
 /// Eingabe eines Rechenschritts. <c>Springen</c>, <c>Aktion</c> und <c>Waffe</c> wirken beim Druecken, <c>Schiessen</c> solange gehalten.
-/// <c>Ziel</c> = freie Zielrichtung der Maus im Bogenmaß (0 = rechts, nach oben positiv); null = geradeaus oder mit <c>Hoch</c> schraeg.
+/// <c>Ziel</c> = freie Zielrichtung der Maus oder des rechten Sticks im Bogenmaß (0 = rechts, nach oben positiv); null = geradeaus oder mit <c>Hoch</c> schraeg.
 /// </summary>
 public readonly record struct Eingabe(float X, bool Hoch, bool Springen, bool Schiessen, bool Aktion, bool Waffe, float? Ziel = null);
 
@@ -230,7 +230,7 @@ public sealed partial class Lauf
     }
 
     /// <summary>Nur auf Touch: leichte Zielhilfe auf Gegner vor der Figur.</summary>
-    public bool Zielhilfe { get; init; }
+    public bool Zielhilfe { get; set; }
 
     public List<Gegner> Gegner { get; private set; }
     public List<Schuss> Schuesse { get; private set; } = [];
@@ -432,14 +432,13 @@ public sealed partial class Lauf
             Blick = Math.Sign(e.X);
         }
         ZielHoch = e.Hoch;
-        // mit der Maus schaut die Figur dorthin, wohin sie zielt, auch wenn sie rueckwaerts laeuft
+        // mit Maus und rechtem Stick schaut die Figur dorthin, wohin sie zielt, auch wenn sie rueckwaerts laeuft
         _ziel = WaffeNr >= 0 && !e.Hoch ? e.Ziel : null;
         if (_ziel is { } z)
         {
-            // fast senkrecht ueber der Figur bleibt die Seite, sonst zappelt sie hin und her
+            // fast senkrecht ueber oder unter der Figur bleibt die Seite, sonst zappelt sie hin und her; der Schuss geht trotzdem genau dorthin
+            // (Nico 27.12.2026, ARK-86: auch gerade nach oben; frueher war bei 75 Grad Schluss)
             Blick = Math.Abs(MathF.Cos(z)) < 0.1f ? Blick : Math.Sign(MathF.Cos(z));
-            var hoehe = Math.Clamp(MathF.Atan2(MathF.Sin(z), Math.Abs(MathF.Cos(z))), -ZielGrenze, ZielGrenze);
-            _ziel = Blick > 0 ? hoehe : MathF.PI - hoehe;
         }
 
         _kante = AmBoden ? Werte.KantenZeit : _kante - Dt;
@@ -957,12 +956,10 @@ public sealed partial class Lauf
     /// <summary>Beim Rutschen und Stampfen gehoeren die Haende zur Bewegung: kein Schuss. Das Bild zeigt es an der Waffe und am Fadenkreuz.</summary>
     public bool HaendeVoll => Rutscht || Stampft;
 
-    /// <summary>So steil nach oben oder unten kann die Figur zielen (75 Grad).</summary>
-    public const float ZielGrenze = 75 * MathF.PI / 180;
+    /// <summary>Hoehe der Zielrichtung im Bogenmaß von der Blickseite aus, 0 = geradeaus, nach oben positiv, wenig ueber 90 Grad moeglich (fuer die Haltung).</summary>
+    public float Zielhoehe() => MathF.IEEERemainder(Blick > 0 ? Zielwinkel() : MathF.PI - Zielwinkel(), MathF.Tau);
 
-    /// <summary>Hoehe der Zielrichtung im Bogenmaß, 0 = geradeaus, nach oben positiv (fuer die Haltung).</summary>
-
-    /// <summary>Zielrichtung im Bogenmaß (0 = rechts): Maus, sonst schraeg oder geradeaus, mit Zielhilfe auf Touch.</summary>
+    /// <summary>Zielrichtung im Bogenmaß (0 = rechts): Maus oder rechter Stick, sonst schraeg oder geradeaus, mit Zielhilfe auf Touch.</summary>
     public float Zielwinkel()
     {
         if (_ziel is { } z)

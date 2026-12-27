@@ -31,7 +31,7 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _geisterprobe;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _geisterprobe || _zielprobe.Length > 0;
 
     /// <summary>ARK-80: Geisterprobe laeuft.</summary>
     private bool _geisterprobe;
@@ -154,6 +154,12 @@ public sealed partial class Neustart
             _alleWaffen = true;
             Callable.From(() => Geisterprobe(a.Contains("--geisterprobe-alt"))).CallDeferred();
         }
+        _zielprobe = Wert("--zielprobe") ?? "";
+        if (_zielprobe.Length > 0)
+        {
+            (_alleWaffen, _bilderordner) = (true, Wert("--zielbilder") ?? "");
+            Callable.From(() => Zielprobe(a.Contains("--zielprobe-alt"))).CallDeferred();
+        }
         _gespeichert = a.Contains("--gespeichert");
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
@@ -166,7 +172,7 @@ public sealed partial class Neustart
     {
         l = _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
         // die Eingabeprobe prueft Tasten: am Anfang stoert dabei kein Krabbler
-        return _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
+        return _zielprobe.Length > 0 ? Zielstand(l) : _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
     /// <summary>Erfundener Stand fuer das Bild der Bestenliste: je Level eine Zeit von 1,1 bis 3,9 × B, also auch die Summe der Bestzeiten.</summary>
@@ -317,6 +323,7 @@ public sealed partial class Neustart
 
     private Eingabe ProbeEingabe(Eingabe e)
     {
+        Schweben();
         if (_mitMaus)
         {
             return e;
@@ -374,7 +381,7 @@ public sealed partial class Neustart
         SetProcess(false);
         var level = _level with { Name = "Probe", StartX = 0, StartY = 0, Abgrund = -50, Boeden = [new(-900, 900, 0)], Platten = [], Kisten = [], Sperren = [], Luefter = [], Gegner = [], Dinge = [], Zellen = [], Sprueche = [] };
         (string Name, float Lauf, bool Springt)[] haltungen = [("stehen", 0, false), ("gehen", 0.4f, false), ("rennen", 1, false), ("rueckwaerts", -1, false), ("springen", 0, true), ("springen im Lauf", 1, true)];
-        float?[] richtungen = [null, 75, 60, 45, 30, 15, 0, -15, -30, -45, -60, -75];
+        float?[] richtungen = [null, 90, 86, 75, 60, 45, 30, 15, 0, -15, -30, -45, -60, -75, -86, -90];
         var alle = new List<(string Waffe, string Haltung, float Abstand, float Quer, float Winkel)>();
         for (var w = 0; w < _werte.Waffen.Count; w++)
         {
@@ -583,6 +590,16 @@ public sealed partial class Neustart
             }
         }
         void Pruefen(string was, bool gut) => GD.Print($"EINGABE {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.0}, y {_lauf.Y:0.0})");
+        // der linke Stick auf dem Bildschirm: aufsetzen und zur Seite ziehen
+        void Laufstick(bool an)
+        {
+            var (mitte, r) = _anzeige.StickOrt(false);
+            Input.ParseInputEvent(new InputEventScreenTouch { Index = 0, Pressed = an, Position = mitte });
+            if (an)
+            {
+                Input.ParseInputEvent(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(r, 0), Relative = new(r, 0) });
+            }
+        }
         async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen, Action<bool> handeln, Action<bool> wechseln)
         {
             var halten = womit != "Finger";
@@ -746,6 +763,13 @@ public sealed partial class Neustart
         await Warten(0.1);
         _hinweise = 0;
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
+        // seit ARK-80 zaehlt eine Achse erst, wenn ein echter Controller sie aus der Ruhe bewegt
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.TriggerRight })
+        {
+            Achse(a, 0);
+        }
+        await Warten(0.1);
         await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Knopf(JoyButton.RightShoulder, an));
         // wer zuletzt dran war, zielt: die Maus auch in winzigen Schritten, wie sie bei vielen Bildern je Sekunde ankommen
         async Task Mausschritte(int zahl)
@@ -772,14 +796,19 @@ public sealed partial class Neustart
         }
         if (Kontext.Touch)
         {
-            await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
+            // der Controller war zuletzt dran: die erste Beruehrung bringt Sticks und Knoepfe
+            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
+            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
+            await Warten(0.2);
+            await Weg("Finger", Laufstick, an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
                 an => Finger(3, _level.Rutschen ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));
-            Finger(0, ArkadeBelegung.Rechts, true);
+            Laufstick(true);
             await Warten(0.2);
             Finger(3, ArkadeBelegung.Pause, true);
             Finger(3, ArkadeBelegung.Pause, false);
             await Warten(0.2);
-            Pruefen("Finger: Pause öffnet, Laufen ist losgelassen", _anzeige.InPause && !Input.IsActionPressed(ArkadeBelegung.Rechts));
+            Pruefen("Finger: Pause öffnet, Laufen ist losgelassen", _anzeige.InPause && ArkadeEingabe.Richtung() == Vector2.Zero);
+            Laufstick(false);
             _anzeige.EmitSignal(Anzeige.SignalName.Weiter);
             await Warten(0.3);
         }

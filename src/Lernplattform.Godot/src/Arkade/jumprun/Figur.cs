@@ -25,6 +25,12 @@ internal sealed partial class Figur : Node3D
     /// <summary>So weit vor der Spielebene liegt die Waffe (rechte Hand), nach links gedreht dahinter.</summary>
     public const float WaffenTiefe = 0.16f;
 
+    /// <summary>So weit neben der Koerpermitte (zur Kamera hin) liegt die Waffe, wenn sie steil nach unten zeigt: sonst steckte sie in den Beinen.</summary>
+    private const float NebenDenBeinen = 0.36f;
+
+    /// <summary>Tiefe von Waffe und Schuss. Die Schusslinie im Bild haengt nicht davon ab.</summary>
+    public static float Tiefe(float blick, float hoehe) => Mathf.Lerp(WaffenTiefe * (blick < 0 ? -1 : 1), NebenDenBeinen, Mathf.SmoothStep(0.6f, 1.3f, -hoehe));
+
     private const float Rueckstoss = 0.06f;
 
     public Figur()
@@ -207,13 +213,13 @@ internal sealed partial class Figur : Node3D
             _zielt = 1;
         }
         // beim Schuss zeigt der Lauf sofort dorthin, wohin geschossen wird
-        var winkel = MathF.Asin(MathF.Sin(l.Zielwinkel()));
+        var winkel = l.Zielhoehe();
         _hoehe = l.SeitSchuss < Lauf.Dt ? winkel : Mathf.MoveToward(_hoehe, winkel, dt * 16);
         if (_zielt > 0)
         {
             // 0.55 = 45 Grad nach oben; nach unten geht dieselbe Bewegung in die andere Richtung weiter
-            // steil nach unten zeigen nur die Arme weiter, sonst knickt der Kopf auf die Brust
-            var neigung = Math.Max(-0.4f, _hoehe / (Mathf.Pi / 4) * 0.55f);
+            // steil nach unten und oben zeigen nur die Arme weiter, sonst knickt der Kopf auf die Brust oder in den Nacken
+            var neigung = Math.Clamp(_hoehe / (Mathf.Pi / 4) * 0.55f, -0.4f, 0.65f);
             var huefte = _skelett.GetBonePoseRotation(_huefte);
             foreach (var (k, gerade, hoch) in _ziel)
             {
@@ -244,7 +250,7 @@ internal sealed partial class Figur : Node3D
         var wende = Basis.FromEuler(new(0, (_drehung - l.Blick) * Mathf.Pi / 2, 0));
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
-        var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, WaffenTiefe * l.Blick)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
+        var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
         _griff.Transform = new Transform3D(Transform.Basis.Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {

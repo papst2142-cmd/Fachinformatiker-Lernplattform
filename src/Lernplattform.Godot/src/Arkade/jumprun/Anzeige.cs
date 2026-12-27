@@ -48,6 +48,8 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly bool _touch;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly Zeichnung _bild = null!;
+    private readonly ArkadeTouchSticks? _sticks;
+    private readonly ArkadeTouchKnoepfe _knoepfe = null!;
     private readonly Label _titel = null!, _wer = null!, _spruch = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
@@ -65,7 +67,6 @@ internal sealed partial class Anzeige : CanvasLayer
     private Action _nachwortDanach = () => { };
     private string _naechste = "";
     private Welche _welche;
-    private readonly Dictionary<int, string> _finger = [];
     private bool _istRuhig, _istHalten;
     private float _mass = 1;
 
@@ -107,8 +108,13 @@ internal sealed partial class Anzeige : CanvasLayer
         (_touch, _geraet) = (touch, geraet);
         Layer = 5;
         _grund.SetCornerRadiusAll(10);
+        if (touch)
+        {
+            AddChild(_sticks = new ArkadeTouchSticks(geraet));
+        }
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_bild);
+        AddChild(_knoepfe = new ArkadeTouchKnoepfe(Knoepfe));
         _titel = Schrift(HorizontalAlignment.Center);
         _spruchTafel = Tafelrahmen();
         var zeilen = new VBoxContainer();
@@ -345,12 +351,12 @@ internal sealed partial class Anzeige : CanvasLayer
         _verlassen.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
         _ruhig.Visible = w is Welche.Pause or Welche.Titel;
         _halten.Visible = w == Welche.Pause;
-        _tafelText.Visible = (w != Welche.Pause || !_touch) && w is not (Welche.Buch or Welche.Nachwort);
+        _tafelText.Visible = w is not (Welche.Buch or Welche.Nachwort);
         _tafelText.HorizontalAlignment = HorizontalAlignment.Center;
         switch (w)
         {
             case Welche.Pause:
-                (_tafelTitel.Text, _tafelText.Text, _weiter.Text) = ("Pause", _touch ? "" : Steuerung(), "Weiterspielen");
+                (_tafelTitel.Text, _tafelText.Text, _weiter.Text) = ("Pause", Steuerung(_touch), "Weiterspielen");
                 _weiter.GrabFocus();
                 break;
             case Welche.Titel:
@@ -556,17 +562,22 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     /// <summary>Alles, was gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
-    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(new[] { _titel, _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
+    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(_knoepfe.Texte).Concat(new[] { _titel, _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
 
-    /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt.</summary>
-    private static string Steuerung()
+    /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt; am Tablet Bildschirm und Controller.</summary>
+    private static string Steuerung(bool touch)
     {
         var zeilen = new List<string>();
-        foreach (var (geraet, kopf) in new[] { (ArkadeGeraet.Art.Tastatur, "Maus und Tastatur"), (ArkadeGeraet.Art.Controller, "Controller") })
+        if (touch)
         {
-            string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet)).Select(z => z.Text).Distinct());
-            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion, Rutschen, Stampfen: {T(ArkadeBelegung.Handeln)}\n"
-                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}\nWaffe wechseln: {T(ArkadeBelegung.Waffe)}");
+            zeilen.Add("Bildschirm\nLaufen: linker Stick   Springen: Knopf oder linker Stick nach oben\nAktion, Rutschen, Stampfen: Knopf oder linker Stick nach unten\n"
+                + "Zielen und schießen: rechter Stick   Dauerfeuer: Knopf Schießen   Waffe wechseln: Knopf Waffe");
+        }
+        foreach (var (geraet, kopf) in new[] { (ArkadeGeraet.Art.Tastatur, "Maus und Tastatur"), (ArkadeGeraet.Art.Controller, "Controller") }.Skip(touch ? 1 : 0))
+        {
+            string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet, alle: true)).Select(z => z.Text).Distinct());
+            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}\nAktion, Rutschen, Stampfen: {T(ArkadeBelegung.Handeln)}\n"
+                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}   Waffe wechseln: {T(ArkadeBelegung.Waffe)}");
         }
         return string.Join("\n\n", zeilen);
     }
@@ -614,6 +625,8 @@ internal sealed partial class Anzeige : CanvasLayer
         _bild.Size = g;
         (_bild.Lauf, _bild.Feuer) = (l, feuer);
         _bild.QueueRedraw();
+        SticksSetzen(g, l);
+        _knoepfe.An = !_tafel.Visible;
         BilderSetzen(g);
         if (l.Level.Zielzeit > 0)
         {
@@ -735,8 +748,24 @@ internal sealed partial class Anzeige : CanvasLayer
 
     // ---------- Bildschirmknoepfe ----------
 
-    /// <summary>Knoepfe auf dem Bildschirm: Aktion, Beschriftung, Mitte und Halbmesser.</summary>
-    private IEnumerable<(string Aktion, string Text, Vector2 Mitte, float R)> Knoepfe()
+    /// <summary>ARK-86a: links laufen, rechts zielen; jeder Daumen darf in seiner unteren Bildhaelfte irgendwo aufsetzen.</summary>
+    private void SticksSetzen(Vector2 g, Lauf l)
+    {
+        if (_sticks is null)
+        {
+            return;
+        }
+        var oben = g.Y * 0.28f;
+        _sticks.Legen(new(0, oben, g.X * 0.45f, g.Y - oben), new(165 * _mass, g.Y - (165 * _mass)), new(g.X * 0.5f, oben, g.X * 0.5f, g.Y - oben), new(g.X - (165 * _mass), g.Y - (165 * _mass)), 190 * _mass);
+        _sticks.An = !Steht && !l.Geschafft;
+        _sticks.Zielt = l.WaffeNr >= 0;
+    }
+
+    /// <summary>Mitte eines Sticks in Ruhe und sein Halbmesser (fuer die Proben).</summary>
+    public (Vector2 Mitte, float R) StickOrt(bool rechts) => (_sticks!.Mitte(rechts), 95 * _mass);
+
+    /// <summary>Knoepfe auf dem Bildschirm.</summary>
+    private IEnumerable<ArkadeKnopf> Knoepfe()
     {
         var g = _bild.Size;
         var m = _mass;
@@ -745,33 +774,36 @@ internal sealed partial class Anzeige : CanvasLayer
             // beim Zielen mit der Maus soll ein Schuss nach rechts oben nicht die Pause treffen: die Taste steht auf der ersten Tafel
             yield break;
         }
-        yield return (ArkadeBelegung.Pause, "II", new(g.X - (50 * m), 46 * m), 30 * m);
-        if (!_touch)
+        yield return new(ArkadeBelegung.Pause, "II", new(g.X - (50 * m), 46 * m), 30 * m, AlsEreignis: true);
+        if (_geraet.Jetzt != ArkadeGeraet.Art.Finger)
         {
+            // am Tablet mit Controller ist das Bild frei; die erste Beruehrung bringt Sticks und Knoepfe zurueck
             yield break;
         }
-        yield return (ArkadeBelegung.Links, "◀", new(98 * m, g.Y - (98 * m)), 66 * m);
-        yield return (ArkadeBelegung.Rechts, "▶", new(250 * m, g.Y - (98 * m)), 66 * m);
-        yield return (ArkadeBelegung.Springen, "Springen", new(g.X - (98 * m), g.Y - (98 * m)), 76 * m);
+        // im Bogen um den rechten Stick, der bei Waffen dort steht
+        yield return new(ArkadeBelegung.Springen, "Springen", new(g.X - (340 * m), g.Y - (84 * m)), 62 * m);
         if (_bild.Lauf is { } l)
         {
             if (l.WaffeNr >= 0)
             {
-                yield return (ArkadeBelegung.Schiessen, _bild.Ruht ? "Schießen\nruht" : _bild.Feuer ? "Schießen\nan" : "Schießen\naus", new(g.X - (258 * m), g.Y - (92 * m)), 64 * m);
+                yield return new(ArkadeBelegung.Schiessen, _bild.Ruht ? "Schießen\nruht" : _bild.Feuer ? "Schießen\nan" : "Schießen\naus", new(g.X - (90 * m), g.Y - (340 * m)), 56 * m, An: _bild.Feuer && !_bild.Ruht);
             }
             if (l.WaffenAnzahl > 1)
             {
-                yield return (ArkadeBelegung.Waffe, "Waffe", new(g.X - (238 * m), g.Y - (222 * m)), 46 * m);
+                yield return new(ArkadeBelegung.Waffe, "Waffe", new(g.X - (232 * m), g.Y - (338 * m)), 46 * m);
             }
             if (l.DingHier() >= 0 || l.Level.Rutschen)
             {
-                yield return (ArkadeBelegung.Handeln, l.AmBoden && l.DingHier() >= 0 ? "Aktion" : l.AmBoden || l.Stampft ? "Rutschen" : "Stampfen", new(g.X - (108 * m), g.Y - (254 * m)), 58 * m);
+                yield return new(ArkadeBelegung.Handeln, l.AmBoden && l.DingHier() >= 0 ? "Aktion" : l.AmBoden || l.Stampft ? "Rutschen" : "Stampfen", new(g.X - (345 * m), g.Y - (226 * m)), 56 * m);
             }
         }
     }
 
+    /// <summary>Steht nur die Pause im Bild, keine Sticks und Spielknoepfe (fuer die Zielprobe)?</summary>
+    public bool NurPause => _sticks is not { Visible: true } && Knoepfe().All(k => k.Aufgabe == ArkadeBelegung.Pause);
+
     /// <summary>Mitte eines Knopfs (fuer die Eingabeprobe).</summary>
-    public Vector2 Ort(string aktion) => Knoepfe().First(k => k.Aktion == aktion).Mitte;
+    public Vector2 Ort(string aktion) => Knoepfe().First(k => k.Aufgabe == aktion).Mitte;
 
     public override void _Input(InputEvent e)
     {
@@ -801,15 +833,6 @@ internal sealed partial class Anzeige : CanvasLayer
         }
         switch (e)
         {
-            case InputEventScreenTouch { Pressed: true } t:
-                Finger(t.Index, t.Position);
-                break;
-            case InputEventScreenTouch t:
-                Finger(t.Index, null);
-                break;
-            case InputEventScreenDrag d when _finger.TryGetValue(d.Index, out var alt) && alt is ArkadeBelegung.Links or ArkadeBelegung.Rechts:
-                Finger(d.Index, d.Position);
-                break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
                 Ausloesen(ArkadeBelegung.Pause);
                 GetViewport().SetInputAsHandled();
@@ -817,45 +840,19 @@ internal sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    private void Finger(int nr, Vector2? ort)
-    {
-        var neu = ort is { } o ? Knoepfe().Where(k => k.Mitte.DistanceTo(o) < k.R * 1.25f).OrderBy(k => k.Mitte.DistanceTo(o) / k.R).Select(k => k.Aktion).FirstOrDefault() : null;
-        if (_finger.TryGetValue(nr, out var alt))
-        {
-            if (alt == neu)
-            {
-                return;
-            }
-            _finger.Remove(nr);
-            if (!_finger.ContainsValue(alt))
-            {
-                Input.ActionRelease(alt);
-            }
-        }
-        if (neu == ArkadeBelegung.Pause)
-        {
-            Ausloesen(neu);
-        }
-        else if (neu is not null)
-        {
-            _finger[nr] = neu;
-            Input.ActionPress(neu);
-        }
-    }
-
     private static void Ausloesen(string aktion) => Input.ParseInputEvent(new InputEventAction { Action = aktion, Pressed = true });
 
-    /// <summary>Laesst alle Bildschirmknoepfe los (Tafel offen, Spiel zu Ende).</summary>
+    /// <summary>Laesst Bildschirmknoepfe und Sticks los (Tafel offen, Spiel zu Ende).</summary>
     public void AllesLos()
     {
-        foreach (var a in _finger.Values.Distinct())
+        _knoepfe.AllesLos();
+        if (_sticks is not null)
         {
-            Input.ActionRelease(a);
+            _sticks.An = false;
         }
-        _finger.Clear();
     }
 
-    /// <summary>Zeichnet Herzen, Zellen, Ping und die runden Knoepfe.</summary>
+    /// <summary>Zeichnet Herzen, Zellen und Ping.</summary>
     internal sealed partial class Zeichnung : Control
     {
         public Anzeige Haupt { get; set; } = null!;
@@ -945,37 +942,6 @@ internal sealed partial class Anzeige : CanvasLayer
             if (Haupt._tafel.Visible)
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
-                return;
-            }
-            foreach (var (aktion, text, mitte, r) in Haupt.Knoepfe())
-            {
-                var gedrueckt = Haupt._finger.ContainsValue(aktion);
-                var an = aktion == ArkadeBelegung.Schiessen && Feuer && !Ruht;
-                DrawCircle(mitte, r, an ? Tuerkis with { A = 0.6f } : new(0.08f, 0.1f, 0.16f, gedrueckt ? 0.75f : 0.5f));
-                DrawArc(mitte, r, 0, Mathf.Tau, 48, an || gedrueckt ? Tuerkis : new(1, 1, 1, 0.75f), 3 * m, true);
-                if (text is "◀" or "▶")
-                {
-                    var v = new Vector2(text == "▶" ? 1 : -1, 0);
-                    var q = new Vector2(-v.Y, v.X);
-                    DrawColoredPolygon([mitte + (v * r * 0.45f), mitte - (v * r * 0.3f) + (q * r * 0.42f), mitte - (v * r * 0.3f) - (q * r * 0.42f)], Colors.White);
-                }
-                else if (text == "II")
-                {
-                    foreach (var s in new[] { -1, 1 })
-                    {
-                        DrawRect(new(mitte + new Vector2((s * r * 0.28f) - (r * 0.12f), -r * 0.4f), new(r * 0.24f, r * 0.8f)), Colors.White);
-                    }
-                }
-                else
-                {
-                    var zeilen = text.Split('\n');
-                    Geschrieben.AddRange(zeilen);
-                    var g = (int)Math.Min(24 * m, r * 0.4f);
-                    for (var i = 0; i < zeilen.Length; i++)
-                    {
-                        DrawString(schrift, mitte + new Vector2(-r, (g * 0.36f) + ((i - ((zeilen.Length - 1) / 2f)) * g * 1.15f)), zeilen[i], HorizontalAlignment.Center, r * 2, g);
-                    }
-                }
             }
         }
 
