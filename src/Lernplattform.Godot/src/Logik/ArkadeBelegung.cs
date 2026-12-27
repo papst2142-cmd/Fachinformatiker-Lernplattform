@@ -125,4 +125,27 @@ public static class ArkadeBelegung
         var betrag = Math.Abs(wert);
         return betrag <= Totzone ? 0 : Math.Sign(wert) * Math.Min(1, (betrag - Totzone) / (1 - Totzone));
     }
+
+    /// <summary>Ab diesem Ausschlag (nach der Totzone) hat ein Zielstick eine Richtung; darunter federt er nur zurueck.</summary>
+    public const float ZieltAb = 0.25f;
+
+    /// <summary>Ab diesem Ausschlag (nach der Totzone) ist der Zielstick auf dem Bildschirm „gezogen“ und schießt auch.</summary>
+    public const float GezogenAb = 0.5f;
+
+    /// <summary>
+    /// Zielstick (Weisung ARK-86): die Totzone gilt fuer den ganzen Ausschlag, nicht je Achse. Je Achse schluckte sie die kleinere Achse und bog
+    /// jede Richtung nahe an waagerecht und senkrecht um bis zu 11 Grad; so bleibt die Richtung genau die des Daumens. Laenge 0 bis 1.
+    /// </summary>
+    public static (float X, float Y) StickOhneTotzone(float x, float y)
+    {
+        var lang = MathF.Sqrt((x * x) + (y * y));
+        var neu = OhneTotzone(lang);
+        return neu <= 0 ? (0, 0) : (x / lang * neu, y / lang * neu);
+    }
+
+    /// <summary>
+    /// Ist das ein echter Controller? Am PC nur Geraete, die Godot kennt (sonst zaehlt auch Fremdes mit Achsen). Android meldet selbst nur
+    /// Gamepads; ein dort unbekanntes Modell bekommt von Godot die Standard-Belegung und gilt trotzdem als „nicht bekannt“ (ARK-86a).
+    /// </summary>
+    public static bool EchtesGamepad(bool bekannt, bool android) => bekannt || android;
 }
