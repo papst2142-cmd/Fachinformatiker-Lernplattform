@@ -48,6 +48,9 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <Compile Include="..\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="Ton\SoundFlowLeser.cs" />
     <Compile Include="..\Lernplattform.App\Programm\Zustand.cs" Link="Lernen\App\Zustand.cs" />
+    <Compile Include="..\Lernplattform.App\Views\PruefungsteilDaten.cs" Link="Lernen\App\PruefungsteilDaten.cs" />
+    <Compile Include="..\Lernplattform.App\Views\Wiso2026Texte.cs" Link="Lernen\App\Wiso2026Texte.cs" />
+    <Compile Include="..\Lernplattform.App\Views\EchtFormen2026Texte.cs" Link="Lernen\App\EchtFormen2026Texte.cs" />
     <Compile Include="..\Lernplattform.App\Programm\PaketDienst.cs" Link="Lernen\App\PaketDienst.cs" />
     <Compile Include="..\Lernplattform.App\Programm\FachrichtungsPaketDienst.cs" Link="Lernen\App\FachrichtungsPaketDienst.cs" />
     <Compile Include="..\Lernplattform.App\Programm\AbgleichDienst.cs" Link="Lernen\App\AbgleichDienst.cs" />

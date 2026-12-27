@@ -20,7 +20,8 @@ internal static class SeitenProbe
     public static Control? Bauen(string id, Palette p, Action beenden)
     {
         var teile = id.Split(':');
-        _zusatz = teile.Length > 1 ? teile[1] : "";
+        // U3 (GU 71): weitere Zusaetze nach einem zweiten Doppelpunkt wie "|" ("abschluss:reiter=antrag:unten")
+        _zusatz = teile.Length > 1 ? string.Join('|', teile[1..]) : "";
         var wahl = new Seitenwahl(p);
         var rahmen = wahl.Rahmen(teile[0], beenden);
         _palette = p;
@@ -99,6 +100,61 @@ internal static class SeitenProbe
                 }
             }
         }
+        // U3 (GU 71): "reiter=<schluessel>" zeigt im Abschlussprojekt den Reiter (wie ein Klick), "hinweis" dazu den Hinweis der Frage
+        if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("reiter=", StringComparison.Ordinal)) is { } reiter
+            && AlleSeiten(rahmen).OfType<Seiten.AbschlussprojektSeite>().FirstOrDefault() is { } abschluss)
+        {
+            abschluss.Probe(reiter[7..]);
+            if (_zusatz.Split('|').Contains("hinweis"))
+            {
+                abschluss.ProbeHinweis(true);
+            }
+        }
+        // U3 (GU 72): "probe=<n>" zeigt im Pruefungstrainer die Probe der App (0 Frage, 1 Ergebnis), "klausur=<n>" die Art Prüfung mit der
+        // Ansicht n von KlausurTeil.Probe (0 Uebersicht SI, 1 AE, 2 DV mit Meldungen, ab 3 die Ansicht n - 3 von EchtFormatTeil.Probe wie
+        // ProbeNamen der App, z. B. "quiz:klausur=57" SQL 2026; mit "|unten" ganz nach unten gerollt); speichert nichts
+        if (AlleSeiten(rahmen).OfType<Seiten.TrainerSeite>().FirstOrDefault() is { } trainer)
+        {
+            if (_zusatz.StartsWith("probe=", StringComparison.Ordinal))
+            {
+                trainer.Probe(int.Parse(_zusatz[6..], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            // U3 (GU 73): "wiso=<reiter>#<aufgabe>[#b]" zeigt die WiSo-Ansicht 2026 des ersten Satzes (b = bewertet), ohne Lauf
+            if (_zusatz.StartsWith("wiso=", StringComparison.Ordinal))
+            {
+                trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
+                await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                var w = _zusatz[5..].Split('|')[0].Split('#');
+                trainer.Klausur?.Echt.WisoProbe(w[0], w.Length > 1 ? int.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture) : 1,
+                    w.Length > 2 && w[2] == "b");
+            }
+            if (_zusatz.StartsWith("klausur=", StringComparison.Ordinal))
+            {
+                trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
+                await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                trainer.Klausur?.Probe(int.Parse(_zusatz[8..].Split('|')[0], System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+        // U3 (GU 73): "klick=<text>#<n>" drueckt den n-ten sichtbaren Knopf mit diesem Text (ab 1; mehrere mit "+" nacheinander), z. B.
+        // "klick=Üben#1" oeffnet in AP1 die Prüfungsfragen eingebettet; gleich in der Fotoprobe der App
+        if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("klick=", StringComparison.Ordinal)) is { } klick)
+        {
+            foreach (var schritt in klick[6..].Split('+'))
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                }
+                var (text, nummer) = schritt.Split('#') is [var t, var n] ? (t, int.Parse(n, System.Globalization.CultureInfo.InvariantCulture)) : (schritt, 1);
+                var knopf = AlleSeiten(rahmen).OfType<Button>().Where(b => b.IsVisibleInTree() && b.Text == text && !InPillen(b)).Skip(nummer - 1).FirstOrDefault();
+                if (knopf is null)
+                {
+                    GD.Print("SEITENPROBE FEHLER kein Knopf " + schritt);
+                    break;
+                }
+                knopf.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+        }
         // U2 (GU 70): "rundgang=<n>" zeigt ueber der Seite den Rundgang (Probe, speichert nichts) auf Seite n (1 bis 5)
         if (_zusatz.StartsWith("rundgang=", StringComparison.Ordinal) && _palette is not null
             && RundgangEbene.Probe(wirt, _palette) is { } rundgang)
@@ -111,12 +167,34 @@ internal static class SeitenProbe
             {
                 rolle.ScrollVertical = (int)rolle.GetVScrollBar().MaxValue;
             }
+            // GU 74: "|zu=<Text>[#n]" rollt den n-ten sichtbaren Text mit genau diesem Inhalt (ohne Gross/Klein) an den oberen Rand (10 Luft),
+            // gleich im Foto-Werkzeug der App
+            if (i == 5 && _zusatz.Split('|').FirstOrDefault(t => t.StartsWith("zu=", StringComparison.Ordinal)) is { } zu)
+            {
+                var ziel = zu[3..].Split('#');
+                var nummer = ziel.Length > 1 ? int.Parse(ziel[1], System.Globalization.CultureInfo.InvariantCulture) : 1;
+                var rollen = AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree()
+                    && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s.Size.X > 300);
+                var text = AlleSeiten(rahmen).OfType<Label>().Where(l => l.IsVisibleInTree() && string.Equals(l.Text, ziel[0].Replace("_", " "), StringComparison.OrdinalIgnoreCase))
+                    .Skip(nummer - 1).FirstOrDefault();
+                if (rollen is null || text is null || rollen.GetChildCount() == 0 || rollen.GetChild(0) is not Control inhalt)
+                {
+                    GD.Print("SEITENPROBE FEHLER zu " + zu);
+                }
+                else
+                {
+                    rollen.ScrollVertical = (int)Math.Max(0, text.GlobalPosition.Y - inhalt.GlobalPosition.Y - 10);
+                }
+            }
             await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
         }
         await wirt.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         wirt.GetViewport().GetTexture().GetImage().SavePng(datei);
         GD.Print("SEITENPROBE bild " + datei);
     }
+
+    /// <summary>Knopf einer Pillen-Reihe (Üben | Prüfen); die Probe "klick" zaehlt nur Knoepfe der Seite selbst.</summary>
+    private static bool InPillen(Node n) => n.GetParent() is { } e && (e is Seiten.PillenReihe || InPillen(e));
 
     private static IEnumerable<Node> AlleSeiten(Node n)
     {

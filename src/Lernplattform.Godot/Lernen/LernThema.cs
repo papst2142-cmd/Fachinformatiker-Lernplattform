@@ -63,6 +63,15 @@ internal static class LernThema
         t.SetStylebox("grabber", "VScrollBar", griff);
         t.SetStylebox("grabber_highlight", "VScrollBar", griff);
         t.SetStylebox("grabber_pressed", "VScrollBar", griff);
+        // GU 74: waagrecht ebenso (App.axaml ^:horizontal, Hoehe 6): ohne das zeigte Godot seine graue Vorgabe-Leiste (Anlagen zum Wischen)
+        var spurQuer = new StyleBoxFlat { BgColor = Farbe(p, "scrollbar"), ContentMarginTop = 3, ContentMarginBottom = 3 };
+        spurQuer.SetCornerRadiusAll(3);
+        var griffQuer = new StyleBoxFlat { BgColor = Farbe(p, "accent"), ContentMarginTop = 3, ContentMarginBottom = 3 };
+        griffQuer.SetCornerRadiusAll(3);
+        t.SetStylebox("scroll", "HScrollBar", spurQuer);
+        t.SetStylebox("grabber", "HScrollBar", griffQuer);
+        t.SetStylebox("grabber_highlight", "HScrollBar", griffQuer);
+        t.SetStylebox("grabber_pressed", "HScrollBar", griffQuer);
         t.SetStylebox("panel", "ScrollContainer", new StyleBoxEmpty());
         return t;
     }

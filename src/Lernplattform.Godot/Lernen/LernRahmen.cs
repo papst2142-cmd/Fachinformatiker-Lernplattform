@@ -58,7 +58,7 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// und Markierung beider Leisten setzen; die Versionszeile unter den Brotkrumen nur auf dem Dashboard wie die App. Die alte Seite
     /// wird nur aus dem Baum genommen, nicht freigegeben (der Aufrufer darf sie wieder zeigen oder freigeben).
     /// </summary>
-    public void SeiteSetzen(Control seite, Kopftitel kopf, string? markiert, Kopftitel? kopfSchmal = null)
+    public void SeiteSetzen(Control seite, Kopftitel kopf, string? markiert, Kopftitel? kopfSchmal = null, string? eltern = null)
     {
         if (seite != _seite)
         {
@@ -73,7 +73,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         _kopfSchmal = kopfSchmal ?? kopf;
         KrumenSetzen(Breit ? _kopfBreit : _kopfSchmal);
         _versionZeile.Visible = kopf.Id == Dashboard;
-        Markieren(markiert ?? kopf.Id);
+        Markieren(markiert ?? kopf.Id, eltern);
         KopfAnordnen(GetViewport()?.GetVisibleRect().Size.X ?? 1360);
     }
 
@@ -92,21 +92,39 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// der Hauptpunkt traegt die Flaeche (auch fuer seinen Unterpunkt), der Unterpunkt wird fett in text. Untere Leiste ebenso mit
     /// Eltern(id, unten).
     /// </summary>
-    private void Markieren(string? id)
+    /// <remarks>U3 (GU 73): <paramref name="eltern"/> wie Markiere(id, eltern) der App: steht <paramref name="id"/> in keiner Leiste
+    /// (eingebetteter Pruefungstrainer, Szenarien), markiert die Herkunft (Pruefungsteil bzw. Haelfte).</remarks>
+    private void Markieren(string? id, string? eltern = null)
     {
-        var seite = id is null ? "" : _seitenTeile.ContainsKey(id) ? id
-            : Pruefungsteile.Eltern(id, false) is { } e && _seitenTeile.ContainsKey(e) ? e : "";
+        var seite = Ziel(id, eltern, _seitenTeile.ContainsKey, false);
         var haupt = seite.Length > 0 && _seitenTeile[seite].Zeile.Art == LeistenArt.Unter ? Pruefungsteile.Oberpunkt(seite) ?? "" : seite;
         foreach (var (kennung, teile) in _seitenTeile)
         {
             EintragStil(teile, teile.Zeile.Art == LeistenArt.Unter ? kennung == seite : kennung == haupt);
         }
-        var unten = id is null ? "" : _untenTeile.ContainsKey(id) ? id
-            : Pruefungsteile.Eltern(id, true) is { } u && _untenTeile.ContainsKey(u) ? u : "";
+        var unten = Ziel(id, eltern, _untenTeile.ContainsKey, true);
         foreach (var (kennung, teile) in _untenTeile)
         {
             UntenStil(kennung, teile, kennung == unten);
         }
+    }
+
+    /// <summary>SeitenZiel bzw. UntenZiel der App (Navigationsleisten): die Kennung selbst, sonst die Herkunft, sonst ihr Eltern-Eintrag.</summary>
+    private static string Ziel(string? id, string? eltern, Func<string, bool> drin, bool unten)
+    {
+        if (id is null)
+        {
+            return "";
+        }
+        if (drin(id))
+        {
+            return id;
+        }
+        if (eltern is not null)
+        {
+            return Ziel(eltern, null, drin, unten);
+        }
+        return Pruefungsteile.Eltern(id, unten) is { } e && drin(e) ? e : "";
     }
 
     /// <summary>Breite des Fensters, nicht der eigenen Flaeche: ist der Inhalt breiter als das Fenster, bliebe die eigene Breite stehen.</summary>
