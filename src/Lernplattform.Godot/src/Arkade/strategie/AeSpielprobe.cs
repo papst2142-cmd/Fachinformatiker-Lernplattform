@@ -1219,6 +1219,15 @@ public sealed partial class AeSpielprobe : Node
         Pruefen("Bilder holen unter Last", n > 50, $"{n} Bilder", immer: true);
     }
 
+    private async Task Dauer(ulong ms)
+    {
+        var t0 = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - t0 < ms)
+        {
+            await Bilder(1);
+        }
+    }
+
     // ---------------- ARK-80: Geisterachse eines ausgeschalteten Controllers
     private async Task Geisterachse()
     {
@@ -1251,6 +1260,23 @@ public sealed partial class AeSpielprobe : Node
         Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = false });
         var links = vor.X - st.Fokus.X;
         Pruefen("Taste A schiebt die Ansicht nach links", links > 2, $"{links:0.00} m nach links", immer: true);
+        // Pfeiltaste und rechter Stick liegen auf derselben Aufgabe: meldet sich die stehende Achse, waehrend die Taste haelt, schiebt die Taste
+        // weiter, und nach dem Loslassen steht die Ansicht (Grundlage 177fb96)
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = true });
+        await Bilder(5);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
+        await Bilder(3);
+        vor = st.Fokus;
+        await Dauer(1000);
+        var rechtsWeg = st.Fokus.X - vor.X;
+        Pruefen("gehaltene Pfeiltaste schiebt weiter, wenn sich die stehende Achse meldet", rechtsWeg > 2, $"{rechtsWeg:0.00} m nach rechts", immer: true);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
+        await Bilder(3);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = false });
+        await Bilder(5);
+        vor = st.Fokus;
+        await Dauer(1000);
+        Pruefen("Pfeiltaste losgelassen: Ansicht steht", st.Fokus.DistanceTo(vor) < 0.01f, $"{st.Fokus.DistanceTo(vor):0.00} m gewandert");
         // derselbe Stick, jetzt wirklich bewegt, muss danach gelten
         var z0 = st.Zeiger;
         Stick(JoyAxis.LeftX, JoyAxis.LeftY, Vector2.Zero);
