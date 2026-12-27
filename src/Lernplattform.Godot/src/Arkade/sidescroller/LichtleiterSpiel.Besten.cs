@@ -136,7 +136,16 @@ public partial class LichtleiterSpiel
     private static Func<float, float, Control> Tabelle(ArkadeBestenliste liste, int neu) => (m, breite) =>
     {
         var t = new ArkadeBestenTafel { CustomMinimumSize = new Vector2(breite, 0) };
-        t.Fuellen(liste, (int)(17 * m), neu);
+        // Die eben erspielte Zeile liegt auf einem Balken. Fett waere sie teurer: Rand und Schrift wechseln sich je Feld ab,
+        // das sind zehn Zeichenaufrufe mehr und ueber 32 im Bild (Tiefsee, breites Handy).
+        t.Fuellen(liste, (int)(17 * m));
+        if (neu > 0)
+        {
+            var (erstes, letztes) = (t.GetChild<Control>(neu * t.Columns), t.GetChild<Control>((neu * t.Columns) + t.Columns - 1));
+            // erst wenn das Gitter seine Felder gelegt hat, steht fest, wo die Zeile liegt
+            t.SortChildren += t.QueueRedraw;
+            t.Draw += () => t.DrawRect(new Rect2(erstes.Position - new Vector2(6 * m, 0), new Vector2(letztes.Position.X + letztes.Size.X - erstes.Position.X + (12 * m), erstes.Size.Y)), ArkadeBestenTafel.Eigen with { A = 0.22f });
+        }
         return t;
     };
 
