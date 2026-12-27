@@ -66,34 +66,40 @@ public sealed record ArkadeBestenliste
     public Dictionary<string, JsonElement>? Rest { get; init; }
 
     /// <summary>Wert der ausgedachten Plaetze 1 bis 10: geometrisch von Faktor erster × B bis Faktor letzter × B.</summary>
-    public static IReadOnlyList<double> Staffel(double b, ArkadeWertung wertung)
+    /// <param name="faktoren">Eigene Faktoren eines Spiels fuer Platz 1 und Platz 10; null = die gemeinsamen aus <see cref="Faktoren"/>.</param>
+    public static IReadOnlyList<double> Staffel(double b, ArkadeWertung wertung, (double Erster, double Letzter)? faktoren = null)
     {
         if (!(b > 0) || double.IsInfinity(b))
         {
             throw new ArgumentOutOfRangeException(nameof(b), b, "Der Bestwert muss groesser als 0 sein.");
         }
-        var (erster, letzter) = Faktoren(wertung);
+        var (erster, letzter) = faktoren ?? Faktoren(wertung);
         return [.. Enumerable.Range(0, Plaetze).Select(i => b * erster * Math.Pow(letzter / erster, i / (double)(Plaetze - 1)))];
     }
 
-    public static ArkadeBestenliste Neu(double b, ArkadeWertung wertung) =>
-        new() { Wertung = wertung, B = b, Eintraege = [.. Staffel(b, wertung).Select((w, i) => new ArkadeEintrag(Namen[i], w, "", Ausgedacht))] };
+    public static ArkadeBestenliste Neu(double b, ArkadeWertung wertung, (double Erster, double Letzter)? faktoren = null) =>
+        new() { Wertung = wertung, B = b, Eintraege = [.. Staffel(b, wertung, faktoren).Select((w, i) => new ArkadeEintrag(Namen[i], w, "", Ausgedacht))] };
 
     /// <summary>Ist <paramref name="a"/> besser als <paramref name="b"/>? Gleich gut ist nicht besser: wer zuerst da war, bleibt vorn.</summary>
     public bool Besser(double a, double b) => Wertung == ArkadeWertung.Zeit ? a < b : a > b;
 
     /// <summary>
     /// Passt die Liste an einen neuen Bestwert an (das Spiel hat ein Level geaendert): die ausgedachten Plaetze werden neu gerechnet, eigene und
-    /// fremde Zeilen bleiben.
+    /// fremde Zeilen bleiben. Die eigene Bestzeit steht danach auch dann in der Liste, wenn sie vorher nicht unter den besten zehn war und es jetzt ist
+    /// (ohne Tag, denn der war nicht gespeichert).
     /// </summary>
-    public ArkadeBestenliste MitB(double b, ArkadeWertung wertung)
+    public ArkadeBestenliste MitB(double b, ArkadeWertung wertung, (double Erster, double Letzter)? faktoren = null)
     {
-        if (b == B && wertung == Wertung && Eintraege.Count > 0)
+        if (faktoren is null && b == B && wertung == Wertung && Eintraege.Count > 0)
         {
             return this;
         }
-        var echt = Eintraege.Where(e => e.Herkunft != Ausgedacht);
-        var neu = Neu(b, wertung);
+        var echt = Eintraege.Where(e => e.Herkunft != Ausgedacht).ToList();
+        if (EigenerBestwert > 0 && wertung == Wertung && !echt.Any(e => e.Eigen && e.Wert == EigenerBestwert))
+        {
+            echt.Add(new ArkadeEintrag(EigenerName, EigenerBestwert, "", Hier));
+        }
+        var neu = Neu(b, wertung, faktoren);
         return this with { Wertung = wertung, B = b, Eintraege = neu.Sortiert(neu.Eintraege.Concat(echt)) };
     }
 
@@ -233,8 +239,21 @@ public sealed record ArkadeBestenstand
     };
 
     /// <summary>Die Liste eines Abschnitts mit dem heutigen Bestwert des Spiels (neu angelegt oder angepasst).</summary>
-    public ArkadeBestenliste Liste(string schluessel, double b, ArkadeWertung wertung) =>
-        Listen.TryGetValue(schluessel, out var l) ? l.MitB(b, wertung) : ArkadeBestenliste.Neu(b, wertung);
+    /// <param name="faktoren">Eigene Faktoren des Spiels, siehe <see cref="ArkadeBestenliste.Staffel"/>.</param>
+    public ArkadeBestenliste Liste(string schluessel, double b, ArkadeWertung wertung, (double Erster, double Letzter)? faktoren = null) =>
+        Listen.TryGetValue(schluessel, out var l) ? l.MitB(b, wertung, faktoren) : ArkadeBestenliste.Neu(b, wertung, faktoren);
+
+    /// <summary>Gesamte Spielzeit in Sekunden ueber alle Versuche (Nico 27.12.2026, ARK-87), ohne Rangliste; aeltere Dateien beginnen bei 0.</summary>
+    public double Spielzeit { get; init; }
+
+    public ArkadeBestenstand Gespielt(double sekunden) => sekunden > 0 ? this with { Spielzeit = Spielzeit + sekunden } : this;
+
+    /// <summary>Lange Dauer in Worten: <c>12 Min. 5 Sek.</c>, ab einer Stunde <c>3 Std. 7 Min.</c></summary>
+    public static string Dauer(double sekunden)
+    {
+        var s = (long)Math.Floor(Math.Max(0, sekunden));
+        return s >= 3600 ? $"{s / 3600} Std. {s / 60 % 60} Min." : $"{s / 60} Min. {s % 60} Sek.";
+    }
 
     public ArkadeBestenstand Mit(string schluessel, ArkadeBestenliste liste) =>
         this with { Listen = new Dictionary<string, ArkadeBestenliste>(Listen) { [schluessel] = liste } };
