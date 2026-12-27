@@ -15,6 +15,10 @@ internal readonly record struct Point(double X, double Y)
 
     public static Point operator -(Point a, Point b) => new(a.X - b.X, a.Y - b.Y);
 
+    public static Point operator *(Point a, double k) => new(a.X * k, a.Y * k);
+
+    public static Point operator /(Point a, double k) => new(a.X / k, a.Y / k);
+
     internal Vector2 V => new((float)X, (float)Y);
 }
 
@@ -32,6 +36,10 @@ internal readonly record struct Rect(double X, double Y, double Width, double He
     }
 
     public Rect(Point p, Size s) : this(p.X, p.Y, s.Width, s.Height)
+    {
+    }
+
+    public Rect(Size s) : this(0, 0, s.Width, s.Height)
     {
     }
 
@@ -74,6 +82,13 @@ internal sealed class SolidColorBrush(Color farbe, double deckkraft = 1) : ISoli
     public Color Color { get; } = farbe;
 
     public Color Farbe => new(Color.R, Color.G, Color.B, Color.A * (float)deckkraft);
+}
+
+/// <summary>Feste Pinsel wie Avalonia.Media.Brushes (nur die, die die Bilder brauchen).</summary>
+internal static class Brushes
+{
+    public static readonly IBrush White = new SolidColorBrush(Colors.White);
+    public static readonly IBrush Transparent = new SolidColorBrush(Colors.Transparent);
 }
 
 internal enum PenLineCap
@@ -344,13 +359,8 @@ internal sealed class DrawingContext(CanvasItem flaeche)
             flaeche.DrawColoredPolygon([.. punkte], brush.Farbe);
             return;
         }
-        var feld = new Vector2[dreiecke.Length];
-        for (var i = 0; i < dreiecke.Length; i++)
-        {
-            feld[i] = punkte[dreiecke[i]];
-        }
-        var farben = Enumerable.Repeat(brush.Farbe, feld.Length).ToArray();
-        RenderingServer.CanvasItemAddTriangleArray(flaeche.GetCanvasItem(), dreiecke, [.. punkte], farben);
+        // eine Farbe fuer alle Ecken (Godot verlangt genau eine Farbe oder eine je Punkt)
+        RenderingServer.CanvasItemAddTriangleArray(flaeche.GetCanvasItem(), dreiecke, [.. punkte], [brush.Farbe]);
     }
 
     private void Strich(Pen pen, List<Vector2> punkte, bool zu)
@@ -387,7 +397,21 @@ internal sealed class DrawingContext(CanvasItem flaeche)
         var stelle = 0;
         var rest = laengen[0];
         var an = true;
-        List<Vector2>? jetzt = [punkte[0]];
+        // Versatz des Musters (Offset in Strichdicken wie Avalonia): so weit im Muster vorgehen, bevor gezeichnet wird
+        var versatz = (float)(muster.Offset * dicke) % laengen.Sum();
+        while (versatz > 0)
+        {
+            if (versatz < rest)
+            {
+                rest -= versatz;
+                break;
+            }
+            versatz -= rest;
+            an = !an;
+            stelle = (stelle + 1) % laengen.Length;
+            rest = laengen[stelle];
+        }
+        List<Vector2>? jetzt = an ? [punkte[0]] : null;
         for (var i = 1; i < punkte.Count; i++)
         {
             var a = punkte[i - 1];

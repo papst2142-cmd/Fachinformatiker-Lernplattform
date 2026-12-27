@@ -282,7 +282,7 @@ internal static class EchtBilder
             text.AddChild(new LernText(zeile, AppStil.Klein, false, F("text_soft")));
         }
         var knopf = LernTeile.Knopf(alsText ? EchtTexte.BildZeigen : EchtTexte.AlsText, false, p);
-        knopf.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        knopf.SizeFlagsHorizontal = GD.Control.SizeFlags.ShrinkBegin;
         knopf.Pressed += () =>
         {
             text.Visible = !text.Visible;
@@ -294,6 +294,4 @@ internal static class EchtBilder
         teil.AddChild(text);
         return teil;
     }
-
-    private const GD.Control.SizeFlags SizeFlags_ShrinkBegin = GD.Control.SizeFlags.ShrinkBegin;
 }
