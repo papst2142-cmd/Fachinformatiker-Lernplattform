@@ -215,9 +215,11 @@ static func schindeln(b: Bau, t: Transform3D, x: float, z: float, h: float, firs
 		for k in n:
 			var a := float(k) / n; var e := float(k + 1) / n + 0.03
 			var pa := Vector3(s * x * (1.0 - a), lerpf(h, first, a) + 0.05, 0); var pe := Vector3(s * x * (1.0 - e), lerpf(h, first, e), 0)
-			for q in 4:
-				var z0 := lerpf(-z, z, q / 4.0); var z1 := lerpf(-z, z, (q + 1) / 4.0)
-				b.viereck(t * (pa + Vector3(0, 0, z0)), t * (pa + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z0)), f.darkened(0.07 * ((k * 3 + q * 2) % 4)), 0.0, 0.0, m)
+			# versetzte Reihen mit leisen Unterschieden: gleich grosse Felder im Wechsel hell/dunkel sahen aus wie ein Schachbrett
+			var spalten := 6 + k % 2
+			for q in spalten:
+				var z0 := clampf(lerpf(-z, z, (q - 0.5 * (k % 2)) / 6.0), -z, z); var z1 := clampf(lerpf(-z, z, (q + 1 - 0.5 * (k % 2)) / 6.0), -z, z)
+				b.viereck(t * (pa + Vector3(0, 0, z0)), t * (pa + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z0)), f.darkened(0.03 * ((k * 7 + q * 5 + q * q) % 5)), 0.0, 0.0, m)
 		b.viereck(t * Vector3(s * x, h - 0.04, -z), t * Vector3(s * x, h - 0.04, z), t * Vector3(0, first - 0.12, z), t * Vector3(0, first - 0.12, -z), f.darkened(0.5), 0.0, 0.0, t * Vector3(0, first + 3, 0))
 	b.glied(t * Vector3(0, first + 0.03, -z - 0.08), t * Vector3(0, first + 0.03, z + 0.08), 0.07, 0.07, f.darkened(0.35), 4)
 
@@ -604,8 +606,9 @@ static func zubehoer(b: Bau, nr: int) -> void:
 			b.glied(Vector3(-0.32, 0.95, -0.1), Vector3(-0.32, 1.75, -0.35), 0.03, 0.03, Color(0.45, 0.3, 0.15, a), 4)
 			b.quader(tp(Vector3(-0.32, 1.75, -0.42)), Vector3(0.08, 0.14, 0.26), Color(0.55, 0.55, 0.6, a), 0.0, 0.6)
 		"brett":
-			b.quader(tp(Vector3(0.3, 1.75, 0.0)), Vector3(0.3, 0.08, 2.2), Color(HOLZ_H.lightened(0.1), a))
-			b.quader(tp(Vector3(0.3, 1.84, 0.0)), Vector3(0.28, 0.08, 2.0), Color(HOLZ_H, a))
+			# ein Stamm auf der Schulter (vorher zwei 2,2 m lange Bohlen ueber dem Kopf, sie ragten durch die Nachbarn)
+			b.glied(Vector3(0.24, 1.52, -0.72), Vector3(0.24, 1.55, 0.72), 0.1, 0.09, Color(0.42, 0.29, 0.18, a), 6)
+			b.glied(Vector3(0.24, 1.52, -0.735), Vector3(0.24, 1.55, 0.735), 0.075, 0.065, Color(0.78, 0.62, 0.4, a), 5)
 		"stein":
 			b.quader(tp(Vector3(0.0, 1.95, -0.05), 0.3), Vector3(0.45, 0.35, 0.4), Color(0.66, 0.64, 0.6, a))
 		"korb":
@@ -617,8 +620,11 @@ static func zubehoer(b: Bau, nr: int) -> void:
 			b.glied(Vector3(0.36, 0.0, -0.2), Vector3(0.36, 2.4, -0.4), 0.025, 0.025, Color(HOLZ_D, a), 4)
 			b.kristall(tp(Vector3(0.36, 2.4, -0.4)), 0.05, 0.05, 0.25, 4, Color(0.8, 0.8, 0.85, a), 0.0, 0.8)
 		"armbrust":
-			b.quader(tp(Vector3(0.0, 1.35, -0.45)), Vector3(0.08, 0.08, 0.6), Color(HOLZ_D, a))
-			b.quader(tp(Vector3(0.0, 1.35, -0.7)), Vector3(0.7, 0.05, 0.06), Color(HOLZ_D, a))
+			# in beiden Haenden vor dem Bauch (vorher ein T in Kopfhoehe, sah aus wie eine Hacke)
+			b.quader(tp(Vector3(0.0, 1.02, -0.42)), Vector3(0.08, 0.09, 0.62), Color(HOLZ_D, a))
+			for s in [-1.0, 1.0]:
+				b.glied(Vector3(0, 1.05, -0.68), Vector3(0.32 * s, 1.05, -0.54), 0.03, 0.02, Color(0.55, 0.55, 0.6, a), 4)
+				b.glied(Vector3(0.32 * s, 1.05, -0.54), Vector3(0, 1.07, -0.36), 0.01, 0.01, Color(0.85, 0.8, 0.7, a), 3)
 		"laterne":
 			b.glied(Vector3(0.34, 0.9, -0.05), Vector3(0.34, 2.3, -0.2), 0.025, 0.025, Color(HOLZ_D, a), 4)
 			b.zyl(tp(Vector3(0.34, 2.0, -0.2)), 0.12, 0.12, 0.25, 6, Color(1.0, 0.85, 0.5, a), 6.0)
