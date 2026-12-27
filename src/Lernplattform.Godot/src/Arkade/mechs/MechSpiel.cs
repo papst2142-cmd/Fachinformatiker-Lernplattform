@@ -69,7 +69,8 @@ public sealed partial class MechSpiel : ArkadeSpiel
         ebene.AddChild(_sticks = new ArkadeTouchSticks(Geraet));
         ebene.AddChild(_knoepfe = new ArkadeTouchKnoepfe(() => _liste));
         _knoepfe.An = false;
-        _besten = ArkadeBestenTafel.Laden(Kontext);
+        // Proben beginnen mit leerer Liste und speichern nichts: sonst faerbt eine Probe die naechste und den echten Stand
+        _besten = Angaben.Length > 0 ? new() : ArkadeBestenTafel.Laden(Kontext);
         _spiel = GD.Load<PackedScene>(Ordner + "main.tscn").Instantiate();
         _spiel.Set("wirt", this);
         AddChild(_spiel);
@@ -215,7 +216,10 @@ public sealed partial class MechSpiel : ArkadeSpiel
                 (r["leiter"], r["leiterplatz"]) = (d, le.Platz);
             }
         }
-        ArkadeBestenTafel.Speichern(Kontext, _besten);
+        if (Angaben.Length == 0)
+        {
+            ArkadeBestenTafel.Speichern(Kontext, _besten);
+        }
         return r;
     }
 

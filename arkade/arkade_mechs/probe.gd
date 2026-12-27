@@ -177,16 +177,17 @@ func werkstatt(a: PackedStringArray) -> void:
 		var e := {sieg = s, zeit = 71.4, nummer = 1, getrennt = 2, rumpf = 0.6, stahl = 100, kupfer = 45, kronen = 1980 if s else 150, zeilen = [["Preisgeld", 1300], ["Abgetrennte Teile: 2", 200], ["Heiler Rumpf: 60 %", 230], ["Kühler Kopf, keine Abschaltung", 130]] if s else [["Antrittsgeld", 150]]}
 		m.stand.d.siege = 1; m.fertig(e); await bild(a[1] + "/w6_%s.png" % ("sieg" if s else "niederlage")); m._zu()
 	get_tree().quit()
-# groesse   schwerste Bauplaene des Spielers und alle Gegner: Dreiecke je Mech
-func groesse(_a: PackedStringArray) -> void:
-	for ra in SPIELBAR:
-		for un in ["zweibein", "vierbein", "ketten", "raeder"]:
-			var g := [0, 0, 9.0, 1, ""]; var t0 := Time.get_ticks_msec()
-			for ar in [["kanone", "kanone"], ["gatling", "gatling"], ["laser", "laser"], ["plasma", "plasma"], ["spritze", "spritze"], ["schild", "gatling"], ["schiene", "schiene"]]:
-				for su in [["moerser", "moerser"], ["raketen", "raketen"]]:
-					var f := Mech.forme({rahmen = ra, unten = un, arme = ar, schultern = su, panzer = 4, module = ["duese"], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.8, Kampf.GRENZE_S); var sch: int = f.schatten.surface_get_array_len(0) / 3
-					if f.dreiecke + sch > g[0] + g[1]: g = [f.dreiecke, sch, f.fein, f.det, str(ar, su)]
-			print("GROESSE %s %s %s ms %d" % [ra, un, g, Time.get_ticks_msec() - t0])
+# groesse [rahmen,...]   schwerster Bauplan je Rahmen und Unterteil: erst jede Armwaffe, dann mit der schwersten jede Schulter, alle kaufbaren Teile
+func groesse(a: PackedStringArray) -> void:
+	for ra in (a[1].split(",") if a.size() > 1 else PackedStringArray(Daten.rahmenwahl)):
+		var arme := Daten.waehlbar("arm", ra, "arm0").keys().filter(func(w): return w != "" and Daten.passt("arm0", w, ra)); var sch := Daten.waehlbar("schulter", ra, "schulter0").keys().filter(func(w): return w != "" and Daten.passt("schulter0", w, ra))
+		for un in Daten.waehlbar("unten", ra):
+			var g := [0, 0, 9.0, "", ""]
+			for q in arme.map(func(w): return [w, "raketen"]) + sch.map(func(w): return ["", w]):
+				var ar: String = q[0] if q[0] != "" else g[3]; var su: String = q[1] if q[1] in sch else sch[0]
+				var f := Mech.forme({rahmen = ra, unten = un, arme = [ar, ar], schultern = [su, su], panzer = 4, module = ["duese"], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.8, Kampf.GRENZE_S); var sc: int = f.schatten.surface_get_array_len(0) / 3
+				if f.dreiecke + sc > g[0] + g[1]: g = [f.dreiecke, sc, f.fein, ar, su]
+			print("GROESSE %s %s %s" % [ra, un, g])
 	get_tree().quit()
 # ende   spielt Klaenge und beendet wie der Knopf in der Pause (Gegenprobe: ende hart). Ausgabe des Programms darf keine liegengebliebenen Klaenge nennen
 func ende(a: PackedStringArray) -> void:
@@ -323,7 +324,9 @@ const SPIELBAR := ["scout", "bastion", "titan", "viper", "specter", "atlas", "sp
 func _plaene() -> Array:
 	var o := []
 	for r in SPIELBAR:
+		if OS.has_environment("RAHMEN") and not r in OS.get_environment("RAHMEN").split(","): continue      # Teile einzeln, laufen nebeneinander
 		for u in ["zweibein", "vierbein", "ketten", "raeder"]: o.append(BAUTEN.stark.merged({rahmen = r, unten = u}, true))
+		if r == "aegis": o.append(BAUTEN.stark.merged({rahmen = r, unten = "hover"}, true))
 	return o
 # 1  Der Schuss kommt aus der Muendung und fliegt durch den Mauspunkt
 func _schussfehler(schief: float) -> Array:
