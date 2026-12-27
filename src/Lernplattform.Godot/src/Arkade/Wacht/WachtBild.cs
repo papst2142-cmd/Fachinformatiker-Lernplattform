@@ -12,9 +12,10 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 public sealed partial class WachtBild : Node3D
 {
     /// <summary>Alle Figuren (eigenes schwaches Licht hebt sie vom Boden ab) und nur der Held (rotes Licht beim Treffer).</summary>
-    public const uint FigurenEbene = 2, HeldEbene = 16, GegnerEbene = 64;
+    public const uint FigurenEbene = 2, HeldEbene = 16;
 
-    private const uint SaeulenEbene = 32;
+    /// <summary>Was im Licht der Laterne Schatten wirft: Gegner und Saeulen, nicht der Held selbst (hinter ihm laege ein grosser dunkler Fleck).</summary>
+    private const uint LaternenEbene = 64;
 
     private const float Drehung = 45, Neigung = 46, Sichtwinkel = 26, Abstand = 17;
     private const int Hoechstens = 700;
@@ -80,6 +81,7 @@ public sealed partial class WachtBild : Node3D
 
         LichtBauen();
         HalleBauen(g + "wacht/");
+        SchattenBauen();
         _effekte = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = Hoechstens, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D
         {
@@ -263,15 +265,61 @@ public sealed partial class WachtBild : Node3D
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));
         stoff.SetShaderParameter("abschnitt", Abschnitt);
-        var (bild, schatten, saeulen) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
+        var (bild, schatten) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         // Wachfeuer: Steinring, Scheite und Glut baut die Halle selbst (WachtHalle.Wachfeuer); hier nur der Ort fuer Flammen und Funken
         foreach (var d in _welt.Raum.Dinge.Where(d => d.Teil == "wachfeuer")) { _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1])); }
     }
 
+    /// <summary>Dreiecke, die die Netze eines Raums ins Bild bringen (Halle und ihr Schatten); der hoehere Wert aus Tueren zu und Tueren offen.</summary>
+    public int HalleDreiecke(WachtRaum raum)
+    {
+        static int Zaehlen(ArrayMesh n) => Enumerable.Range(0, n.GetSurfaceCount()).Sum(i => (n.SurfaceGetArrayIndexLen(i) is > 0 and var k ? k : n.SurfaceGetArrayLen(i)) / 3);
+        int Raum(int[] offen)
+        {
+            var (bild, schatten) = WachtHalle.AusPlan(raum, n => _teile[n], offen);
+            using (bild) { using (schatten) { return Zaehlen(bild) + Zaehlen(schatten); } }
+        }
+        return Math.Max(Raum([]), Raum([.. Enumerable.Range(0, raum.Plan!.Tueren.Count)]));
+    }
+
     private readonly List<Vector3> _wachfeuer = [];
+
+    private WachtSchatten _heldSchatten = null!, _gegnerSchatten = null!;
+
+    /// <summary>Aufrufe fuer den Schatten der Laterne: ein Koerpernetz, hoechstens sechs Seiten.</summary>
+    public int LaternenAufrufe => _heldlicht.ShadowEnabled ? 6 : 0;
+
+    private void SchattenBauen()
+    {
+        var r = _welt.Raum;
+        // nicht hoeher als noetig: was unter dem Licht der Laterne bleibt (2,35 m ueber dem Helden), zeichnet dessen Schattenseite nach oben nicht mit;
+        // nur ein Boss springt und fliegt
+        var hoch = _welt.BossLebt ? 8 : 2.2f + (r.Plan is { Hoch.Count: > 0 } ? WachtRaum.Podest : 0);
+        var raum = new Aabb(new Vector3(-1, -0.6f, -1), new Vector3(r.Breite + 2, hoch + 0.6f, r.Tiefe + 2));
+        AddChild(_heldSchatten = WachtSchatten.Bauen(1, raum));
+        AddChild(_gegnerSchatten = WachtSchatten.Bauen(1 | LaternenEbene, raum));
+    }
+
+    private void SchattenZeichnen()
+    {
+        if (!_mond.ShadowEnabled && !_heldlicht.ShadowEnabled) { return; }
+        _heldSchatten.Anfang();
+        Held.Schatten(_heldSchatten);
+        _heldSchatten.Ende();
+        _gegnerSchatten.Anfang();
+        foreach (var s in _welt.Raum.Saeulen)
+        {
+            // Schaft und Sockel; der Schaft reicht etwas in den Boden, damit sein rundes Ende den Schatten nicht vom Fuss loest
+            var o = new Vector3(s.Ort[0], 0, s.Ort[1]);
+            var hoch = MathF.Min(2.2f, s.Hoch + 0.44f);
+            _gegnerSchatten.Dazu(new Transform3D(Basis.FromScale(new Vector3(0.36f, (hoch + 0.5f) / 2, 0.36f)), o + new Vector3(0, (hoch - 0.5f) / 2, 0)));
+            _gegnerSchatten.Dazu(new Transform3D(Basis.FromScale(new Vector3(0.52f, 0.32f, 0.52f)), o + new Vector3(0, 0.08f, 0)));
+        }
+        foreach (var f in _figuren.Values) { f.Schatten(_gegnerSchatten); }
+        _gegnerSchatten.Ende();
+    }
 
     /// <summary>Nur fuer die Tascheprobe: ein Pruefbild des Wachfeuers ohne Flammen und Lichthof, damit man Scheite, Glut und Kohlen darunter sieht.</summary>
     public bool OhneFlammenFuerProbe { get; set; }
@@ -313,7 +361,7 @@ public sealed partial class WachtBild : Node3D
         _mond = new DirectionalLight3D
         {
             LightColor = mond, LightEnergy = mondStaerke * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
-            ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowBias = 0.3f, ShadowCasterMask = ~SaeulenEbene,
+            ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowBias = 0.3f,
         };
         AddChild(_mond);
         _mond.LookAtFromPosition(new Vector3(-9, 13, -3), Vector3.Zero);
@@ -325,9 +373,8 @@ public sealed partial class WachtBild : Node3D
         foreach (var b in r.BoegenLinks.Where(b => b.Art == "glut")) { Lampe(new Color("ff5020"), 30, 7, new Vector3(0.5f, 1.4f, b.Bei)); }
         foreach (var b in r.BoegenHinten.Where(b => b.Art == "gang")) { Lampe(new Color("7aa0ff"), 14, 7, new Vector3(b.Bei, 1.6f, 0.6f)); }
         _heldlicht = Lampe(new Color("ffb860"), 19, 10, Vector3.Zero);
-        // das Licht um den Helden zeichnet sechs Schattenseiten: nur Saeulen und Gegner, sonst liefe allein dafuer die ganze Halle sechsmal mit
-        // und hinter dem Helden laege ein grosser dunkler Fleck
-        _heldlicht.ShadowCasterMask = SaeulenEbene | GegnerEbene;
+        // das Licht um den Helden zeichnet bis zu sechs Schattenseiten: nur Saeulen und Gegner, sonst liefe allein dafuer die ganze Halle sechsmal mit
+        _heldlicht.ShadowCasterMask = LaternenEbene;
         _seelenlicht = Lampe(new Color("40f0d0"), 0, 4, Vector3.Zero);
     }
 
@@ -425,7 +472,7 @@ public sealed partial class WachtBild : Node3D
                 // Truhe steht jetzt offen, der Schnipsel ist weg: nur das Netz der Halle neu (ein Aufruf, kein neuer Raum)
                 if (_welt.Raum.Plan is not null && GetNodeOrNull<MeshInstance3D>("Halle") is { } halle && GetNodeOrNull<MeshInstance3D>("Hallenschatten") is { } hs)
                 {
-                    var (neu, schatten, _) = WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
+                    var (neu, schatten) = WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
                     (halle.Mesh, hs.Mesh) = (neu, schatten);
                 }
                 _teilchen.Stoss(Welt(e.Ort, 0.5f), new Color(1f, 0.72f, 0.30f), 18, 1.8f, 0.7f, 0.05f, 1.5f);
@@ -637,6 +684,7 @@ public sealed partial class WachtBild : Node3D
         SeelenZeichnen(anteil, zeit);
         foreach (var s in _welt.Geschosse) { Stueck(Welt(s.Ort + (s.Richtung * (s.Werte.Tempo * WachtWelt.Takt * anteil)), 1.05f), 0.45f, new Color(1.5f, 1.2f, 0.7f, 0.95f), 1); }
         HeldlichtFuehren(held, zeit);
+        SchattenZeichnen();
         _teilchen.Weiter(zeit, (o, g, d, farbe) => Stueck(o, g, farbe, 2, d));
         _effekte.VisibleInstanceCount = _n;
     }

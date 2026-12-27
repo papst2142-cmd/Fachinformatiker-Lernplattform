@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Godot;
 using Lernplattform.GodotTeil.Arkade.Wacht;
+using NVec = System.Numerics.Vector2;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
@@ -35,6 +36,7 @@ public sealed partial class WachtSpiel
     private void ProbeBeginnen()
     {
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
+        if (Angabe("--wacht-netzprobe") is { } netze) { Netzprobe(netze); }
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
         if (Angabe("--wacht-truheprobe") is { } truhe) { Truheprobe(truhe); }
@@ -79,9 +81,35 @@ public sealed partial class WachtSpiel
     }
 
     /// <summary>
-    /// Raumprobe (Schritt 2, Grenze 48 / 200 000): geht durch alle Raeume einiger Dungeons, betritt jeden durch jede Tuer, und schreibt je Lage die
+    /// Netzprobe: baut die Halle jedes Raums aller 30 Dungeons (je Startzahl aus <c>--wacht-netzprobe-von</c> bis <c>-bis</c>) und schreibt ihre wahren Dreiecke
+    /// neben die Bausteine des Raums, ohne zu zeichnen. Daran sind die Kosten in wacht_bausteine.json geeicht.
+    /// </summary>
+    private void Netzprobe(string datei)
+    {
+        using var aus = new StreamWriter(datei);
+        aus.WriteLine("startzahl;abschnitt;dungeon;raum;signatur;vorher_aufrufe;vorher_dreiecke;halle;gegner;bausteine");
+        for (var s = int.Parse(Angabe("--wacht-netzprobe-von") ?? "1", CultureInfo.InvariantCulture); s <= int.Parse(Angabe("--wacht-netzprobe-bis") ?? "1", CultureInfo.InvariantCulture); s++)
+        {
+            for (var n = 0; n < 30; n++)
+            {
+                var d = WachtGenerator.Dungeon(s, n / 10, (n % 10) + 1, _bausteine);
+                for (var r = 0; r < d.Raeume.Count; r++)
+                {
+                    var p = d.Raeume[r];
+                    var raum = WachtRaum.AusPlan(p, 0);
+                    var stueck = System.Linq.Enumerable.Select(p.Zaehlen(), k => $"{k.Key}={k.Value}");
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{s};{n / 10};{(n % 10) + 1};{r};{p.Signatur};{p.Kosten.Aufrufe};{p.Kosten.Dreiecke};{_bild.HalleDreiecke(raum)};{System.Linq.Enumerable.Count(p.Dinge, x => x.Art is "aschling" or "fresser" or "boss")};{string.Join(',', stueck)}"));
+                }
+            }
+        }
+        ArkadeEnde.Beenden(GetTree());
+    }
+
+    /// <summary>
+    /// Raumprobe (Nicos Grenze 125 000 / 32, Weisung ARK-77): geht durch alle Raeume einiger Dungeons, betritt jeden durch jede Tuer, und schreibt je Lage die
     /// vorhergesagten Kosten der Bausteine neben die gemessenen (sichtbar + Schatten, hoechster Wert ueber 12 Bilder). Mit
-    /// <c>--wacht-raumbilder ordner</c> je Raum ein Bild. Danach beendet sich das Spiel.
+    /// <c>--wacht-raumbilder ordner</c> je Lage ein Bild. Nach den Tueren kommen zwei Kaempfe: alle Gegner des Raums dicht um den Helden, einmal in der Mitte und
+    /// einmal neben einer Saeule (dort zeichnet das Licht der Laterne die meisten Schatten). Danach beendet sich das Spiel.
     /// </summary>
     private async void Raumprobe(string datei, string? bilder)
     {
@@ -89,6 +117,11 @@ public sealed partial class WachtSpiel
         aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
         _tafel.Schliessen();
         _anzeige.Visible = true;
+        Mengen(datei + ".netze.txt");
+        // Godots Fernformen (LOD) haengen von der Groesse des Fensters ab: ohne sie zaehlt die Probe den hoechsten Wert, der auf jedem Bildschirm gilt
+        _fenster.MeshLodThreshold = 0;
+        // kleine Schattenbilder: gleich viele Aufrufe und Dreiecke, nur schneller gezeichnet
+        RenderingServer.DirectionalShadowAtlasSetSize(256, true);
         var proben = Angabe("--wacht-raumprobe-dungeons") is { } d ? d.Split(',') : ["1:0:1", "2:0:5", "3:1:3", "4:2:10"];
         foreach (var probe in proben)
         {
@@ -98,17 +131,18 @@ public sealed partial class WachtSpiel
             for (var r = 0; r < _dungeon.Raeume.Count; r++)
             {
                 var plan = _dungeon.Raeume[r];
-                for (var t = 0; t < plan.Tueren.Count; t++)
+                for (var t = 0; t < plan.Tueren.Count + 2; t++)
                 {
-                    RaumBetreten(r, t);
-                    _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r);
+                    RaumBetreten(r, t < plan.Tueren.Count ? t : 0);
+                    _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r, false, null, _dungeon.Schwierigkeit);
+                    if (t >= plan.Tueren.Count) { Umzingeln(t > plan.Tueren.Count); }
                     BildNeu();
                     _anzeige.Runde(_welt);
                     var (a, p, sa, sp) = await Last();
-                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
-                    if (bilder is not null && t == 0)
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{(t < plan.Tueren.Count ? $"{t}" : t == plan.Tueren.Count ? "kampf_mitte" : "kampf_saeule")};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
+                    if (bilder is not null)
                     {
-                        GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}.png");
+                        GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}_{t}.png");
                     }
                 }
             }
@@ -117,15 +151,37 @@ public sealed partial class WachtSpiel
         ArkadeEnde.Beenden(GetTree());
     }
 
-    /// <summary>Hoechste Last (sichtbar + Schatten, dazu der Schatten allein) ueber 12 Bilder nach 18 Bildern Anlauf.</summary>
+    /// <summary>Welche Netze ein Held und ein Gegner haben (Dreiecke je Netz und ob es Schatten wirft).</summary>
+    private void Mengen(string datei) => File.WriteAllLines(datei, System.Linq.Enumerable.Select(System.Linq.Enumerable.OfType<MeshInstance3D>(_bild.FindChildren("*", "MeshInstance3D", true, false)),
+        n => $"{_bild.GetPathTo(n)};{System.Linq.Enumerable.Sum(System.Linq.Enumerable.Range(0, n.Mesh.GetSurfaceCount()), i => n.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Index] is { VariantType: not Variant.Type.Nil } f ? ((int[])f).Length / 3 : ((Vector3[])n.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex]).Length / 3)};{n.CastShadow}"));
+
+    /// <summary>Alle Gegner des Raums so dicht um den Helden, wie sie im Kampf stehen koennen.</summary>
+    private void Umzingeln(bool anSaeule)
+    {
+        var mitte = new NVec(_raum.Breite / 2, _raum.Tiefe / 2);
+        var ort = anSaeule && _raum.Saeulen.Length > 0 ? WachtRaum.Punkt(System.Linq.Enumerable.MinBy(_raum.Saeulen, s => NVec.Distance(WachtRaum.Punkt(s.Ort), mitte))!.Ort) + new NVec(1.1f, 1.1f) : mitte;
+        _welt.HinstellenFuerProbe(_raum.FreierPlatz(ort, _zahlen.Held.Radius));
+        var da = new System.Collections.Generic.List<Aschling>();
+        foreach (var g in _welt.Gegner)
+        {
+            g.Ort = _raum.FreierPlatz(_welt.Ort, g.Platz, p => NVec.Distance(p, _welt.Ort) > g.Radius + 0.8f && System.Linq.Enumerable.All(da, a => NVec.Distance(a.Ort, p) > a.Platz + g.Platz));
+            g.Blick = NVec.Normalize(_welt.Ort - g.Ort);
+            da.Add(g);
+        }
+    }
+
+    /// <summary>Hoechste Last (sichtbar + Schatten, dazu der Schatten allein) ueber 4 Bilder nach 3 Bildern Anlauf. Die Figuren bewegen sich dabei: steht alles still, zeichnet Godot den
+    /// Schatten der Laterne nicht neu, und er fehlte in der Zaehlung (so war es bis Testprogramm 6).</summary>
     private async System.Threading.Tasks.Task<(int Aufrufe, int Dreiecke, int SchattenAufrufe, int SchattenDreiecke)> Last()
     {
         var (a, p, sa, sp) = (0, 0, 0, 0);
-        for (var b = 0; b < 30; b++)
+        for (var b = 0; b < 7; b++)
         {
+            _bild.Zeigen(1, WachtWelt.Takt);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (b < 18) { continue; }
-            int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+            if (b < 3) { continue; }
+            // Godot zaehlt beim Licht der Laterne zwar die Dreiecke des Schattens, aber nicht seine Aufrufe: hier kommen seine sechs Seiten voll dazu (je ein Aufruf)
+            int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was) + (was == Viewport.RenderInfo.DrawCallsInFrame ? _bild.LaternenAufrufe : 0);
             int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
             (a, p, sa, sp) = (Math.Max(a, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(p, L(Viewport.RenderInfo.PrimitivesInFrame)), Math.Max(sa, S(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(sp, S(Viewport.RenderInfo.PrimitivesInFrame)));
         }
@@ -489,7 +545,8 @@ public sealed partial class WachtSpiel
                 for (var b = 0; b < 8; b++)
                 {
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                    int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+                    // Godot zaehlt beim Licht der Laterne zwar die Dreiecke des Schattens, aber nicht seine Aufrufe: hier kommen seine sechs Seiten voll dazu (je ein Aufruf)
+            int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was) + (was == Viewport.RenderInfo.DrawCallsInFrame ? _bild.LaternenAufrufe : 0);
                     int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
                     if (b >= 4) { (auf, drei) = (Math.Max(auf, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(drei, L(Viewport.RenderInfo.PrimitivesInFrame))); }
                 }

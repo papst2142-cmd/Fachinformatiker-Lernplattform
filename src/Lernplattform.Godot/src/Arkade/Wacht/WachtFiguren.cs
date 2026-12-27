@@ -39,6 +39,11 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>Wie viel der Laufbewegung der Schwertarm mitmacht (0 = haengt still).</summary>
     private const float Mitschwingen = 0.3f;
 
+    private WachtSchatten.Teil[] _schatten = [];
+
+    /// <summary>Einfache Schattenkoerper des Helden und seines Schwerts in der jetzigen Haltung.</summary>
+    public void Schatten(WachtSchatten s) => s.Dazu(_skelett, _schatten);
+
     public Node3D Laterne { get; private set; } = null!;
 
     /// <summary>Gegenprobe zur Blickmessung: die Figur bleibt nach vorn gerichtet, wie Nico es an der alten Fassung sah.</summary>
@@ -160,7 +165,9 @@ public sealed partial class WachtHeld : Node3D
         h._kopfVorn = sk.GetBoneGlobalRest(h._kopf).Basis.Inverse() * Vector3.Back;
         h._brustVorn = sk.GetBoneGlobalRest(h._brust).Basis.Inverse() * Vector3.Back;
         h.BaumBauen();
-        foreach (var n in h.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>()) { n.Layers = WachtBild.FigurenEbene | WachtBild.HeldEbene | 1u; }
+        h._schatten = [.. WachtSchatten.Vermessen(sk, sk.GetChildren().OfType<MeshInstance3D>().Where(n => n.Skin is not null && !n.IsQueuedForDeletion()).SelectMany(n => WachtBossGestalt.Koerper.Lesen(n, sk) is var k ? k.Ruhe.Select((o, i) => (k.Haupt(i), o)) : [])),
+            new WachtSchatten.Teil(h._handRechts, h._schwert.Transform * WachtSchatten.Kasten(schwert.GetAabb()))];
+        foreach (var n in h.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()) { n.Layers = WachtBild.FigurenEbene | WachtBild.HeldEbene | 1u; n.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         // getroffen: rotes Licht nur auf den Helden, ein Farbueberzug wuerde ihn ein zweites Mal zeichnen
         h._blitz = new DirectionalLight3D { LightColor = new Color(1f, 0.16f, 0.10f), LightCullMask = WachtBild.HeldEbene, TopLevel = true, RotationDegrees = new Vector3(-50, 40, 0), Visible = false };
         h.AddChild(h._blitz);
@@ -387,6 +394,19 @@ public sealed partial class WachtAschling : Node3D
     private float _flattern;
     private float _treffer, _gluehen, _lauf, _drehung = float.NaN;
 
+    private static WachtSchatten.Teil[]? AschlingSchatten;
+    private static readonly Dictionary<WachtBossArt, WachtSchatten.Teil[]> BossSchatten = [];
+    private WachtSchatten.Teil[] _schatten = [];
+
+    private static IEnumerable<(int, Vector3)> Ecken(Skeleton3D sk, MeshInstance3D netz)
+    {
+        var k = WachtBossGestalt.Koerper.Lesen(netz, sk);
+        return k.Ruhe.Select((o, i) => (k.Haupt(i), o));
+    }
+
+    /// <summary>Einfache Schattenkoerper dieser Figur in ihrer jetzigen Haltung; Glocke, Fluegel und Schein eines Bosses werfen ihren Schatten selbst.</summary>
+    public void Schatten(WachtSchatten s) => s.Dazu(_skelett, _schatten);
+
     /// <summary>Sekunden seit dem Zerfallen, negativ = lebt.</summary>
     public float Zerfall { get; private set; } = -1;
 
@@ -401,7 +421,9 @@ public sealed partial class WachtAschling : Node3D
         a._netz = sk.GetChildren().OfType<MeshInstance3D>().First();
         a._netz.MaterialOverride = a._haut;
         a._netz.CustomAabb = new Aabb(new Vector3(-1.2f, -0.3f, -1.2f), new Vector3(2.4f, 2.9f, 2.4f));
-        a._netz.Layers = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
+        a._netz.Layers = WachtBild.FigurenEbene | 1u;
+        a._netz.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        a._schatten = AschlingSchatten ??= WachtSchatten.Vermessen(sk, Ecken(sk, a._netz));
         a._bibliothek = AlteGelenkeFuerProbe ? bewegungen.Alle : GelenkeStrecken(sk, a._netz, bewegungen);
 
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + bewegungen.Da(name) };
@@ -524,7 +546,7 @@ public sealed partial class WachtAschling : Node3D
         _haut.SetShaderParameter("glutfarbe", glut);
         _haut.SetShaderParameter("hell", hell);
         _haut.SetShaderParameter("grau", grau);
-        var ebenen = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
+        var ebenen = WachtBild.FigurenEbene | 1u;
         if (ArmHaltung(art) is { } haltung && !AlteHaltungFuerProbe)
         {
             // Bosse mit Gewand halten die Arme etwas vom Koerper weg, damit die Haende nie in den Rock greifen (ARK-69 Frage 1): eigene Bewegungen
@@ -532,7 +554,14 @@ public sealed partial class WachtAschling : Node3D
             _baum.RemoveAnimationLibrary("rpg");
             _baum.AddAnimationLibrary("rpg", _bibliothek);
         }
-        _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett, _netz), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb });
+        _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett, _netz), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        if (!BossSchatten.TryGetValue(art, out var schatten))
+        {
+            // der Umriss mit Gewand und Ruestung, nicht nur der Koerper darunter
+            var kleid = WachtBossGestalt.KleidMitDaten(art, _skelett, WachtBossGestalt.Koerper.Lesen(_netz, _skelett), false);
+            BossSchatten[art] = schatten = WachtSchatten.Vermessen(_skelett, Ecken(_skelett, _netz).Concat(kleid.Ecken.Select((o, i) => (kleid.Haupt(i), o))));
+        }
+        _schatten = schatten;
         // Bosse gehen schwer im Schritt der Aschlinge statt zu joggen: beim Joggen schlagen Waden und Fersen so weit aus, dass weder Kutte noch Gewand
         // noch Umhang folgen (ARK-56 Fund 1, Kleidprobe). Das Tempo in Metern bleibt, nur die Bewegung ist eine andere
         {
@@ -694,7 +723,6 @@ public sealed partial class WachtAschling : Node3D
     {
         Zerfall = 0;
         _treffer = 1;
-        _netz.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         Einmal("Hit_Knockback", ZerfallDauer * 1.3f);
     }
 

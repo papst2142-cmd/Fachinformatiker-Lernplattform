@@ -76,9 +76,7 @@ public sealed class WachtNetz
     /// <summary>Fertiges Bauteil (Farbe in den Ecken) dazulegen.</summary>
     public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0, Color? stein = null, Color? farbe = null)
     {
-        var a = netz.SurfaceGetArrays(0);
-        var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
-        var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length) : (int[])a[(int)Mesh.ArrayType.Index];
+        var (p, n, f, folge) = WachtFelder.Bauteil(netz);
         foreach (var i in folge)
         {
             var c = f[i].SrgbToLinear() * hell;
@@ -98,17 +96,7 @@ public sealed class WachtNetz
     {
         // leer (ein Raum ohne Saeulen): Godot lehnt eine Flaeche ohne Ecken ab
         if (_p.Count == 0) { return new ArrayMesh(); }
-        var a = new Godot.Collections.Array();
-        a.Resize((int)Mesh.ArrayType.Max);
-        a[(int)Mesh.ArrayType.Vertex] = _p.ToArray();
-        a[(int)Mesh.ArrayType.Normal] = _n.ToArray();
-        a[(int)Mesh.ArrayType.Tangent] = _t.ToArray();
-        a[(int)Mesh.ArrayType.Color] = _f.ToArray();
-        a[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
-        a[(int)Mesh.ArrayType.TexUV2] = _ebene.ToArray();
-        var m = new ArrayMesh();
-        m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
-        return m;
+        return WachtFelder.Netz(_p.ToArray(), _n.ToArray(), _t.ToArray(), _f.ToArray(), _uv.ToArray(), _ebene.ToArray());
     }
 }
 
@@ -117,8 +105,8 @@ public static class WachtHalle
 {
     private const float Hoch = 3.3f, Dick = 0.55f, Tritt = 0.45f;
 
-    /// <summary>Boden und alles Feste als zwei Netze: gezeichnet wird beides in einem, Schatten wirft nur das Feste; die Saeulen noch einmal allein fuer das Licht der Laterne.</summary>
-    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) Bauen(WachtRaum r, Func<string, Mesh> teile)
+    /// <summary>Boden und alles Feste als zwei Netze: gezeichnet wird beides in einem, Schatten wirft nur das Feste.</summary>
+    public static (ArrayMesh Bild, ArrayMesh Schatten) Bauen(WachtRaum r, Func<string, Mesh> teile)
     {
         var (bild, schatten) = (new WachtNetz(), new WachtNetz());
         var weiss = new Color(1, 1, 1, 0);
@@ -144,9 +132,7 @@ public static class WachtHalle
             bild.Teil(teile("kerzen"), o);
             bild.Teil(teile("kerzen_licht"), o, 1, 1);
         }
-        var saeulen = new WachtNetz();
-        foreach (var s in r.Saeulen) { Saeule(saeulen, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
-        return (bild.Fertig(), schatten.Fertig(), saeulen.Fertig());
+        return (bild.Fertig(), schatten.Fertig());
     }
 
     /// <summary>
@@ -155,7 +141,7 @@ public static class WachtHalle
     /// Innenwand, Saeulen und die Bausteine der Kammern (Sarg, Regal, Altar, Truhe, Schnipsel).
     /// </summary>
     /// <param name="offen">Noch geschlossene Truhen und liegende Schnipsel (null = alle); geoeffnete Truhen stehen offen und leer, aufgehobene Schnipsel fehlen.</param>
-    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) AusPlan(WachtRaum r, Func<string, Mesh> teile, IReadOnlyCollection<int>? offen = null)
+    public static (ArrayMesh Bild, ArrayMesh Schatten) AusPlan(WachtRaum r, Func<string, Mesh> teile, IReadOnlyCollection<int>? offen = null)
     {
         var p = r.Plan!;
         const float Z = WachtPlan.Zelle;
@@ -263,9 +249,7 @@ public static class WachtHalle
             bild.Teil(teile("kerzen"), o);
             bild.Teil(teile("kerzen_licht"), o, 1, 1);
         }
-        var saeulen = new WachtNetz();
-        foreach (var s in r.Saeulen) { Saeule(saeulen, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
-        return (bild.Fertig(), schatten.Fertig(), saeulen.Fertig());
+        return (bild.Fertig(), schatten.Fertig());
     }
 
     /// <summary>Hohe Mauer ueber zusammenhaengende Zellen (<paramref name="zellen"/> aufsteigend); jede Tuer darin wird ein Bogen in den dunklen Gang.</summary>

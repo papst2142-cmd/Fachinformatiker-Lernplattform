@@ -41,7 +41,7 @@ public enum WachtSeite { N, O, S, W }
 
 public enum WachtRaumArt { Haupt, Kammer, Treppe, Boss }
 
-/// <summary>Kosten des Bilds: Zeichenaufrufe und Dreiecke (Grenze Grafik hoch 48 / 200 000).</summary>
+/// <summary>Kosten des Bilds: Zeichenaufrufe und Dreiecke (Nicos Grenze 32 / 125 000 auf jeder Stufe, Weisung ARK-77).</summary>
 public readonly record struct WachtKosten(int Aufrufe, int Dreiecke)
 {
     public static WachtKosten operator +(WachtKosten a, WachtKosten b) => new(a.Aufrufe + b.Aufrufe, a.Dreiecke + b.Dreiecke);
@@ -49,7 +49,8 @@ public readonly record struct WachtKosten(int Aufrufe, int Dreiecke)
 
 /// <summary>
 /// Was die Bausteine kosten (<c>daten/wacht_bausteine.json</c>): je benutzter Art Zeichenaufrufe (ein MultiMesh je Art, Schatten zaehlen mit),
-/// je Stueck Dreiecke (Schatten mitgerechnet). Grund = was jeder Raum hat (Held, Laterne, Licht, Wirkungen). Gemessen mit Vulkan und OpenGL.
+/// je Stueck Dreiecke (Schatten mitgerechnet). Grund = was jeder Raum hat (Held, Laterne, Licht, Wirkungen). Geeicht an den wahren Netzen (--wacht-netzprobe).
+/// Die Grenze 32 Aufrufe / 125 000 Dreiecke ist Nicos Grenzwert (26.12.2026, Weisung ARK-77): nie erhoehen.
 /// </summary>
 public sealed record WachtBausteine(WachtKosten Grenze, WachtKosten Grund, Dictionary<string, WachtBausteine.Teil> Teile)
 {

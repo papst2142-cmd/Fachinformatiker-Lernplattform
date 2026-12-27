@@ -77,10 +77,10 @@ public static class WachtBossGestalt
 
         public static Koerper Lesen(MeshInstance3D netz, Skeleton3D sk)
         {
-            var arrays = ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0);
-            var ecken = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            var knochen = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
-            var gewicht = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+            using var arrays = ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0);
+            var ecken = WachtFelder.Lesen(arrays, Mesh.ArrayType.Vertex, v => v.AsVector3Array());
+            var knochen = WachtFelder.Lesen(arrays, Mesh.ArrayType.Bones, v => v.AsInt32Array());
+            var gewicht = WachtFelder.Lesen(arrays, Mesh.ArrayType.Weights, v => v.AsFloat32Array());
             var je = knochen.Length / ecken.Length;
             var skin = netz.Skin;
             var bind = new Transform3D[sk.GetBoneCount()];
@@ -96,7 +96,7 @@ public static class WachtBossGestalt
             var ruhe = new Transform3D[sk.GetBoneCount()];
             for (var i = 0; i < ruhe.Length; i++) { ruhe[i] = sk.GetBoneGlobalRest(i); }
             var kd = new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Ruhe = [] };
-            var index = arrays[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? [.. Enumerable.Range(0, ecken.Length)] : arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+            var index = WachtFelder.Lesen(arrays, Mesh.ArrayType.Index, v => v.VariantType == Variant.Type.Nil ? null : v.AsInt32Array()) ?? [.. Enumerable.Range(0, ecken.Length)];
             return new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Dreiecke = index, Ruhe = [.. Enumerable.Range(0, ecken.Length).Select(i => kd.Bei(i, ruhe))] };
         }
     }
@@ -114,6 +114,14 @@ public static class WachtBossGestalt
         public required int[] Teil { get; init; }
         public required Vector3[] Innen { get; init; }
         public required Dictionary<int, (string Name, HashSet<int> Deckt, Func<Vector3, bool>? Ohne)> Huellen { get; init; }
+
+        /// <summary>Knochen, an dem die Ecke am staerksten haengt.</summary>
+        public int Haupt(int ecke)
+        {
+            var bester = ecke * 4;
+            for (var j = bester + 1; j < (ecke * 4) + 4; j++) { if (Gewicht[j] > Gewicht[bester]) { bester = j; } }
+            return Knochen[bester];
+        }
 
         /// <summary>Lage einer Ecke der Kleidung, wenn das Skelett so steht; <paramref name="ruheInvers"/> = Kehrwert der Ruhelage je Knochen.</summary>
         public Vector3 Bei(int ecke, Transform3D[] lage, Transform3D[] ruheInvers)

@@ -346,7 +346,7 @@ public sealed class ArkadeWachtBesitzTests
     /// Wachfeuer (ARK-36, ARK-56 Fund 4 und 5): alles ist selbst gebaut und liegt in der Halle (kein eigener Zeichenaufruf, kein fremdes Modell mehr):
     /// Steinring, Asche, Scheite, Glutbett, Glutstuecke und Kohlen. Die Dreiecke rechnet die Formel aus den Zahlen in WachtHalle; die Probe
     /// <c>--wacht-tascheprobe</c> zaehlt sie im gebauten Netz nach (wachfeuer_pruefung.txt). Grenze 800 bis 1600 (heute 1293, vorher 364 eigene plus
-    /// 3887 des Modells = 4251); der Preis in wacht_bausteine.json (3 / 8200) deckt sie doppelt (sichtbar und Schatten) plus 400.
+    /// 3887 des Modells = 4251); der Preis in wacht_bausteine.json (3 / 3000) deckt sie doppelt (sichtbar und Schatten) plus 400.
     /// </summary>
     [Fact]
     public void Wachfeuer_PreisDecktDasModell()
