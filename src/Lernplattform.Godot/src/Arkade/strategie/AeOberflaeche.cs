@@ -43,7 +43,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
     public Rect2? MeldungRahmen => _meldungTafel.Visible ? _meldungTafel.GetGlobalRect() : null;
     private float _schrift = 1;
     public Action<GebArt>? Bauen;
-    public Action? Weiter, AmMorgen, Verlassen, Pausieren;
+    public Action? Weiter, AmMorgen, Verlassen, Pausieren, Menue, AuswahlWeg;
+
+    /// <summary>Schaltet „Mehrere“ (wie Umschalt) oder liest es (null).</summary>
+    public Func<bool?, bool>? Mehrere;
+    private bool _finger;
     public Action<string>? Faehigkeit;
     public bool FeldbuchOffen => _feldbuch.Visible;
     public bool PauseOffen => _pause.Visible;
@@ -126,7 +130,19 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _bauTafel.GrowHorizontal = Control.GrowDirection.Begin;
         _bauTafel.GrowVertical = Control.GrowDirection.Begin;
         (_bauTafel.OffsetRight, _bauTafel.OffsetBottom) = (-8, -8);
-        Knopf(_bauTafel, "Bauen", () => BauOffen = true);
+        // Feldbuch auch als Knopf: bisher ging es nur mit der Taste I auf, nicht mit Maus, Controller oder Finger
+        var ecke = new HBoxContainer();
+        ecke.AddThemeConstantOverride("separation", 6);
+        _bauTafel.AddChild(ecke);
+        _finger = finger;
+        if (finger)
+        {
+            // am Tablet gibt es keine Tasten: Pause und Uebersicht (dort auch Verlassen) brauchen Knoepfe
+            Knopf(ecke, "Übersicht", () => Menue?.Invoke());
+            Knopf(ecke, "Pause", () => Pausieren?.Invoke());
+        }
+        Knopf(ecke, "Feldbuch", FeldbuchZeigen);
+        Knopf(ecke, "Bauen", () => BauOffen = true);
         _flaechen.Add(_bauTafel);
         // Tafel am Wesen (Name und was es tut)
         _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -159,8 +175,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     }
 
     public static string Uebersicht(bool finger) => finger
-        ? "Tippen: Leute wählen. Danach tippen: Befehl (gehen, fällen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere wählen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenü: Knopf „Bauen“ unten. Fähigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
-        : "Linke Maustaste: wählen (ziehen für mehrere). Rechte Maustaste: Befehl (gehen, fällen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenü auf/zu. Q: Spähen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A wählen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
+        ? "Tippen: Leute wählen. Danach tippen: Befehl (gehen, fällen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere wählen. Ziehen: Karte schieben. Zwei Finger: zoomen, verdrehen dreht, gemeinsam hoch oder runter neigt.\nBaumenü: Knopf „Bauen“ unten, dann Finger auf die Karte: Vorschau folgt, loslassen setzt. Fähigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
+        : "Linke Maustaste: wählen (ziehen für mehrere). Rechte Maustaste: Befehl (gehen, fällen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenü auf/zu. Q: Spähen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A wählen (halten und ziehen für mehrere, mit LB dazu), X Befehl, B abbrechen. Rechter Stick Karte, gedrückt halten: drehen. LT/RT zoomen, LS ganze Karte. Steuerkreuz: oben Baumenü, unten ins Licht, rechts Feldbuch. RB Spähen, Y Reparieren, Back Pause.";
 
     // ---------------- Bausteine
     private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
@@ -250,9 +266,6 @@ public sealed partial class AeOberflaeche : CanvasLayer
         b.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c, CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
         b.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f), CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
     }
-
-    /// <summary>Liegt der Punkt auf einer Tafel der Oberflaeche (dann gehoert der Klick ihr)?</summary>
-    public bool Auf(Vector2 p) => _flaechen.Any(f => f.Visible && f.GetGlobalRect().HasPoint(p));
 
     /// <summary>Alle Meldungen, die gezeigt wurden (fuer die Umlaut-Probe).</summary>
     public HashSet<string> Gemeldet { get; } = [];
@@ -476,6 +489,10 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             _auswahlText.Text = AeSim.Mauer(b) ? $"{GebName(b)}: Anfang und Ende der Linie anklicken. {GebInfo(b)}" : $"{GebName(b)} setzen ({Kosten(_sim.W.Gebaeude[b].Kosten)}). {GebInfo(b)}";
             Plan(true, "Abbrechen", () => Bauen?.Invoke((GebArt)(-1)));
+            if (!AeSim.Mauer(b))
+            {
+                MehrerePlan("Mehrere setzen");
+            }
             return;
         }
         if (geb is not null)
@@ -530,6 +547,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
             var erste = auswahl[0];
             _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}{(erste.Huette >= 0 && _sim.Geb(erste.Huette) is { } h ? $" (fest: {GebName(h.Art)})" : "")}" : "");
             Plan(true, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
+            if (_finger)
+            {
+                MehrerePlan("Dazu wählen");
+                Plan(true, "Auswahl aufheben", () => AuswahlWeg?.Invoke());
+            }
         }
         if (_bauOffen)
         {
@@ -538,6 +560,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
         }
         _auswahlText.Visible = _auswahlText.Text.Length > 0;
     }
+
+    private void MehrerePlan(string text) => Plan(true, text, () => { Mehrere?.Invoke(!Mehrere(null)); _auswahlStand = -1; }, aktiv: Mehrere?.Invoke(null) ?? false);
 
     private bool _bauOffen;
 

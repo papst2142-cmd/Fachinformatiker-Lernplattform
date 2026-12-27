@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|geisterachse [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -97,6 +97,12 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "ruckeln":
                 await Ruckeln();
+                break;
+            case "controller":
+                await Controller();
+                break;
+            case "finger":
+                await Finger();
                 break;
             case "geisterachse":
                 await Geisterachse();
@@ -525,7 +531,9 @@ public sealed partial class AeSpielprobe : Node
             p.Pos = p.Halten = AeKarte.Lager + new Vector3(8, 0, 14);
         }
         var bo = orte[GebArt.Balliste];
-        var echse = new Wesen { Id = 90001, Art = WesenArt.Echse, Pos = Sim.Wege.Naechster(Sim.Karte.Auf(bo + new Vector3(0, 0, -18))), Leben = 1000 };
+        // Startplatz, der wirklich etwa 20 m entfernt auf dem Wegnetz liegt (Richtung Norden rueckt der Fluss ihn naeher heran)
+        var start = Enumerable.Range(0, 24).Select(k => Sim.Wege.Naechster(Sim.Karte.Auf(bo + (new Vector3(Mathf.Cos(k * 0.262f), 0, Mathf.Sin(k * 0.262f)) * 20)))).OrderBy(q => Mathf.Abs(AeSim.Flach(q, bo) - 20)).First();
+        var echse = new Wesen { Id = 90001, Art = WesenArt.Echse, Pos = start, Leben = 1000 };
         Sim.S.Wesen.Add(echse);
         Sim.Statistik.Clear();
         await Warten(() => Sim.Statistik.ContainsKey("Schuss Balliste"), 12);
@@ -716,13 +724,448 @@ public sealed partial class AeSpielprobe : Node
         Zeile(werte[1].Stehen > 50 && werte[1].Sprung > 4 ? $"SPIELPROBE Gegenprobe alter Stand: rot wie verlangt (ohne Bewegung {werte[1].Stehen:0} %, Sprung {werte[1].Sprung:0.0}-fach)" : "FEHLER: Gegenprobe Ruckeln: alter Stand gruen");
     }
 
+    // ---------------- ARK-86: alles, was die Maus kann, mit nachgestelltem Controller (mit --fixed-fps 60 starten)
+    private static void Stick(JoyAxis x, JoyAxis y, Vector2 v)
+    {
+        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = x, AxisValue = v.X });
+        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = y, AxisValue = v.Y });
+    }
+
+    private async Task Knopf(JoyButton k, bool? nur = null)
+    {
+        if (nur != false)
+        {
+            Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = true });
+            await Bilder(2);
+        }
+        if (nur != true)
+        {
+            Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = false });
+            await Bilder(2);
+        }
+    }
+
+    /// <summary>Fuehrt den Zeiger nur mit dem linken Stick an den Ort.</summary>
+    private async Task<bool> Hin(Vector2 ziel)
+    {
+        for (var i = 0; i < 400; i++)
+        {
+            var d = ziel - _spiel.Steuerung.Zeiger;
+            if (d.Length() < 3)
+            {
+                break;
+            }
+            var stark = Mathf.Clamp(Mathf.Sqrt(d.Length() / 60), 0.18f, 1);
+            Stick(JoyAxis.LeftX, JoyAxis.LeftY, d.Normalized() * 1 * (0.2f + (0.8f * stark)));
+            await Bilder(1);
+        }
+        Stick(JoyAxis.LeftX, JoyAxis.LeftY, Vector2.Zero);
+        await Bilder(2);
+        return _spiel.Steuerung.Zeiger.DistanceTo(ziel) < 8;
+    }
+
+    private async Task<bool> KnopfPerZeiger(string text)
+    {
+        await Bilder(2);
+        var k = Knoepfe().FirstOrDefault(k => k.Text.StartsWith(text, StringComparison.Ordinal) && !k.Disabled);
+        if (k is null || !await Hin(k.GetGlobalRect().GetCenter()))
+        {
+            return false;
+        }
+        await Knopf(JoyButton.A);
+        return true;
+    }
+
+    private async Task Controller()
+    {
+        var st = _spiel.Steuerung;
+        st.AlterControllerFuerProbe = _gegen;
+        if (_gegen)
+        {
+            // Stand TP1: Baumenue und Feldbuch hatten keinen Controllerknopf
+            foreach (var aufgabe in new[] { ArkadeBelegung.Kraefte, ArkadeBelegung.Ausruestung })
+            {
+                foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(e => e is InputEventJoypadButton))
+                {
+                    InputMap.ActionEraseEvent(aufgabe, e);
+                }
+            }
+        }
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        for (var achse = JoyAxis.LeftX; achse <= JoyAxis.TriggerRight; achse++)
+        {
+            // ein echter Controller meldet seine Achsen zuerst in Ruhe
+            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
+        }
+        Engine.TimeScale = 1;
+        for (var i = 0; i < AeWerte.Waren; i++)
+        {
+            Sim.S.Vorrat[i] = 500;
+        }
+        Sim.Aufdecken(AeKarte.Lager, 30);
+        if (_aus.Length == 0)
+        {
+            GetViewport().Disable3D = true;
+        }
+        // 1. Zeiger: sichtbar, acht Richtungen, auch genau hoch und runter
+        var falsch = new List<string>();
+        for (var k = 0; k < 8; k++)
+        {
+            await Hin(new Vector2(640, 360));
+            var soll = Vector2.FromAngle(k * Mathf.Pi / 4);
+            var vor = st.Zeiger;
+            Stick(JoyAxis.LeftX, JoyAxis.LeftY, soll);
+            await Bilder(12);
+            Stick(JoyAxis.LeftX, JoyAxis.LeftY, Vector2.Zero);
+            await Bilder(2);
+            var ist = st.Zeiger - vor;
+            if (ist.Length() < 60 || Mathf.Abs(Mathf.RadToDeg(ist.AngleTo(soll))) > 2)
+            {
+                falsch.Add($"{k * 45} Grad: {ist}");
+            }
+        }
+        Pruefen("Zeiger geht in 8 Richtungen, auch genau hoch und runter", falsch.Count == 0, falsch.Count == 0 ? "Abweichung unter 2 Grad" : string.Join(", ", falsch), immer: true);
+        Pruefen("Zeiger ist zu sehen", st.ZeigerRahmen is { } zr && zr.Position.DistanceTo(st.Zeiger) < 1, $"{st.ZeigerRahmen}");
+        var geraet = _spiel.GetNode<ArkadeGeraet>("Geraet");
+        Pruefen("Spiel bleibt auf Controller", geraet.Jetzt == ArkadeGeraet.Art.Controller, $"{geraet.Jetzt}", immer: true);
+        // 2. waehlen, dazu waehlen, Rahmen ziehen
+        var leute = Sim.S.Leute.Where(p => p.Beruf == Beruf.Arbeiter).Take(2).ToList();
+        _spiel.Pausiert = true;
+        for (var i = 0; i < leute.Count; i++)
+        {
+            leute[i].Pos = Sim.Karte.Auf(AeKarte.Lager + new Vector3(-3 + (i * 6), 0, 7));
+            leute[i].Halten = leute[i].Pos;
+        }
+        await Schauen(AeKarte.Lager + new Vector3(0, 0, 8), 24);
+        await Hin(Schirm(leute[0].Pos));
+        await Knopf(JoyButton.A);
+        Pruefen("A waehlt eine Person", _spiel.Bild.Auswahl.SetEquals([leute[0].Id]), string.Join(",", _spiel.Bild.Auswahl), immer: true);
+        await Hin(Schirm(leute[1].Pos));
+        await Knopf(JoyButton.LeftShoulder, true);
+        await Knopf(JoyButton.A);
+        await Knopf(JoyButton.LeftShoulder, false);
+        Pruefen("LB + A waehlt dazu", _spiel.Bild.Auswahl.IsSupersetOf(leute.Select(p => p.Id)), string.Join(",", _spiel.Bild.Auswahl));
+        _spiel.Bild.Auswahl.Clear();
+        var (a, b) = (Schirm(leute[0].Pos), Schirm(leute[1].Pos));
+        await Hin(new Vector2(Mathf.Min(a.X, b.X) - 40, Mathf.Min(a.Y, b.Y) - 40));
+        await Knopf(JoyButton.A, true);
+        await Hin(new Vector2(Mathf.Max(a.X, b.X) + 40, Mathf.Max(a.Y, b.Y) + 40));
+        await Bild("Rahmen");
+        await Knopf(JoyButton.A, false);
+        Pruefen("A halten und ziehen waehlt mehrere", _spiel.Bild.Auswahl.IsSupersetOf(leute.Select(p => p.Id)), $"{_spiel.Bild.Auswahl.Count} gewaehlt");
+        // 3. Befehl
+        _spiel.Bild.Auswahl.Clear();
+        _spiel.Bild.Auswahl.Add(leute[0].Id);
+        var wohin = Sim.Karte.Auf(AeKarte.Lager + new Vector3(2, 0, 12));
+        await Hin(Schirm(wohin, 0));
+        await Knopf(JoyButton.X);
+        Pruefen("X gibt den Befehl", leute[0].Tun == Tun.Geht && AeSim.Flach(leute[0].ZielPos, wohin) < 2, $"{leute[0].Tun}, {AeSim.Flach(leute[0].ZielPos, wohin):0.0} m daneben", immer: true);
+        // 4. Karte: schieben, drehen, neigen, zoomen, ganze Karte
+        var (f, dr, ne, ab) = (st.Fokus, st.Dreh, st.Neigung, st.ZielAbstand);
+        Stick(JoyAxis.RightX, JoyAxis.RightY, new Vector2(0, 1));
+        await Bilder(20);
+        Stick(JoyAxis.RightX, JoyAxis.RightY, Vector2.Zero);
+        await Bilder(2);
+        Pruefen("rechter Stick schiebt die Karte gerade", st.Fokus.Z - f.Z > 2 && Mathf.Abs(st.Fokus.X - f.X) < 0.1f, $"{st.Fokus - f}", immer: true);
+        await Knopf(JoyButton.RightStick, true);
+        Stick(JoyAxis.RightX, JoyAxis.RightY, new Vector2(0.8f, -0.8f));
+        await Bilder(20);
+        Stick(JoyAxis.RightX, JoyAxis.RightY, Vector2.Zero);
+        await Knopf(JoyButton.RightStick, false);
+        Pruefen("rechter Stick gedrueckt dreht und neigt", Mathf.Abs(st.Dreh - dr) > 10 && Mathf.Abs(st.Neigung - ne) > 3, $"Dreh {dr:0} -> {st.Dreh:0}, Neigung {ne:0} -> {st.Neigung:0}");
+        (st.Dreh, st.Neigung) = (dr, ne);
+        foreach (var (achse, wort) in new[] { (JoyAxis.TriggerLeft, "LT weiter weg"), (JoyAxis.TriggerRight, "RT naeher") })
+        {
+            var z0 = st.ZielAbstand;
+            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 1 });
+            await Bilder(15);
+            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
+            await Bilder(2);
+            Pruefen(wort, achse == JoyAxis.TriggerLeft ? st.ZielAbstand > z0 + 2 : st.ZielAbstand < z0 - 2, $"{z0:0} -> {st.ZielAbstand:0}", immer: true);
+        }
+        await Knopf(JoyButton.LeftStick);
+        Pruefen("LS zeigt die ganze Karte", st.ZielAbstand > 80, $"{st.ZielAbstand:0}", immer: true);
+        await Knopf(JoyButton.LeftStick);
+        // 5. Baumenue: Steuerkreuz oben, Gruppe, Gebaeude mit dem Zeiger, setzen; B bricht ab; Mauer als Linie; LB baut mehrere
+        _spiel.Bild.Auswahl.Clear();
+        await Knopf(JoyButton.DpadUp);
+        Pruefen("Steuerkreuz oben oeffnet das Baumenue", _spiel.Oberflaeche.BauOffen, $"{_spiel.Oberflaeche.BauOffen}");
+        _spiel.Oberflaeche.BauOffen = true;
+        await Bilder(2);
+        var platz = Platz(GebArt.Saegewerk, AeKarte.Lager + new Vector3(-9, 0, 8));
+        await Schauen(platz, 26);
+        var menue = await KnopfPerZeiger("Handwerk") && await KnopfPerZeiger("Sägewerk (");
+        await Hin(Schirm(platz, 0));
+        await Bild("Setzen");
+        await Knopf(JoyButton.A);
+        Pruefen("Gebaeude mit dem Zeiger waehlen und setzen", menue && Sim.S.Gebaeude.Any(g => g.Art == GebArt.Saegewerk), $"Menue {menue}", immer: true);
+        _spiel.Oberflaeche.BauOffen = true;
+        await Bilder(2);
+        await KnopfPerZeiger("Leute");
+        await KnopfPerZeiger("Zelt (");
+        await Knopf(JoyButton.LeftShoulder, true);
+        foreach (var k in new[] { 0, 1 })
+        {
+            var q = Platz(GebArt.Zelt, AeKarte.Lager + new Vector3(8 + (k * 5), 0, 9));
+            await Schauen(q, 26);
+            await Hin(Schirm(q, 0));
+            await Knopf(JoyButton.A);
+        }
+        await Knopf(JoyButton.LeftShoulder, false);
+        var zelte = Sim.S.Gebaeude.Count(g => g.Art == GebArt.Zelt);
+        Pruefen("LB gehalten baut mehrere hintereinander", zelte == 2, $"{zelte} Zelte");
+        await Knopf(JoyButton.B);
+        var vorB = Sim.S.Gebaeude.Count;
+        await Hin(new Vector2(700, 300));
+        await Knopf(JoyButton.A);
+        Pruefen("B bricht das Setzen ab", Sim.S.Gebaeude.Count == vorB, $"{Sim.S.Gebaeude.Count - vorB} danach gesetzt", immer: true);
+        _spiel.Oberflaeche.BauOffen = true;
+        await Bilder(2);
+        await KnopfPerZeiger("Schutz");
+        await KnopfPerZeiger("Palisade (");
+        var m0 = Platz(GebArt.Palisade, AeKarte.Lager + new Vector3(-6, 0, 16), 2, 6);
+        await Schauen(m0 + new Vector3(4, 0, 0), 26);
+        await Hin(Schirm(m0, 0));
+        await Knopf(JoyButton.A);
+        await Hin(Schirm(Sim.Karte.Auf(m0 + new Vector3(8, 0, 0)), 0));
+        await Knopf(JoyButton.A);
+        Pruefen("Mauer als Linie", Sim.S.Gebaeude.Count(g => g.Art == GebArt.Palisade) >= 2, $"{Sim.S.Gebaeude.Count(g => g.Art == GebArt.Palisade)} Stuecke", immer: true);
+        // 6. Knoepfe am Gebaeude, Tipp unter dem Zeiger, Feldbuch, Faehigkeiten, Pause, Uebersicht
+        await Schauen(Sim.Lager!.Pos, 26);
+        await Hin(Schirm(Sim.Lager.Pos, 1));
+        await Knopf(JoyButton.A);
+        var ausb = Sim.S.Ausbildung.Count;
+        await KnopfPerZeiger("Arbeiter");
+        Pruefen("Lager waehlen und anwerben", Sim.S.Ausbildung.Count > ausb, $"{Sim.S.Ausbildung.Count} in Ausbildung", immer: true);
+        await Knopf(JoyButton.DpadRight);
+        Pruefen("Steuerkreuz rechts oeffnet das Feldbuch", _spiel.Oberflaeche.FeldbuchOffen, $"{_spiel.Oberflaeche.FeldbuchOffen}");
+        if (_spiel.Oberflaeche.FeldbuchOffen)
+        {
+            await KnopfPerZeiger("Schließen");
+            Pruefen("Feldbuch mit dem Zeiger schliessen", !_spiel.Oberflaeche.FeldbuchOffen, "", immer: true);
+        }
+        var held = Sim.HeldVon(Beruf.Kartografin)!;
+        await Hin(new Vector2(800, 300));
+        await Knopf(JoyButton.RightShoulder);
+        Pruefen("RB spaeht", held.Faehigkeit > 0, $"Wartezeit {held.Faehigkeit:0}", immer: true);
+        var pause = _spiel.Pausiert;
+        await Knopf(JoyButton.Back);
+        Pruefen("Back schaltet die Pause um", _spiel.Pausiert != pause, "", immer: true);
+        await Knopf(JoyButton.Start);
+        var offen = _spiel.Oberflaeche.PauseOffen;
+        await Bild("Pause");
+        await KnopfPerZeiger("Weiter");
+        Pruefen("Start oeffnet die Uebersicht, „Weiter“ mit dem Zeiger schliesst sie", offen && !_spiel.Oberflaeche.PauseOffen, $"offen {offen}, danach {_spiel.Oberflaeche.PauseOffen}", immer: true);
+        // 7. zurueck zur Maus: Zeiger weg
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = new Vector2(500, 300), GlobalPosition = new Vector2(500, 300), Relative = new Vector2(5, 0) });
+        await Bilder(3);
+        Pruefen("Maus bewegt: Controller-Zeiger verschwindet", st.ZeigerRahmen is null && !st.ControllerZeiger, "", immer: true);
+    }
+
+    // ---------------- ARK-86a: alles, was die Maus kann, nur mit Fingern (mit --touch und --fixed-fps 60 starten)
+    private async Task Tipp(int nr, Vector2 ort, bool unten)
+    {
+        Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Position = ort, Pressed = unten });
+        await Bilder(2);
+    }
+
+    private async Task Tippen(Vector2 ort)
+    {
+        await Tipp(0, ort, true);
+        await Tipp(0, ort, false);
+        await Bilder(2);
+    }
+
+    /// <summary>Finger liegen schon; jeder zieht von seinem Ort zu seinem Ziel.</summary>
+    private async Task Ziehen(params (Vector2 Von, Vector2 Nach)[] wege)
+    {
+        const int schritte = 12;
+        for (var i = 1; i <= schritte; i++)
+        {
+            for (var f = 0; f < wege.Length; f++)
+            {
+                var (von, nach) = wege[f];
+                Input.ParseInputEvent(new InputEventScreenDrag { Index = f, Position = von.Lerp(nach, i / (float)schritte), Relative = (nach - von) / schritte });
+            }
+            await Bilder(1);
+        }
+    }
+
+    private async Task Zwei((Vector2 Von, Vector2 Nach) a, (Vector2 Von, Vector2 Nach) b)
+    {
+        await Tipp(0, a.Von, true);
+        await Tipp(1, b.Von, true);
+        await Ziehen(a, b);
+        await Tipp(1, b.Nach, false);
+        await Tipp(0, a.Nach, false);
+    }
+
+    private async Task<bool> TippKnopf(string text)
+    {
+        await Bilder(2);
+        var k = Knoepfe().FirstOrDefault(k => k.Text.StartsWith(text, StringComparison.Ordinal) && !k.Disabled);
+        if (k is null)
+        {
+            return false;
+        }
+        var flaeche = GetViewport().GetVisibleRect();
+        if (!flaeche.Encloses(k.GetGlobalRect()))
+        {
+            Zeile($"FEHLER: Knopf „{text}“ ragt aus dem Bild: {k.GetGlobalRect()} in {flaeche.Size}");
+        }
+        await Tippen(k.GetGlobalRect().GetCenter());
+        await Bilder(2);
+        return true;
+    }
+
+    private async Task Finger()
+    {
+        var st = _spiel.Steuerung;
+        st.AlterFingerFuerProbe = _gegen;
+        Engine.TimeScale = 1;
+        for (var i = 0; i < AeWerte.Waren; i++)
+        {
+            Sim.S.Vorrat[i] = 500;
+        }
+        Sim.Aufdecken(AeKarte.Lager, 30);
+        if (_aus.Length == 0)
+        {
+            GetViewport().Disable3D = true;
+        }
+        _spiel.Pausiert = true;
+        var leute = Sim.S.Leute.Where(p => p.Beruf == Beruf.Arbeiter).Take(2).ToList();
+        for (var i = 0; i < leute.Count; i++)
+        {
+            leute[i].Pos = Sim.Karte.Auf(AeKarte.Lager + new Vector3(-3 + (i * 6), 0, 7));
+            leute[i].Halten = leute[i].Pos;
+        }
+        var mitte = AeKarte.Lager + new Vector3(0, 0, 8);
+        await Schauen(mitte, 24);
+        // 1. waehlen, Befehl, dazu waehlen, aufheben, Rahmen
+        await Tippen(Schirm(leute[0].Pos));
+        Pruefen("Tippen waehlt eine Person", _spiel.Bild.Auswahl.SetEquals([leute[0].Id]), string.Join(",", _spiel.Bild.Auswahl), immer: true);
+        var wohin = Sim.Karte.Auf(AeKarte.Lager + new Vector3(2, 0, 12));
+        await Tippen(Schirm(wohin, 0));
+        Pruefen("danach Tippen gibt den Befehl, Auswahl bleibt", leute[0].Tun == Tun.Geht && AeSim.Flach(leute[0].ZielPos, wohin) < 2 && _spiel.Bild.Auswahl.Count == 1, $"{leute[0].Tun}, {_spiel.Bild.Auswahl.Count} gewaehlt");
+        _spiel.Bild.Auswahl.Clear();
+        await Tippen(Schirm(leute[0].Pos));
+        var dazu = await TippKnopf("Dazu wählen");
+        await Bild("Finger_Auswahl");
+        await Tippen(Schirm(leute[1].Pos));
+        Pruefen("„Dazu waehlen“ nimmt eine zweite Person dazu", dazu && _spiel.Bild.Auswahl.IsSupersetOf(leute.Select(p => p.Id)), string.Join(",", _spiel.Bild.Auswahl));
+        var weg = await TippKnopf("Auswahl aufheben");
+        Pruefen("„Auswahl aufheben“", weg && _spiel.Bild.Auswahl.Count == 0, $"Knopf {weg}, {_spiel.Bild.Auswahl.Count} gewaehlt", immer: true);
+        var (a, b) = (Schirm(leute[0].Pos), Schirm(leute[1].Pos));
+        var r = new Rect2(a, Vector2.Zero).Expand(b).Grow(40);
+        _spiel.Bild.Auswahl.Clear();
+        await Tipp(0, r.Position, true);
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        var t0 = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - t0 < 500)
+        {
+            await Bilder(1);
+        }
+        await Ziehen((r.Position, r.End));
+        await Tipp(0, r.End, false);
+        Pruefen("lange halten und ziehen waehlt mehrere", _spiel.Bild.Auswahl.IsSupersetOf(leute.Select(p => p.Id)), $"{_spiel.Bild.Auswahl.Count} gewaehlt", immer: true);
+        // 2. Karte
+        await TippKnopf("Auswahl aufheben");
+        await Schauen(mitte, 24);
+        var m = GetViewport().GetVisibleRect().Size / 2;
+        var f = st.Fokus;
+        await Tipp(0, m, true);
+        await Ziehen((m, m + new Vector2(-150, 0)));
+        await Tipp(0, m + new Vector2(-150, 0), false);
+        Pruefen("ein Finger schiebt die Karte", st.Fokus.X - f.X > 2, $"{st.Fokus - f}", immer: true);
+        var z0 = st.ZielAbstand;
+        await Zwei((m + new Vector2(-50, 0), m + new Vector2(-150, 0)), (m + new Vector2(50, 0), m + new Vector2(150, 0)));
+        Pruefen("zwei Finger auseinander: naeher", st.ZielAbstand < z0 - 5, $"{z0:0} -> {st.ZielAbstand:0}", immer: true);
+        for (var i = 0; i < 2; i++)
+        {
+            await Zwei((m + new Vector2(-240, 0), m + new Vector2(-50, 0)), (m + new Vector2(240, 0), m + new Vector2(50, 0)));
+        }
+        Pruefen("zwei Finger zusammen: bis zur ganzen Karte", st.ZielAbstand > 80, $"{st.ZielAbstand:0}", immer: true);
+        var (dr, ne) = (st.Dreh, st.Neigung);
+        await Zwei((m + new Vector2(-100, 0), m + new Vector2(-70, -70)), (m + new Vector2(100, 0), m + new Vector2(70, 70)));
+        Pruefen("zwei Finger verdrehen: Karte dreht", Mathf.Abs(st.Dreh - dr) > 30, $"{dr:0} -> {st.Dreh:0}");
+        await Zwei((m + new Vector2(-100, 0), m + new Vector2(-100, -100)), (m + new Vector2(100, 0), m + new Vector2(100, -100)));
+        Pruefen("zwei Finger gemeinsam hoch: Karte neigt", Mathf.Abs(st.Neigung - ne) > 10, $"{ne:0} -> {st.Neigung:0}");
+        (st.Dreh, st.Neigung) = (dr, ne);
+        // 3. bauen
+        var bauen = await TippKnopf("Bauen") && await TippKnopf("Handwerk") && await TippKnopf("Sägewerk (");
+        var platz = Platz(GebArt.Saegewerk, AeKarte.Lager + new Vector3(-9, 0, 8));
+        await Schauen(platz, 26);
+        await Tipp(0, m + new Vector2(150, 60), true);
+        await Ziehen((m + new Vector2(150, 60), Schirm(platz, 0)));
+        var nochNicht = Sim.S.Gebaeude.All(g => g.Art != GebArt.Saegewerk);
+        await Bild("Finger_Setzen");
+        await Tipp(0, Schirm(platz, 0), false);
+        var werk = Sim.S.Gebaeude.FirstOrDefault(g => g.Art == GebArt.Saegewerk);
+        Pruefen("Vorschau mit dem Finger ziehen, Loslassen setzt", bauen && nochNicht && werk is not null && AeSim.Flach(werk.Pos, platz) < 1, $"Menue {bauen}, vorher nichts {nochNicht}, {(werk is null ? "nichts gesetzt" : $"{AeSim.Flach(werk.Pos, platz):0.0} m daneben")}");
+        await TippKnopf("Abbrechen");
+        if (Knoepfe().All(k => !k.Text.StartsWith("Leute", StringComparison.Ordinal)))
+        {
+            await TippKnopf("Bauen");
+        }
+        await TippKnopf("Leute");
+        await TippKnopf("Zelt (");
+        await TippKnopf("Mehrere setzen");
+        for (var k = 0; k < 2; k++)
+        {
+            var q = Platz(GebArt.Zelt, AeKarte.Lager + new Vector3(8 + (k * 5), 0, 9));
+            await Schauen(q, 26);
+            await Tippen(Schirm(q, 0));
+        }
+        var zelte = Sim.S.Gebaeude.Count(g => g.Art == GebArt.Zelt);
+        Pruefen("„Mehrere setzen“ baut hintereinander", zelte == 2, $"{zelte} Zelte", immer: true);
+        var ab = await TippKnopf("Abbrechen");
+        Pruefen("„Abbrechen“ beendet das Setzen", ab && !st.TippenWaehlt, $"{ab}", immer: true);
+        if (Knoepfe().All(k => !k.Text.StartsWith("Schutz", StringComparison.Ordinal)))
+        {
+            await TippKnopf("Bauen");
+        }
+        await TippKnopf("Schutz");
+        await TippKnopf("Palisade (");
+        var m0 = Platz(GebArt.Palisade, AeKarte.Lager + new Vector3(-6, 0, 16), 2, 6);
+        await Schauen(m0 + new Vector3(4, 0, 0), 26);
+        await Tippen(Schirm(m0, 0));
+        await Tippen(Schirm(Sim.Karte.Auf(m0 + new Vector3(8, 0, 0)), 0));
+        var stuecke = Sim.S.Gebaeude.Count(g => g.Art == GebArt.Palisade);
+        Pruefen("Mauer als Linie", stuecke >= 2, $"{stuecke} Stuecke");
+        // 4. Knoepfe
+        await TippKnopf("Schließen");
+        await Schauen(Sim.Lager!.Pos, 26);
+        await Tippen(Schirm(Sim.Lager.Pos, 1));
+        var n = Sim.S.Ausbildung.Count;
+        await TippKnopf("Arbeiter");
+        Pruefen("Lager antippen und anwerben", Sim.S.Ausbildung.Count > n, $"{Sim.S.Ausbildung.Count} in Ausbildung", immer: true);
+        Pruefen("Tippen auf einen Knopf trifft nicht die Karte", _spiel.Bild.GewaehltesGebaeude == Sim.Lager.Id, $"{_spiel.Bild.GewaehltesGebaeude}", immer: true);
+        await TippKnopf("Feldbuch");
+        var buch = _spiel.Oberflaeche.FeldbuchOffen;
+        await TippKnopf("Schließen");
+        Pruefen("Feldbuch auf und zu", buch && !_spiel.Oberflaeche.FeldbuchOffen, $"{buch}", immer: true);
+        var held = Sim.HeldVon(Beruf.Kartografin)!;
+        await TippKnopf("Spähen");
+        Pruefen("Spaehen", held.Faehigkeit > 0, $"Wartezeit {held.Faehigkeit:0}", immer: true);
+        var pause = _spiel.Pausiert;
+        await TippKnopf("Pause");
+        Pruefen("Pause-Knopf", _spiel.Pausiert != pause, "", immer: true);
+        await TippKnopf("Übersicht");
+        var offen = _spiel.Oberflaeche.PauseOffen;
+        await Bild("Finger_Uebersicht");
+        await TippKnopf("Weiter");
+        Pruefen("Uebersicht auf und mit „Weiter“ zu", offen && !_spiel.Oberflaeche.PauseOffen, $"{offen}", immer: true);
+    }
+
     // ---------------- ARK-80: Geisterachse eines ausgeschalteten Controllers
     private async Task Geisterachse()
     {
         var st = _spiel.Steuerung;
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        ArkadeEingabe.OhneAchsenwache = _gegen;
         await Bilder(5);
         // wie der ausgeschaltete Xbox Elite 2: das Geraet meldet einmal einen Wert und dann nichts mehr; Godot behaelt ihn
-        foreach (var (achse, wert) in new[] { (JoyAxis.RightX, 0.45f), (JoyAxis.LeftX, 0.3f), (JoyAxis.TriggerLeft, 0.2f) })
+        foreach (var (achse, wert) in new[] { (JoyAxis.RightX, 0.45f), (JoyAxis.LeftX, 0.3f), (JoyAxis.TriggerLeft, 0.4f) })
         {
             Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = wert });
         }
@@ -745,6 +1188,14 @@ public sealed partial class AeSpielprobe : Node
         }
         Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = false });
         var links = vor.X - st.Fokus.X;
-        Pruefen("Taste A schiebt die Ansicht nach links", links > 2, $"{links:0.00} m nach links");
+        Pruefen("Taste A schiebt die Ansicht nach links", links > 2, $"{links:0.00} m nach links", immer: true);
+        // derselbe Stick, jetzt wirklich bewegt, muss danach gelten
+        var z0 = st.Zeiger;
+        Stick(JoyAxis.LeftX, JoyAxis.LeftY, Vector2.Zero);
+        await Bilder(3);
+        Stick(JoyAxis.LeftX, JoyAxis.LeftY, new Vector2(-1, 0));
+        await Bilder(10);
+        Stick(JoyAxis.LeftX, JoyAxis.LeftY, Vector2.Zero);
+        Pruefen("echter Stick wirkt danach", st.ControllerZeiger && st.Zeiger.X < z0.X - 20, $"{z0.X:0} -> {st.Zeiger.X:0}", immer: true);
     }
 }

@@ -40,6 +40,12 @@ public partial class Aeterna : ArkadeSpiel
         ArkadeEingabe.Taste(ArkadeBelegung.Kraft2, "E");
         ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "Back");
         ArkadeEingabe.Knopf(ArkadeBelegung.Karte, "LS");
+        // Controller wie die Maus (ARK-86): Steuerkreuz fuer Baumenue, Feldbuch und „ins Licht“, LB = Umschalt, rechter Stick gedrueckt = drehen
+        ArkadeEingabe.Knopf(ArkadeBelegung.Kraefte, "Hoch");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Kraft2, "Runter");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Ausruestung, "Rechts");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Stehen, "LB");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Waffe, "RS");
         // Maus: links waehlen, rechts Befehl (die Steuerung liest die Maus selbst und nimmt bei diesen Aufgaben nur Controller-Knoepfe;
         // hier stehen sie, damit die Starttafel die echte Belegung zeigt: Maussymbol statt Taste F)
         ArkadeEingabe.MausTaste(ArkadeBelegung.Handeln, MouseButton.Left);
@@ -63,10 +69,10 @@ public partial class Aeterna : ArkadeSpiel
         Steuerung = new AeSteuerung { Name = "Steuerung" };
         AddChild(Steuerung);
         Steuerung.Einrichten(Sim, Bild);
+        Steuerung.Geraet = Geraet;
         Oberflaeche = new AeOberflaeche { Name = "Oberflaeche" };
         AddChild(Oberflaeche);
         Oberflaeche.Aufbauen(Sim, Bild, Kontext.Touch);
-        Steuerung.AufOberflaeche = Oberflaeche.Auf;
         _ton = new AeTon(Kontext.Ton) { Name = "Ton" };
         AddChild(_ton);
         Verbinden();
@@ -142,6 +148,19 @@ public partial class Aeterna : ArkadeSpiel
             Steuerung.TippenWaehlt = true;
         };
         Oberflaeche.Faehigkeit = Faehigkeit;
+        Oberflaeche.Mehrere = an =>
+        {
+            Steuerung.Mehrere = an ?? Steuerung.Mehrere;
+            return Steuerung.Mehrere;
+        };
+        Oberflaeche.Pausieren = () => Pausiert = !Pausiert;
+        Oberflaeche.Menue = () => PauseMenue(true);
+        Oberflaeche.AuswahlWeg = () =>
+        {
+            Bild.Auswahl.Clear();
+            Bild.GewaehltesGebaeude = Bild.GewaehltesWesen = -1;
+            Steuerung.Mehrere = false;
+        };
         Oberflaeche.Weiter = () => PauseMenue(false);
         Oberflaeche.AmMorgen = () =>
         {
@@ -169,6 +188,7 @@ public partial class Aeterna : ArkadeSpiel
         new("Führe die Expedition zum Obelisken", [], "Lager bauen, sammeln, Brücke bauen, nachts ins Licht"),
         new("Wählen", [ArkadeBelegung.Handeln], touch ? "tippen, lange halten und ziehen für mehrere" : "ziehen für mehrere"),
         new("Befehl", [ArkadeBelegung.Laterne], touch ? "danach tippen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
+        new("Baumenü", [ArkadeBelegung.Kraefte]),
         new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
         new("Übersicht", [ArkadeBelegung.Pause]),
     ];
@@ -304,7 +324,7 @@ public partial class Aeterna : ArkadeSpiel
             {
                 Oberflaeche.FeldbuchZeigen();
             }
-            else if (e.IsActionPressed(ArkadeBelegung.Kraefte) && e is InputEventKey)
+            else if (e.IsActionPressed(ArkadeBelegung.Kraefte))
             {
                 if (_baut is not null)
                 {
@@ -337,6 +357,7 @@ public partial class Aeterna : ArkadeSpiel
         _baut = null;
         _palisadeAnfang = null;
         Steuerung.TippenWaehlt = false;
+        Steuerung.Mehrere = false;
         Bild.Vorschau(null, Vector3.Zero, 0, false);
     }
 
@@ -346,8 +367,7 @@ public partial class Aeterna : ArkadeSpiel
         {
             return;
         }
-        var zeiger = Steuerung.ControllerZeiger ? Steuerung.Zeiger : GetViewport().GetMousePosition();
-        if (Steuerung.Boden(zeiger) is not { } p)
+        if (Steuerung.Boden(Steuerung.ZeigerJetzt) is not { } p)
         {
             return;
         }
@@ -383,7 +403,7 @@ public partial class Aeterna : ArkadeSpiel
             }
             Sim.Bauplan(a, t.Boden, _bauDreh);
             _ton.Spielen("bauplan");
-            if (!Input.IsKeyPressed(Key.Shift))
+            if (!Steuerung.Dazu)
             {
                 Abbrechen();
             }
@@ -464,7 +484,8 @@ public partial class Aeterna : ArkadeSpiel
         switch (teile[0])
         {
             case "spaehen":
-                var ziel = Steuerung.Boden(Steuerung.ControllerZeiger ? Steuerung.Zeiger : GetViewport().GetMousePosition()) ?? Steuerung.Fokus;
+                // ueber den Knopf ausgeloest: dorthin, wo die Ansicht steht (unter dem Knopf selbst liegt kein gemeinter Ort)
+                var ziel = GetViewport().GuiGetHoveredControl() is BaseButton ? Steuerung.Fokus : Steuerung.Boden(Steuerung.ZeigerJetzt) ?? Steuerung.Fokus;
                 grund = Sim.Spaehen(ziel);
                 break;
             case "reparieren":

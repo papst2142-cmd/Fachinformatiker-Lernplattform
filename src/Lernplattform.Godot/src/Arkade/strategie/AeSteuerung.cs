@@ -10,7 +10,7 @@ public readonly record struct Treffer(Vector3 Boden, Person? Person, Gebaeude? G
 /// Kamera und Eingabe (Nico: Maus ist die Hauptsteuerung am PC, Tasten zusaetzlich, Controller gleichwertig, Tablet mit dem Finger).
 /// Linke Maustaste waehlt (Rahmen ziehen fuer mehrere), rechte gibt den Befehl. Controller: linker Stick fuehrt einen Zeiger, A waehlt,
 /// X gibt den Befehl, rechter Stick schiebt die Karte. Finger: tippen waehlt bzw. gibt den Befehl, ziehen schiebt, zwei Finger zoomen,
-/// lange halten und ziehen = Rahmen. Alles ueber die Aktionen der Arkade-Grundlage.
+/// drehen und neigen, lange halten und ziehen = Rahmen; beim Bauen folgt die Vorschau dem Finger, Loslassen setzt. Alles ueber die Aktionen der Arkade-Grundlage.
 /// </summary>
 public sealed partial class AeSteuerung : Node
 {
@@ -21,7 +21,6 @@ public sealed partial class AeSteuerung : Node
     public float ZielAbstand = 34;
     public Vector2 Zeiger;
     public bool ControllerZeiger;
-    public Func<Vector2, bool>? AufOberflaeche;
     public event Action<Treffer, bool>? Klick;
     public event Action<Treffer>? Befehl;
     public event Action<Rect2>? RahmenFertig;
@@ -32,7 +31,11 @@ public sealed partial class AeSteuerung : Node
     private float _fingerAbstand;
     private double _fingerZeit;
     private Vector2 _fingerStart;
-    private bool _fingerGezogen, _fingerRahmen;
+    private float _fingerWinkel;
+    private bool _fingerGezogen, _fingerRahmen, _fingerZwei;
+
+    /// <summary>Der Finger liegt gerade auf der Karte (oder es ist keiner im Spiel).</summary>
+    public Vector2? FingerOrt => _finger.Count == 1 ? _finger.Values.First() : null;
 
     public void Einrichten(AeSim sim, AeBild bild)
     {
@@ -62,8 +65,19 @@ public sealed partial class AeSteuerung : Node
         var d = (float)delta;
         // Karte schieben: Tasten (WASD, Pfeile), rechter Stick, Bildrand mit der Maus
         var schub = new Vector2(
-            Input.GetActionStrength(ArkadeBelegung.Rechts) - Input.GetActionStrength(ArkadeBelegung.Links) + Input.GetActionStrength(ArkadeBelegung.ZielRechts) - Input.GetActionStrength(ArkadeBelegung.ZielLinks),
-            Input.GetActionStrength(ArkadeBelegung.Runter) - Input.GetActionStrength(ArkadeBelegung.Hoch) + Input.GetActionStrength(ArkadeBelegung.ZielRunter) - Input.GetActionStrength(ArkadeBelegung.ZielHoch));
+            Input.GetActionStrength(ArkadeBelegung.Rechts) - Input.GetActionStrength(ArkadeBelegung.Links),
+            Input.GetActionStrength(ArkadeBelegung.Runter) - Input.GetActionStrength(ArkadeBelegung.Hoch));
+        // rechter Stick (und Pfeiltasten) ueber die gemeinsame Eingabe: schiebt die Karte; gedrueckt gehalten dreht und neigt er sie wie die mittlere Maustaste
+        var rechts = ArkadeEingabe.Ziel();
+        if (Input.IsActionPressed(ArkadeBelegung.Waffe) && !AlterControllerFuerProbe)
+        {
+            Dreh -= rechts.X * 110 * d;
+            Neigung = Mathf.Clamp(Neigung - (rechts.Y * 45 * d), 35, 80);
+        }
+        else
+        {
+            schub += new Vector2(rechts.X, -rechts.Y);
+        }
         var groesse = GetViewport().GetVisibleRect().Size;
         var maus = GetViewport().GetMousePosition();
         if (!ControllerZeiger && DisplayServer.WindowIsFocused() && _finger.Count == 0 && maus.X >= 0 && maus.Y >= 0 && maus.X < groesse.X && maus.Y < groesse.Y && Rand)
@@ -78,20 +92,27 @@ public sealed partial class AeSteuerung : Node
             Schieben(schub.LimitLength(1.4f) * Abstand * 0.9f * d);
         }
         // Zoom: Abzuege am Controller
-        var zoom = Input.GetActionStrength(ArkadeBelegung.Ausweichen) - Input.GetActionStrength(ArkadeBelegung.Schiessen);
-        if (Mathf.Abs(zoom) > 0.05f)
+        var zoom = ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.Ausweichen)) - ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.Schiessen));
+        if (zoom != 0)
         {
             ZielAbstand = Mathf.Clamp(ZielAbstand * (1 + (zoom * d * 1.2f)), 14, 110);
         }
         // Zeiger des Controllers (linker Stick)
         var stick = new Vector2(
-            Input.GetActionStrength(ArkadeBelegung.StickRechts) - Input.GetActionStrength(ArkadeBelegung.StickLinks),
-            Input.GetActionStrength(ArkadeBelegung.StickRunter) - Input.GetActionStrength(ArkadeBelegung.StickHoch));
-        if (stick.LengthSquared() > 0.02f)
+            ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.StickRechts) - Input.GetActionRawStrength(ArkadeBelegung.StickLinks)),
+            ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.StickRunter) - Input.GetActionRawStrength(ArkadeBelegung.StickHoch)));
+        if (stick.LengthSquared() > 0)
         {
             ControllerZeiger = true;
-            Zeiger = (Zeiger + (stick * 900 * d)).Clamp(Vector2.Zero, groesse);
+            // wenig Ausschlag = langsam und genau, voller Ausschlag = schnell
+            Zeiger = (Zeiger + (stick * stick.LimitLength(1).Length() * 1000 * d)).Clamp(Vector2.Zero, groesse - Vector2.One);
+            AlsMaus(new InputEventMouseMotion { Position = Zeiger, GlobalPosition = Zeiger, ButtonMask = _gedrueckt ? MouseButtonMask.Left : 0 });
         }
+        while (_knoepfe.TryDequeue(out var k))
+        {
+            AlsMaus(k);
+        }
+        _zeigerBild.Zeigen(ControllerZeiger && !AlterControllerFuerProbe, Zeiger);
         Abstand = Mathf.Lerp(Abstand, ZielAbstand, Mathf.Min(1, d * 10));
         Kamera();
         if (_rahmenStart is { } a)
@@ -103,7 +124,8 @@ public sealed partial class AeSteuerung : Node
     /// <summary>Bildrand schiebt die Karte (aus beim Testen ohne Fenster).</summary>
     public bool Rand { get; set; } = true;
 
-    private Vector2 ZeigerJetzt => ControllerZeiger ? Zeiger : GetViewport().GetMousePosition();
+    /// <summary>Wo gerade gezeigt wird: Finger auf der Karte, Zeiger des Controllers oder Maus.</summary>
+    public Vector2 ZeigerJetzt => FingerOrt ?? (ControllerZeiger ? Zeiger : GetViewport().GetMousePosition());
 
     public void Schieben(Vector2 s)
     {
@@ -116,12 +138,15 @@ public sealed partial class AeSteuerung : Node
     {
         switch (e)
         {
+            // aus Fingern erzeugte Mausereignisse: der Finger selbst ist schon ausgewertet, sonst zaehlt jedes Tippen doppelt
+            case InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation } when !_alsMaus && !AlterFingerFuerProbe:
+                break;
             case InputEventMouseButton mb:
-                ControllerZeiger = false;
+                ControllerZeiger &= _alsMaus;
                 Maustaste(mb);
                 break;
             case InputEventMouseMotion mm:
-                ControllerZeiger = false;
+                ControllerZeiger &= _alsMaus;
                 if (_mitte)
                 {
                     Dreh -= mm.Relative.X * 0.3f;
@@ -135,16 +160,31 @@ public sealed partial class AeSteuerung : Node
                 Ziehen(sd);
                 break;
             default:
-                if (e.IsActionPressed(ArkadeBelegung.Handeln) && e is InputEventJoypadButton)
+                if (e is not InputEventJoypadButton)
                 {
-                    // Controller A: wie linke Maustaste am Zeiger (auch auf Knoepfen der Oberflaeche)
-                    ControllerKlick(MouseButton.Left);
+                    break;
                 }
-                else if (e.IsActionPressed(ArkadeBelegung.Laterne) && e is InputEventJoypadButton)
+                // A = linke Maustaste (auch halten und ziehen), X = rechte; LB gehalten = Umschalt (dazu waehlen, mehrere bauen)
+                if (e.IsActionPressed(ArkadeBelegung.Handeln))
                 {
-                    Befehl?.Invoke(Unter(Zeiger));
+                    _gedrueckt = true;
+                    Knopf(MouseButton.Left, true);
+                    if (AlterControllerFuerProbe)
+                    {
+                        Knopf(MouseButton.Left, false);
+                    }
                 }
-                else if (e.IsActionPressed(ArkadeBelegung.Zurueck) && e is InputEventJoypadButton)
+                else if (e.IsActionReleased(ArkadeBelegung.Handeln))
+                {
+                    _gedrueckt = false;
+                    Knopf(MouseButton.Left, false);
+                }
+                else if (e.IsActionPressed(ArkadeBelegung.Laterne))
+                {
+                    Knopf(MouseButton.Right, true);
+                    Knopf(MouseButton.Right, false);
+                }
+                else if (e.IsActionPressed(ArkadeBelegung.Zurueck))
                 {
                     Abbruch?.Invoke();
                 }
@@ -152,16 +192,50 @@ public sealed partial class AeSteuerung : Node
         }
     }
 
-    private void ControllerKlick(MouseButton taste)
+    // ---------------- Controller (Nico 27.12.2026, Weisung ARK-86: so gut wie die Maus)
+    // Der Zeiger des Controllers schickt echte Mausereignisse durch denselben Weg wie die Maus: Knoepfe, Tipps, Rahmen und Klicks in die
+    // Karte haben damit nur eine Umsetzung, und nichts, was die Maus kann, fehlt dem Controller.
+    private readonly Queue<InputEventMouseButton> _knoepfe = new();
+    private readonly AeZeiger _zeigerBild = new();
+    private bool _alsMaus, _gedrueckt;
+    public ArkadeGeraet? Geraet { get; set; }
+
+    /// <summary>Gegenprobe ARK-86: Zeiger unsichtbar, kein Ziehen, kein Dazuwaehlen, kein Drehen (Stand TP1).</summary>
+    public bool AlterControllerFuerProbe { get; set; }
+
+    /// <summary>Umschalt an der Tastatur oder LB am Controller.</summary>
+    public bool Dazu => (Input.IsActionPressed(ArkadeBelegung.Stehen) || Mehrere) && !AlterControllerFuerProbe;
+
+    /// <summary>Knopf „Mehrere“ fuer den Finger: wirkt wie gehaltenes Umschalt.</summary>
+    public bool Mehrere { get; set; }
+
+    /// <summary>Gegenprobe ARK-86a: Finger wie in TP1 (erzeugte Mausereignisse zaehlen mit, kein Drehen, keine Vorschau).</summary>
+    public bool AlterFingerFuerProbe { get; set; }
+
+    public Rect2? ZeigerRahmen => _zeigerBild.Visible ? new Rect2(_zeigerBild.Position, _zeigerBild.Size) : null;
+
+    public override void _Ready()
     {
-        if (AufOberflaeche?.Invoke(Zeiger) == true)
-        {
-            Input.WarpMouse(Zeiger);
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = taste, Pressed = true, Position = Zeiger, GlobalPosition = Zeiger });
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = taste, Pressed = false, Position = Zeiger, GlobalPosition = Zeiger });
-            return;
-        }
-        Klick?.Invoke(Unter(Zeiger), false);
+        var ebene = new CanvasLayer { Layer = 60 };
+        AddChild(ebene);
+        ebene.AddChild(_zeigerBild);
+    }
+
+    private void Knopf(MouseButton taste, bool unten)
+    {
+        ControllerZeiger = true;
+        _knoepfe.Enqueue(new InputEventMouseButton { ButtonIndex = taste, Pressed = unten, Position = Zeiger, GlobalPosition = Zeiger, ShiftPressed = Dazu, ButtonMask = unten && taste == MouseButton.Left ? MouseButtonMask.Left : 0 });
+    }
+
+    private void AlsMaus(InputEventMouse e)
+    {
+        _alsMaus = true;
+        // Das Spiel wird weiter mit dem Controller bedient: die Geraete-Anzeige soll diese Mausereignisse nicht fuer eine echte Maus halten.
+        // (Godots Kennung fuer erzeugte Ereignisse geht dafuer nicht, Knoepfe der Oberflaeche nehmen sie nicht an.)
+        Geraet?.SetProcessInput(false);
+        GetViewport().PushInput(e, inLocalCoords: true);
+        Geraet?.SetProcessInput(true);
+        _alsMaus = false;
     }
 
     private void Maustaste(InputEventMouseButton mb)
@@ -210,12 +284,14 @@ public sealed partial class AeSteuerung : Node
             _finger[st.Index] = st.Position;
             if (_finger.Count == 1)
             {
-                (_fingerStart, _fingerZeit, _fingerGezogen, _fingerRahmen) = (st.Position, Time.GetTicksMsec() / 1000.0, false, false);
+                (_fingerStart, _fingerZeit, _fingerGezogen, _fingerRahmen, _fingerZwei) = (st.Position, Time.GetTicksMsec() / 1000.0, false, false, false);
+                ControllerZeiger = false;
             }
             if (_finger.Count == 2)
             {
                 var p = _finger.Values.ToArray();
-                _fingerAbstand = p[0].DistanceTo(p[1]);
+                (_fingerAbstand, _fingerWinkel, _fingerZwei) = (p[0].DistanceTo(p[1]), (p[1] - p[0]).Angle(), true);
+                _fingerGezogen = true;
             }
             return;
         }
@@ -232,13 +308,19 @@ public sealed partial class AeSteuerung : Node
             RahmenFertig?.Invoke(new Rect2(a, Vector2.Zero).Expand(st.Position));
             return;
         }
+        // beim Bauen: Finger setzen zeigt die Vorschau, ziehen verschiebt sie, loslassen setzt
+        if (TippenWaehlt && !_fingerZwei && !AlterFingerFuerProbe)
+        {
+            Klick?.Invoke(Unter(st.Position), Dazu);
+            return;
+        }
         if (!_fingerGezogen)
         {
             // Tippen: auf eigene Leute = waehlen, sonst Befehl an die Auswahl (oder waehlen, wenn nichts gewaehlt ist)
             var t = Unter(st.Position);
             if (t.Person is not null || _bild.Auswahl.Count == 0 || TippenWaehlt)
             {
-                Klick?.Invoke(t, false);
+                Klick?.Invoke(t, Dazu);
             }
             else
             {
@@ -262,8 +344,27 @@ public sealed partial class AeSteuerung : Node
                 ZielAbstand = Mathf.Clamp(ZielAbstand * _fingerAbstand / ab, 14, 110);
             }
             _fingerAbstand = ab;
-            Schieben(-sd.Relative * Abstand / 900 * 0.5f);
+            if (AlterFingerFuerProbe || TippenWaehlt)
+            {
+                // beim Bauen gehoert ein Finger der Vorschau: die Karte schieben dann zwei
+                Schieben(-sd.Relative * Abstand / 900 * 0.5f);
+            }
+            if (!AlterFingerFuerProbe)
+            {
+                // wie bei Landkarten ueblich: verdrehen dreht, beide Finger gemeinsam hoch oder runter neigt
+                var w = (p[1] - p[0]).Angle();
+                Dreh += Mathf.RadToDeg(Mathf.AngleDifference(_fingerWinkel, w));
+                _fingerWinkel = w;
+                if (!TippenWaehlt)
+                {
+                    Neigung = Mathf.Clamp(Neigung + (sd.Relative.Y * 0.1f), 35, 80);
+                }
+            }
             _fingerGezogen = true;
+            return;
+        }
+        if (TippenWaehlt && !AlterFingerFuerProbe)
+        {
             return;
         }
         if (!_fingerGezogen && sd.Position.DistanceTo(_fingerStart) > 14)
