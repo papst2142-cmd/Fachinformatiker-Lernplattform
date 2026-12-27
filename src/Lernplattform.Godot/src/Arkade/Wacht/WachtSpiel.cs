@@ -457,9 +457,21 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             var (boden, gegner) = _bild.Unter(e.Klick && _klickOrt is { } k ? k : _rahmen.GetLocalMousePosition());
             return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(ArkadeBelegung.Stehen) };
         }
-        var ziel = ArkadeEingabe.Ziel();
-        return e with { Klick = false, Halten = false, Schlag = _haelt || e.Klick, Richtung = ziel.Length() > 0.3f ? Halle(ziel) : null };
+        var ziel = OhneZielstick ? Vector2.Zero : ArkadeEingabe.Ziel();
+        var schlag = _haelt || e.Klick;
+        return e with { Klick = false, Halten = false, Schlag = schlag, Richtung = ziel.Length() > 0.3f ? Zielrichtung(ziel) : schlag && ImVisier(2.4f, 70) is { } g ? g.Ort - _welt.Ort : null };
     }
+
+    /// <summary>
+    /// Rechter Stick (x nach rechts, y nach oben): die Richtung am Boden, die im Bild genau so aussieht wie der Stick steht. Die Kamera schaut schraeg
+    /// herab und staucht das Bild in der Hoehe, ohne Ausgleich zielte man bei schraegem Stick am Gegner vorbei (Weisung ARK-86).
+    /// </summary>
+    private NVec Zielrichtung(Vector2 stick) => Halle(new Vector2(stick.X, stick.Y / _bild.Stauchung));
+
+    /// <summary>Der naechste Gegner vor dem Helden (Meter, Grad zu jeder Seite des Blicks): den schlaegt er ohne rechten Stick, und dessen Leben zeigt die Anzeige.</summary>
+    private Aschling? ImVisier(float weit, float winkel) => _welt.Gegner
+        .Where(g => NVec.Distance(g.Ort, _welt.Ort) is > 0.01f and var d && d < weit && NVec.Dot(NVec.Normalize(g.Ort - _welt.Ort), _welt.Blick) > MathF.Cos(Mathf.DegToRad(winkel)))
+        .MinBy(g => NVec.DistanceSquared(g.Ort, _welt.Ort));
 
     public override void _Process(double delta)
     {
@@ -482,7 +494,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (!_laeuft) { return; }
         var unter = _zeiger.Maus && !_ende ? _bild.Unter(_rahmen.GetLocalMousePosition()).Gegner : 0;
         _zeiger.Ueber(unter != 0);
-        _bild.Markiert = _anzeige.Gegner = unter != 0 ? unter : _welt.Ziel;
+        _bild.Markiert = _anzeige.Gegner = unter != 0 ? unter : _zeiger.Maus ? _welt.Ziel : ImVisier(6, 25)?.Nr ?? 0;
         _bild.Zeigen(Math.Clamp(_rest / WachtWelt.Takt, 0, 1), zeit, _zeiger.Maus ? _rahmen.GetLocalMousePosition() : null);
         _anzeige.Zeigen(zeit);
     }

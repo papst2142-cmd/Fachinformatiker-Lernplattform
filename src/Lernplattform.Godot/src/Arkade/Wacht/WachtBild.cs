@@ -362,6 +362,9 @@ public sealed partial class WachtBild : Node3D
         return (new Plane(Vector3.Up, 0).IntersectsRay(von, hin) is { } b ? new NVec(b.X, b.Z) : null, gegner);
     }
 
+    /// <summary>So viel kuerzer sieht ein Meter Boden vom Betrachter weg aus als einer quer (Blick schraeg herab).</summary>
+    public float Stauchung { get; } = MathF.Sin(Mathf.DegToRad(Neigung));
+
     public Vector2 Bildpunkt(Vector3 ort) => Kamera.UnprojectPosition(ort);
 
     public Vector3? Figurenort(int nr) => _figuren.TryGetValue(nr, out var f) ? f.Position : null;

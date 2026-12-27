@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
@@ -332,6 +333,15 @@ public sealed partial class WachtTafel : Control
             w.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             w.CustomMinimumSize = new Vector2(G(260), 0);
             v.AddChild(w);
+            // Godot sucht den Nachbarn nach Abstand und spraenge vom Mann nach rechts auf Weiter: die Reihe steht fest
+            var figuren = h.GetChildren().OfType<Button>().ToArray();
+            for (var i = 0; i < figuren.Length; i++)
+            {
+                figuren[i].FocusNeighborLeft = figuren[i].GetPathTo(figuren[Math.Max(0, i - 1)]);
+                figuren[i].FocusNeighborRight = figuren[i].GetPathTo(figuren[Math.Min(figuren.Length - 1, i + 1)]);
+                figuren[i].FocusNeighborBottom = figuren[i].GetPathTo(w);
+            }
+            w.FocusNeighborTop = w.GetPathTo(figuren[gewaehlt]);
             v.AddChild(Fuss(fuss, 18));
         };
         _neu();

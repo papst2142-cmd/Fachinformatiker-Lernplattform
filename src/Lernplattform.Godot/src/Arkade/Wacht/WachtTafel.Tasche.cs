@@ -190,6 +190,16 @@ public sealed partial class WachtTafel
                     k.Position = new Vector2(G(x + (i * 44)), G(130));
                     figur.AddChild(k);
                 }
+                // die kleinen Fassungen liegen dicht beisammen, Godots Suche liesse die mittleren aus: ihre Reihe und die Plaetze darueber und darunter stehen fest
+                var (oben, unten) = schwert ? (alle["platz_Waffe"], alle["platz_Haende"]) : (alle["platz_Laterne"], alle["platz_Ring"]);
+                var reihe = Enumerable.Range(0, fassung.Length).Select(i => alle[$"fassung_{schwert}_{i}"]).ToArray();
+                for (var i = 0; i < reihe.Length; i++)
+                {
+                    (reihe[i].FocusNeighborTop, reihe[i].FocusNeighborBottom) = (reihe[i].GetPathTo(oben), reihe[i].GetPathTo(unten));
+                    if (i > 0) { reihe[i].FocusNeighborLeft = reihe[i].GetPathTo(reihe[i - 1]); }
+                    if (i < reihe.Length - 1) { reihe[i].FocusNeighborRight = reihe[i].GetPathTo(reihe[i + 1]); }
+                }
+                if (reihe.Length > 0) { (oben.FocusNeighborBottom, unten.FocusNeighborTop) = (oben.GetPathTo(reihe[0]), unten.GetPathTo(reihe[0])); }
             }
             h.AddChild(figur);
 

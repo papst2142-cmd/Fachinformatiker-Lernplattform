@@ -37,7 +37,8 @@ public sealed partial class WachtZeiger : Node
             case InputEventMouseMotion m when m.Relative != Vector2.Zero: Setzen(true); break;
             case InputEventMouseButton { Pressed: true }: Setzen(true); break;
             case InputEventJoypadButton { Pressed: true }: Setzen(false); break;
-            case InputEventJoypadMotion j when j.Axis <= JoyAxis.RightY && Math.Abs(j.AxisValue) > StickBewegt: Setzen(false); break;
+            // eine stehende Achse, die niemand bewegt hat, schaltet nicht um (ARK-80)
+            case InputEventJoypadMotion j when ArkadeEingabe.AchseGesehen(j) && j.Axis <= JoyAxis.RightY && Math.Abs(j.AxisValue) > StickBewegt: Setzen(false); break;
             case InputEventScreenTouch { Pressed: true }: Setzen(false); break;
         }
     }

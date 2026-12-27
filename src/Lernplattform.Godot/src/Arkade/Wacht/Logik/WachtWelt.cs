@@ -227,6 +227,12 @@ public sealed partial class WachtWelt
         return a;
     }
 
+    /// <summary>Nur zum Pruefen: den Helden an diese Stelle setzen.</summary>
+    internal void HinstellenFuerProbe(Vector2 ort) => Ort = ort;
+
+    /// <summary>Nur zum Pruefen: ein Gegner, der an dieser Stelle wartet.</summary>
+    internal Aschling GegnerFuerProbe(Vector2 ort) => Neu(ort, 0, AschlingTun.Wartet);
+
     public Aschling? Finden(int nr) => nr == 0 ? null : _gegner.Find(g => g.Nr == nr);
 
     private void Melden(WachtArt art, Vector2 ort, int nr = 0, int wert = 0) => _ereignisse.Add(new(art, ort, nr, wert));
