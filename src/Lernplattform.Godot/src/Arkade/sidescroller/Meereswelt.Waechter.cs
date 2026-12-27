@@ -108,7 +108,7 @@ public sealed partial class Meereswelt
             {
                 var wie = friedlich
                     ? new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2).Scaled(Vector3.One * 1.4f), new Vector3(hand.X, hand.Y - 0.23f, hand.Z + 0.85f))
-                    : new Transform3D(new Basis(Vector3.Up, 0.5f) * new Basis(Vector3.Back, 0.9f) * Basis.FromScale(Vector3.One * 1.2f), hand + new Vector3(0, -0.4f, 0.2f));
+                    : Laengs(hand, ell, hand + ((hand - ell).Normalized() * 0.85f), 1.35f);
                 _scharen["w_hand"].Dazu(wie, Colors.White);
                 return;
             }
