@@ -457,7 +457,7 @@ func _schulterwaffe(x: float, i: int, art: String, R: Dictionary) -> void:
 # Jede Waffe an jedem Arm: F zeigt nach -Z, l = Laenge bis zur Handwurzel. hand = Art hat Haende und greift Gewehr und Schwert
 func _armwaffe(F: Transform3D, x: float, s: float, l: float, art: String, i: int, hand: bool) -> void:
 	var name := "arm%d" % i; var kun := b.kn; var hs: float = HANDGROESSE.get(ra, 0.92) * s; var H := F * _an(Vector3(0, 0, -l))
-	if Daten.TEILE.arm.has(art) and Daten.wie(name, art) == "gatling": K("dreh%d" % i, Transform3D(Basis(), F.origin)); b.knochen(kun)
+	if art in ["gatling", "mini", "rotation"]: K("dreh%d" % i, Transform3D(Basis(), F.origin)); b.knochen(kun)
 	match art:
 		"":
 			punkte[name] = H.origin
@@ -536,10 +536,13 @@ func _arm(p: Vector3, x: float, s: float, art: String, i: int) -> void:
 			if spiel: _armwaffe(F, x, s, l2, art, i, true)
 			elif i == 0: _hand(H * _gr(s * 0.92), x, false)
 			else: _fassen(F, l2, x, 0.92 * s, Basis.looking_at(GEWEHRZUG, Vector3(0, 0.3, -1.0)), s * 1.06, "schwer")
-		"crusher", "atlas" when spiel and art not in ["faust", "rotation", "klaue"]: _armwaffe(F, x, s, l2, art, i, true)
-		"crusher": _hydraulikfaust(F, x, s * 1.12, l2)
+		"crusher" when spiel and art != "faust": _armwaffe(F, x, s, l2, art, i, true)
+		"atlas" when spiel and art not in ["rotation", "klaue"]: _armwaffe(F, x, s, l2, art, i, true)
+		"crusher": _hydraulikfaust(F, x, s * 1.12, l2); punkte["arm%d" % i] = F * Vector3(0, 0, -l2 - 1.3 * s)
 		"atlas":
-			if i == 1: _rotationskanone(F, x, s * 1.16)
+			if (art == "rotation") if spiel else i == 1:
+				if spiel: K("dreh%d" % i, Transform3D(Basis(), F.origin)); b.knochen(kun)
+				_rotationskanone(F, x, s * 1.16, "dreh%d" % i if spiel else ""); punkte["arm%d" % i] = F * Vector3(0, 0, -3.4 * s)
 			else: _bergezange(F, x, s * 1.24)
 		"aegis":
 			b.facett(u, [[0.0, Bau.acht(0.26 * s, 0.28 * s, 0.09 * s)], [0.26 * s, Bau.acht(0.36 * s, 0.37 * s, 0.12 * s)], [0.88 * s, Bau.acht(0.32 * s, 0.32 * s, 0.10 * s)], [1.02 * s, Bau.acht(0.24 * s, 0.24 * s, 0.08 * s)]], f2); b.facett(u, [[0.74 * s, Bau.acht(0.345 * s, 0.345 * s, 0.11 * s)], [0.90 * s, Bau.acht(0.335 * s, 0.335 * s, 0.11 * s)]], f1); b.front(F * _an(Vector3(0, 0.38 * s, -0.46 * s), Basis(Vector3.RIGHT, -PI / 2)), [[-0.20 * s, -0.30 * s, 0.05 * s, 0], [0.20 * s, -0.30 * s, 0.05 * s, 0], [0.26 * s, 0.20 * s, 0.05 * s, 0], [-0.26 * s, 0.20 * s, 0.05 * s, 0]], f1)
@@ -566,14 +569,16 @@ func _hydraulikfaust(F: Transform3D, x: float, s: float, l: float) -> void:
 		var g := H * _an(Vector3((q - 1.5) * 0.290, 0, 0)); b.riss(g, [[-0.48, 0.50, 0.130], [-0.88, 0.48, 0.135], [-1.06, 0.30, 0.135], [-1.06, -0.24, 0.135], [-0.88, -0.44, 0.130], [-0.50, -0.44, 0.130]], DK, Bau.METALL)
 		b.front(g * _an(Vector3(0, 0.20, -1.07)), [[-0.10, -0.17, 0.06, 0], [0.10, -0.17, 0.06, 0], [0.10, 0.17, 0.06, 0.05], [-0.10, 0.17, 0.06, 0.05]], ST, 1.0, Bau.METALL); b.front(g * _an(Vector3(0, -0.20, -1.06)), [[-0.09, -0.12, 0.05, 0.05], [0.09, -0.12, 0.05, 0.05], [0.09, 0.12, 0.05, 0], [-0.09, 0.12, 0.05, 0]], GRAU, 1.0, Bau.METALL); b.kasten(g * _an(Vector3(0, 0.50, -0.72)), Vector3(0.20, 0.06, 0.24), f2)
 	b.riss(H * _an(Vector3(-x * 0.62, -0.10, 0), Basis(Vector3.UP, x * 0.14)), [[-0.10, 0.18, 0.12], [-0.60, 0.16, 0.13], [-0.92, 0.0, 0.12], [-0.80, -0.20, 0.12], [-0.14, -0.20, 0.12]], DK, Bau.METALL)
-func _rotationskanone(F: Transform3D, x: float, s: float) -> void:
+func _rotationskanone(F: Transform3D, x: float, s: float, dreh := "") -> void:      # dreh: Knochen, um den sich das Laufbuendel dreht
 	var u := F * _vorn(); b.dreh(u, [[0.01, -0.02 * s], [0.24 * s, 0.0], [0.26 * s, 0.10 * s], [0.46 * s, 0.20 * s], [0.50 * s, 0.50 * s], [0.50 * s, 1.14 * s], [0.42 * s, 1.28 * s], [0.30 * s, 1.30 * s], [0.01, 1.30 * s]], DK, Bau.METALL, 20)
 	b.facett(u, [[0.26 * s, Bau.acht(0.50 * s, 0.50 * s, 0.18 * s)], [0.44 * s, Bau.acht(0.56 * s, 0.56 * s, 0.20 * s)], [0.98 * s, Bau.acht(0.56 * s, 0.56 * s, 0.20 * s)], [1.10 * s, Bau.acht(0.48 * s, 0.48 * s, 0.17 * s)]], f2)
 	b.front(F * _an(Vector3(0, 0.58 * s, -0.70 * s), Basis(Vector3.RIGHT, -PI / 2)), [[-0.30 * s, -0.24 * s, 0.05 * s, 0], [0.30 * s, -0.24 * s, 0.05 * s, 0], [0.26 * s, 0.30 * s, 0.05 * s, 0], [-0.26 * s, 0.30 * s, 0.05 * s, 0]], f1); _gitter(F * _an(Vector3(x * 0.57 * s, 0, -0.70 * s), Basis(Vector3.UP, -x * PI / 2)), 0.36 * s, 0.30 * s, 4)
 	_ring(u, 0.46 * s, 1.20 * s, 0.05 * s, Color(0.70, 0.42, 0.10), Bau.METALL, 22)
+	var kv := b.kn
+	if dreh != "": b.knochen(nr[dreh])
 	for q in 6: var w := TAU * q / 6.0; b.dreh(u * _an(Vector3(cos(w) * 0.27 * s, 0, sin(w) * 0.27 * s)), [[0.095 * s, 1.24 * s], [0.095 * s, 2.72 * s], [0.12 * s, 2.74 * s], [0.12 * s, 2.92 * s], [0.055 * s, 2.92 * s], [0.05 * s, 2.80 * s]], GRAU, Bau.METALL, 10)
 	for q in [1.62, 2.52]: b.dreh(u, [[0.16 * s, (q - 0.06) * s], [0.39 * s, (q - 0.05) * s], [0.40 * s, q * s], [0.39 * s, (q + 0.05) * s], [0.16 * s, (q + 0.06) * s]], DK, Bau.METALL, 20)
-	b.dreh(u, [[0.08 * s, 1.24 * s], [0.08 * s, 2.66 * s], [0.001, 2.70 * s]], ST, Bau.METALL, 10)
+	b.dreh(u, [[0.08 * s, 1.24 * s], [0.08 * s, 2.66 * s], [0.001, 2.70 * s]], ST, Bau.METALL, 10); b.knochen(kv)
 	b.zug(F, [[Vector3(-x * 0.40 * s, 0.30 * s, -0.40 * s), 0.10 * s, 0.05 * s], [Vector3(-x * 0.62 * s, 0.56 * s, 0.0), 0.10 * s, 0.05 * s], [Vector3(-x * 0.66 * s, 0.70 * s, 0.46 * s), 0.10 * s, 0.05 * s]], Vector3.UP, Color(0.70, 0.42, 0.10), Bau.METALL, 6, 3.0)      # Munitionsgurt
 func _bergezange(F: Transform3D, x: float, s: float) -> void:      # hydraulischer Greifer mit drei Backen
 	var u := F * _vorn(); b.facett(u, [[0.04 * s, Bau.acht(0.28 * s, 0.28 * s, 0.09 * s)], [0.24 * s, Bau.acht(0.42 * s, 0.42 * s, 0.14 * s)], [0.84 * s, Bau.acht(0.40 * s, 0.40 * s, 0.13 * s)]], f1); _warn(F * _an(Vector3(x * 0.425 * s, 0.0, -0.50 * s), Basis(Vector3.UP, -x * PI / 2)), 0.44 * s, 0.18 * s)
@@ -600,12 +605,12 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 		"praezision": _praezision(w); m = Vector3(0, 0.02, -4.75)
 		"klinge": _klinge(w); m.z = -3.6
 		"faust": _hydraulikfaust(w, 1.0, 1.0, 1.1); m.z = -2.3
-		"rotation": _rotationskanone(w, 1.0, 1.0); m.z = -2.9
+		"rotation": _rotationskanone(w, 1.0, 1.0, "dreh" + name.right(1) if name.begins_with("arm") and nr.has("dreh" + name.right(1)) else ""); m.z = -2.9
 		"klaue": _bergezange(w, 1.0, 1.0); m.z = -2.6
 		"doppel": b.dreh(w, [[0.17, -0.56], [0.17, -0.12]], DK, Bau.METALL, 14); _zwillingsturm(w * _an(Vector3(0, -0.18, 0)), 1.0); m.z = -1.6
 		"kasten9": _raketenkasten(w, 1.0); m.z = -1.0
 		"artillerie": _artillerie(w, 1.0, 1.0); m.z = -4.1
-		"waben": b.stab(w * Vector3(0, 0, 0.35), w * Vector3(0, 0, -0.20), 0.14, DK, Bau.METALL, 10); b.dreh(w * _vorn(), [[0.12, 0.08], [0.40, 0.16], [0.40, 0.28], [0.24, 0.34]], f1, Bau.LACK, 22); for q in [-1.0, 1.0]: b.stab(w * Vector3(q * 0.34, 0, -0.22), w * Vector3(q * 1.08, 0, -0.30), 0.045, ST, Bau.METALL, 6)      # zwei Arme halten den Rahmen; b.dreh(w * _vorn(), [[0.25, 0.30], [0.12, 0.36], [0.001, 0.38]], licht, Bau.GLAS, 18, 4.4); _wabenschild(w * _an(Vector3(0, 0, -0.62)), 1.02, 1.62)
+		"waben": b.stab(w * Vector3(0, 0, 0.35), w * Vector3(0, 0, -0.20), 0.14, DK, Bau.METALL, 10); b.dreh(w * _vorn(), [[0.12, 0.08], [0.40, 0.16], [0.40, 0.28], [0.24, 0.34]], f1, Bau.LACK, 22); for q in [-1.0, 1.0]: b.stab(w * Vector3(q * 0.34, 0, -0.22), w * Vector3(q * 1.08, 0, -0.30), 0.045, ST, Bau.METALL, 6); b.dreh(w * _vorn(), [[0.25, 0.30], [0.12, 0.36], [0.001, 0.38]], licht, Bau.GLAS, 18, 4.4); _wabenschild(w * _an(Vector3(0, 0, -0.62)), 1.02, 1.62)      # zwei Arme halten den Rahmen
 		_: super(w, art, name); return
 	if name != "": punkte[name] = w * m
 func _minigun(F: Transform3D, x: float, s: float, dreh := "") -> void:      # Scout: schlanke Zwillings-Gatling
@@ -866,10 +871,10 @@ func _vierbein(hy: float, s: float, r: float, o: Dictionary) -> void:      # Spi
 		for w in [-0.6, 0.6, PI]: b.riss(g * Transform3D(Basis(Vector3.UP, w), O), [[-0.24 * s, u + 0.26 * s, 0.14 * s], [-0.56 * s, u + 0.22 * s, 0.15 * s], [-0.78 * s, u, 0.12 * s], [-0.24 * s, u, 0.14 * s]], DK, Bau.METALL)
 func _raeder(hy: float, s: float, r: float, o: Dictionary) -> void:      # Specter: drei Beine, an jedem ein Rad in einer Gabel
 	if stil != "dreirad": super(hy, s, r, o); return
-	b.facett(T(Vector3(0, hy, 0)), [[-0.62 * s, Bau.acht(0.24 * s, 0.24 * s, 0.07 * s)], [-0.36 * s, Bau.acht(0.46 * s, 0.46 * s, 0.14 * s)], [-0.06, Bau.acht(0.40 * s, 0.40 * s, 0.12 * s)]], DK, Bau.METALL); var R_ := 0.90 * s
+	b.facett(T(Vector3(0, hy, 0)), [[-0.62 * s, Bau.acht(0.24 * s, 0.24 * s, 0.07 * s)], [-0.36 * s, Bau.acht(0.46 * s, 0.46 * s, 0.14 * s)], [-0.06, Bau.acht(0.40 * s, 0.40 * s, 0.12 * s)]], DK, Bau.METALL); var R_ := 0.90 * s; masse.rad = R_; masse.beinform = []      # beinform: Kapseln [a, b, Radius] fuer Treffer, die Beine stehen fest
 	for q in [[-1.0, Vector3(-2.75, 0, -0.80)], [1.0, Vector3(2.75, 0, -0.80)], [0.0, Vector3(0.0, 0, 2.30)]]:
 		var x: float = q[0]; var aus: Vector3 = (q[1] as Vector3).normalized(); var c: Vector3 = (q[1] as Vector3) * s + Vector3(0, R_, 0); var h := aus * 0.40 * s + Vector3(0, hy - 0.30 * s, 0); var k := h + aus * 0.98 * s + Vector3(0, -0.34 * s, 0); var a := c + Vector3(0, 0.92 * s, 0) - aus * 0.10 * s; var qu := aus.cross(Vector3.UP)
-		_gelenk(h, 0.34 * s, 0.62 * s, qu)
+		b.knochen(nr["unten"]); masse.beinform.append_array([[h, k, 0.34 * s], [k, a, 0.34 * s], [c + Vector3(0, 0, -0.35 * R_), c + Vector3(0, 0, 0.35 * R_), 0.72 * R_]]); _gelenk(h, 0.34 * s, 0.62 * s, qu)
 		var G := t * Bau.zw(k, h, Vector3.UP); G.origin = t * h; var l := h.distance_to(k); b.facett(G, [[0.06 * s, Bau.acht(0.16 * s, 0.17 * s, 0.05 * s)], [-l, Bau.acht(0.14 * s, 0.15 * s, 0.04 * s)]], DK, Bau.METALL); b.facett(G, [[-l * 0.16, Bau.acht(0.24 * s, 0.24 * s, 0.08 * s)], [-l * 0.42, Bau.acht(0.31 * s, 0.31 * s, 0.10 * s)], [-l * 0.80, Bau.acht(0.22 * s, 0.22 * s, 0.07 * s)]], f1); b.front(G * _an(Vector3(0, -l * 0.46, -0.31 * s)), [[-0.15 * s, 0.22 * s, 0.04 * s, 0], [0.15 * s, 0.22 * s, 0.04 * s, 0], [0.11 * s, -0.26 * s, 0.04 * s, 0.04 * s], [-0.11 * s, -0.26 * s, 0.04 * s, 0.04 * s]], f2)
 		_gelenk(k, 0.27 * s, 0.60 * s, qu); var U := t * Bau.zw(a, k, aus); U.origin = t * k; var lu := k.distance_to(a); b.facett(U, [[0.0, Bau.acht(0.14 * s, 0.15 * s, 0.04 * s)], [-lu, Bau.acht(0.13 * s, 0.13 * s, 0.04 * s)]], DK, Bau.METALL)
 		b.facett(U, [[-lu * 0.14, Bau.acht(0.20 * s, 0.22 * s, 0.07 * s)], [-lu * 0.40, Bau.acht(0.27 * s, 0.29 * s, 0.09 * s)], [-lu * 0.86, Bau.acht(0.20 * s, 0.21 * s, 0.06 * s)]], f1); b.kasten(U * _an(Vector3(0, -lu * 0.50, -0.28 * s)), Vector3(0.09, 0.34, 0.06) * s, licht, Bau.GLAS, 0.0, 3.6)

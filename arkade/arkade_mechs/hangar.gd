@@ -200,6 +200,7 @@ func bildname(p: String, k: String) -> String:
 	return "res://arkade/arkade_mechs/tex/teil_%s.png" % k
 # Ab acht Teilen zwei Reihen, sonst werden die Karten zu schmal fuer ihre Namen
 static func spalten(n: int) -> int: return n if n < 8 else (n + 1) / 2
+static func kartenname(t: Dictionary, g: int, br: float) -> String: return t.n if Stil.breite(t.n, g, 3) <= br - 8.0 else t.get("kurz", t.n)      # schmale Karte: Kurzname, der ganze Name steht rechts in der Tafel
 static func kartenbreite(n: int) -> float: return minf(268.0, (1112.0 - 12.0 * (spalten(n) - 1)) / spalten(n))
 func _platz(p: String, fokus := true) -> void:
 	platz = p; wahl = stand.d.bau[p]
@@ -215,7 +216,7 @@ func _karte_malen(b: Button, k: String) -> void:
 	if f != "":
 		var x := bildvon(f); var h := 74.0; var w := h * x.get_width() / x.get_height()
 		b.draw_texture_rect(x, Rect2(W * 0.5 - w * 0.5, 8, w, h), false, Color.WHITE if hat or ist else Color(0.75, 0.75, 0.75))
-	Stil.text(b, Vector2(4, 106), t.n, g1, Stil.C, 3, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
+	Stil.text(b, Vector2(4, 106), kartenname(t, g1, W), g1, Stil.C, 3, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
 	if t.has("werte"):
 		for i in 3:
 			Stil.text(b, Vector2(18, 128 + i * 19), ["Tempo", "Panzer", "Verbrauch"][i], 18, Stil.M)

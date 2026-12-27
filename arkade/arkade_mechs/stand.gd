@@ -17,7 +17,7 @@ func laden() -> void:
 	for k in alt.optionen: if not d.optionen.has(k): d.optionen[k] = alt.optionen[k]
 	for p in Daten.PLAETZE:
 		if not d.bau.has(p) or not Daten.TEILE[Daten.GRUPPE[p]].has(d.bau[p]): d.bau = Daten.START.bau.duplicate(); break
-	if not Daten.werte(d.bau).geht or not Daten.waehlbar("rahmen").has(d.bau.rahmen) or Daten.umbau(d.bau, d.bau.rahmen) != d.bau: d.bau = Daten.START.bau.duplicate()
+	if not Daten.gueltig(d.bau): d.bau = Daten.START.bau.duplicate()
 func sichern() -> void:
 	var f := FileAccess.open(ort + ".neu", FileAccess.WRITE)
 	if f == null: return
@@ -25,11 +25,10 @@ func sichern() -> void:
 # Warum geht der Einbau nicht? Leer = geht
 # So saehe der Bauplan mit diesem Teil aus; ein neuer Rahmen bringt seine Hauptwaffe mit
 func plan(platz: String, k: String) -> Dictionary:
-	if platz == "rahmen": return Daten.umbau(d.bau, k)
+	if platz == "rahmen": return Daten.umbau(d.bau, k) if k != d.bau.rahmen else d.bau.duplicate()
 	var b: Dictionary = d.bau.duplicate(); b[platz] = k; return b
 func hindernis(platz: String, k: String) -> String:
 	var b := plan(platz, k); var w := Daten.werte(b)
-	if platz != "rahmen" and Daten.fest(d.bau.rahmen, platz) not in ["", k]: return "Hier sitzt die Hauptwaffe, sie ist fest verbaut"
 	if platz != "rahmen" and Daten.teil(platz, k).get("nur", d.bau.rahmen) != d.bau.rahmen: return "Passt nur an den Rahmen %s" % Daten.TEILE.rahmen[Daten.teil(platz, k).nur].n
 	if platz != "rahmen" and not Daten.erlaubt(platz, k, d.bau.rahmen): return "Nicht am Rahmen %s: %s" % [Daten.rahmenname(d.bau.rahmen), Daten.teil(platz, k).warum]
 	if not w.motor_passt: return "Motor Stufe %d passt nicht in den Rahmen %s" % [Daten.teil("motor", b.motor).stufe, Daten.teil("rahmen", b.rahmen).n]

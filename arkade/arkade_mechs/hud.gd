@@ -11,7 +11,8 @@ var bilder := {}
 var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07, 0.88), Stil.O, 3); var tafel_w := Stil.tafel(20)
 func _init(kampf: Kampf) -> void:
 	k = kampf; mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
-	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze", "mini", "schwer", "zwilling", "klinge", "emp", "kasten9"]: bilder[n] = load("res://arkade/arkade_mechs/tex/teil_%s.png" % n)
+	for g in ["arm", "schulter"]:
+		for n in Daten.TEILE[g]: if n != "" and not Daten.TEILE[g][n].get("bald", false): bilder[n] = load("res://arkade/arkade_mechs/tex/teil_%s.png" % n)
 func farbe(u: float) -> Color: return Color(0.35, 0.37, 0.40, 0.5) if u <= 0.0 else (Stil.R if u < 0.34 else (Stil.O if u < 0.67 else Stil.G))
 func eck(r: Rect2, rad: float, f: Color) -> void: var s := StyleBoxFlat.new(); s.bg_color = f; s.set_corner_radius_all(int(rad)); draw_style_box(s, r)
 # Umriss des Mechs, spiegel = Gegner von vorn gesehen
@@ -31,6 +32,9 @@ func mech(m: Mech, o: Vector2, s: float, spiegel := false, schwach := "") -> voi
 		else: K.call(20, 88, 24, 24, 12, F.unten); K.call(56, 88, 24, 24, 12, F.unten)
 	elif m.bau.unten == "vierbein":
 		for q in [[14, 78, 13, 38], [33, 74, 13, 46], [54, 74, 13, 46], [73, 78, 13, 38]]: K.call(q[0], q[1], q[2], q[3], 6, F.unten)
+	elif m.bau.unten == "hover":
+		K.call(36, 70, 28, 14, 5, F.unten)
+		for q in [[12, 82, 22, 16], [66, 82, 22, 16], [28, 102, 18, 13], [54, 102, 18, 13]]: K.call(q[0], q[1], q[2], q[3], 7, F.unten)
 	else: K.call(31, 70, 16, 24, 7, F.unten); K.call(29, 98, 18, 24, 7, F.unten); K.call(53, 70, 16, 24, 7, F.unten); K.call(53, 98, 18, 24, 7, F.unten)
 func kreuz(o: Vector2, f: Color, h: float) -> void:
 	for d in [[7.0, Color(0, 0, 0, 0.45)], [3.0, f]]:
@@ -96,14 +100,14 @@ func waffen() -> Array:   # [Bild, Name, Text, an, Anteil bereit, tot]
 		var art: String = s.bau[p]
 		if art == "": continue
 		var t := Daten.teil(p, art)
-		if Daten.wie(p, art) == "schild": o.append([bilder["schild"], "Schild", "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
-		var w: Dictionary = s.waffe[p]; var u: float = 1.0 - w.t / (t.takt * s.w.takt) if t.takt > 0.5 else 1.0
+		if Daten.wie(p, art) == "schild": o.append([bilder[art], t.kurz, "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
+		var w: Dictionary = s.waffe[p]; var lang: float = t.get("ruhe", t.takt) * (s.w.emp if art == "emp" else 1.0); var u: float = 1.0 - w.t / (lang * s.w.takt) if lang > 0.5 else 1.0
 		if w.mun == 0: u = w.lad
-		o.append([bilder.get(art, bilder.get(t.get("wie", ""))), t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure").replace("Leichte Gatling", "Gatling").replace("Schwergewehr", "Schwer").replace("Zwillingsrohr", "Zwilling").replace("Laserschwert", "Schwert").replace("EMP-Gewehr", "EMP").replace("Raketenkasten", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
+		o.append([bilder[art], t.get("kurz", t.n), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
 	return o
 func _aussen(W: float, H: float) -> void:
 	var s := k.spieler; var g := k.gegner; var d := k.d
-	draw_style_box(tafel, Rect2(28, 24, 320, 98)); Stil.text(self, Vector2(52, 68), d.ort, 36, Stil.C, 3); Stil.text(self, Vector2(52, 102), "Kampf %d von 3 · Rang %d" % [k.nummer + 1, d.rang], 23, Stil.M)
+	draw_style_box(tafel, Rect2(28, 24, 320, 98)); Stil.text(self, Vector2(52, 68), d.ort, 36, Stil.C, 3); Stil.text(self, Vector2(52, 102), "Kampf %d von %d · Rang %d" % [k.nummer + 1, Daten.GEGNER.size(), d.rang], 23, Stil.M)
 	var x := W * 0.5 - 310; draw_style_box(tafel, Rect2(x, 24, 620, 124)); mech(g, Vector2(x + 18, 32), 0.83, true, schwach())
 	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.rahmenname(d.bau.rahmen) + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
 	if g.schirm() >= 0.0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schirm(), Stil.B if not g.schirm_bricht() else Stil.M)
@@ -145,7 +149,7 @@ func _innen() -> void:
 				for w in waffen():
 					var f := Stil.C if not w[5] else Color(1, 1, 1, 0.3)
 					Stil.text(self, Vector2(18, y), w[1], 30, f if w[3] else Stil.M, 3 if w[3] else 2)
-					if w[2] != "" and w[4] >= 1.0 or w[1] == "Schild": Stil.text(self, Vector2(200, y), w[2], 30, Stil.O, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT)
+					if w[2] != "" and w[4] >= 1.0 or w[1] in ["Schild", "Waben"]: Stil.text(self, Vector2(200, y), w[2], 30, Stil.O, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT)
 					elif w[4] < 1.0 and not w[5]: Stil.balken(self, Rect2(222, y - 18, 120, 12), w[4], Stil.O)
 					y += 35.0
 	draw_set_transform_matrix(Transform2D())

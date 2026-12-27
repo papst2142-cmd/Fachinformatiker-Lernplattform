@@ -36,7 +36,6 @@ const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "g
 func kampf(a: PackedStringArray) -> void:
 	var bn := a[2].split(":")[0]; var b: Dictionary = GUT.duplicate() if bn not in BAUTEN else BAUTEN[bn].duplicate(); b.unten = bn if bn not in BAUTEN else b.unten; seed(7)
 	for q in a[2].split(":").slice(1): b[q.split("=")[0]] = q.split("=")[1]      # Bau mit Aenderungen: titan2:arm1=praezision
-	if OS.has_environment("VORSCHLAG"): Daten.vorschlag = Daten.VORSCHLAG      # Spielbilder MX-6: Hauptwaffen der neuen Arten mit vorgeschlagener Wirkung
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, b, int(a[1])); m.kampf = k
 	m.anzeige(k)
 	var bot := Bot.new(k); if a.has("innen"): k.innen = true
@@ -59,6 +58,13 @@ const BAUTEN := {
 	"titan2": {rahmen = "titan", unten = "zweibein", arm0 = "klinge", arm1 = "schwer", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
 	"titan3": {rahmen = "titan", unten = "vierbein", arm0 = "emp", arm1 = "schwer", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
 	"beste": {rahmen = "titan", unten = "zweibein", arm0 = "schwer", arm1 = "schwer", schulter0 = "moerser", schulter1 = "raketen", motor = "4", steuerung = "3", zielhilfe = "3", modul = "kuehler", panzer = "4"},
+	"viper": {rahmen = "viper", unten = "zweibein", arm0 = "", arm1 = "sturm", schulter0 = "vipergewehr", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "2", modul = "kuehler", panzer = "1"},
+	"specter": {rahmen = "specter", unten = "raeder", arm0 = "emp", arm1 = "sturm", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "1", modul = "kuehler", panzer = "2"},
+	"atlas": {rahmen = "atlas", unten = "ketten", arm0 = "klaue", arm1 = "rotation", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
+	"spider": {rahmen = "spider", unten = "vierbein", arm0 = "gatling", arm1 = "laser", schulter0 = "artillerie", schulter1 = "", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
+	"crusher": {rahmen = "crusher", unten = "zweibein", arm0 = "faust", arm1 = "faust", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "3"},
+	"phantom": {rahmen = "phantom", unten = "zweibein", arm0 = "klinge", arm1 = "klinge", schulter0 = "", schulter1 = "", motor = "2", steuerung = "2", zielhilfe = "1", modul = "kuehler", panzer = "3"},
+	"aegis": {rahmen = "aegis", unten = "hover", arm0 = "waben", arm1 = "laser", schulter0 = "doppel", schulter1 = "doppel", motor = "4", steuerung = "2", zielhilfe = "2", modul = "huelle", panzer = "2"},
 	"start": {rahmen = "niete", unten = "zweibein", arm0 = "", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
 	"start+": {rahmen = "niete", unten = "zweibein", arm0 = "gatling", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
 	"real1": {rahmen = "niete", unten = "zweibein", arm0 = "laser", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
@@ -249,8 +255,8 @@ func pruefen(a: PackedStringArray) -> void:
 	print("PRUEFUNG %s: %d Fehler" % [a[1], rot]); get_tree().quit(1 if rot else 0)
 func _kampf(bau: Dictionary, nr := 0) -> Kampf:
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, bau, nr, false); k.set_process(false); return k
-const NEU := ["scout", "bastion", "titan"]      # im Testprogramm waehlbar
-const SPIELBAR := ["scout", "bastion", "titan", "niete", "feile", "meissel", "ramme", "amboss", "hochofen"]
+const NEU := ["scout", "bastion", "titan", "viper", "specter", "atlas", "spider", "crusher", "phantom", "aegis"]      # im Testprogramm waehlbar
+const SPIELBAR := ["scout", "bastion", "titan", "viper", "specter", "atlas", "spider", "crusher", "phantom", "aegis", "niete", "feile", "meissel", "ramme", "amboss", "hochofen"]
 # Alle Spieler-Bauplaene fuer Bewegung und Schuss: 9 Rahmen x 4 Unterteile
 func _plaene() -> Array:
 	var o := []
@@ -261,8 +267,8 @@ func _plaene() -> Array:
 func _schussfehler(schief: float) -> Array:
 	var weit := 0.0; var zahl := 0
 	for b in _plaene():
-		for w in ["kanone", "gatling", "laser", "plasma", "spritze", "schiene", "emp", "mini", "schwer", "zwilling"]:
-			if Daten.TEILE.arm[w].get("nur", b.rahmen) != b.rahmen: continue
+		for w in ["kanone", "gatling", "laser", "plasma", "spritze", "schiene", "emp", "mini", "schwer", "zwilling", "sturm", "rotation", "praezision"]:
+			if not Daten.passt("arm0", w, b.rahmen): continue
 			var bb: Dictionary = b.merged({arm0 = w, arm1 = "", schulter0 = "", schulter1 = "", zielhilfe = "3"}, true); var k := _kampf(bb); k.phase = "kampf"; k.gegner.global_position = Vector3(20, 0, 24); var sp := k.spieler
 			for z in [Vector3(0, 0.0, 2), Vector3(-9, 6.0, -8), Vector3(8, 3.0, -20)]:
 				k.geschosse.clear(); var g0: int = sp.gefeuert; sp.hitze = 0.0; sp.aus = 0.0; var art0: float = Daten.TEILE.arm[w].streu
@@ -271,8 +277,8 @@ func _schussfehler(schief: float) -> Array:
 					if sp.gefeuert > g0 + 1 or (sp.gefeuert > g0 and i > 60): break
 				if sp.gefeuert == g0: sagt("Schuss faellt", false, "%s %s" % [bb.unten, w]); continue
 				var mu := sp.muendung("arm0"); zahl += 1; var ab := 0.0
-				if w in ["laser", "schiene"]:
-					var ende: Vector3 = sp.waffe.arm0.ende if w == "laser" else k.geschosse[-1].z; var st: Vector3 = k.geschosse[-1].o if w == "schiene" else mu
+				if w in ["laser", "schiene", "praezision"]:
+					var ende: Vector3 = sp.waffe.arm0.ende if w == "laser" else k.geschosse[-1].z; var st: Vector3 = k.geschosse[-1].o if w != "laser" else mu
 					ab = Geometry3D.get_closest_point_to_segment_uncapped(z + Vector3(schief, 0, 0), st, ende).distance_to(z)
 				else:
 					var g: Dictionary = k.geschosse[-1]; var p: Vector3 = g.o; var v: Vector3 = g.v; ab = INF; var t := 0.0
@@ -421,6 +427,81 @@ func p_rahmen() -> void:
 	for ra in ["amboss", "hochofen"]:
 		var k := _kampf(BAUTEN.real2.merged({rahmen = ra, arm0 = "schild"}, true), 0); var sp := k.spieler; sp.rumpf = 0.0; sp.schild_an = true; var seite := sp.schild_deckt(sp.global_position + Vector3(10, 0, 0)); var vorn := sp.schild_deckt(sp.global_position + Vector3(0, 0, -10)); var hinten := sp.schild_deckt(sp.global_position + Vector3(0, 0, 10)); k.free()
 		sagt("Schild deckt %s: %s" % ["auch die Seite" if ra == "amboss" else "nur vorn (Gegenprobe)", ra], vorn and not hinten and seite == (ra == "amboss"))
+# 10b Die sieben neuen Arten (MX-6): jede Besonderheit wirkt, am Titan nicht (Gegenprobe)
+func p_arten() -> void:
+	var basis: Dictionary = BAUTEN.titan1.merged({motor = "3"}, true); var mit := func(ra: String, dazu := {}) -> Dictionary: return Daten.umbau(basis, ra).merged({unten = "zweibein"}, true).merged(dazu, true)
+	var e := {}
+	for ra in ["viper", "titan"]:      # Schaden auf 30 m gegen 10 m
+		var k := _kampf(mit.call(ra), 0); k.phase = "kampf"; var g := k.gegner; g.rumpf = 0.0; var r := []
+		for ab in [10.0, 30.0]: var r0: float = g.zonen.rumpf[0]; k._wirkt(g, "rumpf", 20.0, "wucht", g.global_position, Vector3.FORWARD, k.spieler, "kanone", g.global_position + Vector3(0, 0, -ab), false); r.append(r0 - g.zonen.rumpf[0])
+		e[ra] = r[1] / r[0]; k.free()
+	sagt("Viper trifft auf 30 m 25 % staerker als auf 10 m, Titan nicht", is_equal_approx(e.viper, 1.25) and is_equal_approx(e.titan, 1.0), str(e)); e = {}
+	for ra in ["specter", "titan"]:      # Sekunden von EMP zu EMP
+		var k := _kampf(mit.call(ra, {arm0 = "emp", arm1 = ""}), 0); var sp := k.spieler; var t := 0.0; var g0 := sp.gefeuert
+		while sp.gefeuert == g0 and t < 9.0: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0), feuer = true}); t += 1.0 / 60.0
+		t = 0.0
+		while sp.gefeuert == g0 + 1 and t < 9.0: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0), feuer = true}); sp.hitze = 0.0; t += 1.0 / 60.0
+		e[ra] = t; k.free()
+	sagt("Specter laedt das EMP in 60 % der Zeit", absf(e.specter / e.titan - 0.6) < 0.01, str(e)); e = {}
+	for ra in ["atlas", "titan"]:
+		var k := _kampf(mit.call(ra), 0); var sp := k.spieler; sp.zonen.rumpf[0] = 50.0
+		for i in 600: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0)})
+		e[ra] = sp.zonen.rumpf[0] - 50.0; k.free()
+	sagt("Atlas flickt in 10 s %d Panzerung, Titan nichts" % roundi(Mech.FLICKT * 10.0), absf(e.atlas - Mech.FLICKT * 10.0) < 0.1 and e.titan == 0.0, str(e)); e = {}
+	for ra in ["spider", "titan"]:      # groesste Abweichung des Artillerie-Einschlags im Stand und im Laufen
+		var k := _kampf(mit.call(ra, {schulter0 = "artillerie"}), 0); var sp := k.spieler; seed(9); var q := Daten.teil("schulter0", "artillerie"); var r := []
+		for v in [0.0, 6.0]:
+			var weit := 0.0; sp.v = Vector3(v, 0, 0)
+			for i in 40: k.geschosse.clear(); k.schuss(sp, "schulter0", "artillerie", q, sp.muendung("schulter0"), Vector3(0, 0, -10)); weit = maxf(weit, (k.geschosse[-1].z as Vector3).distance_to(Vector3(0, 0, -10)))
+			r.append(snappedf(weit, 0.01))
+		e[ra] = r; k.free()
+	sagt("Spider trifft im Stand genau, im Laufen nicht; Titan streut immer", e.spider[0] < 0.01 and e.spider[1] > 0.5 and e.titan[0] > 0.5, str(e)); e = {}
+	for ra in ["crusher", "titan"]:      # Weg des Gegners nach einem Faustschlag
+		var k := _kampf(mit.call(ra, {arm0 = "faust", arm1 = ""}), 0); k.phase = "kampf"; var g := k.gegner; g.global_position = Vector3.ZERO; k.spieler.global_position = Vector3(0, 0, 6.0); k.spieler.rumpf = 0.0; k.hieb(k.spieler, "arm0", Daten.teil("arm0", "faust"), Vector3(0, 4, 0))
+		for i in 90: g.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 20)})
+		e[ra] = snappedf(-g.global_position.z, 0.01); k.free()
+	sagt("Crusher wirft doppelt so weit wie der Titan", e.titan > 0.5 and absf(e.crusher / e.titan - 2.0) < 0.15, str(e)); e = {}
+	for ra in ["phantom", "titan"]:      # Satz aus 20 m
+		var k := _kampf(mit.call(ra, {arm0 = "klinge", arm1 = ""}), 0); k.phase = "kampf"; var sp := k.spieler; k.gegner.global_position = Vector3.ZERO; sp.global_position = Vector3(0, 0, 20.0); sp.rumpf = 0.0; k.schuss(sp, "arm0", "klinge", Daten.teil("arm0", "klinge"), sp.muendung("arm0"), Vector3(0, 4, 0)); e[ra] = snappedf(sp.v.length(), 0.1); k.free()
+	sagt("Phantom springt aus 20 m, Titan nicht", e.phantom > 20.0 and e.titan < 0.1, str(e)); e = {}
+	for ra in ["aegis", "titan"]: var k := _kampf(mit.call(ra, {modul = "huelle", motor = "4"}), 0); e[ra] = k.spieler.huelle_voll; k.free()
+	sagt("Huellschild der Aegis haelt 60 % mehr", is_equal_approx(e.aegis / e.titan, 1.6), str(e))
+# 10c Die neuen Waffen (MX-6) wirken, wie sie beschrieben sind
+func p_waffen() -> void:
+	var bau := func(dazu: Dictionary) -> Dictionary: return BAUTEN.titan1.merged({motor = "4", arm1 = ""}, true).merged(dazu, true)
+	var zeiten := func(dazu: Dictionary, wie_lange: float) -> Array:      # Zeitpunkte aller Schuesse bei gehaltenem Knopf
+		var k := _kampf(bau.call(dazu), 0); var sp := k.spieler; var o := []; var n := sp.gefeuert; var t := 0.0
+		while t < 1.0: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0)}); t += 1.0 / 60.0
+		t = 0.0
+		while t < wie_lange:
+			sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0), feuer = true, feuer2 = true}); sp.hitze = 0.0; t += 1.0 / 60.0
+			if sp.gefeuert > n: n = sp.gefeuert; o.append(t)
+		k.free(); return o
+	var g: Array = zeiten.call({arm0 = "gatling"}, 3.0); var r: Array = zeiten.call({arm0 = "rotation"}, 3.0); var s: Array = zeiten.call({arm0 = "sturm"}, 3.0)
+	sagt("Rotationskanone laeuft laenger an als die Gatling, Sturmgewehr schiesst sofort", r[0] > g[0] + 0.4 and s[0] < 0.1, "%.2f s, %.2f s, %.2f s" % [r[0], g[0], s[0]])
+	var stoesse := [1]
+	for i in range(1, s.size()):
+		if s[i] - s[i - 1] > 0.2: stoesse.append(1)
+		else: stoesse[-1] += 1
+	sagt("Sturmgewehr: Feuerstoesse zu drei", stoesse.slice(0, -1).all(func(x): return x == 3) and stoesse.size() > 3, str(stoesse)); sagt("  Gegenprobe: die Gatling feuert durch", range(1, g.size()).all(func(i): return g[i] - g[i - 1] < 0.2), "%d Schuesse" % g.size())
+	var d: Array = zeiten.call({schulter0 = "doppel"}, 4.0); var d2: Array = zeiten.call({schulter0 = "doppel", schulter1 = "doppel"}, 4.0)
+	sagt("Doppelkanone: zwei Schuesse kurz nacheinander, zwei Kanonen feuern abwechselnd", d[1] - d[0] < 0.2 and d[2] - d[1] > 1.0 and d2.size() > d.size() * 1.5, "%d gegen %d Schuesse in 4 s" % [d.size(), d2.size()])
+	for w in ["klaue", "klinge"]:
+		var k := _kampf(bau.call({arm0 = w}), 0); k.phase = "kampf"; var f := k.gegner; f.global_position = Vector3.ZERO; k.spieler.global_position = Vector3(0, 0, 6.0); k.spieler.rumpf = 0.0; k.hieb(k.spieler, "arm0", Daten.teil("arm0", w), Vector3(0, 4, 0)); var weg := []
+		for q in 3:
+			var p := f.global_position; for i in [66, 60, 0][q]: f.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 20), lauf = Vector3(1, 0, 0), stoss = true})
+			weg.append(snappedf(f.global_position.distance_to(p), 0.01))
+		sagt("Bergeklaue haelt 1,2 s fest, danach laeuft er weiter und ist geschuetzt" if w == "klaue" else "  Gegenprobe: das Schwert haelt niemanden fest", (weg[0] < 0.01 and weg[1] > 1.0 and not f.packen(1.2)) if w == "klaue" else weg[0] > 1.0, str(weg)); k.free()
+	var sch := {}
+	for w in ["waben", "schild"]:
+		var k := _kampf(bau.call({arm0 = w}), 0); var sp := k.spieler; sp.schild = 10.0
+		for i in 30: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0)})
+		sch[w] = [sp.w.schild_voll, snappedf(sp.schild - 10.0, 0.1), sp.hat_schild()]; k.free()
+	sagt("Wabenschild haelt weniger, laedt schneller", sch.waben[0] < sch.schild[0] and sch.waben[1] > sch.schild[1] * 1.5 and sch.waben[2] == 0, str(sch))
+	for w in ["praezision", "schiene"]:      # Durchschlag: wie viele Teile trifft ein Schuss quer durch beide Arme
+		var k := _kampf(bau.call({arm0 = w}), 0); k.phase = "kampf"; var f := k.gegner; f.global_position = Vector3.ZERO; f.rumpf = PI * 0.5; f.kurs = PI * 0.5; f.bewegen(0.1, Vector3(-20, 4, 0)); var vor := {}; for z in f.zonen: vor[z] = f.zonen[z][0]
+		var z0 := k._zonenmitte(f, "arm0"); var z1 := k._zonenmitte(f, "arm1"); var ri := (z1 - z0).normalized(); k.schuss(k.spieler, "arm0", w, Daten.teil("arm0", w), z0 - ri * 12.0, z1); var n := 0; for z in f.zonen: if f.zonen[z][0] < vor[z]: n += 1
+		sagt("Praezisionsgewehr bleibt im ersten Teil stecken" if w == "praezision" else "  Gegenprobe: die Schienenkanone geht durch", n == 1 if w == "praezision" else n > 1, "%d Teile" % n); k.free()
 # 11 EMP: 2 s weder laufen noch schiessen, danach 8 s Schutz, der Schild haelt es ab
 func p_emp() -> void:
 	var trifft := func(k: Kampf, wand := false) -> void: k._wirkt(k.gegner, "rumpf", 5.0, "energie", k.gegner.global_position + Vector3(0, 4, 0), Vector3.FORWARD, k.spieler, "emp", Vector3.ZERO, wand)
@@ -749,7 +830,7 @@ func p_fenster() -> void:
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
-	for w in [["scout", "bastion", "titan"], ["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
+	for w in [["scout", "bastion", "titan"], ["viper", "specter", "atlas"], ["spider", "crusher"], ["phantom", "aegis"], ["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
 	Daten.rahmenwahl = alt
 	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
 	# Gesperrte Teile (MX-W17): die Werkstatt nennt den Grund in zwei Zeilen der festen Tafel, ein Rahmenwechsel baut das Teil aus
@@ -772,10 +853,15 @@ func _texte() -> Array:
 		if Stil.breite(Daten.PLATZNAME[p], 19) > 270: f.append(p)
 		for k in al:
 			var t: Dictionary = al[k]
-			if Stil.breite(t.n, g1, 3) > br - 8: f.append("Karte " + t.n)
+			if Stil.breite(Hangar.kartenname(t, g1, br), g1, 3) > br - 8: f.append("Karte " + t.n)
 			if Stil.breite("%s Kronen" % Stil.geld(t.k), g2) > br - 8: f.append("Preis " + t.n)
 			if Stil.f1.get_multiline_string_size(t.t, HORIZONTAL_ALIGNMENT_LEFT, 346, 21).y > 2.05 * Stil.f1.get_height(21): f.append("Beschreibung " + t.n)
 			if Stil.breite((Daten.PLATZNAME[p] + " " if t.n.begins_with("Stufe") else "") + t.n, 32, 3) > 346: f.append("Titel " + t.n)
+	for g in ["arm", "schulter"]:      # Waffenkarten im Kampf (Fund F3): Kurzname neben Munition oder Schildstand
+		for k in Daten.TEILE[g]:
+			var t: Dictionary = Daten.TEILE[g][k]; if k == "" or t.get("bald", false): continue
+			var platz := 146.0 - (Stil.breite("100 %", 25, 3) if g == "arm" and Daten.ist_schild(k) else (Stil.breite("9", 25, 3) if t.has("munition") else 0.0)) - (6.0 if t.has("munition") or (g == "arm" and Daten.ist_schild(k)) else 0.0)
+			if Stil.breite(t.get("kurz", t.n), 21) > platz: f.append("Waffenkarte %s %d > %d" % [t.get("kurz", t.n), Stil.breite(t.get("kurz", t.n), 21), platz])
 	for d in Daten.GEGNER:
 		if Stil.f1.get_multiline_string_size(d.text, HORIZONTAL_ALIGNMENT_LEFT, 460, 22).y > 3.05 * Stil.f1.get_height(22): f.append("Gegner " + d.name)
 	return f

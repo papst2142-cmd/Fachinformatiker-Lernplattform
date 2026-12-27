@@ -27,6 +27,7 @@ func tick(dt: float) -> Dictionary:
 	if m.gelaehmt > 0.0:      # EMP: der angefangene Angriff ist hin, danach braucht er kurz
 		if zustand != "warten": zustand = "warten"; rest = []; t = d.pause * 0.5
 		t = maxf(t, 0.4); return ein
+	if m.gehalten > 0.0 and zustand in ["anlauf", "rennt"]: zustand = "warten"; t = d.pause * 0.5      # gepackt: der Ansturm faellt aus
 	if m.offen > 0.0: zustand = "warten"; t = maxf(t, 0.8); return ein
 	match zustand:
 		"warten":
@@ -69,6 +70,7 @@ func _beginnen(s: Mech) -> void:
 		"dreischlag": rest = [[0.0, "linie"], [0.6, "linie"], [1.2, "linie"]]; t = plan.dauer + 1.5
 		"kreuz": rest = [[0.0, "kreuz"]]; t = plan.dauer + 0.3
 		"raketen": k.feindraketen(m, plan); t = plan.dauer
+		"einschlaege": rest = [[0.0, "einschlag"], [0.55, "einschlag"], [1.1, "einschlag"]]; t = 1.4
 		"ansturm":
 			renn = s.global_position + s.v * 0.35 - m.global_position; renn.y = 0.0; renn = renn.normalized(); zustand = "anlauf"; t = plan.dauer
 			k.bahn(m.global_position + renn * 1.5, renn, 4.6 * m.gr, plan.dauer, 0.0, m, "")
@@ -79,6 +81,7 @@ func _bahn(art: String, s: Mech) -> void:
 	var ri := z - von; ri.y = 0.0; ri = ri.normalized() if ri.length() > 0.1 else m.vorn()
 	var qu := ri.cross(Vector3.UP); blick = von + ri * 25.0 + Vector3(0, 1.0, 0); var br := 4.2 * (1.0 if m.gr < 1.2 else 1.15)
 	match art:
+		"einschlag": k.feindartillerie(m, plan, s.global_position + s.v * d.vorhalt * plan.dauer)
 		"linie": k.bahn(von + ri * 2.0 * m.gr, ri, br, plan.dauer, plan.schaden, m, plan.von)
 		"doppel":
 			for q in [-1.0, 1.0]: k.bahn(von + ri * 2.0 * m.gr + qu * q * 4.4, ri, br, plan.dauer, plan.schaden, m, plan.von)
