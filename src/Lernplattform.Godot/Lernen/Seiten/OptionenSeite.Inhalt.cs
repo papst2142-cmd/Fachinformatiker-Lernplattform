@@ -23,6 +23,10 @@ internal sealed partial class OptionenSeite
         Optionen.Loeschen => Loeschen(),
         Optionen.Abgleich => AbgleichKarte(),
         Optionen.Datenbank => Datenbank(),
+        Optionen.Sicherung => SicherungKarte(),
+        Optionen.Rundgang => RundgangUndHilfe(),
+        Optionen.Ueber => Ueber(),
+        Optionen.Beenden => BeendenKarte(),
         _ => Platzhalterzeile(),
     };
 

@@ -252,6 +252,9 @@ internal sealed class Seitenwahl
     {
         var o = new OptionenSeite(_p);
         o.Neubau += () => Callable.From(Neubauen).CallDeferred();   // nicht mitten im Toggled der alten Seite verwerfen
+        o.RundgangStarten += () => RundgangStarten?.Invoke();
+        o.HilfeOeffnen += () => Zeige("help");
+        o.Beenden += () => _beenden?.Invoke();
         return o;
     }
 
