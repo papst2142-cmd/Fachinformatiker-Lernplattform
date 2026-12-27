@@ -185,6 +185,11 @@ public partial class LernStart : Control
                 await ArkadeProbe(spiel, Wert("--bild"), double.Parse(Wert("--arkade-sekunden") ?? "8", CultureInfo.InvariantCulture));
             }
         }
+        if (HauptwegGewuenscht(programm))
+        {
+            // U6 (EE-W34, Job M3): Update mit dem ersten Bild wie die App, nicht erst nach "Lernen" (LernStart.Hauptweg.cs)
+            UpdateStarten();
+        }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
         _lernenKnopf = lernen;

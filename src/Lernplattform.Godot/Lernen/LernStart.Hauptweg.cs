@@ -24,6 +24,24 @@ public partial class LernStart
     /// </summary>
     private static bool HauptwegProbe => System.Environment.GetEnvironmentVariable("LERNPLATTFORM_HAUPTWEG_PROBE") == "1";
 
+    /// <summary>
+    /// U6 (EE-W34, Job M3): Update wie die App, die UpdateDienst.Starten mit ihrem ersten Bild ruft. Im Programm ist das erste Bild
+    /// der Startbildschirm "Lernen | Spielen": die Pruefung des letzten Updates (Zeile "Update auf X abgeschlossen" in update.log,
+    /// Fenster "Update nicht abgeschlossen") und die Suche laufen darum schon dort, nicht erst nach "Lernen" (vorher fehlten sie
+    /// ganz, wer gleich "Spielen" tippte oder nichts tippte; Lauf 52174722919: 0 statt 3 abgeschlossene Updates). Dialoge liegen auf
+    /// einer eigenen Ebene ueber allem (Dialoge.Zeigen), der Lern-Start bleibt auch bei offener Stadt im Baum. In der Probe des
+    /// Hauptwegs nie ins Netz.
+    /// </summary>
+    private void UpdateStarten()
+    {
+        UpdateFenster.Wirt = this;
+        UpdateDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
+        UpdateDienst.Ende = () => GodotEnde.Beenden(GetTree());
+        UpdateDienst.Aus = HauptwegProbe;
+        GD.Print("HAUPTWEG update gestartet aus=" + (HauptwegProbe ? "ja" : "nein"));
+        UpdateDienst.Starten();
+    }
+
     private async Task HauptwegZeigen()
     {
         var wahl = new Seitenwahl(_palette);
@@ -37,11 +55,6 @@ public partial class LernStart
         wahl.Neugebaut += neu => _lernSeite = neu;   // Schrift/Farbe: der Rahmen wird an derselben Stelle neu gebaut
         FachrichtungsPaketDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
         FachrichtungsPaketDienst.DialogOffen = () => Dialoge.Offen > 0;
-        // U6 (EE-W34): Update wie die App (UpdateDienst.Starten mit dem ersten Bild); in der Probe des Hauptwegs nie ins Netz
-        UpdateFenster.Wirt = this;
-        UpdateDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
-        UpdateDienst.Ende = () => GodotEnde.Beenden(GetTree());
-        UpdateDienst.Aus = HauptwegProbe;
         // U6 (EE-W34): Linux-Verknuepfung wie die App (Rueckfrage beim Start, Knopf in der Karte Updates)
         VerknuepfungDienst.Anzeige = UpdateDienst.Anzeige;
         VerknuepfungDienst.Aus = HauptwegProbe;
@@ -49,7 +62,6 @@ public partial class LernStart
         AddChild(rahmen);
         SeiteZeigen(lernen: true);
         GD.Print("HAUPTWEG seitenwahl dashboard");
-        UpdateDienst.Starten();
         await StartAblaufAsync(wahl);
     }
 
