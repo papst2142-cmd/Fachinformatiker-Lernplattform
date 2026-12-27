@@ -18,6 +18,8 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
    `ArkadeTouchSticks` legt links und rechts einen Stick auf den Bildschirm (Godots `VirtualJoystick`), die dieselben Aktionen auslösen
    wie die Sticks des Controllers; `ZiehenLoestAus` = Aufgabe, die gedrückt ist, solange der rechte gezogen wird (Schießen).
    `ArkadeTouchKnoepfe` legt runde Knöpfe dazu. Beide sind nur beim Bedienen mit dem Finger zu sehen; in Pause und Tafeln `An = false`.
+   Godot macht aus dem ersten Finger zusätzlich eine linke Maustaste: diese am Tablet nicht belegen, sonst schießt schon der linke Daumen
+   (`MausSchiesst` nur ohne Touch), oder `Input.EmulateMouseFromTouch` ausschalten, solange die Sticks zu sehen sind.
    Einhängen: Sticks nach `Einrichten`, dann Knöpfe, dann Tafeln. Vorbild: `jumprun/Anzeige.cs`.
 4. Meldungen „invalid UID … using text path instead“ beim Laden aus dem Paket sind ohne Folge (Godot nimmt den Pfad).
 
