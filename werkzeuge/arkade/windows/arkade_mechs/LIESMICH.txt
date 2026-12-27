@@ -31,7 +31,8 @@ Werkstatt und Tafeln     Maus                       Steuerkreuz wählt, A nimmt,
 Dieselbe Übersicht steht am Anfang auf der Tafel.
 
 Gut zu wissen
-- Beenden: Pause, dann "Spiel beenden", oder das Fenster schließen.
+- Beenden: einfach das Fenster schließen. "Spiel beenden" in der Pause führt hier nur zu einem grauen Bild, denn die Arkadehalle
+  gibt es noch nicht; von dort geht es mit "Noch einmal spielen" weiter.
 - Geld, Teile, besiegte Gegner und Bestzeiten werden gespeichert. Mitten im Kampf wird nicht gespeichert.
 - Ein abgebrochener Kampf zählt mit seiner Zeit zum nächsten Sieg über denselben Gegner.
 - Der Spielstand von Testprogramm 1 wird nicht übernommen, du fängst neu an.

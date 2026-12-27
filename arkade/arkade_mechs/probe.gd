@@ -162,15 +162,17 @@ func leiterzeit(a: PackedStringArray) -> void:
 			zeiten.append([snappedf(ges, 0.1) if ok else -1.0, einzeln])
 		zeiten.sort_custom(func(x, y): return x[0] < y[0]); print("LEITER ", plan, " ", zeiten)
 	get_tree().quit()
-# werkstatt <ordner> [a|b|c]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
+# werkstatt <ordner> [a|b|c|mechs:bau,...]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
 func werkstatt(a: PackedStringArray) -> void:
 	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.wirt.Ergebnis(0, 52.3, true, "Nico"); m.werkstatt(); var h: Hangar = m.hangar
 	var nur := a[2] if a.size() > 2 else "abc"; var alle := [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "bastion"], ["rahmen", "titan"], ["titan", "emp"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]
 	for i in alle.size():
-		var q: Array = alle[i]; if not nur.contains("a" if i < 4 else "b"): continue
+		var q: Array = alle[i]; if nur.begins_with("mechs:") or not nur.contains("a" if i < 4 else "b"): continue
 		if q[0] == "titan": m.stand.d.bau = BAUTEN.titan2.duplicate(); q[0] = "arm0"      # grosser Mech ueber zwei Kartenreihen
 		h._platz(q[0]); h._waehlen(q[1]); await _warte(30); await bild(a[1] + "/w2_%s_%s.png" % q)
-	if not nur.contains("c"): get_tree().quit(); return
+	if nur.begins_with("mechs:"):      # jede Art mit ihrem Bauplan in der Werkstatt, mechs:scout2,titan2
+		for n in nur.substr(6).split(","): m.stand.d.bau = BAUTEN[n].duplicate(); m.werkstatt(); await _warte(20); await bild("%s/ws_%s.png" % [a[1], n])
+	if nur.begins_with("mechs:") or not nur.contains("c"): get_tree().quit(); return
 	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu(); h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
 	m.pausieren(); await bild(a[1] + "/w5_pause.png"); m.weiter()
 	for s in [true, false]:
