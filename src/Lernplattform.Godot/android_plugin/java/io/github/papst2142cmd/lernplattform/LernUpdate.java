@@ -16,6 +16,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
+import android.os.StatFs;
 import android.provider.Settings;
 
 import org.godotengine.godot.Godot;
@@ -78,6 +79,21 @@ public class LernUpdate extends GodotPlugin {
             }
             empfaenger = null;
         }
+    }
+
+    /** Ordner im App-Speicher fuer die geladene APK (wie HandyInstaller.LadeOrdner: Cache/update). */
+    @UsedByGodot
+    public String ladeOrdner() {
+        Activity a = getActivity();
+        return a == null ? "" : new File(a.getCacheDir(), "update").getAbsolutePath();
+    }
+
+    /** Freie Bytes im Ladeordner (legt ihn an). */
+    @UsedByGodot
+    public long freierSpeicher() {
+        File ordner = new File(ladeOrdner());
+        ordner.mkdirs();
+        return new StatFs(ordner.getAbsolutePath()).getAvailableBytes();
     }
 
     /** 1 = WLAN oder Kabel, 0 = mobile Daten, -1 = unbekannt. */

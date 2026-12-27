@@ -1,0 +1,16 @@
+#!/bin/bash
+# Eine Engine U6: prueft, dass das Plugin LernUpdate wirklich in einer exportierten APK steckt: Klasse im Dex, Eintrag im
+# Manifest und die Erlaubnisse INTERNET und REQUEST_INSTALL_PACKAGES (aapt2 aus dem neuesten build-tools).
+#   plugin_pruefen.sh <apk>
+set -euo pipefail
+apk=$1
+unzip -p "$apk" 'classes*.dex' | grep -aq 'Lio/github/papst2142cmd/lernplattform/LernUpdate;' \
+  || { echo "FEHLER: Plugin LernUpdate fehlt im Dex von $apk"; exit 1; }
+at=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2
+"$at" dump xmltree --file AndroidManifest.xml "$apk" | grep -q 'org.godotengine.plugin.v2.LernUpdate' \
+  || { echo "FEHLER: Plugin-Eintrag fehlt im Manifest von $apk"; exit 1; }
+rechte=$("$at" dump permissions "$apk")
+for r in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES; do
+  grep -q "$r" <<< "$rechte" || { echo "FEHLER: Erlaubnis $r fehlt in $apk"; exit 1; }
+done
+echo "Plugin LernUpdate in $(basename "$apk"): Dex, Manifest, INTERNET und REQUEST_INSTALL_PACKAGES da"

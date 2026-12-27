@@ -175,12 +175,26 @@ case "$WAS" in
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
       "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.8.tres"
     rm -rf android
-    timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then
+      # U6 (EE-W33 Frage 1 = a): Update der einen APK ueber das Plugin LernUpdate (android_plugin/, Godot-Android-Plugin v2).
+      # Zwei Schritte: 1. Bau-Vorlage einrichten wie --install-android-build-template (ExportTemplateManager::
+      # install_android_template_from_file: android/.build_version = templates/version.txt, android/build/.gdignore,
+      # android_source.zip nach android/build), 2. plugin_einbauen.sh, dann Export ohne Neueinrichtung (use_gradle_build=true).
+      mkdir -p android/build
+      cp "$VORLAGEN_ORT/version.txt" android/.build_version
+      : > android/build/.gdignore
+      unzip -q -o "$VORLAGEN_ORT/android_source.zip" -d android/build
+      bash "$WURZEL/werkzeuge/godot/plugin_einbauen.sh" .
+      timeout 2400 "$GODOT" --headless --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+    else
+      timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+    fi
     # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
     bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_android.log"
     test -f "$ZIEL/$apkname" || { echo "FEHLER: $apkname fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
     if [ "$PROJEKT" = Lernplattform.Godot ]; then
       for k in "$ARKADE"/*/; do k=$(basename "$k"); unzip -l "$ZIEL/$apkname" | grep -q "arkade_apk/$k/spiel.pck" || { echo "FEHLER: Arkade-Paket $k fehlt in $apkname"; exit 1; }; done
+      bash "$WURZEL/werkzeuge/godot/plugin_pruefen.sh" "$ZIEL/$apkname"
     fi
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"

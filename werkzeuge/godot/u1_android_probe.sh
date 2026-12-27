@@ -60,4 +60,14 @@ else
   # seit dem Fund M2 (Ablage.AppOrdnerQuelle) muss es ihn sehen: sonst rot
   fehler "Datenordner der App nicht gefunden"
 fi
+# U6 (EE-W33 Frage 1 = a): Update der einen APK ueber das Plugin LernUpdate; LernProgramm meldet Paket und Versionscode,
+# die es ueber das Plugin von Android gelesen hat (gleich der installierten Godot-APK)
+hz=$(grep -a "LERNPROGRAMM handy-update=" "$AUS/logcat_neu.txt" | tail -n 1 | sed 's/.*LERNPROGRAMM/LERNPROGRAMM/')
+echo "${hz:-LERNPROGRAMM handy-update fehlt}"
+soll="paket=$PKG $(code | sed 's/versionCode=/code=/')"
+if echo "$hz" | grep -q "handy-update=an $soll"; then
+  echo "BEFUND: Update-Plugin LernUpdate geladen, Paket und Versionscode ueber Android gelesen ($soll)"
+else
+  fehler "Update-Plugin LernUpdate nicht geladen oder falsche Angaben (soll: handy-update=an $soll)"
+fi
 echo "M2-Probe: fertig"

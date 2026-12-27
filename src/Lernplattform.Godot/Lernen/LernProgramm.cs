@@ -32,6 +32,10 @@ internal static class LernProgramm
             // U6 (EE-W34): Update am PC ueber Velopack im Godot-Programm (vorher Lernplattform.Desktop/Program.cs)
             Lernplattform.Desktop.Updater.Verbinden();
         }
+        else
+        {
+            HandyVerbinden();
+        }
         // wie Programmende.VorDemAbgleich der App: offene Eingaben speichern, dann BeimBeenden (einmal, auf jedem Weg zum Ende)
         GodotEnde.VorDemEnde += Beenden;
         // U5 (GU 69): Entfernen eines Pakets gesperrt, solange die Figur in seiner Stadt ist (wie SpielStart.EntfernenSperre der App)
@@ -75,5 +79,25 @@ internal static class LernProgramm
         {
             Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
         }
+    }
+
+    private static readonly Lazy<System.Net.Http.HttpClient> HandyNetz = new(() => new System.Net.Http.HttpClient());
+
+    /// <summary>
+    /// U6 (EE-W33 Frage 1 = a): Update am Handy in der einen Godot-APK wie <c>MainActivity.UpdateEinrichten</c> der App: Geraet ueber
+    /// das Plugin <c>LernUpdate</c>, Quelle <see cref="Core.Update.HandyQuelle"/> mit GitHub und dem Fingerabdruck des Release-Schluessels.
+    /// Ohne Plugin (Spender-APK, Emulator-Probe ohne Plugin) bleibt alles leer wie in der Probe-APK der App.
+    /// </summary>
+    private static void HandyVerbinden()
+    {
+        if (HandyGeraet.Holen(UpdateDienst.HandyRueckmeldung, e => Core.Diagnose.Fehlerprotokoll.Schreiben(e)) is not { } handy)
+        {
+            GD.Print("LERNPROGRAMM handy-update=aus (kein Plugin " + HandyGeraet.PluginName + ")");
+            return;
+        }
+        Lernplattform.Aktualisierung.Aktualisierung.Handy = handy;
+        Lernplattform.Aktualisierung.Aktualisierung.Quelle = () => new Core.Update.HandyQuelle(HandyNetz.Value, handy,
+            Lernplattform.Aktualisierung.Aktualisierung.Anzeige, Core.Update.GithubSuche.NeuesteUrl, Core.Update.HandyPruefung.Fingerabdruck);
+        GD.Print("LERNPROGRAMM handy-update=an paket=" + handy.EigenesPaket + " code=" + handy.EigenerVersionscode);
     }
 }
