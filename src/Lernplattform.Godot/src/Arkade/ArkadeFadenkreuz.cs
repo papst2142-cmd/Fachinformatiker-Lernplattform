@@ -9,6 +9,8 @@ namespace Lernplattform.GodotSpiel.Arkade;
 public sealed partial class ArkadeFadenkreuz : Control
 {
     private Input.MouseModeEnum _vorher;
+    private bool _maus;
+    private Vector2? _stick;
 
     public Color Farbe { get; set; } = new("2fe6d6");
 
@@ -22,14 +24,15 @@ public sealed partial class ArkadeFadenkreuz : Control
 
     public bool An
     {
-        get => Visible;
+        get => _maus;
         set
         {
-            if (value == Visible)
+            if (value == _maus)
             {
                 return;
             }
-            Visible = value;
+            _maus = value;
+            Visible = _maus || _stick is not null;
             if (value)
             {
                 _vorher = Input.MouseMode;
@@ -39,6 +42,17 @@ public sealed partial class ArkadeFadenkreuz : Control
             {
                 Input.MouseMode = _vorher;
             }
+        }
+    }
+
+    /// <summary>Zielt der Controller oder der Stick auf dem Bildschirm: hier im Bild (Bildpunkte) steht das Fadenkreuz; null = es zielt kein Stick. Er geht vor.</summary>
+    public Vector2? Stick
+    {
+        get => _stick;
+        set
+        {
+            _stick = value;
+            Visible = _maus || value is not null;
         }
     }
 
@@ -55,7 +69,7 @@ public sealed partial class ArkadeFadenkreuz : Control
     public override void _Draw()
     {
         var m = Math.Max(0.8f, Math.Min(Size.X / 1280, Size.Y / 720));
-        var o = GetLocalMousePosition();
+        var o = _stick ?? GetLocalMousePosition();
         // erst dunkel und breiter, dann hell: auf jedem Hintergrund zu sehen
         foreach (var (farbe, breit) in new[] { (new Color(0, 0, 0, 0.7f), 5 * m), (Farbe, 2.2f * m) })
         {
