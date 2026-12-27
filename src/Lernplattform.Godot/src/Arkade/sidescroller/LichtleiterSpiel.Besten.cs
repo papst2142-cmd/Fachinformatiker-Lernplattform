@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// (<see cref="ArkadeBestenstand"/> in <c>bestenliste.json</c>, <see cref="ArkadeBestenTafel"/>, <see cref="ArkadeUhr"/> fuer Fehlversuche):
 /// <list type="bullet">
 /// <item>zwei Listen (Nico, Weisung ARK-85): Punkte ist die Hauptliste, daneben eine eigene Liste nach Zeit, beide je Stufe;</item>
-/// <item>je Abschnitt und fuer die ganze Reise 1 bis 30. Zeit = gesamte Spielzeit mit allen Versuchen, auch abgebrochenen; Punkte = nur geschaffte
+/// <item>je Abschnitt, fuer die ganze Reise 1 bis 40 und, wie vor der versunkenen Stadt, fuer 1 bis 30 (Weisung ARK-88). Zeit = gesamte Spielzeit mit allen Versuchen, auch abgebrochenen; Punkte = nur geschaffte
 /// Abschnitte; in die Reise-Listen kommt nur eine Reise, die bei 1 begonnen hat;</item>
 /// <item>die Endlosfahrt nach Punkten mit der Fahrzeit daneben.</item>
 /// </list>
@@ -24,7 +24,7 @@ public partial class LichtleiterSpiel
     private bool _gezaehlt;
     /// <summary>Fahrzeit der laufenden Endlosfahrt ohne die laufende Etappe.</summary>
     private double _endlosZeit;
-    /// <summary>Was die Tafel „Bestenliste“ zeigt: 0 = gewaehlter Abschnitt, 1 = ganze Reise, 2 = Endlosfahrt; dazu die Stufe und ob nach Zeit statt nach Punkten.</summary>
+    /// <summary>Was die Tafel „Bestenliste“ zeigt: 0 = gewaehlter Abschnitt, 1 = ganze Reise, 2 = Reise 1 bis 30, 3 = Endlosfahrt; dazu die Stufe und ob nach Zeit statt nach Punkten.</summary>
     private (int Was, bool Ruhig, bool Zeit) _bestenSicht;
 
     private static readonly IReadOnlyList<string> KeineReihe = [];
@@ -54,9 +54,14 @@ public partial class LichtleiterSpiel
         return _besten.Liste(s + "_zeit", _b.GetProperty("abschnitte").GetProperty(s).GetProperty("zeit").GetDouble(), ArkadeWertung.Zeit);
     }
 
-    private ArkadeBestenliste ReiseListe(bool ruhig) => _besten.Liste("reise_" + Stufe(ruhig), _b.GetProperty("reise_" + Stufe(ruhig)).GetDouble(), ArkadeWertung.Zeit);
+    /// <summary>Name der beiden Listen einer Reise: „reise“ = 1 bis 30 (heisst seit der ersten Fassung so, gefahrene Zeilen bleiben), „reise40“ = die ganze Reise.</summary>
+    private static string ReiseName(bool ganz) => ganz ? "reise40_" : "reise_";
 
-    private ArkadeBestenliste ReisePunkteListe(bool ruhig) => _besten.Liste("reise_punkte_" + Stufe(ruhig), _b.GetProperty("reise_punkte_" + Stufe(ruhig)).GetDouble(), ArkadeWertung.Punkte);
+    private ArkadeBestenliste ReiseListe(bool ganz, bool ruhig) => ReiseAlle(ReiseName(ganz) + Stufe(ruhig), ArkadeWertung.Zeit);
+
+    private ArkadeBestenliste ReisePunkteListe(bool ganz, bool ruhig) => ReiseAlle(ReiseName(ganz) + "punkte_" + Stufe(ruhig), ArkadeWertung.Punkte);
+
+    private ArkadeBestenliste ReiseAlle(string name, ArkadeWertung wertung) => _besten.Liste(name, _b.GetProperty(name).GetDouble(), wertung);
 
     private ArkadeBestenliste EndlosListe() => _besten.Liste(Endlos, _b.GetProperty("endlos").GetDouble(), ArkadeWertung.Punkte);
 
@@ -91,7 +96,7 @@ public partial class LichtleiterSpiel
         }
     }
 
-    /// <summary>Der Abschnitt ist geschafft: Zeit mit allen Fehlversuchen, Platz, Bestzeit; bei Abschnitt 30 dazu die ganze Reise. Gibt die Zeilen fuer die Tafel.</summary>
+    /// <summary>Der Abschnitt ist geschafft: Zeit mit allen Fehlversuchen, Platz, Bestzeit; bei Abschnitt 30 und 40 dazu die Reise. Gibt die Zeilen fuer die Tafel.</summary>
     private (List<string> Zeilen, ArkadeBestenliste Liste, int Platz, Lauf Lauf) Eintragen(Regeln r)
     {
         _gezaehlt = true;
@@ -111,15 +116,16 @@ public partial class LichtleiterSpiel
                 + Platz(zeitErgebnis),
         ];
         var lauf = r.Abschnitt.Nummer == _lauf.Nummer ? _lauf.Geschafft(_lauf.Nummer, r.Zeit, r.Punkte) : _lauf;
-        if (r.Abschnitt.Nummer == Reise.Stationen && lauf is { Start: 1, Zeit: > 0, Punkte: > 0 })
+        var ganz = r.Abschnitt.Nummer == Reise.Stationen;
+        if ((ganz || (r.Abschnitt.Nummer == Reise.AlteReise && !lauf.Bis30)) && lauf is { Start: 1, Zeit: > 0, Punkte: > 0 })
         {
-            var (reise, reiseErgebnis) = ReiseListe(r.Ruhig).Eintragen(lauf.Zeit, heute);
-            var (reisePunkte, punkteErgebnis) = ReisePunkteListe(r.Ruhig).Eintragen(lauf.Punkte, heute, zeit: lauf.Zeit);
-            _besten = _besten.Mit("reise_" + Stufe(r.Ruhig), reise).Mit("reise_punkte_" + Stufe(r.Ruhig), reisePunkte);
-            zeilen.Add(string.Format(_texte["reise_punkte"], Punkte(lauf.Punkte)) + Platz(punkteErgebnis));
-            zeilen.Add(string.Format(_texte["reise_zeit"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit)) + Platz(reiseErgebnis));
-            // die Reise ist eingetragen: Abschnitt 30 noch einmal gefahren gibt keine zweite Zeile
-            lauf = lauf with { Start = 0 };
+            var (reise, reiseErgebnis) = ReiseListe(ganz, r.Ruhig).Eintragen(lauf.Zeit, heute);
+            var (reisePunkte, punkteErgebnis) = ReisePunkteListe(ganz, r.Ruhig).Eintragen(lauf.Punkte, heute, zeit: lauf.Zeit);
+            _besten = _besten.Mit(ReiseName(ganz) + Stufe(r.Ruhig), reise).Mit(ReiseName(ganz) + "punkte_" + Stufe(r.Ruhig), reisePunkte);
+            zeilen.Add(string.Format(_texte[ganz ? "reise_punkte" : "reise30_punkte"], Punkte(lauf.Punkte)) + Platz(punkteErgebnis));
+            zeilen.Add(string.Format(_texte[ganz ? "reise_zeit" : "reise30_zeit"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit)) + Platz(reiseErgebnis));
+            // eingetragen: derselbe Abschnitt noch einmal gefahren gibt keine zweite Zeile
+            lauf = ganz ? lauf with { Start = 0 } : lauf with { Bis30 = true };
         }
         BestenSpeichern();
         return (zeilen, punkte, ergebnis.Platz, lauf);
@@ -168,11 +174,11 @@ public partial class LichtleiterSpiel
         var a = _missionen[_mission].Abschnitt;
         var (zeile, liste) = was switch
         {
-            1 => (string.Format(_texte["besten_reise"], _texte[Stufe(ruhig)]), nachZeit ? ReiseListe(ruhig) : ReisePunkteListe(ruhig)),
-            2 => (_texte["endlos"], EndlosListe()),
+            1 or 2 => (string.Format(_texte[was == 1 ? "besten_reise" : "besten_reise30"], _texte[Stufe(ruhig)]), nachZeit ? ReiseListe(was == 1, ruhig) : ReisePunkteListe(was == 1, ruhig)),
+            3 => (_texte["endlos"], EndlosListe()),
             _ => (string.Format(_texte["besten_abschnitt"], a.Nummer, a.Name, _texte[Stufe(ruhig)]), nachZeit ? ZeitListe(_mission, ruhig) : PunkteListe(_mission, ruhig)),
         };
-        if (was != 2)
+        if (was != 3)
         {
             zeile += " · " + _texte[nachZeit ? "besten_nach_zeit" : "besten_nach_punkten"];
         }
@@ -184,13 +190,14 @@ public partial class LichtleiterSpiel
             _anzeige.KnopfWaehlen(knopf);
         }
         // die Endlosfahrt hat nur Punkte und nur eine Stufe
-        Tafelknopf[] stufe = was == 2 ? [] :
+        Tafelknopf[] stufe = was == 3 ? [] :
         [
-            new(string.Format(_texte["besten_stufe"], _texte[Stufe(!ruhig)]), () => Zeigen((was, !ruhig, nachZeit), 3)),
-            new(_texte[nachZeit ? "besten_punkte_knopf" : "besten_zeit_knopf"], () => Zeigen((was, ruhig, !nachZeit), 4)),
+            new(string.Format(_texte["besten_stufe"], _texte[Stufe(!ruhig)]), () => Zeigen((was, !ruhig, nachZeit), 4)),
+            new(_texte[nachZeit ? "besten_punkte_knopf" : "besten_zeit_knopf"], () => Zeigen((was, ruhig, !nachZeit), 5)),
         ];
         _anzeige.TafelZeigen(_texte["bestenliste"], [zeile], Tabelle(liste, 0), false,
-            [new(_texte["besten_hier"], () => Zeigen((0, ruhig, nachZeit), 0)), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig, nachZeit), 1)), new(_texte["endlos"], () => Zeigen((2, ruhig, nachZeit), 2))],
+            [new(_texte["besten_hier"], () => Zeigen((0, ruhig, nachZeit), 0)), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig, nachZeit), 1)), new(_texte["besten_reise30_knopf"], () => Zeigen((2, ruhig, nachZeit), 2)),
+                new(_texte["endlos"], () => Zeigen((3, ruhig, nachZeit), 3))],
             [.. stufe, new(_texte["seekarte"], StartTafel)]);
         _anzeige.KnopfWaehlen(was);
     }

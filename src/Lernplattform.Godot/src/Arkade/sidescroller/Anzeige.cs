@@ -626,7 +626,7 @@ public sealed partial class Anzeige : CanvasLayer
     /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten, noch nicht erreichte sind grau. Gibt es einen
     /// Abschnitt mehrfach (Tag und Nacht), stehen seine Missionen darunter zur Wahl; sonst steht dort sein Name.
     /// </summary>
-    /// <param name="meerWaehlen">Blaettert zu einem der drei Meere (je eine Seite mit zehn Stationen).</param>
+    /// <param name="meerWaehlen">Blaettert zu einem der vier Meere (je eine Seite mit zehn Stationen).</param>
     public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen, Action<int> meerWaehlen)
     {
         var m = Mass;

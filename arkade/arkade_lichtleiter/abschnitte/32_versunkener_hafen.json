@@ -1,0 +1,271 @@
+{
+ "nummer": 31,
+ "name": "Versunkener Hafen",
+ "licht": "tag",
+ "wissen": "wissen_31",
+ "erfolg": "arkade_lichtleiter_31",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 18.0,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 27,
+   "art": "bruch"
+  },
+  {
+   "meter": 36,
+   "art": "saeule",
+   "sorte": "einzeln",
+   "fern": true
+  },
+  {
+   "meter": 44,
+   "art": "krabbe"
+  },
+  {
+   "meter": 50,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 58,
+   "art": "bruch"
+  },
+  {
+   "meter": 66,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 74,
+   "art": "bruch"
+  },
+  {
+   "meter": 82,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 92,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 97,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 103,
+   "art": "bruch"
+  },
+  {
+   "meter": 111,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 122,
+   "art": "bruch"
+  },
+  {
+   "meter": 131,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 142,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 150,
+   "art": "krabbe"
+  },
+  {
+   "meter": 152,
+   "art": "bruch"
+  },
+  {
+   "meter": 160,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 169,
+   "art": "bruch"
+  },
+  {
+   "meter": 178,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 188,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 193,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 199,
+   "art": "bruch"
+  },
+  {
+   "meter": 207,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 217,
+   "art": "bruch"
+  },
+  {
+   "meter": 226,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 236,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 241,
+   "art": "krabbe"
+  },
+  {
+   "meter": 247,
+   "art": "bruch"
+  },
+  {
+   "meter": 256,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 260,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 266,
+   "art": "bruch"
+  },
+  {
+   "meter": 274,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 284,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 294,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 331,
+  "wasser": "#1f93a4",
+  "sand": "#dcc894",
+  "dichte": {
+   "st_haus": 5,
+   "st_saeule": 6,
+   "st_stumpf": 8,
+   "st_trommel": 7,
+   "st_amphore": 12,
+   "st_koralle": 30,
+   "st_pflaster": 26,
+   "gras": 28,
+   "fels": 14
+  },
+  "landschaft": "stadt",
+  "ziel": "verstaerker",
+  "stuecke": [
+   {
+    "modell": "st_tempel",
+    "meter": 57,
+    "tiefe": -15,
+    "drehung": -14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 47.5,
+    "tiefe": -4.2,
+    "drehung": 18,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 118,
+    "tiefe": -13,
+    "drehung": 6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 150,
+    "tiefe": -5,
+    "drehung": -20,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 196,
+    "tiefe": -17,
+    "drehung": 12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 246,
+    "tiefe": -4.6,
+    "drehung": 14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 290,
+    "tiefe": -12,
+    "drehung": -8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ }
+}

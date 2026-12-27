@@ -1,0 +1,362 @@
+{
+ "nummer": 39,
+ "name": "Tempeltreppe",
+ "licht": "tag",
+ "wissen": "wissen_39",
+ "erfolg": "arkade_lichtleiter_39",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 22.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 28,
+   "art": "bruch"
+  },
+  {
+   "meter": 45,
+   "art": "bruch"
+  },
+  {
+   "meter": 45,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 54,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 62,
+   "art": "bruch"
+  },
+  {
+   "meter": 70,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 71,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 79,
+   "art": "bruch"
+  },
+  {
+   "meter": 79,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 88,
+   "art": "tor"
+  },
+  {
+   "meter": 96,
+   "art": "bruch"
+  },
+  {
+   "meter": 104,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 113,
+   "art": "bruch"
+  },
+  {
+   "meter": 113,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 121,
+   "art": "kugel"
+  },
+  {
+   "meter": 130,
+   "art": "bruch"
+  },
+  {
+   "meter": 138,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 147,
+   "art": "bruch"
+  },
+  {
+   "meter": 147,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 155,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 164,
+   "art": "bruch"
+  },
+  {
+   "meter": 172,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 173,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 181,
+   "art": "bruch"
+  },
+  {
+   "meter": 181,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 189,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 198,
+   "art": "bruch"
+  },
+  {
+   "meter": 207,
+   "art": "kugel"
+  },
+  {
+   "meter": 215,
+   "art": "bruch"
+  },
+  {
+   "meter": 215,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 223,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 232,
+   "art": "bruch"
+  },
+  {
+   "meter": 240,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 249,
+   "art": "bruch"
+  },
+  {
+   "meter": 249,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 257,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 258,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 266,
+   "art": "bruch"
+  },
+  {
+   "meter": 274,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 283,
+   "art": "bruch"
+  },
+  {
+   "meter": 283,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 299,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 339,
+  "wasser": "#35707c",
+  "sand": "#c9b07e",
+  "dichte": {
+   "st_saeule": 8,
+   "st_stumpf": 8,
+   "st_trommel": 7,
+   "st_koralle": 24,
+   "st_pflaster": 34,
+   "st_amphore": 6,
+   "gras": 14
+  },
+  "landschaft": "stadt",
+  "ziel": "kraftwerk",
+  "stuecke": [
+   {
+    "modell": "st_treppe",
+    "meter": 10,
+    "tiefe": -11.6,
+    "drehung": -0.9,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 40.0,
+    "tiefe": -11.2,
+    "drehung": 0.5,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 73.0,
+    "tiefe": -11.5,
+    "drehung": -1.2,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 102.9,
+    "tiefe": -10.4,
+    "drehung": -1.6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 137.4,
+    "tiefe": -11.9,
+    "drehung": -3.9,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 168.9,
+    "tiefe": -11.2,
+    "drehung": 2.0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 203.2,
+    "tiefe": -11.0,
+    "drehung": -1.6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 236.6,
+    "tiefe": -11.1,
+    "drehung": -1.9,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 267.5,
+    "tiefe": -12.0,
+    "drehung": 1.7,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_treppe",
+    "meter": 296.6,
+    "tiefe": -11.6,
+    "drehung": 1.0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 38,
+    "tiefe": -4.6,
+    "drehung": 14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 106,
+    "tiefe": -4.6,
+    "drehung": -10,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 190,
+    "tiefe": -4.6,
+    "drehung": 12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 270,
+    "tiefe": -4.6,
+    "drehung": -14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 300,
+    "tiefe": -22,
+    "drehung": -6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ }
+}

@@ -122,8 +122,12 @@ public partial class LichtleiterSpiel
     {
         // auch vor dem ersten Teil: dieselbe Tafel mit lauter freien Plaetzen, damit das Fenster immer gleich gross ist (ARK-59)
         var alle = _ausbau.Teile.Select(t => t.Name).ToList();
-        var teile = Eingebaut.GroupBy(t => t.Kennung).Select(g => (g.Key, g.First().Name, Math.Min(2, g.Count()))).ToList();
+        var teile = Eingebaut.GroupBy(t => t.Kennung).Select(g => (g.Key, g.First().Name, Math.Min(Ausbau.HoechsteStufe, g.Count()))).ToList();
         var kopf = string.Format(_texte["ausbau_stand"], teile.Count, _ausbau.Teile.Count, teile.Count(t => t.Item3 >= 2));
+        if (teile.Count(t => t.Item3 >= Ausbau.HoechsteStufe) is > 0 and var gold)
+        {
+            kopf += string.Format(_texte["ausbau_gold"], gold);
+        }
         return (m, breite) => new Teiletafel(teile, alle, kopf, m, breite, Color.FromHtml("#2fe0fa"));
     }
 
@@ -131,8 +135,8 @@ public partial class LichtleiterSpiel
     private void TeilWaehlen()
     {
         var voraus = _missionen.Select(m => m.Abschnitt).Where(a => _etappe > 0 || a.Nummer >= _lauf.Nummer);
-        // in der Endlosfahrt gilt die zweite Stufe, sobald das zweite Meer erreicht ist
-        var vor = _etappe > 0 ? (Erreicht() > Reise.JeMeer ? Ausbau.ZweiteStufeAb : 1) : _lauf.Nummer;
+        // in der Endlosfahrt gelten zweite Stufe und Gold, sobald die Reise so weit war
+        var vor = _etappe > 0 ? (_allesOffen ? Reise.Stationen : Erreicht()) : _lauf.Nummer;
         var angebot = _ausbau.Angebot(_lauf.Teile, voraus, vor, _etappe > 0 ? unchecked((_lauf.Zufall * 31) + _etappe) : _lauf.Wuerfel);
         List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], Punkte(_mit!.Value.Punkte))]
             : _werftZiel > 0 ? [string.Format(_texte["werft_zeile"], _lauf.Nummer - 1, _werftZiel - 1, _werftZiel, Station(_werftZiel).Name)]
@@ -141,8 +145,12 @@ public partial class LichtleiterSpiel
         {
             zeilen.Add(_texte["teil_frage"]);
         }
-        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.IstZweite(_lauf.Teile, t)
-            ? new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)) : new(t.Name, () => Weiterfahren(t), t.Text) })];
+        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.NaechsteStufe(_lauf.Teile, t) switch
+        {
+            1 => new(t.Name, () => Weiterfahren(t), t.Text),
+            2 => new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)),
+            _ => new(string.Format(_texte["gold"], t.Name), () => Weiterfahren(t), t.TextGold.Length > 0 ? t.TextGold : string.Format(_texte["gold_text"], t.Text)),
+        } })];
         _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, EingebautTafel(), false, knoepfe);
     }
 
@@ -262,7 +270,7 @@ public partial class LichtleiterSpiel
             Erfolg(r.Abschnitt.Erfolg);
         }
         // je Meer ein Erfolg, wenn alle seine Abschnitte geschafft sind; „Signal angekommen“ bleibt beim ersten Meer
-        string[] meerErfolge = ["arkade_lichtleiter_signal_angekommen", "arkade_lichtleiter_nordmeer", "arkade_lichtleiter_stadt_online"];
+        string[] meerErfolge = ["arkade_lichtleiter_signal_angekommen", "arkade_lichtleiter_nordmeer", "arkade_lichtleiter_stadt_online", "arkade_lichtleiter_versunkene_stadt"];
         for (var meer = 0; meer < meerErfolge.Length; meer++)
         {
             if (Enumerable.Range((meer * Reise.JeMeer) + 1, Reise.JeMeer).All(n => Enumerable.Range(0, _missionen.Count).Any(i => _missionen[i].Abschnitt.Nummer == n && Geschafft(i))))
@@ -275,15 +283,15 @@ public partial class LichtleiterSpiel
         {
             Ablegen<Lauf>(Reisestand, null);
             zeilen.Add(_texte["endlos_alle"]);
-            MitWissen(_texte["angekommen_30"], zeilen, satz, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
+            MitWissen(_texte["angekommen_40"], zeilen, satz, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
             return;
         }
         if (r.Abschnitt.Nummer % Reise.JeMeer == 0)
         {
             // Schluss eines Meers: die Reise bleibt liegen, es geht im naechsten Meer weiter
             ReiseMerken(naechster);
-            zeilen.Add(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "endlos_offen" : "meer_weiter"]);
-            MitWissen(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "angekommen" : "angekommen_20"], zeilen, satz,
+            zeilen.Add(_texte[r.Abschnitt.Nummer switch { 10 => "endlos_offen", 20 => "meer_weiter", _ => "meer_weiter_30" }]);
+            MitWissen(_texte[r.Abschnitt.Nummer switch { 10 => "angekommen", 20 => "angekommen_20", _ => "angekommen_30" }], zeilen, satz,
                 [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [new(_texte["endlos"], EndlosBeginnen), wieder], [karte, halle]);
             return;
         }

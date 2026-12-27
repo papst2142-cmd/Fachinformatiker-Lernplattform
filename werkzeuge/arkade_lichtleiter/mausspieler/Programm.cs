@@ -69,10 +69,10 @@ void Tafel(string zeile)
         "Lichtleiter" => endlos && knoepfe.Any(k => k.Text == "Endlosfahrt") ? Knopf("Endlosfahrt") : Knopf(stufe),
         "Signal verloren" => Knopf("Noch einmal"),
         // nach dem Schaffen erst das Ergebnis mit "Weiter", dann die Karte "Hast du schon gewusst?" mit den Knoepfen fuer den naechsten Schritt (ARK-62 Frage 1 a)
-        "Das Signal ist durch!" or "Signal angekommen!" or "Die Vulkaninsel leuchtet!" or "Die Stadt ist online!" => Knopf("Weiter"),
-        // nach 10 und 20 geht die Reise im naechsten Meer weiter, nach 30 ist sie zu Ende
-        "Hast du schon gewusst?" when ergebnis is "Signal angekommen!" or "Die Vulkaninsel leuchtet!" => endlos ? Knopf("Endlosfahrt") : Knopf("Weiter"),
-        "Hast du schon gewusst?" when ergebnis == "Die Stadt ist online!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
+        "Das Signal ist durch!" or "Signal angekommen!" or "Die Vulkaninsel leuchtet!" or "Die Stadt ist online!" or "Das Netz ist vollständig!" => Knopf("Weiter"),
+        // nach 10, 20 und 30 geht die Reise im naechsten Meer weiter, nach 40 ist sie zu Ende
+        "Hast du schon gewusst?" when ergebnis is "Signal angekommen!" or "Die Vulkaninsel leuchtet!" or "Die Stadt ist online!" => endlos ? Knopf("Endlosfahrt") : Knopf("Weiter"),
+        "Hast du schon gewusst?" when ergebnis == "Das Netz ist vollständig!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
         "Hast du schon gewusst?" => Knopf("Weiter"),
         "Ende der Endlosfahrt" => Knopf("Zurück"),
         "Pause" => Knopf("Weiter"),

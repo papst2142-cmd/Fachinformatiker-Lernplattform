@@ -248,11 +248,95 @@
     "31_krake_ruhig": {
       "punkte": 3500,
       "zeit": 154.54
+    },
+    "32_versunkener_hafen_normal": {
+      "punkte": 3125,
+      "zeit": 140.94
+    },
+    "32_versunkener_hafen_ruhig": {
+      "punkte": 3125,
+      "zeit": 167.59
+    },
+    "33_marktstrasse_normal": {
+      "punkte": 3075,
+      "zeit": 140.94
+    },
+    "33_marktstrasse_ruhig": {
+      "punkte": 3075,
+      "zeit": 167.59
+    },
+    "34_aquaedukt_normal": {
+      "punkte": 2975,
+      "zeit": 140.94
+    },
+    "34_aquaedukt_ruhig": {
+      "punkte": 2975,
+      "zeit": 167.59
+    },
+    "35_mosaikplatz_normal": {
+      "punkte": 3675,
+      "zeit": 140.94
+    },
+    "35_mosaikplatz_ruhig": {
+      "punkte": 3675,
+      "zeit": 167.59
+    },
+    "36_theater_normal": {
+      "punkte": 3025,
+      "zeit": 140.94
+    },
+    "36_theater_ruhig": {
+      "punkte": 3025,
+      "zeit": 167.59
+    },
+    "37_zisterne_normal": {
+      "punkte": 4100,
+      "zeit": 140.94
+    },
+    "37_zisterne_ruhig": {
+      "punkte": 4100,
+      "zeit": 167.59
+    },
+    "38_katakomben_normal": {
+      "punkte": 3025,
+      "zeit": 140.94
+    },
+    "38_katakomben_ruhig": {
+      "punkte": 3025,
+      "zeit": 167.59
+    },
+    "39_saeulenwald_normal": {
+      "punkte": 3275,
+      "zeit": 140.94
+    },
+    "39_saeulenwald_ruhig": {
+      "punkte": 3225,
+      "zeit": 167.59
+    },
+    "40_tempeltreppe_normal": {
+      "punkte": 3675,
+      "zeit": 140.94
+    },
+    "40_tempeltreppe_ruhig": {
+      "punkte": 3825,
+      "zeit": 167.59
+    },
+    "41_waechter_normal": {
+      "punkte": 3775,
+      "zeit": 136.16
+    },
+    "41_waechter_ruhig": {
+      "punkte": 3775,
+      "zeit": 156.09
     }
   },
   "reise_normal": 4247.17,
   "reise_ruhig": 5060.24,
   "reise_punkte_normal": 106575,
   "reise_punkte_ruhig": 108475,
-  "endlos": 45800
+  "reise40_normal": 5651.82,
+  "reise40_ruhig": 6724.61,
+  "reise40_punkte_normal": 140300,
+  "reise40_punkte_ruhig": 142300,
+  "endlos": 49175
 }

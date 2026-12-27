@@ -9,7 +9,7 @@ public enum FallZustand
 }
 
 /// <summary>
-/// Was von oben faellt (Abschnitte 11, 15 und 29): ein Eiszapfen zittert und knackt, ein Container haengt unter einem blinkenden Kranlicht; der Schatten
+/// Was von oben faellt (Abschnitte 11, 15, 29 und 40): ein Eiszapfen zittert und knackt, ein Container haengt unter einem blinkenden Kranlicht; der Schatten
 /// am Grund zeigt, wo es aufschlaegt. Ein Container reisst dort einen Bruch, ein Eiszapfen zerspringt nur. Einen Eiszapfen holt ein Schallring frueher herunter.
 /// </summary>
 public sealed class Faller(float x, string sorte)
@@ -131,7 +131,7 @@ public sealed partial class Regeln
             case "sog": _soege.Add(new Sog(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1], v.Sorte, (v.Takt ?? v.Meter) % _w.SogUmlauf)); return true;
             case "boss": _boss = new Boss(v.Meter, v.Sorte); return true;
             case "tier": TierDazu(v); return true;
-            default: return false;
+            default: return StadtVorkommen(v);
         }
     }
 
@@ -142,6 +142,7 @@ public sealed partial class Regeln
         KieleBewegen();
         BimsBewegen();
         KoederBewegen();
+        StadtBewegen();
         BossBewegen();
         TiereBewegen();
     }
@@ -453,7 +454,7 @@ public sealed partial class Regeln
                 s.Weg = true;
             }
         }
-        (SogX, SogY) = (sx, sy);
+        (SogX, SogY) = (sx + StossSpueren(), sy);
     }
 
     // ---------- Vereiste und schwingende Brueche ----------
@@ -505,6 +506,7 @@ public sealed partial class Regeln
             .Concat(_bims.Where(b => b is { Weg: false, Wach: true }).Select(BimsOrt))
             .Concat(_finger.Where(f => f.Laenge > 0.5f).Select(f => (f.X, Math.Clamp(BootY, FingerSpitze(f) + 0.4f, MathF.Max(FingerSpitze(f) + 0.4f, Eisdecke - 0.5f)))))
             .Concat(_faller.Where(f => f is { Zustand: FallZustand.Zittert, Container: false }).Select(f => (f.X, f.Y - 1.2f)))
+            .Concat(StadtRingziele())
             .Concat(BossRingziele())
             .Concat(TierRingziele());
 }

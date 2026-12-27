@@ -25,7 +25,7 @@ public sealed class Glutblase(Wurf wurf)
 }
 
 /// <summary>
-/// Eins der 15 Tiere und Dinge der Gebiete (Weisung ARK-62 Frage 3 a, Plan SS-18 Abschnitt 4): je Gebiet drei, jedes kuendigt sich an und hat eine
+/// Eins der 18 Tiere und Dinge der Gebiete (Weisung ARK-62 Frage 3 a, Plan SS-18 Abschnitt 4; Stadt: ARK-88): je Gebiet drei, jedes kuendigt sich an und hat eine
 /// sichtbare Loesung. Tiere werden nur vertrieben, nie getoetet. Wo es steht, sagt <see cref="Meter"/> (Hoehle, Spalte, Startpunkt).
 /// </summary>
 public sealed class Tier(float meter, string sorte, float hoehe)
@@ -60,8 +60,8 @@ public sealed class Tier(float meter, string sorte, float hoehe)
 }
 
 /// <summary>
-/// Regeln der 15 Tiere (ARK-62). Kueste: Muraene, Kugelfisch, Barrakudas. Nordmeer: Robbe, Groenlandhai, Loewenmaehnenqualle. Feuergrund: Glutaal,
-/// Eisenschnecke, Spuckfisch. Abgrund: Viperfisch, Schleimaal, Staatsqualle. Hafen: Muell, Kormoran, Wollhandkrabben. Fester Takt wie alles andere.
+/// Regeln der 18 Tiere (ARK-62, ARK-88). Kueste: Muraene, Kugelfisch, Barrakudas. Nordmeer: Robbe, Groenlandhai, Loewenmaehnenqualle. Feuergrund: Glutaal,
+/// Eisenschnecke, Spuckfisch. Abgrund: Viperfisch, Schleimaal, Staatsqualle. Hafen: Muell, Kormoran, Wollhandkrabben. Stadt: Krebs, Rotfeuerfisch, Rochen. Fester Takt wie alles andere.
 /// </summary>
 public sealed partial class Regeln
 {
@@ -130,6 +130,9 @@ public sealed partial class Regeln
                 case "muell": Muell(t); break;
                 case "kormoran": Kormoran(t); break;
                 case "wollkrabbe": WollZug(t); break;
+                case "krebs": Krebs(t); break;
+                case "feuerfisch": Feuerfisch(t); break;
+                case "rochen": Rochen(t); break;
             }
             // was hinten aus dem Bild ist, ist fort
             if (t.Zustand != TierZustand.Weg && t.X < Links - 4f)
@@ -176,6 +179,9 @@ public sealed partial class Regeln
             case "robbe" or "hai" or "viperfisch": (t.X, t.Y) = (t.X + (5f * Takt), t.Y - (1.5f * Takt)); break;
             case "wollkrabbe" or "eisenschnecke": t.X += 3f * Takt; break;
             case "schleimaal" or "muell": t.Y += 2.5f * Takt; break;
+            case "krebs": t.X += 4.5f * Takt; t.Y = KabelY(t.X) + 0.45f; break;
+            case "feuerfisch": (t.X, t.Y) = (t.X + (2.5f * Takt), t.Y + (1.8f * Takt)); break;
+            case "rochen": (t.X, t.Y) = (t.X - (2.5f * Takt), t.Y + (_w.RochenTempo * Takt)); break;
         }
         t.Offen = MathF.Max(0, t.Offen - (Takt * 2f));
     }
@@ -634,6 +640,95 @@ public sealed partial class Regeln
         }
     }
 
+    // ---------- Versunkene Stadt: Krebs im Tongefaess, Rotfeuerfisch, Rochen (ARK-88) ----------
+
+    /// <summary>Krebs: wohnt in einem Tongefaess am Kabel. Faehrt das Boot vorbei, wackelt es, dann laeuft er ihm nach und schneidet unterwegs einmal ins Kabel.</summary>
+    private void Krebs(Tier t)
+    {
+        switch (t.Zustand)
+        {
+            case TierZustand.Lauert:
+                (t.X, t.Y) = (t.Meter, KabelY(t.Meter) + 0.45f);
+                if (t.X > Signal && MathF.Abs(BootX - t.X) < 4.5f)
+                {
+                    Wird(t, TierZustand.Warnt);
+                    Melden(Ereignis.TierWarnt, t.X, t.Y, t.Sorte);
+                }
+                break;
+            case TierZustand.Warnt:
+                t.Offen = MathF.Min(1f, t.Uhr / _w.TierWarnung);
+                if (t.Uhr >= _w.TierWarnung)
+                {
+                    Wird(t, TierZustand.Greift);
+                }
+                break;
+            case TierZustand.Greift:
+                var weg = BootX + 0.8f - t.X;
+                t.X = MathF.Min(t.X + (Math.Clamp(weg * 2f, -_w.KrebsTempo, _w.KrebsTempo + Tempo) * Takt), Rechts - 1f);
+                t.Y = KabelY(t.X) + 0.45f;
+                t.Graben += Takt;
+                if (t.Graben >= _w.KrebsSchneidet && t.Graben - Takt < _w.KrebsSchneidet && Reissen(t.X))
+                {
+                    Melden(Ereignis.KrabbeSchneidet, t.X, t.Y, t.Sorte);
+                }
+                if (BeruehrtBoot(t.X, t.Y, 0.55f))
+                {
+                    BootTreffen(t.X, t.Y);
+                }
+                if (t.X < Signal + 0.6f || t.Uhr > 14f)
+                {
+                    // das Licht des Signals verjagt ihn, irgendwann hat er auch genug
+                    Wird(t, TierZustand.Weg);
+                }
+                break;
+        }
+    }
+
+    /// <summary>Halbe Breite des Rotfeuerfischs mit seinen Stacheln.</summary>
+    public const float FeuerfischRadius = 0.95f;
+
+    /// <summary>Rotfeuerfisch: steht im Wasser, treibt langsam auf und ab; wer seine Stacheln beruehrt, wird lahm. Ein Schallring verscheucht ihn.</summary>
+    private void Feuerfisch(Tier t)
+    {
+        t.Offen = 1f;
+        (t.X, t.Y) = (t.Meter - (0.25f * t.Uhr), KabelY(t.Meter) + t.Hoehe + (1.1f * MathF.Sin((Zeit * 0.7f) + t.Meter)));
+        if (BeruehrtBoot(t.X, t.Y, FeuerfischRadius))
+        {
+            BootTreffen(t.X, t.Y);
+        }
+    }
+
+    /// <summary>Rochen: liegt im Sand versteckt, nur Augen und Rand sind zu sehen. Kommt das Boot nahe, wirbelt Sand auf, dann steigt er schraeg nach links auf.</summary>
+    private void Rochen(Tier t)
+    {
+        switch (t.Zustand)
+        {
+            case TierZustand.Lauert:
+                (t.X, t.Y) = (t.Meter, KabelY(t.Meter) + 0.1f);
+                if (t.X > Signal && t.X - BootX is < 4f and > -3f)
+                {
+                    Wird(t, TierZustand.Warnt);
+                    Melden(Ereignis.TierWarnt, t.X, t.Y, t.Sorte);
+                }
+                break;
+            case TierZustand.Warnt when t.Uhr >= _w.TierWarnung + 0.3f:
+                Wird(t, TierZustand.Greift);
+                break;
+            case TierZustand.Greift:
+                t.Offen = MathF.Min(1f, t.Uhr * 2f);
+                (t.X, t.Y) = (t.X - (1.6f * Takt), t.Y + (_w.RochenTempo * Takt));
+                if (MathF.Abs(t.X - BootX) < 1.3f + (_w.BootRadius * 0.6f) && MathF.Abs(t.Y - BootY) < 0.4f + (_w.BootRadius * 0.6f))
+                {
+                    BootTreffen(t.X, t.Y);
+                }
+                if (t.Y > Decke + 2.5f)
+                {
+                    Wird(t, TierZustand.Weg);
+                }
+                break;
+        }
+    }
+
     // ---------- Schallringe und Greifarm ----------
 
     /// <summary>Wo ein Schallring dieses Tier trifft (null = gar nicht).</summary>
@@ -648,7 +743,7 @@ public sealed partial class Regeln
                     yield return TierHeim(t);
                 }
                 break;
-            case "kugelfisch" or "robbe" or "spuckfisch":
+            case "kugelfisch" or "robbe" or "spuckfisch" or "krebs" or "feuerfisch" or "rochen":
                 yield return (t.X, t.Y);
                 break;
             case "hai":

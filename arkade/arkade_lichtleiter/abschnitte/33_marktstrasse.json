@@ -1,0 +1,224 @@
+{
+ "nummer": 32,
+ "name": "Marktstraße",
+ "licht": "tag",
+ "wissen": "wissen_32",
+ "erfolg": "arkade_lichtleiter_32",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 16.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 33,
+   "art": "tor",
+   "fern": true,
+   "takt": 2.5
+  },
+  {
+   "meter": 48,
+   "art": "tor"
+  },
+  {
+   "meter": 57,
+   "art": "bruch"
+  },
+  {
+   "meter": 64,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 72,
+   "art": "bruch"
+  },
+  {
+   "meter": 80,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 82,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 90,
+   "art": "tor"
+  },
+  {
+   "meter": 101,
+   "art": "bruch"
+  },
+  {
+   "meter": 109,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 117,
+   "art": "bruch"
+  },
+  {
+   "meter": 124,
+   "art": "krabbe"
+  },
+  {
+   "meter": 126,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 135,
+   "art": "tor"
+  },
+  {
+   "meter": 146,
+   "art": "bruch"
+  },
+  {
+   "meter": 153,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 163,
+   "art": "bruch"
+  },
+  {
+   "meter": 170,
+   "art": "krabbe"
+  },
+  {
+   "meter": 172,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 181,
+   "art": "tor"
+  },
+  {
+   "meter": 192,
+   "art": "bruch"
+  },
+  {
+   "meter": 200,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 209,
+   "art": "bruch"
+  },
+  {
+   "meter": 217,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 227,
+   "art": "tor"
+  },
+  {
+   "meter": 239,
+   "art": "bruch"
+  },
+  {
+   "meter": 246,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 256,
+   "art": "bruch"
+  },
+  {
+   "meter": 263,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 264,
+   "art": "krabbe"
+  },
+  {
+   "meter": 272,
+   "art": "tor"
+  },
+  {
+   "meter": 286,
+   "art": "bruch"
+  },
+  {
+   "meter": 297,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  }
+ ],
+ "kulisse": {
+  "zufall": 332,
+  "wasser": "#2a98a0",
+  "sand": "#e0c088",
+  "dichte": {
+   "st_haus": 15,
+   "st_stumpf": 4,
+   "st_trommel": 5,
+   "st_amphore": 34,
+   "st_koralle": 22,
+   "st_pflaster": 40,
+   "gras": 16,
+   "fels": 8
+  },
+  "landschaft": "stadt",
+  "ziel": "station",
+  "stuecke": [
+   {
+    "modell": "st_statue",
+    "meter": 74,
+    "tiefe": -5,
+    "drehung": 16,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 160,
+    "tiefe": -5,
+    "drehung": -14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 250,
+    "tiefe": -5,
+    "drehung": 10,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ }
+}

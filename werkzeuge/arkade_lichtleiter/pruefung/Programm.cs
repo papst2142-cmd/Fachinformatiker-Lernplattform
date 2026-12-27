@@ -70,7 +70,7 @@ if (args.Length >= 3)
 // zaehlt das Ende nach ihm nicht als Luecke (die Arena haelt das Signal an).
 static (bool Gut, string Text) Dichte(Abschnitt a)
 {
-    string[] gefahren = ["krabbe", "qualle", "mine", "netz", "anker", "ventil", "bohrer", "stroemung", "knaeuel", "faellt", "sog", "koeder", "eisfinger", "kiel", "boss", "tier"];
+    string[] gefahren = ["krabbe", "qualle", "mine", "netz", "anker", "ventil", "bohrer", "stroemung", "knaeuel", "faellt", "sog", "koeder", "eisfinger", "kiel", "boss", "tier", "saeule", "tor", "kugel", "gesicht", "steinwaechter"];
     var g = a.Vorkommen.Where(v => gefahren.Contains(v.Art)).OrderBy(v => v.Meter).ToList();
     var (vor, luecke) = (0f, 0f);
     foreach (var v in g)

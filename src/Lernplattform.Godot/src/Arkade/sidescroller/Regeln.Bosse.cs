@@ -116,6 +116,18 @@ public sealed class Boss(float meter, string sorte)
     /// <summary>Seit so vielen Sekunden zuckt sie nach einem Treffer ins Auge (nur Anzeige; gross = ruhig).</summary>
     public float Zuckt { get; internal set; } = 99f;
 
+    // Waechter (Schlag, Stufe, Arme, Zuckt und AugenTreffer wie die Krake; AugenTreffer zaehlt hier die Minen in den Rissen)
+    /// <summary>Ein Riss im Panzer leuchtet und ist ein Minenziel.</summary>
+    public bool RissImPanzer { get; internal set; }
+    /// <summary>Uhr bis zum naechsten Stein aus dem Tempel.</summary>
+    internal float Truemmer { get; set; }
+    /// <summary>So lange bleibt er noch benommen (dritte Runde).</summary>
+    public float Benommen { get; internal set; }
+    /// <summary>So weit (Meter) ist der dunkle Stein schon aus der Brust gezogen, und wo er gerade ist.</summary>
+    public float KernWeg { get; internal set; }
+    public float KernX { get; internal set; }
+    public float KernY { get; internal set; }
+
     public bool Haelt => Zustand is BossZustand.Kommt or BossZustand.Kampf;
 }
 
@@ -190,6 +202,7 @@ public sealed partial class Regeln
             case "feuerberg": Feuerberg(b); break;
             case "lichtfaenger": Lichtfaenger(b); break;
             case "krake": Krake(b); break;
+            case "waechter": Waechter(b); break;
         }
     }
 
@@ -221,6 +234,13 @@ public sealed partial class Regeln
                 (b.X, b.Y) = (l + 21.5f, KabelY(l + 21.5f) + 5.1f);
                 b.Arme.Add(new Haltearm(l + 11f));
                 b.Arme.Add(new Haltearm(l + 16f));
+                (b.Stufe, b.AugenTreffer, b.Zuckt) = (1, 0, 99f);
+                b.Schlag = 0;
+                b.Reisst = 2.5f;
+                break;
+            case "waechter":
+                (b.X, b.Y) = (l + 17.6f, KabelY(l + 17.6f));
+                b.Arme.Add(new Haltearm(b.X + WaechterHaende[0], _w.SiegelTreffer + 1));
                 (b.Stufe, b.AugenTreffer, b.Zuckt) = (1, 0, 99f);
                 b.Schlag = 0;
                 b.Reisst = 2.5f;
@@ -264,6 +284,7 @@ public sealed partial class Regeln
             m.Zustand = MinenZustand.Weg;
         }
         _amDeckel = null;
+        AmKern = false;
     }
 
     private void BossZieht(Boss b)
@@ -610,6 +631,186 @@ public sealed partial class Regeln
         k.Arme.Add(new Haltearm(stelle, NachgreifTreffer));
     }
 
+    // ---------- Waechter ----------
+
+    /// <summary>Wo seine beiden Haende das Kabel halten (von seiner Mitte aus), erst die rechte, dann die linke.</summary>
+    private static readonly float[] WaechterHaende = [2.4f, -3.8f];
+
+    /// <summary>Risse im Panzer, von seiner Mitte und dem Kabel aus; danach der dunkle Stein in seiner Brust.</summary>
+    public static readonly (float X, float Y)[] PanzerRisse = [(-1.6f, 4.6f), (0.5f, 4.7f), (-0.7f, 2.3f)];
+    private static readonly (float X, float Y) Brust = (-0.6f, 3.2f);
+
+    /// <summary>So viele Minen brauchen die Risse.</summary>
+    public const int RisseNoetig = 3;
+
+    /// <summary>Der Greifarm haelt den dunklen Stein.</summary>
+    public bool AmKern { get; private set; }
+
+    /// <summary>Hoehe eines Siegels ueber dem Kabel: am Haltearm der Krake und am Arm des Waechters.</summary>
+    public static float ArmZielHoehe(Boss b) => b.Sorte == "waechter" ? 2.4f : 1.6f;
+
+    public (float X, float Y) PanzerRiss(Boss b) => (b.X + PanzerRisse[Math.Min(b.AugenTreffer, PanzerRisse.Length - 1)].X, b.Y + PanzerRisse[Math.Min(b.AugenTreffer, PanzerRisse.Length - 1)].Y);
+
+    /// <summary>Fassung in der Brust, in der der dunkle Stein sitzt.</summary>
+    public (float X, float Y) KernFassung(Boss b) => (b.X + Brust.X, b.Y + Brust.Y);
+
+    private void Waechter(Boss b)
+    {
+        foreach (var a in b.Arme)
+        {
+            a.Da += Takt;
+        }
+        if (b.Zustand == BossZustand.Kommt)
+        {
+            return;
+        }
+        b.Zuckt += Takt;
+        if (b.Stufe < 3)
+        {
+            Faustschlag(b);
+        }
+        switch (b.Stufe)
+        {
+            case 1 when b.Arme.All(a => a.Los) && b.Arme.Count < WaechterHaende.Length:
+                // die eine Hand hat losgelassen: jetzt haelt die andere
+                b.Arme.Add(new Haltearm(b.X + WaechterHaende[b.Arme.Count], _w.SiegelTreffer + 1));
+                break;
+            case 1 when b.Arme.All(a => a.Los):
+                (b.Stufe, b.Zuckt, b.Truemmer) = (2, 0, _w.TruemmerPause);
+                break;
+            case 2:
+                if (!b.RissImPanzer && b.Zuckt > 1.4f)
+                {
+                    (b.RissImPanzer, b.MinenUhr) = (true, 0);
+                    Melden(Ereignis.RissLeuchtet, PanzerRiss(b).X, PanzerRiss(b).Y);
+                }
+                b.MinenUhr -= Takt;
+                if (b.RissImPanzer && b.MinenUhr <= 0 && _minen.Count(m => m.Zustand is MinenZustand.Treibt or MinenZustand.AmArm or MinenZustand.Fliegt) < 2)
+                {
+                    b.MinenUhr = 2f;
+                    // sie treibt dort herab, wo das Boot gerade nicht ist
+                    var x = Buehne + (BootX > Buehne + 6.5f ? 3.5f : 10f);
+                    _minen.Add(new Mine(x, KabelY(x) + 6f));
+                }
+                if (b.AugenTreffer > 0)
+                {
+                    TruemmerFallen(b, _w.TruemmerPause);
+                }
+                break;
+            case 3:
+                KernZiehen(b);
+                break;
+        }
+    }
+
+    /// <summary>Eine Faust geht hoch und glueht, ihr Schatten zeigt die Stelle; der Schlag reisst einen Bruch. Nach jedem Treffer schneller.</summary>
+    private void Faustschlag(Boss b)
+    {
+        if (b.Schlag <= 0)
+        {
+            b.Reisst -= Takt;
+            if (b.Reisst <= 0)
+            {
+                b.SchlagX = Math.Clamp(BootX + (b.Wurf++ % 2 == 0 ? 0.4f : -1.2f), Buehne + 6.5f, b.X - 3f);
+                b.Schlag = Takt;
+                Melden(Ereignis.SchlagWarnt, b.SchlagX, KabelY(b.SchlagX) + 6f, b.Sorte);
+            }
+            return;
+        }
+        var vorher = b.Schlag;
+        b.Schlag += Takt;
+        if (vorher < _w.SchlagWarnung && b.Schlag >= _w.SchlagWarnung)
+        {
+            Melden(Ereignis.Schlag, b.SchlagX, KabelY(b.SchlagX), b.Sorte);
+            if (MathF.Abs(BootX - b.SchlagX) < 1.3f + (_w.BootRadius * 0.6f))
+            {
+                BootTreffen(BootX, BootY);
+            }
+            Reissen(b.SchlagX);
+        }
+        if (b.Schlag >= _w.SchlagWarnung + 0.7f)
+        {
+            (b.Schlag, b.Reisst) = (0, _w.SchlagPause * (b.Stufe == 1 ? 1f - (0.08f * b.Arme.Count(a => a.Los)) : 0.88f - (0.09f * b.AugenTreffer)));
+        }
+    }
+
+    /// <summary>Aus dem Tempel faellt ein Stein, dorthin, wo das Boot ist; er zittert vorher und wirft einen Schatten.</summary>
+    private void TruemmerFallen(Boss b, float pause)
+    {
+        b.Truemmer -= Takt;
+        if (b.Truemmer > 0)
+        {
+            return;
+        }
+        b.Truemmer = pause;
+        _faller.Add(new Faller(Math.Clamp(BootX + (b.Wurf++ % 2 == 0 ? -0.6f : 0.8f), Buehne + 3f, Buehne + 20f), "stein"));
+    }
+
+    private void KernZiehen(Boss b)
+    {
+        b.Benommen -= Takt;
+        TruemmerFallen(b, _w.TruemmerPause * 0.75f);
+        var (fx, fy) = KernFassung(b);
+        if (AmKern)
+        {
+            // der Stein haengt am Greifarm; ist er weit genug aus der Brust, ist es geschafft
+            (b.KernX, b.KernY) = (BootX + 0.35f, BootY - 1.3f);
+        }
+        else
+        {
+            b.KernX += (fx - b.KernX) * MathF.Min(1f, Takt * 3f);
+            b.KernY += (fy - b.KernY) * MathF.Min(1f, Takt * 3f);
+        }
+        b.KernWeg = Abstand(b.KernX, b.KernY, fx, fy);
+        if (AmKern && b.KernWeg >= _w.KernWeg)
+        {
+            BossGeschlagen(b);
+            return;
+        }
+        if (b.Benommen <= 0)
+        {
+            // zu langsam: er richtet sich wieder auf, und noch einmal leuchtet ein Riss
+            KernLoslassen();
+            (b.Stufe, b.AugenTreffer, b.Zuckt, b.Reisst, b.Schlag, b.KernWeg) = (2, RisseNoetig - 1, 0, 2.5f, 0, 0);
+        }
+    }
+
+    private void WaechterRiss(Boss b, float x, float y)
+    {
+        b.AugenTreffer++;
+        b.Treffer++;
+        (b.RissImPanzer, b.Zuckt) = (false, 0);
+        Melden(Ereignis.BossTreffer, x, y, b.Sorte);
+        if (b.AugenTreffer < RisseNoetig)
+        {
+            return;
+        }
+        (b.Stufe, b.Benommen, b.Schlag, b.Truemmer) = (3, _w.KernFrist, 0, 1.5f);
+        (b.KernX, b.KernY) = KernFassung(b);
+        Melden(Ereignis.Benommen, b.KernX, b.KernY, b.Sorte);
+    }
+
+    /// <summary>Greifarm am gelben Ring des dunklen Steins. Wahr, wenn der Druck verbraucht ist.</summary>
+    private bool KernGreifen()
+    {
+        if (_boss is not { Sorte: "waechter", Zustand: BossZustand.Kampf, Stufe: 3 } b || AmKern || Abstand(b.KernX, b.KernY, BootX + 0.35f, BootY - 1.45f) > _w.GreifWeite)
+        {
+            return false;
+        }
+        AmKern = true;
+        Melden(Ereignis.KernGegriffen, b.KernX, b.KernY);
+        return true;
+    }
+
+    private void KernLoslassen()
+    {
+        if (AmKern)
+        {
+            AmKern = false;
+            Melden(Ereignis.KernFaellt, _boss!.KernX, _boss.KernY);
+        }
+    }
+
     // ---------- Treffer am grossen Gegner ----------
 
     private void BossRing(Ring r, float radius)
@@ -638,19 +839,20 @@ public sealed partial class Regeln
                     }
                 }
                 break;
-            case { Sorte: "krake", Zustand: BossZustand.Kampf } k:
+            case { Sorte: "krake" or "waechter", Zustand: BossZustand.Kampf } k:
                 foreach (var a in k.Arme.Where(a => !a.Los && a.Da > 1f))
                 {
-                    if (Abstand(a.X, KabelY(a.X) + 1.6f, r.X, r.Y) < radius + 1.1f && r.Getroffen.Add(a))
+                    var hoch = KabelY(a.X) + ArmZielHoehe(k);
+                    if (Abstand(a.X, hoch, r.X, r.Y) < radius + 1.1f && r.Getroffen.Add(a))
                     {
                         r.Weg = _w.RingWeite;
                         a.Treffer++;
-                        Melden(Ereignis.BossTreffer, a.X, KabelY(a.X) + 1.6f);
+                        Melden(k.Sorte == "waechter" ? Ereignis.SiegelGetroffen : Ereignis.BossTreffer, a.X, hoch);
                         if (a.Treffer >= (a.Noetig > 0 ? a.Noetig : _w.ArmTreffer))
                         {
                             a.Los = true;
                             Punkte += _w.PunkteGegner;
-                            Melden(Ereignis.ArmLos, a.X, KabelY(a.X));
+                            Melden(k.Sorte == "waechter" ? Ereignis.SiegelAuf : Ereignis.ArmLos, a.X, k.Sorte == "waechter" ? hoch : KabelY(a.X));
                         }
                         return;
                     }
@@ -683,6 +885,9 @@ public sealed partial class Regeln
             case { Sorte: "krake", Zustand: BossZustand.Kampf, AugenAuf: true } k when Abstand(AugeOrt(k).X, AugeOrt(k).Y, m.X, m.Y) < 2.4f:
                 KrakeAuge(k, m.X, m.Y);
                 break;
+            case { Sorte: "waechter", Zustand: BossZustand.Kampf, RissImPanzer: true } w when Abstand(PanzerRiss(w).X, PanzerRiss(w).Y, m.X, m.Y) < 1.8f:
+                WaechterRiss(w, PanzerRiss(w).X, PanzerRiss(w).Y);
+                break;
         }
     }
 
@@ -691,7 +896,7 @@ public sealed partial class Regeln
     {
         { Sorte: "eisberg", Zustand: BossZustand.Kampf } => _minen.Where(m => m.Zustand == MinenZustand.Eis).Select(m => (m.X, m.Y)),
         { Sorte: "lichtfaenger", Zustand: BossZustand.Kampf, Phase: FaengerPhase.Naht or FaengerPhase.Schnappt } f => [AugeOrt(f)],
-        { Sorte: "krake", Zustand: BossZustand.Kampf } k => k.Arme.Where(a => !a.Los && a.Da > 1f).Select(a => (a.X, KabelY(a.X) + 1.6f)),
+        { Sorte: "krake" or "waechter", Zustand: BossZustand.Kampf } k => k.Arme.Where(a => !a.Los && a.Da > 1f).Select(a => (a.X, KabelY(a.X) + ArmZielHoehe(k))),
         _ => [],
     };
 
@@ -700,6 +905,7 @@ public sealed partial class Regeln
     {
         { Sorte: "eisberg", Zustand: BossZustand.Kampf, RissLeuchtet: true } e => [RissOrt(e, e.Treffer)],
         { Sorte: "krake", Zustand: BossZustand.Kampf, AugenAuf: true } k => [AugeOrt(k)],
+        { Sorte: "waechter", Zustand: BossZustand.Kampf, RissImPanzer: true } w => [PanzerRiss(w)],
         _ => [],
     };
 

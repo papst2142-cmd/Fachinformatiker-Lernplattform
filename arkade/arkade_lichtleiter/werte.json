@@ -30,5 +30,12 @@
   "tier_warnung": 0.7, "tier_pause": 1.6, "tier_zurueck": 5, "muraene_weite": 3.2, "viper_weite": 3.6, "kugel_nah": 4.2, "kugel_blaeht": 0.8,
   "barrakuda_warnung": 1.4, "barrakuda_tempo": 13, "robbe_tempo": 4, "robbe_stoss": 7, "robbe_dauer": 30, "hai_tempo": 1.4, "hai_dauer": 40,
   "maehne_zu": 4, "maehne_waechst": 3.5, "glut_hoch": 3.2, "schnecke_tempo": 1.6, "spuck_takt": 2.6, "spuck_flug": 1.5, "staats_luecke": 1.1, "staats_riss": 3.5,
-  "muell_fahrt": 0.6, "kormoran_warnung": 1.3, "kormoran_tempo": 10, "woll_tempo": 0.9, "woll_reisst": 6
+  "muell_fahrt": 0.6, "kormoran_warnung": 1.3, "kormoran_tempo": 10, "woll_tempo": 0.9, "woll_reisst": 6,
+  "saeule_warnung": 1.7, "saeule_faellt": 1.0, "saeule_hoch": 5.6, "reihe_warnung": 2.6, "reihe_abstand": 3.6,
+  "tor_umlauf": 7.6, "tor_faehrt": 0.9, "tor_warnung": 0.9, "tor_platte": 4.2,
+  "kugel_poltert": 1.8, "kugel_tempo": 5.5, "kugel_radius": 1.05, "kugel_sprung": 1.4,
+  "spiegel_von": 3, "spiegel_bis": 12,
+  "gesicht_umlauf": 6, "gesicht_warnung": 1.3, "gesicht_an": 1.7, "gesicht_weite": 7.5, "gesicht_kraft": 11,
+  "siegel_treffer": 3, "krebs_tempo": 2.4, "krebs_schneidet": 3.2, "rochen_tempo": 3.2,
+  "truemmer_pause": 4, "kern_frist": 15, "kern_weg": 5, "kern_fahrt": 0.4
 }

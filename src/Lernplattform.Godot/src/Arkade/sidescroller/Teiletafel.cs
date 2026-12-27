@@ -5,15 +5,15 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Uebersicht der eingebauten Teile (Weisung ARK-54, Nico 25.12.2026 20:15/20:16): eine kleine Tafel statt einer langen Liste, nur dort, wo man ein neues
-/// Teil waehlt. Je Teil ein Feld mit Symbol und zwei Stufenpunkten, der Name steht in einer festen Zeile unter dem Raster, sobald man auf ein Feld zeigt oder tippt (ARK-62a); voll ausgebaut (Stufe 2) = goldener Rahmen und zwei goldene Punkte.
+/// Teil waehlt. Je Teil ein Feld mit Symbol und zwei Stufenpunkten, der Name steht in einer festen Zeile unter dem Raster, sobald man auf ein Feld zeigt oder tippt (ARK-62a); voll ausgebaut (Stufe 2) = goldener Rahmen und zwei goldene Punkte, veredelt (Stufe Gold, ARK-88) = das ganze Feld golden und drei Punkte.
 /// Darueber die Gesamtzahl. Gezeichnet mit einfachen Formen in den Farben des Anbaus am Boot (keine Bilder, kein eigener Zeichenaufruf in der Welt).
 /// </summary>
 public sealed partial class Teiletafel : VBoxContainer
 {
     public const int Spalten = 5;
-    private static readonly Color Voll = Color.FromHtml("#ffd24a"), Feld = new(0f, 0.1f, 0.16f), Leer = new(1, 1, 1, 0.25f);
+    private static readonly Color Voll = Color.FromHtml("#ffd24a"), Feld = new(0f, 0.1f, 0.16f), Edel = Color.FromHtml("#5c4310"), Leer = new(1, 1, 1, 0.25f);
 
-    /// <param name="teile">Kennung, Name und Stufe (1 oder 2) jedes eingebauten Teils, in der Reihenfolge des Einbaus.</param>
+    /// <param name="teile">Kennung, Name und Stufe (1 bis 3) jedes eingebauten Teils, in der Reihenfolge des Einbaus.</param>
     /// <param name="alleNamen">Namen aller Teile, die es gibt: fuer jedes ein Feld (noch nicht eingebaute leer und blass), und nach ihnen richtet sich die Schrift.
     /// So hat die Tafel immer dieselbe Groesse, ob wenig oder alles eingebaut ist (ARK-59, ARK-62a).</param>
     /// <param name="kopf">Zeile ueber den Feldern (Gesamtzahl).</param>
@@ -58,7 +58,7 @@ public sealed partial class Teiletafel : VBoxContainer
             kasten.SetCornerRadiusAll((int)(10 * m));
             kasten.SetBorderWidthAll((int)Mathf.Max(1, (stufe >= 2 ? 3 : 1) * m));
             kasten.BorderColor = stufe >= 2 ? Voll : stufe == 0 ? Leer : new Color(hell, 0.35f);
-            kasten.BgColor = stufe == 0 ? new Color(Feld, 0.45f) : Feld;
+            kasten.BgColor = stufe switch { 0 => new Color(Feld, 0.45f), >= Ausbau.HoechsteStufe => Edel, _ => Feld };
             kasten.SetContentMarginAll(4 * m);
             feld.AddThemeStyleboxOverride("panel", kasten);
             // ein noch freier Platz: leeres Feld in Symbolgroesse, ohne Punkte
@@ -100,7 +100,7 @@ public sealed partial class Teiletafel : VBoxContainer
         }
     }
 
-    /// <summary>Symbol eines Teils (Zeichenflaeche 64 x 44, mittig skaliert) und darunter zwei Stufenpunkte.</summary>
+    /// <summary>Symbol eines Teils (Zeichenflaeche 64 x 44, mittig skaliert) und darunter die Stufenpunkte.</summary>
     private sealed partial class Symbol(string kennung, int stufe, float m, Color hell) : Control
     {
         private static readonly Color Rot = Color.FromHtml("#d23a2a"), Gelb = Color.FromHtml("#f2c230"), Tuerkis = Color.FromHtml("#3fe0f0"), Silber = Color.FromHtml("#c8d0d6"),
@@ -118,9 +118,10 @@ public sealed partial class Teiletafel : VBoxContainer
             _o = new Vector2((Size.X - (64 * _s)) / 2, 0);
             Zeichnen();
             // Stufenpunkte: gefuellt je Stufe, beide gold = voll ausgebaut
-            for (var i = 0; i < 2; i++)
+            var zahl = Math.Max(2, stufe);
+            for (var i = 0; i < zahl; i++)
             {
-                var mitte = new Vector2((Size.X / 2) + ((i - 0.5f) * 14 * m), Size.Y - (punkte / 2));
+                var mitte = new Vector2((Size.X / 2) + ((i - ((zahl - 1) / 2f)) * 14 * m), Size.Y - (punkte / 2));
                 var an = i < stufe;
                 DrawCircle(mitte, 4.5f * m, an ? (stufe >= 2 ? Voll : hell) : Leer);
             }

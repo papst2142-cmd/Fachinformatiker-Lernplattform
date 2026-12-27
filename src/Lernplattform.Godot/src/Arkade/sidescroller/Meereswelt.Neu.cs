@@ -97,20 +97,21 @@ public sealed partial class Meereswelt
     public void Ausbauen(IReadOnlyList<string> teile, string neu)
     {
         _neuerAnbau = neu;
-        var stufen = teile.GroupBy(t => t).Select(g => (Kennung: g.Key, Stufe: Math.Min(2, g.Count()))).ToList();
+        var stufen = teile.GroupBy(t => t).Select(g => (Kennung: g.Key, Stufe: Math.Min(2, g.Count()), Gold: g.Count() >= Ausbau.HoechsteStufe)).ToList();
         var namen = stufen.SelectMany(s => s.Stufe == 2 ? new[] { s.Kennung, s.Kennung + "_2" } : [s.Kennung]).ToList();
         var neuNamen = neu.Length == 0 ? [] : stufen.Where(s => s.Kennung == neu).Select(s => s.Stufe == 2 ? neu + "_2" : neu).ToList();
+        var gold = stufen.Where(s => s.Gold).SelectMany(s => new[] { s.Kennung, s.Kennung + "_2" }).ToHashSet();
         // wie weit der Arm mit Langem Arm tiefer haengt, wie in der Skizze SS-12a (dieselben Zahlen im Bau: Anbauten.ArmZusatz)
         _armZusatz = stufen.FirstOrDefault(s => s.Kennung == "langer_arm").Stufe switch { 1 => 0.9f, 2 => 1.6f, _ => 0f };
-        (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, []), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen) : null);
+        (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, [], gold), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen, gold) : null);
         // mit Langem Arm nehmen Teile am Arm ihre Fassung fuer das Teleskop (anbau_<teil>_lang_arm), wo es eine gibt: die Spule sitzt dann um das dicke Rohr
         var lang = _armZusatz > 0;
-        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, [], lang), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen, lang) : null);
+        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, [], gold, lang), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen, gold, lang) : null);
         _rumpf.Mesh = _rumpfNormal;
         _arm.Mesh = _armNormal;
     }
 
-    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten, bool lang = false)
+    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten, HashSet<string> gold, bool lang = false)
     {
         var basis = Netz(grund);
         var dazu = namen.Select(n => (Name: n, Pfad: Pfad(n))).Where(n => ResourceLoader.Exists(n.Pfad)).ToList();
@@ -122,7 +123,9 @@ public sealed partial class Meereswelt
         st.AppendFrom(basis, 0, Transform3D.Identity);
         foreach (var (name, pfad) in dazu)
         {
-            st.AppendFrom(leuchten.Contains(name) ? Leuchtend(GD.Load<Mesh>(pfad)) : GD.Load<Mesh>(pfad), 0, Transform3D.Identity);
+            var netz = GD.Load<Mesh>(pfad);
+            netz = gold.Contains(name) ? Golden(netz) : netz;
+            st.AppendFrom(leuchten.Contains(name) ? Leuchtend(netz) : netz, 0, Transform3D.Identity);
         }
         return st.Commit();
 
@@ -144,6 +147,22 @@ public sealed partial class Meereswelt
         for (var i = 0; i < farben.Length; i++)
         {
             farben[i] = farben[i].Lerp(Colors.White, 0.35f);
+        }
+        f[(int)Mesh.ArrayType.Color] = farben;
+        var neu = new ArrayMesh();
+        neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        return neu;
+    }
+
+    /// <summary>Stufe Gold (Weisung ARK-88): dieselbe Form in Gold; Hell und Dunkel der alten Farben bleiben, damit man die Einzelheiten weiter sieht.</summary>
+    private static ArrayMesh Golden(Mesh m)
+    {
+        var f = m.SurfaceGetArrays(0);
+        var farben = f[(int)Mesh.ArrayType.Color].AsColorArray();
+        for (var i = 0; i < farben.Length; i++)
+        {
+            var hell = Mathf.Clamp(0.62f + (farben[i].Luminance * 0.5f), 0f, 1.08f);
+            farben[i] = farben[i].Lerp(new Color(hell, 0.76f * hell, 0.2f * hell), 0.85f);
         }
         f[(int)Mesh.ArrayType.Color] = farben;
         var neu = new ArrayMesh();

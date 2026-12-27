@@ -1,0 +1,242 @@
+{
+ "nummer": 38,
+ "name": "Säulenwald",
+ "licht": "tag",
+ "wissen": "wissen_38",
+ "erfolg": "arkade_lichtleiter_38",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 17.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 35,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 42,
+   "art": "krabbe"
+  },
+  {
+   "meter": 46,
+   "art": "bruch"
+  },
+  {
+   "meter": 51,
+   "art": "mine",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 68,
+   "art": "saeule",
+   "sorte": "reihe"
+  },
+  {
+   "meter": 74,
+   "art": "bruch"
+  },
+  {
+   "meter": 84,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 88,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 94,
+   "art": "bruch"
+  },
+  {
+   "meter": 99,
+   "art": "mine",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 106,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 116,
+   "art": "saeule",
+   "sorte": "reihe"
+  },
+  {
+   "meter": 122,
+   "art": "bruch"
+  },
+  {
+   "meter": 132,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 137,
+   "art": "krabbe"
+  },
+  {
+   "meter": 142,
+   "art": "bruch"
+  },
+  {
+   "meter": 147,
+   "art": "mine",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 154,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 164,
+   "art": "saeule",
+   "sorte": "reihe"
+  },
+  {
+   "meter": 170,
+   "art": "bruch"
+  },
+  {
+   "meter": 180,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 185,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 190,
+   "art": "bruch"
+  },
+  {
+   "meter": 195,
+   "art": "mine",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 202,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 212,
+   "art": "saeule",
+   "sorte": "reihe"
+  },
+  {
+   "meter": 218,
+   "art": "bruch"
+  },
+  {
+   "meter": 228,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 233,
+   "art": "krabbe"
+  },
+  {
+   "meter": 238,
+   "art": "bruch"
+  },
+  {
+   "meter": 243,
+   "art": "mine",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 250,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 260,
+   "art": "saeule",
+   "sorte": "reihe"
+  },
+  {
+   "meter": 266,
+   "art": "bruch"
+  },
+  {
+   "meter": 276,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 281,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 286,
+   "art": "bruch"
+  },
+  {
+   "meter": 297,
+   "art": "tier",
+   "sorte": "rochen"
+  }
+ ],
+ "kulisse": {
+  "zufall": 338,
+  "wasser": "#3a7f86",
+  "sand": "#cdb585",
+  "dichte": {
+   "st_saeule": 20,
+   "st_stumpf": 9,
+   "st_trommel": 10,
+   "st_koralle": 34,
+   "st_pflaster": 30,
+   "gras": 24
+  },
+  "landschaft": "stadt",
+  "ziel": "beobachtung",
+  "stuecke": [
+   {
+    "modell": "st_tempel",
+    "meter": 64,
+    "tiefe": -20,
+    "drehung": -10,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 210,
+    "tiefe": -19,
+    "drehung": 12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ }
+}

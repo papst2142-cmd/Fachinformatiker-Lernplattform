@@ -1,0 +1,207 @@
+{
+ "nummer": 40,
+ "name": "Der Wächter",
+ "licht": "tag",
+ "wissen": "wissen_40",
+ "erfolg": "arkade_lichtleiter_40",
+ "laenge": 232,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 18.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 27,
+   "art": "bruch"
+  },
+  {
+   "meter": 37,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 45,
+   "art": "bruch"
+  },
+  {
+   "meter": 56,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 62,
+   "art": "bruch"
+  },
+  {
+   "meter": 72,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 73,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 80,
+   "art": "bruch"
+  },
+  {
+   "meter": 90,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 91,
+   "art": "kugel"
+  },
+  {
+   "meter": 98,
+   "art": "bruch"
+  },
+  {
+   "meter": 115,
+   "art": "bruch"
+  },
+  {
+   "meter": 115,
+   "art": "steinwaechter"
+  },
+  {
+   "meter": 121,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 126,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 133,
+   "art": "bruch"
+  },
+  {
+   "meter": 142,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 151,
+   "art": "bruch"
+  },
+  {
+   "meter": 160,
+   "art": "kugel"
+  },
+  {
+   "meter": 168,
+   "art": "bruch"
+  },
+  {
+   "meter": 171,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 177,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 186,
+   "art": "bruch"
+  },
+  {
+   "meter": 196,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 204.0,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 232,
+   "art": "boss",
+   "sorte": "waechter"
+  }
+ ],
+ "kulisse": {
+  "zufall": 340,
+  "wasser": "#2b6f7c",
+  "sand": "#c9b07e",
+  "dichte": {
+   "st_saeule": 9,
+   "st_stumpf": 8,
+   "st_trommel": 9,
+   "st_koralle": 26,
+   "st_pflaster": 30,
+   "gras": 16
+  },
+  "landschaft": "stadt",
+  "ziel": "landestation",
+  "stuecke": [
+   {
+    "modell": "st_tempel",
+    "meter": 50,
+    "tiefe": -24,
+    "drehung": 8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 130,
+    "tiefe": -22,
+    "drehung": -10,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 226,
+    "tiefe": -16,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 100,
+    "tiefe": -5,
+    "drehung": 12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 170,
+    "tiefe": -5,
+    "drehung": -12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ },
+ "kueste": true
+}

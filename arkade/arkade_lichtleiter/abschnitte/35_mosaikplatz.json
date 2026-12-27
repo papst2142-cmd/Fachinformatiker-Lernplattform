@@ -1,0 +1,283 @@
+{
+ "nummer": 34,
+ "name": "Mosaikplatz",
+ "licht": "tag",
+ "wissen": "wissen_34",
+ "erfolg": "arkade_lichtleiter_34",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 21.0,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 26,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 41,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 50,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 58,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 66,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 74,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 82,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 82,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 90,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 97,
+   "art": "krabbe"
+  },
+  {
+   "meter": 103,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 107,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 116,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 124,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 132,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 141,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 150,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 158,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 167,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 170,
+   "art": "tor"
+  },
+  {
+   "meter": 175,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 184,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 192,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 201,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 209,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 218,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 226,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 234,
+   "art": "krabbe"
+  },
+  {
+   "meter": 238,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 243,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 248,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 252,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 260,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 268,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 277,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 286,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 294,
+   "art": "bruch",
+   "verdeckt": false
+  }
+ ],
+ "kulisse": {
+  "zufall": 334,
+  "wasser": "#1c86a8",
+  "sand": "#cfc09a",
+  "dichte": {
+   "st_saeule": 9,
+   "st_stumpf": 5,
+   "st_trommel": 4,
+   "st_koralle": 16,
+   "st_pflaster": 60,
+   "st_amphore": 6,
+   "gras": 8
+  },
+  "landschaft": "stadt",
+  "ziel": "messgestell",
+  "stuecke": [
+   {
+    "modell": "st_statue",
+    "meter": 34,
+    "tiefe": -4.6,
+    "drehung": 14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 98,
+    "tiefe": -4.6,
+    "drehung": -10,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 164,
+    "tiefe": -4.6,
+    "drehung": 16,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 230,
+    "tiefe": -4.6,
+    "drehung": -14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 290,
+    "tiefe": -4.6,
+    "drehung": 8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_tempel",
+    "meter": 130,
+    "tiefe": -18,
+    "drehung": -8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ],
+  "versteck": "platte"
+ }
+}
