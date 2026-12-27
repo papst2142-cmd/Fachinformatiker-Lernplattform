@@ -1459,6 +1459,9 @@ public static partial class Texte
     public const string SpielortSchonDa = "Diesen Ort gibt es in dieser Stadt schon.";
     public const string SpielortFehltTipp = "Wähle für jeden fehlenden Ort ein Gebäude und tippe „Als Spielort festlegen“. Aufgaben, Kunden und Questgeber des Spiels brauchen jeden Ort; erst dann kann die Stadt ins Spiel.";
 
+    /// <summary>GU-45bs (H1): Tipp in einer Paket-Stadt (dort ist nur der Bahnhof Pflicht).</summary>
+    public const string SpielortFehltTippPaket = "Wähle ein Gebäude für den Bahnhof und tippe „Als Spielort festlegen“. Ohne Bahnhof hält kein Zug in dieser Stadt.";
+
     /// <summary>Name des Schritts im Verlauf.</summary>
     public static string SpielortSchritt(string name) => "Spielort " + name;
 

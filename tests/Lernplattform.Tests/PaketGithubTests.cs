@@ -69,8 +69,8 @@ public sealed class PaketGithubTests : IDisposable
         var v = new PaketVerwaltung(new PaketAblage(daten), () => new GithubQuelle(new HttpClient(github), _ => { }, Adresse), App);
         await v.SuchenAsync(TestContext.Current.CancellationToken);
         Assert.Null(v.SuchFehler);
-        // Entwurf, Vorab-Release und Programm-Release stehen nie in der Liste
-        Assert.Equal(["probe_kaputt", "probe_quests"], v.Angebote.Select(a => a.Kennung));
+        // Entwurf, Vorab-Release und Programm-Release stehen nie in der Liste (A 1.67.10: dazu das Paket arkadeviertel, GU-45bs H1)
+        Assert.Equal(["arkadeviertel", "probe_kaputt", "probe_quests"], v.Angebote.Select(a => a.Kennung));
         var quests = v.Angebote.Single(a => a.Kennung == "probe_quests");
         var datei = File.ReadAllBytes(Path.Combine(Echt, "probe_quests_1.fipaket"));
         Assert.Equal(("Probe: Stadt mit Aufträgen", Paket.ArtStadt, (long)datei.Length, Convert.ToHexStringLower(SHA256.HashData(datei))),

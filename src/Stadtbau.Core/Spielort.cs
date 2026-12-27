@@ -39,11 +39,50 @@ public static class Spielort
         ["talheim_nord"] = ("Stellwerk Talheim-Nord", "stellwerk"),
     };
 
-    /// <summary>Orte der Stadt 1, die in dieser Stadt noch fehlen (Reihenfolge der Stadt 1).</summary>
+    /// <summary>
+    /// Weisung GU-45bs (H1, Arkadeviertel): Name der Arkadehalle, wenn ein Gebaeude einer Paket-Stadt sie wird.
+    /// </summary>
+    public const string ArkadeName = "Arkadehalle";
+
+    /// <summary>
+    /// Weisung GU-45bs (H1): ist das eine Paket-Stadt (Abschnitt <c>paket</c>)? Dort gelten die Paket-Orte
+    /// (<see cref="Angebot"/>) statt aller Orte der Stadt 1.
+    /// </summary>
+    public static bool IstPaketStadt(PyObjekt aussen) => StadtPaket.Hat(Aussen.Stadtdaten(aussen));
+
+    /// <summary>Vorlage der Arkadehalle (neuer Ort, Rolle arkade, Ansicht <c>arkade:arkadehalle</c>, ohne Sortiment).</summary>
+    public static PyObjekt ArkadeVorlage() => new()
+    {
+        { "id", SpielKern.Arkadehalle }, { "name", ArkadeName }, { "rolle", "arkade" }, { "ansicht", "arkade:" + SpielKern.Arkadehalle },
+    };
+
+    /// <summary>
+    /// Orte, die in dieser Stadt Spielort werden koennen, in fester Reihenfolge. Stadt ohne Paket: alle Orte der Stadt 1
+    /// (<see cref="Stadt1Orte"/>, Nicos erste Stadt). Paket-Stadt (GU-45bs H1): der Bahnhof der Stadt 1 (Pflicht), die
+    /// Arkadehalle und wahlweise die Geschaefte und Schalter der Stadt 1 (die Paket-Stadt zeigt nur diese Rollen,
+    /// <c>Stadt.AlsPaket</c>).
+    /// </summary>
+    public static List<(PyObjekt Ort, bool Neu)> Angebot(PyObjekt aussen, StadtFassung stadt1)
+    {
+        var alle = Stadt1Orte(stadt1);
+        if (!IstPaketStadt(aussen))
+        {
+            return alle;
+        }
+        return [.. alle.Where(x => Py.Gleich(x.Ort["id"], Stadt.Bahnhof)),
+            (ArkadeVorlage(), true),
+            .. alle.Where(x => x.Neu && Stadt.NeueOrtRollen.Contains(Py.Str(Get(x.Ort, "rolle"))))];
+    }
+
+    /// <summary>Pflicht-Orte: ohne Paket alle Orte der Stadt 1, in einer Paket-Stadt nur der Bahnhof (GU-45bs H1).</summary>
+    public static List<PyObjekt> Pflicht(PyObjekt aussen, StadtFassung stadt1) =>
+        [.. Angebot(aussen, stadt1).Select(x => x.Ort).Where(o => !IstPaketStadt(aussen) || Py.Gleich(o["id"], Stadt.Bahnhof))];
+
+    /// <summary>Orte des Angebots, die in dieser Stadt noch fehlen (Reihenfolge des Angebots).</summary>
     public static List<PyObjekt> Fehlende(PyObjekt aussen, StadtFassung stadt1)
     {
         var da = AussenBearbeitung.Orte(aussen).Select(o => Py.Str(o["id"])).ToHashSet(StringComparer.Ordinal);
-        return [.. Stadt1Orte(stadt1).Select(x => x.Ort).Where(o => !da.Contains(Py.Str(o["id"])))];
+        return [.. Angebot(aussen, stadt1).Select(x => x.Ort).Where(o => !da.Contains(Py.Str(o["id"])))];
     }
 
     /// <summary>
@@ -105,7 +144,7 @@ public static class Spielort
         {
             return nicht;
         }
-        var vorlage = Stadt1Orte(stadt1).FirstOrDefault(x => Py.Gleich(x.Ort["id"], id));
+        var vorlage = Angebot(aussen, stadt1).FirstOrDefault(x => Py.Gleich(x.Ort["id"], id));
         if (vorlage.Ort is null)
         {
             return Texte.SpielortUnbekannt;
@@ -141,7 +180,7 @@ public static class Spielort
         Py.Setzen(ort, "modell", modell);
         Py.Setzen(ort, "schild", new List<object?> { Bearbeitung.Zahl(Math.Round(hx + (hw / 2), 2)), Bearbeitung.Zahl(Math.Round(hy + (hh / 2), 2)) });
         var liste = vorlage.Neu ? ListeAnlegen(sd, "neue_orte") : ListeAnlegen(Aussen.Karte(aussen), "orte");
-        var reihe = Stadt1Orte(stadt1).Where(x => x.Neu == vorlage.Neu).Select(x => Py.Str(x.Ort["id"])).ToList();
+        var reihe = Angebot(aussen, stadt1).Where(x => x.Neu == vorlage.Neu).Select(x => Py.Str(x.Ort["id"])).ToList();
         var nr = reihe.IndexOf(id);
         var stelle = liste.FindIndex(o => o is PyObjekt p && reihe.IndexOf(Py.Str(p["id"])) is var k && (k < 0 || k > nr));
         liste.Insert(stelle < 0 ? liste.Count : stelle, ort);
@@ -204,15 +243,17 @@ public static class Spielort
 
     /// <summary>
     /// Pruefung: in einer leeren Stadt mit Spielorten (Nicos erste Stadt) fehlt noch ein Ort der Stadt 1 = rot, ein Fund mit der
-    /// Liste. Ohne Spielorte (jede andere leere Stadt) und in Stadt 1 nichts.
+    /// Liste; in einer Paket-Stadt mit Spielorten nur der Bahnhof (GU-45bs H1). Ohne Spielorte und in Stadt 1 nichts.
     /// </summary>
     public static List<StadtbauFund> Pruefen(PyObjekt aussen, StadtFassung stadt1)
     {
-        if (!HatSpielorte(aussen) || Fehlende(aussen, stadt1) is not { Count: > 0 } fehlen)
+        // GU-45bs (H1): in einer Paket-Stadt ist nur der Bahnhof Pflicht
+        var da = AussenBearbeitung.Orte(aussen).Select(o => Py.Str(o["id"])).ToHashSet(StringComparer.Ordinal);
+        if (!HatSpielorte(aussen) || Pflicht(aussen, stadt1).Where(o => !da.Contains(Py.Str(o["id"]))).ToList() is not { Count: > 0 } fehlen)
         {
             return [];
         }
-        return [new StadtbauFund(Texte.SpielortFehlt(fehlen.Select(Name).ToList()), Texte.SpielortFehltTipp, true)];
+        return [new StadtbauFund(Texte.SpielortFehlt(fehlen.Select(Name).ToList()), IstPaketStadt(aussen) ? Texte.SpielortFehltTippPaket : Texte.SpielortFehltTipp, true)];
     }
 
     /// <summary>
@@ -251,7 +292,54 @@ public static class Spielort
                 innen.Add(k, Py.Kopie(v));
             }
         }
+        // GU-45bs (H1): die Arkadehalle hat keinen Innenraum in Stadt 1; ihre Basis ist die feste Vorlage
+        if (ids.Contains(SpielKern.Arkadehalle) && !Py.Hat(innen, SpielKern.Arkadehalle))
+        {
+            innen.Add(SpielKern.Arkadehalle, ArkadeInnen());
+        }
         return innen;
+    }
+
+    /// <summary>
+    /// Weisung GU-45bs (H1): Innenraum der Arkadehalle als Basis (wie das von Nico angenommene Entwurfsbild 4 zu GU-97):
+    /// Spielhalle mit zwei Reihen Automaten, vorn Eingang mit Theke (Platz fuer den Arkade-Shop, H3). Keine Ware, keine
+    /// Verkaufsperson. Nico baut ihn im Werkzeug um wie jeden Innenraum (neuer Paket-Stand).
+    /// </summary>
+    public static PyObjekt ArkadeInnen()
+    {
+        static PyObjekt Deko(string typ, double x, double y, double w, double h) =>
+            new() { { "typ", typ }, { "x", x }, { "y", y }, { "w", w }, { "h", h } };
+        var halle = new List<object?>();
+        for (var k = 0; k < 11; k++)
+        {
+            halle.Add(Deko("automat", Math.Round(0.6 + (2.1 * k), 2), 0.3, 1.0, 0.6));
+        }
+        for (var k = 0; k < 7; k++)
+        {
+            halle.Add(Deko("automat", Math.Round(3.6 + (2.4 * k), 2), 4.4, 1.0, 0.6));
+        }
+        halle.Add(Deko("pflanze", 0.4, 8.8, 0.8, 0.8));
+        halle.Add(Deko("pflanze", 22.8, 8.8, 0.8, 0.8));
+        var gebaeude = new PyObjekt
+        {
+            { "breite", 24.0 }, { "hoehe", 14L },
+            { "fenster", new List<object?> { new List<object?> { 4.0, 0L, 8.0, 0L }, new List<object?> { 14.0, 0L, 18.0, 0L } } },
+            { "flur", new PyObjekt
+                {
+                    { "y", 10.0 }, { "h", 4.0 }, { "name", "Eingang" }, { "boden", "fliesen" },
+                    { "eingang", new PyObjekt { { "von", 11.3 }, { "bis", 12.7 } } }, { "spieler", new List<object?> { 1.2, 12.0 } },
+                    { "deko", new List<object?> { Deko("tresen", 16.0, 10.2, 3.6, 0.9), Deko("fussmatte", 0.2, 11.4, 0.6, 1.2) } },
+                } },
+            { "raeume", new List<object?>
+                {
+                    new PyObjekt
+                    {
+                        { "id", "spielhalle" }, { "name", "Spielhalle" }, { "x", 0L }, { "y", 0L }, { "w", 24.0 }, { "h", 10.0 },
+                        { "tuer", new PyObjekt { { "von", 3.0 }, { "bis", 8.0 } } }, { "boden", "fliesen" }, { "deko", halle },
+                    },
+                } },
+        };
+        return new PyObjekt { { "gebaeude", gebaeude }, { "personen", new List<object?>() } };
     }
 
     private static PyObjekt Abschnitt(PyObjekt o, string name)

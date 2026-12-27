@@ -893,8 +893,8 @@ public sealed partial class Stadt : Probe.IStadtSicht
     /// <summary>Felder eines Eintrags in neue_orte (Aufbau wie orte.json, dazu sortiment).</summary>
     public static readonly IReadOnlyList<string> NeueOrtFelder = ["id", "name", "x", "y", "schild", "modell", "rolle", "ansicht", "sortiment", "frei"];
 
-    /// <summary>Rollen der neuen Orte: Geschaefte (W7) und Schalter (Bank, Amt; W7b).</summary>
-    public static readonly IReadOnlyList<string> NeueOrtRollen = ["geschaeft", "schalter"];
+    /// <summary>Rollen der neuen Orte: Geschaefte (W7), Schalter (Bank, Amt; W7b) und die Arkadehalle einer Paket-Stadt (GU-45bs H1).</summary>
+    public static readonly IReadOnlyList<string> NeueOrtRollen = ["geschaeft", "schalter", "arkade"];
 
     /// <summary>Sortimente der Geschaefte.</summary>
     public static readonly IReadOnlyList<string> Sortimente = ["moebel", "elektro", Kleidung.Art];   // Kleidung: Phase 8 W5 (Kaufhaus)

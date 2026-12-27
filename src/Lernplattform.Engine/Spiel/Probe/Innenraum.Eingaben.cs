@@ -14,7 +14,7 @@ public sealed partial class Innenraum
     /// <summary>Ort (Python site) zur Ansicht eines Stadt-Orts; null = (noch) kein Innenraum.</summary>
     public static string? OrtFuer(string? ansicht) => ansicht is not null && Stadtbau.Etagen.Teilen(ansicht) is ({ } basis, > 0)
         // Phase 13 Welle 5 (Weisung P12-73): Etage eines Geschaefts oder Schalters ("geschaeft:moebelhaus@1"), Ort wie unten
-        ? (basis.StartsWith("geschaeft:", StringComparison.Ordinal) || basis.StartsWith("schalter:", StringComparison.Ordinal) ? OrtFuer(basis) : null)
+        ? (basis.StartsWith("geschaeft:", StringComparison.Ordinal) || basis.StartsWith("schalter:", StringComparison.Ordinal) || basis.StartsWith("arkade:", StringComparison.Ordinal) ? OrtFuer(basis) : null)
         : ansicht switch
     {
         "buero" => OrtBuero,
@@ -24,6 +24,8 @@ public sealed partial class Innenraum
         not null when ansicht.StartsWith("kunde:", StringComparison.Ordinal) => ansicht["kunde:".Length..],
         not null when ansicht.StartsWith("geschaeft:", StringComparison.Ordinal) && SpielKern.Laeden.Contains(ansicht["geschaeft:".Length..]) => ansicht["geschaeft:".Length..],
         not null when ansicht.StartsWith("schalter:", StringComparison.Ordinal) && SpielKern.SchalterOrte.Contains(ansicht["schalter:".Length..]) => ansicht["schalter:".Length..],
+        // Weisung GU-45bs (H1): Arkadehalle einer Paket-Stadt
+        not null when ansicht.StartsWith("arkade:", StringComparison.Ordinal) && SpielKern.ArkadeOrte.Contains(ansicht["arkade:".Length..]) => ansicht["arkade:".Length..],
         _ => null,
     };
 
@@ -117,7 +119,7 @@ public sealed partial class Innenraum
             }
             return new Eingaben(ansicht!, ort, Objekt(farm["gebaeude"]), personen, null, null);
         }
-        if (SpielKern.Laeden.Contains(ort) || SpielKern.SchalterOrte.Contains(ort))
+        if (SpielKern.InnenWieGeschaeft(ort))
         {
             // W7: Moebelhaus und Elektromarkt (Grundriss, Auslage und Verkaeufer aus innenraeume.json),
             // W7b: Bank und Amt (Grundriss, Schalter und Person ebenso)

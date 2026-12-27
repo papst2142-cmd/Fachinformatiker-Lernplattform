@@ -418,6 +418,12 @@ public sealed partial class Innenraum
         {
             return SchalterNachricht(x, z, stand);
         }
+        if (SpielKern.ArkadeOrte.Contains(Ort))
+        {
+            // Weisung GU-45bs (H1): die Arkadehalle zeigt den Raum und die Automaten (spielen erst mit H2)
+            var halle = Wege.RaumBei(x, z, Gebaeude);
+            return (halle is not null ? PyFormat.Prozent("Du bist im Raum %s.", halle["name"]) : "Du bist im Flur.", ArkadeText, []);
+        }
         if (Ort == Serverfarm)
         {
             if (PersonNahe(x, z) is { } p)
@@ -430,6 +436,9 @@ public sealed partial class Innenraum
         }
         return SpielKern.Regeln.OrtNachricht(Ort, x, z, PersonNahe(x, z)?.Daten, stand, Gebaeude);
     }
+
+    /// <summary>Weisung GU-45bs (H1): Text in der Arkadehalle.</summary>
+    public const string ArkadeText = "Hier stehen die Spielautomaten.";
 
     /// <summary>Weisung P12-74: Hinweis auf einer Etage ohne Verkaufsperson (<c>SpielProbeTexte.EtageOhneVerkauf</c> verweist hierher).</summary>
     public const string EtageOhneVerkauf = "Tippe auf eine Ware, um sie anzusehen.";

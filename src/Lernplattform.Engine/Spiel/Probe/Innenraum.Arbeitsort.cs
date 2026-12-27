@@ -16,7 +16,7 @@ public sealed partial class Innenraum
     /// </summary>
     public static PyObjekt? ArbeitsGrundriss(string ort, int etage, PyObjekt inhalt, PyObjekt? innenraeume)
     {
-        if (SpielKern.Laeden.Contains(ort) || SpielKern.SchalterOrte.Contains(ort))
+        if (SpielKern.InnenWieGeschaeft(ort))
         {
             if (innenraeume is null || Get(innenraeume, ort) is not PyObjekt laden || laden["gebaeude"] is not PyObjekt eg)
             {

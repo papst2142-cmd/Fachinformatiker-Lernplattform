@@ -3,6 +3,15 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.85.0
+
+Neu: eine Stadt für ein Inhaltspaket braucht nicht mehr alle Orte der ersten Stadt.
+
+- In einer Stadt, die als Paket angelegt ist („Neue Stadt (Paket)“), bietet „Als Spielort festlegen“ jetzt den Bahnhof, die neue Arkadehalle sowie die Geschäfte, die Bank und das Amt an. Pflicht ist nur der Bahnhof; vorher verlangte die Prüfung alle Orte der ersten Stadt.
+- Die Arkadehalle bekommt als Vorlage eine Spielhalle mit zwei Reihen Spielautomaten und einer Theke am Eingang. Sie lässt sich wie jeder Innenraum bearbeiten.
+- In der ersten Stadt (leere Stadt ohne Paket) bleibt alles wie bisher: dort sind weiter alle Orte Pflicht.
+- Alle Projekte, Städte und Einstellungen bleiben beim Update erhalten.
+
 ## S 0.84.1
 
 Fehlerbehebung: Ein Haus drehen geht in 3D schneller.

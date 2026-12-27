@@ -31,6 +31,24 @@ public sealed class GodotZugreiseTests
     private static SpielGrundlage.Daten? Von(string? k) =>
         k is null ? Grundlage.Value : k == Kennung ? SpielGrundlage.PaketStadt(Lesen, File.ReadAllBytes(PaketDatei), k, Name, Grundlage.Value) : null;
 
+    /// <summary>Weisung GU-45bs (H1): das Arkadeviertel aus <c>pakete/arkadeviertel</c>.</summary>
+    private const string Arkade = "arkadeviertel";
+    private const string ArkadeName = "Arkadeviertel";
+
+    private static SpielGrundlage.Daten? VonArkade(string? k) =>
+        k is null ? Grundlage.Value
+        : k == Arkade ? SpielGrundlage.PaketStadt(Lesen, File.ReadAllBytes(Path.Combine(Pfade.Wurzel, "pakete", Arkade, "stadt.fistadt")), k, ArkadeName, Grundlage.Value)
+        : null;
+
+    private static void Laufen(SpielAnbindung a)
+    {
+        var bilder = 0;
+        while (a.Takt(1 / 30.0, 0, 0, 0))
+        {
+            Assert.True(++bilder < 30 * 600, "Weg endet nicht");
+        }
+    }
+
     private static readonly IReadOnlyList<FahrplanStadt> Plan = [new(null, ZugTexte.Stadt1, true), new(Kennung, Name, true)];
 
     private static SpielAnbindung Oeffnen(string ordner, Func<string?, SpielGrundlage.Daten?>? von = null) =>
@@ -46,10 +64,10 @@ public sealed class GodotZugreiseTests
     }
 
     /// <summary>Zum Bahnhof gehen (ueber den Takt wie im Spiel) und mit dem Zug fahren; danach alles geschrieben.</summary>
-    private static void Fahren(SpielAnbindung a, string ziel, string name)
+    private static void Fahren(SpielAnbindung a, string ziel, string name, IReadOnlyList<FahrplanStadt>? plan = null)
     {
         var spiel = a.Spiel!;
-        spiel.Fahrplan = () => Plan;
+        spiel.Fahrplan = () => plan ?? Plan;
         if (!spiel.AmBahnhof)
         {
             Assert.Contains(spiel.GeheZu(Stadt.Bahnhof), new[] { StadtGrund.Ok, StadtGrund.SchonDa });
@@ -102,6 +120,43 @@ public sealed class GodotZugreiseTests
         Assert.Null(zurueck.Spiel!.Stadt.Kennung);
         Assert.Equal(Stadt.Bahnhof, zurueck.Spiel.Jetzt.Ort);
         Assert.Null(zurueck.StadtDerFigur);
+        zurueck.Beenden();
+        Assert.Equal(2, Fahrten(ordner.Pfad));
+    }
+
+    /// <summary>
+    /// Weisung GU-45bs (H1, Abnahmesatz 2 und 4): mit dem Zug ins Arkadeviertel, dort in die Arkadehalle (eigener Innenraum mit
+    /// den Automaten, Zeile der Halle, kein Laden), wieder hinaus und mit dem Zug zurueck in Stadt 1.
+    /// </summary>
+    [Fact]
+    public void Arkadeviertel_HinHalleBetretenUndZurueck()
+    {
+        IReadOnlyList<FahrplanStadt> plan = [new(null, ZugTexte.Stadt1, true), new(Arkade, ArkadeName, true)];
+        using var ordner = new TempOrdner();
+        FigurAnlegen(ordner.Pfad);
+        Fahren(Oeffnen(ordner.Pfad, VonArkade), Arkade, ArkadeName, plan);
+
+        var dort = Oeffnen(ordner.Pfad, VonArkade);
+        var spiel = dort.Spiel!;
+        Assert.Equal(Arkade, spiel.Stadt.Kennung);
+        Assert.True(spiel.HatInnenraum(SpielKern.Arkadehalle));
+        Assert.False(spiel.HatInnenraum(Stadt.Bahnhof));
+        Assert.Equal(StadtGrund.Ok, spiel.GeheZu(SpielKern.Arkadehalle));
+        Laufen(dort);
+        Assert.True(spiel.KannBetreten, "Ort " + spiel.Jetzt.Ort + ", Zeile " + spiel.Zeile);
+        Assert.True(spiel.Betreten());
+        Assert.True(spiel.ImInnenraum);
+        Assert.Equal(SpielKern.Arkadehalle, spiel.Innen!.Ort);
+        // eigener Innenraum: die Spielhalle mit 18 Automaten (Vorlage im Werkzeug), keine Ware, Text der Halle
+        var raeume = (List<object?>)spiel.Innen.Gebaeude["raeume"]!;
+        Assert.Equal(18, raeume.OfType<PyObjekt>().SelectMany(r => (List<object?>)r["deko"]!).OfType<PyObjekt>().Count(d => Py.Gleich(d["typ"], "automat")));
+        Assert.Null(spiel.Innen.WareBei(1.1, 0.6));
+        Assert.Contains(Innenraum.ArkadeText, spiel.Zeile, StringComparison.Ordinal);
+
+        Fahren(dort, StadtSpiel.ZugStadt1, ZugTexte.Stadt1, plan);
+        var zurueck = Oeffnen(ordner.Pfad, VonArkade);
+        Assert.Null(zurueck.Spiel!.Stadt.Kennung);
+        Assert.Equal(Stadt.Bahnhof, zurueck.Spiel.Jetzt.Ort);
         zurueck.Beenden();
         Assert.Equal(2, Fahrten(ordner.Pfad));
     }

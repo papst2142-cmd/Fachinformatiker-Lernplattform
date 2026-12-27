@@ -25,6 +25,18 @@ public static class SpielKern
     /// <summary>Orte mit Schalter (<c>Schalter.Orte</c>).</summary>
     public static readonly IReadOnlyList<string> SchalterOrte = [Bank, Amt];
 
+    /// <summary>
+    /// Weisung GU-45bs (H1, Arkadeviertel): die Arkadehalle einer Paket-Stadt (Rolle <c>arkade</c>, Ansicht
+    /// <c>arkade:arkadehalle</c>). Innenraum wie ein Geschaeft aus der Stadt-Datei, ohne Sortiment und ohne Schalter.
+    /// </summary>
+    public const string Arkadehalle = "arkadehalle";
+
+    /// <summary>Orte mit Rolle arkade (heute nur die Arkadehalle; der Vorsatz der Paket-Stadt trennt die Staedte).</summary>
+    public static readonly IReadOnlyList<string> ArkadeOrte = [Arkadehalle];
+
+    /// <summary>Hat der Ort einen Innenraum aus innenraeume.json wie ein Geschaeft (Laden, Schalter, Arkadehalle)?</summary>
+    public static bool InnenWieGeschaeft(string ort) => Laeden.Contains(ort) || SchalterOrte.Contains(ort) || ArkadeOrte.Contains(ort);
+
     /// <summary>Art Moebel im Sortiment (<c>Geschaefte.ArtMoebel</c>).</summary>
     public const string ArtMoebel = "moebel";
 

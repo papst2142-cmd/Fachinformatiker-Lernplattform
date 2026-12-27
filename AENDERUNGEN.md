@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.67.10
+Neu: das Spiel kennt jetzt eine Arkadehalle in einer Paket-Stadt; als erstes Paket kommt das kleine „Arkadeviertel“.
+
+- Eine Stadt aus einem Inhaltspaket kann jetzt eine Arkadehalle haben. Man geht hinein und sieht die Spielhalle mit ihren Spielautomaten. Spielen kann man an den Automaten noch nicht, das kommt in einer späteren Version.
+- Das „Arkadeviertel“ ist ein kleines Viertel mit Bahnhof, Arkadehalle, Kiosk, Straße und Grün. Es kommt als Inhaltspaket über „Paket laden“ und ist mit dem Zug aus Stadt 1 erreichbar und zurück.
+- Ohne das Paket ändert sich im Spiel nichts.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.9
 Verbesserung: das Durchsehen durch Häuser ist neu gebaut, die Messungen dafür sind wieder entfernt.
 
