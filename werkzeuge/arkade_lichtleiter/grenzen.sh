@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Grenzen von „Lichtleiter“ in jedem Bild (ARK-68): jeder Abschnitt ganz, mit der Automatik der Regelpruefung gefahren, in vier Bildformaten,
-# mit und ohne Finger. Hoechstens 40 000 Dreiecke und 32 Zeichenaufrufe in JEDEM Bild (Zeile ZAEHLEN von --zaehlen = Hoechstwert je Sekunde).
+# mit und ohne Finger. Hoechstens 80 000 Dreiecke (Grenzwert Nico 26.12.2026, ARK-77) und 32 Zeichenaufrufe in JEDEM Bild (Zeile ZAEHLEN von --zaehlen = Hoechstwert je Sekunde).
 # Aufruf: grenzen.sh <Ordner mit programm/ und paket/> [Abschnitt ...]. Braucht xvfb-run. Rueckgabe 0 = alles gruen.
-# Gegenprobe: derselbe Aufruf mit dem Bau vor ARK-68 (Tangwald 41 648 Dreiecke bei 16:9) muss rot werden.
+# Gegenprobe: derselbe Aufruf mit dem Bau vor ARK-68 hatte im Tangwald 41 648 Dreiecke bei 16:9 (damals Grenze 40 000).
 set -euo pipefail
 hier=$(cd "$(dirname "$0")" && pwd)
 bau=$(realpath "$1"); shift
@@ -24,7 +24,7 @@ done | xargs -P "${GLEICHZEITIG:-4}" -L1 sh -c '
     --rendering-method gl_compatibility --resolution "$groesse" --fixed-fps 10 --quit-after "$bilder" -- --kennung arkade_lichtleiter --paket "$bau/paket" \
     --wiedergabe "$aus/$m.txt" --mission "$m" --ab 0 --zaehlen $finger > "$aus/$name.log" 2>&1 || true
   awk -v n="$name" '"'"'/^ZAEHLEN/ { if ($5 > d) { d = $5; dm = $3 } if ($7 > a) a = $7 } /^LICHTLEITER/ { ende = 1 }
-    END { rot = (d > 40000 || a > 32 || !ende || d == 0); printf "%s: %s %s, hoechstens %d Dreiecke (bei Meter %s), %d Aufrufe%s\n", (rot ? "ROT" : "gruen"), n, (ende ? "bis zum Ende" : "OHNE ENDE"), d, dm, a, (rot ? "  FEHLER" : "") }'"'"' "$aus/$name.log"
+    END { rot = (d > 80000 || a > 32 || !ende || d == 0); printf "%s: %s %s, hoechstens %d Dreiecke (bei Meter %s), %d Aufrufe%s\n", (rot ? "ROT" : "gruen"), n, (ende ? "bis zum Ende" : "OHNE ENDE"), d, dm, a, (rot ? "  FEHLER" : "") }'"'"' "$aus/$name.log"
 ' _ "$aus" "$bau" | sort | tee "$aus/ergebnis.txt"
 if grep -q '^ROT' "$aus/ergebnis.txt"; then echo "GRENZEN ROT: $(grep -c '^ROT' "$aus/ergebnis.txt") Bilder"; exit 1; fi
 echo "GRENZEN GRUEN"
