@@ -309,7 +309,7 @@ public partial class LichtleiterSpiel
         var neu = EndlosMerken();
         var fahrt = ArkadeBestenliste.Text(_endlosZeit + r.Zeit, ArkadeWertung.Zeit);
         _anzeige.TafelZeigen(_texte["endlos_ende"],
-            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], r.Punkte), neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(Endlos)),
+            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], r.Punkte) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(Endlos))),
                 _endlosErgebnis is { Platz: > 0 } e ? string.Format(_texte["endlos_platz"], fahrt, e.Platz) : string.Format(_texte["endlos_keiner"], fahrt)],
             Tabelle(EndlosListe(), _endlosErgebnis?.Platz ?? 0), false,
             [new(_texte["nochmal"], EndlosBeginnen)], [new(_texte["seekarte"], ZurStarttafel)], [new(_texte["zurueck"], Verlassen)]);
