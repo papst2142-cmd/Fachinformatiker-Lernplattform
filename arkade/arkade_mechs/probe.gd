@@ -393,21 +393,30 @@ func p_schaden() -> void:
 	sagt("  Gegenprobe: Projektil auf Verbund ist nicht gleich Projektil auf Stahl", Daten.GEGEN_PANZER.verbund.projektil != Daten.GEGEN_PANZER.stahl.projektil)
 # 6  Die Leiter ist mit selbst verdientem Geld zu schaffen, auch fuer schwache Spieler
 const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:?", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
-func p_leiter() -> void: _leiter("bastion")
-func p_leiter2() -> void: _leiter("titan")
-func _leiter(kauf: String) -> void:
-	for gut in [0.4, 0.9]:
-		var zeiten := []; var meist := 0
-		for lauf in 4:
-			var s := Stand.new("user://pruefung_%s.json" % kauf); s.neu(); var nr := 0; var vers := 0; var ges := 0.0
-			while nr < 3 and vers < 15:
-				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1].replace("?", kauf))
-				seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
-				while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
-				s.eintragen(k.ergebnis()); ges += k.zeit; if k.gegner.tot: nr += 1
-				vers += 1; k.free()
-			meist = maxi(meist, vers); zeiten.append(roundi(ges)); if nr < 3: zeiten.append(-1)
-		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
+# Ab dem vierten Gegner: der Reihe nach alles, was das Geld gerade hergibt
+const WUNSCH := ["panzer:2", "motor:3", "arm1:kanone", "steuerung:2", "zielhilfe:2", "panzer:3", "motor:4", "arm0:?", "arm1:?", "steuerung:3", "zielhilfe:3", "panzer:4"]
+const WAFFE := {"bastion": "faust", "titan": "schwer"}
+func _einkaufen(s: Stand, nr: int, kauf: String) -> void:
+	for q in EINKAUF[nr] if nr < EINKAUF.size() else WUNSCH:
+		var p: String = q.split(":")[0]; var k: String = q.split(":")[1].replace("?", kauf if p == "rahmen" else WAFFE[kauf])
+		if s.d.bau[p] != k and not (p in ["motor", "panzer", "steuerung", "zielhilfe"] and int(s.d.bau[p]) >= int(k)): s.einbauen(p, k)
+func p_leiter() -> void: _leiter("bastion", 0.4)
+func p_leiter2() -> void: _leiter("titan", 0.4)
+func p_leiter3() -> void: _leiter("bastion", 0.9)
+func p_leiter4() -> void: _leiter("titan", 0.9); _nichtstun()
+func _leiter(kauf: String, gut: float) -> void:
+	var zeiten := []; var meist := 0; var je := {}
+	for lauf in 2:
+		var s := Stand.new("user://pruefung_%s%.1f.json" % [kauf, gut]); s.neu(); var nr := 0; var vers := 0; var ges := 0.0
+		while nr < Daten.GEGNER.size() and vers < 40:
+			_einkaufen(s, nr, kauf)
+			seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
+			while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+			s.eintragen(k.ergebnis()); ges += k.zeit; je[nr] = je.get(nr, 0) + 1; if k.gegner.tot: nr += 1
+			vers += 1; k.free()
+		meist = maxi(meist, vers); zeiten.append(roundi(ges)); if nr < Daten.GEGNER.size(): zeiten.append(-1)
+	sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe, Versuche je Gegner %s" % [zeiten, meist, je])
+func _nichtstun() -> void:
 	var k2 := _kampf(BAUTEN.scout, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
 	while k2.phase != "ende" and t2 < 300.0: k2.takt(1.0 / 60.0); k2.eff.l.clear(); t2 += 1.0 / 60.0
