@@ -13,6 +13,13 @@ public sealed record Bestwerte(IReadOnlyDictionary<string, double> Level)
 
     public double Durchlauf(Reihe reihe) => reihe.Alle.Sum(Von);
 
+    /// <summary>
+    /// Weisung ARK-87 (Nico 27.12.2026: „meine Werte sind eigentlich Platz 1 Werte in jeder Map“), nur fuer dieses Spiel: Platz 1 ist die Zeit aus
+    /// <c>platz1.json</c>, Platz 10 das Doppelte. Dort steht die gespielte, auf ganze Sekunden abgerundet angezeigte Zeit plus 0,999, damit ein gleich
+    /// guter Lauf wirklich Platz 1 erreicht.
+    /// </summary>
+    public static readonly (double Erster, double Letzter) Platzfaktoren = (1, 2);
+
     /// <summary>Gesamtliste (Nico 27.12.2026: „alle Bestzeiten zusammen gezählt“): Summe der Bestwerte aller Level mit den Bonusleveln.</summary>
     public double Gesamt(Reihe reihe) => reihe.MitBonus.Sum(Von);
 

@@ -420,7 +420,7 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <summary>Einsatzbuch: in Ruhe nachlesen, was man gefunden hat. Drei Reiter: Geschichts-Tablets, Eintraege am Ende jeder Welt, Wissen.</summary>
     /// <param name="listen">Bestenlisten fuer den fuenften Reiter (null = Reiter fehlt).</param>
     public void Buch(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Texte texte, int reiter = 0,
-        (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level)? listen = null)
+        (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level, double Spielzeit)? listen = null)
     {
         Tafel(Welche.Buch);
         _tafelTitel.Text = "Einsatzbuch";
@@ -458,8 +458,9 @@ internal sealed partial class Anzeige : CanvasLayer
                 zeilen.Add(texte.Nachwort.Ganz);
                 break;
             case 4:
+                zeilen.Add($"Gesamtspielzeit: {ArkadeBestenstand.Dauer(listen!.Value.Spielzeit)} (alle Versuche, ohne Pausen)");
                 zeilen.Add($"{GesamtName}: alle deine Bestzeiten zusammengezählt, auch die der Bonuslevel. Sie steht, sobald jedes Level eine Bestzeit hat, und wird nur mit einer neuen Bestzeit kürzer.");
-                _besten.Fuellen(listen!.Value.Durchlauf, Groesse(20));
+                _besten.Fuellen(listen.Value.Durchlauf, Groesse(20));
                 _bestenText.Text = "Je Level: deine Bestzeit und dein Platz\n" + string.Join("\n", reihe.MitBonus.Select(k => (k, l: listen.Value.Level[k])).Select(e =>
                     $"{alle[e.k].Name}: " + (e.l.EigenerBestwert > 0 ? $"Bestzeit {ArkadeBestenliste.Text(e.l.EigenerBestwert, e.l.Wertung)}, Platz {Platz(e.l)}" : "noch keine Zeit")
                     + $"   (Platz 1: {e.l.Eintraege[0].Name} {ArkadeBestenliste.Text(e.l.Eintraege[0].Wert, e.l.Wertung)})"));
@@ -577,7 +578,7 @@ internal sealed partial class Anzeige : CanvasLayer
         {
             string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet, alle: true)).Select(z => z.Text).Distinct());
             zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}\nAktion, Rutschen, Stampfen: {T(ArkadeBelegung.Handeln)}\n"
-                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}   Waffe wechseln: {T(ArkadeBelegung.Waffe)}");
+                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}{(geraet == ArkadeGeraet.Art.Tastatur ? "\n" : "   ")}Waffe wechseln: {T(ArkadeBelegung.Waffe)}");
         }
         return string.Join("\n\n", zeilen);
     }

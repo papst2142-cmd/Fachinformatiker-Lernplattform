@@ -16,6 +16,7 @@ public sealed class ArkadeNeustartBestzeitTests
     private static readonly Reihe Folge = Reihe.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "reihe.json")));
     private static readonly Texte Woerter = Texte.Lesen(File.ReadAllText(Path.Combine(Ordner, "texte.json")));
     private static readonly Bestwerte B = Bestwerte.Lesen(File.ReadAllText(Path.Combine(Ordner, "bestwerte.json")));
+    private static readonly Bestwerte Eins = Bestwerte.Lesen(File.ReadAllText(Path.Combine(Ordner, "platz1.json")));
 
     public static TheoryData<string> Kennungen => [.. Folge.MitBonus];
 
@@ -38,12 +39,11 @@ public sealed class ArkadeNeustartBestzeitTests
 
     /// <summary>
     /// Gegenproben: der Lauf ohne Sammeln (Testdaten <c>_mit</c>) holt nicht alles und zaehlt darum nicht als Bestwert; liegt ein Sammelstueck acht
-    /// Meter hoeher, holt der gespeicherte Lauf es nicht mehr (der Test oben wird rot). Platz 1 der ausgedachten Liste liegt ein gutes Stueck
-    /// ueber B: wer fehlerfrei alles holt, kann ihn schlagen.
+    /// Meter hoeher, holt der gespeicherte Lauf es nicht mehr (der Test oben wird rot).
     /// </summary>
     [Theory]
     [MemberData(nameof(Kennungen))]
-    public void Gegenprobe_OhneSammelnNichtAlles_VersetztNichtGeholt_PlatzEinsErreichbar(string kennung)
+    public void Gegenprobe_OhneSammelnNichtAlles_VersetztNichtGeholt(string kennung)
     {
         var level = Laden(kennung);
         var l = new Lauf(level, W);
@@ -58,9 +58,34 @@ public sealed class ArkadeNeustartBestzeitTests
         var v = new Lauf(versetzt, W);
         ArkadeNeustartSuche.Abspielen(v, File.ReadAllText(Path.Combine(Daten, kennung + "_komplett.txt")));
         Assert.False(v.DingFertig[erstes], "versetzt und trotzdem geholt");
-        var liste = ArkadeBestenliste.Neu(B.Von(kennung), ArkadeWertung.Zeit);
-        Assert.Equal(1, liste.PlatzFuer(B.Von(kennung)));
-        Assert.Equal(B.Von(kennung) * 1.25, liste.Eintraege[0].Wert, 6);
+    }
+
+    /// <summary>
+    /// Weisung ARK-87: ein gleich guter Lauf wie der gespielte (angezeigte Sekunde, auch ganz an ihrem Ende) erreicht Platz 1, die naechste Sekunde
+    /// nicht mehr; Platz 10 ist das Doppelte, jeder Platz um denselben Faktor laenger. Gegenprobe: mit den gemeinsamen Faktoren und B waere er es nicht.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void PlatzEins_IstDieGespielteZeit_PlatzZehnDasDoppelte(string kennung)
+    {
+        var p = Eins.Von(kennung);
+        var liste = ArkadeBestenliste.Neu(p, ArkadeWertung.Zeit, Bestwerte.Platzfaktoren);
+        Assert.Equal(1, liste.PlatzFuer(Math.Floor(p) + 0.99));
+        Assert.Equal(2, liste.PlatzFuer(Math.Floor(p) + 1));
+        Assert.Equal(p * 2, liste.Eintraege[^1].Wert, 6);
+        Assert.All(liste.Eintraege.Zip(liste.Eintraege.Skip(1)), e => Assert.Equal(Math.Pow(2, 1 / 9.0), e.Second.Wert / e.First.Wert, 6));
+        Assert.True(B.Von(kennung) < p, "ein fehlerfreier Lauf mit allem muss Platz 1 schlagen koennen");
+        Assert.NotEqual(1, ArkadeBestenliste.Neu(B.Von(kennung), ArkadeWertung.Zeit).PlatzFuer(Math.Floor(p)));
+    }
+
+    /// <summary>Gesamtliste aus denselben Werten; jedes Level hat eine Zeit fuer Platz 1.</summary>
+    [Fact]
+    public void PlatzEins_JedesLevel_GesamtlisteIstDieSumme()
+    {
+        Assert.Equal(Folge.MitBonus.Order(), Eins.Level.Keys.Order());
+        var liste = ArkadeBestenliste.Neu(Eins.Gesamt(Folge), ArkadeWertung.Zeit, Bestwerte.Platzfaktoren);
+        Assert.Equal(Folge.MitBonus.Sum(Eins.Von), liste.Eintraege[0].Wert, 6);
+        Assert.Equal(1, liste.PlatzFuer(Folge.MitBonus.Sum(k => Math.Floor(Eins.Von(k)))));
     }
 
     [Fact]

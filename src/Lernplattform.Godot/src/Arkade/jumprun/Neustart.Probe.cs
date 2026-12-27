@@ -175,15 +175,15 @@ public sealed partial class Neustart
         return _zielprobe.Length > 0 ? Zielstand(l) : _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
-    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: je Level eine Zeit von 1,1 bis 3,9 × B, also auch die Summe der Bestzeiten.</summary>
+    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: je Level eine Zeit von 0,95 bis 2,35 mal Platz 1, also auch die Summe der Bestzeiten.</summary>
     private ArkadeBestenstand BestenProbe()
     {
-        var stand = new ArkadeBestenstand();
+        var stand = new ArkadeBestenstand().Gespielt(11225);
         var i = 0;
         foreach (var k in _reihe.MitBonus)
         {
-            var bk = _bestwerte.Von(k);
-            stand = stand.Mit(k, stand.Liste(k, bk, ArkadeWertung.Zeit).Eintragen(bk * (1.1 + (0.2 * (i++ % 15))), "2026-12-26").Liste);
+            var platz1 = _platz1.Von(k);
+            stand = stand.Mit(k, stand.Liste(k, platz1, ArkadeWertung.Zeit, Bestwerte.Platzfaktoren).Eintragen(platz1 * (0.95 + (0.1 * (i++ % 15))), "2026-12-26").Liste);
         }
         return stand;
     }

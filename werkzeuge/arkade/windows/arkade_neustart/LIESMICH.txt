@@ -1,6 +1,18 @@
-NEUSTART - Testprogramm 15 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 16 (Windows), das ganze Spiel
 
-Neu gegenüber Nummer 14 (deine Funde):
+Neu gegenüber Nummer 15 (deine Wünsche):
+- Controller: Der linke Stick bewegt, der rechte Stick zielt frei rundum, auch genau nach oben und unten. Geschossen wird
+  mit RT. Ein Fadenkreuz zeigt, wohin du zielst. Springen geht zusätzlich mit LB und die Aktion mit LT, damit der Daumen
+  dabei am rechten Stick bleiben kann.
+- Tablet: Auf dem Bildschirm gibt es jetzt zwei Sticks (links bewegen, rechts zielen und schießen) und runde Knöpfe. Hier
+  unter Windows siehst du sie nur auf einem Bildschirm, den man berühren kann.
+- Bestenliste: Platz 1 ist jetzt in jedem Level deine eigene Zeit aus Nummer 14, Platz 10 das Doppelte. Die Gesamtliste ist
+  aus denselben Zeiten gerechnet. Deine Bestzeiten bleiben und werden neu eingeordnet.
+- Gesamtspielzeit: Im Einsatzbuch steht unter "Bestenliste" jetzt, wie lange du insgesamt gespielt hast. Es zählen alle
+  Versuche ohne Pausen, ab dieser Fassung. Dafür gibt es keine Rangliste.
+- Beim steilen Zielen hält die Figur Kopf und Waffe jetzt sauber.
+
+Aus Nummer 15 (unverändert):
 - 2-5: Das letzte Tablet hängt jetzt über festem Boden, gleich hinter der letzten Lücke, nicht mehr im Wind darüber.
 - 2-7: Knopf und Klappe des Bosses sitzen wieder sichtbar auf der Kugel, nicht mehr in ihr. Der Kampf ist sonst gleich.
 - 1-6 und 3-4: Je ein Terminal hing über einem Abgrund und steht jetzt auf dem Boden. Alle Level sind darauf geprüft.
@@ -41,12 +53,12 @@ Starten
 Steuerung
                          Maus und Tastatur          Controller
 Laufen                   A und D                    linker Stick
-Springen                 Leertaste                  A
+Springen                 Leertaste                  A oder LB
 Doppelsprung             in der Luft gleich noch einmal springen
-Benutzen (Pult, Kiste)   F                          X
-Rutschen (ab Welt 2)     beim Laufen F              beim Laufen X
-Stampfen (ab Welt 3)     in der Luft F              in der Luft X
-Zielen                   Maus bewegen               Stick nach oben: schräg hoch
+Benutzen (Pult, Kiste)   F                          X oder LT
+Rutschen (ab Welt 2)     beim Laufen F              beim Laufen X oder LT
+Stampfen (ab Welt 3)     in der Luft F              in der Luft X oder LT
+Zielen                   Maus bewegen               rechter Stick, rundum
 Schießen (halten)        linke Maustaste            RT
 Waffe wechseln           rechte Maustaste, Mausrad  RB
 Pause                    Esc                        Start

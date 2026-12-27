@@ -21,9 +21,9 @@ public sealed partial class Neustart : ArkadeSpiel
     private Werte _werte = null!;
     private Texte _woerter = new();
 
-    /// <summary>Weisung ARK-39: Bestenlisten und Uhr (Datei der Arkade-Grundlage), die belegten Bestwerte des Pakets und was nach dem Level zu zeigen ist.</summary>
+    /// <summary>Weisung ARK-39: Bestenlisten und Uhr (Datei der Arkade-Grundlage), die Zeiten fuer Platz 1 (ARK-87) und was nach dem Level zu zeigen ist.</summary>
     private ArkadeBestenstand _besten = new();
-    private Bestwerte _bestwerte = null!;
+    private Bestwerte _platz1 = null!;
     private string _laufKennung = "";
     private bool _gezaehlt;
     private ArkadeErgebnis? _ergebnis, _durchErgebnis;
@@ -103,7 +103,7 @@ public sealed partial class Neustart : ArkadeSpiel
             _alle[k] = ProbeLevel(_woerter.Einsetzen(k, Level.Lesen(Text($"level/{k}.json"))));
         }
         _fortschritt = Fortschritt.Lesen(Gespeichert("fortschritt.json"));
-        _bestwerte = Bestwerte.Lesen(Text("bestwerte.json"));
+        _platz1 = Bestwerte.Lesen(Text("platz1.json"));
         _besten = !Probe || _gespeichert ? ArkadeBestenTafel.Laden(Kontext) : new();
         _kennung = _probeLevel.Length > 0 ? _probeLevel : _fortschritt.Weiter(_reihe);
         _klang = new Klang($"{_ordner}/ton", Kontext.Ton, Kontext.Musik);
@@ -638,7 +638,7 @@ public sealed partial class Neustart : ArkadeSpiel
             return;
         }
         _gezaehlt = true;
-        _besten = _besten with { Uhr = _besten.Uhr.Zaehlen(_laufKennung, _lauf.Zeit, _reihe.Alle) };
+        _besten = _besten.Gespielt(_lauf.Zeit) with { Uhr = _besten.Uhr.Zaehlen(_laufKennung, _lauf.Zeit, _reihe.Alle) };
         ArkadeBestenTafel.Speichern(Kontext, _besten);
     }
 
@@ -649,8 +649,8 @@ public sealed partial class Neustart : ArkadeSpiel
         var gesamtVorher = Gesamt().Ergebnis;
         var (uhr, zeit, durch) = _besten.Uhr.Geschafft(_kennung, _lauf.Zeit, _reihe.Alle);
         var heute = ArkadeBestenTafel.Heute();
-        var (liste, ergebnis) = _besten.Liste(_kennung, _bestwerte.Von(_kennung), ArkadeWertung.Zeit).Eintragen(zeit, heute);
-        _besten = _besten.Mit(_kennung, liste) with { Uhr = uhr };
+        var (liste, ergebnis) = Liste(_kennung).Eintragen(zeit, heute);
+        _besten = _besten.Mit(_kennung, liste).Gespielt(_lauf.Zeit) with { Uhr = uhr };
         _ergebnis = ergebnis;
         // Nico 27.12.2026: die Gesamtliste ist die Summe der Bestzeiten (ein fester Wert, mit dem man sich messen kann), nicht die Zeit eines Durchlaufs,
         // die mit jedem weiteren Spielen nur waechst. Sie steht nach jedem Level, sobald jedes Level eine Bestzeit hat.
@@ -665,13 +665,13 @@ public sealed partial class Neustart : ArkadeSpiel
     private double Bestzeit(string kennung) => _besten.Listen.TryGetValue(kennung, out var l) ? l.EigenerBestwert : 0;
 
     /// <summary>
-    /// Gesamtliste (Nico 27.12.2026): die zehn ausgedachten Plaetze dazu, aus der Summe der Bestwerte aller Level mit den Bonusleveln, und „Du“ genau
+    /// Gesamtliste (Nico 27.12.2026): die zehn ausgedachten Plaetze dazu, aus der Summe der Zeiten fuer Platz 1 aller Level mit den Bonusleveln, und „Du“ genau
     /// einmal mit der Summe deiner Bestzeiten, sobald jedes Level (auch jedes Bonuslevel) eine hat; Tag = der Tag der juengsten dieser Bestzeiten. Sie wird jedes Mal
     /// frisch gerechnet und waechst darum nie durch weiteres Spielen, nur eine neue Bestzeit macht sie kleiner.
     /// </summary>
     private (ArkadeBestenliste Liste, ArkadeErgebnis? Ergebnis) Gesamt()
     {
-        var basis = ArkadeBestenliste.Neu(_bestwerte.Gesamt(_reihe), ArkadeWertung.Zeit);
+        var basis = ArkadeBestenliste.Neu(_platz1.Gesamt(_reihe), ArkadeWertung.Zeit, Bestwerte.Platzfaktoren);
         var eigene = _reihe.MitBonus.Select(k => _besten.Listen.TryGetValue(k, out var l) && l.EigenerBestwert > 0
             ? l.Eintraege.FirstOrDefault(e => e.Eigen && e.Wert == l.EigenerBestwert) ?? new ArkadeEintrag(ArkadeBestenliste.EigenerName, l.EigenerBestwert, "", ArkadeBestenliste.Hier)
             : null).ToList();
@@ -683,10 +683,13 @@ public sealed partial class Neustart : ArkadeSpiel
         return (liste, ergebnis);
     }
 
-    /// <summary>Alle Listen mit dem heutigen Bestwert, fuer das Einsatzbuch.</summary>
-    private (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level) Listen() =>
-        (Gesamt().Liste,
-            _reihe.MitBonus.ToDictionary(k => k, k => _besten.Liste(k, _bestwerte.Von(k), ArkadeWertung.Zeit)));
+    /// <summary>Liste eines Levels mit den heutigen ausgedachten Plaetzen; die eigenen Zeiten aelterer Fassungen bleiben.</summary>
+    private ArkadeBestenliste Liste(string kennung) => _besten.Liste(kennung, _platz1.Von(kennung), ArkadeWertung.Zeit, Bestwerte.Platzfaktoren);
+
+    /// <summary>Alle Listen und die gesamte Spielzeit samt dem laufenden Versuch, fuer das Einsatzbuch.</summary>
+    private (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level, double Spielzeit) Listen() =>
+        (Gesamt().Liste, _reihe.MitBonus.ToDictionary(k => k, Liste),
+            _besten.Spielzeit + (_lauf is null || _gezaehlt || _lauf.Geschafft || (Probe && !_gespeichert) ? 0 : _lauf.Zeit));
 
     /// <summary>Was nach einem Level außer Zeit und Karten zu sagen ist: Titel und eine Zeile.</summary>
     private (string Titel, string Zeile) Nachricht()
