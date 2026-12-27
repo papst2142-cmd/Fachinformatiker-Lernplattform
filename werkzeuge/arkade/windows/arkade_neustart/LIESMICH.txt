@@ -1,6 +1,16 @@
-NEUSTART - Testprogramm 14 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 15 (Windows), das ganze Spiel
 
-Neu gegenüber Nummer 12:
+Neu gegenüber Nummer 14 (deine Funde):
+- 2-5: Das letzte Tablet hängt jetzt über festem Boden, gleich hinter der letzten Lücke, nicht mehr im Wind darüber.
+- 2-7: Knopf und Klappe des Bosses sitzen wieder sichtbar auf der Kugel, nicht mehr in ihr. Der Kampf ist sonst gleich.
+- 1-6 und 3-4: Je ein Terminal hing über einem Abgrund und steht jetzt auf dem Boden. Alle Level sind darauf geprüft.
+- Bestenliste: Die Gesamtliste zählt jetzt alle deine Bestzeiten zusammen, auch die der Bonuslevel. Der Wert ist fest und
+  wird nur mit einer neuen Bestzeit kürzer. Er steht da, sobald jedes Level eine Bestzeit hat; deine alten zählen mit.
+- Ein ausgeschalteter, aber noch angemeldeter Controller steuert nichts mehr: weder die Figur noch Waffen oder Tafeln.
+  Sobald du ihn wirklich benutzt, zählt er wieder.
+- Beim allerersten Start ist "Level wählen" schon zu sehen, aber grau. Nach dem ersten geschafften Level ist es wählbar.
+
+Aus Nummer 14 (unverändert):
 - Die Fenster bleiben gleich groß. Fährst du in der Levelauswahl mit der Maus (oder Tastatur, Controller) über die
   Level, wechselt nur der Text oben; das Fenster springt und flackert nicht mehr. Jedes Fenster ist so groß wie sein
   längster möglicher Text: Levelauswahl, Tablets, Tafel im Ziel, Einsatzbuch (auch wenn später ein Reiter dazukommt),
