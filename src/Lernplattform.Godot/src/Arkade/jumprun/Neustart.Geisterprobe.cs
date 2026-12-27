@@ -78,6 +78,32 @@ public sealed partial class Neustart
         await Warten(1);
         Pruefen("losgelassen schiesst nichts mehr", _abgefeuert == vorher);
 
+        // Tafeln: die stehende Achse schiebt weder die Auswahl noch einen Regler, die Pfeiltasten tun es weiter
+        Pause(true);
+        await Warten(0.5);
+        var fokus = GetViewport().GuiGetFocusOwner();
+        Achse(JoyAxis.LeftY, 0.55f);
+        await Warten(0.5);
+        Pruefen($"Pause: Auswahl bleibt auf „{(fokus as Button)?.Text}“", fokus is not null && GetViewport().GuiGetFocusOwner() == fokus);
+        // Neustart hat keinen Regler; andere Spiele der Grundlage schon (Lautstaerke der Mechs): einer nur fuer die Probe
+        var ebene = new CanvasLayer { ProcessMode = ProcessModeEnum.Always };
+        var regler = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = 0.5, CustomMinimumSize = new(300, 30) };
+        ebene.AddChild(regler);
+        AddChild(ebene);
+        regler.GrabFocus();
+        Achse(JoyAxis.LeftX, 0.55f);
+        await Warten(0.5);
+        Pruefen($"Regler bleibt bei stehender Achse (0,50, jetzt {regler.Value:0.00})", Math.Abs(regler.Value - 0.5) < 0.001);
+        var mitte = regler.Value;
+        Taste(Key.Right, true);
+        await Warten(0.1);
+        Taste(Key.Right, false);
+        await Warten(0.2);
+        Pruefen($"Pfeiltaste stellt den Regler ({mitte:0.00}, jetzt {regler.Value:0.00})", regler.Value > mitte);
+        ebene.QueueFree();
+        Pause(false);
+        await Warten(0.5);
+
         // der Controller bleibt gleichwertig: einmal wirklich bewegt, zaehlt der Stick
         Achse(JoyAxis.LeftX, 0);
         await Warten(0.3);
