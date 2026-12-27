@@ -9,6 +9,7 @@ const Daten = preload("res://arkade/arkade_mechs/daten.gd")
 const Entwurf = preload("res://arkade/arkade_mechs/entwurf.gd")
 const Hangar = preload("res://arkade/arkade_mechs/hangar.gd")
 const Kampf = preload("res://arkade/arkade_mechs/kampf.gd")
+const Menue = preload("res://arkade/arkade_mechs/menue.gd")
 const Mech = preload("res://arkade/arkade_mechs/mech.gd")
 const MechBau = preload("res://arkade/arkade_mechs/mechbau.gd")
 const Stand = preload("res://arkade/arkade_mechs/stand.gd")
@@ -128,6 +129,8 @@ func _liste(welche: Array) -> void:
 		tafel.append("%s Grenze %.1f, Mensch %.1f, Liste %.1f bis %.1f" % [Daten.GEGNER[n].name, g, me, w[0], w[9]])
 	sagt("Bestenliste: kein Platz unter der Untergrenze", unter.is_empty(), "; ".join(tafel)); sagt("Bestenliste: Platz 1 ist zu schaffen", hart.is_empty(), str(hart)); sagt("Bestenliste: Messwerte passen noch zu den Mechs", alt.is_empty(), str(alt))
 func _liste_nico() -> void:
+	var lang: Dictionary = m.wirt.Ergebnis(1, 71.4, true, "Nico"); var kurz: Dictionary = m.wirt.Ergebnis(1, 20.0, true, "Nico"); var satz := [Menue.platz(lang.platz, "Nico"), Menue.platz(kurz.platz, "Nico")]
+	sagt("Zeit ausserhalb der ersten zehn nennt keinen Platz 0", not satz[0].contains("0.") and satz[1].contains(". Nico"), str(satz))
 	var w: Array = Array(m.wirt.Werte(0)); var platz := 1 + w.filter(func(x): return x < 23.1).size(); sagt("Nicos 0:23.1 gegen Blechkopf ist ein guter Platz", platz <= 3, "Platz %d" % platz)
 	var me := _mittel(Daten.BESTBAU[0].duplicate(), 0, MENSCH, 4); sagt("  Gegenprobe: Platz 1 aus Testprogramm 1d (0:05.5) ist nicht zu schaffen", me > 5.5 * 1.05, "%.1f s" % me)
 	var g := _mittel(Daten.BESTBAU[1].duplicate(), 2, 1.0, 2); sagt("  Gegenprobe: ein anderer Gegner passt nicht zum Messwert", absf(g - Daten.GRENZE[1]) > Daten.GRENZE[1] * 0.10, "%.1f statt %.1f" % [g, Daten.GRENZE[1]])

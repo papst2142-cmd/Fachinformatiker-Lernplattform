@@ -64,12 +64,13 @@ func pause(im_kampf: bool, tut: Dictionary) -> void:
 	v.add_child(knopf("Spiel beenden", tut.ende, false, 25))
 
 # ---- Ergebnis nach dem Kampf
+static func platz(p: int, n: String) -> String: return "%d. %s" % [p, n] if p > 0 else "nicht unter den ersten zehn"      # 0 = Zeit zu lang fuer die Liste
 func ergebnis(e: Dictionary, r: Dictionary, tut: Dictionary) -> void:
 	var n: String = stand.d.name
 	v.add_child(label("Sieg gegen %s" % Daten.GEGNER[e.nummer].name if e.sieg else "%s war stärker" % Daten.GEGNER[e.nummer].name, 46, Stil.C, 3))
 	if e.sieg:
-		zeile("Deine Zeit", Stil.zeit(e.zeit), Stil.O, 30); zeile("Bestzeit" + (", gerade aufgestellt" if r.neu else ""), Stil.zeit(r.best)); zeile("Platz in der Bestenliste", "%d. %s" % [r.platz, n])
-		if r.has("leiter"): zeile("Ganze Leiter geschafft in", "%s, Platz %d" % [Stil.zeit(r.leiter), r.leiterplatz], Stil.G)
+		zeile("Deine Zeit", Stil.zeit(e.zeit), Stil.O, 30); zeile("Bestzeit" + (", gerade aufgestellt" if r.neu else ""), Stil.zeit(r.best)); zeile("Platz in der Bestenliste", platz(r.platz, n))
+		if r.has("leiter"): zeile("Ganze Leiter geschafft in", "%s, %s" % [Stil.zeit(r.leiter), "Platz %d" % r.leiterplatz if r.leiterplatz > 0 else "nicht unter den ersten zehn"], Stil.G)
 	else:
 		var tipp := []
 		for q in Daten.schwaeche(Daten.GEGEN_SCHILD.get(Daten.schildart(Daten.GEGNER[e.nummer].bau), {}), 1.9): tipp.append("%s reißt den Schild auf" % Daten.ARTEN[q[0]].n)
