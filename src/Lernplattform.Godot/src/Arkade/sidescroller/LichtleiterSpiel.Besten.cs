@@ -197,7 +197,7 @@ public partial class LichtleiterSpiel
         ];
         _anzeige.TafelZeigen(_texte["bestenliste"], [zeile], Tabelle(liste, 0), false,
             [new(_texte["besten_hier"], () => Zeigen((0, ruhig, nachZeit), 0)), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig, nachZeit), 1)), new(_texte["besten_reise30_knopf"], () => Zeigen((2, ruhig, nachZeit), 2)),
-                new(_texte["endlos"], () => Zeigen((3, ruhig, nachZeit), 3))],
+                new(_texte["besten_endlos_knopf"], () => Zeigen((3, ruhig, nachZeit), 3))],
             [.. stufe, new(_texte["seekarte"], StartTafel)]);
         _anzeige.KnopfWaehlen(was);
     }
