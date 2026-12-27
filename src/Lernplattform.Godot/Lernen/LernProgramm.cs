@@ -90,14 +90,30 @@ internal static class LernProgramm
     /// </summary>
     private static void HandyVerbinden()
     {
-        if (HandyGeraet.Holen(UpdateDienst.HandyRueckmeldung, e => Core.Diagnose.Fehlerprotokoll.Schreiben(e)) is not { } handy)
+        Action<int, string?> rueckmeldung = UpdateDienst.HandyRueckmeldung;
+#if UPDATEPROBE
+        rueckmeldung = (status, meldung) =>
+        {
+            UpdateProbe.Status(status, meldung);
+            UpdateDienst.HandyRueckmeldung(status, meldung);
+        };
+#endif
+        if (HandyGeraet.Holen(rueckmeldung, e => Core.Diagnose.Fehlerprotokoll.Schreiben(e)) is not { } handy)
         {
             GD.Print("LERNPROGRAMM handy-update=aus (kein Plugin " + HandyGeraet.PluginName + ")");
             return;
         }
+        var url = Core.Update.GithubSuche.NeuesteUrl;
+        var fingerabdruck = Core.Update.HandyPruefung.Fingerabdruck;
+#if UPDATEPROBE
+        (url, fingerabdruck) = UpdateProbe.Ziel();
+#endif
         Lernplattform.Aktualisierung.Aktualisierung.Handy = handy;
         Lernplattform.Aktualisierung.Aktualisierung.Quelle = () => new Core.Update.HandyQuelle(HandyNetz.Value, handy,
-            Lernplattform.Aktualisierung.Aktualisierung.Anzeige, Core.Update.GithubSuche.NeuesteUrl, Core.Update.HandyPruefung.Fingerabdruck);
+            Lernplattform.Aktualisierung.Aktualisierung.Anzeige, url, fingerabdruck);
+#if UPDATEPROBE
+        UpdateProbe.Starten(handy);
+#endif
         GD.Print("LERNPROGRAMM handy-update=an paket=" + handy.EigenesPaket + " code=" + handy.EigenerVersionscode);
     }
 }

@@ -18,6 +18,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.StatFs;
 import android.provider.Settings;
+import android.util.Log;
 
 import org.godotengine.godot.Godot;
 import org.godotengine.godot.plugin.GodotPlugin;
@@ -79,6 +80,12 @@ public class LernUpdate extends GodotPlugin {
             }
             empfaenger = null;
         }
+    }
+
+    /** Zeile ins Android-Protokoll mit eigener Kennung (Proben der CI lesen sie mit logcat -s). */
+    @UsedByGodot
+    public void protokoll(String kennung, String text) {
+        Log.i(kennung, text);
     }
 
     /** Ordner im App-Speicher fuer die geladene APK (wie HandyInstaller.LadeOrdner: Cache/update). */

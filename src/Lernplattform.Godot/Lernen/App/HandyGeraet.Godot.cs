@@ -85,6 +85,9 @@ public sealed class HandyGeraet : IHandyGeraet
         return new ApkAngaben(teile[0], code, teile[2].Split(',', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    /// <summary>Zeile ins Android-Protokoll (logcat) mit eigener Kennung (Proben der CI).</summary>
+    public void Protokoll(string kennung, string text) => _plugin.Call("protokoll", kennung, text);
+
     public void Installieren(string pfad)
     {
         // wie HandyInstaller: Fehler beim Uebergeben werfen, das Ergebnis der Installation kommt spaeter als Signal "ergebnis"

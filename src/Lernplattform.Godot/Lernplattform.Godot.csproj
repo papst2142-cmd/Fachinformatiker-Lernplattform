@@ -22,6 +22,15 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
   </PropertyGroup>
+  <!-- U6 (EE-W34): Update-Probe Android nur in der CI (Umgebung UpdateProbe=true beim Export), nie ausgeliefert:
+       die APK sucht beim Start ueber den Testserver und aktualisiert sich ohne Bedienung (Lernen/App/UpdateProbe.Godot.cs) -->
+  <PropertyGroup Condition="'$(UpdateProbe)' == 'true'">
+    <DefineConstants>$(DefineConstants);UPDATEPROBE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UpdateProbe)' == 'true'">
+    <AssemblyMetadata Include="UpdateProbeUrl" Value="$(UpdateProbeUrl)" />
+    <AssemblyMetadata Include="UpdateProbeFingerabdruck" Value="$(UpdateProbeFingerabdruck)" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
     <!-- A 1.61.0 (P456 Welle 0, Weisung P12-891): die Stadt-Darstellung (Godot-Engine-Teil) liegt in src/Lernplattform.GodotEngine
