@@ -1,0 +1,165 @@
+using System.Text.Json;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Bestenliste und Zeiten (Weisung ARK-39, Nico 27.12.2026: „keine Bestenliste und keine Zeiten“). Alles ueber die gemeinsame Arkade-Grundlage
+/// (<see cref="ArkadeBestenstand"/> in <c>bestenliste.json</c>, <see cref="ArkadeBestenTafel"/>, <see cref="ArkadeUhr"/> fuer Fehlversuche):
+/// <list type="bullet">
+/// <item>je Abschnitt und Stufe eine Liste nach Punkten mit der Zeit daneben (die Zeit ist fast fest, das Signal faehrt mit festem Tempo);
+/// dazu still eine Liste nach Zeit, sie liefert die Bestzeit des Abschnitts;</item>
+/// <item>die ganze Reise 1 bis 30 je Stufe nach Zeit: alle Versuche zaehlen mit, auch abgebrochene; nur eine Reise, die bei 1 begonnen hat;</item>
+/// <item>die Endlosfahrt nach Punkten mit der Fahrzeit daneben.</item>
+/// </list>
+/// Die alte Datei <c>bestwerte.json</c> bleibt daneben unveraendert (sie bestimmt, was auf der Seekarte geschafft ist). B = belegte Bestwerte aus
+/// <c>bestenliste_b.json</c> im Paket (gerechnet von der Regelpruefung). Keine laufende Uhr im Bild: Zeiten erst nach dem Abschnitt.
+/// </summary>
+public partial class LichtleiterSpiel
+{
+    private ArkadeBestenstand _besten = new();
+    private JsonElement _b;
+    /// <summary>Der laufende Versuch ist schon gezaehlt (Ende, Abbruch): nie doppelt.</summary>
+    private bool _gezaehlt;
+    /// <summary>Fahrzeit der laufenden Endlosfahrt ohne die laufende Etappe.</summary>
+    private double _endlosZeit;
+    /// <summary>Was die Tafel „Bestenliste“ zeigt: 0 = gewaehlter Abschnitt, 1 = ganze Reise, 2 = Endlosfahrt; dazu die Stufe.</summary>
+    private (int Was, bool Ruhig) _bestenSicht;
+
+    private static readonly IReadOnlyList<string> KeineReihe = [];
+
+    /// <summary>Nur im echten Spiel wird der Stand gelesen und geschrieben; Probe und Wiedergabe rechnen mit einem leeren.</summary>
+    private bool _bestenEcht;
+
+    private void BestenLaden(bool echt)
+    {
+        _b = JsonDocument.Parse(Lesen("bestenliste_b.json")).RootElement.Clone();
+        (_bestenEcht, _besten) = (echt, echt ? ArkadeBestenTafel.Laden(Kontext) : new());
+    }
+
+    private static string Stufe(bool ruhig) => ruhig ? "ruhig" : "normal";
+
+    private string AbschnittSchluessel(int mission, bool ruhig) => $"{_missionen[mission].Datei}_{Stufe(ruhig)}";
+
+    private ArkadeBestenliste PunkteListe(int mission, bool ruhig)
+    {
+        var s = AbschnittSchluessel(mission, ruhig);
+        return _besten.Liste(s, _b.GetProperty("abschnitte").GetProperty(s).GetProperty("punkte").GetDouble(), ArkadeWertung.Punkte);
+    }
+
+    private ArkadeBestenliste ZeitListe(int mission, bool ruhig)
+    {
+        var s = AbschnittSchluessel(mission, ruhig);
+        return _besten.Liste(s + "_zeit", _b.GetProperty("abschnitte").GetProperty(s).GetProperty("zeit").GetDouble(), ArkadeWertung.Zeit);
+    }
+
+    private ArkadeBestenliste ReiseListe(bool ruhig) => _besten.Liste("reise_" + Stufe(ruhig), _b.GetProperty("reise_" + Stufe(ruhig)).GetDouble(), ArkadeWertung.Zeit);
+
+    private ArkadeBestenliste EndlosListe() => _besten.Liste(Endlos, _b.GetProperty("endlos").GetDouble(), ArkadeWertung.Punkte);
+
+    private void BestenSpeichern()
+    {
+        if (_bestenEcht)
+        {
+            ArkadeBestenTafel.Speichern(Kontext, _besten);
+        }
+    }
+
+    /// <summary>
+    /// Ein Versuch endet, ohne geschafft zu sein (Signal verloren, neu begonnen, Seekarte, Halle): seine Zeit zaehlt beim Abschnitt und bei der Reise
+    /// mit. In der Endlosfahrt zaehlt stattdessen die Fahrt (<see cref="EndlosEintragen"/>).
+    /// </summary>
+    private void VersuchZaehlen()
+    {
+        if (_gezaehlt || _regeln is not { Zeit: > 0 } r || _etappe > 0 || _kueste is not null)
+        {
+            return;
+        }
+        _gezaehlt = true;
+        _besten = _besten with { Uhr = _besten.Uhr.Zaehlen(AbschnittSchluessel(_mission, r.Ruhig), r.Zeit, KeineReihe) };
+        BestenSpeichern();
+        if (r.Abschnitt.Nummer == _lauf.Nummer)
+        {
+            _lauf = _lauf with { Zeit = _lauf.Zeit + r.Zeit };
+            ReiseMerken(_lauf);
+        }
+    }
+
+    /// <summary>Der Abschnitt ist geschafft: Zeit mit allen Fehlversuchen, Platz, Bestzeit; bei Abschnitt 30 dazu die ganze Reise. Gibt die Zeilen fuer die Tafel.</summary>
+    private (List<string> Zeilen, ArkadeBestenliste Liste, int Platz, Lauf Lauf) Eintragen(Regeln r)
+    {
+        _gezaehlt = true;
+        var heute = ArkadeBestenTafel.Heute();
+        var s = AbschnittSchluessel(_mission, r.Ruhig);
+        var (uhr, zeit, _) = _besten.Uhr.Geschafft(s, r.Zeit, KeineReihe);
+        var (punkte, ergebnis) = PunkteListe(_mission, r.Ruhig).Eintragen(r.Punkte, heute, zeit: zeit);
+        var (zeiten, zeitErgebnis) = ZeitListe(_mission, r.Ruhig).Eintragen(zeit, heute);
+        _besten = _besten.Mit(s, punkte).Mit(s + "_zeit", zeiten) with { Uhr = uhr };
+        var t = ArkadeBestenliste.Text(zeit, ArkadeWertung.Zeit);
+        List<string> zeilen =
+        [
+            (zeitErgebnis.NeueBestzeit ? string.Format(_texte["zeit_neu"], t) : string.Format(_texte["zeit"], t, ArkadeBestenliste.Text(zeitErgebnis.Bestwert, ArkadeWertung.Zeit)))
+                + " · " + (ergebnis.Platz > 0 ? string.Format(_texte["platz"], ergebnis.Platz) : _texte["platz_keiner"]),
+        ];
+        var lauf = r.Abschnitt.Nummer == _lauf.Nummer ? _lauf with { Zeit = _lauf.Zeit + r.Zeit } : _lauf;
+        if (r.Abschnitt.Nummer == Reise.Stationen && lauf.Start == 1 && lauf.Zeit > 0)
+        {
+            var (reise, reiseErgebnis) = ReiseListe(r.Ruhig).Eintragen(lauf.Zeit, heute);
+            _besten = _besten.Mit("reise_" + Stufe(r.Ruhig), reise);
+            zeilen.Add(reiseErgebnis.Platz > 0 ? string.Format(_texte["reise_zeit"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit), reiseErgebnis.Platz)
+                : string.Format(_texte["reise_zeit_keiner"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit)));
+        }
+        BestenSpeichern();
+        return (zeilen, punkte, ergebnis.Platz, lauf);
+    }
+
+    /// <summary>Ende der Endlosfahrt: Punkte mit Fahrzeit in die Liste; null, wenn schon eingetragen oder nichts gefahren.</summary>
+    private ArkadeErgebnis? EndlosEintragen()
+    {
+        if (_gezaehlt || _etappe <= 0 || _regeln is not { Zeit: > 0 } r)
+        {
+            return null;
+        }
+        _gezaehlt = true;
+        if (r.Punkte <= 0)
+        {
+            return null;
+        }
+        var (liste, ergebnis) = EndlosListe().Eintragen(r.Punkte, ArkadeBestenTafel.Heute(), zeit: _endlosZeit + r.Zeit);
+        _besten = _besten.Mit(Endlos, liste);
+        BestenSpeichern();
+        return ergebnis;
+    }
+
+    /// <summary>Die Tabelle unter den Zeilen einer Tafel.</summary>
+    private static Func<float, float, Control> Tabelle(ArkadeBestenliste liste, int neu) => (m, breite) =>
+    {
+        var t = new ArkadeBestenTafel { CustomMinimumSize = new Vector2(breite, 0) };
+        t.Fuellen(liste, (int)(17 * m), neu);
+        return t;
+    };
+
+    // ---------- Tafel „Bestenliste“ (von der Starttafel) ----------
+
+    private void BestenTafel()
+    {
+        var (was, ruhig) = _bestenSicht;
+        var a = _missionen[_mission].Abschnitt;
+        var (zeile, liste) = was switch
+        {
+            1 => (string.Format(_texte["besten_reise"], _texte[Stufe(ruhig)]), ReiseListe(ruhig)),
+            2 => (_texte["endlos"], EndlosListe()),
+            _ => (string.Format(_texte["besten_abschnitt"], a.Nummer, a.Name, _texte[Stufe(ruhig)]), PunkteListe(_mission, ruhig)),
+        };
+        void Zeigen((int, bool) sicht)
+        {
+            _bestenSicht = sicht;
+            BestenTafel();
+        }
+        Tafelknopf[] stufe = was == 2 ? [] : [new(string.Format(_texte["besten_stufe"], _texte[Stufe(!ruhig)]), () => Zeigen((was, !ruhig)))];
+        _anzeige.TafelZeigen(_texte["bestenliste"], [zeile], Tabelle(liste, 0), false,
+            [new(_texte["besten_hier"], () => Zeigen((0, ruhig))), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig))), new(_texte["endlos"], () => Zeigen((2, ruhig)))],
+            [.. stufe, new(_texte["seekarte"], StartTafel)]);
+    }
+}

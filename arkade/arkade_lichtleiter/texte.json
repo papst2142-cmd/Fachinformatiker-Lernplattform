@@ -80,5 +80,19 @@
   "wissen_27": "Hast du schon gewusst? Kabelleger-Schiffe haben riesige Tanks an Bord, in denen mehrere tausend Kilometer Kabel aufgerollt liegen.",
   "wissen_28": "Hast du schon gewusst? Am Seekabel siedeln sich oft Tiere an. Forscher fanden an einem Kabel vor Kalifornien mehr Seeanemonen als auf dem Sand daneben.",
   "wissen_29": "Hast du schon gewusst? Ein modernes Seekabel kann über 200 Terabit pro Sekunde übertragen, so viel wie Millionen Filme gleichzeitig.",
-  "wissen_30": "Hast du schon gewusst? 2018 versenkte Microsoft zur Probe ein ganzes Rechenzentrum vor Schottland im Meer. Nach zwei Jahren waren dort weniger Rechner ausgefallen als an Land."
+  "wissen_30": "Hast du schon gewusst? 2018 versenkte Microsoft zur Probe ein ganzes Rechenzentrum vor Schottland im Meer. Nach zwei Jahren waren dort weniger Rechner ausgefallen als an Land.",
+  "bestenliste": "Bestenliste",
+  "zeit": "Zeit {0} · Bestzeit {1}",
+  "zeit_neu": "Zeit {0} · neue Bestzeit!",
+  "platz": "Platz {0}",
+  "platz_keiner": "nicht unter den besten zehn",
+  "reise_zeit": "Ganze Reise: {0} · Platz {1}",
+  "reise_zeit_keiner": "Ganze Reise: {0}",
+  "endlos_platz": "Fahrzeit {0} · Platz {1}",
+  "endlos_keiner": "Fahrzeit {0}",
+  "besten_abschnitt": "Abschnitt {0} {1} · {2}",
+  "besten_reise": "Ganze Reise 1 bis 30 · {0}",
+  "besten_hier": "Abschnitt",
+  "besten_reise_knopf": "Ganze Reise",
+  "besten_stufe": "Stufe {0} zeigen"
 }

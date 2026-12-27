@@ -117,6 +117,10 @@ public sealed record Lauf
     public int Zufall { get; init; }
     /// <summary>Vor dem naechsten Abschnitt steht noch die Wahl eines Teils an.</summary>
     public bool Waehlen { get; init; }
+    /// <summary>Spielzeit dieser Reise in Sekunden, alle Versuche mitgezaehlt (Weisung ARK-39); die Pause zaehlt nicht.</summary>
+    public double Zeit { get; init; }
+    /// <summary>Bei welchem Abschnitt die Reise begann; nur eine Reise ab 1 kommt in die Bestenliste. 0 = aus der Zeit davor, unbekannt.</summary>
+    public int Start { get; init; }
 
     public string Schreiben() => JsonSerializer.Serialize(this, Daten.Wie);
 

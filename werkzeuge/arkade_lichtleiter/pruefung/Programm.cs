@@ -1,7 +1,7 @@
 using Lernplattform.GodotSpiel.Arkade.SideScroller;
 using Lichtleiter.Werkzeug;
 
-// Aufruf: dotnet run -- <Paketordner> [<mission>|allgemein|teile|voll|reise|einzeln|endlos | ruhig|normal <aufzeichnung> [<mission>]]. Mit Mission oder „allgemein“, „reise“, „endlos“ laeuft nur dieser Teil
+// Aufruf: dotnet run -- <Paketordner> [<mission>|allgemein|teile|voll|reise|einzeln|endlos|besten|besten-schreiben | ruhig|normal <aufzeichnung> [<mission>]]. Mit Mission oder „allgemein“, „reise“, „endlos“ laeuft nur dieser Teil
 // (pruefen.sh laesst alle Teile nebeneinander laufen). Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
 // des automatischen Spielers fuer --wiedergabe im Spiel.
 var ordner = args[0];
@@ -318,6 +318,10 @@ if (teil is "" or "einzeln")
 if (teil is "" or "endlos")
 {
     reise.Endlosfahrt();
+}
+if (teil is "" or "besten" or "besten-schreiben")
+{
+    Lichtleiter.Pruefung.Bestwerte.Pruefen(ordner, missionen, werte, teil == "besten-schreiben", Pruefe);
 }
 
 if (teil.Length > 0 && teil != "allgemein")

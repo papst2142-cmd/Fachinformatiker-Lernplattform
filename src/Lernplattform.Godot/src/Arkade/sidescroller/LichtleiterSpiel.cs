@@ -100,6 +100,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             _anzeige.TafelOffen += TafelPruefen;
         }
         Bereitmachen();
+        BestenLaden(!angaben.Contains("--wiedergabe") && !angaben.Contains("--geisterachse") && !angaben.Contains("--geisterachse-ohne"));
         GeisterachseBeginnen(angaben);
         if (_geist)
         {
@@ -198,6 +199,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private void Neu(bool ruhig)
     {
+        // ein abgebrochener Versuch zaehlt bei Zeit und Reise mit
+        VersuchZaehlen();
         var a = _regeln!.Abschnitt;
         if (_kueste is not null)
         {
@@ -207,6 +210,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _welt.Ausbauen(_lauf.Teile, _neuerAnbau);
         _neuerAnbau = "";
         _regeln = new Regeln(a, _ausbau.Werte(Eingebaut), ruhig, _mit is { } m && _etappe > 1 ? m : null);
+        _gezaehlt = false;
         SpielMitschreiben(ruhig);
         _klang.Gegner(a.Vorkommen.FirstOrDefault(v => v.Art == "boss")?.Sorte);
         (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);
@@ -239,6 +243,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private void Verlassen()
     {
+        VersuchZaehlen();
         EndlosMerken();
         Beenden(_regeln?.Punkte ?? 0);
     }
