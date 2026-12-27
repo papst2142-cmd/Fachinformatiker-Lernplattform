@@ -152,6 +152,22 @@ public static class Musik
                 Hall(s, schlag * 0.5f, 1.2f, 0.08f, t => Aus(t, 2.2f) * (Eckig(Hz(h + 12), t) * 0.4f + Sinus(Hz(h + 12), t)));
             }
         }));
+        // Waechter: schwere Schritte aus Stein, Bronzeschlaege und ein feierliches Horn; am Ende der Schleife loest es sich nach Dur auf, er ist kein Feind
+        yield return ("musik_7_waechter", Spur(s =>
+        {
+            for (var i = 0; i < 32; i++)
+            {
+                s.Dazu(i, 0.8f, t => (i % 2 == 0 ? 0.36f : 0.22f) * ((Aus(t, 6) * Sinus(46 - (12 * t), t)) + (0.12f * Aus(t, 30) * (((float)z.NextDouble() * 2) - 1))));
+            }
+            for (var a = 0; a < 8; a++)
+            {
+                s.Dazu(a * Akkord, 3f, t => 0.05f * Aus(t, 1.6f) * (Sinus(Hz(Folge[a][0] + 24), t) + (0.6f * Sinus(Hz(Folge[a][0] + 24) * 2.76f, t) * Aus(t, 2)) + (0.3f * Sinus(Hz(Folge[a][0] + 24) * 5.4f, t) * Aus(t, 5))));
+            }
+            foreach (var (schlag, lang, h) in new[] { (0, 3f, 0), (3, 1f, 3), (4, 4f, 7), (8, 3f, 10), (11, 1f, 7), (12, 4f, 5), (16, 3f, 5), (19, 1f, 8), (20, 4f, 12), (24, 3f, 8), (27, 1f, 7), (28, 4f, 11) })
+            {
+                Hall(s, schlag, lang + 0.6f, 0.1f, t => Mathf.Min(1f, t * 7) * Mathf.Clamp((lang + 0.4f - t) * 3f, 0f, 1f) * ((0.6f * Sinus(Hz(h), t)) + (0.4f * Sinus(Hz(h + 12), t)) + (0.22f * Sinus(Hz(h + 19), t)) + (0.12f * Sinus(Hz(h + 24), t))));
+            }
+        }));
     }
 
     private static float Eckig(float hz, float t) => Sinus(hz, t) >= 0 ? 1 : -1;

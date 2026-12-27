@@ -137,6 +137,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
                 GD.Print(_welt.EisErgebnis());
             }
             GetViewport().Msaa3D = _kantenVorher;
+            if (_kueste is not null)
+            {
+                // waehrend des Schlussbilds haengt die Meereswelt nicht im Baum: niemand sonst gibt sie frei, und Godot stuerzte beim Beenden ab
+                _welt.Free();
+            }
         }
     }
 
@@ -367,7 +372,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         foreach (var m in r.Schritt(e))
         {
             _welt.Aufblitzen(m);
-            _klang.Spielen(m.Art);
+            _klang.Spielen(m.Art, m.Text == "fern");
             if (_zaehlen && m.Art is (Ereignis.MineGeworfen or Ereignis.MineKnall))
             {
                 GD.Print($"WURF {m.Art} {m.X:0.00} {m.Y:0.00}" + (m.Art == Ereignis.MineGeworfen && e.Ziel is { } z ? $" Zeiger bei {GetViewport().GetMousePosition()} zeigt auf {z.X:0.00} {z.Y:0.00}" : ""));

@@ -71,6 +71,11 @@ public static class Toene
         yield return ("arm_los", Ton(0.5f, t => 0.3f * ((Sinus(420 - (300 * t), t) * Aus(t, 9)) + (0.3f * Rauschen() * Aus(t, 30)))));
         yield return ("tinte", Ton(1.4f, t => 0.3f * Mathf.Min(1f, Mathf.Min(t * 8, (1.4f - t) * 2)) * (dumpf += (Rauschen() - dumpf) * 0.03f)));
         yield return ("augen_auf", Ton(1.4f, t => 0.24f * Mathf.Min(1f, Mathf.Min(t * 3, (1.4f - t) * 3)) * Eckig(55 + (25 * t) + (6 * Sinus(9, t)), t) * (0.5f + (0.5f * Rauschen()))));
+        // versunkene Stadt (31 bis 40): Stein grollt, Stein schabt, Stein rollt, Bronze klingt
+        yield return ("grollen", Ton(1.6f, t => 0.42f * Mathf.Min(1f, Mathf.Min(t * 3, (1.6f - t) * 2)) * ((dumpf += (Rauschen() - dumpf) * 0.07f) + (0.5f * Sinus(38 + (6 * Sinus(5, t)), t)) + (0.35f * Rauschen() * Aus(t % 0.23f, 60)))));
+        yield return ("steintor", Ton(1.1f, t => 0.34f * Mathf.Min(1f, Mathf.Min(t * 8, (1.1f - t) * 3)) * (((weich += (Rauschen() - weich) * 0.22f) * (0.6f + (0.4f * Eckig(23, t)))) + (0.4f * Sinus(62, t)))));
+        yield return ("rollen", Ton(1.5f, t => 0.42f * Mathf.Sin(Mathf.Pi * t / 1.5f) * ((dumpf += (Rauschen() - dumpf) * 0.1f) + (0.6f * Sinus(58, t) * Aus(t % 0.21f, 14)))));
+        yield return ("spiegel", Ton(1.5f, t => 0.2f * ((Sinus(587, t) * Aus(t, 3)) + (0.5f * Sinus(1481, t) * Aus(t, 4)) + (0.35f * Sinus(2790, t) * Aus(t, 6)) + (0.5f * (weich += (Rauschen() - weich) * 0.3f) * Aus(t, 9)))));
         // 4 s, alle Anteile gehen ganzzahlig auf: ohne Knacken in der Schleife
         yield return ("brummen", Ton(4f, t => (0.15f * Sinus(55, t)) + (0.07f * Sinus(82.5f, t) * (0.6f + (0.4f * Sinus(0.5f, t)))) + (0.035f * Sinus(110, t) * (0.5f + (0.5f * Sinus(0.25f, t)))), schleife: true));
 

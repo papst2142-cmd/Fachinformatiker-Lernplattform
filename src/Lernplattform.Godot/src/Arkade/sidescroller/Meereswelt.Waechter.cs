@@ -8,7 +8,8 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// </summary>
 public sealed partial class Meereswelt
 {
-    private const float WaechterGross = 1.12f, WaechterZ = -3.4f, OberarmLang = 3.1f, UnterarmLang = 2.9f, FaustGross = 1.25f;
+    private const float WaechterGross = 1.12f, WaechterZ = -3.4f, OberarmLang = 3.1f, UnterarmLang = 2.9f;
+    internal const float FaustGross = 1.25f;
 
     /// <summary>So tief sitzt der dunkle Stein in der Brust; gezogen kommt er nach vorn.</summary>
     private const float KernZ = -1.6f;
@@ -205,7 +206,7 @@ public sealed partial class Meereswelt
     }
 
     /// <summary>Ellbogen zwischen Schulter und Hand (zwei feste Laengen, bei weitem Griff leicht gestreckt), gebeugt zur Seite <paramref name="pol"/>.</summary>
-    private static Vector3 Ellbogen(Vector3 schulter, Vector3 hand, Vector3 pol)
+    internal static Vector3 Ellbogen(Vector3 schulter, Vector3 hand, Vector3 pol)
     {
         var weg = hand - schulter;
         var d = Mathf.Max(0.5f, weg.Length());
@@ -217,18 +218,21 @@ public sealed partial class Meereswelt
         return schulter + (vor * a) + (quer * Mathf.Sqrt(Mathf.Max(0f, (oben * oben) - (a * a))));
     }
 
-    private void Glied(Vector3 a, Vector3 b, float dick)
+    private void Glied(Vector3 a, Vector3 b, float dick) => _scharen["w_glied"].Dazu(GliedOrt(a, b, dick), Colors.White);
+
+    /// <summary>Ein Armglied von <paramref name="a"/> nach <paramref name="b"/> (auch im Schlussbild an der Kueste).</summary>
+    internal static Transform3D GliedOrt(Vector3 a, Vector3 b, float dick)
     {
         var x = b - a;
         var y = Quer(x) * dick;
-        _scharen["w_glied"].Dazu(new Transform3D(new Basis(x, y, x.Normalized().Cross(y)), a), Colors.White);
+        return new Transform3D(new Basis(x, y, x.Normalized().Cross(y)), a);
     }
 
     /// <summary>Eine Richtung quer zu <paramref name="x"/>, moeglichst in der Bildebene.</summary>
     private static Vector3 Quer(Vector3 x) => Vector3.Back.Cross(x) is var q && q.LengthSquared() > 1e-4f ? q.Normalized() : Vector3.Up;
 
     /// <summary>Stueck an <paramref name="ort"/>, dessen x-Achse von <paramref name="a"/> nach <paramref name="b"/> zeigt.</summary>
-    private static Transform3D Laengs(Vector3 a, Vector3 b, Vector3 ort, float gross)
+    internal static Transform3D Laengs(Vector3 a, Vector3 b, Vector3 ort, float gross)
     {
         var x = (b - a).Normalized();
         var y = Quer(x);
