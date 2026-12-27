@@ -109,6 +109,18 @@ dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
 echo "Erzeuger und Import: $((SECONDS - s)) s"
 
 s=$SECONDS
+# Weisung EE-W14 (Plan EE-7 Abschnitt 2 Punkt 3): Arkade-Pakete der Arkade-Liste. PC und Mac: Ordner arkade/ neben dem Programm
+# (Mac: Spiel.app/Contents/Resources/arkade); Android: vor dem Export nach arkade_apk/ im Projekt (Preset nimmt arkade_apk/* mit),
+# das Spiel kopiert sie beim ersten Start in den Datenordner (die Paket-Pruefung der Grundlage liest echte Dateien)
+if [ "$PROJEKT" = Lernplattform.Godot ]; then
+  case "$WAS" in
+    android|android-x64) ARKADE=$WURZEL/src/$PROJEKT/arkade_apk ;;
+    *) ARKADE=$LAGER/arkade_pakete ;;
+  esac
+  rm -rf "$ARKADE"
+  GODOT=$GODOT bash "$WURZEL/werkzeuge/godot/arkade_pakete.sh" "$ARKADE"
+  cd "$WURZEL/src/$PROJEKT"
+fi
 case "$WAS" in
   windows)
     # Lauf 48172415648: der Export war fertig (Dateien vollstaendig), aber Godot beendete sich unter Windows nicht und lief
@@ -140,6 +152,7 @@ case "$WAS" in
     test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     # GU-11 Punkt 2: eigene Lieder MP3/FLAC brauchen miniaudio (SoundFlow) im .NET-Teil des Spiels
     if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/miniaudio.dll" || { echo "FEHLER: miniaudio.dll (SoundFlow) fehlt im Spiel"; exit 1; }; fi
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then rm -rf "$ZIEL/arkade"; cp -r "$ARKADE" "$ZIEL/arkade"; fi
     ;;
   android|android-x64)
     # S 0.83.1: Spender-APK heisst wie das Programm (Spiel.apk, Ansicht.apk); android-x64 nur fuer den Emulator
@@ -156,6 +169,9 @@ case "$WAS" in
     # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
     bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_android.log"
     test -f "$ZIEL/$apkname" || { echo "FEHLER: $apkname fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then
+      for k in "$ARKADE"/*/; do k=$(basename "$k"); unzip -l "$ZIEL/$apkname" | grep -q "arkade_apk/$k/spiel.pck" || { echo "FEHLER: Arkade-Paket $k fehlt in $apkname"; exit 1; }; done
+    fi
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"
     ;;
@@ -165,6 +181,7 @@ case "$WAS" in
     test -x "$ZIEL/$NAME" || { echo "FEHLER: $NAME fehlt oder ist nicht ausfuehrbar"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_linux_$NAME.log"; tail -40 "$LAGER/export_linux_$NAME.log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/libminiaudio.so" || { echo "FEHLER: libminiaudio.so (SoundFlow) fehlt im Spiel"; exit 1; }; fi
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then rm -rf "$ZIEL/arkade"; cp -r "$ARKADE" "$ZIEL/arkade"; fi
     ;;
   osx-arm64|osx-x64)
     rm -rf "$ZIEL/Spiel.app"
@@ -186,6 +203,8 @@ case "$WAS" in
     else archs=$(file -b "$prog"); nur=$(echo "$archs" | grep -qi universal || ! echo "$archs" | grep -q "$arch" && echo nein || echo ja); fi
     echo "Programm im Spiel.app: $archs"
     [ "$nur" = ja ] || { echo "FEHLER: Programm im Spiel.app nicht nur $arch: $archs"; exit 1; }
+    # EE-W14: Arkade-Pakete in Resources (vor der Signatur; im Ordner MacOS duerfen nur Programme liegen)
+    cp -r "$ARKADE" "$inhalt/Resources/arkade"
     if [ "$MAC" = 1 ]; then
       codesign --force --deep --sign - "$ZIEL/Spiel.app"
       codesign --verify --deep --strict "$ZIEL/Spiel.app" && echo "Spiel.app: Signatur (ad hoc) gueltig"

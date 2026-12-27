@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <!-- Weisung EE-W15: Warnungen sind Fehler wie in der App (Directory.Build.props), sonst baut der Wirt, was die App ablehnt -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>Lernplattform.GodotSpiel</RootNamespace>
   </PropertyGroup>
 </Project>

@@ -1,0 +1,215 @@
+{
+ "nummer": 18,
+ "name": "Lavafeld",
+ "licht": "nacht",
+ "wissen": "wissen_18",
+ "erfolg": "arkade_lichtleiter_18",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 22.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 39.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 55.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 69.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 70.5,
+   "art": "bims",
+   "hoehe": 2.6
+  },
+  {
+   "meter": 70.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 82.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 95,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 97.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 112.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 118.5,
+   "art": "bims",
+   "hoehe": 2.6
+  },
+  {
+   "meter": 118.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 127.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 140,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 141.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 155.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 166.5,
+   "art": "bims",
+   "hoehe": 2.6
+  },
+  {
+   "meter": 166.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 166.5,
+   "art": "bims",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 166.5,
+   "art": "bims",
+   "hoehe": 8.6
+  },
+  {
+   "meter": 168.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 185.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 190,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 199.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 212.5,
+   "art": "bims",
+   "hoehe": 2.6
+  },
+  {
+   "meter": 212.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 212.5,
+   "art": "bims",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 212.5,
+   "art": "bims",
+   "hoehe": 8.6
+  },
+  {
+   "meter": 215.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 231.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 235,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 249.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 258.5,
+   "art": "bims",
+   "hoehe": 2.6
+  },
+  {
+   "meter": 258.5,
+   "art": "bims",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 258.5,
+   "art": "bims",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 258.5,
+   "art": "bims",
+   "hoehe": 8.6
+  },
+  {
+   "meter": 266.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 280.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 293.5,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 218,
+  "wasser": "#1e0e10",
+  "sand": "#3e3a3c",
+  "dichte": {
+   "lavastein": 34,
+   "fels": 22,
+   "roehrenwurm": 28,
+   "klippe": 22
+  },
+  "landschaft": "feuergrund",
+  "ziel": "kabelbruecke",
+  "stuecke": [],
+  "ventil": "spalte"
+ }
+}

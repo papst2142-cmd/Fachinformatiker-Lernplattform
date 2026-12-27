@@ -19,6 +19,16 @@ public static class GodotOptionen
 
     private const string BilderJeSekunde = "Bilder je Sekunde";
 
+    /// <summary>A 1.67.4 (Weisung EE-W7, Lenovo-Mess-Release): Eingang zur Probe "Lernen in Godot" (nur Messung, App bleibt Standard).</summary>
+    public const string LernProbeTitel = "Probe: Lernen in Godot (Messung)";
+
+    public const string LernProbeKnopf = "Probe starten";
+
+    /// <summary>A 1.67.6 (Weisung EE-W8 A6): weist auf den Knopf „Zurück zur App“ hin (vorher: „Mit der Zurück-Taste endest du die Probe“).</summary>
+    public const string LernProbeSatz = "Zeigt den Lernteil, wie er künftig in Godot aussieht (nur zur Messung). Dein Lernstand wird nur gelesen, "
+        + "nichts wird gespeichert. Oben rechts bringt dich der Knopf „" + GodotTeil.LernProbeTexte.ZurueckZurApp + "“ jederzeit zurück; "
+        + "die Zeiten stehen danach im Bericht.";
+
     public const string NochNichtGemessen = "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
 
     /// <summary>

@@ -35,12 +35,36 @@ public partial class Haupt : StadtBild
     private double _abschnittAb;
     private string _letzterBericht = "";
 
+    private static bool _lernstartGezeigt;
+
     public override void _Ready()
     {
+        // A 1.67.4 (Weisung EE-W7, Lenovo-Mess-Release): Optionen > "Probe: Lernen in Godot (Messung)" der App (Uebergabe lern_probe)
+        // oder --lernstart (Oberflaechen-Probe, EE-W1; ein Export nimmt keine Szene von der Befehlszeile an) oeffnen einmal den
+        // Probe-Startbildschirm; "Spielen" kommt hierher zurueck und spielt wie immer
+        if (!_lernstartGezeigt && LernProbeGewuenscht())
+        {
+            _lernstartGezeigt = true;
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://Lernen/LernStart.tscn");
+            return;
+        }
         // Welle A 1.58.0 (Nico P12-777): neue Schranke am Bahnuebergang (hinter dem Gehweg, langer Baum) nur im Godot-Spiel
         Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;
+        // A 1.67.7 (GU-45bh): das Fenster-X beendet nicht Godot selbst, sondern ueber GodotEnde (Schlange der Hilfsarbeiter leeren, sonst
+        // haengt Godot unter Vulkan beim Beenden); siehe _Notification in Haupt.Austausch.cs
+        GetTree().AutoAcceptQuit = false;
+        // GU-45bj 2a: nur fuer die Ende-Probe (Schalter --schlange-messen) den Stand der Schlange melden, sonst nichts
+        GodotEnde.SchlangeMessenFallsVerlangt(GetTree());
+        // Meldung GU-93: auf jedem Weg zum Ende gibt der Ton seine Godot-Dinge frei, bevor GodotEnde wartet, bis Godot sie losgelassen hat
+        GodotEnde.VorDemEnde += TonEnde;
+        // Patch 2a (SL 631): Controller abgezogen = alles los
+        Input.JoyConnectionChanged += ControllerVerbindung;
         if (AustauschStart())
         {
             return;
@@ -486,7 +510,6 @@ public partial class Haupt : StadtBild
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
-        DurchWegTakt(abstand, gpu, cpu); // A 1.66.1 (Weisung GU-29 Punkt 1): Mess-Fassung der Durchsicht
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5
@@ -681,7 +704,7 @@ public partial class Haupt : StadtBild
         var neu = RendererFuerNaechstenStart();
         _status.Text = "Renderer beim nächsten Start: " + (neu == "mobile" ? "Mobile (Vulkan)" : "Compatibility (OpenGL)") + ". Startet neu …";
         OS.SetRestartOnExit(true, OS.GetCmdlineArgs());
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     // ---------- Messlauf (GP-04): feste Kamerarunde 60 s um den Startpunkt, jedes Mal gleich ----------
@@ -1038,7 +1061,7 @@ public partial class Haupt : StadtBild
         _fotoWarten = 0;
         if (_fotoNr >= liste.Length || args.Contains("--nur"))
         {
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
     }
 

@@ -28,6 +28,7 @@ public partial class Haupt
     private readonly List<Zeitbuch.Bild> _smFigurBilder = [];
     private double _smLetztesBild = -1;
     private int _smGehenMitPruefzeilen;
+    private readonly MonitorVerlauf _smMonitore = new();
 
     // GU-16 Punkt 1: Zerlegung je Schritt (Bilder mit Abschnitten, Zeitbuch)
     private readonly List<Zeitbuch.Bild> _smBilder = [];
@@ -35,10 +36,8 @@ public partial class Haupt
     private double _zbAb = -1;
     private long _zbPipelines = -1;
 
-    private static long ZbPipelines() =>
-        (long)(Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas) + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsMesh)
-        + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSurface) + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsDraw)
-        + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSpecialization));
+    // Patch 2 Teil 1 (Weisung GU-45au): Summe der Shader-Uebersetzungen an der einen Stelle (Monitore), gleiche fuenf Arten wie bisher
+    private static long ZbPipelines() => Monitore.Uebersetzungen();
 
     /// <summary>Am Anfang jedes _Process: das vorige Bild (Abstand der Bildanfaenge, Abschnitte, neue Shader) abschliessen.</summary>
     private void ZeitbuchBildAnfang()
@@ -95,6 +94,7 @@ public partial class Haupt
         {
             _sm = new StartMessung();
             SmPlan(t);
+            _smMonitore.Aufnehmen(_uhr.Elapsed.TotalSeconds, Monitore.Lesen());
         }
         // Bildreihe beim Gehen (Abstand der Bilder)
         if (_smJetzt is { Name: "Gehen zum fernsten Ort" or "Gehen nach Hause" } && _smLetztesBild > 0)
@@ -357,6 +357,12 @@ public partial class Haupt
         if (_smZerlegung.Count > 0)
         {
             bericht += string.Join('\n', _smZerlegung) + "\n" + string.Create(CultureInfo.InvariantCulture, $"ZERLEGUNG Spielkern oeffnen (Hintergrund, zuletzt): {_kernOeffnenMs:0} ms\n");
+        }
+        // Patch 2 Teil 1 (Weisung GU-45au): Godot-Monitore Anfang -> Ende der Messrunde (nur Angabe, aendert gruen/rot nicht)
+        _smMonitore.Aufnehmen(_uhr.Elapsed.TotalSeconds, Monitore.Lesen());
+        if (_smMonitore.StartTestZeile() is { } mon)
+        {
+            bericht += mon + "\n";
         }
         GD.Print(bericht);
         File.WriteAllText(StartmessungDatei()!, bericht);

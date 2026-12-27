@@ -19,6 +19,9 @@ namespace Lernplattform.GodotSpiel;
 /// <item>G: Fokusverlust, waehrend der Stick gehalten wird (Stick muss los sein, danach wieder gehen).</item>
 /// <item>E: beide Sticks zugleich.</item>
 /// <item>K: die Kameraregeln gehoeren zum Spiel des geoeffneten Kerns (nach neuem Kern nie zum alten).</item>
+/// <item>C1..C8 (Patch 2a, SL 631): Controller gehen, Kamera-Stick, Knopf und gehaltener Knopf, Tafel offen (Stick wirkt nicht, B
+/// schliesst, erster Knopf waehlt ein Feld), Fokusverlust, Controller abgezogen, in der Tafel „Controller“ umbelegen und zuruecksetzen
+/// (Haupt.EingabeprobeController.cs).</item>
 /// </list>
 /// Ergebnis <c>EINGABEPROBE OK ...</c> oder <c>EINGABEPROBE FEHLER ...</c>. Gegenprobe <c>--eingabeprobe-ohne-loesung</c> (Stand
 /// A 1.67.1, <see cref="EingabeOhneLoesung"/>) muss FEHLER sein.
@@ -57,11 +60,32 @@ public partial class Haupt
         }
     }
 
+    /// <summary>
+    /// Ein Ereignis an Godot (<c>Input.ParseInputEvent</c>). Godot puffert es und liefert es erst zu Beginn des naechsten Bildes aus
+    /// (Beleg GU-86: Druck im Plan in Bild N, Ankunft in Bild N+1). Deshalb fuehrt die Probe nach jedem Ereignis in diesem Bild keinen
+    /// weiteren Schritt aus (<see cref="_epEreignisImBild"/>): eine Pruefung laeuft nie, bevor Godot das Ereignis davor ausgeliefert hat,
+    /// auch nicht, wenn ein langes Bild mehrere Plan-Schritte faellig macht.
+    /// </summary>
+    private static void EpEreignis(InputEvent e)
+    {
+        Input.ParseInputEvent(e);
+        _epEreignisImBild = true;
+    }
+
+    private static bool _epEreignisImBild;
+
+    /// <summary>Wartebedingung: solange sie nicht erfuellt ist, steht der Plan (seine Zeit laeuft nicht weiter, die Abstaende bleiben).</summary>
+    private Func<bool>? _epWarten;
+
+    private double _epWartenSeit;
+
+    private const double EpWartenHoechstens = 5;
+
     private static void EpTouch(int idx, Vector2 p, bool an, bool lang = false) =>
-        Input.ParseInputEvent(new InputEventScreenTouch { Index = idx, Position = p, Pressed = an, LongPress = lang });
+        EpEreignis(new InputEventScreenTouch { Index = idx, Position = p, Pressed = an, LongPress = lang });
 
     private static void EpDrag(int idx, Vector2 p) =>
-        Input.ParseInputEvent(new InputEventScreenDrag { Index = idx, Position = p, Relative = new Vector2(1, 0) });
+        EpEreignis(new InputEventScreenDrag { Index = idx, Position = p, Relative = new Vector2(1, 0) });
 
     private string EpZustand()
     {
@@ -136,12 +160,29 @@ public partial class Haupt
             EpPlanen(sp, f, fl, fr);
             return;
         }
+        _epEreignisImBild = false;
+        if (_epWarten is { } warten)
+        {
+            // hoechstens 5 s (kommt das Ereignis nie an, etwa in der Gegenprobe, geht der Plan weiter und die Pruefung danach meldet FEHLER)
+            if (!warten() && jetzt - _epWartenSeit < EpWartenHoechstens)
+            {
+                return;
+            }
+            // die Wartezeit haengt der Plan hinten an: alle spaeteren Schritte behalten ihre Abstaende
+            _epAb += jetzt - _epWartenSeit;
+            _epWarten = null;
+        }
         var t = jetzt - _epAb;
         while (_epSchritt < _epPlan.Count && _epPlan[_epSchritt].Bei <= t)
         {
             _epPlan[_epSchritt++].Tun();
-            if (!_testEingabe)
+            if (!_testEingabe || _epEreignisImBild)
             {
+                return;
+            }
+            if (_epWarten is not null)
+            {
+                _epWartenSeit = jetzt;
                 return;
             }
         }
@@ -224,7 +265,9 @@ public partial class Haupt
         _epPlan.Add((43.5, () => EpTouch(1, rechts + new Vector2(r * 0.8f, 0), false)));
         _epPlan.Add((43.7, () => EpTouch(0, links + new Vector2(0, -r * 0.8f), false)));
         EpSticktest(44.5, 0, links, r, "E");
-        _epPlan.Add((47.5, () =>
+        // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C11 ueber Godots echten Weg (Input.ParseInputEvent)
+        var ende = EpControllerPlanen(48);
+        _epPlan.Add((ende, () =>
         {
             var zeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
             foreach (var z in zeilen)

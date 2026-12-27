@@ -1,0 +1,219 @@
+{
+ "nummer": 21,
+ "name": "Kontinentalhang",
+ "licht": "tag",
+ "wissen": "wissen_21",
+ "erfolg": "arkade_lichtleiter_21",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "gefaelle": -0.1,
+ "tiefer": 1.4,
+ "vorkommen": [
+  {
+   "meter": 20,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 39.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 55.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 58,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 70.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 78,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 85.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 96,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 99.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 115,
+   "art": "krabbe"
+  },
+  {
+   "meter": 115.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 132.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 134,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 147.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 152,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 162.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 172,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 176.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 188.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 190,
+   "art": "krabbe"
+  },
+  {
+   "meter": 202.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 210,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 218.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 228,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 230.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 247.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 248,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 260.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 265,
+   "art": "krabbe"
+  },
+  {
+   "meter": 274.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 284,
+   "art": "stroemung",
+   "laenge": 6,
+   "kraft": [
+    0,
+    4.5
+   ],
+   "lenkt": true
+  },
+  {
+   "meter": 286.2,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 221,
+  "wasser": "#1c4f86",
+  "sand": "#5a6478",
+  "dichte": {
+   "fels": 34,
+   "saeule": 18,
+   "kristall": 26,
+   "klippe": 40
+  },
+  "landschaft": "abgrund",
+  "ziel": "messgestell",
+  "stuecke": [],
+  "stroemung": "blasen"
+ }
+}

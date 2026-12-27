@@ -51,6 +51,20 @@ public class Spiel extends GodotActivity {
      * erkennen, sonst misst sie nichts.
      */
     private boolean leistenGegenprobe;
+
+    /**
+     * A 1.67.6 (Weisung EE-W8 A3, Lern-Probe aus den Optionen; die App setzt den Schalter "--leisten-wie-app"): Systemleisten
+     * wie in der App an lassen. Ursache, warum die Zurueck-Geste am Lenovo nicht beendete: bei ausgeblendeten Leisten
+     * (BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE) nimmt Android den ersten Wisch vom Rand nur zum Zeigen der Leisten, erst ein zweiter
+     * Wisch ist "Zurueck" (Emulator-Probe lernprobe_emulator.sh: ein Wisch beendet mit Leisten, Runde "geste_gegenprobe" ohne
+     * Schalter endet nicht). In der App gibt es diesen ersten Wisch nicht, darum bleiben die Leisten in der Probe an (wie die
+     * Gegenprobe oben; der Godot-Teil schaltet dazu selbst in den Fenstermodus, LernStart).
+     */
+    private boolean leistenWieApp;
+
+    private boolean leistenZeigen() {
+        return leistenGegenprobe || leistenWieApp;
+    }
     private Boolean leistenVorher;
 
     /** GP-36 Punkt 4: so lange ohne Fortschritt waehrend einer Messung = Haenger (gleich Waechter.Grenze, nicht lockern). */
@@ -70,7 +84,7 @@ public class Spiel extends GodotActivity {
             if (sichtbar != null && !sichtbar.equals(leistenVorher)) {
                 Log.i(TAG, "LEISTEN wechsel sichtbar=" + (sichtbar ? "ja" : "nein") + " pid=" + Process.myPid());
                 leistenVorher = sichtbar;
-                if (sichtbar && !leistenGegenprobe) {
+                if (sichtbar && !leistenZeigen()) {
                     leistenAus("wieder");
                 }
             }
@@ -88,6 +102,9 @@ public class Spiel extends GodotActivity {
                 // Schalter ohne Wert: auch als letzter Eintrag (godot_spiel Lauf 48296658105: Gegenprobe nie erkannt)
                 if ("--leisten-gegenprobe".equals(params[i])) {
                     leistenGegenprobe = true;
+                }
+                if ("--leisten-wie-app".equals(params[i])) {
+                    leistenWieApp = true;
                 }
                 if ("--austausch".equals(params[i]) && i + 1 < params.length) {
                     ordner = new File(params[i + 1]);
@@ -200,7 +217,7 @@ public class Spiel extends GodotActivity {
         if (w == null || w.peekDecorView() == null) {
             return;
         }
-        if (!leistenGegenprobe) {
+        if (!leistenZeigen()) {
             if (Build.VERSION.SDK_INT >= 28) {
                 WindowManager.LayoutParams lage = w.getAttributes();
                 lage.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -256,7 +273,7 @@ public class Spiel extends GodotActivity {
             return;
         }
         Log.i(TAG, "LEISTEN nach=" + anlass + " sichtbar=" + (sichtbar ? "ja" : "nein")
-                + (leistenGegenprobe ? " gegenprobe=ja" : "") + " pid=" + Process.myPid());
+                + (leistenGegenprobe ? " gegenprobe=ja" : "") + (leistenWieApp ? " wie_app=ja" : "") + " pid=" + Process.myPid());
     }
 
     private static boolean gleich(String a, String b) {

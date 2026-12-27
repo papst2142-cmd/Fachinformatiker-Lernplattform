@@ -47,8 +47,6 @@ public partial class Haupt
     private Node3D? _nachwaermNetz;
     private ArrayMesh? _nachwaermFlaeche;
     private int _nachwaermNr = -1;
-    private MeshInstance3D? _nachwaermBegleiter;
-    private int _nachwaermVorpassZahl;
     private bool _nachwaermFertig;
     private readonly System.Diagnostics.Stopwatch _nachwaermUhr = new();
 
@@ -143,64 +141,19 @@ public partial class Haupt
                 }
             }
         }
-        // A 1.66.1 (Weisung GU-29 Punkt 1): auf Geraeten mit Vorpass wechselt die Mess-Fassung auch auf die Durchsicht-Variante OHNE
-        // Vorpass-Zeile (DurchWege); deren Programme hier ebenfalls, damit der Wechsel kein Programm uebersetzt (Probe "Durchsicht Wegwechsel")
-        var ohneVorpass = new List<ShaderMaterial>();
-        // Gegenprobe --ohne-nachwaermen-wege (der Wechsel auf Weg 3 muss dann am Lenovo-Weg rot sein)
-        if (!Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-wege") && VorpassFuerDurchsicht())
-        {
-            foreach (var (quelle, d) in _durchJeQuelle)
-            {
-                if (quelle.Shader is { } qs)
-                {
-                    var d2 = (ShaderMaterial)d.Duplicate();
-                    d2.Shader = DurchVariante(qs, false);
-                    ohneVorpass.Add(d2);
-                    _nachwaermListe.Add((d2, NachwaermArt.Netz, 1f));
-                }
-            }
-        }
-        // A 1.67.0 (Weisung GU-45f, Lauf 1705): das Guckloch hat kein eigenes Programm (Radius im Programm ohne Vorpass-Zeile,
-        // DurchRaster.LochAus); nichts zusaetzlich vorzuwaermen
-        // A 1.66.1 (GU-28 Punkt 1a): Geraete mit Vorpass der Durchsicht (Mali, Adreno, PowerVR, Apple; DurchRaster.VorpassNoetig) zeichnen in
-        // Bildern mit Durchsicht zuerst die Tiefe aller undurchsichtigen Flaechen, mit einer eigenen Fassung jedes Programms (Godot
-        // PASS_MODE_DEPTH, andere Festwerte). Ohne Durchsicht macht Godot dort nie einen Vorpass: diese Fassungen gab es bis zum ersten
-        // durchsichtigen Haus nicht (Lenovo A 1.66.0: Steher; lokal wie am Lenovo 890 ms statt 126 ms). Darum hier jedes Programm einmal
-        // bei 100 % neben einem Begleiter mit Durchsicht-Variante (er schaltet den Vorpass im kleinen Bild ein). Gegenprobe
-        // --ohne-nachwaermen-vorpass.
-        var vorpass = !Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-vorpass") && VorpassFuerDurchsicht() && _durchJeQuelle.Count > 0;
-        var vor = _nachwaermListe.Count;
-        if (vorpass)
-        {
-            JedesProgramm(1f);
-        }
-        _nachwaermVorpassZahl = _nachwaermListe.Count - vor;
+        // A 1.67.9 (Weisung GU-45br): die Durchsicht-Variante hat keine Vorpass-Zeile mehr und liegt im Durchgang fuer Durchsichtiges;
+        // Godot macht damit auf Mali/Adreno/PowerVR/Apple nie einen Tiefen-Vorpass, dessen Fassungen jedes Programms bis A 1.67.8 hier
+        // vorgewaermt wurden (mit Begleiter, Gegenprobe --ohne-nachwaermen-vorpass). Ebenso entfallen die Wege der Mess-Fassung.
         // 2) bei 75 %, nur mit Anpassung: jedes Programm einmal (je Shader-Objekt und Zeichenart; Godot uebersetzt je Objekt)
         if (_anpassung.An)
         {
             JedesProgramm(NachwaermSkala);
-            foreach (var d2 in ohneVorpass)
-            {
-                _nachwaermListe.Add((d2, NachwaermArt.Netz, NachwaermSkala));
-            }
         }
         if (_nachwaermListe.Count == 0)
         {
             return false;
         }
         NachwaermAnsichtAnlegen();
-        if (vorpass)
-        {
-            _nachwaermBegleiter = new MeshInstance3D
-            {
-                Name = "NachwaermBegleiter",
-                Mesh = _nachwaermFlaeche,
-                MaterialOverride = _durchJeQuelle.Values.First(),
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                Position = new Vector3(0f, NachwaermHoehe + 0.05f, 0f),
-            };
-            AddChild(_nachwaermBegleiter);
-        }
         return true;
     }
 
@@ -261,7 +214,7 @@ public partial class Haupt
     {
         foreach (var k in n.GetChildren())
         {
-            if (k == _nachwaermAnsicht || k == _nachwaermBegleiter || k == _nachwaermNetz || k is SubViewport or CanvasItem or CanvasLayer)
+            if (k == _nachwaermAnsicht || k == _nachwaermNetz || k is SubViewport or CanvasItem or CanvasLayer)
             {
                 continue;
             }
@@ -328,10 +281,8 @@ public partial class Haupt
         _nachwaermFertig = true;
         _nachwaermAnsicht?.QueueFree();
         _nachwaermAnsicht = null;
-        _nachwaermBegleiter?.QueueFree();
-        _nachwaermBegleiter = null;
         _nachwaermKamera = null;
         GD.Print(string.Create(CultureInfo.InvariantCulture,
-            $"GPBERICHT nachwaermen fertig programme={_nachwaermListe.Count} (100 %: {_nachwaermListe.Count(e => e.Skala >= 1f)}, davon mit Vorpass {_nachwaermVorpassZahl}, {NachwaermSkala * 100:0} %: {_nachwaermListe.Count(e => e.Skala < 1f)}) ms={_nachwaermUhr.Elapsed.TotalMilliseconds:0}"));
+            $"GPBERICHT nachwaermen fertig programme={_nachwaermListe.Count} (100 %: {_nachwaermListe.Count(e => e.Skala >= 1f)}, {NachwaermSkala * 100:0} %: {_nachwaermListe.Count(e => e.Skala < 1f)}) ms={_nachwaermUhr.Elapsed.TotalMilliseconds:0}"));
     }
 }

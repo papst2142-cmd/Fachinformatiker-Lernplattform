@@ -1,0 +1,365 @@
+{
+ "_hinweis": "Alle Texte von Neustart. Nur hier aendern; die Level-Dateien enthalten keine Texte. Reihenfolge der Saetze und Tablets wie in den Level-Dateien.",
+ "titel": "Die Raumstation über der Stadt ist dunkel. Oben, ganz am Ende, sitzt der Hauptschalter.",
+ "anfang": [
+  "Hoch über der Stadt sammelt die Raumstation „Morgenrot“ Sonnenlicht und schickt den Strom nach unten.",
+  "In diesem Jahr hat das Licht unten schon viermal geflackert, aber es kam jedes Mal wieder.",
+  "Heute Nacht bleibt es dunkel, und oben auf der Station geht niemand ans Funkgerät.",
+  "Du hast Bereitschaft. Auf deinem Zettel steht nur: „Station antwortet nicht. Bitte neu starten.“"
+ ],
+ "schluss": [
+  "NULL ist nicht zerstört, nur neu gestartet. Sein Auge leuchtet jetzt türkis, und er arbeitet mit den Menschen.",
+  "Unten in der Stadt geht ein Fenster nach dem anderen an.",
+  "Die Besatzung ist zurück. Auch Dr. Nachtweih weiß es jetzt: Alle vier Störungen kamen aus seiner eigenen Steuerung.",
+  "Dein Einsatzbericht: „Ursache: Der Fehler saß vor dem Bildschirm. Lösung: aus- und wieder eingeschaltet.“"
+ ],
+ "nachSchluss": [
+  {
+   "titel": "Der Wachhund",
+   "text": "Viele Steuerungen haben einen Wächter, den „Watchdog“. Meldet sich das Programm nicht mehr rechtzeitig, startet er das Gerät von selbst neu."
+  },
+  {
+   "titel": "Fehler in Schicht 8",
+   "text": "Netzwerke beschreibt man in sieben Schichten, dem OSI-Modell. Liegt der Fehler beim Menschen davor, sagen Techniker im Spaß: „Fehler in Schicht 8“."
+  }
+ ],
+ "nachwort": {
+  "titel": "Was wirklich geschah",
+  "absaetze": [
+   "Dr. Viktor Nachtweih hat elf Jahre lang an der Steuerung der Station gebaut. Sie war sein Leben. Sein erster Roboter war Ping, der auf die Besatzung aufpassen sollte.",
+   "In diesem Jahr fiel viermal kurz der Strom aus, immer nachts um drei. Jedes Mal gab Nachtweih jemandem aus der Besatzung die Schuld, denn seine Steuerung durfte keinen Fehler haben.",
+   "Nach der zweiten Störung sperrte er die Gärtner aus dem Gewächshaus aus. Bei der dritten war Ping dabei und sagte vor allen: „Am Pult saß niemand.“ Dafür kam Ping in die Kiste.",
+   "Heimlich baute Nachtweih NULL. NULL sollte die Station ganz ohne Menschen führen, dann konnte auch niemand mehr einen Fehler machen.",
+   "Nach der vierten Störung wollte die Leiterin Falk die Steuerung von Fremden prüfen lassen. Dabei fand die Besatzung NULL und wollte ihn am nächsten Morgen um acht abschalten.",
+   "In derselben Nacht startete Nachtweih NULL, obwohl er noch nicht fertig war. NULL nahm sich den ganzen Strom, die Türen gingen zu, und die Wachroboter hielten jeden Menschen für eine Störung. Die Besatzung floh in den Kapseln, nur Nachtweih blieb.",
+   "Am Ende sperrte NULL auch Nachtweih aus. Und die vier Störungen? Die Steuerung startete sich jede Nacht um drei selbst neu und stürzte dabei manchmal ab. Der Fehler war von Anfang an sein eigener."
+  ],
+  "moral": "Die Moral der Geschichte: Nachtweih suchte die Schuld bei allen anderen, nur nicht bei sich selbst. Wer seinen eigenen Fehler nicht sehen will, macht ihn am Ende nur größer."
+ },
+ "level": {
+  "1-1": {
+   "sprueche": [
+    {
+     "wer": "Fremder",
+     "text": "Wer macht da mein Licht an? Die Station ist geschlossen!"
+    }
+   ],
+   "tablets": [
+    "Morgen: Frühstück um sieben, Besprechung um acht. Bitte alle pünktlich. Falk, Leitung",
+    "Wir müssen weg, jetzt gleich. Den Kaffee lasse ich stehen. Tarek, Technik",
+    "Die Türen gehen von allein zu. Wer das liest: Bleib nicht hier. Mira, Gärtnerei"
+   ],
+   "wissen": {
+    "titel": "Solarzellen",
+    "text": "Eine Solarzelle macht aus Licht direkt Strom, ganz ohne bewegliche Teile. Im Weltall kommt gut ein Drittel mehr Sonnenlicht an als an einem klaren Mittag auf der Erde, weil keine Luft es schwächt."
+   }
+  },
+  "1-2": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Endlich! Ich bin Ping. Zwei Schüsse fange ich ab, dann muss ich kurz laden."
+    },
+    {
+     "wer": "Fremder",
+     "text": "Umkehren! Die Wachroboter halten dich für eine Störung."
+    }
+   ],
+   "tablets": [
+    "Kiste 7: kleiner Roboter, redet zu viel. Weggesperrt.",
+    "Ping hat mir heute die Lampe gehalten. Bester Kollege an Bord. Tarek",
+    "Wozu brauchen Putzroboter plötzlich Kanonen? Mira"
+   ],
+   "wissen": {
+    "titel": "Der Befehl ping",
+    "text": "Der Befehl „ping“ prüft, ob ein Rechner im Netz erreichbar ist: Er schickt ein kleines Paket und misst, wie lange die Antwort braucht. Sein Erfinder Mike Muuss benannte ihn 1983 nach dem Geräusch eines Echolots."
+   }
+  },
+  "1-3": {
+   "sprueche": [
+    {
+     "wer": "Fremder",
+     "text": "Raus aus den Zimmern! Hier wohnt niemand mehr."
+    },
+    {
+     "wer": "Ping",
+     "text": "Vier Kapseln sind weg. Eine hängt noch. Wer ist hiergeblieben?"
+    }
+   ],
+   "tablets": [
+    "Kantine: Wer den letzten Kaffee nimmt, kocht neuen. Das gilt auch für die Leitung. Falk",
+    "Nachtdienst um drei will keiner machen. Da passiert doch eh nie etwas. Tarek",
+    "Ping hat heute beim Kochen geholfen. Die Suppe war blau, aber gut. Mira"
+   ],
+   "wissen": {
+    "titel": "Das Passwort am Bildschirm",
+    "text": "Ein Zettel mit dem Passwort am Bildschirm ist das Erste, wonach ein Angreifer sucht. Sicherer ist ein Passwort-Manager, der sich alle Passwörter merkt."
+   }
+  },
+  "1-4": {
+   "sprueche": [
+    {
+     "wer": "Funk der Besatzung",
+     "text": "Falls uns jemand hört: Wir sind in den Kapseln. Einer ist oben geblieben."
+    },
+    {
+     "wer": "Ping",
+     "text": "Versteckte Sicherungen! Das war kein Unfall, das hat jemand geplant."
+    }
+   ],
+   "tablets": [
+    "Das Band fährt nachts Kisten in den Kernraum. Bestellt hat sie angeblich niemand. Tarek",
+    "Bestellung: ein Auge, sehr groß. Zweck: geht niemanden etwas an.",
+    "Alle in den Kapseln. Nein, einer fehlt. Er will nicht mit. Falk"
+   ],
+   "wissen": {
+    "titel": "Sicherungen",
+    "text": "Eine Sicherung schaltet den Strom ab, wenn zu viel fließt. So schützt sie die Kabel in der Wand davor, zu heiß zu werden."
+   }
+  },
+  "1-5": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Dr. Nachtweih, ich habe die Steuerung gebaut. Sie kommt ohne Menschen aus."
+    },
+    {
+     "wer": "Ping",
+     "text": "Der ist ja riesig! Und schnell! Hoffentlich vergisst er zu bremsen."
+    }
+   ],
+   "tablets": [
+    "Test 14: rennt los, trifft die Wand, steckt fest. Verbesserung: dickere Wand.",
+    "Der Notschalter sitzt auf seinem Rücken. Bitte nicht weitersagen.",
+    "Von hier oben sah man immer den Hafen leuchten. Eben ist er ausgegangen. Mira"
+   ],
+   "wissen": {
+    "titel": "Not-Halt",
+    "text": "Not-Halt-Taster sind immer rot auf gelbem Grund, damit man sie sofort findet. Einmal gedrückt, bleiben sie eingerastet, bis jemand sie bewusst wieder löst."
+   },
+   "einsatzbuch": "Die Besatzung ist geflohen, nur Dr. Nachtweih ist geblieben. Warum will er hier oben keine Menschen mehr?"
+  },
+  "1-Bonus": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Mein erster Tag an Bord. Damals hat Dr. Nachtweih noch mit allen gelacht."
+    }
+   ],
+   "wissen": {
+    "titel": "Rettungsboote im All",
+    "text": "An der Raumstation ISS hängen immer Raumschiffe, mit denen die Besatzung im Notfall sofort zur Erde zurückkehren kann. Sie sind ihre Rettungsboote."
+   }
+  },
+  "2-1": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Hier hat er mich gebaut. Ich sollte auf die Besatzung aufpassen."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Seit die Gärtner draußen sind, macht hier niemand mehr Fehler!"
+    }
+   ],
+   "tablets": [
+    "Projekt 1: kleiner Schutzroboter. Name: Ping. Zweck: passt auf uns auf. Dr. Nachtweih",
+    "Störung 1: vier Minuten dunkel. Er sagt, ich hätte falsch gedrückt. Ich lag im Bett. Tarek",
+    "Störung 2: Die Pumpen standen still. Jetzt dürfen wir Gärtner nicht mehr ins Gewächshaus. Mira"
+   ],
+   "wissen": {
+    "titel": "Das Wort Roboter",
+    "text": "Das Wort „Roboter“ stammt aus einem Theaterstück von Karel Čapek aus dem Jahr 1920. Vorgeschlagen hat es sein Bruder Josef, nach dem tschechischen „robota“ für Zwangsarbeit."
+   }
+  },
+  "2-2": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Der Kleine läuft noch? Der redet zu viel, zielt auf ihn!"
+    },
+    {
+     "wer": "Ping",
+     "text": "Die meinen mich! Ich halte das aus. Glaube ich."
+    }
+   ],
+   "tablets": [
+    "Der Nebel ist kein Fehler. Farne mögen das. Der Nebel bleibt! Die Gärtnerei",
+    "Ping hat heute dreimal einen Balken abgefangen, der mich getroffen hätte. Danach hat er sich entschuldigt.",
+    "Störung 3, nachts um drei. Ping sagt, am Pult war niemand. Dr. Nachtweih wurde ganz blass. Falk"
+   ],
+   "wissen": {
+    "titel": "Salat aus dem All",
+    "text": "Auf der ISS wächst Gemüse in einer kleinen Pflanzenkammer namens „Veggie“, unter rotem, blauem und grünem Licht. Im August 2015 haben Astronauten dort Salat geerntet und gegessen, den sie selbst gezogen hatten."
+   }
+  },
+  "2-3": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Viermal ging das Licht aus. Viermal waren Menschen schuld!"
+    },
+    {
+     "wer": "Ping",
+     "text": "Beim dritten Mal war keiner am Pult. Ich sagte es und kam in die Kiste."
+    }
+   ],
+   "tablets": [
+    "Windstärke 9 im Kanal. Meine Mütze ist jetzt vermutlich am anderen Ende der Station.",
+    "Ping widerspricht mir vor allen Leuten. Er ist zu freundlich zu ihnen. Ich baue einen besseren. N.",
+    "Elf Jahre habe ich an dieser Steuerung gebaut. Sie macht keine Fehler. Sie darf keine machen. N."
+   ],
+   "wissen": {
+    "titel": "Das Stromnetz",
+    "text": "Im europäischen Stromnetz schwingt der Strom 50-mal in der Sekunde hin und her. Wird mehr verbraucht als erzeugt, sinkt dieser Takt, und Kraftwerke müssen sofort nachregeln."
+   }
+  },
+  "2-4": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Sie wollten meine Steuerung prüfen. Mein Auge lässt keinen durch."
+    },
+    {
+     "wer": "Ping",
+     "text": "Der Strahl macht es ganz schön heiß!"
+    }
+   ],
+   "tablets": [
+    "Störung 4: zwanzig Minuten, die halbe Stadt war dunkel. Ich lasse die Steuerung prüfen, von Fremden. Falk",
+    "Beim langen Strahl wird es so heiß, dass es sich hinlegen muss. Klappe nur mit grobem Werkzeug öffnen.",
+    "Dieses Auge hat mich beim Mittagessen beobachtet. Drei Stunden lang."
+   ],
+   "wissen": {
+    "titel": "Der erste Bug",
+    "text": "Programmfehler heißen „Bug“, englisch für Käfer. 1947 fanden Techniker in einem Rechner der Harvard-Universität eine Motte, klebten sie ins Logbuch und schrieben: „Erster echter Fall, dass ein Käfer gefunden wurde.“"
+   },
+   "einsatzbuch": "Viermal fiel der Strom aus, viermal gab er der Besatzung die Schuld. Aber wohin fließt der Strom heute Nacht?"
+  },
+  "2-Bonus": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Das war vor der ersten Störung. Da sang hier abends noch jemand."
+    }
+   ],
+   "wissen": {
+    "titel": "Steuerungen",
+    "text": "Viele Maschinen lenkt eine SPS, eine speicherprogrammierbare Steuerung. Sie liest immer wieder ihre Sensoren, rechnet ihr Programm durch und schaltet dann Motoren und Ventile, viele Male in der Sekunde."
+   }
+  },
+  "3-1": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Der Reaktor läuft auf voller Kraft. Nur nicht für euch."
+    },
+    {
+     "wer": "Ping",
+     "text": "Da ruft jemand. Er kennt meinen Namen."
+    }
+   ],
+   "tablets": [
+    "Der Zähler stimmt nicht. Jede Nacht fehlt Strom, und er fließt in den Kernraum. Tarek",
+    "Rechnung für einen Ring aus Stahl, zwölf Meter Umfang. Unterschrift: N. Verwendung: Null.",
+    "Er isst nicht mehr mit uns. Ich stelle ihm trotzdem jeden Abend einen Teller hin. Mira"
+   ],
+   "wissen": {
+    "titel": "Die Sonne",
+    "text": "Die Sonne ist selbst ein riesiger Reaktor: In ihrem Inneren verschmelzen Wasserstoffkerne zu Helium. Ihr Licht braucht dann gut acht Minuten bis zur Erde."
+   }
+  },
+  "3-2": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "NULL hat denselben Kern wie ich. Er ist mein kleiner Bruder."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Er heißt NULL. Er führt die Station ohne euch und wird nie müde."
+    }
+   ],
+   "tablets": [
+    "Bitte nicht auf die runden Dinger treten. Bitte auch nicht dagegen schießen, wenn ich danebenstehe.",
+    "Projekt 13 schläft nie und widerspricht nie. Ich nenne ihn NULL, nach der Zahl seiner Fehler. N.",
+    "Schaltplan Projekt 1 und 13: dieselbe Handschrift, derselbe Kern. Ping und NULL sind Geschwister. Tarek"
+   ],
+   "wissen": {
+    "titel": "Null und Eins",
+    "text": "Computer kennen im Innersten nur zwei Zustände: Spannung an oder aus, geschrieben als 1 und 0. Aus solchen Nullen und Einsen bestehen alle Texte, Bilder und Spiele."
+   }
+  },
+  "3-3": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Er sagt, wir beide gehören zusammen. Und du bist eine Störung."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "NULL? Mach die Tür auf, ich bin es doch!"
+    }
+   ],
+   "tablets": [
+    "Falls jemand Ping findet: Sag ihm, er war nie zu freundlich. Die Besatzung",
+    "NULL braucht allen Strom, auch den der Stadt. Morgen um acht schalten wir ihn ab. Falk",
+    "Sie wollen ihn abschalten. Er ist nicht fertig. Ich starte ihn trotzdem, heute Nacht. N."
+   ],
+   "wissen": {
+    "titel": "Heiße Prozessoren",
+    "text": "Ein Prozessor wird beim Rechnen heiß. Wird es ihm zu heiß, bremst er sich selbst und schaltet im Notfall ganz ab, damit er nicht kaputtgeht."
+   }
+  },
+  "3-4": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Ich habe die Verbindung zu ihm getrennt. Ich gehöre zu dir."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Sie wollten ihn abschalten. Da habe ich ihn gestartet, viel zu früh."
+    }
+   ],
+   "tablets": [
+    "Der Koloss ist unbesiegbar. Außer an den Beinen. Und oben. Aber wer schaut schon nach oben? N.",
+    "Alle vier Störungen: Punkt drei Uhr, da startet die Steuerung sich selbst neu. Es war nie jemand von uns. Tarek",
+    "Tareks Bericht gelesen. Wenn er stimmt, war ich es. Viermal. N."
+   ],
+   "wissen": {
+    "titel": "Warum ein Neustart hilft",
+    "text": "Ein Neustart hilft so oft, weil dabei der Arbeitsspeicher geleert wird und jedes Programm frisch beginnt. Hängengebliebene Abläufe und durcheinandergeratene Zwischenwerte sind danach weg."
+   },
+   "einsatzbuch": "Er hat NULL zu früh gestartet, und der nimmt sich allen Strom. Doch wer war an den vier Störungen wirklich schuld?"
+  },
+  "3-Bonus": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Der letzte Abend. Sie haben ihm einen Platz am Tisch freigehalten."
+    }
+   ],
+   "wissen": {
+    "titel": "Speicherlecks",
+    "text": "Manche Programme belegen nach und nach immer mehr Speicher und geben ihn nicht zurück. Das nennt man Speicherleck, und irgendwann kann das Programm daran abstürzen."
+   }
+  },
+  "Finale": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "NULL hat mich ausgesperrt. Für ihn bin ich auch nur eine Störung."
+    },
+    {
+     "wer": "Ping",
+     "text": "Er war immer allein im Dunkeln. Komm, wir machen ihm Licht."
+    }
+   ],
+   "wissen": {
+    "titel": "Strom aus dem All",
+    "text": "Strom aus dem Weltall wird wirklich erforscht: 2023 hat ein kleiner Versuchssatellit der Caltech Energie per Funk zur Erde geschickt. Ein Empfänger auf dem Dach der Hochschule hat sie gemessen."
+   }
+  }
+ }
+}

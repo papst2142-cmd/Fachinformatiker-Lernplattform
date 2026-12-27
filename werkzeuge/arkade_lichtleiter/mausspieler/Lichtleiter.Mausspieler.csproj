@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Spielt das echte Programm mit echter Maus und echten Tasten (xdotool) einmal ganz durch. Nicht in der App. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Lichtleiter.Mausspieler</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Abschnitt.cs;../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Regeln*.cs;../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Aufzeichnung.cs;../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Reise.cs" />
+    <Compile Include="../gemeinsam/*.cs" />
+  </ItemGroup>
+</Project>

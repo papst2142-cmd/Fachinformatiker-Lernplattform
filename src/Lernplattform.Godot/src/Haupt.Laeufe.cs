@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -190,6 +191,6 @@ public partial class Haupt
             System.IO.File.WriteAllText(System.IO.Path.Combine(OS.GetUserDataDir(), "ende.txt"), "messlauf");
         }
         GD.Print(_letzterBericht);
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 }

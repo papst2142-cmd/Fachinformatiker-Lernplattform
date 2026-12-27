@@ -168,6 +168,11 @@ GODOT_DEPS = "Lernplattform.Godot.deps.json"
 GODOT_DEPS_WERKZEUG = "Stadtbau.Godot.deps.json"
 GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$"
                          r"|^Stadtbau\.(Godot|Core|Flaeche)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
+# Weisung EE-W14/EE-W21 Punkt 2: Arkade-Pakete der Arkade-Liste (werkzeuge/godot/arkade_pakete.sh). PC unter spiel/arkade/<kennung>/,
+# Mac unter Spiel.app/Contents/Resources/arkade/<kennung>/, Android unter assets/arkade_apk/<kennung>/. Kopf (arkade.json) und
+# Projektdaten (spiel.pck) sind eigene Arbeit; die enthaltene Fremdgrafik steht als eigener Bestandteil (ohne Dateien) in
+# bestandteile.json (Quaternius, Herkunft arkade/<kennung>/LIZENZ.md bzw. modelle/HERKUNFT.md).
+ARKADE_PAKET = re.compile(r"(^|/)arkade(_apk)?/arkade_[a-z0-9_]+/(arkade\.json|spiel\.pck)$")
 
 
 # S 0.84.0 (Weisung P12-1008): die Werkzeug-APK traegt die 3D-Ansicht des Werkzeugs in Godot (Projekt src/Stadtbau.Godot)
@@ -255,6 +260,9 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
     for pfad in sorted(set(namen)):
         name = pfad.rsplit("/", 1)[-1].rsplit(":", 1)[-1]
         if SPIEL_DESKTOP.search(pfad.rsplit(":", 1)[-1]):
+            if ARKADE_PAKET.search(pfad.rsplit(":", 1)[-1]):
+                dateien[pfad] = "eigen"
+                continue
             art = fremd_godot.get(name) or godot_bestandteil(name, godot, pakete, bestand, ohne, pfad)
             if art:
                 dateien[pfad] = art
@@ -345,6 +353,8 @@ def sammeln_android(assets, apk, aus):
             dateien[pfad] = "eigen"
         elif sdk and ANDROID_BAU.match(pfad):
             dateien[pfad] = sdk
+        elif ARKADE_PAKET.match(pfad[len("assets/"):] if pfad.startswith("assets/") else ""):
+            dateien[pfad] = "eigen"
         elif pfad.startswith("assets/") and name in fremd:
             dateien[pfad] = fremd[name]
         elif godot and pfad.startswith("assets/") and (pfad.split("/")[1] in godot_wurzeln or pfad.endswith(".remap")):

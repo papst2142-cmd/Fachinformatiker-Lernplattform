@@ -1,0 +1,119 @@
+{
+ "nummer": 20,
+ "name": "Der Feuerberg",
+ "licht": "nacht",
+ "wissen": "wissen_20",
+ "erfolg": "arkade_lichtleiter_20",
+ "laenge": 235,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 40,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 42.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 57.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 65.5,
+   "art": "bims",
+   "hoehe": 3.0
+  },
+  {
+   "meter": 65.5,
+   "art": "bims",
+   "hoehe": 5.2
+  },
+  {
+   "meter": 73.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 89.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 98,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 102.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 117.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 120.5,
+   "art": "bims",
+   "hoehe": 3.0
+  },
+  {
+   "meter": 120.5,
+   "art": "bims",
+   "hoehe": 5.2
+  },
+  {
+   "meter": 133.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 149.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 190,
+   "art": "boss",
+   "sorte": "feuerberg"
+  },
+  {
+   "meter": 208,
+   "art": "bruch"
+  },
+  {
+   "meter": 222,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 220,
+  "wasser": "#1e0e10",
+  "sand": "#3e3a3c",
+  "dichte": {
+   "lavastein": 34,
+   "fels": 22,
+   "roehrenwurm": 28,
+   "klippe": 22
+  },
+  "landschaft": "feuergrund",
+  "ziel": "vulkaninsel",
+  "stuecke": [],
+  "ventil": "schlot"
+ },
+ "kueste": true
+}

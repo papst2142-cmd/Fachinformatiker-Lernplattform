@@ -132,6 +132,11 @@ public sealed partial class Tafel
         }
         wissen.Add(T("Aus deinem Lernfortschritt: Wer lernt, schafft schwierigere Tickets.", 11, "muted"));
         yield return Karte("Wissensstand", wissen, "green");
+        // Patch 2a (Weisung GU-45ax): Controller belegen ueber die Spiel-Tafel (im Spiel-Handy schliesst sich erst das Handy)
+        yield return Karte("Steuerung", [
+            T("Knöpfe und Sticks eines Controllers frei belegen.", 12, "muted"),
+            Reihe(Knopf("Controller belegen", handy is null ? ControllerOeffnen : () => handy.Danach(ControllerOeffnen), "ghost", 38)),
+        ], "accent2");
     }
 
     /// <summary>

@@ -8,6 +8,7 @@ using Lernplattform.Core.Stadtbau;
 using Lernplattform.GodotSpiel;
 using Lernplattform.GodotTeil;
 using Stadtbau.Core;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -144,7 +145,7 @@ public partial class Ansicht
                     if (++_folgeVersuch >= 25)
                     {
                         GD.PrintErr("TEILBAU FEHLER " + art + ": nichts gesetzt");
-                        GetTree().Quit(1);
+                        GodotEnde.Beenden(GetTree(), 1);
                     }
                     return false;
                 }
@@ -190,7 +191,7 @@ public partial class Ansicht
         if (_projekt.Verlauf.Count == vorher)
         {
             GD.PrintErr("TEILBAU FEHLER " + art + ": keine Aenderung");
-            GetTree().Quit(1);
+            GodotEnde.Beenden(GetTree(), 1);
             return false;
         }
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"TEILBAU {art} ausgefuehrt (Versuch {_folgeVersuch + 1}), Schritte {_projekt.Verlauf.Count}"));
