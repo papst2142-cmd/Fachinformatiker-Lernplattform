@@ -480,7 +480,7 @@ public sealed partial class WachtSpiel
     /// <summary>
     /// Bossprobe (Weisung ARK-36): je Boss ein Bild des Kampfs, je Angriff ein Bild der Warnung und eines vom Treffer, beim Engel dazu Flug und
     /// Erschoepfung, beim Gloeckner der Ruf; dazu Nahbilder jedes Bosses aus vier Blickwinkeln. Schreibt je Bild die gemessene Last neben die
-    /// Vorhersage des Raums (<c>messung.csv</c>, Grenze 48 Aufrufe / 200 000 Dreiecke). Der Held steht still; die Regeln laufen Takt fuer Takt wie im Spiel.
+    /// Vorhersage des Raums (<c>messung.csv</c>, Nicos Grenze 32 Aufrufe / 125 000 Dreiecke). Der Held steht still; die Regeln laufen Takt fuer Takt wie im Spiel.
     /// </summary>
     private async void Bossprobe(string ordner)
     {
@@ -494,6 +494,8 @@ public sealed partial class WachtSpiel
         var (huelleNeu, huelleAlt) = (0, 0);
         _tafel.Schliessen();
         _anzeige.Visible = true;
+        // wie in der Raumprobe: ohne Fernformen gilt der Wert fuer jeden Bildschirm
+        _fenster.MeshLodThreshold = 0;
         string[][] angriffe = [["glocke", "welle", "ruf"], ["blitz", "sprung"], ["federn", "sturz", "feuerkreis"]];
         for (var a = 0; a < 3; a++)
         {
@@ -546,7 +548,7 @@ public sealed partial class WachtSpiel
                 {
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                     // Godot zaehlt beim Licht der Laterne zwar die Dreiecke des Schattens, aber nicht seine Aufrufe: hier kommen seine sechs Seiten voll dazu (je ein Aufruf)
-            int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was) + (was == Viewport.RenderInfo.DrawCallsInFrame ? _bild.LaternenAufrufe : 0);
+                    int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was) + (was == Viewport.RenderInfo.DrawCallsInFrame ? _bild.LaternenAufrufe : 0);
                     int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
                     if (b >= 4) { (auf, drei) = (Math.Max(auf, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(drei, L(Viewport.RenderInfo.PrimitivesInFrame))); }
                 }

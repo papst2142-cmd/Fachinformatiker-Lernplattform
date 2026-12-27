@@ -127,6 +127,32 @@ public sealed partial class WachtSpiel
         Tastendruck(Key.Space, false);
         Belegt("Leertaste rollt", rollt);
         await Spielzeit(1);
+        // Zuschlagen liegt auf Maus und Abzug (Grundlage 177fb96): meldet sich der stehende Abzug, waehrend die Maus haelt, schlaegt die Figur weiter
+        void Maus(bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = GetViewport().GetVisibleRect().Size / 2, GlobalPosition = GetViewport().GetVisibleRect().Size / 2 });
+        async Task<int> Schlaege(float zeit)
+        {
+            var n = 0;
+            for (var ab = _welt.Uhr; _welt.Uhr - ab < zeit && _laeuft;)
+            {
+                await Bilderlang(1);
+                if (_welt.Tun == HeldTun.Schlaegt) { n++; }
+            }
+            return n;
+        }
+        Tastendruck(Key.Shift, true);
+        Maus(true);
+        await Spielzeit(0.3f);
+        Achse(JoyAxis.TriggerRight, 0.6f);
+        await Spielzeit(0.6f);
+        var weiter = await Schlaege(1.2f);
+        Belegt($"gehaltene Maustaste schlaegt weiter, wenn sich der stehende Abzug meldet ({weiter} Bilder)", weiter > 0);
+        Achse(JoyAxis.TriggerRight, 0.6f);
+        await Bilderlang(2);
+        Maus(false);
+        Tastendruck(Key.Shift, false);
+        await Spielzeit(1);
+        var danach = await Schlaege(1.2f);
+        Belegt($"danach losgelassen: kein Schlag mehr ({danach} Bilder)", danach == 0 && !Input.IsActionPressed(ArkadeBelegung.Schiessen));
         Pause();
         await Bilderlang(5);
         var fokus = GetViewport().GuiGetFocusOwner();
