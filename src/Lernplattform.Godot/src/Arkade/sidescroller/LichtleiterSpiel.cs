@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// laufenden Signal. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
 /// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe (dazu SCHILDER, EISFINGER und TAFEL, Gegenproben <c>--schild-falsch</c>, <c>--eis-falsch</c> und <c>--tafel-einspaltig</c>),
-/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--alles-offen</c> gibt die ganze Seekarte frei.
+/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--geisterachse</c> prueft einen ausgeschalteten Controller (ARK-80), <c>--alles-offen</c> gibt die ganze Seekarte frei.
 /// </summary>
 public partial class LichtleiterSpiel : ArkadeSpiel
 {
@@ -100,6 +100,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             _anzeige.TafelOffen += TafelPruefen;
         }
         Bereitmachen();
+        GeisterachseBeginnen(angaben);
+        if (_geist)
+        {
+            return;
+        }
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
         {
             var zeilen = File.ReadAllLines(angaben[i + 1]);
@@ -217,7 +222,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private void Pausieren(string grund)
     {
-        if (!_laeuft || _wiedergabe is not null)
+        if (!_laeuft || _wiedergabe is not null || _geist)
         {
             return;
         }
@@ -242,6 +247,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     public override void _Process(double delta)
     {
+        if (_geist && _bereit && _laeuft)
+        {
+            // vor allem anderen: die Probe kann den Abschnitt eben neu angefangen haben
+            GeistBild(Math.Min(delta, 0.25));
+        }
         if (_regeln is not { } r)
         {
             return;
@@ -328,10 +338,16 @@ public partial class LichtleiterSpiel : ArkadeSpiel
                 GD.Print($"WURF {m.Art} {m.X:0.00} {m.Y:0.00}" + (m.Art == Ereignis.MineGeworfen && e.Ziel is { } z ? $" Zeiger bei {GetViewport().GetMousePosition()} zeigt auf {z.X:0.00} {z.Y:0.00}" : ""));
             }
         }
+        GeistSchritt(r, e);
         _klang.Flicken(r.AmBruch is not null);
         if (r.Ausgang != Ausgang.Laeuft)
         {
             GD.Print($"LICHTLEITER {r.Ausgang} Zeit {r.Zeit:0.00} Punkte {r.Punkte} Balken {r.Balken}");
+            if (_geist)
+            {
+                // die Probe faehrt weiter, bis ihre 60 Sekunden um sind (GeistBild faengt den Abschnitt neu an)
+                return;
+            }
             // das letzte Aufblitzen noch zeigen, dann die Tafel
             (_laeuft, _endeIn) = (false, 1.2);
         }
