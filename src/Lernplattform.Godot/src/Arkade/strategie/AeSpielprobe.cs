@@ -791,7 +791,10 @@ public sealed partial class AeSpielprobe : Node
                 }
             }
         }
-        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        // mit --touch wie am Tablet: ein Modell, das Godot auf Android nicht beim Namen kennt (ARK-86a)
+        var tablet = OS.GetCmdlineUserArgs().Contains("--touch");
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => !tablet;
+        ArkadeEingabe.AndroidFuerProbe = tablet;
         for (var achse = JoyAxis.LeftX; achse <= JoyAxis.TriggerRight; achse++)
         {
             // ein echter Controller meldet seine Achsen zuerst in Ruhe
@@ -809,10 +812,10 @@ public sealed partial class AeSpielprobe : Node
         }
         // 1. Zeiger: sichtbar, acht Richtungen, auch genau hoch und runter
         var falsch = new List<string>();
-        for (var k = 0; k < 8; k++)
+        for (var k = 0; k < 24; k++)
         {
             await Hin(new Vector2(640, 360));
-            var soll = Vector2.FromAngle(k * Mathf.Pi / 4);
+            var soll = Vector2.FromAngle(k * Mathf.Pi / 12);
             var vor = st.Zeiger;
             Stick(JoyAxis.LeftX, JoyAxis.LeftY, soll);
             await Bilder(12);
@@ -821,10 +824,10 @@ public sealed partial class AeSpielprobe : Node
             var ist = st.Zeiger - vor;
             if (ist.Length() < 60 || Mathf.Abs(Mathf.RadToDeg(ist.AngleTo(soll))) > 2)
             {
-                falsch.Add($"{k * 45} Grad: {ist}");
+                falsch.Add($"{k * 15} Grad: {ist}");
             }
         }
-        Pruefen("Zeiger geht in 8 Richtungen, auch genau hoch und runter", falsch.Count == 0, falsch.Count == 0 ? "Abweichung unter 2 Grad" : string.Join(", ", falsch), immer: true);
+        Pruefen("Zeiger geht rundum (24 Richtungen), auch genau hoch und runter", falsch.Count == 0, falsch.Count == 0 ? "Abweichung unter 2 Grad" : string.Join(", ", falsch), immer: true);
         Pruefen("Zeiger ist zu sehen", st.ZeigerRahmen is { } zr && zr.Position.DistanceTo(st.Zeiger) < 1, $"{st.ZeigerRahmen}");
         var geraet = _spiel.GetNode<ArkadeGeraet>("Geraet");
         Pruefen("Spiel bleibt auf Controller", geraet.Jetzt == ArkadeGeraet.Art.Controller, $"{geraet.Jetzt}", immer: true);

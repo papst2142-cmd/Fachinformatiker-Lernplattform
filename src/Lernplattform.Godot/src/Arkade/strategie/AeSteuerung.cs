@@ -99,14 +99,15 @@ public sealed partial class AeSteuerung : Node
             ZielAbstand = Mathf.Clamp(ZielAbstand * (1 + (zoom * d * 1.2f)), 14, 110);
         }
         // Zeiger des Controllers (linker Stick)
-        var stick = new Vector2(
-            ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.StickRechts) - Input.GetActionRawStrength(ArkadeBelegung.StickLinks)),
-            ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(ArkadeBelegung.StickRunter) - Input.GetActionRawStrength(ArkadeBelegung.StickHoch)));
+        var (sx, sy) = ArkadeBelegung.StickOhneTotzone(
+            Input.GetActionRawStrength(ArkadeBelegung.StickRechts) - Input.GetActionRawStrength(ArkadeBelegung.StickLinks),
+            Input.GetActionRawStrength(ArkadeBelegung.StickRunter) - Input.GetActionRawStrength(ArkadeBelegung.StickHoch));
+        var stick = new Vector2(sx, sy);
         if (stick.LengthSquared() > 0)
         {
             ControllerZeiger = true;
             // wenig Ausschlag = langsam und genau, voller Ausschlag = schnell
-            Zeiger = (Zeiger + (stick * stick.LimitLength(1).Length() * 1000 * d)).Clamp(Vector2.Zero, groesse - Vector2.One);
+            Zeiger = (Zeiger + (stick * stick.Length() * 1000 * d)).Clamp(Vector2.Zero, groesse - Vector2.One);
             AlsMaus(new InputEventMouseMotion { Position = Zeiger, GlobalPosition = Zeiger, ButtonMask = _gedrueckt ? MouseButtonMask.Left : 0 });
         }
         while (_knoepfe.TryDequeue(out var k))
