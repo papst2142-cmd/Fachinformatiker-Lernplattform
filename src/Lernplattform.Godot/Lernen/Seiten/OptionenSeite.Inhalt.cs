@@ -20,6 +20,8 @@ internal sealed partial class OptionenSeite
         Optionen.Spiel => SpielKarte(),
         Optionen.Ton => Ton(),
         Optionen.Tasten => Tasten(),
+        Optionen.Loeschen => Loeschen(),
+        Optionen.Datenbank => Datenbank(),
         _ => Platzhalterzeile(),
     };
 
@@ -52,6 +54,10 @@ internal sealed partial class OptionenSeite
         if (id == Optionen.Spiel)
         {
             SpielZeileNeu();
+        }
+        else if (id == Optionen.Loeschen)
+        {
+            SpielstandTextNeu();
         }
     }
 
