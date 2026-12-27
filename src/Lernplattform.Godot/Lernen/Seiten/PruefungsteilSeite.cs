@@ -387,18 +387,20 @@ internal sealed partial class PruefungsteilSeite : ScrollContainer, ISeiteGelade
         panel.AddChild(text);
         if (knoepfe.Length > 0)
         {
-            panel.AddChild(Knopfreihe(knoepfe, 0));
+            panel.AddChild(Knopfreihe(knoepfe, 0, 8));   // Knopf der App hat Rand 0,0,8,8 (nur in der Zeile ersetzt durch 8,0,0,0)
         }
         return panel;
     }
 
-    private static HFlowContainer Knopfreihe(Button[] knoepfe, int links)
+    private static HFlowContainer Knopfreihe(Button[] knoepfe, int links, int rechtsUnten = 0)
     {
         var reihe = AppStil.Umbruch(0, 0);
         foreach (var k in knoepfe)
         {
             var m = new MarginContainer();
             m.AddThemeConstantOverride("margin_left", links);
+            m.AddThemeConstantOverride("margin_right", rechtsUnten);
+            m.AddThemeConstantOverride("margin_bottom", rechtsUnten);
             m.AddChild(k);
             reihe.AddChild(m);
         }
