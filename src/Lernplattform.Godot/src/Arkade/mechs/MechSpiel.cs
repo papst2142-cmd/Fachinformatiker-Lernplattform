@@ -29,6 +29,9 @@ public sealed partial class MechSpiel : ArkadeSpiel
     };
 
     private Node _spiel = null!;
+    private ArkadeTouchSticks _sticks = null!;
+    private ArkadeTouchKnoepfe _knoepfe = null!;
+    private readonly List<ArkadeKnopf> _liste = [];
     private ArkadeBestenstand _besten = new();
     private string[] _reihe = [];
     private double[] _bestwerte = [];
@@ -60,6 +63,12 @@ public sealed partial class MechSpiel : ArkadeSpiel
         var f = GetWindow();
         _vorher = (f.ContentScaleSize, f.ContentScaleMode, f.ContentScaleAspect, GetViewport().Msaa3D, GetViewport().Scaling3DScale, GetViewport().Scaling3DMode);
         (f.ContentScaleSize, f.ContentScaleMode, f.ContentScaleAspect) = (new Vector2I(1920, 1080), Window.ContentScaleModeEnum.CanvasItems, Window.ContentScaleAspectEnum.Expand);
+        // Sticks und Knoepfe auf dem Bildschirm (Weisung ARK-86a): ueber der Kampfanzeige, unter den Tafeln; zu sehen nur beim Spielen mit dem Finger
+        var ebene = new CanvasLayer { Name = "Bildschirm", Layer = 5 };
+        AddChild(ebene);
+        ebene.AddChild(_sticks = new ArkadeTouchSticks(Geraet));
+        ebene.AddChild(_knoepfe = new ArkadeTouchKnoepfe(() => _liste));
+        _knoepfe.An = false;
         _besten = ArkadeBestenTafel.Laden(Kontext);
         _spiel = GD.Load<PackedScene>(Ordner + "main.tscn").Instantiate();
         _spiel.Set("wirt", this);
@@ -101,6 +110,15 @@ public sealed partial class MechSpiel : ArkadeSpiel
         ArkadeEingabe.GeraetGewechselt(0);
     }
 
+    /// <summary>Nur Proben (ARK-86a): Geraet 0 ist ein Modell, das Godot nicht kennt; <paramref name="android"/> = am Android-Tablet, sonst am PC.</summary>
+    public void TabletProbe(bool android)
+    {
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => false;
+        ArkadeEingabe.AndroidFuerProbe = android;
+        ArkadeEingabe.OhneAchsenwache = false;
+        ArkadeEingabe.GeraetGewechselt(0);
+    }
+
     /// <summary>Die Starttafel ist zu: die Lautstaerke kommt noch einmal sanft hoch.</summary>
     public void Sanft() => SanftAnfangen();
 
@@ -122,6 +140,28 @@ public sealed partial class MechSpiel : ArkadeSpiel
     {
         var z = ArkadeEingabe.Zeichen(Aktion(aufgabe), controller ? ArkadeGeraet.Art.Controller : ArkadeGeraet.Art.Tastatur);
         return string.Join(" / ", z.Select(e => e.Text));
+    }
+
+    /// <summary>Mit dem Finger gespielt (zuletzt benutzt)?</summary>
+    public bool FingerJetzt() => Geraet.Jetzt == ArkadeGeraet.Art.Finger;
+
+    /// <summary>
+    /// Bedienung mit dem Finger, je Bild aus dem Kampf: <paramref name="an"/> = es wird gerade gesteuert (keine Tafel offen). Jeder Knopf ist
+    /// [Aufgabe, Text, Mitte, Halbmesser, als Ereignis], die Sticks sind [Flaeche, Mitte] links und rechts, <paramref name="gross"/> ihr Durchmesser.
+    /// </summary>
+    public void Bildschirm(bool an, Godot.Collections.Array knoepfe, Godot.Collections.Array sticks, float gross)
+    {
+        _liste.Clear();
+        if (an)
+        {
+            foreach (var k in knoepfe.Select(k => k.AsGodotArray()))
+            {
+                _liste.Add(new ArkadeKnopf(Aktion(k[0].AsString()), k[1].AsString(), k[2].AsVector2(), k[3].AsSingle(), AlsEreignis: k[4].AsBool()));
+            }
+            _sticks.Legen(sticks[0].AsRect2(), sticks[1].AsVector2(), sticks[2].AsRect2(), sticks[3].AsVector2(), gross);
+        }
+        (_sticks.An, _knoepfe.An) = (an, an && FingerJetzt());
+        _sticks.Zielt = true;
     }
 
     /// <summary>Mit dem Controller gespielt (zuletzt benutzt)?</summary>
