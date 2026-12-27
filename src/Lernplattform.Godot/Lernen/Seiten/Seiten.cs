@@ -17,7 +17,7 @@ internal interface ISeiteGeladen
 /// oeffnet die Karteikarten mit diesem Fachbereich (open_cards(category)). Der Rahmen meldet das Antippen ueber <c>Oeffnen</c>.
 /// Seiten, die noch nicht im Godot-Teil stehen, oeffnen nichts (Zeile "SEITEN fehlt").
 /// </summary>
-internal sealed class Seitenwahl
+internal sealed partial class Seitenwahl
 {
     private Palette _p;
     private readonly Dictionary<string, Control> _seiten = [];
@@ -52,6 +52,9 @@ internal sealed class Seitenwahl
         }
         _seiten.Clear();
         _rahmen = null;
+        _huelle = null;          // mit dem alten Rahmen freigegeben
+        RahmenKopf = null;
+        _einbettung = null;
         var id = Aktuell;
         var seiteNeu = Holen(id, out _);
         if (seiteNeu is null)
@@ -110,6 +113,7 @@ internal sealed class Seitenwahl
             SpielTeil.Oeffnen?.Invoke();
             return;
         }
+        id = PruefungZiel(id);
         var fachbereich = Core.Inhalte.Fachbereiche.Alle.Contains(id) ? id : null;
         var ziel = fachbereich is null ? id : "cards";
         var vorher = Aktuell;
@@ -125,8 +129,11 @@ internal sealed class Seitenwahl
                 return;
             }
             Aktuell = ziel;
-            _rahmen.SeiteSetzen(seite, KopfBreit(ziel), ziel, KopfSchmal(ziel));
+            // U3 (GU 73): eingebettet die Huelle mit dem Rahmen-Kopf, Brotkrumen der Haelfte, Markierung mit Herkunft wie die App
+            var (zeigen, kopf, markiert, eltern) = Einbetten(ziel, seite);
+            _rahmen.SeiteSetzen(zeigen, KopfBreit(kopf), markiert, KopfSchmal(kopf), eltern);
             Gezeigt(seite, gebaut, fachbereich);
+            PruefungGezeigt(seite, gebaut);
         }
         finally
         {
@@ -209,9 +216,15 @@ internal sealed class Seitenwahl
                 (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Springen(treffer.Titel);
                 break;
             case SucheTexte.ArtQuiz:
-                // U3 (GU 72): Pruefungsfrage im Pruefungstrainer (eingebettet in AP1/AP2 folgt mit den Pruefungsteilen)
-                Zeige("quiz");
-                (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Springen(treffer.Titel);
+                // U3 (GU 73): Pruefungsfrage im Pruefungstrainer, eingebettet in die letzte Haelfte, „Zurück“ fuehrt zur Suche
+                TrainerEingebettet(ZurueckTitel(Pruefungsteile.HerkunftSuche, Pruefungsteile.Pruefungsfrage), () => Zeige("search"))
+                    ?.Springen(treffer.Titel);
+                break;
+            case SucheTexte.ArtAp1:
+                _ = SzenarioTrefferAsync(Core.Lernen.Quellen.Ap1, treffer.Titel, s => s.Titel == treffer.Titel);
+                break;
+            case SucheTexte.ArtAp2:
+                _ = SzenarioTrefferAsync(Core.Lernen.Quellen.Ap2, treffer.Titel, null);
                 break;
             default:
                 GD.Print("SEITEN fehlt Treffer " + treffer.Art);
@@ -219,9 +232,14 @@ internal sealed class Seitenwahl
         }
     }
 
+    /// <summary>Szenario-Treffer der Suche wie die App: Szenarien eingebettet, das erste Szenario mit diesem Titel anspringen.</summary>
+    private async Task SzenarioTrefferAsync(string quelle, string titel, Func<Core.Inhalte.Lerninhalt, bool>? passt) =>
+        (await SzenarienEingebettetAsync(quelle, ZurueckTitel(Pruefungsteile.HerkunftSuche, Pruefungsteile.Szenario), () => Zeige("search"), passt))
+            ?.Springen(titel);
+
     /// <summary>
     /// "Jetzt üben" wie JetztUebenAsync der App: ohne Teile Hinweis; erster Teil Karteikarten -> Karteikarten ueben. Pruefungsfragen
-    /// (Pruefungstrainer eingebettet) folgen mit U3 (bis dahin Zeile "SEITEN fehlt").
+    /// im Pruefungstrainer eingebettet in die letzte Haelfte (U3, GU 73), „Zurück“ fuehrt zum Fortschritt.
     /// </summary>
     private async Task JetztUebenAsync(List<(string Quelle, List<string> Schluessel)> teile)
     {
@@ -240,10 +258,10 @@ internal sealed class Seitenwahl
             (_seiten.GetValueOrDefault("cards") as KarteikartenSeite)?.Ueben(schluessel);
             return;
         }
-        // U3 (GU 72): sonst Pruefungsfragen im Pruefungstrainer (eingebettet in AP1/AP2 folgt mit den Pruefungsteilen); nach der Runde
+        // U3 (GU 72/73): sonst Pruefungsfragen im Pruefungstrainer, eingebettet in AP1/AP2; nach der Runde
         // Rueckfrage zum naechsten Teil wie JetztUebenAsync der App
         var rest = teile.Skip(1).ToList();
-        Zeige("quiz");
+        var trainer = TrainerEingebettet(ZurueckTitel(Pruefungsteile.HerkunftFortschritt, Pruefungsteile.Pruefungsfragen), () => Zeige("progress"));
         Func<Task>? nachher = null;
         if (rest.Count > 0 && _rahmen is not null)
         {
@@ -257,12 +275,12 @@ internal sealed class Seitenwahl
                 }
             };
         }
-        (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Ueben(schluessel, reihenfolgeBehalten: true, nachher: nachher);
+        trainer?.Ueben(schluessel, reihenfolgeBehalten: true, nachher: nachher);
     }
 
     /// <summary>
-    /// Notizblock "Üben"/"Jetzt üben" wie NotizblockUebenAsync der App: Karteikarten mit den Fragen der Liste; Pruefungsfragen,
-    /// Szenarien und Testprojekte folgen mit U3 (bis dahin Zeile "SEITEN fehlt").
+    /// Notizblock "Üben"/"Jetzt üben" wie NotizblockUebenAsync der App: Karteikarten mit den Fragen der Liste; Pruefungsfragen
+    /// und Szenarien eingebettet in AP1/AP2 (U3, GU 73), Testprojekte als eigene Seite.
     /// </summary>
     private void NotizblockUeben(string quelle, List<object> schluessel, object? erste)
     {
@@ -274,12 +292,24 @@ internal sealed class Seitenwahl
         }
         if (quelle == Core.Lernen.Quellen.Quiz)
         {
-            Zeige("quiz");
-            (_seiten.GetValueOrDefault("quiz") as TrainerSeite)?.Ueben(schluessel.Cast<string>(), reihenfolgeBehalten: erste is not null);
+            TrainerEingebettet(ZurueckTitel(Pruefungsteile.HerkunftNotizblock, Pruefungsteile.Pruefungsfragen), () => Zeige("notebook"))
+                ?.Ueben(schluessel.Cast<string>(), reihenfolgeBehalten: erste is not null);
             return;
         }
-        GD.Print("SEITEN fehlt Notizblock " + quelle);
+        // U3 (GU 73): Szenarien eingebettet (Nummer des Eintrags), Testprojekte als eigene Seite; der erste Eintrag oeffnet sich
+        var nummer = (int)Convert.ToInt64(schluessel[0], System.Globalization.CultureInfo.InvariantCulture);
+        if (quelle is Core.Lernen.Quellen.Ap1 or Core.Lernen.Quellen.Ap2)
+        {
+            _ = NotizblockSzenarioAsync(quelle, nummer);
+            return;
+        }
+        Zeige("testproject");
+        (_seiten.GetValueOrDefault("testproject") as SzenarioSeite)?.Oeffnen(nummer);
     }
+
+    private async Task NotizblockSzenarioAsync(string quelle, int nummer) =>
+        (await SzenarienEingebettetAsync(quelle, ZurueckTitel(Pruefungsteile.HerkunftNotizblock, Pruefungsteile.Szenarien), () => Zeige("notebook"),
+            s => s.Nummer == nummer + 1))?.Oeffnen(nummer);
 
     /// <summary>use_as_template (Seite Testprojekt) wie AlsVorlageAsync der App: erst das Abschlussprojekt zeigen, dann uebernehmen.</summary>
     private void AlsVorlage(Core.Inhalte.Lerninhalt vorlage)
@@ -319,6 +349,8 @@ internal sealed class Seitenwahl
             "abschluss" => new AbschlussprojektSeite(_p),
             // U3 (GU 72): Pruefungstrainer (Übung und Prüfung im echten Format)
             "quiz" => new TrainerSeite(_p),
+            // U3 (GU 73): AP1 und AP2 (Pruefungsteile) wie die App
+            Pruefungsteile.Teil1 or Pruefungsteile.Teil2 => TeilBauen(id),
             _ => null,
         };
         if (seite is not null)
@@ -338,7 +370,9 @@ internal sealed class Seitenwahl
         return o;
     }
 
-    private static Kopftitel KopfBreit(string id) => Navigation.KopfPc.First(k => k.Id == id);
+    /// <summary>Brotkrumen wie die App: Pruefungsteile (mit Fachrichtung) vor den Kopfzeilen der Seiten.</summary>
+    private static Kopftitel KopfBreit(string id) => Pruefungsteile.Kopf(id, Fr, true) ?? Navigation.KopfPc.First(k => k.Id == id);
 
-    private static Kopftitel KopfSchmal(string id) => Navigation.KopfHandy.FirstOrDefault(k => k.Id == id) ?? KopfBreit(id);
+    private static Kopftitel KopfSchmal(string id) =>
+        Pruefungsteile.Kopf(id, Fr, false) ?? Navigation.KopfHandy.FirstOrDefault(k => k.Id == id) ?? KopfBreit(id);
 }
