@@ -205,7 +205,7 @@ public sealed partial class Meereswelt : Node3D
                     "klippe" => -9f - (w * 26f),
                     _ => -5f - (w * 24f),
                 };
-                if (name is "gras" or "kristall" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
+                if (name is "gras" or "kristall" or "st_koralle" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
                 {
                     // vor einem Bruch waechst nichts: er muss immer zu sehen sein
                     continue;
@@ -226,7 +226,7 @@ public sealed partial class Meereswelt : Node3D
                 };
                 var farbe = name switch
                 {
-                    "gras" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
+                    "gras" or "st_koralle" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
                     "kristall" => Color.FromHtml(Leuchtfarben[z.Next(Leuchtfarben.Length)]),
                     "fass" => Color.FromHtml("#c06a3c"),
                     "eisfels" or "eisberg_fern" or "lavastein" or "roehrenwurm" or "reifen" or "poller" => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.2f),
@@ -251,12 +251,18 @@ public sealed partial class Meereswelt : Node3D
         foreach (var s in plan.Stuecke)
         {
             unten = (s.Darauf ? unten : _kabel.Boden(s.Meter, s.Tiefe) - 0.35f) + s.Hoehe;
+            if (s.Modell == "st_aquaedukt")
+            {
+                // die Boegen stehen in einer Flucht, egal wie der Grund wellt
+                unten = _abschnitt.Grund(s.Meter) - _abschnitt.Tiefer - 0.9f;
+            }
             if (!_kulisse.TryGetValue(s.Modell, out var liste))
             {
                 liste = _kulisse[s.Modell] = [];
             }
             liste.Add((new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)) * new Basis(Vector3.Back, Mathf.DegToRad(s.Kippen)), new Vector3(s.Meter, unten, s.Tiefe)), Color.FromHtml(s.Farbe)));
         }
+        TreppenStellen();
         for (var i = 0; i < 18; i++)
         {
             _fische.Add(new Fisch
@@ -364,6 +370,7 @@ public sealed partial class Meereswelt : Node3D
         KnaeuelZeigen(r);
         LandschaftZeigen(r, mitte);
         NeueGefahrenZeigen(r);
+        StadtZeigen(r);
         BossZeigen(r);
         TiereZeigen(r);
         LichterZeigen(dt);
@@ -462,6 +469,11 @@ public sealed partial class Meereswelt : Node3D
                 }
                 continue;
             }
+            if (_abschnitt.Kulisse.Versteck == "platte")
+            {
+                PlattenZeigen(m, auf);
+                continue;
+            }
             // in der Tiefsee liegt kein Tang darueber, dort ist der Bruch nur erloschen
             for (var i = 0; i < Halme && !_abschnitt.Tiefsee; i++)
             {
@@ -510,6 +522,7 @@ public sealed partial class Meereswelt : Node3D
         var ziel = r.AmBruch is { } b ? new Vector3(b.Meter + (Mathf.Sin(_zeit * 11f) * 0.3f), _abschnitt.KabelHoehe(b.Meter) + 0.12f, 0.1f)
             : r.AmNetz is { } netz ? new Vector3(Mathf.Clamp(haengt.X + 0.9f, netz.X - 1.2f, netz.X + 1.2f), Mathf.Clamp(haengt.Y + (Mathf.Sin(_zeit * 9f) * 0.7f), netz.Y - 1.6f, netz.Y + 1.6f), 1f)
             : r is { AmEnde: true, Knaeuel: { } berg } && r.EndeOrt(berg) is var ende ? new Vector3(ende.X + (Mathf.Sin(_zeit * 9f) * 0.12f), ende.Y, 0.5f)
+            : r is { AmKern: true, Boss: { } w } ? new Vector3(w.KernX - 0.25f, w.KernY - 0.1f, KernTiefe + 0.6f)
             : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
             : Ruhe(haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f - _armZusatz, 0));
         var strecke = ziel - haengt;
@@ -825,6 +838,11 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.KabelGezogen: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 9f, 0.6f, true)); break;
             case Ereignis.KnaeuelWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 16f, 1f, true)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
+            case Ereignis.SaeuleSchlag when m.Text != "fern": _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffe2b0"), 5f, 0.35f, true)); break;
+            case Ereignis.SiegelGetroffen: _lichter.Add(new Blitzlicht(ort + Vector3.Back, Color.FromHtml("#ffd34a"), 3.6f, 0.25f, false)); break;
+            case Ereignis.SiegelAuf: _lichter.Add(new Blitzlicht(ort + Vector3.Back, Color.FromHtml("#ffc030"), 7f, 0.6f, true)); break;
+            case Ereignis.SpiegelGedreht: _lichter.Add(new Blitzlicht(ort, Sonnenlicht, 5f, 0.5f, false)); break;
+            case Ereignis.KernGegriffen: _lichter.Add(new Blitzlicht(ort + (Vector3.Back * 2f), Color.FromHtml("#ffd34a"), 5f, 0.4f, true)); break;
             case Ereignis.SchlotZu: _schlotZu.Add((m.X, m.Y, _zeit)); break;
             case Ereignis.FingerZurueck: FingerZerspringt(m.X); _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#e6f6ff"), 4f, 0.35f, true)); break;
         }

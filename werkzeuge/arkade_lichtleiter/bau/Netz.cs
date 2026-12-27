@@ -205,6 +205,18 @@ public sealed class Netz
         return this;
     }
 
+    /// <summary>Faerbt die Ecken ab dem Dreieck <paramref name="ab"/> einzeln: aus Ort im Netz werden Farbe und Leuchten, dazwischen verlaufen sie weich.</summary>
+    public Netz Bunt(int ab, Func<Vector3, (Color Farbe, float Leuchtet)> wie)
+    {
+        var zurueck = Lage.AffineInverse();
+        for (var i = ab * 3; i < _ecken.Count; i++)
+        {
+            var (farbe, leuchtet) = wie(zurueck * _ecken[i]);
+            (_farben[i], _werte[i]) = (farbe, new Vector2(leuchtet, _werte[i].Y));
+        }
+        return this;
+    }
+
     /// <summary>Kantige Kugel aus einem Zwanzigflaechner; <paramref name="rau"/> verschiebt die Ecken (Fels).</summary>
     public Netz Kugel(float radius, int feiner = 1, float rau = 0, int zufall = 1, Func<Vector3, bool>? nur = null)
     {

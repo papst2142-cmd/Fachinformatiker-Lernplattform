@@ -78,6 +78,9 @@ public sealed partial class Meereswelt
                 case "muell": Tier("g_muell", t.X, t.Y, t.Haengt ? 0.9f : 0.6f, t.Haengt ? _zeit * 1.5f : 0.14f, t.Haengt ? MuellGross * 0.65f : MuellGross); break;
                 case "kormoran": KormoranZeigen(r, t); break;
                 case "wollkrabbe": WollZeigen(r, t); break;
+                case "krebs": KrebsZeigen(r, t); break;
+                case "feuerfisch": FeuerfischZeigen(t); break;
+                case "rochen": RochenZeigen(t); break;
             }
         }
     }

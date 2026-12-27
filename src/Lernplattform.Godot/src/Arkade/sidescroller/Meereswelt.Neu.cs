@@ -23,12 +23,15 @@ public sealed partial class Meereswelt
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
         ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
-        ("eisberg", 1), ("riss", 3), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
+        ("eisberg", 1), ("riss", 5), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
         // die 15 Tiere (ARK-62): so viele, wie davon gleichzeitig im Bild sein koennen (zwei Reihen Barrakudas, zwei Ketten Staatsquallen, zwei Zuege Krabben)
         ("g_muraene", 3), ("g_muraenenfels", 3), ("g_kugelfisch", 3), ("g_barrakuda", 2 * Regeln.Barrakudas), ("g_robbe", 2), ("g_hai", 2), ("g_maehne", 3), ("g_maehne_faeden", 3),
         ("g_glutaal", 3), ("g_eisenschnecke", 4), ("g_spuckfisch", 3), ("g_glutblase", 9), ("g_viperfisch", 3), ("g_schleimaal", 3), ("g_schleim", 12), ("g_staatsglied", 2 * Regeln.StaatsGlieder),
         ("g_muell", 4), ("g_kormoran", 2), ("g_blase", 24), ("g_wollkrabbe", 2 * Regeln.Wollkrabben),
+        // versunkene Stadt (31 bis 40): was sich bewegt oder gegriffen wird, der Waechter, drei Tiere
+        ("st_faellt", 10), ("st_torplatte", 3), ("st_kugel", 4), ("st_spiegel", 3), ("st_gesicht", 4), ("st_waechter", 3), ("st_platte", 24), ("st_truemmer", 6),
+        ("w_koerper", 1), ("w_glied", 4), ("w_faust", 2), ("w_hand", 2), ("w_siegel", 4), ("w_kern", 1), ("g_krebshaus", 4), ("g_krebs", 4), ("g_feuerfisch", 4), ("g_rochen", 4),
     ];
 
     /// <summary>Kulisse der neuen Landschaften: bei Nacht so dunkel wie Fels und Klippen.</summary>
@@ -36,7 +39,12 @@ public sealed partial class Meereswelt
     [
         ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
         ("rumpf", 2), ("furche", 40),
+        ("st_saeule", 40), ("st_stumpf", 30), ("st_trommel", 30), ("st_tempel", 6), ("st_aquaedukt", 40), ("st_haus", 20), ("st_amphore", 40), ("st_statue", 10), ("st_koralle", 90), ("st_treppe", 6),
+        ("st_pflaster", 60), ("st_tor", 3),
     ];
+
+    /// <summary>Stuecke, die dasselbe Netz wie ein Bauwerk der Kulisse zeigen, aber als Spielfigur (bei Nacht nie ganz dunkel).</summary>
+    private static string NetzVon(string name) => name switch { "st_faellt" => "st_saeule", "st_truemmer" => "st_trommel", _ => name };
 
     private readonly HashSet<string> _neueNamen = [];
     private string _neuerAnbau = "";
@@ -53,7 +61,7 @@ public sealed partial class Meereswelt
         {
             if (!_scharen.ContainsKey(name))
             {
-                _scharen[name] = new Schar(Netz(name), NeueKulisse.Any(k => k.Name == name) ? _stoff : _spielStoff, zahl);
+                _scharen[name] = new Schar(Netz(NetzVon(name)), NeueKulisse.Any(k => k.Name == name) ? _stoff : _spielStoff, zahl);
                 AddChild(_scharen[name]);
                 _neueNamen.Add(name);
             }
@@ -83,6 +91,12 @@ public sealed partial class Meereswelt
     {
         "eisfels" or "lavastein" => (-3.5f - (w * w * 26f), 0.7f + (z.NextSingle() * 1.5f) + (w * w * 1.6f)),
         "roehrenwurm" => (w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f), 0.7f + (z.NextSingle() * 0.7f)),
+        "st_saeule" or "st_stumpf" => (-3.2f - (w * 20f), 0.85f + (z.NextSingle() * 0.4f)),
+        "st_trommel" => (-2.2f - (w * 12f), 0.8f + (z.NextSingle() * 0.4f)),
+        "st_haus" => (-11f - (w * 16f), 1f + (z.NextSingle() * 0.6f)),
+        "st_amphore" => (-1.3f - (w * 6f), 0.75f + (z.NextSingle() * 0.45f)),
+        "st_koralle" => (w < 0.15f ? 3f + (z.NextSingle() * 1.2f) : -1.6f - (w * 12f), w < 0.15f ? 0.6f + (z.NextSingle() * 0.3f) : 0.8f + (z.NextSingle() * 1.1f)),
+        "st_pflaster" => (-1.6f - (w * 5f), 1f),
         "eisberg_fern" => (-24f - (w * 14f), 0.8f + (z.NextSingle() * 0.7f)),
         "reifen" or "poller" => (-1.8f - (w * 6f), 0.9f + (z.NextSingle() * 0.3f)),
         _ => null,
@@ -288,6 +302,9 @@ public sealed partial class Meereswelt
                     Licht(new Vector3(x, _abschnitt.Grund(x) - _abschnitt.Tiefer - 1.5f, -16f), Glutfarbe, 8f, 0.3f + (0.1f * Mathf.Sin((_zeit * 1.3f) + i)), ohneKern: true);
                 }
                 break;
+            case "stadt":
+                StadtLicht(mitte, oben);
+                break;
             case "hafen":
                 if (_abschnitt.Nacht)
                 {
@@ -317,7 +334,7 @@ public sealed partial class Meereswelt
                     for (var i = 0; i < 8; i++)
                     {
                         var w = i * 0.8f;
-                        _scharen[f.Container ? "blase" : "brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (f.Container ? 0.25f : 0.1f) * (1.2f - f.Liegt)), new Vector3(f.X + (Mathf.Cos(w) * f.Liegt * 1.6f), boden + 0.3f + (Mathf.Sin(w) * 0.4f * f.Liegt), 0.4f)), f.Container ? new Color(0.7f, 0.65f, 0.55f) : Colors.White);
+                        _scharen[f.Container ? "blase" : "brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (f.Container ? 0.25f : 0.1f) * (1.2f - f.Liegt)), new Vector3(f.X + (Mathf.Cos(w) * f.Liegt * 1.6f), boden + 0.3f + (Mathf.Sin(w) * 0.4f * f.Liegt), 0.4f)), f.Container ? new Color(0.7f, 0.65f, 0.55f) : f.Sorte == "stein" ? Steinfarbe : Colors.White);
                     }
                 }
                 if (f.Container)
@@ -337,6 +354,11 @@ public sealed partial class Meereswelt
                     Licht(ort + new Vector3(0, 0.6f, 0.5f), Kranlicht, 2.4f, 0.9f);
                 }
             }
+            else if (f.Sorte == "stein")
+            {
+                // ein Stueck Saeule aus dem Tempel, taumelt beim Fallen
+                _scharen["st_truemmer"].Dazu(new Transform3D(new Basis(Vector3.Back, (f.X * 1.7f) + (f.Y * 0.5f) + (zittern * 2f)).Scaled(Vector3.One * 0.62f), ort), Colors.White);
+            }
             else
             {
                 _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Back, zittern * 2f), ort), Colors.White);
@@ -346,7 +368,7 @@ public sealed partial class Meereswelt
                     for (var i = 0; i < 3; i++)
                     {
                         var t = Mathf.PosMod((_zeit * 1.6f) + (i * 0.33f), 1f);
-                        _scharen["brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.05f), ort + new Vector3((i - 1) * 0.12f, -1.6f - (t * 3f), 0.1f)), Colors.White);
+                        _scharen["brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.05f), ort + new Vector3((i - 1) * 0.12f, -1.6f - (t * 3f), 0.1f)), f.Sorte == "stein" ? Steinfarbe : Colors.White);
                     }
                 }
             }
@@ -497,6 +519,7 @@ public sealed partial class Meereswelt
             case "feuerberg": FeuerbergZeigen(r, b); break;
             case "lichtfaenger": FaengerZeigen(r, b); break;
             case "krake": KrakeZeigen(r, b); break;
+            case "waechter": WaechterZeigen(r, b); break;
         }
     }
 
