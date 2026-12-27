@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -108,12 +107,12 @@ public sealed class EchtSqlTeil : StackPanel, IEchtEingabe2026
     {
         _db = db;
         Spacing = 8;
-        _sql = Eingabe2026.Feld(text, "SQL-Anweisung", bearbeitbar, geaendert, zeilen: 5, fest: true);
-        _sql.PlaceholderText = "SELECT …";
-        Children.Add(LernTeile.Label("SQL-Anweisung"));
+        _sql = Eingabe2026.Feld(text, EchtFormen2026Texte.SqlAnweisung, bearbeitbar, geaendert, zeilen: 5, fest: true);
+        _sql.PlaceholderText = EchtFormen2026Texte.SqlPlatzhalter;
+        Children.Add(LernTeile.Label(EchtFormen2026Texte.SqlAnweisung));
         Children.Add(_sql);
-        Children.Add(Eingabe2026.Hinweis("Eine Anweisung. Sie läuft auf einer Kopie der Tabellen aus der Anlage; Ihre Daten ändern sich dabei nie."));
-        Children.Add(Eingabe2026.Knopf("Abfrage ausführen", Ausfuehren));
+        Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.SqlHinweis));
+        Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.SqlAusfuehren, Ausfuehren));
         Children.Add(_ergebnis);
     }
 
@@ -132,21 +131,21 @@ public sealed class EchtSqlTeil : StackPanel, IEchtEingabe2026
         var text = (_sql.Text ?? "").Trim();
         if (text.Length == 0)
         {
-            _ergebnis.Children.Add(Eingabe2026.Hinweis("Noch keine Anweisung."));
+            _ergebnis.Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.SqlLeer));
             return;
         }
         var e = EchtSql.Ausfuehren(_db, text);
         if (!e.Gelungen)
         {
-            _ergebnis.Children.Add(new LernText("Fehler: " + e.Fehler, "Normal", FontWeight.Bold, "Pinsel.red"));
+            _ergebnis.Children.Add(new LernText(EchtFormen2026Texte.SqlFehler + e.Fehler, "Normal", FontWeight.Bold, "Pinsel.red"));
             return;
         }
         if (e.Spalten.Count == 0)
         {
-            _ergebnis.Children.Add(new LernText(e.Geaendert.ToString(CultureInfo.InvariantCulture) + " Zeile(n) geändert.", "Normal", FontWeight.Bold, "Pinsel.text"));
+            _ergebnis.Children.Add(new LernText(e.Geaendert.ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.SqlGeaendert, "Normal", FontWeight.Bold, "Pinsel.text"));
             return;
         }
-        _ergebnis.Children.Add(LernTeile.Label("Ergebnis (" + e.Zeilen.Count.ToString(CultureInfo.InvariantCulture) + " Zeilen)"));
+        _ergebnis.Children.Add(LernTeile.Label(EchtFormen2026Texte.SqlErgebnis + e.Zeilen.Count.ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.SqlErgebnisZeilen));
         _ergebnis.Children.Add(new Bildkasten(TabelleBild.Aus(e)));
     }
 }
@@ -154,8 +153,8 @@ public sealed class EchtSqlTeil : StackPanel, IEchtEingabe2026
 /// <summary>
 /// Antwortform "netzplan" (Format 7, Nico L-24 Frage 2 b): der Netzplan entsteht im Bild. Jeder Vorgang ist ein Knoten
 /// (oben FAZ | Dauer | FEZ, unten SAZ | GP | FP | SEZ). Antippen waehlt einen Knoten, seine Werte stehen darunter zum Eintragen;
-/// Ziehen verschiebt ihn auf dem Raster. Im Werkzeug "Pfeil ziehen" zieht man vom Vorgaenger zum Nachfolger (oder tippt beide
-/// nacheinander an), im Werkzeug "Kritischer Pfad" tippt man die Knoten des kritischen Pfads an. Rueckgaengig nimmt den letzten
+/// Ziehen verschiebt ihn auf dem Raster. Im Werkzeug EchtFormen2026Texte.NetzPfeil zieht man vom Vorgaenger zum Nachfolger (oder tippt beide
+/// nacheinander an), im Werkzeug EchtFormen2026Texte.NetzKritisch tippt man die Knoten des kritischen Pfads an. Rueckgaengig nimmt den letzten
 /// Schritt zurueck. Ohne Zeigegeraet geht alles ueber die Karte des gewaehlten Vorgangs (Auswahl, Kaestchen Vorgaenger und
 /// kritischer Pfad). Gespeichert wie bisher {"werte", "vor", "pfad"}, dazu die Stellen {"lage"}; die Bewertung bleibt gleich.
 /// </summary>
@@ -194,7 +193,7 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
         Laden(k);
         var lage = Lage(k);
         _bild = new ProjektnetzBild(netz.Vorgaenge, Wert, _pfeile, _kritisch, lage) { Freie = bearbeitbar ? 1 : 0 };
-        Avalonia.Automation.AutomationProperties.SetName(_bild, "Ihr Netzplan");
+        Avalonia.Automation.AutomationProperties.SetName(_bild, EchtFormen2026Texte.NetzplanName);
         _hinweis = Eingabe2026.Hinweis("");
         if (bearbeitbar)
         {
@@ -206,13 +205,13 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
                 _knoepfe[w] = b;
                 leiste.Children.Add(b);
             }
-            Knopf(Werkzeug.Waehlen, "Wählen und verschieben");
+            Knopf(Werkzeug.Waehlen, EchtFormen2026Texte.NetzWaehlen);
             if (_zeichnen)
             {
-                Knopf(Werkzeug.Pfeil, "Pfeil ziehen");
+                Knopf(Werkzeug.Pfeil, EchtFormen2026Texte.NetzPfeil);
             }
-            Knopf(Werkzeug.Kritisch, "Kritischer Pfad");
-            var zurueck = Eingabe2026.Knopf("Rückgängig", Rueckgaengig);
+            Knopf(Werkzeug.Kritisch, EchtFormen2026Texte.NetzKritisch);
+            var zurueck = Eingabe2026.Knopf(EchtFormen2026Texte.Rueckgaengig, Rueckgaengig);
             zurueck.Margin = new Thickness(0, 0, 8, 8);
             leiste.Children.Add(zurueck);
             Children.Add(leiste);
@@ -291,9 +290,9 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
         }
         _hinweis.Text = w switch
         {
-            Werkzeug.Pfeil => "Werkzeug „Pfeil ziehen“: vom Vorgänger zum Nachfolger ziehen oder beide nacheinander antippen. Ein vorhandener Pfeil wird dabei wieder entfernt.",
-            Werkzeug.Kritisch => "Werkzeug „Kritischer Pfad“: tippen Sie die Vorgänge des kritischen Pfads an (noch einmal antippen nimmt ihn heraus).",
-            _ => "Werkzeug „Wählen und verschieben“: Vorgang antippen = Werte darunter eintragen, Vorgang ziehen = an eine freie Stelle verschieben.",
+            Werkzeug.Pfeil => EchtFormen2026Texte.NetzHinweisPfeil,
+            Werkzeug.Kritisch => EchtFormen2026Texte.NetzHinweisKritisch,
+            _ => EchtFormen2026Texte.NetzHinweisWaehlen,
         };
         _bild.InvalidateVisual();
     }
@@ -447,8 +446,8 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
     {
         _karte.Children.Clear();
         var namen = _netz.Vorgaenge.Select(v => v.Id + "  " + v.Name).ToList();
-        var auswahl = Eingabe2026.Auswahl(namen, "Vorgang wählen", _netz.Vorgaenge.ToList().FindIndex(v => v.Id == _gewaehlt), true, () => { });
-        auswahl.PlaceholderText = "Vorgang wählen";
+        var auswahl = Eingabe2026.Auswahl(namen, EchtFormen2026Texte.VorgangWaehlen, _netz.Vorgaenge.ToList().FindIndex(v => v.Id == _gewaehlt), true, () => { });
+        auswahl.PlaceholderText = EchtFormen2026Texte.VorgangWaehlen;
         auswahl.SelectionChanged += (_, _) =>
         {
             var id = auswahl.SelectedIndex >= 0 ? _netz.Vorgaenge[auswahl.SelectedIndex].Id : null;
@@ -457,14 +456,14 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => Waehlen(id));
             }
         };
-        _karte.Children.Add(new FeldZeile(Schrift.Text("Gewählt", "Normal", FontWeight.Bold, "Pinsel.text"), auswahl));
+        _karte.Children.Add(new FeldZeile(Schrift.Text(EchtFormen2026Texte.Gewaehlt, "Normal", FontWeight.Bold, "Pinsel.text"), auswahl));
         if (_netz.Vorgaenge.FirstOrDefault(x => x.Id == _gewaehlt) is not { } v)
         {
-            _karte.Children.Add(Eingabe2026.Hinweis("Tippen Sie einen Vorgang im Bild an, um seine Werte einzutragen."));
+            _karte.Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.VorgangAntippen));
             return;
         }
         var inhalt = new StackPanel { Spacing = 6 };
-        inhalt.Children.Add(new LernText(v.Id + "  " + v.Name + "  (Dauer " + v.Dauer.ToString(CultureInfo.InvariantCulture) + " " + _netz.Einheit + ")",
+        inhalt.Children.Add(new LernText(v.Id + "  " + v.Name + EchtFormen2026Texte.Dauer + v.Dauer.ToString(CultureInfo.InvariantCulture) + " " + _netz.Einheit + ")",
             "Normal", FontWeight.Bold, "Pinsel.accent"));
         var felder = new WrapPanel { Orientation = Orientation.Horizontal };
         foreach (var f in new[] { "faz", "fez", "saz", "sez", "gp", "fp" })
@@ -487,12 +486,12 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
         if (_zeichnen)
         {
             var vor = new WrapPanel { Orientation = Orientation.Horizontal };
-            vor.Children.Add(Eingabe2026.Hinweis("Vorgänger:"));
+            vor.Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.Vorgaenger));
             foreach (var x in _netz.Vorgaenge.Where(x => x.Id != v.Id))
             {
                 var kasten = new CheckBox { IsChecked = _pfeile.Contains((x.Id, v.Id)), IsEnabled = _bearbeitbar, Margin = new Thickness(8, 0, 0, 0),
                     Content = Schrift.Text(x.Id, "Normal", FontWeight.Normal, "Pinsel.text") };
-                Avalonia.Automation.AutomationProperties.SetName(kasten, v.Id + " kommt nach " + x.Id);
+                Avalonia.Automation.AutomationProperties.SetName(kasten, v.Id + EchtFormen2026Texte.KommtNach + x.Id);
                 var von = x.Id;
                 kasten.IsCheckedChanged += (_, _) =>
                 {
@@ -506,8 +505,8 @@ public sealed class EchtNetzplanTeil : StackPanel, IEchtEingabe2026
             inhalt.Children.Add(vor);
         }
         var krit = new CheckBox { IsChecked = _kritisch.Contains(v.Id), IsEnabled = _bearbeitbar,
-            Content = Schrift.Text("liegt auf dem kritischen Pfad", "Normal", FontWeight.Normal, "Pinsel.text") };
-        Avalonia.Automation.AutomationProperties.SetName(krit, v.Id + " liegt auf dem kritischen Pfad");
+            Content = Schrift.Text(EchtFormen2026Texte.AufKritischemPfad, "Normal", FontWeight.Normal, "Pinsel.text") };
+        Avalonia.Automation.AutomationProperties.SetName(krit, v.Id + " " + EchtFormen2026Texte.AufKritischemPfad);
         krit.IsCheckedChanged += (_, _) =>
         {
             if (_kritisch.Contains(v.Id) != (krit.IsChecked == true))
@@ -617,14 +616,13 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
         var fehler = new List<string>();
         var anfang = (text.Trim().Length > 0 ? Lesen(text, fehler) : vorgabe)
             .Select(t => new TabellenStand(t.Name, t.Attribute.Select(a => new AttributStand(a.Name, a.Pk, a.Fk.Length > 0, a.Fk)).ToList())).ToList();
-        Children.Add(Eingabe2026.Hinweis("Je Tabelle eine Karte: Attribute untereinander, Kästchen PK (Primärschlüssel) und FK (Fremdschlüssel); "
-            + "bei FK die Tabelle wählen, auf die er zeigt."));
+        Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.RelHinweis));
         Children.Add(_karten);
         if (bearbeitbar)
         {
-            Children.Add(Eingabe2026.Knopf("Tabelle anfügen", () => Umbauen(t => t.Add(new TabellenStand("", [new AttributStand("", false, false, "")])))));
+            Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.TabelleAnfuegen, () => Umbauen(t => t.Add(new TabellenStand("", [new AttributStand("", false, false, "")])))));
         }
-        Children.Add(LernTeile.Label("So versteht das Programm Ihr Modell"));
+        Children.Add(LernTeile.Label(EchtFormen2026Texte.SoVersteht));
         Children.Add(_vorschau);
         Aufbauen(anfang);
     }
@@ -666,17 +664,17 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
             var t = tabellen[ti];
             var nr = ti;
             // Breite nach Platz (hoechstens 320): bei grosser Schrift am Handy ragte ein festes, mitwachsendes Feld aus der Karte
-            var name = Eingabe2026.Feld(t.Name, "Tabelle " + (ti + 1).ToString(CultureInfo.InvariantCulture) + " Name", _bearbeitbar, Neu);
+            var name = Eingabe2026.Feld(t.Name, EchtFormen2026Texte.Tabelle + " " + (ti + 1).ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.TabelleName, _bearbeitbar, Neu);
             name.MaxWidth = 320;
             name.HorizontalAlignment = HorizontalAlignment.Stretch;
-            name.PlaceholderText = "Tabellenname";
+            name.PlaceholderText = EchtFormen2026Texte.Tabellenname;
             name.LostFocus += (_, _) => Zielnamen();
             name.VerticalAlignment = VerticalAlignment.Center;
             var felder = new TabellenFelder(name, []);
             _tabellen.Add(felder);
             var inhalt = new StackPanel { Spacing = 6 };
             var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-            kopf.Children.Add(new LernText("Tabelle", "Normal", FontWeight.Bold, "Pinsel.accent") { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            kopf.Children.Add(new LernText(EchtFormen2026Texte.Tabelle, "Normal", FontWeight.Bold, "Pinsel.accent") { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
             Grid.SetColumn(name, 1);
             kopf.Children.Add(name);
             inhalt.Children.Add(kopf);
@@ -685,14 +683,14 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
                 var a = t.Attribute[ai];
                 var anr = ai;
                 // Name fuer Screenreader und Start-Test: Tabellenname, bei neuer Tabelle ohne Namen "Tabelle <Nr>"
-                var wo = (t.Name.Trim().Length > 0 ? t.Name.Trim() : "Tabelle " + (ti + 1).ToString(CultureInfo.InvariantCulture))
-                    + " Attribut " + (ai + 1).ToString(CultureInfo.InvariantCulture);
+                var wo = (t.Name.Trim().Length > 0 ? t.Name.Trim() : EchtFormen2026Texte.Tabelle + " " + (ti + 1).ToString(CultureInfo.InvariantCulture))
+                    + EchtFormen2026Texte.AttributNr + (ai + 1).ToString(CultureInfo.InvariantCulture);
                 var feld = Eingabe2026.Feld(a.Name, wo, _bearbeitbar, Neu, 130);
-                feld.PlaceholderText = "Attribut";
-                var pk = Kaestchen("PK", wo + " Primärschlüssel", a.Pk);
-                var fk = Kaestchen("FK", wo + " Fremdschlüssel", a.Fk);
-                var auswahl = Eingabe2026.Auswahl(namen, wo + " zeigt auf Tabelle", namen.IndexOf(a.Ziel), _bearbeitbar, Neu);
-                auswahl.PlaceholderText = "→ Tabelle wählen";
+                feld.PlaceholderText = EchtFormen2026Texte.Attribut;
+                var pk = Kaestchen(EchtFormen2026Texte.Pk, wo + EchtFormen2026Texte.Primaerschluessel, a.Pk);
+                var fk = Kaestchen(EchtFormen2026Texte.Fk, wo + EchtFormen2026Texte.Fremdschluessel, a.Fk);
+                var auswahl = Eingabe2026.Auswahl(namen, wo + EchtFormen2026Texte.ZeigtAuf, namen.IndexOf(a.Ziel), _bearbeitbar, Neu);
+                auswahl.PlaceholderText = EchtFormen2026Texte.TabelleWaehlen;
                 auswahl.IsVisible = a.Fk;
                 fk.IsCheckedChanged += (_, _) =>
                 {
@@ -709,8 +707,8 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
                 }
                 if (_bearbeitbar)
                 {
-                    var weg = Eingabe2026.Knopf("✕", () => Umbauen(l => l[nr] = l[nr] with { Attribute = l[nr].Attribute.Where((_, k) => k != anr).ToList() }));
-                    Avalonia.Automation.AutomationProperties.SetName(weg, wo + " löschen");
+                    var weg = Eingabe2026.Knopf(EchtFormen2026Texte.Weg, () => Umbauen(l => l[nr] = l[nr] with { Attribute = l[nr].Attribute.Where((_, k) => k != anr).ToList() }));
+                    Avalonia.Automation.AutomationProperties.SetName(weg, wo + EchtFormen2026Texte.Loeschen);
                     weg.Margin = new Thickness(0, 0, 10, 4);
                     zeile.Children.Add(weg);
                 }
@@ -721,13 +719,13 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
             if (_bearbeitbar)
             {
                 var unten = new WrapPanel { Orientation = Orientation.Horizontal };
-                var neu = Eingabe2026.Knopf("Attribut anfügen", () => Umbauen(l => l[nr] = l[nr] with
+                var neu = Eingabe2026.Knopf(EchtFormen2026Texte.AttributAnfuegen, () => Umbauen(l => l[nr] = l[nr] with
                 {
                     Attribute = [.. l[nr].Attribute, new AttributStand("", false, false, "")],
                 }));
                 neu.Margin = new Thickness(0, 0, 8, 4);
                 unten.Children.Add(neu);
-                unten.Children.Add(Eingabe2026.Knopf("Tabelle löschen", () => Umbauen(l => l.RemoveAt(nr))));
+                unten.Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.TabelleLoeschen, () => Umbauen(l => l.RemoveAt(nr))));
                 inhalt.Children.Add(unten);
             }
             _karten.Children.Add(Eingabe2026.Karte(inhalt));
@@ -771,41 +769,8 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
         _geaendert();
     }
 
-    [GeneratedRegex(@"^\s*([^\s(]+)\s*\((.*)\)\s*$", RegexOptions.CultureInvariant)]
-    private static partial Regex TabelleMuster();
-
-    [GeneratedRegex(@"^\s*([^\s\[]+)\s*(?:\[([^\]]*)\])?\s*$", RegexOptions.CultureInvariant)]
-    private static partial Regex AttributMuster();
-
-    /// <summary>Zeilen lesen; nicht lesbare Zeilen kommen in <paramref name="fehler"/>.</summary>
-    public static IReadOnlyList<EchtRelTabelle> Lesen(string text, List<string> fehler)
-    {
-        var tabellen = new List<EchtRelTabelle>();
-        foreach (var zeile in text.Split('\n').Select(z => z.Trim()).Where(z => z.Length > 0))
-        {
-            var m = TabelleMuster().Match(zeile);
-            if (!m.Success)
-            {
-                fehler.Add("„" + zeile + "“ ist keine Tabelle (Name(Attribut, …))");
-                continue;
-            }
-            var attribute = new List<EchtRelAttribut>();
-            foreach (var teil in Regex.Split(m.Groups[2].Value, @",(?![^\[]*\])").Select(t => t.Trim()).Where(t => t.Length > 0))
-            {
-                var a = AttributMuster().Match(teil);
-                if (!a.Success)
-                {
-                    fehler.Add("„" + teil + "“ in " + m.Groups[1].Value + " ist kein Attribut");
-                    continue;
-                }
-                var marken = a.Groups[2].Value.Split(',').Select(x => x.Trim()).ToList();
-                var fk = marken.FirstOrDefault(x => x.StartsWith("FK", StringComparison.OrdinalIgnoreCase)) is { } f ? f[2..].Trim() : "";
-                attribute.Add(new EchtRelAttribut(a.Groups[1].Value, marken.Any(x => x.Equals("PK", StringComparison.OrdinalIgnoreCase)), fk));
-            }
-            tabellen.Add(new EchtRelTabelle(m.Groups[1].Value, attribute));
-        }
-        return tabellen;
-    }
+    /// <summary>Zeilen lesen; nicht lesbare Zeilen kommen in <paramref name="fehler"/> (Rechnung in <see cref="EchtRelationalSchreibweise"/>).</summary>
+    public static IReadOnlyList<EchtRelTabelle> Lesen(string text, List<string> fehler) => EchtRelationalSchreibweise.Lesen(text, fehler);
 
     private void Vorschau()
     {
@@ -833,9 +798,9 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
         }
         foreach (var h in fehler.Concat(EchtFormen2026.Hinweise(tabellen)))
         {
-            _vorschau.Children.Add(new LernText("Hinweis: " + h, "Klein", FontWeight.Normal, "Pinsel.yellow"));
+            _vorschau.Children.Add(new LernText(EchtFormen2026Texte.RelHinweisVorsatz + h, "Klein", FontWeight.Normal, "Pinsel.yellow"));
         }
-        _vorschau.Children.Add(Eingabe2026.Hinweis("Unterstrichen = Primärschlüssel, ↑ = Fremdschlüssel."));
+        _vorschau.Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.RelLegende));
     }
 }
 
@@ -845,7 +810,7 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
 /// </summary>
 public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
 {
-    private static readonly Dictionary<string, string> ArtName = new(StringComparer.Ordinal) { ["saeulen"] = "Säulen", ["linie"] = "Linie", ["balken"] = "Balken" };
+    private static readonly IReadOnlyDictionary<string, string> ArtName = EchtFormen2026Texte.ArtName;
     private readonly EchtAchsen _a;
     private readonly ComboBox _art;
     private readonly TextBox _x;
@@ -864,12 +829,12 @@ public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
             geaendert();
         }
         var art = Math.Max(0, a.Arten.ToList().IndexOf(Eingabe2026.Text(k["art"])));
-        _art = Eingabe2026.Auswahl(a.Arten.Select(x => ArtName[x]).ToList(), "Art des Diagramms", art, bearbeitbar, Neu);
-        Children.Add(new FeldZeile(Schrift.Text("Art", "Normal", FontWeight.Bold, "Pinsel.text"), _art));
-        _x = Eingabe2026.Feld(Eingabe2026.Text(k["x"]), "Beschriftung x-Achse", bearbeitbar, Neu, 220);
-        _y = Eingabe2026.Feld(Eingabe2026.Text(k["y"]), "Beschriftung y-Achse", bearbeitbar, Neu, 220);
-        Children.Add(new FeldZeile(Schrift.Text("x-Achse", "Normal", FontWeight.Bold, "Pinsel.text"), _x));
-        Children.Add(new FeldZeile(Schrift.Text("y-Achse", "Normal", FontWeight.Bold, "Pinsel.text"), _y));
+        _art = Eingabe2026.Auswahl(a.Arten.Select(x => ArtName[x]).ToList(), EchtFormen2026Texte.ArtDesDiagramms, art, bearbeitbar, Neu);
+        Children.Add(new FeldZeile(Schrift.Text(EchtFormen2026Texte.Art, "Normal", FontWeight.Bold, "Pinsel.text"), _art));
+        _x = Eingabe2026.Feld(Eingabe2026.Text(k["x"]), EchtFormen2026Texte.BeschriftungX, bearbeitbar, Neu, 220);
+        _y = Eingabe2026.Feld(Eingabe2026.Text(k["y"]), EchtFormen2026Texte.BeschriftungY, bearbeitbar, Neu, 220);
+        Children.Add(new FeldZeile(Schrift.Text(EchtFormen2026Texte.XAchse, "Normal", FontWeight.Bold, "Pinsel.text"), _x));
+        Children.Add(new FeldZeile(Schrift.Text(EchtFormen2026Texte.YAchse, "Normal", FontWeight.Bold, "Pinsel.text"), _y));
         for (var r = 0; r < a.Muster.Reihen.Count; r++)
         {
             var reihe = new List<TextBox>();
@@ -880,7 +845,7 @@ public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
             }
             for (var i = 0; i < a.Muster.Kategorien.Count; i++)
             {
-                var feld = Eingabe2026.Feld(Eingabe2026.Text(k["werte"]?[r]?[i]), a.Muster.Kategorien[i] + " Wert", bearbeitbar, Neu, 70);
+                var feld = Eingabe2026.Feld(Eingabe2026.Text(k["werte"]?[r]?[i]), a.Muster.Kategorien[i] + EchtFormen2026Texte.Wert, bearbeitbar, Neu, 70);
                 feld.HorizontalContentAlignment = HorizontalAlignment.Center;
                 reihe.Add(feld);
                 zeile.Children.Add(new StackPanel { Spacing = 1, Margin = new Thickness(0, 0, 8, 6), Children = { Eingabe2026.Hinweis(a.Muster.Kategorien[i]), feld } });
@@ -889,8 +854,8 @@ public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
             Children.Add(zeile);
         }
         _bild = new AchsenBild("saeulen", "", "", a.Muster.Kategorien, []);
-        Avalonia.Automation.AutomationProperties.SetName(_bild, "Ihr Diagramm");
-        Children.Add(LernTeile.Label("So sieht Ihr Diagramm aus"));
+        Avalonia.Automation.AutomationProperties.SetName(_bild, EchtFormen2026Texte.DiagrammName);
+        Children.Add(LernTeile.Label(EchtFormen2026Texte.SoSiehtAus));
         Children.Add(new Bildkasten(_bild));
         Zeichnen();
     }
@@ -921,7 +886,7 @@ public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
 
 /// <summary>
 /// Antwortform Sequenzdiagramm (Zeichnen, Diagramm "sequenz", Format 7, Nico L-24 Frage 1 b): das Diagramm entsteht im Bild wie
-/// im eEPK-Baukasten. Werkzeug "Nachricht ziehen": von der Lebenslinie des Absenders zur Lebenslinie des Empfaengers ziehen (oder
+/// im eEPK-Baukasten. Werkzeug EchtFormen2026Texte.SeqNachricht: von der Lebenslinie des Absenders zur Lebenslinie des Empfaengers ziehen (oder
 /// beide nacheinander antippen), die Art steht in der Auswahl daneben. Werkzeug "Fragment": ueber die Nachrichten ziehen, die es
 /// umfasst. "Lebenslinie anfuegen" setzt einen neuen Teilnehmer rechts an. Antippen waehlt eine Nachricht oder Lebenslinie; ihre
 /// Angaben stehen darunter (Text, Art, Reihenfolge, Loeschen). Die Vorgabe steht fest im Bild. Rueckgaengig nimmt den letzten
@@ -937,9 +902,9 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
     }
 
     private static readonly IReadOnlyList<string> Arten = ["synchron", "asynchron", "antwort", "erzeugen"];
-    private static readonly IReadOnlyList<string> ArtNamen = ["Aufruf (synchron)", "Nachricht (asynchron)", "Antwort", "Erzeugen"];
+    private static readonly IReadOnlyList<string> ArtNamen = EchtFormen2026Texte.ArtNamen;
     private static readonly IReadOnlyList<string> Fragmente = ["alt", "opt", "loop"];
-    private static readonly IReadOnlyList<string> FragmentNamen = ["alt (Verzweigung)", "opt (optional)", "loop (Schleife)"];
+    private static readonly IReadOnlyList<string> FragmentNamen = EchtFormen2026Texte.FragmentNamen;
     private readonly EchtSequenz _vorgabe;
     private readonly bool _bearbeitbar;
     private readonly Action _geaendert;
@@ -965,10 +930,10 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         Spacing = 8;
         Laden(Eingabe2026.Lesen(json));
         _bild = new SequenzBild(Ganz) { Frei = bearbeitbar };
-        Avalonia.Automation.AutomationProperties.SetName(_bild, "Ihr Sequenzdiagramm");
+        Avalonia.Automation.AutomationProperties.SetName(_bild, EchtFormen2026Texte.SequenzName);
         _hinweis = Eingabe2026.Hinweis("");
-        Children.Add(Eingabe2026.Hinweis("Die Nachrichten 1 bis " + vorgabe.Nachrichten.Count.ToString(CultureInfo.InvariantCulture)
-            + " sind vorgegeben. Ihre Nachrichten kommen in der Reihenfolge von oben nach unten dazu."));
+        Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.SequenzVorgabe + vorgabe.Nachrichten.Count.ToString(CultureInfo.InvariantCulture)
+            + EchtFormen2026Texte.SequenzVorgabeRest));
         if (bearbeitbar)
         {
             var leiste = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -979,14 +944,14 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
                 _knoepfe[w] = b;
                 leiste.Children.Add(b);
             }
-            Knopf(Werkzeug.Waehlen, "Wählen");
-            Knopf(Werkzeug.Nachricht, "Nachricht ziehen");
-            _art = Eingabe2026.Auswahl(ArtNamen, "Art der neuen Nachricht", 0, true, () => { });
+            Knopf(Werkzeug.Waehlen, EchtFormen2026Texte.SeqWaehlen);
+            Knopf(Werkzeug.Nachricht, EchtFormen2026Texte.SeqNachricht);
+            _art = Eingabe2026.Auswahl(ArtNamen, EchtFormen2026Texte.ArtNeueNachricht, 0, true, () => { });
             _art.Margin = new Thickness(0, 0, 8, 8);
             _art.VerticalAlignment = VerticalAlignment.Center;
             leiste.Children.Add(_art);
-            Knopf(Werkzeug.Fragment, "Fragment aufziehen");
-            foreach (var (text, klick) in new (string, Action)[] { ("Lebenslinie anfügen", LebenslinieAnfuegen), ("Rückgängig", Rueckgaengig) })
+            Knopf(Werkzeug.Fragment, EchtFormen2026Texte.SeqFragment);
+            foreach (var (text, klick) in new (string, Action)[] { (EchtFormen2026Texte.LebenslinieAnfuegen, LebenslinieAnfuegen), (EchtFormen2026Texte.Rueckgaengig, Rueckgaengig) })
             {
                 var b = Eingabe2026.Knopf(text, klick);
                 b.Margin = new Thickness(0, 0, 8, 8);
@@ -1069,9 +1034,9 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         }
         _hinweis.Text = w switch
         {
-            Werkzeug.Nachricht => "Werkzeug „Nachricht ziehen“: von der Lebenslinie des Absenders zur Lebenslinie des Empfängers ziehen oder beide nacheinander antippen; die Nachricht kommt unten dazu. Art in der Auswahl daneben.",
-            Werkzeug.Fragment => "Werkzeug „Fragment aufziehen“: von der ersten bis zur letzten Nachricht ziehen, die das Fragment umfasst.",
-            _ => "Werkzeug „Wählen“: Nachricht oder Kopf einer Lebenslinie antippen, Angaben darunter ändern.",
+            Werkzeug.Nachricht => EchtFormen2026Texte.SeqHinweisNachricht,
+            Werkzeug.Fragment => EchtFormen2026Texte.SeqHinweisFragment,
+            _ => EchtFormen2026Texte.SeqHinweisWaehlen,
         };
         _bild.InvalidateVisual();
     }
@@ -1132,7 +1097,7 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
             nr++;
         }
         var id = "t" + nr.ToString(CultureInfo.InvariantCulture);
-        _neue.Add(new EchtTeilnehmer(id, "objekt", ":Neu"));
+        _neue.Add(new EchtTeilnehmer(id, "objekt", EchtFormen2026Texte.NeueLebenslinie));
         (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (null, id, false);
         Neu();
     }
@@ -1239,20 +1204,20 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         for (var i = 0; i < g.Nachrichten.Count; i++)
         {
             var nr = i;
-            eintraege.Add(("Nachricht " + (i + 1).ToString(CultureInfo.InvariantCulture) + ": " + g.Nachrichten[i].Text, () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (nr, null, false)));
+            eintraege.Add((EchtFormen2026Texte.Nachricht + (i + 1).ToString(CultureInfo.InvariantCulture) + ": " + g.Nachrichten[i].Text, () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (nr, null, false)));
         }
         foreach (var t in Teilnehmer)
         {
-            eintraege.Add(("Lebenslinie " + t.Text, () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (null, t.Id, false)));
+            eintraege.Add((EchtFormen2026Texte.Lebenslinie + t.Text, () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (null, t.Id, false)));
         }
         if (_fragment is not null)
         {
-            eintraege.Add(("Fragment", () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (null, null, true)));
+            eintraege.Add((EchtFormen2026Texte.Fragment, () => (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (null, null, true)));
         }
         var jetzt = _gewaehlt is { } gw ? gw : _gewaehltTeilnehmer is { } gt ? g.Nachrichten.Count + Teilnehmer.ToList().FindIndex(t => t.Id == gt)
             : _fragmentGewaehlt ? eintraege.Count - 1 : -1;
-        var auswahl = Eingabe2026.Auswahl(eintraege.Select(x => x.Name).ToList(), "Gewählt", jetzt, true, () => { });
-        auswahl.PlaceholderText = "nichts gewählt";
+        var auswahl = Eingabe2026.Auswahl(eintraege.Select(x => x.Name).ToList(), EchtFormen2026Texte.Gewaehlt, jetzt, true, () => { });
+        auswahl.PlaceholderText = EchtFormen2026Texte.NichtsGewaehlt;
         auswahl.SelectionChanged += (_, _) =>
         {
             if (auswahl.SelectedIndex >= 0 && auswahl.SelectedIndex != jetzt)
@@ -1261,7 +1226,7 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => Neu(karte: true));
             }
         };
-        _karte.Children.Add(new FeldZeile(Schrift.Text("Gewählt", "Normal", FontWeight.Bold, "Pinsel.text"), auswahl));
+        _karte.Children.Add(new FeldZeile(Schrift.Text(EchtFormen2026Texte.Gewaehlt, "Normal", FontWeight.Bold, "Pinsel.text"), auswahl));
         var inhalt = new StackPanel { Spacing = 6 };
         if (_gewaehlt is { } m && m < g.Nachrichten.Count)
         {
@@ -1279,7 +1244,7 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         {
             if (_bearbeitbar)
             {
-                _karte.Children.Add(Eingabe2026.Knopf("Nachricht anfügen", () => NachrichtAnfuegen(Teilnehmer[0].Id, Teilnehmer[Math.Min(1, Teilnehmer.Count - 1)].Id)));
+                _karte.Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.NachrichtAnfuegen, () => NachrichtAnfuegen(Teilnehmer[0].Id, Teilnehmer[Math.Min(1, Teilnehmer.Count - 1)].Id)));
             }
             return;
         }
@@ -1293,20 +1258,20 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         var eigen = m >= _vorgabe.Nachrichten.Count && _bearbeitbar;
         var k = m - _vorgabe.Nachrichten.Count;
         string Name(string id) => Teilnehmer.FirstOrDefault(t => t.Id == id)?.Text ?? id;
-        inhalt.Children.Add(new LernText("Nachricht " + (m + 1).ToString(CultureInfo.InvariantCulture) + ": " + Name(n.Von) + " → " + Name(n.Nach)
-            + (eigen ? "" : " (vorgegeben)"), "Normal", FontWeight.Bold, "Pinsel.accent"));
+        inhalt.Children.Add(new LernText(EchtFormen2026Texte.Nachricht + (m + 1).ToString(CultureInfo.InvariantCulture) + ": " + Name(n.Von) + " → " + Name(n.Nach)
+            + (eigen ? "" : EchtFormen2026Texte.Vorgegeben), "Normal", FontWeight.Bold, "Pinsel.accent"));
         if (!eigen)
         {
             return;
         }
-        var text = Eingabe2026.Feld(n.Text, "Nachricht " + (m + 1).ToString(CultureInfo.InvariantCulture) + " Text", true, () => { }, 220);
-        text.PlaceholderText = "Text, z. B. bestaetigung()";
+        var text = Eingabe2026.Feld(n.Text, EchtFormen2026Texte.Nachricht + (m + 1).ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.NachrichtTextName, true, () => { }, 220);
+        text.PlaceholderText = EchtFormen2026Texte.NachrichtTextPlatzhalter;
         text.TextChanged += (_, _) =>
         {
             _eigene[k] = _eigene[k] with { Text = text.Text ?? "" };
             Neu(karte: false);
         };
-        var art = Eingabe2026.Auswahl(ArtNamen, "Nachricht " + (m + 1).ToString(CultureInfo.InvariantCulture) + " Art", Arten.ToList().IndexOf(n.Typ), true, () => { });
+        var art = Eingabe2026.Auswahl(ArtNamen, EchtFormen2026Texte.Nachricht + (m + 1).ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.NachrichtArtName, Arten.ToList().IndexOf(n.Typ), true, () => { });
         art.SelectionChanged += (_, _) =>
         {
             if (art.SelectedIndex >= 0 && Arten[art.SelectedIndex] != _eigene[k].Typ)
@@ -1316,8 +1281,8 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
                 Neu(karte: false);
             }
         };
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Text"), text));
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Art"), art));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Text), text));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Art), art));
         var knoepfe = new WrapPanel { Orientation = Orientation.Horizontal };
         void Knopf(string t, bool an, Action tun)
         {
@@ -1331,18 +1296,18 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
             b.Margin = new Thickness(0, 0, 8, 6);
             knoepfe.Children.Add(b);
         }
-        Knopf("Nach oben", k > 0, () =>
+        Knopf(EchtFormen2026Texte.NachOben, k > 0, () =>
         {
             (_eigene[k - 1], _eigene[k]) = (_eigene[k], _eigene[k - 1]);
             _gewaehlt = m - 1;
         });
-        Knopf("Nach unten", k < _eigene.Count - 1, () =>
+        Knopf(EchtFormen2026Texte.NachUnten, k < _eigene.Count - 1, () =>
         {
             (_eigene[k + 1], _eigene[k]) = (_eigene[k], _eigene[k + 1]);
             _gewaehlt = m + 1;
         });
-        Knopf("Richtung tauschen", true, () => _eigene[k] = _eigene[k] with { Von = _eigene[k].Nach, Nach = _eigene[k].Von });
-        Knopf("Löschen", true, () =>
+        Knopf(EchtFormen2026Texte.RichtungTauschen, true, () => _eigene[k] = _eigene[k] with { Von = _eigene[k].Nach, Nach = _eigene[k].Von });
+        Knopf(EchtFormen2026Texte.Loeschen2, true, () =>
         {
             _eigene.RemoveAt(k);
             _gewaehlt = null;
@@ -1358,28 +1323,28 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
     {
         var t = Teilnehmer.First(x => x.Id == id);
         var neu = _neue.FindIndex(x => x.Id == id);
-        inhalt.Children.Add(new LernText("Lebenslinie " + t.Text + (neu < 0 ? " (vorgegeben)" : ""), "Normal", FontWeight.Bold, "Pinsel.accent"));
+        inhalt.Children.Add(new LernText(EchtFormen2026Texte.Lebenslinie + t.Text + (neu < 0 ? EchtFormen2026Texte.Vorgegeben : ""), "Normal", FontWeight.Bold, "Pinsel.accent"));
         if (neu < 0 || !_bearbeitbar)
         {
             return;
         }
-        var name = Eingabe2026.Feld(t.Text, "Lebenslinie Name", true, () => { }, 200);
-        name.PlaceholderText = ":Objekt oder Akteur";
+        var name = Eingabe2026.Feld(t.Text, EchtFormen2026Texte.LebenslinieName, true, () => { }, 200);
+        name.PlaceholderText = EchtFormen2026Texte.LebenslinieTypPlatzhalter;
         name.TextChanged += (_, _) =>
         {
             _neue[neu] = _neue[neu] with { Text = name.Text ?? "" };
             Neu(karte: false);
         };
-        var typ = Eingabe2026.Auswahl(["Objekt (Kasten)", "Akteur (Strichmännchen)"], "Lebenslinie Art", t.Typ == "akteur" ? 1 : 0, true, () => { });
+        var typ = Eingabe2026.Auswahl(EchtFormen2026Texte.LebenslinieArten, EchtFormen2026Texte.LebenslinieArt, t.Typ == "akteur" ? 1 : 0, true, () => { });
         typ.SelectionChanged += (_, _) =>
         {
             Merken();
             _neue[neu] = _neue[neu] with { Typ = typ.SelectedIndex == 1 ? "akteur" : "objekt" };
             Neu(karte: false);
         };
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Name"), name));
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Art"), typ));
-        inhalt.Children.Add(Eingabe2026.Knopf("Lebenslinie löschen", () =>
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Name), name));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Art), typ));
+        inhalt.Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.LebenslinieLoeschen, () =>
         {
             Merken();
             _neue.RemoveAt(neu);
@@ -1396,20 +1361,20 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
     private void FragmentKarte(StackPanel inhalt)
     {
         var f = _fragment!.Value;
-        inhalt.Children.Add(new LernText("Fragment über Nachricht " + f.Von.ToString(CultureInfo.InvariantCulture) + " bis " + f.Bis.ToString(CultureInfo.InvariantCulture),
+        inhalt.Children.Add(new LernText(EchtFormen2026Texte.FragmentUeber + f.Von.ToString(CultureInfo.InvariantCulture) + EchtFormen2026Texte.Bis + f.Bis.ToString(CultureInfo.InvariantCulture),
             "Normal", FontWeight.Bold, "Pinsel.accent"));
         if (!_bearbeitbar)
         {
             return;
         }
-        var typ = Eingabe2026.Auswahl(FragmentNamen, "Fragment Art", Fragmente.ToList().IndexOf(f.Typ), true, () => { });
-        var bed = Eingabe2026.Feld(f.Bedingung, "Fragment Bedingung", true, () => { }, 180);
-        bed.PlaceholderText = "[Bedingung]";
-        var sonstListe = new List<string> { "ohne sonst" };
-        sonstListe.AddRange(Enumerable.Range(f.Von + 1, Math.Max(0, f.Bis - f.Von)).Select(i => "ab Nachricht " + i.ToString(CultureInfo.InvariantCulture)));
-        var ab = Eingabe2026.Auswahl(sonstListe, "Sonst-Teil ab", f.SonstAb is { } s ? s - f.Von : 0, f.Typ == "alt", () => { });
-        var sonst = Eingabe2026.Feld(f.Sonst, "Sonst-Bedingung", true, () => { }, 120);
-        sonst.PlaceholderText = "[else]";
+        var typ = Eingabe2026.Auswahl(FragmentNamen, EchtFormen2026Texte.FragmentArt, Fragmente.ToList().IndexOf(f.Typ), true, () => { });
+        var bed = Eingabe2026.Feld(f.Bedingung, EchtFormen2026Texte.FragmentBedingung, true, () => { }, 180);
+        bed.PlaceholderText = EchtFormen2026Texte.BedingungPlatzhalter;
+        var sonstListe = new List<string> { EchtFormen2026Texte.OhneSonst };
+        sonstListe.AddRange(Enumerable.Range(f.Von + 1, Math.Max(0, f.Bis - f.Von)).Select(i => EchtFormen2026Texte.AbNachricht + i.ToString(CultureInfo.InvariantCulture)));
+        var ab = Eingabe2026.Auswahl(sonstListe, EchtFormen2026Texte.SonstTeilAb, f.SonstAb is { } s ? s - f.Von : 0, f.Typ == "alt", () => { });
+        var sonst = Eingabe2026.Feld(f.Sonst, EchtFormen2026Texte.SonstBedingung, true, () => { }, 120);
+        sonst.PlaceholderText = EchtFormen2026Texte.SonstPlatzhalter;
         void Lesen()
         {
             var t = Fragmente[Math.Max(0, typ.SelectedIndex)];
@@ -1421,11 +1386,11 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         bed.TextChanged += (_, _) => Lesen();
         ab.SelectionChanged += (_, _) => Lesen();
         sonst.TextChanged += (_, _) => Lesen();
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Art"), typ));
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Bedingung"), bed));
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Sonst-Teil"), ab));
-        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis("Sonst-Bedingung"), sonst));
-        inhalt.Children.Add(Eingabe2026.Knopf("Fragment löschen", () =>
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Art), typ));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.Bedingung), bed));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.SonstTeil), ab));
+        inhalt.Children.Add(new FeldZeile(Eingabe2026.Hinweis(EchtFormen2026Texte.SonstBedingung), sonst));
+        inhalt.Children.Add(Eingabe2026.Knopf(EchtFormen2026Texte.FragmentLoeschen, () =>
         {
             Merken();
             _fragment = null;
@@ -1469,15 +1434,15 @@ public sealed class EchtSkizzeTeil : StackPanel, IEchtEingabe2026
     {
         Spacing = 8;
         _flaeche = new SkizzenFlaeche(s.Hintergrund == "kaestchen", SkizzenFlaeche.Lesen(json), bearbeitbar);
-        Avalonia.Automation.AutomationProperties.SetName(_flaeche, "Ihre Skizze");
+        Avalonia.Automation.AutomationProperties.SetName(_flaeche, EchtFormen2026Texte.SkizzeName);
         _flaeche.Geaendert += geaendert;
-        Children.Add(Eingabe2026.Hinweis("Skizzieren Sie mit Maus, Stift oder Finger. Beschriftungen dürfen Sie auch darunter schreiben."));
+        Children.Add(Eingabe2026.Hinweis(EchtFormen2026Texte.SkizzeHinweis));
         Children.Add(new Bildkasten(_flaeche));
         if (bearbeitbar)
         {
-            // nebeneinander, bei grosser Schrift am Handy untereinander (Layoutpruefung: "Alles löschen" ragte ueber den Rand)
+            // nebeneinander, bei grosser Schrift am Handy untereinander (Layoutpruefung: EchtFormen2026Texte.AllesLoeschen ragte ueber den Rand)
             var leiste = new WrapPanel { Orientation = Orientation.Horizontal };
-            foreach (var k in new[] { Eingabe2026.Knopf("Rückgängig", _flaeche.Rueckgaengig), Eingabe2026.Knopf("Alles löschen", _flaeche.Leeren) })
+            foreach (var k in new[] { Eingabe2026.Knopf(EchtFormen2026Texte.Rueckgaengig, _flaeche.Rueckgaengig), Eingabe2026.Knopf(EchtFormen2026Texte.AllesLoeschen, _flaeche.Leeren) })
             {
                 k.Margin = new Thickness(0, 0, 8, 8);
                 leiste.Children.Add(k);
