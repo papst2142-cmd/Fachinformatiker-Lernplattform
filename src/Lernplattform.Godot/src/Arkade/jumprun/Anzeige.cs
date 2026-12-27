@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Godot;
 using Lernplattform.GodotTeil;
 
@@ -606,9 +607,10 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <param name="wissen">null = das Level hat kein Wissens-Tablet.</param>
     internal static string EndeText(string zeit, string durchlauf, string zellen, (int Alle, int Gefunden) karten, bool? wissen, (int Alle, int Aus, int Treffer, int Stuerze) roboter,
         string zeile, string einsatzbuch, string notizen) =>
-        zeit + durchlauf + zellen + (karten.Alle > 0 ? $"   Tablets {karten.Gefunden} von {karten.Alle}" : "")
+        // jede Angabe bleibt in einer Zeile zusammen, umbrochen wird nur zwischen ihnen
+        Regex.Replace(zeit + durchlauf + zellen + (karten.Alle > 0 ? $"   Tablets {karten.Gefunden} von {karten.Alle}" : "")
         + (wissen is { } w ? w ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
-        + "\n" + (roboter.Alle > 0 ? $"Roboter abgeschaltet {roboter.Aus} von {roboter.Alle}   Treffer {roboter.Treffer}   " : "") + $"Abstürze {roboter.Stuerze}"
+        + "\n" + (roboter.Alle > 0 ? $"Roboter abgeschaltet {roboter.Aus} von {roboter.Alle}   Treffer {roboter.Treffer}   " : "") + $"Abstürze {roboter.Stuerze}", "(?<! ) (?! )", "\u00a0")
         + (zeile.Length > 0 ? "\n\n" + zeile : "")
         + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
         + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");
