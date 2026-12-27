@@ -69,6 +69,8 @@ internal static class SeitenProbe
                     {
                         o.OeffneBereich(id, false);
                     }
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                    await o.SpielZeileGelesen;   // Karte "Spiel": Zeile zum Platz liest im Hintergrund
                 }
             }
         }

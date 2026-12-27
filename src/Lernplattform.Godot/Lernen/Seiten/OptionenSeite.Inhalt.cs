@@ -17,6 +17,7 @@ internal sealed partial class OptionenSeite
         Optionen.Optik => Optik(bereich),
         Optionen.Vollbild => VollbildKarte(),
         Optionen.Grafik => GrafikKarte(),
+        Optionen.Spiel => SpielKarte(),
         _ => Platzhalterzeile(),
     };
 
@@ -46,10 +47,21 @@ internal sealed partial class OptionenSeite
     /// <summary>Beim Aufklappen einer Karte (Spiel: Spielstand neu lesen, Loeschen: Text zum Spielstand).</summary>
     private void BeimAufklappen(string id)
     {
+        if (id == Optionen.Spiel)
+        {
+            SpielZeileNeu();
+        }
     }
 
     /// <summary>"Vorlagen" der optischen Anpassungen aufklappen (Suche); null, solange es sie nicht gibt.</summary>
-    private Control? VorlagenOeffnen() => null;
+    private Control? VorlagenOeffnen()
+    {
+        if (_vorlagen is not null)
+        {
+            _vorlagen.Offen = true;
+        }
+        return _vorlagen;
+    }
 
     private void UpdatesAnbinden()
     {

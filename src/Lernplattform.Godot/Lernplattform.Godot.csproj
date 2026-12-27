@@ -44,6 +44,7 @@
     <Compile Include="..\Lernplattform.App\Spiel\Godot\GodotOptionen.cs" Link="Lernen\App\GodotOptionen.cs" />
     <Compile Include="..\Lernplattform.App\Aktualisierung\Aktualisierung.cs" Link="Lernen\App\Aktualisierung.cs" />
     <Compile Include="..\Lernplattform.App\Programm\Messpunktdienst.cs" Link="Lernen\App\Messpunktdienst.cs" />
+    <Compile Include="..\Lernplattform.App\Spiel\SpielStart.cs" Link="Lernen\App\SpielStart.cs" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->
   <ItemGroup>
