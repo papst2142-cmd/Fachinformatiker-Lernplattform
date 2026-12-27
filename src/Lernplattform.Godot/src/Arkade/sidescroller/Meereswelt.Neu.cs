@@ -86,7 +86,7 @@ public sealed partial class Meereswelt
 
     /// <summary>
     /// Schmilzt die Anbauten der eingebauten Teile mit Godots <see cref="SurfaceTool.AppendFrom"/> in Rumpf und Arm (die Dateien bleiben unveraendert).
-    /// <paramref name="neu"/> = das zuletzt gewaehlte Teil: zu Beginn des Abschnitts dreht sich das Boot einmal, und dieser Anbau leuchtet auf.
+    /// <paramref name="neu"/> = das zuletzt gewaehlte Teil: zu Beginn des Abschnitts leuchtet dieser Anbau kurz auf.
     /// </summary>
     public void Ausbauen(IReadOnlyList<string> teile, string neu)
     {
@@ -145,8 +145,8 @@ public sealed partial class Meereswelt
         return neu;
     }
 
-    /// <summary>Die ersten Sekunden eines Abschnitts nach der Wahl: Drehung des Boots (Bogenmass) und ob der neue Anbau gerade leuchtet.</summary>
-    private (float Dreh, bool Leuchtet) AnbauMoment(Regeln r)
+    /// <summary>Die ersten Sekunden eines Abschnitts nach der Wahl: der neue Anbau leuchtet kurz auf, das Boot bleibt ruhig (Nico 27.12.2026, ARK-85).</summary>
+    private void AnbauMoment(Regeln r)
     {
         const float Dauer = 1.6f;
         if (_neuerAnbau.Length == 0 || r.Zeit >= Dauer || _rumpfLeuchtet is null)
@@ -155,12 +155,10 @@ public sealed partial class Meereswelt
             {
                 (_rumpf.Mesh, _arm.Mesh) = (_rumpfNormal, _armNormal);
             }
-            return (0, false);
+            return;
         }
-        var t = r.Zeit / Dauer;
         var an = Mathf.PosMod(r.Zeit, 0.4f) < 0.24f;
         (_rumpf.Mesh, _arm.Mesh) = an ? (_rumpfLeuchtet, _armLeuchtet ?? _armNormal) : (_rumpfNormal, _armNormal);
-        return (Mathf.Tau * Mathf.SmoothStep(0f, 1f, t), an);
     }
 
     // ---------- Pruefung der Eisfinger (mit --zaehlen) ----------

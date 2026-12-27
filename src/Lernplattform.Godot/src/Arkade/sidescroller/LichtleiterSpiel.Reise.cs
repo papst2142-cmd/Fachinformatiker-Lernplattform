@@ -152,7 +152,7 @@ public partial class LichtleiterSpiel
         _lauf = teil is null ? _lauf with { Waehlen = false } : _lauf.Mit(teil);
         if (teil is not null)
         {
-            // man sieht, was dazugekommen ist: zu Beginn des naechsten Abschnitts dreht sich das Boot kurz, der Anbau leuchtet einmal auf
+            // man sieht, was dazugekommen ist: zu Beginn des naechsten Abschnitts leuchtet der Anbau kurz auf
             _neuerAnbau = teil.Kennung;
         }
         if (_werftZiel > 0 && _lauf.Nummer < _werftZiel)

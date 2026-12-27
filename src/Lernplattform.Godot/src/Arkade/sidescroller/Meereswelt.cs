@@ -499,9 +499,9 @@ public sealed partial class Meereswelt : Node3D
         var ort = new Vector3(r.BootX + (angedockt ? 0 : weiter), r.BootY + (Mathf.Sin(_zeit * 1.7f) * 0.07f), 0);
         var neigen = Mathf.Clamp(r.BootVY * 0.035f, -0.3f, 0.3f) - Mathf.Clamp(r.BootVX * 0.015f, -0.12f, 0.12f);
         var zittern = lahm ? Mathf.Sin(_zeit * 47f) * 0.08f : 0f;
-        // nach der Wahl eines Teils dreht sich das Boot zu Beginn einmal um sich selbst, der neue Anbau leuchtet auf
-        var (drehen, _) = AnbauMoment(r);
-        _boot.Transform = new Transform3D(new Basis(Vector3.Up, -0.3f + drehen) * new Basis(Vector3.Back, neigen + zittern), ort);
+        // nach der Wahl eines Teils leuchtet der neue Anbau zu Beginn kurz auf
+        AnbauMoment(r);
+        _boot.Transform = new Transform3D(new Basis(Vector3.Up, -0.3f) * new Basis(Vector3.Back, neigen + zittern), ort);
         // nach einem Treffer blinkt das Boot, solange es geschuetzt ist
         _boot.Visible = lahm || r.Schutz <= 0 || Mathf.PosMod(_zeit, 0.24f) < 0.16f;
         _schraube.RotateX(dt * (lahm ? 1.5f : 14f + (Mathf.Abs(r.BootVX) * 3f)));
