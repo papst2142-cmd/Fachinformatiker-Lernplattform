@@ -219,10 +219,11 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     /// <summary>Ein Knopf, den es in diesem Fenster gerade nicht gibt, haelt trotzdem seinen Platz (unsichtbar, nicht waehlbar), damit das Fenster gleich gross bleibt.</summary>
-    private static void Platzhalter(Button b, bool da)
+    /// <param name="grau">Statt unsichtbar grau und nicht waehlbar zu sehen (ARK-65, Titel beim ersten Start).</param>
+    private static void Platzhalter(Button b, bool da, bool grau = false)
     {
         b.Visible = b.Visible && (da || !OhneVorrat);
-        (b.Modulate, b.Disabled) = (da ? Colors.White : Colors.Transparent, !da);
+        (b.Modulate, b.Disabled) = (da || (grau && !OhneVorrat) ? Colors.White : Colors.Transparent, !da);
         (b.FocusMode, b.MouseFilter) = da ? (Control.FocusModeEnum.All, Control.MouseFilterEnum.Stop) : (Control.FocusModeEnum.None, Control.MouseFilterEnum.Ignore);
     }
 
@@ -370,8 +371,28 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Titel);
         (_tafelTitel.Text, _tafelText.Text) = ("Neustart", satz);
         _weiter.Text = (schonGespielt ? "Weiter: " : "Los: ") + level;
-        Platzhalter(_auswahl, schonGespielt);
+        // ARK-65 (Nico 26.12.): beim allerersten Start ein grauer Knopf „Level wählen“, nie waehlbar, erst nach dem ersten geschafften Level
+        Platzhalter(_auswahl, schonGespielt, grau: true);
         Vorrat([], []);
+    }
+
+    /// <summary>
+    /// Probe ARK-65: leer, wenn der Knopf „Level wählen“ am Titel zu sehen ist und beim ersten Start weder per Maus, Tasten, Controller noch
+    /// direkt den Fokus bekommt; danach waehlbar. Sonst, was nicht stimmt. Der Fokus steht danach wieder auf dem ersten Knopf.
+    /// </summary>
+    public string TitelKnopfFehler(bool ersterStart)
+    {
+        var b = _auswahl;
+        var fehler = !b.IsVisibleInTree() || b.Modulate.A < 0.99f ? "nicht zu sehen"
+            : ersterStart && !b.Disabled ? "drueckbar"
+            : ersterStart && b.MouseFilter != Control.MouseFilterEnum.Ignore ? "Maus erreicht ihn"
+            : ersterStart && _weiter.FindValidFocusNeighbor(Side.Bottom) == b ? "Tasten oder Controller erreichen ihn"
+            : !ersterStart && (b.Disabled || b.FocusMode == Control.FocusModeEnum.None) ? "nicht waehlbar" : "";
+        b.GrabFocus();
+        var fokus = GetViewport().GuiGetFocusOwner() == b;
+        fehler = fehler.Length > 0 ? fehler : ersterStart && fokus ? "bekommt den Fokus" : !ersterStart && !fokus ? "bekommt keinen Fokus" : "";
+        _weiter.GrabFocus();
+        return fehler;
     }
 
     internal static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";

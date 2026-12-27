@@ -92,6 +92,26 @@ public sealed partial class Neustart
         var leer = new Fortschritt();
         await Fenster("Titel", [("erster Start", () => _anzeige.Titelbild(_alle[_reihe.Alle[0]].Name, false, _woerter.Titel)),
             ("schon gespielt", () => _anzeige.Titelbild(_alle[_reihe.Alle[^1]].Name, true, _woerter.Titel))]);
+        // ARK-65: grauer Knopf beim ersten Start, waehlbar danach
+        var titelFehler = 0;
+        foreach (var erst in new[] { true, false })
+        {
+            _anzeige.Titelbild(_alle[_reihe.Alle[0]].Name, !erst, _woerter.Titel);
+            await Warten();
+            var f = _anzeige.TitelKnopfFehler(erst);
+            titelFehler += f.Length > 0 ? 1 : 0;
+            GD.Print($"TITELKNOPF {(f.Length == 0 ? "gut" : "FEHLER")}: {(erst ? "erster Start: grau, nicht waehlbar" : "nach dem ersten Level: waehlbar")}{(f.Length > 0 ? " – " + f : "")}");
+        }
+        if (titelFehler > 0)
+        {
+            fehlerhaft.Add("Titelknopf");
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--nur-titel"))
+        {
+            GD.Print($"FENSTERPROBE nur Titel: {(fehlerhaft.Count == 0 ? "gut" : "FEHLER in " + string.Join(", ", fehlerhaft))}");
+            ArkadeEnde.Beenden(GetTree());
+            return;
+        }
         await Fenster("Levelauswahl", [("Stand leer", () => _anzeige.Karte(_reihe, leer, _alle)), ("Stand voll", () => _anzeige.Karte(_reihe, voll, _alle))]);
         await Fenster("Pause", [("Pause", () => _anzeige.Tafel(Anzeige.Welche.Pause))]);
         await Fenster("Tablet", _alle.Values.SelectMany(l => l.Dinge.Where(d => d.Art is "karte" or "wissen").Select(d => ($"{l.Name}: {d.Art} bei {d.X}", (Action)(() =>
