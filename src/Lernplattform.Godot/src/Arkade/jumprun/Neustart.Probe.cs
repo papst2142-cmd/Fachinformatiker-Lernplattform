@@ -169,15 +169,12 @@ public sealed partial class Neustart
         return _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
-    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: zwei eigene Durchlaeufe (4,6 × und 2,1 × B) und je Level eine Zeit von 1,1 bis 3,9 × B.</summary>
+    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: je Level eine Zeit von 1,1 bis 3,9 × B, also auch die Summe der Bestzeiten.</summary>
     private ArkadeBestenstand BestenProbe()
     {
         var stand = new ArkadeBestenstand();
-        var b = _bestwerte.Durchlauf(_reihe);
-        var d = stand.Liste(ArkadeBestenstand.DurchlaufSchluessel, b, ArkadeWertung.Zeit).Eintragen(4.6 * b, "2026-12-25").Liste.Eintragen(2.1 * b, "2026-12-26").Liste;
-        stand = stand.Mit(ArkadeBestenstand.DurchlaufSchluessel, d);
         var i = 0;
-        foreach (var k in _reihe.MitBonus.Take(_reihe.MitBonus.Count - 2))
+        foreach (var k in _reihe.MitBonus)
         {
             var bk = _bestwerte.Von(k);
             stand = stand.Mit(k, stand.Liste(k, bk, ArkadeWertung.Zeit).Eintragen(bk * (1.1 + (0.2 * (i++ % 15))), "2026-12-26").Liste);

@@ -395,6 +395,9 @@ internal sealed partial class Anzeige : CanvasLayer
         return fehler;
     }
 
+    /// <summary>Name der Gesamtliste (Nico 27.12.2026: Summe der Bestzeiten statt ganzer Durchlauf).</summary>
+    internal const string GesamtName = "Summe deiner Bestzeiten";
+
     internal static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
 
     private static string Notizen(Level l, LevelStand s) => string.Join("\n", l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "").Where(x => x.Length > 0));
@@ -449,7 +452,7 @@ internal sealed partial class Anzeige : CanvasLayer
                 zeilen.Add(texte.Nachwort.Ganz);
                 break;
             case 4:
-                zeilen.Add("Ganzer Durchlauf: vom ersten Level bis zum Finale, Fehlversuche zählen mit, die Pause nicht.");
+                zeilen.Add($"{GesamtName}: alle deine Bestzeiten zusammengezählt, auch die der Bonuslevel. Sie steht, sobald jedes Level eine Bestzeit hat, und wird nur mit einer neuen Bestzeit kürzer.");
                 _besten.Fuellen(listen!.Value.Durchlauf, Groesse(20));
                 _bestenText.Text = "Je Level: deine Bestzeit und dein Platz\n" + string.Join("\n", reihe.MitBonus.Select(k => (k, l: listen.Value.Level[k])).Select(e =>
                     $"{alle[e.k].Name}: " + (e.l.EigenerBestwert > 0 ? $"Bestzeit {ArkadeBestenliste.Text(e.l.EigenerBestwert, e.l.Wertung)}, Platz {Platz(e.l)}" : "noch keine Zeit")
@@ -570,7 +573,7 @@ internal sealed partial class Anzeige : CanvasLayer
 
     /// <param name="einsatzbuch">Am Ende einer Welt der Eintrag ins Einsatzbuch, sonst leer.</param>
     /// <param name="ergebnis">Zeit des Levels mit Fehlversuchen, Bestzeit und Platz (Weisung ARK-39); null = nur die Zeit dieses Laufs.</param>
-    /// <param name="durchlauf">Nach dem Finale: der ganze Durchlauf.</param>
+    /// <param name="durchlauf">Sobald jedes Level der Reihe eine Bestzeit hat: die Summe der Bestzeiten mit Platz in der Gesamtliste.</param>
     /// <param name="vorrat">Alle Titel und Texte, die diese Tafel je zeigen kann (ARK-59, <see cref="EndeText"/>).</param>
     public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht, string einsatzbuch = "",
         ArkadeErgebnis? ergebnis = null, ArkadeErgebnis? durchlauf = null, (IEnumerable<string> Titel, IEnumerable<string> Text) vorrat = default)
@@ -581,7 +584,7 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Ende);
         _tafelTitel.Text = nachricht.Titel;
         var (karten, roboter) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter));
-        _tafelText.Text = EndeText(ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ", durchlauf is { } d ? Ergebnis("Ganzer Durchlauf", d) + "\n" : "",
+        _tafelText.Text = EndeText(ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ", durchlauf is { } d ? Ergebnis(GesamtName, d) + "\n" : "",
             l.ZellenZeile, (karten, l.Karten), l.Level.Dinge.Any(d => d.Art == "wissen") ? stand.Wissen || l.Wissen : null, (roboter, l.Abgeschaltet, l.Treffer, l.Stuerze),
             nachricht.Zeile, einsatzbuch, Notizen(l.Level, stand));
         Vorrat(vorrat.Titel ?? [], vorrat.Text ?? []);
@@ -600,7 +603,8 @@ internal sealed partial class Anzeige : CanvasLayer
 
     /// <summary>Eine Zeile wie „Zeit 0:41   Bestzeit 0:38   Platz 4 von 10“; ein Platz ausserhalb der Liste wird so gesagt.</summary>
     internal static string Ergebnis(string was, ArkadeErgebnis e) =>
-        $"{was} {ArkadeBestenliste.Text(e.Wert, ArkadeWertung.Zeit)}   " + (e.NeueBestzeit ? "Neue Bestzeit!   " : $"Bestzeit {ArkadeBestenliste.Text(e.Bestwert, ArkadeWertung.Zeit)}   ")
+        $"{was} {ArkadeBestenliste.Text(e.Wert, ArkadeWertung.Zeit)}   " + (was == GesamtName ? e.NeueBestzeit ? "Kürzer als vorher!   " : ""
+            : e.NeueBestzeit ? "Neue Bestzeit!   " : $"Bestzeit {ArkadeBestenliste.Text(e.Bestwert, ArkadeWertung.Zeit)}   ")
         + (e.Platz > 0 ? $"Platz {e.Platz} von {ArkadeBestenliste.Plaetze}" : "noch nicht unter den besten zehn");
 
     public void Zeigen(Lauf l, bool feuer)

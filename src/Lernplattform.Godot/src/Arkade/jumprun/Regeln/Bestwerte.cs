@@ -13,6 +13,9 @@ public sealed record Bestwerte(IReadOnlyDictionary<string, double> Level)
 
     public double Durchlauf(Reihe reihe) => reihe.Alle.Sum(Von);
 
+    /// <summary>Gesamtliste (Nico 27.12.2026: „alle Bestzeiten zusammen gezählt“): Summe der Bestwerte aller Level mit den Bonusleveln.</summary>
+    public double Gesamt(Reihe reihe) => reihe.MitBonus.Sum(Von);
+
     public static Bestwerte Lesen(string json) =>
         new(JsonSerializer.Deserialize<Dictionary<string, double>>(json, Json.Art) ?? throw new FormatException("bestwerte.json ist leer"));
 }

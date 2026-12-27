@@ -985,4 +985,30 @@ public sealed class ArkadeNeustartWeltTests
         var l = new Lauf(Alle["1-2"], W, mitgebracht: [0]);
         Assert.Equal((true, 0, 1), (l.DingFertig[nr], l.WaffeNr, l.WaffenAnzahl));
     }
+
+    /// <summary>
+    /// Nico 27.12.2026 (Testprogramm 14): „ein Terminal haengt in der Luft ueber einer Schlucht, da kommt man nicht ran … bitte alle Level ueberpruefen“.
+    /// Jedes Terminal, jeder Hauptschalter und jede Truhe steht mit dem ganzen Fuss (0,8 m breit) auf etwas Festem, das immer da ist: Boden, feste
+    /// Platte, Kiste oder Balken. Vorher stand das Terminal in 1-6 bei x 115 und in 3-4 bei x 42 mitten ueber einer Luecke.
+    /// </summary>
+    [Fact]
+    public void Terminals_SchalterUndTruhen_StehenGanzAufFestem()
+    {
+        var falsch = Alle.SelectMany(e => Schwebende(e.Value).Select(d => $"{e.Key}: {d.Art} bei x {d.X}, y {d.Y}")).ToList();
+        Assert.True(falsch.Count == 0, string.Join("; ", falsch));
+        // Gegenprobe: das Terminal von 1-6 an der alten Stelle ueber der Luecke wird erkannt
+        var alt = Alle["1-6"] with { Dinge = [.. Alle["1-6"].Dinge.Select(d => d.Art == "pult" && Math.Abs(d.X - 117.5f) < 0.01f ? d with { X = 115 } : d)] };
+        Assert.Single(Schwebende(alt));
+    }
+
+    private static IEnumerable<Ding> Schwebende(Level l)
+    {
+        const float fuss = 0.4f;
+        var flaechen = l.Boeden.Select(b => (Von: b.Von, Bis: b.Bis, Y: b.Y))
+            .Concat(l.Platten.Select(p => (Von: p.X - (p.Breite / 2), Bis: p.X + (p.Breite / 2), Y: p.Y)))
+            .Concat(l.Kisten.Select(k => (Von: k.X, Bis: k.X + k.Breit, Y: k.Y + k.Hoch)))
+            .Concat(l.Sperren.Where(s => s.Art == "balken").Select(s => (Von: s.Von, Bis: s.Bis, Y: s.Oben))).ToList();
+        return l.Dinge.Where(d => d.Art is "pult" or "schalter" or "truhe"
+            && !flaechen.Any(f => f.Von <= d.X - fuss + 0.01f && d.X + fuss <= f.Bis + 0.01f && Math.Abs(f.Y - d.Y) < 0.05f));
+    }
 }

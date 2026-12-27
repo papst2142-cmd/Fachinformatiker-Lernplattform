@@ -352,17 +352,19 @@ public sealed partial class Neustart : ArkadeSpiel
             {
                 m.LodBias = g.Art is "riese" or "riesenauge" ? 1 : 0.4f;
             }
-            // oben sitzt beim Riesenauge die Klappe, darunter der Schalter; beide stecken in der Kugel, deren Mitte unter dem Ursprung des Modells liegt.
-            // Die Oberkante des Schalters liegt damit eine Handbreit unter der Hoehe, ab der die Regeln treffen (Gegner.Oben).
+            // Nico 27.12. (Testprogramm 14): beim Riesenauge in 2-7 sah man den Schalter nicht, er steckte in der Kugel (Mitte im Ursprung, Halbmesser
+            // Gegner.Halb = 1,25 m). Jetzt sitzt der Fuss des Schalters auf der Kugel: dort, wo sein Rand (0,5 m von der Mitte) die Kugel trifft; der
+            // leuchtende Teil steht ueber der Kugel. Die Klappe liegt ebenso darauf. Die Regeln (Treffer ab Gegner.Oben) bleiben gleich.
             if (g.Art is "riese" or "riesenauge")
             {
                 var halb = new Gegner(g).Halb;
                 _knopf = Anheften(new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false }, n,
-                    new(0, g.Art == "riese" ? RieseSchalterHoch : halb - 0.5f, 0));
+                    new(0, g.Art == "riese" ? RieseSchalterHoch : AufKugel(halb, 0.5f), 0));
             }
             if (g.Art == "riesenauge")
             {
-                _klappe = Anheften(new MeshInstance3D { Name = "Klappe", Mesh = Formen.Klappe(), MaterialOverride = _station.Shader("form"), Visible = false }, n, new(0, new Gegner(g).Halb - 0.54f, 0));
+                _klappe = Anheften(new MeshInstance3D { Name = "Klappe", Mesh = Formen.Klappe(), MaterialOverride = _station.Shader("form"), Visible = false }, n,
+                    new(0, AufKugel(new Gegner(g).Halb, 0.78f) + 0.08f, 0));
             }
             _gegner.Add((n, null, ""));
         }
@@ -578,7 +580,7 @@ public sealed partial class Neustart : ArkadeSpiel
 
     /// <summary>
     /// ARK-59: die laengste Tafel im Ziel je Level (alle Tablets gefunden, Wissen noch versteckt, jede Zahl mit den meisten Stellen, Platz ausserhalb der Liste,
-    /// die laengere Zeile der Nachricht, nach dem Finale der ganze Durchlauf); das Fenster ist in jedem Level so gross wie die laengste von allen.
+    /// die laengere Zeile der Nachricht, dazu die Summe der Bestzeiten); das Fenster ist in jedem Level so gross wie die laengste von allen.
     /// </summary>
     private (IEnumerable<string>, IEnumerable<string>) EndeVorrat()
     {
@@ -600,7 +602,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 : [w.Bonus.Length > 0 ? $"Das Bonuslevel {_alle[w.Bonus].Name} ist offen" : ""];
             foreach (var zeile in zeilen)
             {
-                texte.Add(Anzeige.EndeText(lang, k == _reihe.Alle[^1] ? Anzeige.Ergebnis("Ganzer Durchlauf", new(35999, 35999, 0, false)) + "\n" : "", zellenZeile,
+                texte.Add(Anzeige.EndeText(lang, Anzeige.Ergebnis(Anzeige.GesamtName, new(35999, 35999, 0, false)) + "\n", zellenZeile,
                     (karten.Count, karten.Count), l.Dinge.Any(d => d.Art == "wissen") ? false : null, (roboter, roboter, 999, 999), zeile, _woerter.Von(k).Einsatzbuch, string.Join("\n", karten)));
             }
         }
@@ -626,32 +628,50 @@ public sealed partial class Neustart : ArkadeSpiel
         ArkadeBestenTafel.Speichern(Kontext, _besten);
     }
 
-    /// <summary>Im Ziel: Zeit des Levels mit allen Fehlversuchen in seine Liste, nach dem Finale auch der ganze Durchlauf.</summary>
+    /// <summary>Im Ziel: Zeit des Levels mit allen Fehlversuchen in seine Liste, danach die Summe der Bestzeiten neu gerechnet.</summary>
     private void Eintragen()
     {
         _gezaehlt = true;
+        var gesamtVorher = Gesamt().Ergebnis;
         var (uhr, zeit, durch) = _besten.Uhr.Geschafft(_kennung, _lauf.Zeit, _reihe.Alle);
         var heute = ArkadeBestenTafel.Heute();
         var (liste, ergebnis) = _besten.Liste(_kennung, _bestwerte.Von(_kennung), ArkadeWertung.Zeit).Eintragen(zeit, heute);
         _besten = _besten.Mit(_kennung, liste) with { Uhr = uhr };
         _ergebnis = ergebnis;
-        if (durch is { } d)
-        {
-            var (dliste, dergebnis) = _besten.Liste(ArkadeBestenstand.DurchlaufSchluessel, _bestwerte.Durchlauf(_reihe), ArkadeWertung.Zeit).Eintragen(d, heute);
-            _besten = _besten.Mit(ArkadeBestenstand.DurchlaufSchluessel, dliste);
-            _durchErgebnis = dergebnis;
-        }
+        // Nico 27.12.2026: die Gesamtliste ist die Summe der Bestzeiten (ein fester Wert, mit dem man sich messen kann), nicht die Zeit eines Durchlaufs,
+        // die mit jedem weiteren Spielen nur waechst. Sie steht nach jedem Level, sobald jedes Level eine Bestzeit hat.
+        _ = durch;
+        _durchErgebnis = Gesamt().Ergebnis is { } g ? g with { NeueBestzeit = gesamtVorher is null || g.Wert < gesamtVorher.Wert - 0.0005 } : null;
         Kontext.Protokoll?.Invoke(FormattableString.Invariant($"BESTENLISTE {_kennung} Zeit {zeit:0.00} Bestzeit {ergebnis.Bestwert:0.00} Platz {ergebnis.Platz}")
-            + (_durchErgebnis is { } e ? FormattableString.Invariant($" Durchlauf {e.Wert:0.00} Platz {e.Platz}") : ""));
+            + (_durchErgebnis is { } e ? FormattableString.Invariant($" Summe der Bestzeiten {e.Wert:0.00} Platz {e.Platz}") : ""));
         ArkadeBestenTafel.Speichern(Kontext, _besten);
     }
 
     /// <summary>Eigene Bestzeit eines Levels aus seiner Liste; 0 = noch keine (aeltere Spielstaende zeigen dann ihre Zeit aus dem Fortschritt).</summary>
     private double Bestzeit(string kennung) => _besten.Listen.TryGetValue(kennung, out var l) ? l.EigenerBestwert : 0;
 
+    /// <summary>
+    /// Gesamtliste (Nico 27.12.2026): die zehn ausgedachten Plaetze dazu, aus der Summe der Bestwerte aller Level mit den Bonusleveln, und „Du“ genau
+    /// einmal mit der Summe deiner Bestzeiten, sobald jedes Level (auch jedes Bonuslevel) eine hat; Tag = der Tag der juengsten dieser Bestzeiten. Sie wird jedes Mal
+    /// frisch gerechnet und waechst darum nie durch weiteres Spielen, nur eine neue Bestzeit macht sie kleiner.
+    /// </summary>
+    private (ArkadeBestenliste Liste, ArkadeErgebnis? Ergebnis) Gesamt()
+    {
+        var basis = ArkadeBestenliste.Neu(_bestwerte.Gesamt(_reihe), ArkadeWertung.Zeit);
+        var eigene = _reihe.MitBonus.Select(k => _besten.Listen.TryGetValue(k, out var l) && l.EigenerBestwert > 0
+            ? l.Eintraege.FirstOrDefault(e => e.Eigen && e.Wert == l.EigenerBestwert) ?? new ArkadeEintrag(ArkadeBestenliste.EigenerName, l.EigenerBestwert, "", ArkadeBestenliste.Hier)
+            : null).ToList();
+        if (eigene.Any(e => e is null))
+        {
+            return (basis, null);
+        }
+        var (liste, ergebnis) = basis.Eintragen(eigene.Sum(e => e!.Wert), eigene.Max(e => e!.Datum) ?? "");
+        return (liste, ergebnis);
+    }
+
     /// <summary>Alle Listen mit dem heutigen Bestwert, fuer das Einsatzbuch.</summary>
     private (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level) Listen() =>
-        (_besten.Liste(ArkadeBestenstand.DurchlaufSchluessel, _bestwerte.Durchlauf(_reihe), ArkadeWertung.Zeit),
+        (Gesamt().Liste,
             _reihe.MitBonus.ToDictionary(k => k, k => _besten.Liste(k, _bestwerte.Von(k), ArkadeWertung.Zeit)));
 
     /// <summary>Was nach einem Level außer Zeit und Karten zu sagen ist: Titel und eine Zeile.</summary>
@@ -1089,6 +1109,9 @@ public sealed partial class Neustart : ArkadeSpiel
 
     /// <summary>Der Schalter sitzt so hoch ueber dem Boden des stehenden Riesen wie bisher: 20 cm unter der Hoehe, ab der die Regeln treffen.</summary>
     private const float RieseSchalterHoch = 2.3f;
+
+    /// <summary>Hoehe ueber der Kugelmitte, auf der ein runder Fuss mit diesem Halbmesser mit seinem Rand auf einer Kugel aufliegt.</summary>
+    private static float AufKugel(float kugel, float fuss) => MathF.Sqrt((kugel * kugel) - (fuss * fuss));
 
     private void GegnerZeigen(float dt)
     {
