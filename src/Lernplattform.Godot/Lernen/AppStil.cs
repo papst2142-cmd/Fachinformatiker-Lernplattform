@@ -186,14 +186,28 @@ internal static class AppStil
         return kasten;
     }
 
-    /// <summary>Alle Zustaende eines Knopfs auf dieselbe Flaeche (die App zeigt beim Darueberfahren nur den Zeiger).</summary>
-    public static void Flaechen(Button k, StyleBox normal, StyleBox? aus = null)
+    /// <summary>
+    /// Alle Zustaende eines Knopfs auf dieselbe Flaeche (die App zeigt beim Darueberfahren nur den Zeiger). Mit Farbwelt zeichnet der
+    /// Tastatur-Fokus den Ring der App (Fluent-FocusVisual: 2 breit, 3 ausserhalb, schwarz bzw. weiss, Rundung der Flaeche), wie im
+    /// Rundgang (U4, EE-W33: Entscheidung zum GU-Hinweis "Pillen ohne Fokusring").
+    /// </summary>
+    public static void Flaechen(Button k, StyleBox normal, StyleBox? aus = null, Palette? p = null)
     {
         foreach (var n in (string[])["normal", "hover", "pressed", "hover_pressed", "focus"])
         {
-            k.AddThemeStyleboxOverride(n, n == "focus" ? new StyleBoxEmpty() : normal);
+            k.AddThemeStyleboxOverride(n, n == "focus" ? (p is null ? new StyleBoxEmpty() : FokusRing(p, normal)) : normal);
         }
         k.AddThemeStyleboxOverride("disabled", aus ?? normal);
+    }
+
+    /// <summary>Fokusring wie Fluent (FocusVisualPrimary 2, Rand 3 ausserhalb), Rundung der Flaeche.</summary>
+    public static StyleBoxFlat FokusRing(Palette p, StyleBox flaeche)
+    {
+        var ring = new StyleBoxFlat { DrawCenter = false, BorderColor = p.Hell ? Colors.Black : Colors.White, AntiAliasing = true };
+        ring.SetBorderWidthAll(2);
+        ring.SetCornerRadiusAll(flaeche is StyleBoxFlat f ? f.CornerRadiusTopLeft : 999);
+        ring.SetExpandMarginAll(3);
+        return ring;
     }
 
     public static void SchriftFarbe(Button k, Color farbe, Color? aus = null)
@@ -218,7 +232,7 @@ internal static class AppStil
         if (betont)
         {
             var flaeche = Kasten(Colors.Transparent, Colors.Transparent, 0, 999, 20, 6);
-            Flaechen(k, flaeche, aus);
+            Flaechen(k, flaeche, aus, p);
             var verlauf = new Verlauf(p.Verlaeufe["primary"], waagerecht: true) { ZeigenWenn = () => !k.Disabled };
             k.AddChild(verlauf);
             verlauf.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -227,7 +241,7 @@ internal static class AppStil
         }
         else
         {
-            Flaechen(k, Kasten(F(p, "card_alt"), F(p, "border_hi"), 1, 999, 20, 6), aus);
+            Flaechen(k, Kasten(F(p, "card_alt"), F(p, "border_hi"), 1, 999, 20, 6), aus, p);
             SchriftFarbe(k, F(p, "text"), F(p, "muted"));
         }
         return k;

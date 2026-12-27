@@ -1024,7 +1024,7 @@ public partial class LernStart : Control
             karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade, _startKarten));
         }
         stapel.AddChild(karten);
-        lernen.CallDeferred(Control.MethodName.GrabFocus);
+        lernen.CallDeferred(Control.MethodName.GrabFocus, true);   // Fokus ohne Ring (Ring nur nach Tastatur, wie die App)
         // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
         // ohne Bildlauf erreichbar; liegt ueber der Flaeche, damit der Startbildschirm sonst unveraendert bleibt
         var huelle = new Control { MouseFilter = MouseFilterEnum.Ignore };

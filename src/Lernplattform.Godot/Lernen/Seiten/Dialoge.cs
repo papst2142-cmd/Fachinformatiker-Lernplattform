@@ -56,7 +56,7 @@ internal static partial class Dialoge
         ebene.Schicht = schicht;
         if (knopfListe.Count > 0)
         {
-            knopfListe[0].CallDeferred(Control.MethodName.GrabFocus);
+            knopfListe[0].CallDeferred(Control.MethodName.GrabFocus, true);   // Fokus ohne Ring wie Focus() der App (Ring nur nach Tastatur)
         }
         return fertig.Task;
     }
