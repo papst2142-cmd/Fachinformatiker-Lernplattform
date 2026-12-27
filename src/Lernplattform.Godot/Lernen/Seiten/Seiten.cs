@@ -53,6 +53,7 @@ internal sealed partial class Seitenwahl
         _seiten.Clear();
         _rahmen = null;
         _huelle = null;          // mit dem alten Rahmen freigegeben
+        _huelleInhalt = null;
         RahmenKopf = null;
         _einbettung = null;
         var id = Aktuell;

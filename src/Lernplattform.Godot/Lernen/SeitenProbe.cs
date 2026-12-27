@@ -125,6 +125,26 @@ internal static class SeitenProbe
                 trainer.Klausur?.Probe(int.Parse(_zusatz[8..], System.Globalization.CultureInfo.InvariantCulture));
             }
         }
+        // U3 (GU 73): "klick=<text>#<n>" drueckt den n-ten sichtbaren Knopf mit diesem Text (ab 1; mehrere mit "+" nacheinander), z. B.
+        // "klick=Üben#1" oeffnet in AP1 die Prüfungsfragen eingebettet; gleich in der Fotoprobe der App
+        if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("klick=", StringComparison.Ordinal)) is { } klick)
+        {
+            foreach (var schritt in klick[6..].Split('+'))
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                }
+                var (text, nummer) = schritt.Split('#') is [var t, var n] ? (t, int.Parse(n, System.Globalization.CultureInfo.InvariantCulture)) : (schritt, 1);
+                var knopf = AlleSeiten(rahmen).OfType<Button>().Where(b => b.IsVisibleInTree() && b.Text == text && !InPillen(b)).Skip(nummer - 1).FirstOrDefault();
+                if (knopf is null)
+                {
+                    GD.Print("SEITENPROBE FEHLER kein Knopf " + schritt);
+                    break;
+                }
+                knopf.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+        }
         // U2 (GU 70): "rundgang=<n>" zeigt ueber der Seite den Rundgang (Probe, speichert nichts) auf Seite n (1 bis 5)
         if (_zusatz.StartsWith("rundgang=", StringComparison.Ordinal) && _palette is not null
             && RundgangEbene.Probe(wirt, _palette) is { } rundgang)
@@ -143,6 +163,9 @@ internal static class SeitenProbe
         wirt.GetViewport().GetTexture().GetImage().SavePng(datei);
         GD.Print("SEITENPROBE bild " + datei);
     }
+
+    /// <summary>Knopf einer Pillen-Reihe (Üben | Prüfen); die Probe "klick" zaehlt nur Knoepfe der Seite selbst.</summary>
+    private static bool InPillen(Node n) => n.GetParent() is { } e && (e is Seiten.PillenReihe || InPillen(e));
 
     private static IEnumerable<Node> AlleSeiten(Node n)
     {

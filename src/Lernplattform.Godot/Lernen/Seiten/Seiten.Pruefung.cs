@@ -24,7 +24,8 @@ internal sealed partial class Seitenwahl
     private string? _herkunft;
     private string? _herkunftSeite;
     private (string Haelfte, string Reiter, string Titel, Action Zurueck)? _einbettung;
-    private VBoxContainer? _huelle;
+    private PanelContainer? _huelle;
+    private VBoxContainer? _huelleInhalt;
 
     /// <summary>Rahmen der eingebetteten Seite (null = keine eingebettet); fuer die Proben.</summary>
     internal Control? RahmenKopf { get; private set; }
@@ -74,9 +75,9 @@ internal sealed partial class Seitenwahl
         {
             _einbettung = null;
         }
-        if (seite.GetParent() is { } eltern && eltern == _huelle)
+        if (seite.GetParent() is { } eltern && eltern == _huelleInhalt)
         {
-            _huelle.RemoveChild(seite);
+            _huelleInhalt.RemoveChild(seite);
         }
         if (RahmenKopf is { } alt)
         {
@@ -93,16 +94,20 @@ internal sealed partial class Seitenwahl
         {
             return (seite, ziel, markiert, _herkunft);
         }
-        if (_huelle is null || !GodotObject.IsInstanceValid(_huelle))
+        if (_huelle is null || _huelleInhalt is null || !GodotObject.IsInstanceValid(_huelle))
         {
-            _huelle = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-            _huelle.AddThemeConstantOverride("separation", 0);
+            // Flaeche "bg" wie hinter jeder Seite (der Rahmen-Kopf steht ausserhalb der rollenden Seite, wie DockPanel.Top der App)
+            _huelle = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+            _huelle.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = AppStil.F(_p, "bg") });
+            _huelleInhalt = new VBoxContainer();
+            _huelleInhalt.AddThemeConstantOverride("separation", 0);
+            _huelle.AddChild(_huelleInhalt);
         }
         // A 1.19.0 (Nico 1): die Seite erscheint in AP1 bzw. AP2 unter AP1 | AP2, Üben | Prüfen und der Zurück-Zeile
         var kopf = PruefungsteilSeite.RahmenKopf(_p, r.Haelfte, r.Reiter, r.Titel, ZeigeTeil, r.Zurueck);
-        _huelle.AddChild(kopf);
+        _huelleInhalt.AddChild(kopf);
         seite.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        _huelle.AddChild(seite);
+        _huelleInhalt.AddChild(seite);
         RahmenKopf = kopf;
         return (_huelle, r.Haelfte, markiert, _herkunft);
     }
