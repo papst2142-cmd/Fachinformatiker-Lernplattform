@@ -31,7 +31,10 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _geisterprobe;
+
+    /// <summary>ARK-80: Geisterprobe laeuft.</summary>
+    private bool _geisterprobe;
 
     /// <summary>ARK-59: Fensterprobe laeuft, nichts wird gespeichert.</summary>
     private bool _fensterprobe;
@@ -146,6 +149,11 @@ public sealed partial class Neustart
             var ordner = Wert("--fensterprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "";
             Callable.From(() => Fensterprobe(ordner, a.Contains("--fensterprobe-alt"))).CallDeferred();
         }
+        if (_geisterprobe = a.Contains("--geisterprobe"))
+        {
+            _alleWaffen = true;
+            Callable.From(() => Geisterprobe(a.Contains("--geisterprobe-alt"))).CallDeferred();
+        }
         _gespeichert = a.Contains("--gespeichert");
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
@@ -158,7 +166,7 @@ public sealed partial class Neustart
     {
         l = _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
         // die Eingabeprobe prueft Tasten: am Anfang stoert dabei kein Krabbler
-        return _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
+        return _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
     /// <summary>Erfundener Stand fuer das Bild der Bestenliste: zwei eigene Durchlaeufe (4,6 × und 2,1 × B) und je Level eine Zeit von 1,1 bis 3,9 × B.</summary>

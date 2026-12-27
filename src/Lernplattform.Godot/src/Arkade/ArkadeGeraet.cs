@@ -27,6 +27,16 @@ public sealed partial class ArkadeGeraet : Node
     {
     }
 
+    public override void _EnterTree()
+    {
+        Input.Singleton.JoyConnectionChanged += Verbunden;
+        ArkadeEingabe.AchsenPruefen();
+    }
+
+    public override void _ExitTree() => Input.Singleton.JoyConnectionChanged -= Verbunden;
+
+    private static void Verbunden(long geraet, bool da) => ArkadeEingabe.GeraetGewechselt((int)geraet);
+
     public ArkadeGeraet(bool touch)
     {
         Name = "Geraet";
@@ -58,8 +68,11 @@ public sealed partial class ArkadeGeraet : Node
             case InputEventKey { Pressed: true }:
                 Wechseln(Art.Tastatur);
                 break;
+            // ARK-80: eine stehende Achse (ausgeschalteter Controller) zaehlt nicht und schaltet nicht auf Controller um
+            case InputEventJoypadMotion j when !ArkadeEingabe.AchseGesehen(j):
+                break;
             case InputEventJoypadButton { Pressed: true }:
-            case InputEventJoypadMotion j when Math.Abs(j.AxisValue) > 0.5f:
+            case InputEventJoypadMotion j2 when Math.Abs(j2.AxisValue) > 0.5f:
                 MausAus();
                 Wechseln(Art.Controller);
                 break;
