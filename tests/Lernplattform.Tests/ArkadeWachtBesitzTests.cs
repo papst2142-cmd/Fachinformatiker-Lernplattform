@@ -220,12 +220,61 @@ public sealed class ArkadeWachtBesitzTests
         Assert.True(erster.Count >= 10, "Abschnitt 1 braucht genug Schnipsel fuer einen Lauf");
         Assert.All(g.Alle, s => Assert.True(s.Titel.Length > 0 && s.Text.Length > 0 && s.Gewusst.Length > 0, s.Id));
         var gelesen = new List<string>();
-        while (g.Naechster(0) is { } s) { gelesen.Add(s.Id); }
+        while (g.Naechster(0, 1) is { } s) { gelesen.Add(s.Id); }
         Assert.Equal(erster.Select(s => s.Id), gelesen);
-        Assert.Null(g.Naechster(0));
+        Assert.Null(g.Naechster(0, 1));
         g.Neu();
-        Assert.Equal(erster[0].Id, g.Naechster(0)!.Id);
+        Assert.Equal(erster[0].Id, g.Naechster(0, 0)!.Id);
         Assert.Throws<JsonException>(() => WachtGeschichte.Lesen(Datei("wacht_schnipsel.json").Replace("\"k1_02\"", "\"k1_01\"", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// Weisung ARK-81 L4 (Nico, TP6: nach den ersten zwei Dungeons war alles gelesen, danach nur noch Asche): die Texte reichen ueber alle zehn
+    /// Dungeons. Wer jeden Raum besucht, findet in jedem Dungeon hoechstens drei neue, in mindestens acht der zehn Dungeons etwas und den letzten Text erst in Dungeon 9 oder 10; auch wer nur den
+    /// Hauptweg geht, bekommt mindestens zehn. Asche liegt weiter in jedem Dungeon dazwischen. Gegenprobe: ohne Verteilen ist frueh alles gelesen.
+    /// </summary>
+    [Fact]
+    public void Schnipsel_VerteilenSichUeberDenGanzenAbschnitt()
+    {
+        var g = WachtGeschichte.Lesen(Datei("wacht_schnipsel.json"));
+        var fehler = new List<string>();
+        // je Dungeon: wie viele Texte und wie viele Tafeln
+        (int[] Texte, int[] Tafeln) Lauf(int s, int a, bool nurHauptweg, bool alt)
+        {
+            g.Neu();
+            var (texte, tafeln) = (new int[11], new int[11]);
+            for (var n = 1; n <= 10; n++)
+            {
+                var d = WachtGenerator.Dungeon(s, a, n, Bausteine);
+                var besucht = 0;
+                foreach (var r in Enumerable.Range(0, d.Raeume.Count).Where(r => !nurHauptweg || d.Hauptweg.Contains(r)))
+                {
+                    besucht++;
+                    foreach (var _ in d.Raeume[r].Dinge.Where(x => x.Art == "schnipsel"))
+                    {
+                        tafeln[n]++;
+                        if (g.Naechster(a, alt ? 1 : WachtGeschichte.Fortschritt(n, besucht, d.Raeume.Count)) is not null) { texte[n]++; }
+                    }
+                }
+            }
+            return (texte, tafeln);
+        }
+        for (var s = 1; s <= 20; s++)
+        {
+            for (var a = 0; a < 3; a++)
+            {
+                var alle = g.Alle.Count(x => x.Abschnitt == a);
+                var (t, f) = Lauf(s, a, false, false);
+                var (haupt, _) = Lauf(s, a, true, false);
+                var wo = $"Startzahl {s} Abschnitt {a}: Texte {string.Join(",", t[1..])} Tafeln {string.Join(",", f[1..])}";
+                if (t.Sum() != alle || t.Max() > 3 || t[9] + t[10] == 0 || t[1..].Count(x => x > 0) < 8) { fehler.Add(wo); }
+                if (haupt.Sum() < alle - 2) { fehler.Add($"nur Hauptweg {haupt.Sum()} Texte, {wo}"); }
+                if (f.Sum() - t.Sum() < 10) { fehler.Add("kaum noch Asche, " + wo); }
+            }
+        }
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler));
+        var (frueher, _) = Lauf(1, 0, false, true);
+        Assert.Equal(g.Alle.Count(x => x.Abschnitt == 0), frueher[1..5].Sum());
     }
 
     /// <summary>Jeder Dungeon hat am Ende ein Wachfeuer, und man erreicht es (Generator prueft das wie Tueren und Truhen).</summary>

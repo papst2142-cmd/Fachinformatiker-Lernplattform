@@ -450,10 +450,10 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _tafel.Tasche(_besitz, _welt.AmFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), Controller, () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
     }
 
-    /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; sind alle gelesen, ist er verwittert und gibt ein wenig Asche.</summary>
+    /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; ist hier noch keiner dran, ist er verwittert und gibt ein wenig Asche.</summary>
     private void Schnipsel()
     {
-        _lesen = _geschichte.Naechster(_dungeon.Abschnitt);
+        _lesen = _geschichte.Naechster(_dungeon.Abschnitt, WachtGeschichte.Fortschritt(_dungeon.Nummer, _besucht.Count, _dungeon.Raeume.Count));
         _verwittert = _lesen is null;
         if (_verwittert) { _besitz.AscheDazu(5); }
         _laeuft = false;

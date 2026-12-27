@@ -2,8 +2,9 @@ namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>
 /// Story-Schnipsel (Schritt 7, <c>daten/wacht_schnipsel.json</c>): Sammelstuecke, die die Geschichte langsam aufklaeren. Je Lauf kommt jeder
-/// hoechstens einmal, und zwar in der Reihenfolge der Datei (sonst kaeme das Ende vor dem Anfang). Sind die Schnipsel des Abschnitts alle gelesen,
-/// ist die Schrift verwittert (<see cref="Naechster"/> = null).
+/// hoechstens einmal, und zwar in der Reihenfolge der Datei (sonst kaeme das Ende vor dem Anfang). In einem Abschnitt liegen rund viermal so viele
+/// Tafeln wie Texte: die Texte verteilen sich gleichmaessig ueber alle zehn Dungeons (<see cref="Frei"/>), auf den Tafeln dazwischen ist die Schrift
+/// verwittert (<see cref="Naechster"/> = null). Bis Testprogramm 6 kam auf jeder Tafel ein Text, und nach zwei Dungeons war alles gelesen (ARK-81 L4).
 /// </summary>
 public sealed class WachtGeschichte(IReadOnlyList<WachtGeschichte.Schnipsel> alle)
 {
@@ -25,11 +26,25 @@ public sealed class WachtGeschichte(IReadOnlyList<WachtGeschichte.Schnipsel> all
         return new WachtGeschichte(d.Schnipsel);
     }
 
-    /// <summary>Den naechsten ungelesenen Schnipsel des Abschnitts nehmen (und als gelesen merken).</summary>
-    public Schnipsel? Naechster(int abschnitt)
+    /// <summary>
+    /// Wie viele Texte eines Abschnitts bis zu diesem Punkt gelesen sein duerfen: der erste sofort, der letzte kurz vor dem Boss. Wer Tafeln
+    /// auslaesst, holt den Text an der naechsten Tafel nach.
+    /// </summary>
+    /// <param name="texte">Texte des Abschnitts.</param>
+    /// <param name="fortschritt">0 = erster Raum des Abschnitts, 1 = Ende von Dungeon 10.</param>
+    public static int Frei(int texte, double fortschritt) => Math.Clamp(1 + (int)(Math.Clamp(fortschritt, 0, 1) * texte), 0, texte);
+
+    /// <summary>Wie weit der Held im Abschnitt ist: Dungeon 1 bis 10, darin der Anteil der besuchten Raeume.</summary>
+    public static double Fortschritt(int dungeon, int besucht, int raeume) => (dungeon - 1 + ((besucht - 1) / (double)raeume)) / 10;
+
+    /// <summary>Den naechsten ungelesenen Schnipsel des Abschnitts nehmen (und als gelesen merken), wenn er an dieser Stelle schon frei ist.</summary>
+    public Schnipsel? Naechster(int abschnitt, double fortschritt)
     {
-        var s = alle.FirstOrDefault(x => x.Abschnitt == abschnitt && !_gelesen.Contains(x.Id));
-        if (s is not null) { _gelesen.Add(s.Id); }
+        var texte = alle.Where(x => x.Abschnitt == abschnitt).ToList();
+        var gelesen = texte.Count(x => _gelesen.Contains(x.Id));
+        if (gelesen >= Frei(texte.Count, fortschritt)) { return null; }
+        var s = texte.First(x => !_gelesen.Contains(x.Id));
+        _gelesen.Add(s.Id);
         return s;
     }
 
