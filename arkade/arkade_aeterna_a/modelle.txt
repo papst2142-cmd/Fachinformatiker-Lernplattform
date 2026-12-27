@@ -1,7 +1,7 @@
 MODELL lager1 dreiecke=596
-MODELL lager2 dreiecke=784
+MODELL lager2 dreiecke=964
 MODELL zelt dreiecke=138
-MODELL holzfaeller dreiecke=174
+MODELL holzfaeller dreiecke=762
 MODELL steinbruch dreiecke=168
 MODELL sammler dreiecke=128
 MODELL fischer dreiecke=226

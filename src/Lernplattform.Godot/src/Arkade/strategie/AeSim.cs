@@ -2409,6 +2409,7 @@ public sealed class AeSim
         g.Takt = gross ? W.BallisteTakt : 1.6f;
         w.Leben -= gross ? W.BallisteSchaden : 12;
         Zaehlen($"Schuss {g.Art}", 1);
+        Statistik[$"Weite {g.Art}"] = Mathf.Max(Statistik.GetValueOrDefault($"Weite {g.Art}"), Flach(w.Pos, g.Pos));
         g.Dreh = gross ? Mathf.Atan2(-(w.Pos.X - g.Pos.X), -(w.Pos.Z - g.Pos.Z)) : g.Dreh;
         GebaeudeGeaendert |= gross;
         Effekte.Add(new(g.Pos + new Vector3(0, gross ? 1.8f : 4.5f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.2f, 0));

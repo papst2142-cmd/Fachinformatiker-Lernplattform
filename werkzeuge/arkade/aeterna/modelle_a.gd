@@ -86,11 +86,14 @@ static func blockhaus(b: Bau, t: Transform3D, dach := Color(0.42, 0.25, 0.16)) -
 			b.glied(t * Vector3(s * 2.4, 0.42 + l * 0.45, -2.2), t * Vector3(s * 2.4, 0.42 + l * 0.45, 2.2), 0.22, 0.22, HOLZ_H.darkened(0.06 * ((l + 1) % 2)), 5)
 	var m := t * Vector3(0, 2.6, 0)
 	for s in [-1.0, 1.0]:
-		b.viereck(t * Vector3(-2.9, 2.4, s * 2.5), t * Vector3(2.9, 2.4, s * 2.5), t * Vector3(2.9, 4.0, 0), t * Vector3(-2.9, 4.0, 0), dach.darkened(0.1 if s > 0 else 0.0), 0.0, 0.0, m)
 		b.dreieck(t * Vector3(s * 2.4, 2.4, -2.2), t * Vector3(s * 2.4, 2.4, 2.2), t * Vector3(s * 2.4, 3.8, 0), HOLZ_H, 0.0, 0.0, m)
-	b.quader(tf(t, Vector3(0, 0.9, 2.15), Vector3.ONE), Vector3(1.0, 1.7, 0.12), Color(0.25, 0.17, 0.1))
-	for s in [-1.0, 1.0]:
-		b.quader(tf(t, Vector3(s * 1.5, 1.3, 2.17), Vector3.ONE), Vector3(0.6, 0.5, 0.06), Color(1.0, 0.78, 0.4), 2.5)
+	schindeln(b, t * Transform3D(Basis(Vector3.UP, PI / 2)), 2.5, 2.9, 2.4, 4.0, dach)
+	# Tuer und Fenster auf beiden Seiten: die Grundstellung der Kamera sieht sonst nur die blanke Rueckwand
+	for v in [-1.0, 1.0]:
+		b.quader(tf(t, Vector3(0, 0.9, v * 2.2), Vector3.ONE), Vector3(1.0, 1.7, 0.12), Color(0.25, 0.17, 0.1))
+		for s in [-1.0, 1.0]:
+			b.quader(tf(t, Vector3(s * 1.5, 1.3, v * 2.21), Vector3.ONE), Vector3(0.74, 0.64, 0.06), HOLZ_D)
+			b.quader(tf(t, Vector3(s * 1.5, 1.3, v * 2.24), Vector3.ONE), Vector3(0.6, 0.5, 0.06), Color(1.0, 0.78, 0.4), 2.5)
 	b.glied(t * Vector3(2.2, 2.0, 2.0), t * Vector3(2.2, 6.0, 2.0), 0.05, 0.04, HOLZ_D, 4)
 	b.viereck(t * Vector3(2.2, 5.9, 2.0), t * Vector3(3.4, 5.7, 2.0), t * Vector3(3.4, 5.1, 2.0), t * Vector3(2.2, 5.2, 2.0), Color(0.15, 0.45, 0.75))
 
@@ -107,12 +110,10 @@ static func zelt_geb(b: Bau) -> void:
 	kiste(b, tp(Vector3(1.7, 0, 1.2), 0.4, 0.5))
 
 static func holzfaeller(b: Bau) -> void:
-	var t := Transform3D.IDENTITY
-	b.quader(tf(t, Vector3(0, 1.0, 0), Vector3.ONE), Vector3(2.6, 2.0, 2.2), HOLZ_H.darkened(0.1))
-	var m := Vector3(0, 2.0, 0)
-	for s in [-1.0, 1.0]:
-		b.viereck(Vector3(-1.5, 1.9, s * 1.4), Vector3(1.5, 1.9, s * 1.4), Vector3(1.5, 3.0, 0), Vector3(-1.5, 3.0, 0), Color(0.4, 0.3, 0.2), 0.0, 0.0, m)
-		b.dreieck(Vector3(s * 1.3, 2.0, -1.1), Vector3(s * 1.3, 2.0, 1.1), Vector3(s * 1.3, 2.95, 0), HOLZ_H, 0.0, 0.0, m)
+	# Blockhuette mit Schindeldach, Tuer zur Kamera
+	var t := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	blockwaende(b, t, 1.25, 1.0, 1.85, 2.9)
+	schindeln(b, t, 1.6, 1.4, 1.8, 3.05, Color(0.4, 0.3, 0.2))
 	b.zyl(tp(Vector3(2.2, 0, 0.6)), 0.35, 0.35, 0.5, 7, HOLZ_H, 0.0, 0.0, true, Color(0.75, 0.6, 0.42))
 	b.glied(Vector3(2.2, 0.5, 0.6), Vector3(2.4, 1.1, 0.7), 0.03, 0.03, HOLZ_D, 4)
 	b.quader(tp(Vector3(2.42, 1.12, 0.72)), Vector3(0.1, 0.12, 0.26), Color(0.55, 0.55, 0.6), 0.0, 0.6)

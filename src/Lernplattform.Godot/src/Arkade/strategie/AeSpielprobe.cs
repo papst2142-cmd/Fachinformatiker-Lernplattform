@@ -528,9 +528,9 @@ public sealed partial class AeSpielprobe : Node
         var echse = new Wesen { Id = 90001, Art = WesenArt.Echse, Pos = Sim.Wege.Naechster(Sim.Karte.Auf(bo + new Vector3(0, 0, -18))), Leben = 1000 };
         Sim.S.Wesen.Add(echse);
         Sim.Statistik.Clear();
-        var weit = 0f;
-        await Warten(() => Sim.Statistik.ContainsKey("Schuss Balliste") && (weit = AeSim.Flach(echse.Pos, bo)) > 0, 12);
-        Pruefen("Balliste schiesst weiter als der Wachturm (15 m)", weit > 15 && echse.Leben <= 1000 - Sim.W.BallisteSchaden, $"erster Schuss auf {weit:0} m, Leben 1000 -> {echse.Leben:0}");
+        await Warten(() => Sim.Statistik.ContainsKey("Schuss Balliste"), 12);
+        var weit = Sim.Statistik.GetValueOrDefault("Weite Balliste"); // im Rechenschritt des Schusses gemessen, das Bild danach ist schon Schritte weiter
+        Pruefen("Balliste schiesst weiter als der Wachturm (15 m)", weit > 15.5f && echse.Leben <= 1000 - Sim.W.BallisteSchaden, $"erster Schuss auf {weit:0.0} m, Leben 1000 -> {echse.Leben:0}");
         Sim.S.Wesen.Remove(echse);
         Engine.TimeScale = 1;
         if (!_gegen && _aus.Length > 0)
