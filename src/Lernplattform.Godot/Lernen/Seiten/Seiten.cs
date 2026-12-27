@@ -90,6 +90,9 @@ internal sealed class Seitenwahl
         _beenden = beenden;
         _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
         _rahmen.Oeffnen += Zeige;
+        Core.Diagnose.Haenger.Seite(id);
+        // wie MainView der App mit dem ersten Bild: Startzeile der Leistungsmessung, Bindung an das Hauptfenster
+        _rahmen.Ready += () => Programm.Diagnosedienst.Verbinden(_rahmen);
         Gezeigt(seite, false, null);
         return _rahmen;
     }
@@ -109,15 +112,38 @@ internal sealed class Seitenwahl
         }
         var fachbereich = Core.Inhalte.Fachbereiche.Alle.Contains(id) ? id : null;
         var ziel = fachbereich is null ? id : "cards";
-        var seite = Holen(ziel, out var gebaut);
-        if (seite is null)
+        var vorher = Aktuell;
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        // wie MainView.Zeige der App (Phase 5 W2, BE8): Vorgang fuer die Haenger-Diagnose, solange die Seite gebaut wird
+        var vorgang = Core.Diagnose.Haenger.Vorgang("seite:" + ziel);
+        try
         {
-            GD.Print("SEITEN fehlt " + ziel);
-            return;
+            var seite = Holen(ziel, out var gebaut);
+            if (seite is null)
+            {
+                GD.Print("SEITEN fehlt " + ziel);
+                return;
+            }
+            Aktuell = ziel;
+            _rahmen.SeiteSetzen(seite, KopfBreit(ziel), ziel, KopfSchmal(ziel));
+            Gezeigt(seite, gebaut, fachbereich);
         }
-        Aktuell = ziel;
-        _rahmen.SeiteSetzen(seite, KopfBreit(ziel), ziel, KopfSchmal(ziel));
-        Gezeigt(seite, gebaut, fachbereich);
+        finally
+        {
+            Core.Diagnose.Haenger.Vorgang(vorgang);
+        }
+        Core.Diagnose.Haenger.Seite(ziel);
+        if (Programm.Diagnosedienst.Messung.Aktiv)
+        {
+            // Leistungsmessung: Seitenwechsel bis die Seite gezeichnet ist (messart 2); ohne Messung wartet nichts
+            _ = SeiteGezeichnetAsync(_rahmen, vorher, ziel, uhr);
+        }
+    }
+
+    private static async Task SeiteGezeichnetAsync(Node rahmen, string vorher, string ziel, System.Diagnostics.Stopwatch uhr)
+    {
+        await rahmen.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Programm.Diagnosedienst.Seite(vorher, ziel, uhr.Elapsed.TotalMilliseconds);
     }
 
     /// <summary>Nach dem Zeigen wie MainView.Zeige der App (Auffrischen, Fokus).</summary>

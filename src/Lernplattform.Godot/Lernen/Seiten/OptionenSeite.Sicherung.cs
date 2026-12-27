@@ -1,7 +1,6 @@
 using System.Globalization;
 using Godot;
 using Lernplattform.Core.Daten;
-using Lernplattform.Core.Hilfe;
 using Lernplattform.Core.Texte;
 using Lernplattform.Programm;
 using Update = Lernplattform.Aktualisierung.Aktualisierung;
@@ -27,7 +26,6 @@ internal sealed partial class OptionenSeite
     private Button? _uebernehmen;
     private Label? _uebernahmeGrund;
     private bool _sicherungLaeuft;
-    private bool _vergleichLaeuft;
 
     private Control SicherungKarte()
     {
@@ -584,34 +582,8 @@ internal sealed partial class OptionenSeite
     /// </summary>
     private async Task AusbildungVergleichenAsync()
     {
-        if (_vergleichLaeuft || Zustand.Einstellungen.NurAnzeige)
-        {
-            return;
-        }
-        _vergleichLaeuft = true;
-        try
-        {
-            var gespeichert = await Task.Run(() => Core.Pruefung.Ausbildung.Gespeichert(Zustand.Schreiber));
-            if (gespeichert is null || !AusbildungFrage.VonAnderswo(gespeichert, Zustand.Werte)
-                || !Zustand.Aendere(w => AusbildungFrage.Merken(w, gespeichert)))
-            {
-                return;
-            }
-            if (AusbildungFrage.WarnungNoetig(gespeichert, Zustand.Werte))
-            {
-                var antwort = await Dialoge.Zeigen(this, _p, RundgangTexte.WarnungTitel,
-                    new LernText(AusbildungFrage.WarnungText(gespeichert), AppStil.Normal, false, AppStil.F(_p, "text")), [RundgangTexte.Ja, RundgangTexte.Nein]);
-                if (AusbildungFrage.WarnungAntwort(antwort, gespeichert) is { } aenderung && !Zustand.Aendere(aenderung))
-                {
-                    await Dialoge.Zeigen(this, _p, Optionen.SpeichernFehlgeschlagenTitel, Optionen.SpeichernFehlgeschlagen, [Dialoge.Ok]);
-                }
-            }
-            RahmenplanNeu();
-        }
-        finally
-        {
-            _vergleichLaeuft = false;
-        }
+        await AusbildungAblauf.VergleichenAsync(this, _p);
+        RahmenplanNeu();
     }
 
     private static void NurProtokoll(Action schritt)

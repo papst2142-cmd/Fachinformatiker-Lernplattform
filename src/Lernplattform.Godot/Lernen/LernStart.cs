@@ -231,7 +231,7 @@ public partial class LernStart : Control
                 spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
         }
-        else if (messen || _args.Contains("--lernen") || LayoutProbe)
+        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -241,6 +241,12 @@ public partial class LernStart : Control
             Callable.From(LernEingabeProbe).CallDeferred();
         }
         await getippt.Task;
+        // U1-4 (EE-W34): das Programm ohne Probe-Schalter oeffnet den Lernteil wie das Fenster der App (LernStart.Hauptweg.cs)
+        if (HauptwegGewuenscht(programm))
+        {
+            await HauptwegZeigen();
+            return;
+        }
         var tipp = SeitStart;
         var daten = await laden;
         _messung["daten_ms"] = Ms(daten.LadenMs);

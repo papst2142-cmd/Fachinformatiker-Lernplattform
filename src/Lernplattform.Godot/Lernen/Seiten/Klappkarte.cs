@@ -29,8 +29,9 @@ internal sealed partial class Klappkarte : VBoxContainer
     private readonly TextureRect _pfeil;
     private readonly Label _zustand;
     private readonly MarginContainer _koerper;
+    private Func<Control>? _bauen;
 
-    private Klappkarte(Palette p, bool gruppe, string titel, Control texte, Control inhalt, string akzent)
+    private Klappkarte(Palette p, bool gruppe, string titel, Control texte, Control? inhalt, string akzent)
     {
         (_p, _gruppe, _titel) = (p, gruppe, titel);
         _akzent = AppStil.F(p, akzent);
@@ -94,8 +95,11 @@ internal sealed partial class Klappkarte : VBoxContainer
         _koerper = new MarginContainer { Visible = false };
         _koerper.AddThemeConstantOverride("margin_top", gruppe ? 10 : 12);
         _koerper.AddThemeConstantOverride("margin_bottom", gruppe ? 4 : 0);
-        inhalt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _koerper.AddChild(inhalt);
+        if (inhalt is not null)
+        {
+            inhalt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _koerper.AddChild(inhalt);
+        }
         if (gruppe)
         {
             AddChild(_kopf);
@@ -116,7 +120,7 @@ internal sealed partial class Klappkarte : VBoxContainer
     }
 
     /// <summary>Klappkarte eines Bereichs (Titel in Grossbuchstaben, Kurzzeile darunter).</summary>
-    public static Klappkarte Bauen(Palette p, string titel, Label? unter, Control inhalt, string akzent)
+    public static Klappkarte Bauen(Palette p, string titel, Label? unter, Control? inhalt, string akzent)
     {
         var texte = new VBoxContainer();
         texte.AddThemeConstantOverride("separation", 2);
@@ -127,6 +131,20 @@ internal sealed partial class Klappkarte : VBoxContainer
         }
         return new Klappkarte(p, false, titel, texte, inhalt, akzent);
     }
+
+    /// <summary>
+    /// Wie oben, der Inhalt wird aber erst beim ersten Aufklappen gebaut (U4, EE-W34: die Optionen-Seite baute alle Karten sofort und
+    /// haengte alle Knoten in den Baum, Messpunkt seite_settings rot). Zugeklappt kostet die Karte nur ihren Kopf.
+    /// </summary>
+    public static Klappkarte Bauen(Palette p, string titel, Label? unter, Func<Control> inhaltBauen, string akzent)
+    {
+        var karte = Bauen(p, titel, unter, (Control?)null, akzent);
+        karte._bauen = inhaltBauen;
+        return karte;
+    }
+
+    /// <summary>true, sobald der Inhalt gebaut ist (Proben).</summary>
+    public bool Gebaut => _bauen is null;
 
     /// <summary>Gruppe der Optionen (Titel wie gegeben, darunter die Namen der Karten).</summary>
     public static Klappkarte Gruppe(Palette p, string titel, string unter, Control inhalt, string akzent)
@@ -152,6 +170,13 @@ internal sealed partial class Klappkarte : VBoxContainer
             if (_koerper.Visible == value)
             {
                 return;
+            }
+            if (value && _bauen is { } bauen)
+            {
+                _bauen = null;
+                var inhalt = bauen();
+                inhalt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                _koerper.AddChild(inhalt);
             }
             _koerper.Visible = value;
             Zeigen();

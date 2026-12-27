@@ -75,7 +75,7 @@ internal sealed partial class OptionenSeite : ScrollContainer
         var karten = AppStil.Stapel(10);
         foreach (var bereich in gruppe)
         {
-            karten.AddChild(Bereich(bereich, Inhalt(bereich)));
+            karten.AddChild(Bereich(bereich, () => Inhalt(bereich)));
         }
         var gruppenKlappe = Klappkarte.Gruppe(_p, titel, string.Join(" · ", gruppe.Select(b => b.Titel)), karten, Optionen.GruppenFarben[titel]);
         foreach (var bereich in gruppe)
@@ -105,7 +105,7 @@ internal sealed partial class OptionenSeite : ScrollContainer
     }
 
     /// <summary>Klappkarte eines Bereichs mit Kurzzeile (Updates: mit der Version).</summary>
-    private Klappkarte Bereich(OptionenBereich bereich, Control inhalt)
+    private Klappkarte Bereich(OptionenBereich bereich, Func<Control> inhalt)
     {
         var kurz = Optionen.Kurzzeile(bereich);
         if (bereich.Id == Optionen.Updates)
