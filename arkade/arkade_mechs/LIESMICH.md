@@ -1,8 +1,10 @@
 # Arkade: Mech-Spiel "Schweiss, Stahl und Mechs" (Reihe MX)
-Reines Godot-4.8-Projekt (GDScript), Stand Testprogramm 1d (MX-5d). Einzelprojekt, nicht in die Lernplattform eingebunden.
-- Inhalt: Werkstatt, Scout, Bastion, Titan, vier Unterteile, drei Kaempfe, Sicht per Taste, Bestenliste.
-- Regeln und Werte: `daten.gd`; Mech: `bau.gd`, `mechbau.gd`, `chassis.gd`, `entwurf.gd`, `mech.gd`; Kampf: `kampf.gd`, `ki.gd`, `bot.gd`, `arena.gd`, `eff.gd`; Anzeige: `hud.gd`, `cockpit.gd`, `stil.gd`, `menue.gd`; Werkstatt: `hangar.gd`; Spielstand: `stand.gd`.
-- Werkzeuge in `werkzeug/`: `einrichten.sh` (neuer Container), `chk.sh` (uebersetzen), `pruefen.sh` (alle Pruefungen, je mit Gegenprobe), `g.sh <probe>` und `r3.sh <szene>` (Bilder), `export.sh <nummer>` (Windows-ZIP), `wine.sh <nummer>` (Windows-Fassung starten, spielen, beenden).
-- Kamera: Masse in `Kampf.KAM`, ausgemessen mit `sichttest <bauten> [wert=zahl] [irre]`, geprueft mit `pruefen.sh sicht sicht2 sichtalt`.
-- Proben: Kopf von `probe.gd`; Bildszenen: `bilder3.gd` (modular: `umbau`, Griffe: `griff`).
-- Lizenzen: `LIZENZEN.txt` und `schrift/OFL.txt`, liegen auch der ZIP bei. Klaenge erzeugt `werkzeug/klang.py`.
+Spiel in GDScript auf der gemeinsamen Arkade-Grundlage (Weisung MX-W19), Stand Testprogramm 2 (MX-7). Laeuft als Paket im Arkade-Wirt, nicht in die Lernplattform eingebunden.
+- Grundlage: `start.tscn` haengt an `src/Lernplattform.Godot/src/Arkade/mechs/MechSpiel.cs` (im Spiel `wirt`): Eingabe, Touch-Sticks und -Knoepfe, Ton, Bestenliste, Uhr, Ende. `ArkadeEingabe`, `ArkadeGeraet`, `ArkadeTouch*` nur unveraendert uebernehmen (ARK-84).
+- Inhalt: Werkstatt, zehn Mechs (Scout, Bastion, Titan, Viper, Specter, Atlas, Spider, Crusher, Phantom, Aegis), fuenf Unterteile (Schweber nur Aegis), zehn Gegner, Sicht per Taste, Bestenliste.
+- Regeln und Werte: `daten.gd`; Mech: `bau.gd`, `mechbau.gd`, `chassis.gd`, `entwurf.gd`, `mech.gd`; Kampf: `kampf.gd`, `ki.gd`, `bot.gd`, `arena.gd`, `eff.gd`; Anzeige und Bildschirmknoepfe: `hud.gd`, `cockpit.gd`, `stil.gd`, `menue.gd`; Werkstatt: `hangar.gd`; Spielstand: `stand.gd`.
+- Werkzeuge in `werkzeug/`: `einrichten.sh` (neuer Container), `chk.sh` (uebersetzen, `NEU=1` nach C#-Aenderungen), `pruefen.sh` (alle Pruefungen, je mit Gegenprobe; `gruppe@NAME=wert` teilt lange Gruppen), `export.sh <nummer>` (Windows-ZIP ueber `werkzeuge/arkade/arkade.sh`), `wine.sh <nummer>` (Windows-Fassung pruefen, starten, spielen, beenden).
+- Mit `--mx <probe>` (Pruefungen, Messungen, Bilder) wird die Bestenliste weder geladen noch gespeichert.
+- Kamera: Masse in `Kampf.KAM`, ausgemessen mit `sichttest <bauten> [wert=zahl]`, geprueft mit `sicht` bis `sicht4` (schlechtester Blick 50 %, 95 von 100 mindestens 75 %, eigener Mech im Bild).
+- Bestenliste: `GRENZE`, `PLATZ1`, `BESTBAU` in `daten.gd`. Nach jeder Aenderung an Waffen, Gegnern oder Abstaenden `pruefen.sh liste liste2`; rot = neu messen (`bestbau <gegner> beste 300`, dann `kreuz`).
+- Lizenzen: `LIZENZEN.txt` und `schrift/OFL.txt`, liegen auch der ZIP bei. Klaenge erzeugt `werkzeug/klang.py`. Anleitung in der ZIP: `werkzeuge/arkade/windows/arkade_mechs/LIESMICH.txt`.
