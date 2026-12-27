@@ -59,8 +59,8 @@ public sealed partial class WachtSchatten : MultiMeshInstance3D
     }
 
     /// <summary>
-    /// Koerper einer Figur aus ihren Ecken in der Ruhelage (Knochen, an dem die Ecke haengt, und Lage im Raum des Skeletts): je Glied der Kasten, der 96
-    /// Prozent seiner Ecken fasst, laengs seiner laengsten Seite.
+    /// Koerper einer Figur aus ihren Ecken in der Ruhelage (Knochen, an dem die Ecke haengt, und Lage im Raum des Skeletts): je Glied einer, laengs der
+    /// Richtung, in der es am laengsten ist. Hoerner bekommen je zwei eigene, sonst wuerfe der Kopf einen Klotz mit ihnen.
     /// </summary>
     public static Teil[] Vermessen(Skeleton3D sk, IEnumerable<(int Knochen, Vector3 Ort)> ecken)
     {
@@ -69,20 +69,46 @@ public sealed partial class WachtSchatten : MultiMeshInstance3D
         {
             for (glied[b] = b; glied[b] >= 0 && !Glieder.Contains(sk.GetBoneName(glied[b])); glied[b] = sk.GetBoneParent(glied[b])) { }
         }
+        var kopf = sk.FindBone("Head");
         var teile = new List<Teil>();
-        foreach (var g in ecken.Where(e => glied[e.Knochen] >= 0).GroupBy(e => glied[e.Knochen]))
+        foreach (var g in ecken.Where(e => glied[e.Knochen] >= 0).GroupBy(e => (Glied: glied[e.Knochen], Horn: glied[e.Knochen] == kopf && WachtBossGestalt.Horn(e.Ort) ? MathF.Sign(e.Ort.X) : 0)))
         {
-            var hinein = sk.GetBoneGlobalRest(g.Key).AffineInverse();
+            var hinein = sk.GetBoneGlobalRest(g.Key.Glied).AffineInverse();
             var orte = g.Select(e => hinein * e.Ort).ToArray();
-            var (von, bis) = (Vector3.Zero, Vector3.Zero);
-            for (var achse = 0; achse < 3; achse++)
-            {
-                var werte = orte.Select(o => o[achse]).Order().ToArray();
-                (von[achse], bis[achse]) = (werte[(int)(werte.Length * 0.02f)], werte[(int)((werte.Length - 1) * 0.98f)]);
-            }
-            teile.Add(new Teil(g.Key, Kasten(new Aabb(von, bis - von))));
+            if (g.Key.Horn == 0) { teile.Add(new Teil(g.Key.Glied, Anpassen(orte))); continue; }
+            // das gebogene Horn in der Mitte geteilt, die Haelften ueberlappen etwas
+            var ganz = Anpassen(orte).AffineInverse();
+            teile.Add(new Teil(g.Key.Glied, Anpassen([.. orte.Where(o => (ganz * o).Y < 0.4f)])));
+            teile.Add(new Teil(g.Key.Glied, Anpassen([.. orte.Where(o => (ganz * o).Y > -0.4f)])));
         }
         return [.. teile];
+    }
+
+    /// <summary>
+    /// Einheitskoerper so gedreht und gestreckt, dass er diese Ecken nachbildet: laengs der Richtung mit der groessten Streuung, quer dazu so dick wie die
+    /// Ecken im Mittel stehen (einzelne Ausreisser wie Schulteransatz oder Finger blaehen ihn nicht auf).
+    /// </summary>
+    private static Transform3D Anpassen(Vector3[] orte)
+    {
+        var mitte = orte.Aggregate(Vector3.Zero, (a, o) => a + o) / orte.Length;
+        float Streuung(Vector3 a, Vector3 b) => orte.Sum(o => (o - mitte).Dot(a) * (o - mitte).Dot(b)) / orte.Length;
+        var laengs = new Vector3(0.5f, 0.7f, 0.5f).Normalized();
+        for (var i = 0; i < 40; i++)
+        {
+            var neu = new Vector3(Streuung(Vector3.Right, laengs), Streuung(Vector3.Up, laengs), Streuung(Vector3.Back, laengs));
+            if (neu.IsZeroApprox()) { break; }
+            laengs = neu.Normalized();
+        }
+        var (u, v) = (laengs.Cross(MathF.Abs(laengs.X) < 0.7f ? Vector3.Right : Vector3.Up).Normalized(), Vector3.Zero);
+        v = laengs.Cross(u);
+        var dreh = 0.5f * MathF.Atan2(2 * Streuung(u, v), Streuung(u, u) - Streuung(v, v));
+        var z = (u * MathF.Cos(dreh)) + (v * MathF.Sin(dreh));
+        var x = laengs.Cross(z);
+        var werte = orte.Select(o => (o - mitte).Dot(laengs)).Order().ToArray();
+        var (von, bis) = (werte[(int)(werte.Length * 0.02f)], werte[(int)((werte.Length - 1) * 0.98f)]);
+        // Ecken auf einem Rohr vom Halbmesser r streuen je Querrichtung um r / Wurzel 2
+        float Dick(Vector3 a) => MathF.Max(0.01f, MathF.Sqrt(2 * Streuung(a, a)));
+        return new Transform3D(new Basis(x * Dick(x), laengs * MathF.Max(0.01f, (bis - von) / 2), z * Dick(z)), mitte + (laengs * ((von + bis) / 2)));
     }
 
     /// <summary>Der Einheitskoerper fuellt diesen Kasten, laengs dessen laengster Seite.</summary>

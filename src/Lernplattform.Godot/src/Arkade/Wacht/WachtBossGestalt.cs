@@ -507,7 +507,7 @@ public static class WachtBossGestalt
     private static Func<Vector3, Vector3> Achse(Vector3 mitte) => p => new Vector3(mitte.X, p.Y, mitte.Z);
 
     /// <summary>Hoerner des Aschlings (Lage im Modell): sie wachsen seitlich aus dem Schaedel, ab 1,82 m Hoehe und 0,125 m neben der Mitte.</summary>
-    private static bool Horn(Vector3 p) => p.Y > 1.95f || (p.Y > 1.82f && MathF.Abs(p.X) > 0.125f);
+    public static bool Horn(Vector3 p) => p.Y > 1.95f || (p.Y > 1.82f && MathF.Abs(p.X) > 0.125f);
 
     private static readonly string[] Rumpf = ["pelvis", "spine_01", "spine_02", "spine_03"];
     private static readonly string[] Beine = ["thigh_l", "thigh_r", "calf_l", "calf_r"];
