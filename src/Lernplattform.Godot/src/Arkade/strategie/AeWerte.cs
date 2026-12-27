@@ -80,6 +80,15 @@ public sealed class AeWerte
     public float LichtRadiusVorposten { get; set; } = 6;
     public float LichtBrennt { get; set; } = 4;
     public float RissVersiegeln { get; set; } = 8;
+
+    // Nico TP1 (27.12.2026): Risse mit Kaempfern zerstoeren. Leben, Heilen (je Sekunde, erst nach so vielen Sekunden ohne Treffer),
+    // Abwehr: so viele Schatten-Echsen alle so viele Sekunden, solange angegriffen wird (die erste Gruppe nach RissAbwehrErste)
+    public float RissLeben { get; set; } = 450;
+    public float RissHeilen { get; set; } = 3;
+    public float RissHeilenNach { get; set; } = 6;
+    public float RissAbwehrTakt { get; set; } = 16;
+    public float RissAbwehrErste { get; set; } = 3;
+    public int RissAbwehrAnzahl { get; set; } = 2;
     public float AhnensteinKristallSekunden { get; set; } = 30;
     public float TraegerLast { get; set; } = 5;
     public float LesenSekunden { get; set; } = 10;

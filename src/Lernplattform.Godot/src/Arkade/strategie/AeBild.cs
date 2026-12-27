@@ -751,7 +751,9 @@ public sealed partial class AeBild : Node3D
             if (!riss.Versiegelt)
             {
                 var dreh = Mathf.Atan2(-(AeKarte.Lager.X - riss.Pos.X), -(AeKarte.Lager.Z - riss.Pos.Z)) + Mathf.Pi;
-                s.Dazu(Arrays("riss"), new Transform3D(new Basis(Vector3.Up, dreh), riss.Pos), 1);
+                // Nico TP1: ein angeschlagener Riss wird sichtbar kleiner (Stufe 10 = heil, 1 = fast zu)
+                var gr = 0.45f + (0.055f * _sim.RissStufe(riss));
+                s.Dazu(Arrays("riss"), new Transform3D(new Basis(Vector3.Up, dreh).Scaled(new Vector3(gr, 0.6f + (0.4f * gr), gr)), riss.Pos), 1);
             }
         }
         _ = nacht;

@@ -31,6 +31,7 @@ public sealed partial class AeTon : Node
         ("held_faellt", 180, 0.6f, "fallen"),
         ("versiegelt", 300, 0.9f, "glocke"),
         ("riss", 90, 0.9f, "brumm"),
+        ("riss_abwehr", 75, 0.7f, "brumm"),
         ("obelisk", 220, 2.4f, "glocke"),
         ("treffer", 150, 0.08f, "holz"),
     ];

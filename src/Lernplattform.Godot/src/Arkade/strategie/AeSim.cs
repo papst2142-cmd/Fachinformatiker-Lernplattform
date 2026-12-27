@@ -4,7 +4,7 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
-public enum Tun { Steht, Geht, Sammelt, Baut, Traegt, Kaempft, Liest, Fischt, Flieht }
+public enum Tun { Steht, Geht, Sammelt, Baut, Traegt, Kaempft, Liest, Fischt, Flieht, Zerstoert }
 
 public sealed class Person
 {
@@ -100,6 +100,13 @@ public sealed class Riss
 
     /// <summary>Hat in der laufenden Nacht ein Leuchtfeuer (Osten) bzw. der Ahnenstein (Westen) den Riss bewacht? Dann ist er am Morgen zu.</summary>
     public bool Bewacht { get; set; }
+
+    /// <summary>Nico TP1 (27.12.2026): Risse lassen sich mit Kaempfern zerstoeren. Bei 0 ist der Riss versiegelt.</summary>
+    public float Leben { get; set; }
+
+    /// <summary>Sekunden seit dem letzten Treffer (heilt erst danach) und bis zur naechsten Abwehr-Welle.</summary>
+    public float SeitTreffer { get; set; } = 99;
+    public float Abwehr { get; set; }
 }
 
 /// <summary>Ein Schuss oder Netz, nur fuer das Bild (lebt kurz).</summary>
@@ -215,8 +222,8 @@ public sealed class AeSim
         var r = new RandomNumberGenerator { Seed = 4711 };
         Quellen(r);
         S.Funde.Add(new Fund { Id = Id(), Name = "Runenstein", Pos = Karte.Auf(AeKarte.Runenstein) });
-        S.Risse.Add(new Riss { Name = "Ost", Pos = Karte.Auf(AeKarte.RissOst) });
-        S.Risse.Add(new Riss { Name = "West", Pos = Karte.Auf(AeKarte.RissWest) });
+        S.Risse.Add(new Riss { Name = "Ost", Pos = Karte.Auf(AeKarte.RissOst), Leben = W.RissLeben });
+        S.Risse.Add(new Riss { Name = "West", Pos = Karte.Auf(AeKarte.RissWest), Leben = W.RissLeben });
         var lager = Bauplan(GebArt.Lager1, AeKarte.Lager, 0, pruefen: false)!;
         lager.Geliefert = [.. W.Gebaeude[GebArt.Lager1].Kosten];
         var l = AeKarte.Landestelle;
@@ -236,6 +243,7 @@ public sealed class AeSim
         Wege.Kreis("golem", AeKarte.Pass, 3.2f);
         FelsenSperren();
         Feldbuch("Ankunft in den Whispering Wilds. Hinter der Schlucht im Norden steht der Obelisk der Wurzeln.");
+        Feldbuch("Nachts kommen Wesen aus zwei Schattenrissen. Kämpfer können einen Riss zerstören; ein Licht, das eine ganze Nacht daneben brennt, versiegelt ihn auch.");
         Backen();
         Sicht(true);
         MorgenSpeichern();
@@ -411,6 +419,9 @@ public sealed class AeSim
 
     public static bool Wache(Beruf b) => b is Beruf.Speer or Beruf.Armbrust;
 
+    /// <summary>Wer einen Schattenriss angreifen kann: Wachen und die drei Forschenden (Arbeiter und Traeger nicht).</summary>
+    public static bool Kaempfer(Beruf b) => Wache(b) || Held(b);
+
     public Person? HeldVon(Beruf b) => S.Leute.Find(p => p.Beruf == b);
 
     public float Hoehe(Vector3 p)
@@ -479,7 +490,8 @@ public sealed class AeSim
 
     public static float Flach(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
-    public bool Verwundbar(Wesen w) => w.Art != WesenArt.Golem || (Tag >= 3 && S.Risse.All(r => r.Versiegelt));
+    // Nico TP1 (27.12.2026): der Golem wird verwundbar, sobald beide Risse zu sind (vorher zusaetzlich erst ab Tag 3; das war im Spiel nicht zu sehen)
+    public bool Verwundbar(Wesen w) => w.Art != WesenArt.Golem || S.Risse.All(r => r.Versiegelt);
 
     public int[] Bedarf(Gebaeude g)
     {
@@ -661,6 +673,14 @@ public sealed class AeSim
 
     private void Entfernen(Gebaeude g)
     {
+        foreach (var p in S.Leute.Where(p => p.Huette == g.Id))
+        {
+            p.Huette = -1;
+            if (p.Tun is Tun.Sammelt or Tun.Fischt)
+            {
+                p.Tun = Tun.Steht;
+            }
+        }
         S.Gebaeude.Remove(g);
         Wege.Weg("g" + g.Id);
         _hindernisseNamen.Remove("g" + g.Id);
@@ -724,9 +744,10 @@ public sealed class AeSim
 
     // ---------------- Befehle
     /// <summary>Befehl an ausgewaehlte Leute: Ziel ist eine Quelle, ein Gebaeude, ein Wesen, ein Fund oder ein Ort.</summary>
-    public void Befehl(IEnumerable<Person> leute, Vector3 ort, Quelle? q = null, Gebaeude? g = null, Wesen? w = null, Fund? f = null)
+    public void Befehl(IEnumerable<Person> leute, Vector3 ort, Quelle? q = null, Gebaeude? g = null, Wesen? w = null, Fund? f = null, Riss? riss = null)
     {
         var liste = leute.Where(p => !p.Umgefallen).ToList();
+        riss = riss is { Versiegelt: false } && !RissAngriffAusFuerProbe ? riss : null;
         var i = 0;
         foreach (var p in liste)
         {
@@ -736,10 +757,23 @@ public sealed class AeSim
             {
                 (p.Tun, p.Ziel) = (Tun.Kaempft, w.Id);
             }
+            else if (riss is not null && Kaempfer(p.Beruf))
+            {
+                // im Kreis um den Riss, damit nicht alle auf einem Punkt stehen
+                var ring = new Vector3(Mathf.Cos(i * 2.4f), 0, Mathf.Sin(i * 2.4f)) * 2.6f;
+                (p.Tun, p.Ziel, p.Halten) = (Tun.Zerstoert, S.Risse.IndexOf(riss), Wege.Naechster(riss.Pos + ring));
+                Gehe(p, p.Halten);
+            }
             else if (f is not null && p.Beruf == Beruf.Professor && !f.Gelesen)
             {
                 (p.Tun, p.Ziel) = (Tun.Liest, f.Id);
                 Gehe(p, f.Pos);
+            }
+            else if (p.Huette >= 0 && Geb(p.Huette) is { } eigene && !(g is not null && g.Fertig && g != eigene && Huette(g.Art) && g.Arbeiter < 0))
+            {
+                // Nico TP1 (27.12.2026): wer einer Huette zugeteilt ist, bleibt dort fest wie bei Siedler. Bauen oder Sammeln anderswo
+                // nimmt ihn nicht weg; er geht zurueck an seine Arbeit. Nur eine andere freie Huette oder Abbrechen loest ihn.
+                ZurHuette(p, eigene);
             }
             else if (q is not null && p.Beruf == Beruf.Arbeiter && q.Menge > 0)
             {
@@ -751,11 +785,9 @@ public sealed class AeSim
                 (p.Tun, p.Ziel) = (Tun.Baut, g.Id);
                 Gehe(p, g.Pos);
             }
-            else if (g is not null && g.Fertig && p.Beruf == Beruf.Arbeiter && Huette(g.Art))
+            else if (g is not null && g.Fertig && p.Beruf == Beruf.Arbeiter && Huette(g.Art) && g.Arbeiter < 0)
             {
-                (p.Tun, p.Huette, p.Ziel) = (g.Art == GebArt.Fischer ? Tun.Fischt : Tun.Sammelt, g.Id, -1);
-                g.Arbeiter = p.Id;
-                Gehe(p, g.Pos);
+                Zuteilen(p, g);
             }
             else
             {
@@ -792,10 +824,59 @@ public sealed class AeSim
             }
             (p.Last, p.Menge) = (null, 0);
         }
-        if (p.Huette >= 0 && Geb(p.Huette) is { } h && h.Arbeiter == p.Id)
+        if (HuetteLoesenFuerProbe && p.Huette >= 0 && Geb(p.Huette) is { } h && h.Arbeiter == p.Id)
         {
+            // alter Stand (TP1): jeder neue Befehl und jede Abwehr loeste den Arbeiter von seiner Huette
             h.Arbeiter = -1;
             p.Huette = -1;
+        }
+    }
+
+    /// <summary>Nur fuer die Gegenproben im echten Spiel (<see cref="AeSpielprobe"/>): alter Stand von TP1.</summary>
+    public bool HuetteLoesenFuerProbe { get; set; }
+
+    public bool RissAngriffAusFuerProbe { get; set; }
+
+    /// <summary>Nur fuer die Vorbereitung der Proben: eine voll belieferte Baustelle fertig stellen.</summary>
+    public void FertigFuerProbe(Gebaeude g) => Fertig(g);
+
+    /// <summary>Arbeiter fest an eine Huette binden (eine alte Huette wird frei).</summary>
+    public void Zuteilen(Person p, Gebaeude g)
+    {
+        if (p.Huette >= 0 && Geb(p.Huette) is { } alt && alt.Arbeiter == p.Id)
+        {
+            alt.Arbeiter = -1;
+        }
+        g.Arbeiter = p.Id;
+        p.Huette = g.Id;
+        ZurHuette(p, g);
+    }
+
+    private void ZurHuette(Person p, Gebaeude h)
+    {
+        (p.Tun, p.Ziel, p.Takt) = (h.Art == GebArt.Fischer ? Tun.Fischt : Tun.Sammelt, -1, 0);
+        Gehe(p, h.Pos);
+    }
+
+    /// <summary>
+    /// Wie bei Siedler: eine fertige Huette ohne Arbeiter holt sich einen freien, der gerade nichts tut. Einer bleibt immer frei zum Bauen.
+    /// </summary>
+    private void HuettenBesetzen()
+    {
+        foreach (var g in S.Gebaeude.Where(g => g.Fertig && Huette(g.Art) && g.Arbeiter < 0))
+        {
+            var frei = S.Leute.Where(p => p.Beruf == Beruf.Arbeiter && !p.Umgefallen && p.Huette < 0).ToList();
+            if (frei.Count < 2)
+            {
+                return;
+            }
+            var wer = frei.Where(p => p.Tun == Tun.Steht).OrderBy(p => Flach(p.Pos, g.Pos)).FirstOrDefault();
+            if (wer is null)
+            {
+                return;
+            }
+            Zuteilen(wer, g);
+            Feldbuch($"{AeOberflaeche.GebName(g.Art)}: ein Arbeiter ist jetzt fest dort.");
         }
     }
 
@@ -980,6 +1061,7 @@ public sealed class AeSim
         Effekte.RemoveAll(e => e.Bis < S.Zeit);
         Ausbilden();
         Spawnen();
+        RisseSchritt();
         foreach (var p in S.Leute.ToList())
         {
             Leute(p);
@@ -994,6 +1076,10 @@ public sealed class AeSim
             GebSchritt(g);
         }
         Quellenschritt();
+        if (!HuetteLoesenFuerProbe && Mathf.PosMod(S.Zeit, 2f) < Schritt)
+        {
+            HuettenBesetzen();
+        }
         Siegel();
         Obelisk();
         Sicht();
@@ -1069,11 +1155,9 @@ public sealed class AeSim
         });
         Ereignisse.Add(new("morgen", Vector3.Zero));
         Protokoll?.Invoke($"MORGEN Tag {Tag} Zeit {S.Zeit:0} Leute {S.Leute.Count} Vorrat {string.Join(",", S.Vorrat)}");
-        if (Tag == 3 && !S.GolemBesiegt)
+        if (Tag >= 2 && !S.GolemBesiegt && S.Risse.Any(r => !r.Versiegelt))
         {
-            Feldbuch(S.Risse.All(r => r.Versiegelt)
-                ? "Die Risse sind versiegelt. Die Runen des Golems am Pass flackern: jetzt ist er verwundbar."
-                : "Der Golem am Pass ist noch unverwundbar, solange ein Schattenriss offen ist.");
+            Feldbuch("Der Golem am Pass ist noch unverwundbar, solange ein Schattenriss offen ist. Kämpfer können einen Riss zerstören.");
         }
         MorgenSpeichern();
     }
@@ -1212,6 +1296,9 @@ public sealed class AeSim
                 break;
             case Tun.Liest:
                 Lesen(p);
+                break;
+            case Tun.Zerstoert:
+                RissAngreifen(p, lw);
                 break;
         }
         // Mut bei null: ins Licht fliehen
@@ -1440,6 +1527,13 @@ public sealed class AeSim
             q = NaechsteQuelle(mitte, art, p.Huette >= 0 ? 20 : 14);
             if (q is null)
             {
+                if (p.Huette >= 0 && Geb(p.Huette) is { } h3)
+                {
+                    // nichts mehr in Reichweite: an der eigenen Huette warten und spaeter wieder schauen (Buesche wachsen nach)
+                    (p.Tun, p.Halten, p.Takt) = (Tun.Geht, Wege.Naechster(h3.Pos + new Vector3(0, 0, W.Gebaeude[h3.Art].Radius + 1)), 8);
+                    Gehe(p, p.Halten);
+                    return;
+                }
                 p.Tun = Tun.Steht;
                 return;
             }
@@ -1631,6 +1725,17 @@ public sealed class AeSim
             }
             return;
         }
+        if (p.Beruf == Beruf.Arbeiter && p.Huette >= 0 && Geb(p.Huette) is { } eigene)
+        {
+            // fest zugeteilt: nie zum Bauen weg; nach einer Pause (keine Quelle in der Naehe) wieder an die Arbeit
+            if (p.Takt > 0)
+            {
+                p.Takt -= Schritt;
+                return;
+            }
+            ZurHuette(p, eigene);
+            return;
+        }
         if (p.Beruf == Beruf.Arbeiter)
         {
             // Baustelle mit geliefertem Material, an der noch gearbeitet werden kann
@@ -1642,9 +1747,122 @@ public sealed class AeSim
             }
             return;
         }
+        // wer zum Angriff auf einen Riss geschickt war, macht nach einem Kampf dort weiter
+        if (!RissAngriffAusFuerProbe && Kaempfer(p.Beruf) && S.Risse.FindIndex(r => !r.Versiegelt && Flach(r.Pos, p.Halten) < 6) is var nr and >= 0)
+        {
+            (p.Tun, p.Ziel) = (Tun.Zerstoert, nr);
+            return;
+        }
         if (Wache(p.Beruf) && Flach(p.Pos, p.Halten) > 1.5f)
         {
             p.Tun = Tun.Geht;
+        }
+    }
+
+    // ---------------- Schattenrisse zerstoeren (Nico TP1, 27.12.2026)
+    /// <summary>Wie weit ein Kaempfer vom Rand des Risses zuschlagen kann (der Riss ist etwa so breit).</summary>
+    public const float RissRand = 2.2f;
+
+    /// <summary>Offener Riss unter dem Bodenpunkt (Klick oder Befehl), sonst null.</summary>
+    public Riss? RissBei(Vector3 boden) => S.Risse.Where(r => !r.Versiegelt && Flach(r.Pos, boden) < RissRand + 1.3f).OrderBy(r => Flach(r.Pos, boden)).FirstOrDefault();
+
+    private void RissAngreifen(Person p, LeuteWert lw)
+    {
+        if (p.Ziel < 0 || p.Ziel >= S.Risse.Count || S.Risse[p.Ziel].Versiegelt)
+        {
+            p.Tun = Wache(p.Beruf) ? Tun.Geht : Tun.Steht;
+            p.Ziel = -1;
+            return;
+        }
+        var r = S.Risse[p.Ziel];
+        var reich = lw.Reichweite + RissRand;
+        if (Flach(r.Pos, p.Pos) > reich)
+        {
+            Laufen(p, r.Pos, reich * 0.9f);
+            return;
+        }
+        p.Laeuft = false;
+        p.Blick = Mathf.Atan2(-(r.Pos.X - p.Pos.X), -(r.Pos.Z - p.Pos.Z));
+        p.Takt -= Schritt;
+        if (p.Takt > 0)
+        {
+            return;
+        }
+        p.Takt = lw.Takt;
+        p.Phase += 1;
+        if (r.SeitTreffer >= 3)
+        {
+            // der Riss wehrt sich bald nach dem ersten Treffer
+            r.Abwehr = W.RissAbwehrErste;
+        }
+        r.SeitTreffer = 0;
+        var stufe = RissStufe(r);
+        r.Leben -= lw.Schaden * Kraft(p);
+        if (RissStufe(r) != stufe)
+        {
+            QuellenGeaendert = true;
+        }
+        Zaehlen($"Schaden {p.Beruf}>Riss {r.Name}", lw.Schaden * Kraft(p));
+        if (p.Beruf == Beruf.Armbrust)
+        {
+            Effekte.Add(new(p.Pos + new Vector3(0, 1.35f, 0), r.Pos + new Vector3(0, 1.2f, 0), S.Zeit + 0.18f, 0));
+            Ereignisse.Add(new("bolzen", p.Pos));
+        }
+        else
+        {
+            Ereignisse.Add(new("schlag", p.Pos));
+        }
+        Ereignisse.Add(new("riss_treffer", r.Pos));
+        if (r.Leben <= 0)
+        {
+            RissZu(r, $"Der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist zerstört und versiegelt.");
+        }
+    }
+
+    /// <summary>Wie weit der Riss noch offen ist, in zehn Stufen (das Bild baut nur bei einer neuen Stufe neu).</summary>
+    public int RissStufe(Riss r) => (int)Mathf.Ceil(10 * Mathf.Clamp(r.Leben / W.RissLeben, 0, 1));
+
+    private void RisseSchritt()
+    {
+        foreach (var r in S.Risse.Where(r => !r.Versiegelt))
+        {
+            r.SeitTreffer += Schritt;
+            if (r.SeitTreffer > W.RissHeilenNach)
+            {
+                var stufe = RissStufe(r);
+                r.Leben = Mathf.Min(W.RissLeben, r.Leben + (W.RissHeilen * Schritt));
+                QuellenGeaendert |= RissStufe(r) != stufe;
+                continue;
+            }
+            // unter Angriff: in festen Abstaenden kommen Schatten-Echsen aus dem Riss
+            r.Abwehr -= Schritt;
+            if (r.Abwehr > 0)
+            {
+                continue;
+            }
+            r.Abwehr = W.RissAbwehrTakt;
+            var wert = W.Wesen[WesenArt.Echse];
+            for (var k = 0; k < W.RissAbwehrAnzahl && S.Wesen.Count < 80; k++)
+            {
+                var q = r.Pos + new Vector3(Mathf.Sin(S.Zeit + (k * 2.1f)) * 1.5f, 0, Mathf.Cos(S.Zeit + (k * 2.1f)) * 1.5f);
+                S.Wesen.Add(new Wesen { Id = Id(), Art = WesenArt.Echse, Pos = Wege.Naechster(Karte.Auf(q)), Leben = wert.Leben, Phase = k });
+                Zaehlen($"Erschienen Echse Abwehr {r.Name}", 1);
+            }
+            Ereignisse.Add(new("riss_abwehr", r.Pos));
+        }
+    }
+
+    private void RissZu(Riss r, string text)
+    {
+        r.Versiegelt = true;
+        r.Leben = 0;
+        GebaeudeGeaendert = true;
+        Ereignisse.Add(new("versiegelt", r.Pos));
+        Feldbuch(text);
+        Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
+        if (S.Risse.All(x => x.Versiegelt) && !S.GolemBesiegt)
+        {
+            Feldbuch("Beide Risse sind zu. Die Runen des Golems am Pass flackern: jetzt ist er verwundbar.");
         }
     }
 
@@ -2016,13 +2234,9 @@ public sealed class AeSim
 
     private void RisseAmMorgen()
     {
-        foreach (var r in S.Risse.Where(r => !r.Versiegelt && r.Bewacht && Wache(r)))
+        foreach (var r in S.Risse.Where(r => !r.Versiegelt && r.Bewacht && Wache(r)).ToList())
         {
-            r.Versiegelt = true;
-            GebaeudeGeaendert = true;
-            Ereignisse.Add(new("versiegelt", r.Pos));
-            Feldbuch($"Das Licht hat die Nacht über gehalten: der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
-            Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
+            RissZu(r, $"Das Licht hat die Nacht über gehalten: der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
         }
         foreach (var r in S.Risse)
         {

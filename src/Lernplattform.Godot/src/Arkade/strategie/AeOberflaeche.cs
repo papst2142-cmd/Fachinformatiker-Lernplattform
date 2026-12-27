@@ -243,9 +243,12 @@ public sealed partial class AeOberflaeche : CanvasLayer
     /// <summary>Alle Meldungen, die gezeigt wurden (fuer die Umlaut-Probe).</summary>
     public HashSet<string> Gemeldet { get; } = [];
 
+    public string LetzteMeldung { get; private set; } = "";
+
     public void Melden(string text, double jetzt)
     {
         Gemeldet.Add(text);
+        LetzteMeldung = text;
         _meldung.Text = text;
         _meldungTafel.Visible = true;
         _meldungBis = jetzt + 3.5;
@@ -436,7 +439,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}" : AeSim.Name(g.Key));
             var erste = auswahl[0];
-            _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}" : "");
+            _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}{(erste.Huette >= 0 && _sim.Geb(erste.Huette) is { } h ? $" (fest: {GebName(h.Art)})" : "")}" : "");
             Knopf(_reihe, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
         }
         if (_bauOffen)

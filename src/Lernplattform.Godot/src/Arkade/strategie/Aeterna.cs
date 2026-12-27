@@ -78,6 +78,10 @@ public partial class Aeterna : ArkadeSpiel
         RenderingServer.DirectionalSoftShadowFilterSetQuality(Kontext.Grafik == ArkadeGrafik.Hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.Hard);
         GetViewport().Msaa3D = Kontext.Grafik == ArkadeGrafik.Hoch ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
         Kontext.Protokoll?.Invoke("AETERNA bereit");
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--spielprobe") is var sp and >= 0 && sp + 1 < OS.GetCmdlineUserArgs().Length)
+        {
+            AddChild(new AeSpielprobe(this, OS.GetCmdlineUserArgs()[sp + 1], OS.GetCmdlineUserArgs().Contains("--gegenprobe")));
+        }
         if (Probe)
         {
             var p = new AeProben(this) { Name = "Proben" };
@@ -169,6 +173,9 @@ public partial class Aeterna : ArkadeSpiel
         new("Übersicht", [ArkadeBelegung.Pause]),
     ];
 
+    /// <summary>Hoechstens so viele Schritte je Bild (die Spielprobe erhoeht es, um im echten Ablauf schneller vorzuspulen).</summary>
+    public int SchritteJeBild { get; set; } = 8;
+
     public override void _Process(double delta)
     {
         _jetzt += delta;
@@ -177,7 +184,7 @@ public partial class Aeterna : ArkadeSpiel
             Spielzeit += delta;
             _rest += delta;
             var n = 0;
-            while (_rest >= AeSim.Schritt && n < 8)
+            while (_rest >= AeSim.Schritt && n < SchritteJeBild)
             {
                 Sim.Schritt1();
                 _rest -= AeSim.Schritt;
@@ -400,6 +407,11 @@ public partial class Aeterna : ArkadeSpiel
         {
             Bild.GewaehltesGebaeude = g.Id;
         }
+        else if (Sim.RissBei(t.Boden) is { } r)
+        {
+            // Nico TP1: zeigen, dass der Riss zu zerstoeren ist und wie weit
+            Melden($"Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")}: noch {Sim.RissStufe(r) * 10} % offen. Kämpfer hinschicken, um ihn zu zerstören.");
+        }
     }
 
     private void Befehl(Treffer t)
@@ -421,7 +433,21 @@ public partial class Aeterna : ArkadeSpiel
         }
         else
         {
-            Sim.Befehl(leute, t.Boden, t.Quelle, t.Gebaeude, t.Wesen, t.Fund);
+            var riss = t.Wesen is null ? Sim.RissBei(t.Boden) : null;
+            Sim.Befehl(leute, t.Boden, t.Quelle, t.Gebaeude, t.Wesen, t.Fund, riss);
+            // Nico TP1: nie still nichts tun, sondern sagen, was fehlt
+            if (riss is not null)
+            {
+                var kaempfer = leute.Where(p => AeSim.Kaempfer(p.Beruf) && !p.Umgefallen).ToList();
+                Melden(kaempfer.Count == 0 ? "Arbeiter und Träger können keinen Riss angreifen: Wachen anwerben"
+                    : !Sim.Wege.Erreichbar(kaempfer[0].Pos, riss.Pos, 6) ? (Sim.S.Gebaeude.Any(g => g.Art == GebArt.Bruecke && g.Fertig)
+                        ? "Kein Weg zu diesem Riss" : "Kein Weg über den Fluss: Für diesen Riss braucht ihr zuerst die Holzbrücke. Den Bauplan verrät der Runenstein.")
+                    : $"{kaempfer.Count} greifen den Schattenriss an");
+            }
+            else if (t.Wesen is { Art: WesenArt.Golem } gol && !Sim.Verwundbar(gol))
+            {
+                Melden(Sim.S.Risse.Count(r => !r.Versiegelt) == 1 ? "Der Golem ist unverwundbar: Ein Schattenriss ist noch offen" : "Der Golem ist unverwundbar: Beide Schattenrisse sind noch offen");
+            }
         }
         _ton.Spielen("befehl");
     }
