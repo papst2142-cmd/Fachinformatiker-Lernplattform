@@ -327,19 +327,18 @@ public static partial class Modelle
     /// <summary>Halbe Tiefe und Lage der Torplatte: sie laeuft vor dem Rahmen, das Boot faehrt davor und dahinter nie vorbei, nur darueber oder darunter.</summary>
     private const float TorTief = 1.3f;
 
-    /// <summary>Torrahmen hinter dem Kabel: zwei Pfeiler mit Fuehrungsrille, oben ein Balken; vorn ist er offen, damit man das Boot immer sieht.</summary>
+    /// <summary>Torrahmen hinter dem Kabel: zwei Pfeiler, oben ein Sturz bis ueber das Kabel, in dem die Platte haengt; vorn unten ist er offen, damit man das Boot immer sieht.</summary>
     private static Netz Tor() => Verwittert(new Netz(), n =>
     {
         foreach (var s in new[] { -1f, 1f })
         {
-            n.Ort(s * 1.35f, 5.2f, -2.1f).Kasten(1.1f, 11.4f, 1.5f);
-            n.Ort(s * 1.35f, 0.2f, -2.1f).Kasten(1.5f, 1.4f, 1.9f);
-            n.Ort(s * 1.35f, 9.9f, -2.1f).Kasten(1.4f, 0.4f, 1.8f);
+            n.Ort(s * 1.75f, 5.2f, -2.1f).Kasten(1.1f, 11.4f, 1.5f);
+            n.Ort(s * 1.75f, 0.2f, -2.1f).Kasten(1.5f, 1.4f, 1.9f);
+            n.Ort(s * 1.75f, 9.9f, -2.1f).Kasten(1.4f, 0.4f, 1.8f);
         }
-        n.Ort(0, 10.9f, -1.9f).Kasten(4.6f, 1.1f, 2.3f);
-        n.Ort(0, 11.6f, -1.9f).Kasten(5f, 0.3f, 2.7f);
-        // dunkler Stein in der Rille
-        n.Ort(0, 5.2f, -2.5f).Kasten(1.7f, 11f, 0.5f);
+        // der Sturz ragt nach vorn ueber das Kabel: die Platte haengt sichtbar in ihm und nicht frei davor
+        n.Ort(0, 10.9f, -0.5f).Kasten(5.2f, 1.1f, 4.4f);
+        n.Ort(0, 11.6f, -0.5f).Kasten(5.6f, 0.3f, 4.8f);
     }, 43);
 
     /// <summary>Die Platte des Steintors, 4,2 m hoch und 1,2 m dick (Regeln: TorPlatte, TorDick), Ursprung an der Unterkante; unten ausgeklinkt fuer das Kabel.</summary>

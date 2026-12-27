@@ -39,12 +39,15 @@ public sealed partial class Meereswelt
     [
         ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
         ("rumpf", 2), ("furche", 40),
-        ("st_saeule", 40), ("st_stumpf", 30), ("st_trommel", 30), ("st_tempel", 6), ("st_aquaedukt", 40), ("st_haus", 20), ("st_amphore", 40), ("st_statue", 10), ("st_koralle", 90), ("st_treppe", 6),
+        ("st_saeule", 50), ("st_stumpf", 30), ("st_trommel", 36), ("st_tempel", 6), ("st_aquaedukt", 40), ("st_haus", 20), ("st_amphore", 40), ("st_statue", 10), ("st_koralle", 90), ("st_treppe", 6),
         ("st_pflaster", 60), ("st_tor", 3),
     ];
 
     /// <summary>Stuecke, die dasselbe Netz wie ein Bauwerk der Kulisse zeigen, aber als Spielfigur (bei Nacht nie ganz dunkel).</summary>
     private static string NetzVon(string name) => name switch { "st_faellt" => "st_saeule", "st_truemmer" => "st_trommel", _ => name };
+
+    /// <summary>Bei Tag haben beide denselben Stoff: dann kommen die Stuecke in die Schar der Kulisse, das spart je einen Zeichenaufruf.</summary>
+    private Schar SpielSchar(string name) => _scharen[_abschnitt.Nacht ? name : NetzVon(name)];
 
     private readonly HashSet<string> _neueNamen = [];
     private string _neuerAnbau = "";
@@ -357,7 +360,7 @@ public sealed partial class Meereswelt
             else if (f.Sorte == "stein")
             {
                 // ein Stueck Saeule aus dem Tempel, taumelt beim Fallen
-                _scharen["st_truemmer"].Dazu(new Transform3D(new Basis(Vector3.Back, (f.X * 1.7f) + (f.Y * 0.5f) + (zittern * 2f)).Scaled(Vector3.One * 0.62f), ort), Colors.White);
+                SpielSchar("st_truemmer").Dazu(new Transform3D(new Basis(Vector3.Back, (f.X * 1.7f) + (f.Y * 0.5f) + (zittern * 2f)).Scaled(Vector3.One * 0.62f), ort), Colors.White);
             }
             else
             {

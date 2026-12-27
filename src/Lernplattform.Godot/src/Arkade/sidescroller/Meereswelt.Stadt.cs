@@ -113,19 +113,26 @@ public sealed partial class Meereswelt
     /// <summary>Saeule: Staub und Schatten am Grund warnen, dann kippt sie auf das Kabel und rollt dahinter; von einer Mine getroffen faellt sie nach hinten.</summary>
     private void SaeuleZeigen(Regeln r, Saeule s)
     {
-        const float Steht = -1.6f, Schlaegt = -0.45f, Liegt = -2.1f;
+        const float Steht = -1.6f, Schlaegt = -0.45f;
+        // eine ganze Reihe rollt verschieden weit weg, damit die Saeulen nebeneinander liegen und nicht ineinander stecken
+        var liegt = -2.1f - (s.Platz * 1.15f);
         var hinten = s.Fern ? FernZ + 1.6f : 0f;
         var gross = r.Werte.SaeuleHoch / SaeuleModell;
         var kippt = s.Neigung / (Mathf.Pi / 2f);
         var rollt = s.Zustand == SaeulenZustand.Liegt ? Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, s.Uhr / 0.7f)) : 0f;
         var nachHinten = s.Zustand == SaeulenZustand.NachHinten;
-        var z = hinten + (nachHinten ? Steht : Mathf.Lerp(Mathf.Lerp(Steht, Schlaegt, kippt), Liegt, rollt));
+        var z = hinten + (nachHinten ? Steht : Mathf.Lerp(Mathf.Lerp(Steht, Schlaegt, kippt), liegt, rollt));
         var ruck = s.Zustand == SaeulenZustand.Warnt ? Mathf.Sin(_zeit * 43f) * 0.012f : 0f;
-        var fuss = new Vector3(s.X, _kabel.Boden(s.X, z) - 0.1f + (0.42f * kippt), z);
-        var dreh = nachHinten ? new Basis(Vector3.Right, -s.Neigung) : new Basis(Vector3.Back, (-s.Richtung * s.Neigung) + ruck);
+        // liegend folgt sie dem Hang und liegt mit halber Dicke auf dem Sand
+        var boden = _kabel.Boden(s.X, z);
+        var hang = Mathf.Atan2(_kabel.Boden(s.X + (s.Richtung * r.Werte.SaeuleHoch), z) - boden, r.Werte.SaeuleHoch) * s.Richtung;
+        var fuss = new Vector3(s.X, boden - 0.1f + (0.85f * gross * kippt), z);
+        // nach hinten faellt jede ein wenig anders schraeg, damit man im Liegen den Schaft sieht und nicht nur die Fussplatte
+        var steil = Mathf.Atan2(_kabel.Boden(s.X, z - r.Werte.SaeuleHoch) - boden, r.Werte.SaeuleHoch);
+        var dreh = nachHinten ? new Basis(Vector3.Up, kippt * (-0.95f + (s.Platz % 2 * 0.35f) - (s.Platz * 0.06f))) * new Basis(Vector3.Right, -s.Neigung + (steil * kippt * kippt)) : new Basis(Vector3.Back, (-s.Richtung * s.Neigung) + ruck + (hang * kippt * kippt));
         // liegend dreht sie sich beim Wegrollen um ihre eigene Achse
         dreh *= new Basis(Vector3.Up, rollt * 2.2f);
-        _scharen["st_faellt"].Dazu(new Transform3D(dreh.Scaled(Vector3.One * gross), fuss), Colors.White);
+        SpielSchar("st_faellt").Dazu(new Transform3D(dreh.Scaled(Vector3.One * gross), fuss), Colors.White);
         if (s.Zustand is SaeulenZustand.Warnt or SaeulenZustand.Faellt || (nachHinten && s.Uhr is > 0f and < 1.4f))
         {
             Staub(fuss, 12, 1.2f, 1.1f, 0.24f);
