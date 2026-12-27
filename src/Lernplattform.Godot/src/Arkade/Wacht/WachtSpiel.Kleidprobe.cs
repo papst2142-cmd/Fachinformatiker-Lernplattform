@@ -150,7 +150,7 @@ public sealed partial class WachtSpiel
         aus.WriteLine($"summe haende (Hand und Finger): neu {handNeu} Kanten durch den Stoff, alte Form {handAlt}");
         aus.WriteLine($"summe haende alte Armhaltung (Gegenprobe ARK-69, Bosse mit Gewand): {handAltHaltung} Kanten durch den Stoff");
         aus.WriteLine(summeNeu == 0 && summeAlt > 0 && armNeu == 0 && armAlt > 0 && handNeu == 0 && handAltHaltung > 0 ? "ok: kein Durchstich, weder Arm noch Hand durch den Stoff, Gegenproben rot" : "FEHLER gesamt");
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>

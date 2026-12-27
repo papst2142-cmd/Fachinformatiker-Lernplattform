@@ -74,6 +74,28 @@ public sealed class RpgBewegungen : IDisposable
         foreach (var (t, q) in werte) { a.RotationTrackInsertKey(oben, t, q); }
     }
 
+    /// <summary>
+    /// Eine ruhigere Fassung einer Schleife (Weisung ARK-81 L3): die Drehungen von <paramref name="knochen"/> behalten ihre mittlere Haltung, schwingen aber
+    /// nur mit <paramref name="anteil"/> ihrer Weite. Beine, Huefte und Takt bleiben. Rueckgabe: Name der neuen Bewegung, einmal gebaut.
+    /// </summary>
+    public string Ruhig(string name, IReadOnlyCollection<string> knochen, float anteil)
+    {
+        var neu = name + "_ruhig";
+        if (Alle.HasAnimation(neu)) { return neu; }
+        var a = (Animation)Alle.GetAnimation(Da(name)).Duplicate();
+        for (var i = 0; i < a.GetTrackCount(); i++)
+        {
+            if (a.TrackGetType(i) != Animation.TrackType.Rotation3D || !knochen.Contains(a.TrackGetPath(i).ToString().Split(':')[^1])) { continue; }
+            var werte = Enumerable.Range(0, a.TrackGetKeyCount(i)).Select(k => (Quaternion)a.TrackGetKeyValue(i, k)).ToArray();
+            // Mittel naher Drehungen: gleiches Vorzeichen, addieren, normieren
+            var summe = werte.Aggregate(new Vector4(), (m, q) => (q.Dot(werte[0]) < 0 ? -1 : 1) * new Vector4(q.X, q.Y, q.Z, q.W) + m).Normalized();
+            var mitte = new Quaternion(summe.X, summe.Y, summe.Z, summe.W).Normalized();
+            for (var k = 0; k < werte.Length; k++) { a.TrackSetKeyValue(i, k, mitte.Slerp(werte[k], anteil)); }
+        }
+        Alle.AddAnimation(neu, a);
+        return neu;
+    }
+
     private AnimationLibrary? _gestreckt;
     private IReadOnlyDictionary<string, float>? _gestrecktNach;
 

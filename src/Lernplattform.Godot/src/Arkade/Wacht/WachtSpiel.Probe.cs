@@ -38,6 +38,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
+        if (Angabe("--wacht-laufprobe") is { } laufen) { Laufprobe(laufen); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
@@ -105,7 +106,7 @@ public sealed partial class WachtSpiel
             }
         }
         aus.Flush();
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>Hoechste Last (sichtbar + Schatten, dazu der Schatten allein) ueber 12 Bilder nach 18 Bildern Anlauf.</summary>
@@ -240,7 +241,7 @@ public sealed partial class WachtSpiel
             await Bild("6_truhe_offen");
             break;
         }
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>
@@ -330,7 +331,7 @@ public sealed partial class WachtSpiel
             await Bild($"{art}_4_truhe_offen");
         }
         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {fehler} Fehler"));
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>
@@ -406,7 +407,7 @@ public sealed partial class WachtSpiel
         }
         _tafel.Schliessen();
         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {bilder} Bilder, {fehler.Count} Fehler, alte Breiten {(alt ? "ja" : "nein")}"));
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>Belegbilder der Textprobe: erster Raum von Dungeon 1 und 10 jedes Abschnitts.</summary>
@@ -602,6 +603,6 @@ public sealed partial class WachtSpiel
         warn.WriteLine($"huelle gesamt: ausserhalb des Bildes {huelleNeu} Punkte, alte Kamera (Gegenprobe) {huelleAlt}");
         if (huelleAlt == 0) { warnFehler++; warn.WriteLine("FEHLER: Gegenprobe alte Kamera schneidet nichts ab"); }
         warn.WriteLine(warnFehler == 0 ? "ok: keine Warnung unter sichtbarer Leiste, jede Figur ganz im Bild" : $"Fehler gesamt {warnFehler}");
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 }

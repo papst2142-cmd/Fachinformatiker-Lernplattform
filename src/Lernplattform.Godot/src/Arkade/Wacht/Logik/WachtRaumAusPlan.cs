@@ -24,6 +24,9 @@ public sealed partial record WachtRaum
     [JsonIgnore]
     public WachtRaum? OhneKanten { get; private init; }
 
+    /// <summary>Dieselbe Flaeche ohne Bauplan und ohne alles Feste (nur Proben: freie Ebene zum Laufen).</summary>
+    public WachtRaum Leer() => (this with { Saeulen = [], Feuer = [], Dinge = [], Kaesten = null, Plan = null, OhneKanten = null, Boss = null, Abgang = null }).MitKreisen();
+
     /// <summary>Hoehe des Podests ueber dem Boden (Meter).</summary>
     public const float Podest = 0.36f;
 

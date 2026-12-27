@@ -31,12 +31,105 @@ public sealed partial class WachtHeld : Node3D
     private int _kopf, _brust;
     private Vector3 _kopfVorn, _brustVorn;
     private Vector2 _lauf;
-    private float _huefte, _treffer, _ganzRest, _verdreht, _arm = 1;
+    private float _huefte, _treffer, _ganzRest, _verdreht, _eigen, _arm = 1;
+
+    /// <summary>Wie weit Ruecken und Hals beim Vorwaertslaufen mitschwingen (1 = wie in der Datei).</summary>
+    private const float Oberkoerperschwung = 0.15f;
+
+    /// <summary>Wie viel der Laufbewegung der Schwertarm mitmacht (0 = haengt still).</summary>
+    private const float Mitschwingen = 0.3f;
 
     public Node3D Laterne { get; private set; } = null!;
 
     /// <summary>Gegenprobe zur Blickmessung: die Figur bleibt nach vorn gerichtet, wie Nico es an der alten Fassung sah.</summary>
     public static bool OhneDrehung { get; set; }
+
+    /// <summary>Gegenprobe zur Laufprobe (ARK-81 L3): Haltung und Drehung wie in Testprogramm 6.</summary>
+    public static bool WieTestprogramm6 { get; set; }
+
+    private Node3D _schwert = null!;
+    private bool _rollt;
+    private float _fuehrung, _quer;
+    private int _handRechts, _becken;
+    private int[] _linkerArm = [], _rechtesBein = [];
+
+    /// <summary>So viel Luft (Meter) haelt die Klinge beim Schlagen zur Mitte des linken Arms: der gepolsterte Oberarm ist am dicksten.</summary>
+    private const float ArmLuft = 0.17f, BeinLuft = 0.14f;
+
+    /// <summary>
+    /// Handgelenk der Schwerthand (ARK-81 L3): solange er nicht schlaegt, zeigt die Klinge vor und neben die Beine, nach der Huefte ausgerichtet, nicht
+    /// nach der Brust (die dreht sich zum Zeiger, dann fuhr die Klinge durch das gehobene Knie). In der Rolle zeigt sie quer zur Seite: um diese
+    /// Achse rollt er, so kommt sie weder an Kopf noch Beine. Schlaege und Hieb bleiben, wie die Bewegung sie fuehrt.
+    /// </summary>
+    private void KlingeFuehren(float zeit)
+    {
+        _fuehrung = Mathf.MoveToward(_fuehrung, _ganzRest > 0 && !_rollt ? 0 : 1, zeit * 10);
+        // aus der Rolle heraus dreht die Klinge erst mit dem Aufrichten wieder nach vorn, sonst streift sie das noch gebeugte Knie
+        _quer = _rollt && _ganzRest > 0 ? 1 : Mathf.MoveToward(_quer, 0, zeit * 5);
+        if (WieTestprogramm6) { return; }
+        if (_fuehrung < 1) { KlingeVorbei(_linkerArm, ArmLuft); }
+        if (_fuehrung <= 0) { return; }
+        var hand = _skelett.GetBoneGlobalPose(_handRechts);
+        var jetzt = (hand.Basis * _schwert.Transform.Basis.Y).Normalized();
+        // rechts am Koerper: im Skelett -x (es schaut nach +z)
+        var becken = _skelett.GetBoneGlobalPose(_becken).Basis * _skelett.GetBoneGlobalRest(_becken).Basis.Inverse();
+        var soll = Vor(-0.45f + Math.Clamp(_verdreht, -Oberkoerper, 0)).Slerp((becken * new Vector3(-1, 0.3f, 0)).Normalized(), _quer);
+        // dreht er die Brust nach rechts, wandert die Hand hinter die Huefte: dann zeigt auch die Klinge weiter nach aussen statt durch das Becken
+        static Vector3 Vor(float w) => new Vector3(MathF.Sin(w) * 0.954f, -0.30f, MathF.Cos(w) * 0.954f);
+        var dreh = Quaternion.Identity.Slerp(new Quaternion(jetzt, soll), _fuehrung);
+        var eltern = _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_handRechts)).Basis.GetRotationQuaternion();
+        _skelett.SetBonePoseRotation(_handRechts, (eltern.Inverse() * dreh * hand.Basis.GetRotationQuaternion()).Normalized());
+        if (_quer > 0) { KlingeVorbei(_rechtesBein, BeinLuft); }
+    }
+
+    /// <summary>
+    /// Der Rueckhandschlag endet neben dem linken Arm. Mit dem laengeren Schwert des Helden ging die Klinge beim Mann drei Bilder lang durch den Unterarm
+    /// (ARK-81 L3): kommt sie dem Glied naeher als <paramref name="luft"/>, weicht das Handgelenk um genau das
+    /// fehlende Stueck aus. Beim Aufstehen aus der Rolle ebenso am rechten Bein, das noch gebeugt zur Seite steht.
+    /// </summary>
+    private void KlingeVorbei(int[] glied, float luft)
+    {
+        var hand = _skelett.GetBoneGlobalPose(_handRechts);
+        var (von, bis) = Klinge()[0];
+        var richtung = (bis - von).Normalized();
+        for (var i = 0; i + 1 < glied.Length; i++)
+        {
+            var paar = Geometry3D.GetClosestPointsBetweenSegments(_skelett.GetBoneGlobalPose(glied[i]).Origin, _skelett.GetBoneGlobalPose(glied[i + 1]).Origin, von, bis);
+            var weg = paar[1] - paar[0];
+            var hebel = (paar[1] - hand.Origin).Length();
+            if (weg.Length() is var ab && (ab >= luft || ab < 1e-4f || hebel < 0.1f)) { continue; }
+            var achse = richtung.Cross(weg / ab);
+            if (achse.Length() < 0.1f) { continue; }
+            var dreh = new Quaternion(achse.Normalized(), MathF.Min(0.6f, (luft - ab) / hebel));
+            var eltern = _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_handRechts)).Basis.GetRotationQuaternion();
+            _skelett.SetBonePoseRotation(_handRechts, (eltern.Inverse() * dreh * hand.Basis.GetRotationQuaternion()).Normalized());
+            return;
+        }
+    }
+
+    /// <summary>
+    /// Die Klinge als drei Geraden (Mitte und beide Schneiden, vom Heft bis zur Spitze) im Raum des Skeletts. Heft und Handhoehe
+    /// zaehlen nicht, sie stecken in der Faust.
+    /// </summary>
+    public (Vector3 Von, Vector3 Bis)[] Klinge()
+    {
+        var netz = (MeshInstance3D)_schwert;
+        var k = netz.GetAabb();
+        var lage = _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r")) * _schwert.Transform;
+        // im Netz liegt die Klinge laengs +y; die unteren 22 Prozent sind Griff und Parierstange
+        Vector3 P(float x, float y) => lage * new Vector3(k.Position.X + (k.Size.X * x), k.Position.Y + (k.Size.Y * y), k.Position.Z + (k.Size.Z / 2));
+        return [(P(0.5f, 0.24f), P(0.5f, 1f)), (P(0.42f, 0.24f), P(0.42f, 0.95f)), (P(0.58f, 0.24f), P(0.58f, 0.95f))];
+    }
+
+    /// <summary>
+    /// Nur zum Messen: wie weit Kopf, Brust und Huefte neben der Stelle des Helden liegen (Meter, quer zu seiner Laufrichtung nach +y der Halle) und
+    /// wohin sie drehen (Grad).
+    /// </summary>
+    public (float Kopf, float Brust, float Huefte, float KopfDreh, float BrustDreh, float HuefteDreh) Seitlich()
+    {
+        float X(int k) => (_skelett.GlobalTransform * _skelett.GetBoneGlobalPose(k).Origin).X - GlobalPosition.X;
+        return (X(_kopf), X(_brust), X(_skelett.FindBone("pelvis")), Mathf.RadToDeg(Richtung(_kopf, _kopfVorn)), Mathf.RadToDeg(Richtung(_brust, _brustVorn)), Mathf.RadToDeg(GlobalRotation.Y));
+    }
 
     public static WachtHeld Bauen(Node3D figur, RpgBewegungen bewegungen, Mesh schwert, Mesh laterne, Shader stein, Shader kleidung)
     {
@@ -50,13 +143,16 @@ public sealed partial class WachtHeld : Node3D
         // Schwert (Quaternius, im Original 5,5 m lang): Klinge zur Daumenseite, Schneide in Schlagrichtung
         var hand = new BoneAttachment3D { BoneName = "hand_r" };
         sk.AddChild(hand);
-        hand.AddChild(new MeshInstance3D { Mesh = schwert, MaterialOverride = new ShaderMaterial { Shader = stein }, Transform = new Transform3D(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f)) });
+        hand.AddChild(h._schwert = new MeshInstance3D { Mesh = schwert, MaterialOverride = new ShaderMaterial { Shader = stein }, Transform = new Transform3D(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f)) });
         h._faust = new RpgFaust(sk);
         h._laternenlage = new RpgLaternenlage(sk);
         h.AddChild(h.Laterne = new Node3D());
         h.Laterne.AddChild(new MeshInstance3D { Mesh = laterne, MaterialOverride = new ShaderMaterial { Shader = stein }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         h._ruecken = [.. new[] { "spine_01", "spine_02", "spine_03" }.Select(n => sk.FindBone(n))];
         h._nacken = [.. new[] { "neck_01", "Head" }.Select(n => sk.FindBone(n))];
+        h._linkerArm = [.. new[] { "upperarm_l", "lowerarm_l", "hand_l" }.Select(n => sk.FindBone(n))];
+        h._rechtesBein = [.. new[] { "thigh_r", "calf_r", "foot_r" }.Select(n => sk.FindBone(n))];
+        (h._handRechts, h._becken) = (sk.FindBone("hand_r"), sk.FindBone("pelvis"));
         (h._kopf, h._brust) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
         h._kopfVorn = sk.GetBoneGlobalRest(h._kopf).Basis.Inverse() * Vector3.Back;
         h._brustVorn = sk.GetBoneGlobalRest(h._brust).Basis.Inverse() * Vector3.Back;
@@ -73,7 +169,9 @@ public sealed partial class WachtHeld : Node3D
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + _bewegungen.Da(name) };
         var lauf = new AnimationNodeBlendSpace2D { MinSpace = new Vector2(-1.2f, -1.2f), MaxSpace = new Vector2(1.2f, 1.2f), AutoTriangles = true, SyncMode = AnimationNodeBlendSpace2D.SyncModeEnum.Independent };
         lauf.AddBlendPoint(A("Idle_Lantern"), Vector2.Zero, -1, "steht");
-        lauf.AddBlendPoint(A("Jog_Fwd"), new Vector2(0, 1), -1, "vor");
+        // Diese Laufbewegung wirft den vorgebeugten Oberkoerper weit hin und her (der Kopf 21 cm von Seite zu Seite, die anderen drei Richtungen hoechstens 2):
+        // beim Helden mit Schwert und Laterne in den Haenden schwingen Ruecken und Hals deshalb nur wenig mit (ARK-81 L3)
+        lauf.AddBlendPoint(A(WieTestprogramm6 ? "Jog_Fwd" : _bewegungen.Ruhig("Jog_Fwd", ["spine_01", "spine_02", "spine_03", "neck_01", "Head"], Oberkoerperschwung)), new Vector2(0, 1), -1, "vor");
         lauf.AddBlendPoint(A("Jog_Bwd"), new Vector2(0, -1), -1, "zurueck");
         lauf.AddBlendPoint(A("Jog_Left"), new Vector2(-1, 0), -1, "links");
         lauf.AddBlendPoint(A("Jog_Right"), new Vector2(1, 0), -1, "rechts");
@@ -81,7 +179,8 @@ public sealed partial class WachtHeld : Node3D
         var arm = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "clavicle_l"));
         var armRechts = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "clavicle_r"));
         var hand = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "hand_r") && n != "hand_r");
-        var oben = Gefiltert(new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.15f }, n => Unter(n, "spine_02"));
+        // getroffen: der Schwertarm bleibt in seiner Haltung (die Bewegung risse die Klinge durch den Kopf, ARK-81 L3)
+        var oben = Gefiltert(new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.15f }, n => Unter(n, "spine_02") && (WieTestprogramm6 || !Unter(n, "clavicle_r")));
         var ganz = new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.2f };
         var b = new AnimationNodeBlendTree();
         foreach (var (name, knoten) in new (string, AnimationNode)[]
@@ -120,13 +219,18 @@ public sealed partial class WachtHeld : Node3D
         _baum.Set(GanzTempo, _bewegungen.Laenge(bewegung) / dauer);
         _baum.Set(GanzStart, (int)AnimationNodeOneShot.OneShotRequest.Fire);
         _ganzRest = haelt;
+        _rollt = false;
     }
 
     public void Schlag(int nummer) => Ganz(nummer % 2 == 1 ? "Sword_Regular_A" : "Sword_Regular_B", 0.44f, 0.40f);
 
     public void Hieb(float dauer) => Ganz("Sword_Attack", dauer * 1.7f, dauer);
 
-    public void Rolle(float dauer) => Ganz("Roll", dauer * 1.75f, dauer * 1.2f);
+    public void Rolle(float dauer)
+    {
+        Ganz("Roll", dauer * 1.75f, dauer * 1.2f);
+        _rollt = true;
+    }
 
     public void Fallen()
     {
@@ -179,7 +283,9 @@ public sealed partial class WachtHeld : Node3D
         _arm = Mathf.MoveToward(_arm, fest ? 0 : 1, zeit * 8);
         _baum.Set(LinkerArm, _arm);
         // im Stehen haengt der Schwertarm ruhig, beim Laufen schwingt er mit
-        _baum.Set(RechterArm, _arm * (1 - MathF.Min(1, _lauf.Length())));
+        // im Stehen haengt der Schwertarm ruhig. Beim Laufen schwingt er nur wenig mit und die Klinge zeigt nach unten: die Laufbewegung ist fuer leere
+        // Haende gemacht, ihre Faust kommt bis vor die Brust, und die Klinge stand dabei im Kopf (ARK-81 L3: 130 von 215 Bildern)
+        _baum.Set(RechterArm, WieTestprogramm6 ? _arm * (1 - MathF.Min(1, _lauf.Length())) : 1 - (Mitschwingen * MathF.Min(1, _lauf.Length())));
         // spine_01 hat in keiner Bewegung eine eigene Spur: ohne Zuruecksetzen bliebe die Drehung vom vorigen Bild stehen, der Held neigte sich mit jeder Wendung weiter vor
         foreach (var k in _ruecken) { _skelett.ResetBonePose(k); }
         foreach (var k in _nacken) { _skelett.ResetBonePose(k); }
@@ -189,11 +295,22 @@ public sealed partial class WachtHeld : Node3D
         {
             // begrenzt wird, wie weit die Brust am Ende neben der Huefte steht; das Schwingen der Laufbewegung wird immer ganz ausgeglichen
             var brust = _huefte + Math.Clamp(Kurz(blick - _huefte), -Oberkoerper, Oberkoerper);
-            var drehen = fest ? 0 : Kurz(brust - Richtung(_brust, _brustVorn));
+            float drehen;
+            if (WieTestprogramm6) { drehen = fest ? 0 : Kurz(brust - Richtung(_brust, _brustVorn)); }
+            else
+            {
+                // Beim Laufen dreht sich die Brust von selbst gegen die Huefte hin und her, der Kopf bleibt dabei ruhig: das gehoert zum Laufen. Ausgeglichen
+                // wird nur, wohin sie im Mittel zeigt. Bis Testprogramm 6 wurde jedes Schwingen ausgeglichen, aber einen Augenblick zu spaet: das
+                // schaukelte den vorgebeugten Oberkoerper auf, der Kopf pendelte 30 cm von Seite zu Seite (ARK-81 L3)
+                var eigen = Kurz(Richtung(_brust, _brustVorn) - _huefte);
+                _eigen += Kurz(eigen - _eigen) * (1 - MathF.Exp(-3f * zeit));
+                drehen = fest ? 0 : Kurz(brust - _huefte - _eigen);
+            }
             _verdreht = Mathf.Lerp(_verdreht, drehen, 1 - MathF.Exp(-22f * zeit));
             Verdrehen(_ruecken, _verdreht);
             if (w.Tun != HeldTun.Weicht) { Verdrehen(_nacken, Math.Clamp(Kurz(blick - Richtung(_kopf, _kopfVorn)), -Hals, Hals)); }
         }
+        KlingeFuehren(zeit);
         var (griff, achse) = _faust.Schliessen(_skelett);
         var lage = GlobalTransform.AffineInverse() * _skelett.GlobalTransform;
         (griff, achse) = (lage * griff, (lage.Basis * achse).Normalized());

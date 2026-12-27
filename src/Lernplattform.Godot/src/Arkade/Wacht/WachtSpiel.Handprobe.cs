@@ -66,7 +66,7 @@ public sealed partial class WachtSpiel
         foreach (var f in fehler) { aus.WriteLine(f); }
         aus.WriteLine($"summe: neu {summeNeu} gerissene Kanten, {loseNeu} Haltungen mit losem Stueck; alte Gelenke (Gegenprobe) {summeAlt} gerissene Kanten, {loseAlt} Haltungen mit losem Stueck");
         aus.WriteLine(fehler.Count == 0 && summeNeu == 0 && loseNeu == 0 && summeAlt > 0 ? "ok: Haende und Fuesse ganz, Gegenprobe rot" : "FEHLER gesamt");
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     private sealed record HandTeile(WachtAschling Figur, Skeleton3D Sk, WachtBossGestalt.Koerper Koerper, int[] Dreiecke)
