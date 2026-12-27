@@ -111,7 +111,8 @@ internal static class SeitenProbe
             }
         }
         // U3 (GU 72): "probe=<n>" zeigt im Pruefungstrainer die Probe der App (0 Frage, 1 Ergebnis), "klausur=<n>" die Art Prüfung mit der
-        // Ansicht n von KlausurTeil.Probe (0 Uebersicht SI, 1 AE, 2 DV mit Meldungen); speichert nichts
+        // Ansicht n von KlausurTeil.Probe (0 Uebersicht SI, 1 AE, 2 DV mit Meldungen, ab 3 die Ansicht n - 3 von EchtFormatTeil.Probe wie
+        // ProbeNamen der App, z. B. "quiz:klausur=57" SQL 2026; mit "|unten" ganz nach unten gerollt); speichert nichts
         if (AlleSeiten(rahmen).OfType<Seiten.TrainerSeite>().FirstOrDefault() is { } trainer)
         {
             if (_zusatz.StartsWith("probe=", StringComparison.Ordinal))
@@ -131,7 +132,7 @@ internal static class SeitenProbe
             {
                 trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
                 await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
-                trainer.Klausur?.Probe(int.Parse(_zusatz[8..], System.Globalization.CultureInfo.InvariantCulture));
+                trainer.Klausur?.Probe(int.Parse(_zusatz[8..].Split('|')[0], System.Globalization.CultureInfo.InvariantCulture));
             }
         }
         // U3 (GU 73): "klick=<text>#<n>" drueckt den n-ten sichtbaren Knopf mit diesem Text (ab 1; mehrere mit "+" nacheinander), z. B.
@@ -165,6 +166,25 @@ internal static class SeitenProbe
             if (i == 5 && (_zusatz == "unten" || _zusatz.EndsWith("|unten", StringComparison.Ordinal)) && AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree() && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s is not null && s.Size.X > 300) is { } rolle)
             {
                 rolle.ScrollVertical = (int)rolle.GetVScrollBar().MaxValue;
+            }
+            // GU 74: "|zu=<Text>[#n]" rollt den n-ten sichtbaren Text mit genau diesem Inhalt (ohne Gross/Klein) an den oberen Rand (10 Luft),
+            // gleich im Foto-Werkzeug der App
+            if (i == 5 && _zusatz.Split('|').FirstOrDefault(t => t.StartsWith("zu=", StringComparison.Ordinal)) is { } zu)
+            {
+                var ziel = zu[3..].Split('#');
+                var nummer = ziel.Length > 1 ? int.Parse(ziel[1], System.Globalization.CultureInfo.InvariantCulture) : 1;
+                var rollen = AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree()
+                    && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s.Size.X > 300);
+                var text = AlleSeiten(rahmen).OfType<Label>().Where(l => l.IsVisibleInTree() && string.Equals(l.Text, ziel[0].Replace("_", " "), StringComparison.OrdinalIgnoreCase))
+                    .Skip(nummer - 1).FirstOrDefault();
+                if (rollen is null || text is null || rollen.GetChildCount() == 0 || rollen.GetChild(0) is not Control inhalt)
+                {
+                    GD.Print("SEITENPROBE FEHLER zu " + zu);
+                }
+                else
+                {
+                    rollen.ScrollVertical = (int)Math.Max(0, text.GlobalPosition.Y - inhalt.GlobalPosition.Y - 10);
+                }
             }
             await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
         }

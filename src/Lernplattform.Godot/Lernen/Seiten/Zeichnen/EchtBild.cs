@@ -177,7 +177,8 @@ internal sealed partial class Bildkasten : GD.VBoxContainer
             HorizontalScrollMode = GD.ScrollContainer.ScrollMode.Auto,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
-        _rand = new GD.MarginContainer();
+        // HorizontalAlignment Stretch der App: ist Platz, bekommt das Bild die ganze Breite (Arrange plant mit ihr), sonst seine Mindestbreite
+        _rand = new GD.MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rand.AddChild(bild);
         _rollen.AddChild(_rand);
         _hinweis = AppStil.Text(RechnerTexte.Wischen, AppStil.Klein, false, AppStil.F(p, "muted"));

@@ -275,6 +275,9 @@ internal sealed partial class ZeilenKasten : VBoxContainer
         _rollen.Resized += Pruefen;
         _innen.MinimumSizeChanged += Pruefen;
         _raster.Resized += _kasten.QueueRedraw;
+        // vor dem ersten Anordnen markiert (neues Blatt mit gemerkter Zeile): erst nach dem Anordnen stehen die Zeilen an ihrem Platz
+        _raster.SortChildren += _kasten.QueueRedraw;
+        _rollen.Resized += _kasten.QueueRedraw;
     }
 
     /// <summary>Der seitlich verschiebbare Bereich.</summary>
@@ -683,7 +686,8 @@ internal static partial class AnlageGross
         ebene.Visible = true;
         _offen = fenster;
         // Abweichung: die App sagt den Titel ueber Ansage.Sagen an; der Godot-Teil hat (noch) keine Ansage (Fenster traegt den Namen)
-        Callable.From(() => kreuz.GrabFocus()).CallDeferred();
+        // Focus() der App: Fokus ohne Ring (der Ring kommt erst mit der Tastatur), wie die Dialoge
+        Callable.From(() => kreuz.GrabFocus(true)).CallDeferred();
     }
 
     private static void Ziehen(Control griff, Action<float, float> bewegt)

@@ -7,6 +7,7 @@ using Lernplattform.Core.Pruefung;
 using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Texte;
 using Lernplattform.Programm;
+using Z = Lernplattform.GodotLernen.Seiten.Zeichnen;
 
 namespace Lernplattform.GodotLernen.Seiten;
 
@@ -14,8 +15,8 @@ namespace Lernplattform.GodotLernen.Seiten;
 /// U3 (GU 72): Pruefung im echten Format wie Views/EchtFormatTeil der App. Ablauf ohne Oberflaeche im Core (<see cref="EchtAblauf"/>,
 /// <see cref="EchtBewertung"/>, <see cref="EchtAmStueck"/>); die Seite zeichnet in den Koerper von <see cref="KlausurTeil"/>: Lauf mit Uhr
 /// ohne Pause, Reiter Ausgangssituation, Aufgaben und Zeitfrage, Umschalter Aufgabe/Anlagen, am breiten PC zwei Spalten, Bewertung
-/// (gruen/rot vom Programm, Haekchen selbst) und Ergebnis "Nach Aufgaben". Zeichen-Baukaesten, Schreibtischtest, die Formen 2026 und
-/// gezeichnete Anlagen folgen (bis dahin ein Hinweis an ihrer Stelle, Abweichungsliste).
+/// (gruen/rot vom Programm, Haekchen selbst) und Ergebnis "Nach Aufgaben", mit Zeichen-Baukaesten, Schreibtischtest, den Formen 2026 und
+/// gezeichneten Anlagen (Ordner Zeichnen) wie die App.
 /// </summary>
 internal sealed partial class EchtFormatTeil
 {
@@ -42,6 +43,18 @@ internal sealed partial class EchtFormatTeil
     private readonly Godot.Timer _speichern = new() { WaitTime = 1.2, OneShot = true };
     private readonly Dictionary<string, Func<string>> _felder = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _alsTabelle = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EchtBaukastenTeil> _baukaesten = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EchtStruktogrammTeil> _struktogramme = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IEchtEingabe2026> _neu2026 = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _bauOffen = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EchtSchreibtischTeil> _schreibtische = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Z.CodeBlatt> _codeBlaetter = new(StringComparer.Ordinal);
+    /// <summary>Gewaehlter Schritt je Code-Anlage (Zeile, Schritt), gilt nur fuer den Lauf <see cref="_codeMarkeLauf"/> (wie die App).</summary>
+    private readonly Dictionary<string, (int Zeile, int Schritt)> _codeMarke = new(StringComparer.Ordinal);
+    private JsonObject? _codeMarkeLauf;
+    private readonly Dictionary<string, string?> _bauGewaehlt = new(StringComparer.Ordinal);
+    private JsonObject? _bauZustand;
+    private bool _alsText;
     private EchtBestand? _probeBestand;
     private readonly EchtAmStueckAblage _amStueck = new(() => Zustand.Einstellungen.Laden(), Zustand.Aendere);
     private (string Kennung, EchtBestand Basis, UebungBestand Uebungen, EchtBestand Mit)? _probeSatz;
@@ -91,6 +104,39 @@ internal sealed partial class EchtFormatTeil
             }
         };
         Zustand.EchtVorab();
+        GrossEbene(wirt);
+    }
+
+    private static CanvasLayer? _grossSchicht;
+
+    /// <summary>
+    /// Ebene fuer "Groß öffnen" einer Ausgabe oder eines Datenauszugs wie MainView der App (eigene Flaeche ueber dem ganzen Fenster,
+    /// unter Rundgang (40), Dialogen (50) und Kurzhinweisen (90)); einmal je Baum, an der Wurzel.
+    /// </summary>
+    private static void GrossEbene(Node wirt)
+    {
+        if (_grossSchicht is not null && GodotObject.IsInstanceValid(_grossSchicht))
+        {
+            return;
+        }
+        var schicht = new CanvasLayer { Layer = 30, Name = "AnlageGross" };
+        var flaeche = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        flaeche.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var ebene = new Control();
+        ebene.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        flaeche.AddChild(ebene);
+        schicht.AddChild(flaeche);
+        _grossSchicht = schicht;
+        Z.AnlageGross.Ebene(ebene);
+        void Einhaengen() => wirt.GetTree().Root.CallDeferred(Node.MethodName.AddChild, schicht);
+        if (wirt.IsInsideTree())
+        {
+            Einhaengen();
+        }
+        else
+        {
+            wirt.Connect(Node.SignalName.TreeEntered, Callable.From(Einhaengen), (uint)GodotObject.ConnectFlags.OneShot);
+        }
     }
 
     private Color F(string n) => AppStil.F(_p, n);
@@ -173,6 +219,12 @@ internal sealed partial class EchtFormatTeil
         _takt.Stop();
         _speichern.Stop();
         _felder.Clear();
+        _baukaesten.Clear();
+        _struktogramme.Clear();
+        _neu2026.Clear();
+        _schreibtische.Clear();
+        _codeBlaetter.Clear();
+        Z.AnlageGross.Schliessen();
         _uhr = _fortschritt = _summe = null;
         _inhalt = null;
         _reiterPillen = _umschalter = null;
@@ -210,6 +262,7 @@ internal sealed partial class EchtFormatTeil
 
     public void Verbergen()
     {
+        Z.AnlageGross.Schliessen();
         Festhalten();
         _takt.Stop();
         WisoVerbergen();
@@ -437,9 +490,4 @@ internal sealed partial class EchtFormatTeil
     }
 
     private static string Nummer(int n) => n.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>Platzhalter fuer einen Baustein, der im Godot-Teil noch fehlt (Abweichungsliste U3).</summary>
-    private Control Folgt(string was) => Kasten(Lern(Beschriftungen.Einsetzen(GodotFolgt, was), AppStil.Klein, false, "muted"), 8, 10, 6);
-
-    internal const string GodotFolgt = "{0}: im Godot-Teil noch nicht gebaut (U3-Rest), in der App vollständig.";
 }

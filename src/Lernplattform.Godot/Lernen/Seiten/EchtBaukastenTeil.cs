@@ -650,8 +650,28 @@ internal static class BaukastenBausteine
         var k = LernTeile.Knopf(text, false, p);
         k.AccessibilityName = name ?? text;
         k.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        Umbrechen(k);
         return k;
     }
+
+    /// <summary>
+    /// Knopf der App bricht seinen Text um (TextBlock mit Wrap), wenn er breiter als der Platz waere (z. B. "Verbindung zu Aktion „…“
+    /// entfernen" am Handy). Godot-Knoepfe brechen nicht um und machen die Karte breiter als das Fenster: allein in einem Stapel kommt der
+    /// Knopf darum in eine <see cref="KnopfHuelle"/> (in einer Leiste mit Umbruch bleibt er, wie er ist).
+    /// </summary>
+    private static void Umbrechen(Button k) => k.Ready += () => Callable.From(() =>
+    {
+        // aufgeschoben: waehrend der Stapel seine Kinder einhaengt, darf er keins abgeben
+        if (GodotObject.IsInstanceValid(k) && k.GetParent() is VBoxContainer stapel)
+        {
+            var stelle = k.GetIndex();
+            var huelle = new KnopfHuelle(k);
+            stapel.RemoveChild(k);
+            huelle.AddChild(k);
+            stapel.AddChild(huelle);
+            stapel.MoveChild(huelle, stelle);
+        }
+    }).CallDeferred();
 
     /// <summary>WrapPanel der App mit Knoepfen (Margin 0,0,8,8): Abstand 8 zwischen den Knoepfen und 8 unter der letzten Reihe.</summary>
     public static (HFlowContainer Reihe, MarginContainer Huelle) Leiste()
@@ -861,5 +881,64 @@ internal sealed partial class FesteBreite : Container
                 FitChildInRect(_kind, new Rect2(Vector2.Zero, Size));
                 break;
         }
+    }
+}
+
+/// <summary>
+/// Haelt einen Knopf wie die App: so breit wie sein Text, solange er passt (links), sonst ueber die ganze Breite mit umbrochenem Text;
+/// die Huelle selbst verlangt keine Breite (der Knopf macht die Karte nie breiter als das Fenster).
+/// </summary>
+internal sealed partial class KnopfHuelle : Container
+{
+    private readonly Button _knopf;
+
+    public KnopfHuelle(Button knopf)
+    {
+        _knopf = knopf;
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        MouseFilter = MouseFilterEnum.Pass;
+    }
+
+    private (float Breite, float Hoehe, bool Umbruch) Mass(float platz)
+    {
+        var stil = _knopf.GetThemeStylebox("normal");
+        var schrift = _knopf.GetThemeFont("font");
+        var groesse = _knopf.GetThemeFontSize("font_size");
+        var randX = stil.GetMargin(Side.Left) + stil.GetMargin(Side.Right);
+        var randY = stil.GetMargin(Side.Top) + stil.GetMargin(Side.Bottom);
+        var natuerlich = schrift.GetStringSize(_knopf.Text, HorizontalAlignment.Left, -1, groesse).X + randX;
+        if (platz <= 0 || natuerlich <= platz)
+        {
+            return (Mathf.Max(natuerlich, _knopf.CustomMinimumSize.X), 0, false);
+        }
+        var text = schrift.GetMultilineStringSize(_knopf.Text, HorizontalAlignment.Center, Mathf.Max(1, platz - randX), groesse, -1,
+            TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Mandatory).Y;
+        return (platz, Mathf.Max(_knopf.CustomMinimumSize.Y, text + randY), true);
+    }
+
+    public override Vector2 _GetMinimumSize()
+    {
+        var (_, hoehe, umbruch) = Mass(Size.X);
+        return new Vector2(0, umbruch ? hoehe : _knopf.GetCombinedMinimumSize().Y);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationResized)
+        {
+            UpdateMinimumSize();
+            return;
+        }
+        if (what != NotificationSortChildren)
+        {
+            return;
+        }
+        var (breite, hoehe, umbruch) = Mass(Size.X);
+        var art = umbruch ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+        if (_knopf.AutowrapMode != art)
+        {
+            _knopf.AutowrapMode = art;
+        }
+        FitChildInRect(_knopf, new Rect2(0, 0, breite, umbruch ? hoehe : _knopf.GetCombinedMinimumSize().Y));
     }
 }

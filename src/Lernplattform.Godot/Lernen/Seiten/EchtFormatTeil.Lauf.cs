@@ -6,6 +6,7 @@ using Lernplattform.Core.Pruefung;
 using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Texte;
 using Lernplattform.Programm;
+using Z = Lernplattform.GodotLernen.Seiten.Zeichnen;
 
 namespace Lernplattform.GodotLernen.Seiten;
 
@@ -143,6 +144,11 @@ internal sealed partial class EchtFormatTeil
         var zustand = _a.Zustand!;
         Leeren(_inhalt!);
         _felder.Clear();
+        _baukaesten.Clear();
+        _struktogramme.Clear();
+        _neu2026.Clear();
+        _schreibtische.Clear();
+        _codeBlaetter.Clear();
         _zweiSpalten = ZweiSpalten;
         var aufgabeReiter = _reiter is not (Ausgang or Zeit);
         var mitAnlagen = aufgabeReiter && satz.Aufgaben[int.Parse(_reiter, CultureInfo.InvariantCulture) - 1].Teile.Any(t => t.Anlagen.Count > 0);
@@ -205,7 +211,7 @@ internal sealed partial class EchtFormatTeil
                 _inhalt!.AddChild(AufgabeKarte());
                 foreach (var anlage in AnlagenVon(satz, aufgabe))
                 {
-                    _inhalt.AddChild(LaufAnlage(anlage));
+                    _inhalt.AddChild(LaufAnlage(anlage, aufgabe, n));
                 }
             }
             else if (_zweiSpalten && mitAnlagen)
@@ -222,7 +228,7 @@ internal sealed partial class EchtFormatTeil
                 rechts.SizeFlagsStretchRatio = 9;
                 foreach (var anlage in AnlagenVon(satz, aufgabe))
                 {
-                    rechts.AddChild(LaufAnlage(anlage));
+                    rechts.AddChild(LaufAnlage(anlage, aufgabe, n));
                 }
                 spalten.AddChild(links);
                 spalten.AddChild(rechts);
@@ -232,7 +238,7 @@ internal sealed partial class EchtFormatTeil
             {
                 foreach (var anlage in AnlagenVon(satz, aufgabe))
                 {
-                    _inhalt!.AddChild(LaufAnlage(anlage));
+                    _inhalt!.AddChild(LaufAnlage(anlage, aufgabe, n));
                 }
             }
             else
@@ -273,10 +279,15 @@ internal sealed partial class EchtFormatTeil
             {
                 inhalt.AddChild(Tab(zeile, AppStil.Klein, "text_soft"));
             }
-            if (teil.Antwort.Struktogramm is not null || teil.Antwort.Muster is not null)
+            if (teil.Antwort.Struktogramm is { } struktur)
             {
                 inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.Musterbild, _p), 8));
-                inhalt.AddChild(Folgt(EchtTexte.Musterbild));
+                inhalt.AddChild(Z.EchtBilder.Struktogramm(_p, struktur, EchtTexte.Musterbild + ": " + EchtTexte.StruktogrammName));
+            }
+            if (teil.Antwort.Muster is { } muster)
+            {
+                inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.Musterbild, _p), 8));
+                inhalt.AddChild(Z.EchtBilder.Diagramm(_p, muster, EchtTexte.Musterbild + ": " + EchtZeichnung.Name(muster.Art)));
             }
         }
         yield return Kopf(Beschriftungen.Einsetzen(EchtTexte.AufgabeTitel, n, aufgabe.Titel), EchtTexte.PunkteText(aufgabe.Punkte), inhalt);
@@ -291,21 +302,86 @@ internal sealed partial class EchtFormatTeil
     internal static string UmschalterText(EchtSatz satz, EchtAufgabe aufgabe) =>
         Beschriftungen.Einsetzen(EchtTexte.Anlagen, EchtAnlagenAnzeige.UmschalterZahl(satz, aufgabe));
 
-    private PanelContainer LaufAnlage(EchtAnlage anlage) => AnlageKarte(anlage, false);
+    /// <summary>
+    /// Anlage im Lauf wie die App: Code eines Schreibtischtests dieser Aufgabe mit Zeilennummern und Markierung, Ausgabe und
+    /// Datenauszug mit "Groß öffnen", der CSV-Umschalter bleibt je Anlage gemerkt.
+    /// </summary>
+    private PanelContainer LaufAnlage(EchtAnlage anlage, EchtAufgabe aufgabe, int n)
+    {
+        var titel = Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel);
+        if (anlage.Art == "code" && aufgabe.Teile.Any(t => t.Antwort.Form == EchtSaetze.FormSchreibtischtest && t.Antwort.Code == anlage.Nr))
+        {
+            var blatt = Z.EchtAnlagenBlatt.Code(_p, anlage);
+            _codeBlaetter[anlage.Nr] = blatt;
+            if (ReferenceEquals(_codeMarkeLauf, _a.Zustand) && _codeMarke.TryGetValue(anlage.Nr, out var marke))
+            {
+                blatt.Markieren(marke.Zeile, marke.Schritt);
+            }
+            return Kopf(titel, null, blatt);
+        }
+        return AnlageKarte(anlage, _alsText, a => GrossOeffnen(a, n), _alsTabelle);
+    }
 
-    /// <summary>Anlage als Karte: Text, Tabelle und Code wie die App; Bilder, Ausgabe und Datenauszug folgen (Hinweis).</summary>
-    private PanelContainer AnlageKarte(EchtAnlage anlage, bool alsText)
+    /// <summary>Grosses Blatt einer Ausgabe oder eines Datenauszugs (eigener Inhalt, die Karte bleibt stehen).</summary>
+    private void GrossOeffnen(EchtAnlage anlage, int aufgabe)
+    {
+        var titel = Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel);
+        if (anlage.Art == EchtDaten.Ausgabe)
+        {
+            Z.AnlageGross.Oeffnen(_p, titel, Z.EchtAnlagenBlatt.AusgabeKasten(_p, anlage), null, aufgabe);
+            return;
+        }
+        // ContentControl der App: Huelle, deren Inhalt der Umschalter tauscht
+        var inhalt = AppStil.Stapel(0);
+        void Setzen(bool tabelle)
+        {
+            Leeren(inhalt);
+            inhalt.AddChild(Z.EchtAnlagenBlatt.DatenInhalt(_p, anlage, tabelle));
+        }
+        Setzen(_alsTabelle.GetValueOrDefault(anlage.Nr));
+        var umschalter = anlage.DatenFormat == EchtDaten.Csv ? Z.EchtAnlagenBlatt.Umschalter(_p, _alsTabelle.GetValueOrDefault(anlage.Nr), Setzen) : null;
+        Z.AnlageGross.Oeffnen(_p, titel, inhalt, umschalter, aufgabe);
+    }
+
+    /// <summary>Anlage als Karte wie die App: Datenbank, Sinnbilder, Sequenz, Diagramm, Netzplan/Monitor, Ausgabe, Daten, Code, Tabelle, Text.</summary>
+    private PanelContainer AnlageKarte(EchtAnlage anlage, bool alsText, Action<EchtAnlage>? gross = null, Dictionary<string, bool>? alsTabelle = null)
     {
         var titel = Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel);
         var inhalt = AppStil.Stapel(6);
-        if (anlage.Datenbank is not null || anlage.Notation == EchtZeichnung.Epk || anlage.Sequenz is not null || anlage.Diagramm is not null
-            || anlage.Art is EchtDaten.Ausgabe or EchtDaten.Daten || anlage.Netzplan is not null || anlage.Monitor is not null)
+        if (anlage.Datenbank is { } db)
         {
-            inhalt.AddChild(Folgt(titel));
-            return Kopf(titel, null, inhalt);
+            return Kopf(titel, null, Z.EchtBilder2026.Datenbank(_p, db));
+        }
+        if (anlage.Notation == EchtZeichnung.Epk)
+        {
+            return Kopf(titel, null, Z.EchtBilder2026.SinnbilderEpk(_p, alsText));
+        }
+        if (anlage.Sequenz is { } seqAnlage)
+        {
+            return Kopf(titel, null, Z.EchtBilder2026.Sequenz(_p, seqAnlage, anlage.Titel, alsText));
+        }
+        if (anlage.Diagramm is { } diaAnlage)
+        {
+            return Kopf(titel, null, Z.EchtBilder.Diagramm(_p, diaAnlage, anlage.Titel, alsText));
+        }
+        if (Z.EchtBilder.Anlage(_p, anlage, alsText) is { } bild)
+        {
+            return Kopf(titel, null, bild);
         }
         switch (anlage.Art)
         {
+            case EchtDaten.Ausgabe:
+                inhalt.AddChild(Z.EchtAnlagenBlatt.Ausgabe(_p, anlage, gross));
+                break;
+            case EchtDaten.Daten:
+                inhalt.AddChild(Z.EchtAnlagenBlatt.Daten(_p, anlage, alsTabelle?.GetValueOrDefault(anlage.Nr) ?? false, an =>
+                {
+                    if (alsTabelle is not null)
+                    {
+                        alsTabelle[anlage.Nr] = an;
+                    }
+                }, gross));
+                break;
             case "code":
                 inhalt.AddChild(new Tabellenkasten(_p, string.Join("\n", anlage.Zeilen), AppStil.Klein, false, "text"));
                 break;
@@ -422,12 +498,22 @@ internal sealed partial class EchtFormatTeil
                     }));
                 }
                 break;
-            case EchtSaetze.FormZeichnen when a.SequenzVorgabe is null && a.Sequenz is null:
+            case EchtSaetze.FormSql:
+            case EchtSaetze.FormNetzplan:
+            case EchtSaetze.FormRelational:
+            case EchtSaetze.FormAchsen:
+            case EchtSaetze.FormSkizze:
+                feld.AddChild(Eingabe2026Bauen(n, teil, zustand));
+                break;
+            case EchtSaetze.FormZeichnen when a.SequenzVorgabe is not null || a.Sequenz is not null:
+                feld.AddChild(Eingabe2026Bauen(n, teil, zustand));
+                break;
+            case EchtSaetze.FormZeichnen:
                 feld.AddChild(Lern(EchtTexte.ZeichnenHinweis, AppStil.Klein, false, "muted"));
-                if (a.Vorgabe is not null)
+                if (a.Vorgabe is { } vorgabe)
                 {
                     feld.AddChild(LernTeile.Beschriftung(EchtTexte.Vorgabe, _p));
-                    feld.AddChild(Folgt(EchtTexte.Vorgabe));
+                    feld.AddChild(Z.EchtBilder.Diagramm(_p, vorgabe, EchtTexte.Vorgabe + ": " + EchtZeichnung.Name(a.Diagramm), _alsText));
                 }
                 var schluessel = EchtBewertung.Feld(n, teil.Nr, Papier);
                 feld.AddChild(Option(EchtTexte.Gezeichnet, null, EchtBewertung.Antwort(zustand, schluessel).Length > 0, an =>
@@ -437,15 +523,113 @@ internal sealed partial class EchtFormatTeil
                 }));
                 if (_a.ImLauf)
                 {
-                    feld.AddChild(Folgt(EchtTexte.BaukastenOeffnen));
+                    feld.AddChild(Baukasten(n, teil, zustand));
                 }
                 break;
-            default:
-                // Schreibtischtest und die Formen 2026 (SQL, Netzplan, relational, Achsen, Skizze, Sequenz)
-                feld.AddChild(Folgt(a.Form));
+            case EchtSaetze.FormSchreibtischtest:
+                feld.AddChild(Schreibtisch(n, teil, zustand));
                 break;
         }
         return feld;
+    }
+
+    /// <summary>
+    /// Raster des Schreibtischtests im Lauf mit Hinweis wie die App; jede offene Zelle ist ein Feld <c>&lt;aufgabe&gt;.&lt;nr&gt;/z{schritt}s{spalte}</c>,
+    /// der gewaehlte Schritt markiert seine Zeile in der Code-Anlage.
+    /// </summary>
+    private VBoxContainer Schreibtisch(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var a = teil.Antwort;
+        var raster = new EchtSchreibtischTeil(_p, a, (z, s) => EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, EchtBewertung.Zelle(z, s))),
+            (box, z, s) => Merken(box, EchtBewertung.Feld(n, teil.Nr, EchtBewertung.Zelle(z, s)), box.AccessibilityName ?? ""));
+        raster.ZeileGewaehlt += (schritt, zeile) =>
+        {
+            if (!ReferenceEquals(_codeMarkeLauf, _a.Zustand))
+            {
+                _codeMarke.Clear();
+                _codeMarkeLauf = _a.Zustand;
+            }
+            _codeMarke[a.Code] = (zeile, schritt);
+            if (_codeBlaetter.TryGetValue(a.Code, out var blatt))
+            {
+                blatt.Markieren(zeile, schritt);
+            }
+        };
+        _schreibtische[EchtBewertung.Feld(n, teil.Nr, "")] = raster;
+        var hinweis = !a.LeerUnveraendert ? EchtTexte.SchreibtischHinweisVoll
+            : _zweiSpalten && !_anlagen ? EchtTexte.SchreibtischHinweisDaneben : EchtTexte.SchreibtischHinweisUnter;
+        var stapel = AppStil.Stapel(6);
+        stapel.AddChild(raster);
+        stapel.AddChild(Lern(hinweis, AppStil.Klein, false, "muted"));
+        return stapel;
+    }
+
+    /// <summary>
+    /// Knopf "Im Programm zeichnen" und der Baukasten der Zeichenaufgabe (offen, wenn schon etwas gezeichnet ist) wie die App. Die Zeichnung
+    /// steht in der Antwort <c>&lt;aufgabe&gt;.&lt;nr&gt;/bau</c>, gespeichert wie jedes Feld.
+    /// </summary>
+    private MarginContainer Baukasten(int n, EchtTeil teil, JsonObject zustand)
+    {
+        if (!ReferenceEquals(_bauZustand, zustand))
+        {
+            // andere Pruefung: offene Baukaesten und Wahl gelten nur fuer die Pruefung, in der sie entstanden
+            _bauZustand = zustand;
+            _bauOffen.Clear();
+            _bauGewaehlt.Clear();
+        }
+        var a = teil.Antwort;
+        var schluessel = EchtBewertung.Feld(n, teil.Nr, EchtBaukasten.Feld);
+        void Geaendert(bool sofort)
+        {
+            if (sofort)
+            {
+                Festhalten();
+            }
+            else
+            {
+                _speichern.Stop();
+                _speichern.Start();
+            }
+        }
+        Control teilBau;
+        bool offen;
+        if (a.Struktogramm is not null)
+        {
+            var strukto = EchtStruktogramm.Laden(EchtBewertung.Antwort(zustand, schluessel));
+            var st = new EchtStruktogrammTeil(_p, strukto, Geaendert, _bauGewaehlt.GetValueOrDefault(schluessel), id => _bauGewaehlt[schluessel] = id);
+            _struktogramme[schluessel] = st;
+            teilBau = st;
+            offen = strukto.Eigenes || strukto.Unlesbar || _bauOffen.Contains(schluessel);
+        }
+        else
+        {
+            var bau = EchtBaukasten.Laden(a.Diagramm, a.Vorgabe, EchtBewertung.Antwort(zustand, schluessel));
+            var bt = new EchtBaukastenTeil(_p, bau, Geaendert, _bauGewaehlt.GetValueOrDefault(schluessel), id => _bauGewaehlt[schluessel] = id);
+            _baukaesten[schluessel] = bt;
+            teilBau = bt;
+            offen = bau.Eigenes || bau.Unlesbar || _bauOffen.Contains(schluessel);
+        }
+        teilBau.Visible = offen;
+        var knopf = Knopf(offen ? EchtTexte.BaukastenSchliessen : EchtTexte.BaukastenOeffnen, false);
+        knopf.AccessibilityName = knopf.Text;
+        knopf.Pressed += () =>
+        {
+            teilBau.Visible = !teilBau.Visible;
+            if (teilBau.Visible)
+            {
+                _bauOffen.Add(schluessel);
+            }
+            else
+            {
+                _bauOffen.Remove(schluessel);
+            }
+            knopf.Text = teilBau.Visible ? EchtTexte.BaukastenSchliessen : EchtTexte.BaukastenOeffnen;
+            knopf.AccessibilityName = knopf.Text;
+        };
+        var stapel = AppStil.Stapel(8);
+        stapel.AddChild(knopf);
+        stapel.AddChild(teilBau);
+        return Abstand(stapel, 6);
     }
 
     private static string ErgebnisName(EchtAntwort a) => a.Einheit.Length > 0 ? EchtTexte.ErgebnisFeld + " (" + a.Einheit + ")" : EchtTexte.ErgebnisFeld;
@@ -549,7 +733,9 @@ internal sealed partial class EchtFormatTeil
     private void Festhalten()
     {
         _speichern.Stop();
-        if (_felder.Count > 0 && _a.Festhalten(_felder.Select(f => (f.Key, (string?)f.Value())).ToList()))
+        var werte = _felder.Select(f => (f.Key, (string?)f.Value())).Concat(_baukaesten.Select(b => (b.Key, (string?)b.Value.Json)))
+            .Concat(_struktogramme.Select(b => (b.Key, (string?)b.Value.Json))).Concat(_neu2026.Select(b => (b.Key, (string?)b.Value.Json))).ToList();
+        if (werte.Count > 0 && _a.Festhalten(werte))
         {
             FortschrittZeigen();
         }

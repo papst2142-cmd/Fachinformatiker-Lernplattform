@@ -7,6 +7,7 @@ using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Pruefung.Wiso2026;
 using Lernplattform.Core.Texte;
 using Lernplattform.Programm;
+using Z = Lernplattform.GodotLernen.Seiten.Zeichnen;
 
 namespace Lernplattform.GodotLernen.Seiten;
 
@@ -60,29 +61,73 @@ internal sealed partial class EchtFormatTeil
             var wertung = EchtBewertung.Teil(zustand, n, teil);
             inhalt.AddChild(Abstand(Teilkopf(teil), 16));
             inhalt.AddChild(Abstand(LernTeile.Beschriftung(PruefungTexte.DeineAntwort, _p), 6));
-            if (Neu2026(teil) || teil.Antwort.Form == EchtSaetze.FormSchreibtischtest)
+            var punkteZeile = teil.Punkte - teil.SelbstPunkte > 0
+                ? Text(Beschriftungen.Einsetzen(EchtTexte.ProgrammPunkte, wertung.Programm, teil.Punkte - teil.SelbstPunkte),
+                    AppStil.Klein, true, wertung.Programm == teil.Punkte - teil.SelbstPunkte ? "green" : "red")
+                : null;
+            if (teil.Antwort.Form == EchtSaetze.FormSchreibtischtest && ZweiSpalten)
             {
-                inhalt.AddChild(Folgt(teil.Antwort.Form));
+                // breit: Raster links (3 Teile), Musterloesung rechts (2 Teile), 14 dazwischen wie die App
+                var links = AppStil.Stapel(4);
+                links.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                links.SizeFlagsStretchRatio = 3;
+                links.AddChild(EigeneAntwort(n, teil, zustand, wertung));
+                if (punkteZeile is not null)
+                {
+                    links.AddChild(punkteZeile);
+                }
+                var rechts = AppStil.Stapel(4);
+                rechts.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                rechts.SizeFlagsStretchRatio = 2;
+                rechts.AddChild(LernTeile.Beschriftung(EchtTexte.Musterloesung, _p));
+                foreach (var z in teil.Loesung)
+                {
+                    rechts.AddChild(Tab(z, AppStil.Klein, "text_soft"));
+                }
+                var spalten = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+                spalten.AddThemeConstantOverride("separation", 14);
+                spalten.AddChild(links);
+                spalten.AddChild(rechts);
+                inhalt.AddChild(spalten);
+                continue;
             }
-            else
+            inhalt.AddChild(Neu2026(teil) ? Eigene2026(n, teil, zustand) : EigeneAntwort(n, teil, zustand, wertung));
+            if (punkteZeile is not null)
             {
-                inhalt.AddChild(EigeneAntwort(n, teil, zustand, wertung));
-            }
-            if (teil.Punkte - teil.SelbstPunkte > 0)
-            {
-                inhalt.AddChild(Text(Beschriftungen.Einsetzen(EchtTexte.ProgrammPunkte, wertung.Programm, teil.Punkte - teil.SelbstPunkte),
-                    AppStil.Klein, true, wertung.Programm == teil.Punkte - teil.SelbstPunkte ? "green" : "red"));
+                inhalt.AddChild(punkteZeile);
             }
             inhalt.AddChild(Abstand(LernTeile.Beschriftung(teil.Antwort.Form == EchtSaetze.FormSchreibtischtest ? EchtTexte.Musterloesung : EchtTexte.Loesung, _p), 8));
             foreach (var z in teil.Loesung)
             {
                 inhalt.AddChild(Tab(z, AppStil.Klein, "text_soft"));
             }
-            if (teil.Antwort.Struktogramm is not null || teil.Antwort.Muster is not null)
+            if (teil.Antwort.Struktogramm is { } strukturMuster)
             {
+                // eigene Zeichnung und Musterbild beschriftet untereinander
+                var eigen = EchtStruktogramm.Laden(EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, EchtBaukasten.Feld)));
+                if (eigen.Eigenes)
+                {
+                    inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.EigeneZeichnungTitel, _p), 8));
+                    inhalt.AddChild(Z.EchtBilder.Struktogramm(_p, eigen.Bloecke, EchtTexte.EigeneZeichnung + ": " + EchtTexte.StruktogrammName, _alsText));
+                    inhalt.AddChild(Abstand(Zaehlung(EchtStruktogramm.Zaehlen(eigen.Bloecke, strukturMuster)), 8));
+                }
                 inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.Musterbild, _p), 8));
-                inhalt.AddChild(Folgt(EchtTexte.Musterbild));
+                inhalt.AddChild(Z.EchtBilder.Struktogramm(_p, strukturMuster, EchtTexte.Musterbild + ": " + EchtTexte.StruktogrammName, _alsText));
             }
+            if (teil.Antwort.Muster is { } muster)
+            {
+                var bau = EchtBaukasten.Laden(muster.Art, teil.Antwort.Vorgabe,
+                    EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, EchtBaukasten.Feld)));
+                if (bau.Eigenes)
+                {
+                    inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.EigeneZeichnungTitel, _p), 8));
+                    inhalt.AddChild(Z.EchtBilder.Diagramm(_p, bau.Diagramm, EchtTexte.EigeneZeichnung + ": " + EchtZeichnung.Name(muster.Art), _alsText));
+                    inhalt.AddChild(Abstand(Zaehlung(EchtBaukasten.Zaehlen(bau.Diagramm, muster)), 8));
+                }
+                inhalt.AddChild(Abstand(LernTeile.Beschriftung(EchtTexte.Musterbild, _p), 8));
+                inhalt.AddChild(Z.EchtBilder.Diagramm(_p, muster, EchtTexte.Musterbild + ": " + EchtZeichnung.Name(muster.Art), _alsText));
+            }
+            Muster2026(inhalt, teil);
             if (EchtBewertung.HakenAnzahl(teil) > 0)
             {
                 var selbst = Text("", AppStil.Klein, true, "text_soft");
@@ -118,7 +163,135 @@ internal sealed partial class EchtFormatTeil
     private static bool Neu2026(EchtTeil teil) => teil.Antwort.Form is EchtSaetze.FormSql or EchtSaetze.FormNetzplan or EchtSaetze.FormRelational
         or EchtSaetze.FormAchsen or EchtSaetze.FormSkizze || teil.Antwort.Sequenz is not null;
 
-    private MarginContainer EigeneAntwort(int n, EchtTeil teil, JsonObject zustand, EchtTeilwertung wertung)
+    // -- Pruefung 2026 (Format 7): neue Antwortformen ---------------------------------------------------
+
+    private const string Feld2026 = EchtBewertung.Neu;
+
+    private static EchtDatenbank SqlDatenbank(EchtTeil teil) => teil.Antwort.SqlDatenbank!;
+
+    /// <summary>Eingabe einer neuen Form; <paramref name="bearbeitbar"/> = im Lauf, sonst nur zum Ansehen (Bewertung).</summary>
+    private Control Eingabe2026(int n, EchtTeil teil, JsonObject zustand, bool bearbeitbar)
+    {
+        var a = teil.Antwort;
+        var schluessel = EchtBewertung.Feld(n, teil.Nr, Feld2026);
+        var text = EchtBewertung.Antwort(zustand, schluessel);
+        void Geaendert()
+        {
+            _speichern.Stop();
+            _speichern.Start();
+        }
+        Control teilNeu = a.Form switch
+        {
+            EchtSaetze.FormSql => new EchtSqlTeil(_p, SqlDatenbank(teil), text, bearbeitbar, Geaendert),
+            EchtSaetze.FormNetzplan => new EchtNetzplanTeil(_p, a.Projektnetz!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormRelational => new EchtRelationalTeil(_p, a.RelationalVorgabe, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormAchsen => new EchtAchsenTeil(_p, a.Achsen!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormSkizze => new EchtSkizzeTeil(_p, a.Skizze!, text, bearbeitbar, Geaendert),
+            _ => new EchtSequenzTeil(_p, a.SequenzVorgabe ?? new EchtSequenz(a.Sequenz!.Teilnehmer, [], []), text, bearbeitbar, Geaendert),
+        };
+        if (bearbeitbar)
+        {
+            _neu2026[schluessel] = (IEchtEingabe2026)teilNeu;
+        }
+        return teilNeu;
+    }
+
+    private VBoxContainer Eingabe2026Bauen(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var feld = AppStil.Stapel(6);
+        if (teil.Antwort.Form is EchtSaetze.FormSkizze or EchtSaetze.FormZeichnen)
+        {
+            var papier = EchtBewertung.Feld(n, teil.Nr, Papier);
+            feld.AddChild(Option(teil.Antwort.Form == EchtSaetze.FormSkizze ? "Auf Papier skizziert" : EchtTexte.Gezeichnet, null,
+                EchtBewertung.Antwort(zustand, papier).Length > 0, an =>
+                {
+                    _a.Festhalten([(papier, an ? TrainerTexte.Ja : "")]);
+                    FortschrittZeigen();
+                }));
+        }
+        feld.AddChild(Eingabe2026(n, teil, zustand, _a.ImLauf));
+        return feld;
+    }
+
+    /// <summary>Eigene Antwort einer neuen Form auf der Bewertungsseite: das, was man gebaut hat, und was das Programm zaehlt.</summary>
+    private MarginContainer Eigene2026(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var a = teil.Antwort;
+        var liste = AppStil.Stapel(6);
+        var text = EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Feld2026));
+        if (EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Papier)).Length > 0)
+        {
+            liste.AddChild(Lern("Auf Papier gezeichnet.", AppStil.Normal, false, "text_soft"));
+        }
+        if (text.Length == 0)
+        {
+            liste.AddChild(Lern(PruefungTexte.KeineAntwort, AppStil.Normal, false, "text_soft"));
+        }
+        else if (a.Form == EchtSaetze.FormSql)
+        {
+            liste.AddChild(Tab(text, AppStil.Normal, "text"));
+            var richtig = EchtSql.Richtig(a.Sql!, SqlDatenbank(teil), text);
+            liste.AddChild(Lern(richtig ? "✓ Ergebnis gleich dem Muster" : "✗ Ergebnis anders als das Muster", AppStil.Normal, true,
+                richtig ? "green" : "red"));
+            var e = EchtSql.Ausfuehren(SqlDatenbank(teil), text);
+            if (e.Gelungen && e.Spalten.Count > 0)
+            {
+                Z.EchtBild.Farbwelt = _p;
+                liste.AddChild(new Z.Bildkasten(_p, Z.TabelleBild.Aus(e)));
+            }
+        }
+        else
+        {
+            liste.AddChild(Eingabe2026(n, teil, zustand, false));
+        }
+        return Umrandet(liste);
+    }
+
+    /// <summary>Musterbild der neuen Formen (unter der Loesung).</summary>
+    private void Muster2026(VBoxContainer inhalt, EchtTeil teil)
+    {
+        var a = teil.Antwort;
+        Z.EchtBild.Farbwelt = _p;
+        Control? muster = a.Form switch
+        {
+            EchtSaetze.FormSql when EchtSql.Ausfuehren(SqlDatenbank(teil), a.Sql!.Muster) is { Gelungen: true, Spalten.Count: > 0 } e
+                => new Z.Bildkasten(_p, Z.TabelleBild.Aus(e)),
+            EchtSaetze.FormNetzplan => Z.EchtBilder2026.Projektnetz(_p, a.Projektnetz!, EchtTexte.Musterbild, _alsText),
+            EchtSaetze.FormAchsen => Z.EchtBilder2026.Achsen(_p, a.Achsen!.Muster, EchtTexte.Musterbild, _alsText),
+            _ when a.Sequenz is { } s => Z.EchtBilder2026.Sequenz(_p, s, EchtTexte.Musterbild, _alsText),
+            _ => null,
+        };
+        if (muster is not null)
+        {
+            inhalt.AddChild(Abstand(LernTeile.Beschriftung(a.Form == EchtSaetze.FormSql ? "Ergebnis des Musters" : EchtTexte.Musterbild, _p), 8));
+            inhalt.AddChild(muster);
+        }
+    }
+
+    /// <summary>Was das Programm an der eigenen Zeichnung gezaehlt hat (gruen/rot, mit Zeichen fuer Farbenblinde) wie die App.</summary>
+    private PanelContainer Zaehlung(IReadOnlyList<EchtZaehlung> zeilen)
+    {
+        var liste = AppStil.Stapel(4);
+        liste.AddChild(LernTeile.Beschriftung(EchtTexte.ProgrammZaehlt, _p));
+        foreach (var z in zeilen)
+        {
+            liste.AddChild(Lern((z.Ok ? "✓ " : "✗ ") + z.Text, AppStil.Klein, true, z.Ok ? "green" : "red"));
+        }
+        liste.AddChild(Lern(EchtTexte.ZaehlHinweis, AppStil.Klein, false, "muted"));
+        return Kasten(liste, 12, 12, 10);
+    }
+
+    /// <summary>Border der App um eine eigene Antwort: card_alt, Rand 1, Ecken 8, innen 10/8, aussen 4 oben und unten.</summary>
+    private MarginContainer Umrandet(Control liste)
+    {
+        var rand = new MarginContainer();
+        rand.AddThemeConstantOverride("margin_top", 4);
+        rand.AddThemeConstantOverride("margin_bottom", 4);
+        rand.AddChild(Kasten(liste, 8, 10, 8));
+        return rand;
+    }
+
+    private Control EigeneAntwort(int n, EchtTeil teil, JsonObject zustand, EchtTeilwertung wertung)
     {
         var a = teil.Antwort;
         var liste = AppStil.Stapel(4);
@@ -135,6 +308,18 @@ internal sealed partial class EchtFormatTeil
             liste.AddChild(zeile);
         }
         string Wert(string feld) => EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, feld));
+        if (a.Form == EchtSaetze.FormSchreibtischtest)
+        {
+            // das Raster selbst, jedes Kaestchen gruen oder rot, darunter die Legende (wie die App)
+            var raster = AppStil.Stapel(6);
+            raster.AddChild(new EchtSchreibtischTeil(_p, a, (z, s) => Wert(EchtBewertung.Zelle(z, s)), null, wertung.Felder, "card_alt"));
+            var art = a.Schritte.Any(s => s.Punkte is not null)
+                ? EchtTexte.SchreibtischJeSchritt
+                : Beschriftungen.Einsetzen(EchtTexte.SchreibtischJeZelle,
+                    EchtTexte.PunkteText(a.Schritte.SelectMany(s => s.Werte).FirstOrDefault(c => c.Offen)?.Punkte ?? 1));
+            raster.AddChild(Lern(Beschriftungen.Einsetzen(EchtTexte.SchreibtischLegende, art), AppStil.Klein, false, "muted"));
+            return raster;
+        }
         switch (a.Form)
         {
             case EchtSaetze.FormZeilen:
@@ -188,11 +373,7 @@ internal sealed partial class EchtFormatTeil
                     string.Join("; ", a.Richtig.Select(i => a.Optionen[i])));
                 break;
         }
-        var rand = new MarginContainer();
-        rand.AddThemeConstantOverride("margin_top", 4);
-        rand.AddThemeConstantOverride("margin_bottom", 4);
-        rand.AddChild(Kasten(liste, 8, 10, 8));
-        return rand;
+        return Umrandet(liste);
     }
 
     private static string Zahl(double wert) => wert.ToString("0.####", CultureInfo.GetCultureInfo("de-DE"));
@@ -747,7 +928,4 @@ internal sealed partial class EchtFormatTeil
         Aktiv = true;
         new Wiso2026Teil(_p, _koerper, satz, WisoBogen.Aus(satz, null), Zustand.Sicht) { Bewertet = bewertet }.Zeigen(reiter, aufgabe);
     }
-
-    /// <summary>Ansichten des echten Formats fuer Proben folgen mit den Bildpaaren (Probezustand der App).</summary>
-    internal void Probe(int art) => GD.Print("SEITEN fehlt Probe echt " + art);
 }

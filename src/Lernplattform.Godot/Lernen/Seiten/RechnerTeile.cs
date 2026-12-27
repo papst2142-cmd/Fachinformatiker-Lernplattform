@@ -171,12 +171,37 @@ internal sealed partial class FeldZeile : Container
 
     private float Breite => Hoechst > 0 ? Mathf.Min(Size.X, RechnerTeile.Breite(Hoechst)) : Size.X;
 
+    // Breite der Beschriftung ohne Umbruch (Measure mit unendlicher Breite in der App): untereinander bricht sie um, ihre Mindestbreite
+    // waere dann 0 und die naechste Rechnung saehe faelschlich Platz fuer nebeneinander (Hin und Her)
     private bool Nebeneinander(float breite) =>
-        Beschriftung.GetCombinedMinimumSize().X + Abstand + Feld.GetCombinedMinimumSize().X <= breite;
+        Natuerlich(Beschriftung) + Abstand + FeldGroesse(breite).X <= breite;
+
+    private static float Natuerlich(Label l) => l.AutowrapMode == TextServer.AutowrapMode.Off ? l.GetCombinedMinimumSize().X
+        : Mathf.Ceil(l.GetThemeFont("font").GetMultilineStringSize(l.Text, HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X) + 1;
+
+    /// <summary>
+    /// Wunschgroesse des Felds bei <paramref name="breite"/> wie Measure der App: ein umbrechender Text (Label mit Autowrap, z. B. ein fester
+    /// Wert einer Tabellenzeile) ist so breit wie sein Text, hoechstens <paramref name="breite"/>, und so hoch wie umbrochen; Godots
+    /// Mindestbreite eines solchen Labels waere 0 (der Text stuende sonst Zeichen fuer Zeichen untereinander).
+    /// </summary>
+    private Vector2 FeldGroesse(float breite)
+    {
+        if (Feld is not Label { AutowrapMode: not TextServer.AutowrapMode.Off } l)
+        {
+            return Feld.GetCombinedMinimumSize();
+        }
+        var schrift = l.GetThemeFont("font");
+        var groesse = l.GetThemeFontSize("font_size");
+        var natuerlich = Natuerlich(l);
+        var b = Mathf.Min(natuerlich, Mathf.Max(1, breite));
+        var hoehe = schrift.GetMultilineStringSize(l.Text, HorizontalAlignment.Left, b, groesse, -1,
+            TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Mandatory).Y;
+        return new Vector2(b, hoehe);
+    }
 
     public override Vector2 _GetMinimumSize()
     {
-        var feld = Feld.GetCombinedMinimumSize();
+        var feld = FeldGroesse(Breite);
         var titel = Beschriftung.GetCombinedMinimumSize();
         if (Size.X <= 0 || Nebeneinander(Breite))
         {
@@ -207,7 +232,7 @@ internal sealed partial class FeldZeile : Container
             return;
         }
         var breite = Breite;
-        var feld = Feld.GetCombinedMinimumSize();
+        var feld = FeldGroesse(breite);
         var feldBreite = Feld.SizeFlagsHorizontal.HasFlag(SizeFlags.Expand) ? breite : Mathf.Min(feld.X, breite);
         if (Nebeneinander(breite))
         {
