@@ -726,10 +726,15 @@ public partial class LernStart : Control
 
     /// <summary>
     /// A 1.67.6 (EE-W8 A1, vorlaeufig, nur in der Probe): Knopf "Zurueck zur App" oben auf jeder Seite der Probe. Ein Druck schreibt
-    /// die Messzeile und beendet die Probe; die App ist wieder da. Ohne App (Befehlszeile) endet nur das Programm.
+    /// die Messzeile und beendet die Probe; die App ist wieder da. U6 (EE-W34 Punkt 3): nur noch, wenn die alte App den Godot-Teil
+    /// gestartet hat; im Programm (eine App) gibt es keine App, zu der es zurueckginge, darum keinen Knopf (null).
     /// </summary>
-    private Button ZurueckZurAppKnopf()
+    private Button? ZurueckZurAppKnopf()
     {
+        if (_appOrdner is null)
+        {
+            return null;
+        }
         var k = AppStil.Knopf(ZurueckZurAppText, true, _palette);
         k.CustomMinimumSize = new Vector2(0, AppStil.KnopfHoehe);
         k.SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -738,11 +743,6 @@ public partial class LernStart : Control
             GD.Print("LERNPROBE knopf zurueck_zur_app");
             if (LernWegZurueck())
             {
-                return;
-            }
-            if (_appOrdner is null)
-            {
-                GodotEnde.Beenden(GetTree());
                 return;
             }
             Beenden();
@@ -922,6 +922,27 @@ public partial class LernStart : Control
         }
     }
 
+    /// <summary>U6 (EE-W34 Punkt 3): steht irgendwo unter der Wurzel ein sichtbarer Knopf mit der Beschriftung "Zurueck zur App"?</summary>
+    private static bool KnopfImBaum(Node? wurzel)
+    {
+        if (wurzel is null)
+        {
+            return false;
+        }
+        if (wurzel is Button b && b.Text == ZurueckZurAppText && b.IsVisibleInTree())
+        {
+            return true;
+        }
+        foreach (var kind in wurzel.GetChildren())
+        {
+            if (KnopfImBaum(kind))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static double Ms(double ms) => Math.Round(ms, 1);
 
     private void Speichern(string datei) => GetViewport().GetTexture().GetImage().SavePng(datei);
@@ -933,6 +954,12 @@ public partial class LernStart : Control
     /// </summary>
     private void KopfPruefen(string name, Control? wurzel)
     {
+        if (_appOrdner is null)
+        {
+            // U6 (EE-W34 Punkt 3): im Programm gibt es den Knopf nicht (Gegenprobe: er darf nirgends im Baum stehen)
+            GD.Print(KnopfImBaum(wurzel) ? $"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} im Programm sichtbar" : $"LERNPROBE kopf {name} ohne knopf");
+            return;
+        }
         if (wurzel is null || _zurueckKnopf is not { } knopf || !knopf.IsVisibleInTree())
         {
             GD.Print($"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} nicht sichtbar");
@@ -1046,7 +1073,10 @@ public partial class LernStart : Control
         var huelle = new Control { MouseFilter = MouseFilterEnum.Ignore };
         huelle.SetAnchorsPreset(LayoutPreset.FullRect);
         huelle.AddChild(flaeche);
-        var knopf = ZurueckZurAppKnopf();
+        if (ZurueckZurAppKnopf() is not { } knopf)
+        {
+            return huelle;
+        }
         huelle.AddChild(knopf);
         knopf.SetAnchorsPreset(LayoutPreset.TopRight);
         knopf.GrowHorizontal = GrowDirection.Begin;
