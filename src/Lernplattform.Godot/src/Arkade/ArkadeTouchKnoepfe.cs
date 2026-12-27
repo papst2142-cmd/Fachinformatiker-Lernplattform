@@ -56,7 +56,7 @@ public sealed partial class ArkadeTouchKnoepfe : Control
     {
         foreach (var a in _finger.Values.Distinct())
         {
-            Input.ActionRelease(a);
+            ArkadeEingabe.FingerLaesst(a);
         }
         _finger.Clear();
     }
@@ -91,7 +91,7 @@ public sealed partial class ArkadeTouchKnoepfe : Control
                 else
                 {
                     _finger[t.Index] = k.Aufgabe;
-                    Input.ActionPress(k.Aufgabe);
+                    ArkadeEingabe.FingerDrueckt(k.Aufgabe);
                 }
                 // dieser Finger gehoert dem Knopf, nicht dem Stick darunter
                 GetViewport().SetInputAsHandled();
@@ -112,7 +112,7 @@ public sealed partial class ArkadeTouchKnoepfe : Control
     {
         if (_finger.Remove(finger, out var a) && !_finger.ContainsValue(a))
         {
-            Input.ActionRelease(a);
+            ArkadeEingabe.FingerLaesst(a);
         }
     }
 

@@ -50,6 +50,7 @@ public sealed partial class ArkadeGeraet : Node
 
     public override void _Input(InputEvent e)
     {
+        ArkadeEingabe.GeistLoslassen();
         switch (e)
         {
             // aus Fingern erzeugte Mausereignisse zaehlen nicht

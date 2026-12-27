@@ -78,6 +78,22 @@ public sealed partial class Neustart
         await Warten(1);
         Pruefen("losgelassen schiesst nichts mehr", _abgefeuert == vorher);
 
+        // Fund von Lichtleiter (27.12.): Schießen liegt auf Maus und Abzug; meldet sich der stehende Abzug, waehrend die Maus haelt, schoss die Figur nicht weiter
+        Maus(true);
+        await Warten(0.3);
+        Achse(JoyAxis.TriggerRight, 0.6f);
+        await Warten(0.1);
+        vorher = _abgefeuert;
+        await Warten(1);
+        Pruefen($"gehaltene Maustaste schiesst weiter, wenn sich der stehende Abzug meldet ({_abgefeuert - vorher} Schuesse)", _abgefeuert > vorher);
+        Achse(JoyAxis.TriggerRight, 0.6f);
+        await Warten(0.1);
+        Maus(false);
+        await Warten(0.5);
+        vorher = _abgefeuert;
+        await Warten(1);
+        Pruefen($"danach losgelassen schiesst nichts mehr ({_abgefeuert - vorher} Schuesse)", _abgefeuert == vorher);
+
         // Tafeln: die stehende Achse schiebt weder die Auswahl noch einen Regler, die Pfeiltasten tun es weiter
         Pause(true);
         await Warten(0.5);
