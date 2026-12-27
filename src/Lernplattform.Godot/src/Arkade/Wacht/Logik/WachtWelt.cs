@@ -231,6 +231,9 @@ public sealed partial class WachtWelt
 
     private void Melden(WachtArt art, Vector2 ort, int nr = 0, int wert = 0) => _ereignisse.Add(new(art, ort, nr, wert));
 
+    /// <summary>Stellt den Held an eine Stelle (nur Proben und Tests, z. B. oben an die Podestkante fuer ARK-81 L2).</summary>
+    public void Hinstellen(Vector2 ort) => Ort = Raum.Herausschieben(ort, Z.Held.Radius);
+
     public void Schritt(in WachtEingabe e)
     {
         _ereignisse.Clear();
@@ -317,7 +320,8 @@ public sealed partial class WachtWelt
         switch (Tun)
         {
             case HeldTun.Weicht:
-                Ort = Raum.Herausschieben(Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
+                // vom Podest aus rollt er ueber die Kante hinab (ARK-81 L2); unten halten die Kanten wie bisher
+                Ort = (_vonOben && Raum.OhneKanten is { } frei ? frei : Raum).Herausschieben(Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
                 if (Zeit >= Z.Held.AusweichDauer) { Werden(HeldTun.Steht); }
                 break;
             case HeldTun.Schlaegt:
@@ -444,12 +448,16 @@ public sealed partial class WachtWelt
 
     private void Werden(HeldTun tun) => (Tun, Zeit) = (tun, 0);
 
+    /// <summary>Begann das Ausweichen oben auf dem Podest (dann darf die Rolle ueber die Kante hinab)?</summary>
+    private bool _vonOben;
+
     private void Ausweichen(in WachtEingabe e)
     {
         var hin = e.Gehen.LengthSquared() > 0.01f ? e.Gehen : e.Zeiger is { } z && Vector2.Distance(z, Ort) > 0.12f ? z - Ort : Blick;
         _ausweichRichtung = Blick = Vector2.Normalize(hin);
         _ausweichPause = Z.Held.AusweichPause;
         (_gehZiel, _ziel) = (null, 0);
+        _vonOben = Raum.Hoehe(Ort) >= WachtRaum.Podest;
         Werden(HeldTun.Weicht);
         Melden(WachtArt.Ausgewichen, Ort);
     }

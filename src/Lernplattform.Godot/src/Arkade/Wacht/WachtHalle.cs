@@ -241,7 +241,8 @@ public static class WachtHalle
                 var d = r.Dinge[k];
                 var zu = offen is null || offen.Contains(k);
                 if (d.Teil == "schnipsel" && !zu) { continue; }
-                Ding(n, d.Teil == "truhe" && !zu ? d with { Teil = "truhe_offen" } : d, teile);
+                // auf dem Podest steht es oben (ARK-81 L2: die Truhe dort ist der Grund, hinaufzusteigen)
+                Ding(n, d.Teil == "truhe" && !zu ? d with { Teil = "truhe_offen" } : d, teile, r.Hoehe(WachtRaum.Punkt(d.Ort)));
             }
             foreach (var q in r.Feuer) { n.Teil(teile("feuerschale"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 0.9f); }
         }
@@ -301,9 +302,9 @@ public static class WachtHalle
     }
 
     /// <summary>Ein Ding des Raums: Teile der Ruine, oder aus Kaesten gebaut, was die Ruine nicht hat (Sarg, Regal, Altar, Truhe, Schnipsel).</summary>
-    private static void Ding(WachtNetz n, WachtRaum.Ding d, Func<string, Mesh> teile)
+    private static void Ding(WachtNetz n, WachtRaum.Ding d, Func<string, Mesh> teile, float hoehe = 0)
     {
-        var o = new Vector3(d.Ort[0], 0, d.Ort[1]);
+        var o = new Vector3(d.Ort[0], hoehe, d.Ort[1]);
         var lage = new Transform3D(new Basis(Vector3.Up, d.Drehung), o);
         void Kasten(Vector3 a, Vector3 b, Color c) => n.Teil(Quader(a, b), lage.Scaled(Vector3.One), 1, 0, null, c);
         switch (d.Teil)

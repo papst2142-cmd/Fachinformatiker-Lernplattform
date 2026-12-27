@@ -17,6 +17,13 @@ public sealed partial record WachtRaum
     [JsonIgnore]
     public float[]? Abgang { get; private init; }
 
+    /// <summary>
+    /// Weisung ARK-81 L2 (Nico: vom Podest herunterspringen, das gibt taktische Finesse): dieselbe Flaeche ohne die Kanten des Podests. Wer oben
+    /// ausweicht, rollt damit ueber die Kante hinab; hinauf geht es weiter nur ueber die Treppe (unten gelten die Kanten). null = kein Podest.
+    /// </summary>
+    [JsonIgnore]
+    public WachtRaum? OhneKanten { get; private init; }
+
     /// <summary>Hoehe des Podests ueber dem Boden (Meter).</summary>
     public const float Podest = 0.36f;
 
@@ -65,7 +72,9 @@ public sealed partial record WachtRaum
     {
         const float Z = WachtPlan.Zelle;
         var kaesten = new List<float[]>();
+        var kanten = new List<float[]>();
         void Kasten(float x0, float y0, float x1, float y1) => kaesten.Add([x0, y0, x1, y1]);
+        void Kante(float x0, float y0, float x1, float y1) { Kasten(x0, y0, x1, y1); kanten.Add(kaesten[^1]); }
         for (var i = 0; i < p.Breite; i++)
         {
             for (var j = 0; j < p.Tiefe; j++)
@@ -74,10 +83,10 @@ public sealed partial record WachtRaum
                 if (!p.Hoch.Contains((i, j))) { continue; }
                 // Kante des Podests: hinauf nur ueber die Treppe (Suedkante der Treppenzelle bleibt offen)
                 const float Rand = 0.12f;
-                if (p.Innen(i, j - 1) && !p.Hoch.Contains((i, j - 1))) { Kasten(i * Z, j * Z, (i + 1) * Z, (j * Z) + Rand); }
-                if (p.Innen(i, j + 1) && !p.Hoch.Contains((i, j + 1)) && !p.Treppe.Contains((i, j))) { Kasten(i * Z, ((j + 1) * Z) - Rand, (i + 1) * Z, (j + 1) * Z); }
-                if (p.Innen(i - 1, j) && !p.Hoch.Contains((i - 1, j))) { Kasten(i * Z, j * Z, (i * Z) + Rand, (j + 1) * Z); }
-                if (p.Innen(i + 1, j) && !p.Hoch.Contains((i + 1, j))) { Kasten(((i + 1) * Z) - Rand, j * Z, (i + 1) * Z, (j + 1) * Z); }
+                if (p.Innen(i, j - 1) && !p.Hoch.Contains((i, j - 1))) { Kante(i * Z, j * Z, (i + 1) * Z, (j * Z) + Rand); }
+                if (p.Innen(i, j + 1) && !p.Hoch.Contains((i, j + 1)) && !p.Treppe.Contains((i, j))) { Kante(i * Z, ((j + 1) * Z) - Rand, (i + 1) * Z, (j + 1) * Z); }
+                if (p.Innen(i - 1, j) && !p.Hoch.Contains((i - 1, j))) { Kante(i * Z, j * Z, (i * Z) + Rand, (j + 1) * Z); }
+                if (p.Innen(i + 1, j) && !p.Hoch.Contains((i + 1, j))) { Kante(((i + 1) * Z) - Rand, j * Z, (i + 1) * Z, (j + 1) * Z); }
             }
         }
         float[] P(Vector2 v) => [v.X, v.Y];
@@ -106,6 +115,6 @@ public sealed partial record WachtRaum
             Boss = Ein("boss") is { } b ? P(Mitte(b.I, b.J)) : null,
             Abgang = Ein("abgang") is { } g ? P(Mitte(g.I, g.J)) : null,
         };
-        return r;
+        return kanten.Count == 0 ? r : r with { OhneKanten = r with { Kaesten = [.. kaesten.Except(kanten)] } };
     }
 }

@@ -387,6 +387,13 @@ public static class WachtGenerator
         var gegner = gross ? 0 : klein ? z.Zahl(0, 2) : Math.Min(9, 2 + (int)(stufe * 0.35) + z.Zahl(0, 2));
         for (var k = 0; k < gegner; k++) { Dazu(stufe >= 4 && z.Chance(0.18) ? "fresser" : "aschling", tuerAbstand: 3); }
         if (klein || z.Chance(0.3)) { Dazu("truhe"); }
+        // ARK-81 L2: jedes Podest hat einen Grund hinaufzusteigen, oben steht eine Truhe (nicht auf der Treppe); herunter geht es mit der Rolle
+        if (p.Hoch.Where(h => !p.Treppe.Contains(h) && !belegt.Contains(h)).OrderBy(h => h).ToList() is { Count: > 0 } oben)
+        {
+            var c = z.Wahl(oben);
+            belegt.Add(c);
+            p.Dinge.Add(new WachtDing("truhe", c.I, c.J));
+        }
         if (z.Chance(klein ? 0.7 : 0.4)) { Dazu("schnipsel"); }
         var fallen = klein || gross ? 0 : z.Zahl(0, Math.Min(3, 1 + (stufe / 4)));
         for (var k = 0; k < fallen; k++) { Dazu("stacheln"); }
@@ -409,7 +416,14 @@ public static class WachtGenerator
         var flaeche = 0;
         for (var i = 0; i < w; i++) { for (var j = 0; j < d; j++) { if (p.Boden[i, j]) { flaeche++; } } }
         var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser" or "abgang" or "wachfeuer").Select(x => (x.I, x.J)));
-        return ziele.All(erreicht.Contains) && erreicht.Count >= flaeche * 0.55 ? p : null;
+        if (!ziele.All(erreicht.Contains) || erreicht.Count < flaeche * 0.55) { return null; }
+        // Weisung ARK-81 L1: dazu mit der Spielflaeche des Helden pruefen (Truhen, Wachfeuer und Podestkanten sperren dort wie im Spiel), sonst neu wuerfeln
+        if (WachtLaufweg.Fehlt(p, WachtLaufweg.HeldRadius).Count > 0) { return null; }
+        // ARK-81 L2: vom Podest muss man irgendwo frei hinunterrollen koennen
+        if (p.Hoch.Count == 0) { return p; }
+        var flaecheAus = WachtRaum.AusPlan(p, 0);
+        // und jeder Sprung endet dort, wo man auch zu Fuss wieder wegkommt
+        return WachtLaufweg.Landungen(flaecheAus, WachtLaufweg.HeldRadius).Any() && WachtLaufweg.OhneRueckweg(flaecheAus, WachtLaufweg.HeldRadius).Count == 0 ? p : null;
     }
 
     private static int Abstand((int I, int J) c, int w, int d, WachtSeite seite) =>

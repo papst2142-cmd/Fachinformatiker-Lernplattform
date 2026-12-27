@@ -45,6 +45,9 @@ public sealed partial class WachtBild : Node3D
     private Func<Node3D?>? _figur;
     private Vector3 _blick;
     private NVec _heldVorher;
+
+    /// <summary>Gezeigte Hoehe des Helden: nach der Rolle vom Podest (ARK-81 L2) faellt er mit der Schwere hinab, statt um 36 cm zu springen.</summary>
+    private float _heldHoehe, _fall;
     private float _zeit, _wackeln, _aufflammen, _blitz, _tot, _schlagAlter = 99;
     private int _n, _schlagNr;
     private bool _flecken;
@@ -597,7 +600,14 @@ public sealed partial class WachtBild : Node3D
         _n = 0;
         if (_welt.Tun == HeldTun.Hiebt && _welt.Zeit <= WachtWelt.Takt && zeit > 0) { Held.Hieb(_welt.Z.Seelenhieb.Dauer); }
         var held = Welt(NVec.Lerp(_heldVorher, _welt.Ort, anteil));
-        held.Y = _welt.Raum.Hoehe(new NVec(held.X, held.Z));
+        var boden = _welt.Raum.Hoehe(new NVec(held.X, held.Z));
+        if (boden < _heldHoehe - 0.01f && zeit > 0)
+        {
+            _fall += 9.81f * zeit;
+            _heldHoehe = MathF.Max(boden, _heldHoehe - (_fall * zeit));
+        }
+        else { (_heldHoehe, _fall) = (boden, 0); }
+        held.Y = _heldHoehe;
         KameraFuehren(held, zeit);
         var blick = _welt.Blick;
         if (zeiger is { } z && _welt.BlickFrei && Unter(z) is var (boden, gegner) && (Figurenort(gegner) is { } figur ? new NVec(figur.X, figur.Z) : boden) is { } da
