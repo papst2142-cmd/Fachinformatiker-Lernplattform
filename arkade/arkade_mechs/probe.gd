@@ -115,6 +115,34 @@ func bestbau(a: PackedStringArray) -> void:
 				if t < best * 1.1: t = (t + _dauer(c, nr, 1.0, 1, best * 1.3)) * 0.5
 				if t < best - 0.05: best = t; b = c; neu = true
 	print("BESTBAU G%d %.2f %s %s Versuche %d %s" % [nr, best, "fertig" if not neu else "abgebrochen", a[2], n, JSON.stringify(b)]); get_tree().quit()
+# Bestenliste (MX-W22): kein Platz schneller als die gemessene Untergrenze, Platz 1 fuer einen sehr guten Menschen zu schaffen, gemessene Werte noch gueltig
+func p_liste() -> void: _liste(range(0, 5)); _liste_nico()
+func p_liste2() -> void: _liste(range(5, 10))
+func _liste(welche: Array) -> void:
+	var unter := []; var hart := []; var alt := []; var tafel := []
+	for n in welche:
+		var bau: Dictionary = Daten.BESTBAU[n].duplicate(); var w: Array = Array(m.wirt.Werte(n)); var g := _mittel(bau, n, 1.0, 4); var me := _mittel(bau, n, MENSCH, 4)
+		if w[0] < g: unter.append(n)
+		if me > w[0] * 1.05: hart.append(n)
+		if absf(g - Daten.GRENZE[n]) > Daten.GRENZE[n] * 0.10: alt.append([n, snappedf(g, 0.1), Daten.GRENZE[n]])
+		tafel.append("%s Grenze %.1f, Mensch %.1f, Liste %.1f bis %.1f" % [Daten.GEGNER[n].name, g, me, w[0], w[9]])
+	sagt("Bestenliste: kein Platz unter der Untergrenze", unter.is_empty(), "; ".join(tafel)); sagt("Bestenliste: Platz 1 ist zu schaffen", hart.is_empty(), str(hart)); sagt("Bestenliste: Messwerte passen noch zu den Mechs", alt.is_empty(), str(alt))
+func _liste_nico() -> void:
+	var w: Array = Array(m.wirt.Werte(0)); var platz := 1 + w.filter(func(x): return x < 23.1).size(); sagt("Nicos 0:23.1 gegen Blechkopf ist ein guter Platz", platz <= 3, "Platz %d" % platz)
+	var me := _mittel(Daten.BESTBAU[0].duplicate(), 0, MENSCH, 4); sagt("  Gegenprobe: Platz 1 aus Testprogramm 1d (0:05.5) ist nicht zu schaffen", me > 5.5 * 1.05, "%.1f s" % me)
+	var g := _mittel(Daten.BESTBAU[1].duplicate(), 2, 1.0, 2); sagt("  Gegenprobe: ein anderer Gegner passt nicht zum Messwert", absf(g - Daten.GRENZE[1]) > Daten.GRENZE[1] * 0.10, "%.1f statt %.1f" % [g, Daten.GRENZE[1]])
+	var L: Array = Array(m.wirt.Werte(Daten.GEGNER.size())); sagt("Ganze Leiter nicht schneller als alle Untergrenzen zusammen", L[0] > Daten.GRENZE.reduce(func(x, y): return x + y), "Liste %.0f bis %.0f s" % [L[0], L[9]])
+# kreuz <gegner,...> <datei>   jeder Bauplan der Datei (JSON-Liste) gegen jeden Gegner: schnellster mit fehlerfreiem Spieler, dazu die Zeit eines sehr guten Menschen (MX-W22)
+func kreuz(a: PackedStringArray) -> void:
+	var L: Array = JSON.parse_string(FileAccess.get_file_as_string(a[2])).filter(func(b): return Daten.gueltig(b))
+	for nr in a[1].split(","):
+		var best := 999.0; var bb := {}
+		for b in L:
+			var t := _mittel(b, int(nr), 1.0, 2, best * 1.4)
+			if t < best: best = t; bb = b
+		print("KREUZ ", JSON.stringify({nr = int(nr), grenze = snappedf(_mittel(bb, int(nr), 1.0, 4), 0.1), mensch = snappedf(_mittel(bb, int(nr), MENSCH, 4), 0.1), schwach = snappedf(_mittel(bb, int(nr), 0.0, 4), 0.1), bau = bb}))
+	get_tree().quit()
+const MENSCH := 0.2      # Koennen eines sehr guten Menschen am Probespieler; Nicos 0:23.1 gegen Blechkopf entspricht Koennen 0,0 (gemessen 0:23.6)
 # koennen <gegner> <bau als JSON>   dieselbe Maschine mit verschieden guten Spielern
 func koennen(a: PackedStringArray) -> void:
 	var b: Dictionary = JSON.parse_string(a[2]); var o := []
@@ -124,9 +152,9 @@ func koennen(a: PackedStringArray) -> void:
 func leiterzeit(a: PackedStringArray) -> void:
 	for plan in a.slice(1):
 		var zeiten := []
-		for lauf in 4:
+		for lauf in 2:
 			var s := Stand.new("user://leiterzeit_%d.json" % OS.get_process_id()); s.neu(); var ok := true; var ges := 0.0; var einzeln := []
-			for nr in 3:
+			for nr in plan.split("|").size():
 				for q in plan.split("|")[nr].split(",", false): if not s.einbauen(q.split(":")[0], q.split(":")[1]): einzeln.append("NICHT " + q + " " + s.hindernis(q.split(":")[0], q.split(":")[1]))
 				seed(100 + lauf); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, 1.0); bot.uhr = lauf * 1.7; k.eingabe = bot.eingabe; var t := 0.0
 				while k.phase != "ende" and t < 200.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
@@ -967,7 +995,8 @@ func _frei(k: Kampf, ich: Schau, er: Schau, voll := false) -> Array:
 # Kaempfe mit dem Probespieler, vier Blicke je Sekunde: [alle Anteile sortiert, Fuellung sortiert, schlechteste Stelle]
 func _sichtlauf(bauten: Array, zeit := 45.0, irre := 0.0) -> Array:
 	var A := []; var F := []; var wo := [2.0]; var bodenlos := 0; var N := []; var P := []
-	for nr in 3:
+	for nr in Daten.GEGNER.size():
+		if OS.has_environment("GEGNER") and not str(nr) in OS.get_environment("GEGNER").split(","): continue      # Teile einzeln, laufen nebeneinander
 		for bn in bauten:
 			seed(7); var k := _kampf(BAUTEN[bn], nr); var ich := Schau.new(k.spieler); var er := Schau.new(k.gegner); var bot := Bot.new(k, 0.9); k.eingabe = bot.eingabe; var i := 0; if nr == 0: print("BREIT ", bn, " ", k.spieler.halbbreit, " hoch ", k.spieler.rumpfhoehe())
 			while k.phase != "ende" and i < zeit * 60:

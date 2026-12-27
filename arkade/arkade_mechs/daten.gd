@@ -173,7 +173,7 @@ const GEGNER := [
 		bau = {rahmen = "atlas", unten = "ketten", arm0 = "klaue", arm1 = "rotation", schulter0 = "", schulter1 = "raketen", motor = "4", steuerung = "2", zielhilfe = "1", modul = "", panzer = "2"},
 		muster = [{art = "ansturm", dauer = 1.4, von = "", schaden = 130.0}, {art = "doppel", dauer = 1.5, von = "arm1", schaden = 100.0}, {art = "raketen", dauer = 0.5, von = "schulter1", schaden = 20.0}, {art = "dreischlag", dauer = 1.3, von = "arm1", schaden = 95.0}], pause = 1.4, feuer = 0.30,
 		preis = 3400, stahl = 230, kupfer = 120, farbe = [Color(0.50, 0.30, 0.04), Color(0.20, 0.20, 0.21)], licht = Color(1.0, 0.70, 0.15), mustertext = "Ansturm, Doppellinie, Raketen, Dreischlag"},
-	{name = "Schwarze Witwe", ort = "Eisenring", rang = 11, gr = 1.2, vorhalt = 0.6, dreh = 130.0, stark = 1.0, abstand = 24.0, hp = 7.2, schirm = 1.0, halle = 1, saeulen = [Vector3(-12, 0, 6), Vector3(12, 0, -6)],
+	{name = "Schwarze Witwe", ort = "Eisenring", rang = 11, gr = 1.2, vorhalt = 0.6, dreh = 130.0, stark = 1.0, abstand = 24.0, hp = 6.0, schirm = 1.0, halle = 1, saeulen = [Vector3(-12, 0, 6), Vector3(12, 0, -6)],
 		text = "Ihr Rohr schießt steil nach oben. Der rote Kreis am Boden zeigt, wo es einschlägt, also lauf hinaus, bevor er sich schließt.", panzer = "verbund",
 		bau = {rahmen = "spider", unten = "vierbein", arm0 = "gatling", arm1 = "gatling", schulter0 = "artillerie", schulter1 = "", motor = "4", steuerung = "2", zielhilfe = "2", modul = "", panzer = "2"},
 		muster = [{art = "einschlaege", dauer = 0.9, von = "schulter0", schaden = 80.0}, {art = "doppel", dauer = 1.4, von = "arm1", schaden = 100.0}, {art = "einschlaege", dauer = 0.7, von = "schulter0", schaden = 80.0}, {art = "kreuz", dauer = 1.5, von = "arm0", schaden = 105.0}], pause = 1.3, feuer = 0.25,
@@ -308,7 +308,20 @@ static func frei(lager: Dictionary, bau: Dictionary, platz: String, k: String) -
 		if p != platz and GRUPPE[p] == GRUPPE[platz] and bau[p] == k and fest(bau.rahmen, p) != k: belegt += 1
 	return lager.get(GRUPPE[platz] + ":" + k, 0) > belegt
 
-# Bestwerte B in Sekunden (ARK-39, MX-W22): die Bestenliste der Grundlage rechnet daraus Platz 1 = 1,25 B bis Platz 10 = 4 B.
-# Letzter Wert: ganze Leiter. Herkunft und Messung: Probe "untergrenze" (siehe MX-7).
-const BESTWERT := [4.4, 13.1, 19.4, 103.5]
-static func bestwerte(w: Node) -> void: w.Bestwerte(PackedFloat64Array(BESTWERT.slice(0, GEGNER.size())), BESTWERT[-1])
+# Bestenliste (MX-W22), alles im echten Spiel gemessen (probe bestbau, kreuz, pruefen liste):
+# GRENZE = kuerzeste Zeit, die ein fehlerfreier Probespieler mit dem schnellsten Bauplan (BESTBAU) braucht. PLATZ1 = derselbe Bauplan mit einem sehr guten Menschen,
+# mindestens 1,25 x GRENZE. Letzter Wert = ganze Leiter mit selbst verdientem Geld und allen Fehlversuchen. Aendern sich Werte der Mechs, wird "pruefen liste" rot.
+const GRENZE := [4.2, 9.7, 20.7, 15.1, 18.4, 27.9, 14.5, 28.8, 15.6, 49.9]
+const PLATZ1 := [18.4, 12.2, 27.1, 24.2, 38.9, 35.6, 20.4, 36.0, 19.6, 62.4, 818.0]
+const BESTBAU := [
+	{arm0 = "praezision", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "3"},
+	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "bastion", schulter0 = "doppel", schulter1 = "kasten9", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "0", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "raeder", zielhilfe = "3"},
+	{arm0 = "faust", arm1 = "faust", modul = "duese", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "klinge", modul = "kuehler", motor = "3", panzer = "4", rahmen = "phantom", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "raeder", zielhilfe = "3"},
+	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "hover", zielhilfe = "3"},
+	{arm0 = "praezision", arm1 = "schiene", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "faust", arm1 = "faust", modul = "duese", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "4", panzer = "4", rahmen = "spider", schulter0 = "artillerie", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"}]
+static func bestwerte(w: Node) -> void: w.Bestwerte(PackedFloat64Array(PLATZ1.slice(0, GEGNER.size()).map(func(x): return x / 1.25)), PLATZ1[-1] / 1.25)      # die Grundlage rechnet Platz 1 = 1,25 x B bis Platz 10 = 4 x B
