@@ -105,6 +105,8 @@ public sealed partial class Neustart
             // ohne Bilder zaehlen nur die Regeln: weniger Bildpunkte rechnen
             GetViewport().Scaling3DScale = 0.25f;
         }
+        // die Vorgabe des Geraets pruefen, nicht eine frueher gespeicherte Wahl
+        _einstellung = new();
         await Warten(1);
         // ein echter Stick meldet sich zuerst aus der Ruhe, ein Finger tippt irgendwo hin
         if (finger)
@@ -248,6 +250,11 @@ public sealed partial class Neustart
             Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
             await Bilder(3);
             Pruefen("Controller am Tablet: ein Finger bringt Sticks und Knoepfe zurueck", !_anzeige.NurPause && !Halten);
+            // der Stick meldet seinen Ausschlag nur einmal; das Umschalten vom Finger zum Controller darf ihn nicht loslassen
+            Stick(false, new(0.95f, 0));
+            await Warten(0.5);
+            Pruefen($"vom Finger zum Controller: der gehaltene Stick wirkt weiter ({ArkadeEingabe.Richtung().X:0.00})", Geraet.Jetzt == ArkadeGeraet.Art.Controller && ArkadeEingabe.Richtung().X > 0.8f);
+            Stick(false, Vector2.Zero);
         }
         GD.Print($"ZIELPROBE {_zielprobe} {(alt ? "Gegenprobe alte Fassung" : "neue Fassung")}: " + (fehler == 0 ? "alles gut" : $"FEHLER in {fehler} Pruefungen"));
         ArkadeEnde.Beenden(GetTree());
