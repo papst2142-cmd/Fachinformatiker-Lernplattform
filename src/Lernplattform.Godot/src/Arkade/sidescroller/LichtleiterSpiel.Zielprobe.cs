@@ -8,7 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// <summary>
 /// Nur mit <c>--zielprobe</c> (Weisungen ARK-86 und ARK-86a): spielt mit Maus, Controller und Finger dasselbe durch, jeweils mit echten
 /// Eingabe-Ereignissen: in acht Richtungen steuern und zugleich in die Gegenrichtung zielen (beide Sticks auf einmal), dabei den Schallring senden, die
-/// Richtung des Rings messen, dazu einen Wurf planen, den Greifarm druecken und die Pause oeffnen und schliessen. Ohne <c>--touch</c> laufen Maus und
+/// Richtung des Rings messen, dazu einen Wurf planen, den Greifarm druecken und die Pause oeffnen und schliessen. Mit 60 Bildern je Sekunde starten (<c>--fixed-fps 60</c>). Ohne <c>--touch</c> laufen Maus und
 /// Controller, mit <c>--touch</c> Finger und Controller am Tablet. Gruen nur, wenn jeder Punkt der Liste geht und kein Ring um mehr als 3 Grad abweicht.
 /// </summary>
 public partial class LichtleiterSpiel
@@ -19,6 +19,10 @@ public partial class LichtleiterSpiel
     private readonly List<string> _zielFehler = [];
     private readonly Dictionary<string, int> _zielGut = [];
     private float _zielAbweichung;
+    /// <summary>Wohin der Mauszeiger im letzten Bild vom Boot aus zeigte, die Ringe dieses Bilds und die groesste Abweichung davon.</summary>
+    private Vector2 _mausRichtung;
+    private Ring? _letzterRing;
+    private float _mausAbweichung;
 
     private void ZielprobeBeginnen(string[] angaben)
     {
@@ -98,7 +102,15 @@ public partial class LichtleiterSpiel
         if (bild == 1)
         {
             Steuern(geraet, -ziel, 0);
+            (_letzterRing, _mausAbweichung) = (null, 0);
         }
+        if (geraet == "Maus" && r.Ringe.LastOrDefault() is { } ring && ring != _letzterRing)
+        {
+            // die Maus zeigt auf einen Punkt, nicht in eine Richtung: jeder Ring muss genau dorthin gehen, wo der Zeiger beim Senden stand
+            _letzterRing = ring;
+            _mausAbweichung = Mathf.Max(_mausAbweichung, Mathf.RadToDeg(Mathf.Abs(new Vector2(ring.RX, ring.RY).AngleTo(_mausRichtung))));
+        }
+        _mausRichtung = geraet == "Maus" && MausZiel() is { } punkt ? new Vector2(punkt.X - r.BootX, punkt.Y - r.BootY) : ziel;
         if (bild is >= 6 and <= 24)
         {
             Zielen(geraet, r, ziel, bild == 6);
@@ -111,10 +123,20 @@ public partial class LichtleiterSpiel
         {
             var vor = r.Ringe.LastOrDefault();
             var grad = vor is null ? 180f : Mathf.RadToDeg(Mathf.Abs(new Vector2(vor.RX, vor.RY).AngleTo(ziel)));
+            if (geraet == "Maus" && grad < 15)
+            {
+                // so weit wandert das Boot, bis der bewegte Zeiger ankommt; gemessen wird gegen den Zeiger selbst
+                grad = _mausAbweichung;
+            }
             _zielAbweichung = Mathf.Max(_zielAbweichung, grad);
             var geht = Tasten.Lesen(Zielpunkt(r));
             Merken(geraet, "echolot", vor is not null);
             Merken(geraet, "zielen", grad <= 3f, $"Richtung {stufe * 45} Grad: Ring weicht {grad:0.0} Grad ab");
+            if (Kontext.Touch && geraet == "Controller" && stufe == 0)
+            {
+                // der Stick wurde einmal ausgelenkt, waehrend noch der Finger galt, und seitdem nicht bewegt: er muss weiter wirken
+                GD.Print($"ZIELPROBE vom Finger zum Controller: {(new Vector2(geht.X, geht.Y).Normalized().Dot(-ziel) > 0.98f ? "gruen" : "ROT")}");
+            }
             Merken(geraet, "steuern", new Vector2(geht.X, geht.Y).Normalized().Dot(-ziel) > 0.98f, $"Richtung {stufe * 45} Grad: Boot faehrt {geht.X:0.00} {geht.Y:0.00}");
             // derselbe Zielpunkt lenkt den Wurf: nach oben genau in die Richtung, nach unten hoechstens bis aufs Kabel
             var wurf = geht.Ziel is { } z ? r.WurfPlanen(new Mine(r.BootX, r.BootY), z).Wurf.Ziel : (X: r.BootX, Y: r.BootY);
