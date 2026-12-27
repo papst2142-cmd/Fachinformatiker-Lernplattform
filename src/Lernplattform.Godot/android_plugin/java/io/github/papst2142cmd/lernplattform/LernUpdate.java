@@ -106,6 +106,14 @@ public class LernUpdate extends GodotPlugin {
     /** 1 = WLAN oder Kabel, 0 = mobile Daten, -1 = unbekannt. */
     @UsedByGodot
     public int imWlan() {
+        try {
+            return wlan();
+        } catch (RuntimeException e) {
+            return -1;   // z. B. SecurityException ohne ACCESS_NETWORK_STATE: unbekannt, nie "mobil"
+        }
+    }
+
+    private int wlan() {
         Activity a = getActivity();
         ConnectivityManager netz = a == null ? null : (ConnectivityManager) a.getSystemService(Context.CONNECTIVITY_SERVICE);
         Network aktiv = netz == null ? null : netz.getActiveNetwork();

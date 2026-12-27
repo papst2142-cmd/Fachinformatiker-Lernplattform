@@ -10,7 +10,8 @@ at=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2
 "$at" dump xmltree --file AndroidManifest.xml "$apk" | grep -q 'org.godotengine.plugin.v2.LernUpdate' \
   || { echo "FEHLER: Plugin-Eintrag fehlt im Manifest von $apk"; exit 1; }
 rechte=$("$at" dump permissions "$apk")
-for r in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES; do
+# dieselben Erlaubnisse wie die App (src/Lernplattform.Android/Properties/AndroidManifest.xml)
+for r in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION android.permission.ACCESS_NETWORK_STATE; do
   grep -q "$r" <<< "$rechte" || { echo "FEHLER: Erlaubnis $r fehlt in $apk"; exit 1; }
 done
 # SQLite fuer den Lernstand: libe_sqlite3.so fuer Android (bionic, aus der AAR) muss in lib/<abi> liegen (M3 Lauf 52168018875)
