@@ -37,10 +37,16 @@ public partial class LernStart
         wahl.Neugebaut += neu => _lernSeite = neu;   // Schrift/Farbe: der Rahmen wird an derselben Stelle neu gebaut
         FachrichtungsPaketDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
         FachrichtungsPaketDienst.DialogOffen = () => Dialoge.Offen > 0;
+        // U6 (EE-W34): Update wie die App (UpdateDienst.Starten mit dem ersten Bild); in der Probe des Hauptwegs nie ins Netz
+        UpdateFenster.Wirt = this;
+        UpdateDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
+        UpdateDienst.Ende = () => GodotEnde.Beenden(GetTree());
+        UpdateDienst.Aus = HauptwegProbe;
         _lernSeite = rahmen;
         AddChild(rahmen);
         SeiteZeigen(lernen: true);
         GD.Print("HAUPTWEG seitenwahl dashboard");
+        UpdateDienst.Starten();
         await StartAblaufAsync(wahl);
     }
 

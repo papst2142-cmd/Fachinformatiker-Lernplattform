@@ -671,6 +671,11 @@ public partial class LernStart : Control
                 // U5 (GU 69): Handy im Hintergrund wie leben.Deactivated der App (der Lern-Start bleibt auch bei offener Stadt im Baum)
                 SpielTeil.Hintergrund();
             }
+            else if (what == (int)NotificationApplicationResumed && OperatingSystem.IsAndroid())
+            {
+                // U6 (EE-W34): wie MainActivity.OnResume der App: beim Zurueckholen hoechstens alle 30 Minuten nach Updates suchen
+                Programm.UpdateDienst.Zurueck();
+            }
             return;
         }
         if (what == (int)NotificationWMGoBackRequest)

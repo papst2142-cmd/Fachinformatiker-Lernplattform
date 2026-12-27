@@ -29,6 +29,7 @@ internal sealed partial class OptionenSeite
         Optionen.Beenden => BeendenKarte(),
         Optionen.Pakete => PaketeKarte(),
         Optionen.Diagnose => DiagnoseKarte(bereich),
+        Optionen.Updates => UpdatesKarte(),
         _ => Platzhalterzeile(),
     };
 
@@ -77,10 +78,6 @@ internal sealed partial class OptionenSeite
             _vorlagen.Offen = true;
         }
         return _vorlagen;
-    }
-
-    private void UpdatesAnbinden()
-    {
     }
 
     private Label Platzhalterzeile() => AppStil.Text(Beschriftungen.Platzhalter, AppStil.Normal, false, AppStil.F(_p, "text_dim"));
