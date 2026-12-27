@@ -434,9 +434,17 @@ internal sealed partial class EchtFormatTeil
         var note = Json.Text(e["note"]) ?? Core.Lernen.Trainer.Note(punkte);
         if (teil == EchtAmStueck.Wiso)
         {
+            if (Zustand.WisoSaetze.FirstOrDefault(s => s.Kennung == Json.Text(e["satz"])) is not { } satz)
+            {
+                return;
+            }
             _leeren();
             Aktiv = true;
-            _koerper.AddChild(Folgt(EchtTexte.AmStueckWisoName));
+            var ansicht = new Wiso2026Teil(_p, _koerper, satz, WisoBogen.Aus(satz, e[Wiso2026Ablauf.BogenSchluessel] as JsonObject), Zustand.Sicht)
+            {
+                Bewertet = true,
+            };
+            ansicht.Zeigen(Wiso2026Teil.ReiterBogen, 1);
             var zurueck = Knopf(PruefungTexte.ZurAuswahl, false);
             zurueck.Pressed += () => _zurAuswahl();
             _koerper.AddChild(zurueck);
@@ -469,12 +477,36 @@ internal sealed partial class EchtFormatTeil
         }
     }
 
-    // -- WiSo 2026 (folgt: Wiso2026Teil); laufende WiSo bleibt unberuehrt gespeichert ------------------
+    // -- WiSo 2026 (wie EchtFormatTeil.Wiso der App) ---------------------------------------------------------------
+    // Einzeln (Zeile „Prüfung“ unter WiSo) oder als dritter Teil von „Ganze AP2 am Stück“. Ansicht Wiso2026Teil, Ablauf
+    // Wiso2026Ablauf (Core): Uhr 60 min ohne Pause, jede Eingabe festgehalten, Abgabe bucht EINE Zeile unter echt_wiso, danach die
+    // Auswertung (einzeln) bzw. weiter „am Stück“.
 
     private readonly Wiso2026Ablage _wiso = new(() => Zustand.Einstellungen.Laden(), Zustand.Aendere);
+    private Godot.Timer? _wisoTakt;
+    private Wiso2026Teil? _wisoTeil;
+    private WisoSatz? _wisoSatz;
+    private JsonObject? _wisoStand;
+    private bool _wisoAbgeben;
 
+    /// <summary>Laeuft eine WiSo-Pruefung 2026 (gespeichert)?</summary>
     private bool WisoLaeuft => _wiso.Laden() is not null;
 
+    /// <summary>Gezeigte WiSo-Ansicht (fuer die Proben).</summary>
+    internal Wiso2026Teil? WisoAnsicht => _wisoTeil;
+
+    private Godot.Timer WisoTakt()
+    {
+        if (_wisoTakt is null)
+        {
+            _wisoTakt = new Godot.Timer { WaitTime = 1 };
+            _wirt.AddChild(_wisoTakt);
+            _wisoTakt.Timeout += WisoTicken;
+        }
+        return _wisoTakt;
+    }
+
+    /// <summary>Einzeln aus dem Pruefungsteil WiSo: naechster Satz nach Rueckfrage.</summary>
     internal async Task WisoEinzelnAsync()
     {
         if (_andereLaeuft() || _pruefung.Laeuft || _amStueck.Laden() is not null)
@@ -482,40 +514,239 @@ internal sealed partial class EchtFormatTeil
             await Frage(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialoge.Ok);
             return;
         }
-        WisoZeigen();
+        if (WisoLaeuft)
+        {
+            WisoZeigen();
+            return;
+        }
+        if (Wiso2026Ablauf.NaechsterSatz(Zustand.WisoSaetze, Gesamtstand.Verlauf(Zustand.Lernstand)) is not { } satz)
+        {
+            await Frage(KartenTexte.HinweisTitel, EchtTexte.WisoOhneSatz, Dialoge.Ok);
+            return;
+        }
+        if (await Frage(PruefungTexte.StartTitel, Beschriftungen.Einsetzen(EchtTexte.WisoFrage, satz.Firma, WisoLader.Minuten),
+                TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || _pruefung.Laeuft || WisoLaeuft)
+        {
+            return;
+        }
+        _amStueckFertig = null;
+        await WisoNeuAsync(satz);
     }
 
-    /// <summary>Dritter Teil „am Stück“: bis Wiso2026Teil im Godot-Teil steht, bleibt der Stand unveraendert (nichts entfaellt).</summary>
-    private Task<bool> WisoAmStueckAsync()
+    /// <summary>K3: dritter Teil „am Stück“ (ohne eigene Rueckfrage, die kam beim Start von „am Stück“).</summary>
+    private async Task<bool> WisoAmStueckAsync()
     {
-        WisoZeigen();
-        return Task.FromResult(true);
-    }
-
-    private bool WisoZeigen()
-    {
-        _leeren();
-        Aktiv = true;
-        _koerper.AddChild(Kopf(EchtTexte.AmStueckWisoName, null, Folgt(EchtTexte.AmStueckWisoName)));
-        var zurueck = Knopf(PruefungTexte.ZurAuswahl, false);
-        zurueck.Pressed += () => ZurPruefenOderAuswahl();
-        _koerper.AddChild(zurueck);
+        if (WisoLaeuft)
+        {
+            WisoZeigen();
+            return true;
+        }
+        if (Wiso2026Ablauf.NaechsterSatz(Zustand.WisoSaetze, Gesamtstand.Verlauf(Zustand.Lernstand)) is not { } satz)
+        {
+            return false;
+        }
+        await WisoNeuAsync(satz, amStueck: true);
         return true;
     }
 
-    private void ZurPruefenOderAuswahl() => _zurAuswahl();
-
-    private static void WisoGeleert()
+    private async Task WisoNeuAsync(WisoSatz satz, bool amStueck = false)
     {
+        if (!_wiso.Speichern(Wiso2026Ablauf.Neu(satz, DateTimeOffset.Now, amStueck)))
+        {
+            await Frage(Optionen.SpeichernFehlgeschlagenTitel, Optionen.SpeichernFehlgeschlagen, Dialoge.Ok);
+            return;
+        }
+        WisoZeigen();
     }
 
-    private static void WisoVerbergen()
+    /// <summary>Gespeicherten WiSo-Lauf zeigen (auch nach Neustart); false = keiner oder Satz fehlt (dann entfernt).</summary>
+    private bool WisoZeigen()
     {
+        if (_wiso.Laden() is not { } stand)
+        {
+            return false;
+        }
+        if (Zustand.WisoSaetze.FirstOrDefault(s => s.Kennung == Wiso2026Ablauf.SatzKennung(stand)) is not { } satz)
+        {
+            _wiso.Loeschen();
+            _ = Frage(KartenTexte.HinweisTitel, EchtTexte.SatzEntfernt, Dialoge.Ok);
+            return false;
+        }
+        _leeren();
+        Aktiv = true;
+        _wisoStand = stand;
+        _wisoSatz = satz;
+        var teil = _wisoTeil = new Wiso2026Teil(_p, _koerper, satz, Wiso2026Ablauf.Bogen(satz, stand), Zustand.Sicht)
+        {
+            Uhr = Wiso2026Ablauf.UhrText(Wiso2026Ablauf.Rest(stand, DateTimeOffset.Now)),
+        };
+        teil.Geaendert += bogen =>
+        {
+            if (_wisoStand is { } s && ReferenceEquals(teil, _wisoTeil))
+            {
+                Wiso2026Ablauf.Festhalten(s, bogen);
+                _wiso.Speichern(s);
+            }
+        };
+        teil.Abgegeben += bogen =>
+        {
+            if (_wisoStand is { } s && ReferenceEquals(teil, _wisoTeil))
+            {
+                Wiso2026Ablauf.Festhalten(s, bogen);
+            }
+            _ = WisoAbgebenAsync(auto: false);
+        };
+        teil.Abgebrochen += () => _ = WisoAbbrechenAsync();
+        teil.Zeigen(Wiso2026Teil.ReiterHinweise, 1);
+        WisoTakt().Start();
+        return true;
     }
+
+    private void WisoTicken()
+    {
+        if (_wisoStand is not { } stand || _wisoTeil is not { } teil)
+        {
+            _wisoTakt?.Stop();
+            return;
+        }
+        var rest = Wiso2026Ablauf.Rest(stand, DateTimeOffset.Now);
+        teil.UhrZeigen(Wiso2026Ablauf.UhrText(rest));
+        if (rest <= 0)
+        {
+            _ = WisoAbgebenAsync(auto: true);
+        }
+    }
+
+    private async Task WisoAbgebenAsync(bool auto)
+    {
+        if (_wisoAbgeben || _wisoStand is not { } stand || _wisoSatz is not { } satz || _wisoTeil is not { } teil)
+        {
+            return;
+        }
+        _wisoAbgeben = true;
+        try
+        {
+            if (!auto && await Frage(PruefungTexte.AbgebenTitel, PruefungTexte.AbgebenFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0
+                && Wiso2026Ablauf.Rest(stand, DateTimeOffset.Now) > 0)
+            {
+                return;
+            }
+            if (!ReferenceEquals(stand, _wisoStand))
+            {
+                return;
+            }
+            auto = auto || Wiso2026Ablauf.Rest(stand, DateTimeOffset.Now) <= 0;
+            _wisoTakt?.Stop();
+            if (!Wiso2026Ablauf.Buchen(Zustand.Schreiber, satz, stand, DateTimeOffset.Now))
+            {
+                // nichts gebucht: der Lauf bleibt stehen, ein neuer Versuch bucht nicht doppelt (Kennung)
+                await Frage(KartenTexte.HinweisTitel, TrainerTexte.NichtGespeichert, Dialoge.Ok);
+                _wisoTakt?.Start();
+                return;
+            }
+            _wiso.Loeschen();
+            _wisoStand = null;
+            if (auto)
+            {
+                await Frage(PruefungTexte.ZeitTitel, EchtTexte.WisoZeitUm, Dialoge.Ok);
+            }
+            if (Wiso2026Ablauf.AmStueck(stand))
+            {
+                _wisoTeil = null;
+                AmStueckWisoMerken(satz, stand, DateTimeOffset.Now);      // K4: Ergebnis fuer die Karte
+                await AmStueckTeilAbgegebenAsync(new JsonObject
+                {
+                    ["art"] = WisoLader.Art,
+                    ["satz"] = satz.Kennung,
+                    ["dauer"] = Math.Min(WisoLader.Minuten * 60L, Wiso2026Ablauf.Vergangen(stand, DateTimeOffset.Now)),
+                });
+                return;
+            }
+            // einzeln: Auswertung des Loesungsbogens (vom Programm), darunter zurueck
+            teil.Bewertet = true;
+            teil.Zeigen(Wiso2026Teil.ReiterBogen, 1);
+            var zurueck = Knopf(EchtTexte.WisoZurueck, false);
+            zurueck.Pressed += WisoBeenden;
+            _koerper.AddChild(zurueck);
+        }
+        finally
+        {
+            _wisoAbgeben = false;
+        }
+    }
+
+    /// <summary>K4: WiSo gebucht: Ergebnis im Stand „am Stück“ merken.</summary>
+    private void AmStueckWisoMerken(WisoSatz satz, JsonObject wisoStand, DateTimeOffset jetzt)
+    {
+        if (_amStueck.Laden() is not { } stand)
+        {
+            return;
+        }
+        var (punkte, note, dauer, daten) = Wiso2026Ablauf.Ergebnis(satz, wisoStand, jetzt);
+        var d = (JsonObject)JsonNode.Parse(daten)!;
+        EchtAmStueck.ErgebnisMerken(stand, EchtAmStueck.Wiso, punkte, note, dauer, satz.Kennung,
+            new JsonObject { ["art"] = WisoLader.Art, ["richtig"] = d["richtig"]?.DeepClone(), ["aufgaben"] = d["aufgaben"]?.DeepClone(),
+                [Wiso2026Ablauf.BogenSchluessel] = d[Wiso2026Ablauf.BogenSchluessel]?.DeepClone() });
+        _amStueck.Speichern(stand);
+    }
+
+    private async Task WisoAbbrechenAsync()
+    {
+        var stand = _wisoStand;
+        if (stand is null || await Frage(PruefungTexte.AbbrechenTitel, PruefungTexte.AbbrechenFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0
+            || !ReferenceEquals(stand, _wisoStand))
+        {
+            return;
+        }
+        _wisoTakt?.Stop();
+        _wiso.Loeschen();
+        if (Wiso2026Ablauf.AmStueck(stand))
+        {
+            _amStueck.Loeschen();       // wie Bereich 1 und 2: Abbrechen beendet „am Stück“ ganz
+        }
+        WisoBeenden();
+    }
+
+    private void WisoBeenden()
+    {
+        _wisoTakt?.Stop();
+        _wisoStand = null;
+        _wisoSatz = null;
+        _wisoTeil = null;
+        Aktiv = false;
+        _zurAuswahl();
+    }
+
+    /// <summary>Vom Koerper geleert: Uhr los (der Lauf bleibt gespeichert).</summary>
+    private void WisoGeleert()
+    {
+        _wisoTakt?.Stop();
+        _wisoTeil = null;
+        _wisoStand = null;
+        _wisoSatz = null;
+    }
+
+    /// <summary>Verborgen: Uhr anhalten wie _wisoTakt.Stop() in Verbergen der App.</summary>
+    private void WisoVerbergen() => _wisoTakt?.Stop();
 
     // -- Proben -------------------------------------------------------------------------------------
 
     internal void ProbeBestand(EchtBestand? bestand) => _probeBestand = bestand;
+
+    /// <summary>
+    /// Probe (U3, GU 73): WiSo-Ansicht des ersten Satzes mit leerem Bogen im Reiter <paramref name="reiter"/> bei Aufgabe
+    /// <paramref name="aufgabe"/>, ohne Lauf und ohne Speichern (Bildpaare gegen die App).
+    /// </summary>
+    internal void WisoProbe(string reiter, int aufgabe, bool bewertet)
+    {
+        if (Zustand.WisoSaetze.FirstOrDefault() is not { } satz)
+        {
+            return;
+        }
+        _leeren();
+        Aktiv = true;
+        new Wiso2026Teil(_p, _koerper, satz, WisoBogen.Aus(satz, null), Zustand.Sicht) { Bewertet = bewertet }.Zeigen(reiter, aufgabe);
+    }
 
     /// <summary>Ansichten des echten Formats fuer Proben folgen mit den Bildpaaren (Probezustand der App).</summary>
     internal void Probe(int art) => GD.Print("SEITEN fehlt Probe echt " + art);

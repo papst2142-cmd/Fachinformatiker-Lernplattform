@@ -118,6 +118,15 @@ internal static class SeitenProbe
             {
                 trainer.Probe(int.Parse(_zusatz[6..], System.Globalization.CultureInfo.InvariantCulture));
             }
+            // U3 (GU 73): "wiso=<reiter>#<aufgabe>[#b]" zeigt die WiSo-Ansicht 2026 des ersten Satzes (b = bewertet), ohne Lauf
+            if (_zusatz.StartsWith("wiso=", StringComparison.Ordinal))
+            {
+                trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
+                await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                var w = _zusatz[5..].Split('|')[0].Split('#');
+                trainer.Klausur?.Echt.WisoProbe(w[0], w.Length > 1 ? int.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture) : 1,
+                    w.Length > 2 && w[2] == "b");
+            }
             if (_zusatz.StartsWith("klausur=", StringComparison.Ordinal))
             {
                 trainer.ArtWaehlen(Lernplattform.Core.Texte.TrainerTexte.Pruefung);
