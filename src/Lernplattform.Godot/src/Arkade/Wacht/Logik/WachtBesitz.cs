@@ -11,9 +11,9 @@ public enum WachtGewicht { Leicht = 1, Mittel = 2, Schwer = 3 }
 
 /// <summary>
 /// Ein Fundstueck aus Truhe oder Boss. <c>Staerke</c>: Waffe = mehr Schaden, Laterne = mehr Heilung, Ring = mehr Leben, Ruestung = Schutz.
-/// <c>Asche</c>: was es beim Zerfallen gibt. <c>Gewicht</c> nur bei Ruestung.
+/// <c>Asche</c>: was es beim Zerfallen gibt. <c>Gewicht</c> nur bei Ruestung. <c>Waffe</c>: Waffenart aus <c>wacht_zahlen.json</c> (leer = Schwert).
 /// </summary>
-public sealed record WachtFund(WachtPlatz Platz, int Staerke, int Asche, WachtGewicht? Gewicht = null)
+public sealed record WachtFund(WachtPlatz Platz, int Staerke, int Asche, WachtGewicht? Gewicht = null, string? Waffe = null)
 {
     public bool Ruestung => Platz <= WachtPlatz.Beine;
 }
@@ -80,6 +80,9 @@ public sealed class WachtBesitz
     public WachtAnteile HeilungAnteile => new(FundWert(WachtPlatz.Laterne), LaternenFassung.Sum(s => s is { } x ? LaternenStein(x) : 0), Staerkung.Laterne * LaterneJeStufe);
 
     public WachtAnteile LebenAnteile => new(FundWert(WachtPlatz.Ring), 0, Staerkung.Leben * LebenJeStufe);
+
+    /// <summary>Art der getragenen Waffe (Schluessel unter <c>waffen</c> in <c>wacht_zahlen.json</c>).</summary>
+    public string Waffenart => Getragen.TryGetValue(WachtPlatz.Waffe, out var f) && f.Waffe is { } art ? art : WachtZahlen.Grundwaffe;
 
     private int FundWert(WachtPlatz p) => Getragen.TryGetValue(p, out var f) ? f.Staerke : 0;
 

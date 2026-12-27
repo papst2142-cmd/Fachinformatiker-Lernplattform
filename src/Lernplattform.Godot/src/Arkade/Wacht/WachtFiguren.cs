@@ -51,6 +51,8 @@ public sealed partial class WachtHeld : Node3D
     private bool _rollt;
     private float _fuehrung, _quer;
     private int _handRechts, _becken;
+    private int[] _fuesse = [];
+    private readonly bool[] _gehoben = new bool[2];
     private int[] _linkerArm = [], _rechtesBein = [];
 
     /// <summary>So viel Luft (Meter) haelt die Klinge beim Schlagen zur Mitte des linken Arms: der gepolsterte Oberarm ist am dicksten.</summary>
@@ -152,6 +154,7 @@ public sealed partial class WachtHeld : Node3D
         h._nacken = [.. new[] { "neck_01", "Head" }.Select(n => sk.FindBone(n))];
         h._linkerArm = [.. new[] { "upperarm_l", "lowerarm_l", "hand_l" }.Select(n => sk.FindBone(n))];
         h._rechtesBein = [.. new[] { "thigh_r", "calf_r", "foot_r" }.Select(n => sk.FindBone(n))];
+        h._fuesse = [.. new[] { "foot_l", "foot_r" }.Select(n => sk.FindBone(n))];
         (h._handRechts, h._becken) = (sk.FindBone("hand_r"), sk.FindBone("pelvis"));
         (h._kopf, h._brust) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
         h._kopfVorn = sk.GetBoneGlobalRest(h._kopf).Basis.Inverse() * Vector3.Back;
@@ -247,6 +250,23 @@ public sealed partial class WachtHeld : Node3D
         _baum.Set(ObenStart, (int)AnimationNodeOneShot.OneShotRequest.Fire);
     }
 
+    /// <summary>In diesem Bild setzte ein Fuss auf (fuer den Klang des Schritts, ARK-81 L6): an der gezeichneten Figur abgelesen, nicht an einer Uhr.</summary>
+    public bool Auftritt { get; private set; }
+
+    /// <summary>Hoehe der beiden Fussknochen ueber ihrer Ruhelage (Meter), auch zum Messen.</summary>
+    public float Fusshoehe(int fuss) => _skelett.GetBoneGlobalPose(_fuesse[fuss]).Origin.Y - _skelett.GetBoneGlobalRest(_fuesse[fuss]).Origin.Y;
+
+    private void Auftreten(bool bewegt)
+    {
+        Auftritt = false;
+        for (var i = 0; i < 2; i++)
+        {
+            var hoch = Fusshoehe(i);
+            if (hoch > 0.10f) { _gehoben[i] = true; }
+            else if (hoch < 0.05f && _gehoben[i]) { _gehoben[i] = false; Auftritt |= bewegt; }
+        }
+    }
+
     private static float Winkel(Vector2 r) => MathF.Atan2(r.X, r.Y);
 
     private static float Kurz(float w) => MathF.IEEERemainder(w, MathF.Tau);
@@ -311,6 +331,7 @@ public sealed partial class WachtHeld : Node3D
             if (w.Tun != HeldTun.Weicht) { Verdrehen(_nacken, Math.Clamp(Kurz(blick - Richtung(_kopf, _kopfVorn)), -Hals, Hals)); }
         }
         KlingeFuehren(zeit);
+        Auftreten(geht || fest);
         var (griff, achse) = _faust.Schliessen(_skelett);
         var lage = GlobalTransform.AffineInverse() * _skelett.GlobalTransform;
         (griff, achse) = (lage * griff, (lage.Basis * achse).Normalized());

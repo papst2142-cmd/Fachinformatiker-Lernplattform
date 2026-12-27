@@ -138,6 +138,9 @@ public sealed partial class WachtWelt
     /// <summary>Steht der Held nah genug am Wachfeuer, um dort Steine herauszunehmen und sich zu staerken?</summary>
     public bool AmFeuer => _feuer is { } f && Vector2.Distance(Ort, f) < FeuerNah;
 
+    /// <summary>Wie weit das Wachfeuer weg ist (unendlich = hier gibt es keins).</summary>
+    public float FeuerWeit => _feuer is { } f ? Vector2.Distance(Ort, f) : float.PositiveInfinity;
+
     public const float FeuerNah = 2.2f, DingNah = 1.25f;
     public WachtRaum Raum { get; }
 
@@ -250,6 +253,7 @@ public sealed partial class WachtWelt
         _schutz -= Takt;
         Eisen = MathF.Max(0, Eisen - Takt);
         if (Lebt) { HeldSchritt(e); }
+        GeschosseSchritt();
         foreach (var g in _gegner.ToList()) { GegnerSchritt(g); }
         GefahrenSchritt();
         Abstand();
@@ -371,8 +375,8 @@ public sealed partial class WachtWelt
                 if (Zeit >= Z.Held.AusweichDauer) { Werden(HeldTun.Steht); }
                 break;
             case HeldTun.Schlaegt:
-                if (!_getroffenHat && Zeit >= Z.Schwert.TrifftNach) { _getroffenHat = true; Treffen(); }
-                if (Zeit >= Z.Schwert.TrifftNach + NachTreffer) { Werden(HeldTun.Steht); }
+                if (!_getroffenHat && Zeit >= Waffe.TrifftNach) { _getroffenHat = true; Treffen(); }
+                if (Zeit >= Waffe.TrifftNach + NachTreffer) { Werden(HeldTun.Steht); }
                 break;
             case HeldTun.Hiebt:
                 if (!_getroffenHat && Zeit >= Z.Seelenhieb.TrifftNach) { _getroffenHat = true; Rundumhieb(); }
@@ -479,7 +483,7 @@ if (_gehZiel is { } auf) { _gehZiel = Davor(auf, e.Klick); }
         if (Finden(_ziel) is { } g)
         {
             var ab = g.Ort - Ort;
-            if (ab.Length() <= Z.Schwert.Reichweite + g.Radius)
+            if (InReichweite(g))
             {
                 Gehen(Vector2.Zero);
                 if (_einmal && _schlagPause <= 0) { Schlagen(ab); _einmal = false; if (!_haltenAufGegner) { _ziel = 0; } }
@@ -540,19 +544,20 @@ if (_gehZiel is { } auf) { _gehZiel = Davor(auf, e.Klick); }
     private void Schlagen(Vector2 richtung)
     {
         _schlagRichtung = Blick = Vector2.Normalize(richtung);
-        _schlagPause = Z.Schwert.Alle;
+        _schlagPause = Waffe.Alle;
         _getroffenHat = false;
         _hiebe++;
         Werden(HeldTun.Schlaegt);
         Melden(WachtArt.Schlag, Ort, _hiebe);
     }
 
-    /// <summary>Das Schwert trifft einen: den naechsten, der vor der Klinge steht.</summary>
+    /// <summary>Die Waffe trifft einen: den naechsten, der vor der Klinge steht. Eine Schusswaffe schickt jetzt ihr Geschoss los.</summary>
     private void Treffen()
     {
-        var halb = MathF.Cos(Z.Schwert.Winkel * MathF.PI / 180);
-        bool Davor(Aschling g) => !g.Unverwundbar && (g.Ort - Ort) is var ab && ab.Length() <= Z.Schwert.Reichweite + g.Radius + 0.35f && (ab.Length() < 0.2f || Vector2.Dot(Vector2.Normalize(ab), _schlagRichtung) >= halb);
-        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Z.Schwert.Schaden + Besitz.MehrSchaden, Z.Aschling.Stoss); }
+        if (Waffe.Geschoss is { } s) { Schiessen(s); return; }
+        var halb = MathF.Cos(Waffe.Winkel * MathF.PI / 180);
+        bool Davor(Aschling g) => !g.Unverwundbar && (g.Ort - Ort) is var ab && ab.Length() <= Waffe.Reichweite + g.Radius + 0.35f && (ab.Length() < 0.2f || Vector2.Dot(Vector2.Normalize(ab), _schlagRichtung) >= halb);
+        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Waffe.Schaden + Besitz.MehrSchaden, Z.Aschling.Stoss); }
     }
 
     private void Rundumhieb()

@@ -25,6 +25,9 @@ public sealed partial class WachtSpiel
 
     private static bool OhneGegner => Hat("--wacht-ohne-gegner");
 
+    /// <summary>Gegenprobe zur Klangprobe: ohne Trefferpause und Stoss der Kamera, wie bis Testprogramm 6.</summary>
+    private static bool OhneWucht => Hat("--wacht-klangprobe-alt");
+
     private static bool OhnePause => Hat("--wacht-ohne-pause");
 
     private static int Startzahl() => int.TryParse(Angabe("--wacht-startzahl"), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : (int)(Time.GetUnixTimeFromSystem() % 100000);
@@ -43,6 +46,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-fingerprobe") is { } finger) { Fingerprobe(finger); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
         if (Angabe("--wacht-laufprobe") is { } laufen) { Laufprobe(laufen); }
+        if (Angabe("--wacht-klangprobe") is { } klang) { Klangprobe(klang); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };

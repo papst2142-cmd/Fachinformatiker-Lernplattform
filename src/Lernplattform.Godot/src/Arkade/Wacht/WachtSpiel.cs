@@ -73,7 +73,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _besitz = new WachtBesitz(WachtStaerkung.Lesen(Lesen("staerke.json")));
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch));
         AddChild(_ton = new WachtTon());
-        _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
+        _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik, _zahlen);
 
         _welt = NeueWelt();
         _bild = new WachtBild();
@@ -484,10 +484,15 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_welt is null) { return; }
         FingerZeigen();
         var zeit = MathF.Min((float)delta, 0.1f);
+        _ton.Stimmung(WachtKlang.Stimmung(_welt));
         // die beiden Figuren der Wahl stehen wie im Spiel, leicht zur Seite gedreht
         foreach (var v in _vorschau) { v.Held.Zeigen(_welt, new NVec(0.3f, 1), Vector3.Zero, zeit); }
         if (_laeuft)
         {
+            // Trefferpause: Figuren und Regeln stehen fuer Augenblicke still, der Ruck der Kamera laeuft weiter; die Spielzeit zaehlt sie nicht
+            (var echt, zeit) = (zeit, MathF.Max(0, zeit - _halt));
+            _halt = MathF.Max(0, _halt - echt);
+            _echt = echt;
             _rest += zeit;
             while (_rest >= WachtWelt.Takt && _laeuft) { _rest -= WachtWelt.Takt; Takt(); }
             if (_ende && (_nachEnde += zeit) > 2.2f)
@@ -502,8 +507,22 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var unter = _zeiger.Maus && !_ende ? _bild.Unter(_rahmen.GetLocalMousePosition()).Gegner : 0;
         _zeiger.Ueber(unter != 0);
         _bild.Markiert = _anzeige.Gegner = unter != 0 ? unter : _zeiger.Maus ? _welt.Ziel : ImVisier(6, 25)?.Nr ?? 0;
-        _bild.Zeigen(Math.Clamp(_rest / WachtWelt.Takt, 0, 1), zeit, _zeiger.Maus ? _rahmen.GetLocalMousePosition() : null);
+        _bild.Zeigen(Math.Clamp(_rest / WachtWelt.Takt, 0, 1), zeit, _zeiger.Maus ? _rahmen.GetLocalMousePosition() : null, _echt);
+        if (_bild.Held.Auftritt) { _ton.Schritt(WachtKlang.Boden(_raum, _welt.Ort), _besitz.Last); }
         _anzeige.Zeigen(zeit);
+    }
+
+    /// <summary>Rest der Trefferpause und wirklich vergangene Zeit dieses Bildes (Sekunden).</summary>
+    private float _halt, _echt;
+
+    /// <summary>Wucht eines Treffers nach der Waffe in der Hand (Weisung ARK-81 L7): Stoss der Kamera und kurze Pause, beim letzten Schlag laenger.</summary>
+    private void Wucht(in WachtEreignis e)
+    {
+        if (OhneWucht || e.Art is not (WachtArt.Treffer or WachtArt.Zerfallen)) { return; }
+        var w = _welt.Waffe.Wucht;
+        _halt = MathF.Max(_halt, e.Art == WachtArt.Zerfallen ? w.HaltTod : w.Halt);
+        var hin = e.Ort - _welt.Ort;
+        _bild.Stossen(hin.Length() < 0.01f ? _welt.Blick : NVec.Normalize(hin), w.Ruck);
     }
 
     private void Takt()
@@ -518,7 +537,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         {
             _bild.Ereignis(was);
             _anzeige.Ereignis(was);
-            _ton.Ereignis(was);
+            _ton.Ereignis(was, _besitz.Waffenart, was.Art == WachtArt.Treffer && _welt.Finden(was.Nr)?.Boss == true);
+            Wucht(was);
             _ende |= was.Art == WachtArt.HeldGefallen;
             if (was.Art is WachtArt.Truhe or WachtArt.Schnipsel) { Erledigt().Add(was.Nr); }
             if (was.Art == WachtArt.Schnipsel) { Schnipsel(); }

@@ -48,6 +48,8 @@ public sealed partial class WachtBild : Node3D
 
     /// <summary>Gezeigte Hoehe des Helden: nach der Rolle vom Podest (ARK-81 L2) faellt er mit der Schwere hinab, statt um 36 cm zu springen.</summary>
     private float _heldHoehe, _fall;
+    private Vector3 _stoss;
+    private float _ruckZeit;
     private float _zeit, _wackeln, _aufflammen, _blitz, _tot, _schlagAlter = 99;
     private int _n, _schlagNr;
     private bool _flecken;
@@ -182,7 +184,7 @@ public sealed partial class WachtBild : Node3D
         _welt = welt;
         foreach (var a in _figuren.Values.Concat(_zerfallend)) { a.QueueFree(); }
         _figuren.Clear(); _zerfallend.Clear(); _vorher.Clear(); _ringe.Clear();
-        (_tot, _schlagAlter, _aufflammen, _blitz, _wackeln, Markiert) = (0, 99, 0, 0, 0, 0);
+        (_tot, _schlagAlter, _aufflammen, _blitz, _wackeln, _stoss, Markiert) = (0, 99, 0, 0, 0, Vector3.Zero, 0);
         Held?.QueueFree();
         AddChild(Held = WachtHeld.Bauen(_figur?.Invoke() ?? throw new InvalidOperationException("Der Wirt baut keine Figur"), _bewegungen, _schwert, _laterne, _teileShader, _kleidung));
         foreach (var a in welt.Gegner) { Neu(a); }
@@ -597,7 +599,8 @@ public sealed partial class WachtBild : Node3D
     /// <summary>Ein Bild zeichnen; <paramref name="anteil"/> = wie weit zwischen zwei Takten (0 bis 1).</summary>
     /// <param name="zeiger">Mauszeiger im Bild. Der Held schaut dorthin, wo der Zeiger in DIESEM Bild steht: die Regeln kennen nur die Kamera des vorigen Bildes,
     /// im Laufen laege der Blick sonst bei langsamen Bildern bis 25 Grad daneben.</param>
-    public void Zeigen(float anteil, float zeit, Vector2? zeiger = null)
+    /// <param name="echt">Wirklich vergangene Zeit fuer den Ruck der Kamera; in der Trefferpause steht <paramref name="zeit"/> still, der Ruck laeuft weiter.</param>
+    public void Zeigen(float anteil, float zeit, Vector2? zeiger = null, float? echt = null)
     {
         _zeit += zeit;
         _n = 0;
@@ -611,7 +614,7 @@ public sealed partial class WachtBild : Node3D
         }
         else { (_heldHoehe, _fall) = (unten, 0); }
         held.Y = _heldHoehe;
-        KameraFuehren(held, zeit);
+        KameraFuehren(held, zeit, echt ?? zeit);
         var blick = _welt.Blick;
         if (zeiger is { } z && _welt.BlickFrei && Unter(z) is var (boden, gegner) && (Figurenort(gegner) is { } figur ? new NVec(figur.X, figur.Z) : boden) is { } da
             && da - new NVec(held.X, held.Z) is var hin && hin.Length() > 0.12f) { blick = NVec.Normalize(hin); }
@@ -632,17 +635,23 @@ public sealed partial class WachtBild : Node3D
         Schwung(held, zeit);
         FeuerZeichnen(zeit);
         SeelenZeichnen(anteil, zeit);
+        foreach (var s in _welt.Geschosse) { Stueck(Welt(s.Ort + (s.Richtung * (s.Werte.Tempo * WachtWelt.Takt * anteil)), 1.05f), 0.45f, new Color(1.5f, 1.2f, 0.7f, 0.95f), 1); }
         HeldlichtFuehren(held, zeit);
         _teilchen.Weiter(zeit, (o, g, d, farbe) => Stueck(o, g, farbe, 2, d));
         _effekte.VisibleInstanceCount = _n;
     }
 
-    private void KameraFuehren(Vector3 held, float zeit)
+    /// <summary>Kurzer Stoss der Kamera in Schlagrichtung (Weisung ARK-81 L7), <paramref name="weit"/> Meter, nach etwa 0,15 s vorbei.</summary>
+    public void Stossen(NVec richtung, float weit) => _stoss = Welt(richtung) * weit;
+
+    private void KameraFuehren(Vector3 held, float zeit, float echt)
     {
         _blick = _blick.Lerp(Blickpunkt(held), 1 - MathF.Exp(-7 * zeit));
-        _wackeln = Mathf.MoveToward(_wackeln, 0, zeit);
+        _ruckZeit += echt;
+        _wackeln = Mathf.MoveToward(_wackeln, 0, echt);
         var w = _wackeln * 0.3f;
-        Kamera.Position = _blick + (Kamera.Basis.Z * Abstand) + new Vector3(MathF.Sin(_zeit * 71) * w, MathF.Sin(_zeit * 57) * w, 0);
+        Kamera.Position = _blick + (Kamera.Basis.Z * Abstand) + new Vector3(MathF.Sin(_ruckZeit * 71) * w, MathF.Sin(_ruckZeit * 57) * w, 0) + _stoss;
+        _stoss *= MathF.Exp(-20 * echt);
     }
 
     private void RingeZeichnen(float zeit)

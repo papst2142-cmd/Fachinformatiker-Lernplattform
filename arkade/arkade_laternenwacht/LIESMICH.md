@@ -8,7 +8,7 @@ Schritt 1: eine Halle der Klosterruine, die Maus führt. Der Ordner enthält nur
 | `daten/wacht_*.json` | alle Zahlen, die Halle, alle Texte, Zeichen und Leiste (SVG) |
 | `grafik/wacht/` | Steinbilder, Aschling, weitere Bewegungen, Oberflächen (Shader) |
 | `schrift/` | Alegreya und Alegreya Sans |
-| `ton/wacht/` | Kampftöne |
+| `ton/wacht/` | Stimmung je Raumart, Schritte je Boden und Rüstung, Waffen- und Kampftöne (alle aus `werkzeug/neu/erzeuge_toene.py`) |
 | `werkzeug/neu/` | Erzeuger für Bilder, Zeichen, Aschling und Töne, der Packer des Wachfeuers, dazu die Blickprobe (kommen nicht ins Paket) |
 
 Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau weiter `ruine.glb`, `bewegungen.glb`, `schwert.fbx`, `kleidung.gdshader`, einige Töne und die Bausteine

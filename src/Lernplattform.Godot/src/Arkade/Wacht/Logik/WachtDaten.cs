@@ -5,11 +5,36 @@ using System.Text.Json.Serialization;
 namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>Alle Zahlen der Laternenwacht (<c>daten/wacht_zahlen.json</c>); eine fehlende Angabe ist ein Fehler, keine Null.</summary>
-public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, WachtZahlen.SchwertWerte Schwert, WachtZahlen.HiebWerte Seelenhieb, WachtZahlen.EisenWerte Eisenhaut,
+public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, Dictionary<string, WachtZahlen.WaffeWerte> Waffen, WachtZahlen.HiebWerte Seelenhieb, WachtZahlen.EisenWerte Eisenhaut,
     WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen, Dictionary<string, WachtZahlen.BossWerte> Bosse)
 {
     public sealed record HeldWerte(int Leben, float Tempo, float Radius, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
-    public sealed record SchwertWerte(int Schaden, float Alle, float TrifftNach, float Reichweite, float Winkel);
+
+    /// <summary>Die Waffe, mit der jeder Lauf beginnt.</summary>
+    public const string Grundwaffe = "schwert";
+
+    [JsonIgnore]
+    public WaffeWerte Schwert => Waffen[Grundwaffe];
+
+    /// <summary>
+    /// Eine Waffenart (Weisung ARK-81 L8): Axt, Armbrust, Bogen oder Stab sind ein weiterer Eintrag unter <c>waffen</c> und ihre Toene. <c>Alle</c> = Sekunden von
+    /// Schlag zu Schlag, <c>TrifftNach</c> = so lange holt sie aus, <c>Reichweite</c> = so nah (Meter) geht der Held heran, <c>Winkel</c> = Grad zu jeder
+    /// Seite, <c>Geschoss</c> = sie schiesst, statt zu schlagen.
+    /// </summary>
+    public sealed record WaffeWerte(int Schaden, float Alle, float TrifftNach, float Reichweite, float Winkel, KlangWerte Klang, WuchtWerte Wucht, GeschossWerte? Geschoss = null);
+
+    /// <summary>Tondateien unter <c>ton/wacht/</c> (ohne Endung); bei mehreren wechselt Godot sie ab.</summary>
+    public sealed record KlangWerte(string[] Schwung, string[] Treffer);
+
+    /// <summary>
+    /// Wie schwer sich ein Treffer anfuehlt (L7): <c>Ruck</c> = so weit (Meter) stoesst die Kamera in Schlagrichtung, <c>Halt</c> = so lange (Sekunden) steht
+    /// das Bild still, <c>HaltTod</c> = dasselbe, wenn der Gegner zerfaellt. Nur Bild: die Spielzeit und die Regeln laufen davon unberuehrt.
+    /// </summary>
+    public sealed record WuchtWerte(float Ruck, float Halt, float HaltTod);
+
+    /// <summary>Geschoss: Meter je Sekunde, so weit fliegt es, so dick ist es (Meter).</summary>
+    public sealed record GeschossWerte(float Tempo, float Weite, float Radius);
+
     public sealed record HiebWerte(int Seelen, int Schaden, float Radius, float Dauer, float TrifftNach, float Stoss);
     public sealed record EisenWerte(int Seelen, float Dauer, float Anteil);
     public sealed record LaternenWerte(int Seelen, int Heilt);
