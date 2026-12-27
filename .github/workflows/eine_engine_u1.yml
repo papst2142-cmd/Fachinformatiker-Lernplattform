@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/plugin_*.sh", "werkzeuge/godot/update_probe_godot.sh", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/plugin_*.sh", "werkzeuge/godot/update_probe_godot.sh", "werkzeuge/godot/preset_programm.py", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -367,24 +367,12 @@ jobs:
           bash ../../werkzeuge/godot/plugin_einbauen.sh .
           v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' ../../Directory.Build.props | head -n 1)
           basis=${v%.*}; fix=${v##*.}
-          haupt=${basis%%.*}; neben=${basis#*.}
           export UpdateProbe=true UpdateProbeUrl=http://10.0.2.2:8765/latest.json UpdateProbeFingerabdruck=$fp
           for i in 0 1 2; do
             cp ../../Directory.Build.props /tmp/props.bak; cp export_presets.cfg /tmp/presets.bak
             sed -i -E "s:<Version>[0-9.]+</Version>:<Version>$basis.$((fix + i))</Version>:" ../../Directory.Build.props
-            code=$((1000000 + haupt * 10000 + neben * 100 + fix + i))
-            python3 -I - export_presets.cfg "$code" "A $basis.$((fix + i))" <<'PY'
-          import sys
-          p, code, name = sys.argv[1:4]; s = open(p, encoding="utf-8").read()
-          kopf = s.index('name="Android Emulator"'); teil = s.index("[preset.2.options]", kopf); ende = s.index("[preset.3]", teil)
-          o = s[teil:ende]
-          for alt, neu in [('version/code=1\n', f'version/code={code}\n'), ('version/name="0.1.0"', f'version/name="{name}"'),
-                           ('package/unique_name="io.github.papst2142cmd.lernplattform.spiel"', 'package/unique_name="io.github.papst2142cmd.lernplattform"'),
-                           ('package/show_in_app_library=false', 'package/show_in_app_library=true')]:
-              assert o.count(alt) == 1, alt
-              o = o.replace(alt, neu)
-          open(p, "w", encoding="utf-8").write(s[:teil] + o + s[ende:])
-          PY
+            # Plan EE-28 Punkt 1: Kennung, Versionscode/-name aus Directory.Build.props, Symbol in der App-Liste (ein Werkzeug)
+            python3 -I ../../werkzeuge/godot/preset_programm.py export_presets.cfg ../../Directory.Build.props "Android Emulator"
             timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../../ausgabe/m3/godot_$i.apk > ../../ausgabe/m3/export_$i.log 2>&1 || true
             bash ../../werkzeuge/godot/fehlerzeilen.sh ../../ausgabe/m3/export_$i.log
             test -f ../../ausgabe/m3/godot_$i.apk
