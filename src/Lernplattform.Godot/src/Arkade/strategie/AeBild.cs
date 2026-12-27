@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
 /// <summary>
-/// Zeichnet den Spielstand. Sparsam nach den Grenzen (40 000 Dreiecke, 32 Aufrufe mit Schatten): Gelaende, Wasser und alle festen
+/// Zeichnet den Spielstand. Sparsam nach den Grenzen (125 000 Dreiecke seit ARK-78, 32 Aufrufe mit Schatten): Gelaende, Wasser und alle festen
 /// Dinge je ein Netz; Gebaeude zusammen ein Netz (neu gebaut, wenn sich etwas aendert; Baustellen wachsen im Shader von unten);
 /// alle Menschen eine MultiMesh (Jacke je Figur, Beine schwingen im Shader), dazu Werkzeug/Last und Huete je eine MultiMesh;
 /// je Wesen-Art eine MultiMesh. Baeume werden je Bild nur gezeichnet, wenn sie im Bild sind (eigene Auswahl fuer die MultiMesh).
@@ -100,11 +100,22 @@ public sealed partial class AeBild : Node3D
 
     // Menschen: Jacke (Alpha 0,5) aus INSTANCE_CUSTOM.rgb; INSTANCE_CUSTOM.a = Gangphase * 0,5 + 0,5 wenn gewaehlt (leuchtet).
     // Godot nimmt die Farbe je Stueck mal COLOR; sie bleibt deshalb weiss, sonst ginge die Teil-Kennung in COLOR.a verloren.
-    private static readonly string MenschShader = Bau("""
+    // Beugen (0..1) steckt als ganze Zahl * 2 im Blauanteil: der Oberkoerper dreht sich um die Huefte nach vorn (-Z), Hut und Werkzeug gleich mit.
+    private const string Huefte = """
+        vec3 beugen_ganz(vec3 v, float w) {
+            float y = v.y - 0.86;
+            return vec3(v.x, 0.86 + y * cos(w) + v.z * sin(w), v.z * cos(w) - y * sin(w));
+        }
+        vec3 beugen(vec3 v, float w) { return v.y < 0.86 ? v : beugen_ganz(v, w); }
+        """;
+
+    private static readonly string MenschShader = Bau(Huefte + """
         varying vec3 jacke;
         varying float gewaehlt;
         void vertex() {
-            jacke = INSTANCE_CUSTOM.rgb;
+            float gebeugt = floor(INSTANCE_CUSTOM.b * 0.5);
+            jacke = vec3(INSTANCE_CUSTOM.rg, INSTANCE_CUSTOM.b - gebeugt * 2.0);
+            VERTEX = beugen(VERTEX, gebeugt / 32.0 * 0.6);
             gewaehlt = step(0.5, INSTANCE_CUSTOM.a);
             float schwung = sin((INSTANCE_CUSTOM.a - gewaehlt * 0.5) * 2.0 * 6.2832) * 0.55;
             if (VERTEX.y < 0.86 && COLOR.a > 0.9) {
@@ -119,17 +130,18 @@ public sealed partial class AeBild : Node3D
         """, "vec3 c = abs(COLOR.a - 0.5) < 0.1 ? jacke : COLOR.rgb; ALBEDO = neblig(c, e); ROUGHNESS = 0.8; EMISSION = c * gewaehlt * 0.4 * 0.6;");
 
     // Werkzeug und Last: Teil-Nummer im Alpha, INSTANCE_CUSTOM.r = Maske der sichtbaren Teile
-    private static readonly string HandShader = Bau("""
+    private static readonly string HandShader = Bau(Huefte + """
         void vertex() {
             int teil = int(round(COLOR.a * 32.0)) - 1;
             int maske = int(INSTANCE_CUSTOM.r + 0.5);
             if (((maske >> teil) & 1) == 0) { VERTEX = vec3(0.0); }
+            else { VERTEX = beugen_ganz(VERTEX, INSTANCE_CUSTOM.g * 0.6); }
             welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
         }
         """, "ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor;");
 
-    private static readonly string KopfShader = Bau(
-        "varying vec4 hut; void vertex() { hut = INSTANCE_CUSTOM; welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
+    private static readonly string KopfShader = Bau(Huefte +
+        "varying vec4 hut; void vertex() { float gebeugt = floor(INSTANCE_CUSTOM.b * 0.5); hut = vec4(INSTANCE_CUSTOM.rg, INSTANCE_CUSTOM.b - gebeugt * 2.0, INSTANCE_CUSTOM.a); VERTEX = beugen(VERTEX, gebeugt / 32.0 * 0.6); welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
         "ALBEDO = neblig(hut.rgb * COLOR.r, e); ROUGHNESS = 0.6; METALLIC = hut.a;");
 
     // Wesen: wippen und wiegen sich (INSTANCE_CUSTOM.x = Phase, .y = Treffer-Aufleuchten)
@@ -139,6 +151,7 @@ public sealed partial class AeBild : Node3D
             float p = INSTANCE_CUSTOM.x * 6.2832;
             VERTEX.y += abs(sin(p)) * 0.08;
             VERTEX.x += sin(p) * 0.04 * VERTEX.y;
+            VERTEX.z -= INSTANCE_CUSTOM.z * 0.35 * smoothstep(0.0, 0.6, VERTEX.y); // zustossen beim Schlag
             blitz = INSTANCE_CUSTOM.y;
             welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
         }
@@ -645,6 +658,18 @@ public sealed partial class AeBild : Node3D
         GebArt.Wachturm => "wachturm",
         GebArt.Leuchtfeuer => g.Brennt || (g.Fertig && !nacht) ? "leuchtfeuer_an" : "leuchtfeuer",
         GebArt.Vorposten => "vorposten",
+        GebArt.Saegewerk => "saegewerk",
+        GebArt.Schmiede => "schmiede",
+        GebArt.Kristallgrube => "kristallgrube",
+        GebArt.Acker => "acker",
+        GebArt.Foerster => "foerster",
+        GebArt.Uebungsplatz => "uebungsplatz",
+        GebArt.Heilerzelt => "heilerzelt",
+        GebArt.Werkstatt => "werkstatt",
+        GebArt.Blockhaus => "blockhaus",
+        GebArt.Steinmauer => "steinmauer",
+        GebArt.Laternenpfahl => nacht && g.Fertig ? "laternenpfahl_an" : "laternenpfahl",
+        GebArt.Balliste => "balliste",
         _ => "",
     };
 
@@ -810,7 +835,8 @@ public sealed partial class AeBild : Node3D
         var m = p.Beruf switch { Beruf.Speer => 1 << 5, Beruf.Armbrust => 1 << 6, Beruf.Laterne => 1 << 7, _ => 0 };
         if (p.Last is { } l)
         {
-            m |= 1 << (1 + (int)l);
+            // Bretter wie Holz (Brett auf der Schulter), Werkzeug im Korb
+            m |= 1 << (1 + (l switch { Gut.Bretter => (int)Gut.Holz, Gut.Werkzeug => (int)Gut.Nahrung, _ => (int)l }));
         }
         else if (p.Beruf == Beruf.Arbeiter)
         {
@@ -819,28 +845,47 @@ public sealed partial class AeBild : Node3D
         return m;
     }
 
+    /// <summary>Wie weit das Bild zwischen vorigem und jetzigem Rechenschritt steht (0..1). 1 = nur der Rechenstand (Durchlauf-Probe, Gegenprobe Ruckeln).</summary>
+    public float Anteil { get; set; } = 1;
+
+    public Vector3 Ort(Person p) => p.Zeigen.Ort(p.Pos, Anteil);
+
+    public Vector3 Ort(Wesen w) => w.Zeigen.Ort(w.Pos, Anteil);
+
+    /// <summary>Haltung im Oberkoerper-Shader: 0..1 = wie weit vorgebeugt (Arbeiten, Zuschlagen).</summary>
+    private float Beugen(Person p) => p.Laeuft ? 0 : p.Tun switch
+    {
+        Tun.Sammelt or Tun.Baut or Tun.Werkelt or Tun.Fischt when p.Phase != 0 => 0.5f - (0.5f * Mathf.Cos(p.Zeigen.Arbeit(p.Phase, Anteil) * Mathf.Tau)),
+        Tun.Kaempft or Tun.Zerstoert when p.Beruf != Beruf.Armbrust => p.Zeigen.Schlag(p.Takt, Anteil, _sim.W.Leute[p.Beruf].Takt),
+        _ => 0,
+    };
+
+    /// <summary>Gezeichnete Figuren, fuer die Probe "ruckeln".</summary>
+    public MultiMesh LeuteBild => _leute.Multimesh;
+
     private void Leute()
     {
         _leute.Visible = _hand.Visible = _kopf.Visible = LeuteZeigen;
         var alle = _sim.S.Leute.Where(p => !p.Umgefallen).ToList();
         var mm = _leute.Multimesh;
         Groesse(mm, alle.Count);
-        var hand = new List<(Transform3D T, int M)>();
-        var kopf = new List<(Transform3D T, Color C, float Metall)>();
+        var hand = new List<(Transform3D T, int M, float B)>();
+        var kopf = new List<(Transform3D T, Color C, float Metall, float B)>();
         for (var i = 0; i < alle.Count; i++)
         {
             var p = alle[i];
-            var t = new Transform3D(new Basis(Vector3.Up, p.Blick), p.Pos);
+            var t = new Transform3D(new Basis(Vector3.Up, p.Zeigen.Blick(p.Blick, Anteil)), Ort(p));
+            var beugen = Beugen(p);
             mm.SetInstanceTransform(i, t);
             var gew = Auswahl.Contains(p.Id) ? 1f : 0f;
             mm.SetInstanceColor(i, Colors.White);
-            var phase = p.Laeuft ? Mathf.PosMod(p.Phase, 1) : 0;
+            var phase = p.Laeuft ? p.Zeigen.Phase(p.Phase, Anteil) : 0;
             var j = Jacke(p.Beruf);
-            mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B, (Math.Min(phase, 0.999f) * 0.5f) + (gew * 0.5f)));
+            mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B + (2 * MathF.Round(beugen * 32)), (Math.Min(phase, 0.999f) * 0.5f) + (gew * 0.5f)));
             var m = Maske(p);
             if (m != 0)
             {
-                hand.Add((t, m));
+                hand.Add((t, m, beugen));
             }
             if (AeSim.Held(p.Beruf) || AeSim.Wache(p.Beruf))
             {
@@ -850,7 +895,7 @@ public sealed partial class AeBild : Node3D
                     Beruf.Professor => new Color(0.18f, 0.18f, 0.2f),
                     Beruf.Techniker => new Color(0.75f, 0.5f, 0.15f),
                     _ => new Color(0.55f, 0.56f, 0.6f),
-                }, AeSim.Wache(p.Beruf) ? 0.7f : 0));
+                }, AeSim.Wache(p.Beruf) ? 0.7f : 0, beugen));
             }
         }
         Groesse(_hand.Multimesh, hand.Count);
@@ -858,14 +903,14 @@ public sealed partial class AeBild : Node3D
         {
             _hand.Multimesh.SetInstanceTransform(i, hand[i].T);
             _hand.Multimesh.SetInstanceColor(i, Colors.White);
-            _hand.Multimesh.SetInstanceCustomData(i, new Color(hand[i].M, 0, 0, 0));
+            _hand.Multimesh.SetInstanceCustomData(i, new Color(hand[i].M, hand[i].B, 0, 0));
         }
         Groesse(_kopf.Multimesh, kopf.Count);
         for (var i = 0; i < kopf.Count; i++)
         {
             _kopf.Multimesh.SetInstanceTransform(i, kopf[i].T);
             _kopf.Multimesh.SetInstanceColor(i, Colors.White);
-            _kopf.Multimesh.SetInstanceCustomData(i, new Color(kopf[i].C.R, kopf[i].C.G, kopf[i].C.B, kopf[i].Metall));
+            _kopf.Multimesh.SetInstanceCustomData(i, new Color(kopf[i].C.R, kopf[i].C.G, kopf[i].C.B + (2 * MathF.Round(kopf[i].B * 32)), kopf[i].Metall));
         }
     }
 
@@ -891,11 +936,11 @@ public sealed partial class AeBild : Node3D
                 var w = liste[i];
                 var hoch = art switch { WesenArt.Schwarm => 0.0f, WesenArt.Irrgeist => 0.0f, _ => 0f };
                 var gr = art == WesenArt.Golem ? 1.5f : 1f;
-                mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, w.Blick).Scaled(Vector3.One * gr), w.Pos + new Vector3(0, hoch, 0)));
+                mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, w.Zeigen.Blick(w.Blick, Anteil)).Scaled(Vector3.One * gr), Ort(w) + new Vector3(0, hoch, 0)));
                 mm.SetInstanceColor(i, Colors.White);
                 var schutz = art == WesenArt.Golem && !_sim.Verwundbar(w) ? 0.6f : 0;
                 var gew = w.Id == GewaehltesWesen ? 0.5f : 0;
-                mm.SetInstanceCustomData(i, new Color(w.Phase, w.Angreifen ? 0.25f + schutz + gew : schutz + gew, 0, 0));
+                mm.SetInstanceCustomData(i, new Color(w.Zeigen.Phase(w.Phase, Anteil), w.Angreifen ? 0.25f + schutz + gew : schutz + gew, w.Angreifen ? w.Zeigen.Schlag(w.Takt, Anteil, _sim.W.Wesen[art].Takt) : 0, 0));
             }
         }
     }
@@ -916,13 +961,13 @@ public sealed partial class AeBild : Node3D
         {
             if (Auswahl.Contains(p.Id) && !p.Umgefallen)
             {
-                Ring(st, p.Pos, 0.6f, new Color(0.4f, 1, 0.45f, 0.9f));
+                Ring(st, Ort(p), 0.6f, new Color(0.4f, 1, 0.45f, 0.9f));
                 n++;
             }
         }
         if (_sim.Wes(GewaehltesWesen) is { } w)
         {
-            Ring(st, w.Pos, w.Art == WesenArt.Golem ? 2.6f : 1.0f, new Color(0.85f, 0.35f, 1, 0.9f));
+            Ring(st, Ort(w), w.Art == WesenArt.Golem ? 2.6f : 1.0f, new Color(0.85f, 0.35f, 1, 0.9f));
             n++;
         }
         if (_sim.Geb(GewaehltesGebaeude) is { } g)

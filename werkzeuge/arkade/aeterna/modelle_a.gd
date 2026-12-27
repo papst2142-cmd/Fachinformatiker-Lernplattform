@@ -193,6 +193,288 @@ static func vorposten(b: Bau) -> void:
 		b.glied(Vector3(-0.4 + cos(w) * 0.4, 0, -1.6 + sin(w) * 0.4), Vector3(-0.4, 1.3, -1.6), 0.03, 0.03, HOLZ_D, 3)
 	b.quader(tp(Vector3(-0.4, 1.4, -1.6)), Vector3(0.25, 0.15, 0.15), Color(0.7, 0.6, 0.3), 0.0, 0.7)
 
+# ---------------- Neue Gebaeude (Nico TP1, 27.12.2026: viel mehr zu bauen)
+const EISEN := Color(0.42, 0.43, 0.47)
+const BRETT := Color(0.74, 0.57, 0.36)
+const STROH := Color(0.72, 0.6, 0.32)
+
+# offenes Dach auf vier Pfosten: halbe Breite x, halbe Tiefe z, Hoehe der Traufe, Hoehe des Firsts
+static func dach_offen(b: Bau, t: Transform3D, x: float, z: float, h: float, first: float, f: Color) -> void:
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			b.glied(t * Vector3(sx * x * 0.88, 0, sz * z * 0.85), t * Vector3(sx * x * 0.88, h, sz * z * 0.85), 0.09, 0.08, HOLZ_D, 5)
+		b.glied(t * Vector3(sx * x * 0.88, h, -z * 0.95), t * Vector3(sx * x * 0.88, h, z * 0.95), 0.07, 0.07, HOLZ_D, 4)
+	schindeln(b, t, x, z, h, first, f)
+
+# Satteldach (First entlang Z) in Reihen Schindeln, jede Reihe etwas anders hell
+static func schindeln(b: Bau, t: Transform3D, x: float, z: float, h: float, first: float, f: Color) -> void:
+	var m := t * Vector3(0, h - 0.6, 0)
+	var n := 5
+	for s in [-1.0, 1.0]:
+		for k in n:
+			var a := float(k) / n; var e := float(k + 1) / n + 0.03
+			var pa := Vector3(s * x * (1.0 - a), lerpf(h, first, a) + 0.05, 0); var pe := Vector3(s * x * (1.0 - e), lerpf(h, first, e), 0)
+			for q in 4:
+				var z0 := lerpf(-z, z, q / 4.0); var z1 := lerpf(-z, z, (q + 1) / 4.0)
+				b.viereck(t * (pa + Vector3(0, 0, z0)), t * (pa + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z1)), t * (pe + Vector3(0, 0, z0)), f.darkened(0.07 * ((k * 3 + q * 2) % 4)), 0.0, 0.0, m)
+		b.viereck(t * Vector3(s * x, h - 0.04, -z), t * Vector3(s * x, h - 0.04, z), t * Vector3(0, first - 0.12, z), t * Vector3(0, first - 0.12, -z), f.darkened(0.5), 0.0, 0.0, t * Vector3(0, first + 3, 0))
+	b.glied(t * Vector3(0, first + 0.03, -z - 0.08), t * Vector3(0, first + 0.03, z + 0.08), 0.07, 0.07, f.darkened(0.35), 4)
+
+# Blockwand-Koerper aus Rundstaemmen mit gekreuzten Ecken, Tuer vorn (-Z), Fenster
+static func blockwaende(b: Bau, t: Transform3D, x: float, z: float, h: float, giebel: float) -> void:
+	var n := int(ceil(h / 0.34))
+	for l in n:
+		var y := 0.17 + l * (h / n)
+		var f := HOLZ_H.darkened(0.07 * (l % 3))
+		for s in [-1.0, 1.0]:
+			b.glied(t * Vector3(-x - 0.18, y, s * z), t * Vector3(x + 0.18, y, s * z), 0.18, 0.18, f, 5)
+			b.glied(t * Vector3(s * x, y + 0.1, -z - 0.18), t * Vector3(s * x, y + 0.1, z + 0.18), 0.18, 0.18, f.darkened(0.08), 5)
+	for s in [-1.0, 1.0]:
+		b.dreieck(t * Vector3(-x, h, s * z), t * Vector3(x, h, s * z), t * Vector3(0, giebel, s * z), HOLZ_H.darkened(0.15), 0.0, 0.0, t * Vector3(0, h, 0))
+	b.quader(tf(t, Vector3(0, 0.85, -z - 0.17), Vector3.ONE), Vector3(0.85, 1.6, 0.1), Color(0.24, 0.16, 0.09))
+	b.quader(tf(t, Vector3(0.28, 0.85, -z - 0.24), Vector3.ONE), Vector3(0.07, 0.07, 0.06), EISEN, 0.0, 0.6)
+	for s in [-1.0, 1.0]:
+		if x < 1.5: continue
+		b.quader(tf(t, Vector3(s * x * 0.62, 1.2, -z - 0.18), Vector3.ONE), Vector3(0.62, 0.56, 0.06), HOLZ_D)
+		b.quader(tf(t, Vector3(s * x * 0.62, 1.2, -z - 0.2), Vector3.ONE), Vector3(0.48, 0.42, 0.06), Color(1.0, 0.78, 0.4), 2.0)
+
+static func bretter_stapel(b: Bau, t: Transform3D, lagen := 5) -> void:
+	for l in lagen:
+		for k in 3:
+			b.quader(tf(t, Vector3((k - 1) * 0.34, 0.1 + l * 0.13, 0.05 * ((l + k) % 2)), Vector3.ONE), Vector3(0.3, 0.09, 2.1), BRETT.darkened(0.08 * ((l + k) % 3)))
+	for s in [-1.0, 1.0]:
+		b.quader(tf(t, Vector3(0, 0.04, s * 0.7), Vector3.ONE), Vector3(1.1, 0.08, 0.12), HOLZ_D)
+
+static func fass(b: Bau, t: Transform3D, f := Color(0.5, 0.34, 0.2)) -> void:
+	b.zyl(t, 0.24, 0.31, 0.38, 8, f, 0.0, 0.0, false)
+	b.zyl(tf(t, Vector3(0, 0.38, 0), Vector3.ONE), 0.31, 0.24, 0.38, 8, f.darkened(0.06), 0.0, 0.0, true, f.lightened(0.1))
+	for y in [0.16, 0.56]:
+		b.zyl(tf(t, Vector3(0, y, 0), Vector3.ONE), 0.31, 0.31, 0.06, 8, EISEN, 0.0, 0.5, false)
+
+static func saegewerk(b: Bau) -> void:
+	var t := Transform3D.IDENTITY
+	dach_offen(b, tp(Vector3(-0.3, 0, 0)), 1.7, 2.0, 2.1, 3.1, Color(0.42, 0.29, 0.19))
+	# Saegebank mit Stamm und rundem Saegeblatt
+	b.quader(tp(Vector3(-0.3, 0.72, 0)), Vector3(0.9, 0.12, 3.0), HOLZ_H)
+	for sx in [-0.65, 0.05]:
+		for sz in [-1.2, 0.0, 1.2]:
+			b.glied(Vector3(sx, 0, sz), Vector3(sx, 0.7, sz), 0.06, 0.06, HOLZ_D, 4)
+	b.glied(Vector3(-0.3, 0.97, -1.7), Vector3(-0.3, 0.97, 0.5), 0.2, 0.2, HOLZ_H.lightened(0.05), 7)
+	for k in 14:
+		var w0 := TAU * k / 14.0; var w1 := TAU * (k + 0.55) / 14.0; var w2 := TAU * (k + 1) / 14.0
+		var m := Vector3(-0.28, 0.92, 0.62)
+		for s in [-0.02, 0.02]:
+			var mm := m + Vector3(s, 0, 0)
+			b.dreieck(mm, mm + Vector3(0, cos(w0), sin(w0)) * 0.46, mm + Vector3(0, cos(w1), sin(w1)) * 0.54, EISEN.lightened(0.25), 0.0, 0.8, m - Vector3(s * 30, 0, 0))
+			b.dreieck(mm, mm + Vector3(0, cos(w1), sin(w1)) * 0.54, mm + Vector3(0, cos(w2), sin(w2)) * 0.46, EISEN.lightened(0.25), 0.0, 0.8, m - Vector3(s * 30, 0, 0))
+	stamm_stapel(b, tp(Vector3(1.75, 0, -1.0), 0.0, 0.8), 2)
+	bretter_stapel(b, tp(Vector3(1.75, 0, 1.3), 0.05), 6)
+	for k in 5: # Saegespaene
+		b.kugel(tf(t, Vector3(-0.2 + 0.2 * sin(k * 2.0), 0.04, 0.8 + 0.2 * cos(k * 3.0)), Vector3(0.3, 0.1, 0.25)), Color(0.85, 0.7, 0.45), 2, 5)
+
+static func schmiede(b: Bau) -> void:
+	dach_offen(b, tp(Vector3(-0.2, 0, 0.2)), 1.8, 1.6, 2.1, 3.0, Color(0.33, 0.33, 0.36))
+	# Esse aus Stein mit Glut und Schornstein
+	for l in 3:
+		for k in 4:
+			b.quader(tp(Vector3(-1.45 + k * 0.42 + 0.1 * (l % 2), 0.16 + l * 0.3, 1.0)), Vector3(0.4, 0.28, 0.9), STEIN.darkened(0.06 * ((k + l * 2) % 4)))
+	b.quader(tp(Vector3(-0.8, 0.95, 0.95)), Vector3(1.0, 0.1, 0.55), Color(1.0, 0.42, 0.1), 5.0)
+	for l in 8:
+		b.quader(tp(Vector3(-0.8, 1.15 + l * 0.36, 1.45), 0.05 * (l % 2)), Vector3(0.72 - l * 0.025, 0.36, 0.55), STEIN.darkened(0.07 * (l % 3)))
+	# Amboss auf Klotz
+	b.zyl(tp(Vector3(0.55, 0, -0.2)), 0.32, 0.3, 0.5, 8, HOLZ_H, 0.0, 0.0, true, BRETT)
+	b.quader(tp(Vector3(0.55, 0.6, -0.2)), Vector3(0.25, 0.2, 0.22), EISEN, 0.0, 0.6)
+	b.quader(tp(Vector3(0.55, 0.76, -0.2)), Vector3(0.62, 0.16, 0.28), EISEN.lightened(0.1), 0.0, 0.7)
+	b.glied(Vector3(0.84, 0.77, -0.2), Vector3(1.12, 0.79, -0.2), 0.1, 0.02, EISEN.lightened(0.1), 6)
+	fass(b, tp(Vector3(1.5, 0, 0.9)), Color(0.4, 0.3, 0.2))
+	# Gestell mit fertigem Werkzeug
+	b.glied(Vector3(1.0, 1.2, 1.6), Vector3(2.0, 1.2, 1.6), 0.04, 0.04, HOLZ_D, 4)
+	for k in 4:
+		var x := 1.1 + k * 0.26
+		b.glied(Vector3(x, 1.18, 1.56), Vector3(x, 0.5, 1.5), 0.03, 0.03, HOLZ_H, 4)
+		b.quader(tp(Vector3(x, 0.52, 1.5)), Vector3(0.2, 0.12, 0.08), EISEN, 0.0, 0.6)
+	stein_haufen(b, tp(Vector3(-1.9, 0, -1.0), 0.5, 0.7), 6)
+
+static func kristallgrube(b: Bau) -> void:
+	# Stolleneingang im Fels, Lore auf Schienen, Kristalle
+	for q in [[-1.0, 0.7, 1.1, 1.1], [1.0, 0.6, 1.2, 1.0], [0.0, 1.5, 1.5, 1.3], [-0.2, 0.7, 1.9, 1.5]]:
+		b.kugel(tf(Transform3D.IDENTITY, Vector3(q[0], q[1], q[2]), Vector3(q[3], q[3] * 0.9, q[3] * 0.8)), Color(0.42, 0.42, 0.45).darkened(0.05 * q[3]), 3, 6)
+	b.quader(tp(Vector3(0, 0.75, 0.32)), Vector3(1.1, 1.5, 0.3), Color(0.04, 0.04, 0.06))
+	for s in [-1.0, 1.0]:
+		b.glied(Vector3(s * 0.66, 0, 0.12), Vector3(s * 0.6, 1.6, 0.12), 0.11, 0.1, HOLZ_D, 5)
+	b.glied(Vector3(-0.85, 1.65, 0.12), Vector3(0.85, 1.65, 0.12), 0.13, 0.13, HOLZ_H, 5)
+	for s in [-0.28, 0.28]:
+		b.glied(Vector3(s, 0.06, 0.2), Vector3(s, 0.06, -1.9), 0.03, 0.03, EISEN, 4)
+	for k in 6:
+		b.quader(tp(Vector3(0, 0.03, 0.0 - k * 0.36)), Vector3(0.85, 0.05, 0.14), HOLZ_D)
+	b.quader(tp(Vector3(0, 0.42, -1.2)), Vector3(0.7, 0.42, 0.95), HOLZ_H.darkened(0.2))
+	for s in [-0.33, 0.33]:
+		for z in [-0.85, -1.55]:
+			b.kugel(tf(Transform3D.IDENTITY, Vector3(s, 0.17, z), Vector3(0.05, 0.14, 0.14)), EISEN, 2, 7, 0.0, 0.6)
+	for k in 5:
+		b.kristall(tp(Vector3(-0.2 + 0.11 * k, 0.55, -1.45 + 0.13 * k), k), 0.1, 0.1, 0.42, 5, Color(0.5, 0.85, 1.0), 2.4)
+	for k in 3:
+		b.kristall(tp(Vector3(1.5 + 0.2 * k, 0, 0.1 - 0.35 * k), k), 0.14, 0.15, 0.5 + 0.15 * k, 5, Color(0.5, 0.85, 1.0), 2.4)
+
+static func acker(b: Bau) -> void:
+	# Beet in Furchen, Korn, Zaun und Vogelscheuche
+	b.quader(tp(Vector3(0, 0.03, 0)), Vector3(4.2, 0.1, 4.0), Color(0.3, 0.2, 0.12))
+	for r in 6:
+		var x := -1.75 + r * 0.7
+		b.glied(Vector3(x, 0.08, -1.85), Vector3(x, 0.08, 1.85), 0.16, 0.16, Color(0.37, 0.25, 0.15), 4)
+		for k in 9:
+			var z := -1.7 + k * 0.42
+			var h := 0.62 + 0.12 * sin(r * 2.1 + k * 1.7)
+			b.zyl(tf(Transform3D.IDENTITY, Vector3(x + 0.04 * sin(k * 3.0), 0.12, z), Vector3.ONE, Basis(Vector3(1, 0, 0.4).normalized(), 0.1 * sin(k + r))), 0.03, 0.07, h, 3, Color(0.62, 0.62, 0.22).lerp(STROH, 0.5 + 0.5 * sin(k * 1.3 + r)), 0.0, 0.0, false)
+			b.kugel(tf(Transform3D.IDENTITY, Vector3(x + 0.04 * sin(k * 3.0), 0.12 + h, z), Vector3(0.08, 0.16, 0.08)), Color(0.86, 0.68, 0.28), 2, 4)
+	for s in [-1.0, 1.0]:
+		for k in 5:
+			b.glied(Vector3(s * 2.2, 0, -2.0 + k), Vector3(s * 2.2, 0.75, -2.0 + k), 0.05, 0.05, HOLZ_D, 4)
+		b.glied(Vector3(s * 2.2, 0.55, -2.1), Vector3(s * 2.2, 0.55, 2.1), 0.035, 0.035, HOLZ_H, 4)
+	b.glied(Vector3(0.35, 0, 0.2), Vector3(0.35, 1.7, 0.2), 0.05, 0.05, HOLZ_D, 4)
+	b.glied(Vector3(-0.3, 1.3, 0.2), Vector3(1.0, 1.3, 0.2), 0.05, 0.05, HOLZ_D, 4)
+	b.quader(tp(Vector3(0.35, 1.15, 0.2)), Vector3(0.55, 0.6, 0.18), Color(0.3, 0.38, 0.5))
+	b.kugel(tf(Transform3D.IDENTITY, Vector3(0.35, 1.72, 0.2), Vector3(0.17, 0.19, 0.17)), STROH, 3, 6)
+	b.zyl(tp(Vector3(0.35, 1.84, 0.2)), 0.34, 0.05, 0.32, 7, Color(0.45, 0.33, 0.18))
+
+static func foerster(b: Bau) -> void:
+	var t := tp(Vector3(0, 0, 0.3))
+	blockwaende(b, t, 1.1, 0.95, 1.6, 2.6)
+	schindeln(b, t, 1.5, 1.35, 1.55, 2.75, Color(0.25, 0.36, 0.2))
+	# Setzlinge in Toepfen und Reihe junger Baeume
+	for k in 4:
+		var q := Vector3(-1.6 + k * 0.45, 0, -1.6 + 0.1 * (k % 2))
+		b.zyl(tp(q), 0.12, 0.17, 0.24, 6, Color(0.6, 0.36, 0.22))
+		b.zyl(tp(q + Vector3(0, 0.24, 0)), 0.2, 0.0, 0.5, 6, Color(0.24, 0.46, 0.17))
+	for k in 2:
+		var q := Vector3(1.75, 0, -0.9 + k * 0.95)
+		b.zyl(tp(q), 0.05, 0.04, 0.4, 5, HOLZ_D)
+		b.zyl(tp(q + Vector3(0, 0.3, 0)), 0.38, 0.0, 0.8, 7, Color(0.2, 0.4, 0.15))
+		b.zyl(tp(q + Vector3(0, 0.7, 0)), 0.27, 0.0, 0.65, 7, Color(0.24, 0.46, 0.17))
+	b.glied(Vector3(1.2, 0, -1.4), Vector3(1.35, 1.1, -0.95), 0.03, 0.03, HOLZ_H, 4)
+	b.quader(tp(Vector3(1.2, 0.12, -1.42)), Vector3(0.2, 0.28, 0.04), EISEN, 0.0, 0.6)
+
+static func uebungsplatz(b: Bau) -> void:
+	b.zyl(tp(Vector3(0, -0.04, 0)), 2.7, 2.6, 0.1, 14, Color(0.6, 0.5, 0.34))
+	for k in 12:
+		if k in [8, 9]: continue
+		var w := TAU * k / 12.0; var w2 := TAU * (k + 1) / 12.0
+		var p := Vector3(cos(w), 0, sin(w)) * 2.65
+		b.glied(p, p + Vector3(0, 0.85, 0), 0.07, 0.06, HOLZ_D, 5)
+		if not k in [7]:
+			b.glied(p + Vector3(0, 0.65, 0), Vector3(cos(w2) * 2.65, 0.65, sin(w2) * 2.65), 0.04, 0.04, HOLZ_H, 4)
+	# zwei Strohpuppen
+	for s in [-1.0, 1.0]:
+		var q := Vector3(s * 1.1, 0, 0.9)
+		b.glied(q, q + Vector3(0, 1.6, 0), 0.06, 0.06, HOLZ_D, 4)
+		b.glied(q + Vector3(-0.5, 1.2, 0), q + Vector3(0.5, 1.2, 0), 0.06, 0.06, HOLZ_D, 4)
+		b.kugel(tf(tp(q), Vector3(0, 1.0, 0), Vector3(0.27, 0.42, 0.22)), STROH, 3, 7)
+		b.kugel(tf(tp(q), Vector3(0, 1.62, 0), Vector3(0.17, 0.2, 0.17)), STROH.darkened(0.1), 3, 6)
+		b.zyl(tf(tp(q), Vector3(0, 0.95, -0.2), Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.15, 0.15, 0.05, 8, Color(0.8, 0.2, 0.15))
+	# Zielscheibe und Waffenstaender
+	b.zyl(tf(tp(Vector3(-0.0, 1.0, 1.9)), Vector3.ZERO, Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.62, 0.62, 0.12, 12, STROH)
+	for k in 3:
+		b.zyl(tf(tp(Vector3(0, 1.0, 1.77 - k * 0.012)), Vector3.ZERO, Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.5 - k * 0.17, 0.5 - k * 0.17, 0.02, 12, [Color(0.85, 0.85, 0.8), Color(0.2, 0.35, 0.65), Color(0.85, 0.2, 0.15)][k])
+	for s in [-0.4, 0.4]:
+		b.glied(Vector3(s, 0, 2.2), Vector3(s, 1.4, 1.95), 0.05, 0.05, HOLZ_D, 4)
+	b.glied(Vector3(-2.2, 0.8, -0.5), Vector3(-2.0, 0.8, 0.5), 0.05, 0.05, HOLZ_H, 4)
+	for k in 4:
+		var z := -0.4 + k * 0.27
+		b.glied(Vector3(-1.95, 0, z), Vector3(-2.2, 1.9, z), 0.03, 0.03, HOLZ_H, 4)
+		b.zyl(tp(Vector3(-2.2, 1.88, z)), 0.07, 0.0, 0.3, 4, EISEN.lightened(0.2), 0.0, 0.7)
+	b.glied(Vector3(2.0, 0, 1.75), Vector3(2.0, 3.2, 1.75), 0.05, 0.04, HOLZ_D, 4)
+	b.viereck(Vector3(2.0, 3.1, 1.75), Vector3(2.9, 2.9, 1.75), Vector3(2.9, 2.4, 1.75), Vector3(2.0, 2.5, 1.75), Color(0.15, 0.45, 0.75))
+
+static func heilerzelt(b: Bau) -> void:
+	zelt(b, tp(Vector3(0, 0, 0.4), PI, 1.35), Color(0.88, 0.86, 0.78))
+	# Zeichen der Heilung (gruenes Blatt-Kreuz) am Schild, Kraeuter und Kessel
+	b.glied(Vector3(1.5, 0, -1.5), Vector3(1.5, 1.7, -1.5), 0.05, 0.05, HOLZ_D, 4)
+	b.quader(tp(Vector3(1.5, 1.4, -1.56)), Vector3(0.7, 0.7, 0.06), Color(0.93, 0.9, 0.8))
+	b.quader(tp(Vector3(1.5, 1.4, -1.6)), Vector3(0.5, 0.16, 0.05), Color(0.2, 0.55, 0.25))
+	b.quader(tp(Vector3(1.5, 1.4, -1.6)), Vector3(0.16, 0.5, 0.05), Color(0.2, 0.55, 0.25))
+	for k in 3:
+		var w := TAU * k / 3.0
+		b.glied(Vector3(-1.4 + cos(w) * 0.4, 0, -1.3 + sin(w) * 0.4), Vector3(-1.4, 1.15, -1.3), 0.03, 0.03, HOLZ_D, 4)
+	b.zyl(tp(Vector3(-1.4, 0.3, -1.3)), 0.17, 0.27, 0.28, 8, Color(0.16, 0.16, 0.18), 0.0, 0.5, true, Color(0.35, 0.75, 0.4))
+	b.kristall(tp(Vector3(-1.4, 0.02, -1.3)), 0.16, 0.08, 0.25, 5, Color(1.0, 0.5, 0.15), 4.0)
+	for k in 4:
+		fass(b, tp(Vector3(1.75, 0, -0.5 + k * 0.5), 0.0, 0.55), Color(0.55, 0.42, 0.28)) if k % 2 == 0 else b.kugel(tf(tp(Vector3(1.75, 0, -0.5 + k * 0.5)), Vector3(0, 0.18, 0), Vector3(0.25, 0.22, 0.22)), Color(0.3, 0.55, 0.25), 3, 6)
+
+static func werkstatt(b: Bau) -> void:
+	var t := tp(Vector3(-0.35, 0, 0.35))
+	blockwaende(b, t, 1.55, 1.2, 1.9, 3.0)
+	schindeln(b, t, 1.95, 1.6, 1.85, 3.1, Color(0.5, 0.3, 0.17))
+	# grosses Zahnrad als Zeichen, Werkbank, Rad
+	var m := Vector3(-0.35, 2.35, -1.0)
+	for k in 10:
+		var w := TAU * k / 10.0
+		b.quader(tf(Transform3D.IDENTITY, m + Vector3(cos(w) * 0.4, sin(w) * 0.4, 0), Vector3.ONE, Basis(Vector3.BACK, w)), Vector3(0.17, 0.13, 0.1), Color(0.75, 0.58, 0.25), 0.0, 0.7)
+	b.zyl(tf(Transform3D.IDENTITY, m + Vector3(0, 0, 0.05), Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.37, 0.37, 0.1, 12, Color(0.75, 0.58, 0.25), 0.0, 0.7)
+	b.zyl(tf(Transform3D.IDENTITY, m + Vector3(0, 0, -0.04), Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.14, 0.14, 0.03, 8, Color(0.25, 0.18, 0.1))
+	b.quader(tp(Vector3(1.8, 0.75, -0.6)), Vector3(0.7, 0.1, 1.5), BRETT)
+	for sx in [1.52, 2.08]:
+		for sz in [-1.25, 0.05]:
+			b.glied(Vector3(sx, 0, sz), Vector3(sx, 0.72, sz), 0.05, 0.05, HOLZ_D, 4)
+	b.quader(tp(Vector3(1.8, 0.88, -0.9), 0.4), Vector3(0.12, 0.14, 0.4), EISEN, 0.0, 0.6)
+	b.quader(tp(Vector3(1.75, 0.84, -0.3), 1.0), Vector3(0.1, 0.06, 0.5), HOLZ_H)
+	for k in 8:
+		var w := TAU * k / 8.0
+		b.glied(Vector3(1.75, 0.55, 1.2), Vector3(1.75, 0.55 + cos(w) * 0.5, 1.2 + sin(w) * 0.5), 0.03, 0.03, HOLZ_H, 3)
+		b.glied(Vector3(1.75, 0.55 + cos(w) * 0.5, 1.2 + sin(w) * 0.5), Vector3(1.75, 0.55 + cos(w + TAU / 8) * 0.5, 1.2 + sin(w + TAU / 8) * 0.5), 0.06, 0.06, HOLZ_D, 4)
+
+static func blockhaus_geb(b: Bau) -> void:
+	var t := Transform3D.IDENTITY
+	blockwaende(b, t, 2.1, 1.6, 2.2, 3.6)
+	schindeln(b, t, 2.6, 2.1, 2.1, 3.75, Color(0.46, 0.26, 0.17))
+	for l in 9:
+		b.quader(tp(Vector3(1.35, 0.25 + l * 0.46, 1.75), 0.04 * (l % 2)), Vector3(0.7, 0.46, 0.6), STEIN.darkened(0.06 * (l % 3)))
+	for k in 3:
+		b.quader(tp(Vector3(0, 0.08 + k * 0.0, -2.05 - 0.0 * k)), Vector3(1.3, 0.14, 0.55), HOLZ_D)
+	fass(b, tp(Vector3(-1.9, 0, -2.0)))
+	stamm_stapel(b, tp(Vector3(2.55, 0, 0.0), 0.0, 0.55), 2)
+
+static func steinmauer(b: Bau) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 21
+	for l in 5:
+		var x := -2.0 - 0.3 * (l % 2)
+		while x < 2.0:
+			var br := r.randf_range(0.5, 0.85)
+			var x0 := maxf(x, -2.0); var x1 := minf(x + br, 2.0)
+			if x1 - x0 > 0.12:
+				b.quader(tp(Vector3((x0 + x1) * 0.5, -0.05 + l * 0.42, r.randf_range(-0.03, 0.03))), Vector3(x1 - x0 - 0.03, 0.4, 0.74 - l * 0.04), STEIN.darkened(r.randf() * 0.2))
+			x += br
+	for k in 4:
+		b.quader(tp(Vector3(-1.5 + k, 2.12, -0.12)), Vector3(0.55, 0.5, 0.34), STEIN.lightened(0.03 * k))
+
+static func laternenpfahl(b: Bau, an: bool) -> void:
+	b.zyl(tp(Vector3(0, 0, 0)), 0.22, 0.16, 0.25, 6, STEIN)
+	b.glied(Vector3(0, 0.2, 0), Vector3(0, 2.4, 0), 0.08, 0.06, HOLZ_D, 5)
+	b.glied(Vector3(0, 2.3, 0), Vector3(0.55, 2.35, 0), 0.05, 0.05, HOLZ_D, 4)
+	b.glied(Vector3(0, 1.85, 0), Vector3(0.35, 2.3, 0), 0.035, 0.035, HOLZ_D, 4)
+	b.zyl(tp(Vector3(0.5, 2.18, 0)), 0.17, 0.02, 0.17, 6, EISEN)
+	b.zyl(tp(Vector3(0.5, 1.86, 0)), 0.11, 0.14, 0.32, 6, Color(1.0, 0.78, 0.38), 6.0 if an else 0.7)
+	b.zyl(tp(Vector3(0.5, 1.8, 0)), 0.15, 0.15, 0.07, 6, EISEN)
+
+static func balliste(b: Bau) -> void:
+	# Steinsockel, darauf grosse Armbrust, Blick nach -Z
+	for l in 3:
+		for k in 9:
+			var w := TAU * (k + 0.5 * (l % 2)) / 9.0
+			b.quader(tf(Transform3D.IDENTITY, Vector3(cos(w) * (1.3 - l * 0.06), 0.18 + l * 0.36, sin(w) * (1.3 - l * 0.06)), Vector3.ONE, Basis(Vector3.UP, -w)), Vector3(0.42, 0.35, 0.86), STEIN.darkened(0.05 * ((k + l) % 4)))
+	b.zyl(tp(Vector3(0, 0.98, 0)), 1.35, 1.35, 0.1, 10, BRETT.darkened(0.15))
+	b.zyl(tp(Vector3(0, 1.05, 0)), 0.3, 0.22, 0.5, 7, HOLZ_D)
+	b.quader(tp(Vector3(0, 1.68, -0.1)), Vector3(0.36, 0.24, 2.5), HOLZ_H)
+	b.quader(tp(Vector3(0, 1.83, -0.1)), Vector3(0.12, 0.07, 2.4), HOLZ_D)
+	for s in [-1.0, 1.0]:
+		var a := Vector3(s * 0.18, 1.72, -1.0); var e := Vector3(s * 0.85, 1.76, -1.0); var i := Vector3(s * 1.35, 1.8, -0.6)
+		b.glied(a, e, 0.1, 0.08, HOLZ_D, 5); b.glied(e, i, 0.08, 0.04, HOLZ_D, 5)
+		b.glied(i, Vector3(0, 1.86, 0.35), 0.018, 0.018, Color(0.9, 0.86, 0.72), 3)
+		b.quader(tp(Vector3(s * 0.25, 1.73, -1.0)), Vector3(0.12, 0.3, 0.3), EISEN, 0.0, 0.6)
+	b.glied(Vector3(0, 1.92, 0.35), Vector3(0, 1.92, -1.55), 0.04, 0.04, BRETT, 4)
+	b.zyl(tf(Transform3D.IDENTITY, Vector3(0, 1.92, -1.5), Vector3.ONE, Basis(Vector3.RIGHT, -PI / 2)), 0.11, 0.0, 0.35, 4, EISEN.lightened(0.2), 0.0, 0.8)
+	for k in 3:
+		b.glied(Vector3(-0.85, 1.05, 0.2 + k * 0.14), Vector3(-0.85, 1.1 + k * 0.05, 1.1), 0.035, 0.035, BRETT, 4)
+
 # Bruecke ueber die Schlucht: laenge entlang -Z (Anfang bei +laenge/2 auf Hoehe y0, Ende bei -laenge/2 auf Hoehe y1), tief = Flussboden (relativ)
 # anteil 0..1: so viel ist gebaut (Pfeiler, Balken, Belag, Gelaender)
 static func bruecke(b: Bau, laenge: float, y0: float, y1: float, tief: float, anteil: float) -> void:
@@ -225,14 +507,19 @@ static func bruecke(b: Bau, laenge: float, y0: float, y1: float, tief: float, an
 
 # ---------------- Natur und Fundorte
 static func baum(b: Bau, form: int, blatt: Color) -> void:
-	# sparsam (RTS-Abstand): Stamm 5 Seiten, Krone ein Kegel bzw. eine Kugel
+	# Grenze seit ARK-78 125 000 Dreiecke: Krone aus mehreren Ballen bzw. Astlagen statt einer einzigen Kugel (Nico TP1: polieren)
 	var stamm := Color(0.36, 0.24, 0.15)
-	b.zyl(Transform3D.IDENTITY, 0.2, 0.13, 1.9, 4, stamm, 0.0, 0.0, false)
 	if form == 1:
-		b.zyl(tp(Vector3(0, 1.1, 0)), 1.35, 0.0, 2.2, 6, blatt.darkened(0.08), 0.0, 0.0, false)
-		b.zyl(tp(Vector3(0, 2.4, 0)), 0.95, 0.0, 1.7, 6, blatt.lightened(0.05), 0.0, 0.0, false)
+		b.zyl(Transform3D.IDENTITY, 0.2, 0.1, 1.5, 5, stamm, 0.0, 0.0, false)
+		for k in 5:
+			var r := 1.35 - k * 0.24
+			b.zyl(tf(Transform3D.IDENTITY, Vector3(0.05 * sin(k * 2.0), 0.85 + k * 0.62, 0.05 * cos(k * 3.0)), Vector3.ONE, Basis(Vector3.UP, k * 0.5)), r, r * 0.18, 0.95, 7, blatt.darkened(0.16 - k * 0.05) if k < 3 else blatt.lightened((k - 2) * 0.05), 0.0, 0.0, false)
 		return
-	b.kugel(tf(Transform3D.IDENTITY, Vector3(0.1, 2.5, 0.0), Vector3(1.25, 1.05, 1.25)), blatt, 3, 6)
+	b.glied(Vector3.ZERO, Vector3(0.05, 1.5, 0), 0.2, 0.14, stamm, 5)
+	b.glied(Vector3(0.03, 1.0, 0), Vector3(0.65, 1.95, 0.2), 0.09, 0.05, stamm, 3)
+	b.glied(Vector3(0.03, 1.15, 0), Vector3(-0.5, 2.0, -0.3), 0.08, 0.05, stamm, 3)
+	for q in [[0.05, 2.75, 0.0, 0.95, 0.06], [0.7, 2.3, 0.25, 0.72, -0.06], [-0.6, 2.35, -0.35, 0.75, 0.0], [-0.15, 2.2, 0.65, 0.68, -0.09], [0.3, 2.35, -0.65, 0.66, 0.03]]:
+		b.kugel(tf(Transform3D.IDENTITY, Vector3(q[0], q[1], q[2]), Vector3(q[3], q[3] * 0.82, q[3]), Basis(Vector3.UP, q[0] * 5.0)), blatt.lightened(q[4]) if q[4] >= 0.0 else blatt.darkened(-q[4]), 3, 6)
 
 static func stumpf(b: Bau) -> void:
 	b.zyl(Transform3D.IDENTITY, 0.24, 0.2, 0.45, 6, Color(0.36, 0.24, 0.15), 0.0, 0.0, true, Color(0.75, 0.6, 0.42))
@@ -290,11 +577,19 @@ static func mensch(b: Bau) -> void:
 	for s in [-1.0, 1.0]:
 		b.quader(tp(Vector3(0.1 * s, 0.45, 0)), Vector3(0.14, 0.85, 0.15), hose)
 		b.quader(tp(Vector3(0.11 * s, 0.04, -0.05)), Vector3(0.13, 0.08, 0.26), Color(0.25, 0.17, 0.1))
-	b.zyl(tp(Vector3(0, 0.82, 0)), 0.21, 0.25, 0.64, 5, JACKE)
+	# Rumpf mit Guertel und Schultern, Arme mit Ellbogen und Haenden, Kopf mit Nase (Grenze 125 000: feiner als TP1)
+	var haut := Color(0.86, 0.68, 0.55)
+	b.zyl(tf(Transform3D.IDENTITY, Vector3(0, 0.86, 0), Vector3(1.0, 1.0, 0.78)), 0.22, 0.27, 0.46, 7, JACKE)
+	b.zyl(tf(Transform3D.IDENTITY, Vector3(0, 1.32, 0), Vector3(1.0, 1.0, 0.78)), 0.27, 0.12, 0.15, 7, JACKE)
+	b.zyl(tf(Transform3D.IDENTITY, Vector3(0, 0.88, 0), Vector3(1.0, 1.0, 0.8)), 0.235, 0.235, 0.07, 7, Color(0.25, 0.17, 0.1), 0.0, 0.0, false)
 	for s in [-1.0, 1.0]:
-		b.glied(Vector3(0.28 * s, 1.38, 0), Vector3(0.33 * s, 0.95, -0.08), 0.065, 0.055, JACKE, 3)
-	b.kugel(tf(Transform3D.IDENTITY, Vector3(0, 1.62, 0), Vector3(0.15, 0.17, 0.15)), Color(0.86, 0.68, 0.55), 2, 5)
-	b.kugel(tf(Transform3D.IDENTITY, Vector3(0, 1.71, 0.03), Vector3(0.16, 0.1, 0.16)), Color(0.28, 0.19, 0.11), 2, 5)
+		b.glied(Vector3(0.26 * s, 1.36, 0), Vector3(0.34 * s, 1.1, 0.02), 0.075, 0.062, JACKE, 5)
+		b.glied(Vector3(0.34 * s, 1.12, 0.02), Vector3(0.31 * s, 0.93, -0.14), 0.062, 0.05, JACKE, 5)
+		b.quader(tp(Vector3(0.305 * s, 0.9, -0.17)), Vector3(0.08, 0.09, 0.1), haut)
+	b.zyl(tp(Vector3(0, 1.44, 0)), 0.065, 0.065, 0.08, 5, haut, 0.0, 0.0, false)
+	b.kugel(tf(Transform3D.IDENTITY, Vector3(0, 1.63, 0), Vector3(0.145, 0.17, 0.155)), haut, 4, 7)
+	b.quader(tp(Vector3(0, 1.62, -0.16)), Vector3(0.035, 0.05, 0.05), haut.darkened(0.08))
+	b.kugel(tf(Transform3D.IDENTITY, Vector3(0, 1.7, 0.035), Vector3(0.165, 0.12, 0.165)), Color(0.28, 0.19, 0.11), 3, 7)
 	b.quader(tp(Vector3(0, 1.15, 0.27)), Vector3(0.34, 0.45, 0.2), Color(0.42, 0.3, 0.18))
 	b.glied(Vector3(-0.19, 1.43, 0.3), Vector3(0.19, 1.43, 0.3), 0.07, 0.07, Color(0.3, 0.45, 0.35), 4)
 

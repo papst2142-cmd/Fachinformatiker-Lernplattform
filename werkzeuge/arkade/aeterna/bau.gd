@@ -21,6 +21,12 @@ func dreieck(a: Vector3, b: Vector3, d: Vector3, f: Color, leucht := 0.0, glanz 
 	for p in [a, b, d]:
 		v.append(p); n.append(nn); c.append(fl); u2.append(Vector2(leucht, glanz))
 
+# Alles bisher Gebaute um 180 Grad drehen (Front nach +Z, zur Grundstellung der Spielkamera hin).
+func umdrehen() -> void:
+	for i in v.size():
+		v[i] = Vector3(-v[i].x, v[i].y, -v[i].z)
+		n[i] = Vector3(-n[i].x, n[i].y, -n[i].z)
+
 func viereck(a: Vector3, b: Vector3, d: Vector3, e: Vector3, f: Color, leucht := 0.0, glanz := 0.0, mitte = null) -> void:
 	dreieck(a, b, d, f, leucht, glanz, mitte)
 	dreieck(a, d, e, f, leucht, glanz, mitte)

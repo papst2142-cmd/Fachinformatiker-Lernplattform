@@ -851,9 +851,9 @@ public sealed partial class AeProben : Node
             var d = werte.Max(w => w.D);
             var a = werte.Max(w => w.A + w.S);
             Zeile($"MESS {name} Stufe {_stufe}: {lage}; Dreiecke max {d}, Aufrufe mit Schatten max {a} (sichtbar {werte.Max(w => w.A)} + Schatten {werte.Max(w => w.S)}), Godot gesamt {werte.Max(w => w.G)}; einzeln D {string.Join(" ", werte.Select(w => w.D))} | A {string.Join(" ", werte.Select(w => w.A + w.S))}");
-            if (d > 40000 || a > 32)
+            if (d > 125000 || a > 32)
             {
-                Zeile($"FEHLER: {name} Stufe {_stufe}: Dreiecke {d} (Grenze 40 000), Aufrufe {a} (Grenze 32)");
+                Zeile($"FEHLER: {name} Stufe {_stufe}: Dreiecke {d} (Grenze 125 000), Aufrufe {a} (Grenze 32)");
             }
         }
         else

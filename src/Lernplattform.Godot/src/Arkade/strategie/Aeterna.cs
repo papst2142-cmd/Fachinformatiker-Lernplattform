@@ -72,7 +72,7 @@ public partial class Aeterna : ArkadeSpiel
         Verbinden();
         Starttafel();
         Bild.Schatten = Kontext.Grafik != ArkadeGrafik.Niedrig;
-        // Stufen ohne mehr Aufrufe (Grenze 40 000 / 32 gilt auf allen): niedrig ohne Schatten, mittel Schatten 2048, hoch Schatten 4096
+        // Stufen ohne mehr Aufrufe (Grenze 125 000 / 32 gilt auf allen): niedrig ohne Schatten, mittel Schatten 2048, hoch Schatten 4096
         // mit weichem Rand und Kantenglaettung (MSAA 2x)
         RenderingServer.DirectionalShadowAtlasSetSize(Kontext.Grafik == ArkadeGrafik.Hoch ? 4096 : 2048, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(Kontext.Grafik == ArkadeGrafik.Hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.Hard);
@@ -173,6 +173,9 @@ public partial class Aeterna : ArkadeSpiel
         new("Übersicht", [ArkadeBelegung.Pause]),
     ];
 
+    /// <summary>Gegenprobe AE-60: zeichnet wie TP1 nur die fertigen Rechenschritte.</summary>
+    public bool RuckelnFuerProbe { get; set; }
+
     /// <summary>Hoechstens so viele Schritte je Bild (die Spielprobe erhoeht es, um im echten Ablauf schneller vorzuspulen).</summary>
     public int SchritteJeBild { get; set; } = 8;
 
@@ -193,6 +196,8 @@ public partial class Aeterna : ArkadeSpiel
         }
         Ereignisse();
         Vorschau();
+        // die Durchlauf-Probe rechnet selbst weiter und zeichnet nur fertige Schritte
+        Bild.Anteil = Probe || RuckelnFuerProbe ? 1 : Mathf.Clamp((float)(_rest / AeSim.Schritt), 0, 1);
         Bild.Zeichnen(_jetzt);
         var auswahl = Sim.S.Leute.Where(p => Bild.Auswahl.Contains(p.Id)).ToList();
         Oberflaeche.Zeichnen(_jetzt, Pausiert, auswahl, Sim.Geb(Bild.GewaehltesGebaeude), Sim.Wes(Bild.GewaehltesWesen), _baut);
@@ -346,7 +351,7 @@ public partial class Aeterna : ArkadeSpiel
         {
             return;
         }
-        if (a == GebArt.Palisade && _palisadeAnfang is { } s)
+        if (AeSim.Mauer(a) && _palisadeAnfang is { } s)
         {
             var d = p - s;
             _bauDreh = Mathf.Atan2(-d.Z, d.X);
@@ -358,15 +363,15 @@ public partial class Aeterna : ArkadeSpiel
     {
         if (_baut is { } a)
         {
-            if (a == GebArt.Palisade)
+            if (AeSim.Mauer(a))
             {
                 if (_palisadeAnfang is not { } s)
                 {
                     _palisadeAnfang = t.Boden;
                     return;
                 }
-                var n = Sim.PalisadenLinie(s, t.Boden);
-                Melden(n > 0 ? $"{n} Stücke Palisade geplant" : "Hier kann keine Palisade stehen");
+                var n = Sim.PalisadenLinie(s, t.Boden, a);
+                Melden(n > 0 ? $"{n} Stücke {AeOberflaeche.GebName(a)} geplant" : $"Hier kann keine {AeOberflaeche.GebName(a)} stehen");
                 _ton.Spielen("bauplan");
                 Abbrechen();
                 return;
@@ -483,6 +488,20 @@ public partial class Aeterna : ArkadeSpiel
                 break;
             case "anwerben":
                 grund = Sim.Anwerben((Beruf)int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture));
+                break;
+            case "abreissen":
+                if (Sim.Geb(int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture)) is { } ab)
+                {
+                    Sim.Abreissen(ab);
+                    Bild.GewaehltesGebaeude = -1;
+                    Melden($"{AeOberflaeche.GebName(ab.Art)} abgerissen, die Hälfte des Materials ist zurück");
+                }
+                break;
+            case "freigeben":
+                if (Sim.Geb(int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture)) is { } frei)
+                {
+                    Sim.Freigeben(frei);
+                }
                 break;
             case "abbrechen":
                 if (Sim.Geb(int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture)) is { } g)

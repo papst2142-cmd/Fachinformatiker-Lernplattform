@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|geisterachse [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|geisterachse [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -77,6 +77,12 @@ public sealed partial class AeSpielprobe : Node
             case "arbeiter":
                 await Arbeiter();
                 break;
+            case "bauten":
+                await Bauten();
+                break;
+            case "ruckeln":
+                await Ruckeln();
+                break;
             case "geisterachse":
                 await Geisterachse();
                 break;
@@ -100,11 +106,14 @@ public sealed partial class AeSpielprobe : Node
     /// <summary>Wartet, bis die Bedingung gilt oder so viele Sekunden Spielzeit vergangen sind; gibt zurueck, ob sie gilt.</summary>
     private async Task<bool> Warten(Func<bool> fertig, float sekunden)
     {
+        // Beim Warten wird nichts aus dem 3D-Bild geprueft: ohne es laeuft derselbe Spielablauf ohne Grafikchip viel schneller
         var ende = Sim.S.Zeit + sekunden;
+        GetViewport().Disable3D = true;
         while (!fertig() && Sim.S.Zeit < ende && !Sim.S.Niederlage)
         {
             await Bilder(1);
         }
+        GetViewport().Disable3D = false;
         return fertig();
     }
 
@@ -114,7 +123,14 @@ public sealed partial class AeSpielprobe : Node
     private async Task Schauen(Vector3 p, float abstand = 26)
     {
         _spiel.Steuerung.Schauen(p, abstand);
-        await Bilder(3);
+        await Bilder(2);
+        // warten, bis die Kamera steht (sie faehrt weich): sonst liegt der Klickpunkt noch woanders, vielleicht unter einer Anzeige
+        var vor = Transform3D.Identity;
+        for (var i = 0; i < 60 && !vor.IsEqualApprox(_spiel.Bild.Kamera.GlobalTransform); i++)
+        {
+            vor = _spiel.Bild.Kamera.GlobalTransform;
+            await Bilder(1);
+        }
     }
 
     private async Task Maus(MouseButton taste, Vector2 wo)
@@ -130,7 +146,7 @@ public sealed partial class AeSpielprobe : Node
     private async Task<List<Person>> Anwerben(Beruf b, int trupps)
     {
         var vorher = Sim.S.Leute.Where(p => p.Beruf == b).Select(p => p.Id).ToHashSet();
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < AeWerte.Waren; i++)
         {
             Sim.S.Vorrat[i] += 200;
         }
@@ -279,7 +295,7 @@ public sealed partial class AeSpielprobe : Node
             Sim.HuetteLoesenFuerProbe = true;
         }
         await Warten(() => Sim.S.Leute.Count > 0, 5);
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < AeWerte.Waren; i++)
         {
             Sim.S.Vorrat[i] += 300;
         }
@@ -343,6 +359,331 @@ public sealed partial class AeSpielprobe : Node
         Zeile($"SPIELPROBE Baustellen fertig {gebaut} von {baustellen.Count}, Bilder {schritte}");
         Pruefen("feste Arbeiter bleiben an der Huette (240 s Spielzeit, Befehl Bauen fuer alle)", weg.Count == 0, weg.Count == 0 ? "0 Abweichungen" : $"{weg.Count} Bilder weg, erstes {weg[0]}");
         Pruefen("Baustellen werden trotzdem fertig (freie Arbeiter bauen)", gebaut == baustellen.Count, $"{gebaut} von {baustellen.Count}", immer: true);
+    }
+
+    // ---------------- Nico 2: viel mehr zu bauen; jedes neue Gebaeude ueber das echte Baumenue setzen, danach seine Wirkung messen
+    private static readonly (GebArt Art, Vector3 Ort)[] Neue =
+    [
+        (GebArt.Saegewerk, new(-12, 0, 8)), (GebArt.Schmiede, new(-6, 0, 10)), (GebArt.Acker, new(10, 0, 8)), (GebArt.Foerster, new(-16, 0, 14)),
+        (GebArt.Uebungsplatz, new(9, 0, 1)), (GebArt.Heilerzelt, new(3, 0, 10)), (GebArt.Werkstatt, new(-11, 0, 1)), (GebArt.Blockhaus, new(0, 0, -9)),
+        (GebArt.Laternenpfahl, new(13, 0, -6)), (GebArt.Balliste, new(-8, 0, -9)), (GebArt.Kristallgrube, Vector3.Inf),
+    ];
+
+    /// <summary>Die Gegenprobe reisst die Gebaeude nach dem Setzen wieder ab: dann darf keine Wirkung mehr da sein.</summary>
+    private async Task Bauten()
+    {
+        Engine.TimeScale = 1;
+        for (var i = 0; i < AeWerte.Waren; i++)
+        {
+            Sim.S.Vorrat[i] = 2000;
+        }
+        var ob = _spiel.Oberflaeche;
+        // Kristallader liegt noerdlich der Schlucht: Bruecke steht, Gegend erkundet (sonst sagt das Spiel "Noch nicht erkundet")
+        var br = Sim.Bauplan(GebArt.Bruecke, Vector3.Zero, 0, pruefen: false)!;
+        br.Fortschritt = 1;
+        Sim.FertigFuerProbe(br);
+        Sim.Aufdecken(AeKarte.Ader, 14);
+        // Holzlager: Voraussetzung fuer die Balliste
+        Sim.Bauplan(GebArt.Lager2, Sim.Lager!.Pos, 0, pruefen: false);
+        Sim.Lager!.Fortschritt = 1;
+        Sim.FertigFuerProbe(Sim.Lager);
+        await Bilder(3);
+        var im = AeOberflaeche.BauGruppen.SelectMany(g => g.Arten).ToList();
+        var fehlt = Enum.GetValues<GebArt>().Where(a => a is not (GebArt.Lager1 or GebArt.Lager2) && !im.Contains(a)).ToList();
+        Pruefen("jedes Gebaeude steht im Baumenue", fehlt.Count == 0 && im.Count == im.Distinct().Count(), $"{im.Count} Gebaeude in {AeOberflaeche.BauGruppen.Count} Gruppen", immer: true);
+        var gesetzt = new Dictionary<GebArt, Gebaeude>();
+        foreach (var (art, wo) in Neue)
+        {
+            var ort = float.IsFinite(wo.X) ? AeKarte.Lager + wo : Sim.S.Quellen.First(q => q.Art == QuelleArt.Ader).Pos;
+            var platz = Platz(art, ort);
+            if (_gegen)
+            {
+                // die Gegenprobe prueft nur die Wirkung, das Setzen mit der Maus prueft der normale Lauf
+                var d = Sim.Bauplan(art, platz, 0)!;
+                d.Geliefert = [.. Sim.W.Gebaeude[art].Kosten];
+                d.Fortschritt = 1;
+                Sim.FertigFuerProbe(d);
+                gesetzt[art] = d;
+                continue;
+            }
+            await Schauen(platz, 24);
+            if (!await Waehlen(art))
+            {
+                continue;
+            }
+            var vorher = Sim.S.Gebaeude.Count;
+            var klick = Schirm(platz, 0);
+            Pruefen($"Klickpunkt {AeOberflaeche.GebName(art)} frei", !ob.Anzeigen().Any(f => f.Rahmen.HasPoint(klick)), $"{klick}", immer: true);
+            await Maus(MouseButton.Left, Schirm(platz, 0));
+            var g = Sim.S.Gebaeude.LastOrDefault();
+            Pruefen($"{AeOberflaeche.GebName(art)} ueber das Baumenue gesetzt", Sim.S.Gebaeude.Count == vorher + 1 && g!.Art == art, $"{g?.Art}, Meldung „{Letzte}“", immer: true);
+            if (g?.Art == art)
+            {
+                gesetzt[art] = g;
+                // Bauen selbst zeigt die Probe "arbeiter"; hier gleich fertig
+                g.Geliefert = [.. Sim.W.Gebaeude[art].Kosten];
+                g.Fortschritt = 1;
+                Sim.FertigFuerProbe(g);
+            }
+        }
+        // Steinmauer: Anfang und Ende anklicken
+        var a0 = Platz(GebArt.Steinmauer, AeKarte.Lager + new Vector3(-6, 0, -15));
+        if (!_gegen)
+        {
+            await Schauen(a0 + new Vector3(4, 0, 0), 26);
+        }
+        if (!_gegen && await Waehlen(GebArt.Steinmauer))
+        {
+            await Maus(MouseButton.Left, Schirm(a0, 0));
+            await Maus(MouseButton.Left, Schirm(Sim.Karte.Auf(a0 + new Vector3(8, 0, 0)), 0));
+            var stuecke = Sim.S.Gebaeude.Where(g => g.Art == GebArt.Steinmauer).ToList();
+            Pruefen("Steinmauer als Linie gesetzt", stuecke.Count >= 2, $"{stuecke.Count} Stuecke, Meldung „{Letzte}“", immer: true);
+            foreach (var g in stuecke)
+            {
+                g.Geliefert = [.. Sim.W.Gebaeude[g.Art].Kosten];
+                g.Fortschritt = 1;
+                Sim.FertigFuerProbe(g);
+            }
+            Pruefen("Steinmauer haelt mehr als doppelt so viel wie die Palisade", Sim.W.Gebaeude[GebArt.Steinmauer].Leben > 2 * Sim.W.Gebaeude[GebArt.Palisade].Leben, $"{Sim.W.Gebaeude[GebArt.Steinmauer].Leben:0} gegen {Sim.W.Gebaeude[GebArt.Palisade].Leben:0}", immer: true);
+        }
+        ob.BauOffen = false;
+        await Bild("Tag");
+        await Einzeln(gesetzt, "Tag");
+        var orte = gesetzt.ToDictionary(x => x.Key, x => x.Value.Pos);
+        if (_gegen)
+        {
+            foreach (var g in gesetzt.Values)
+            {
+                Sim.Abreissen(g);
+            }
+            var rest = gesetzt.Values.Count(g => Sim.S.Gebaeude.Contains(g));
+            Zeile(rest == 0 ? "SPIELPROBE Gegenprobe: alle neuen Gebaeude abgerissen" : $"FEHLER: Gegenprobe Vorbereitung: {rest} Gebaeude stehen noch");
+        }
+        // Wirkung: Blockhaus, Laterne sofort; der Rest ueber Spielzeit
+        Pruefen("Blockhaus gibt 8 Schlafplaetze", Sim.S.Gebaeude.Where(g => g.Fertig && g.Art == GebArt.Blockhaus).Sum(g => Sim.W.Gebaeude[g.Art].Plaetze) == 8, $"{Sim.Plaetze} insgesamt");
+        Pruefen("Laternenpfahl gibt Licht", Sim.ImLicht(orte[GebArt.Laternenpfahl] + new Vector3(3, 0, 0)), "3 m daneben");
+        var krank = Sim.S.Leute.First(p => p.Beruf == Beruf.Arbeiter);
+        for (var i = 0; i < AeWerte.Waren; i++)
+        {
+            Sim.S.Vorrat[i] = 200;
+        }
+        Sim.S.Vorrat[(int)Gut.Bretter] = Sim.S.Vorrat[(int)Gut.Werkzeug] = Sim.S.Vorrat[(int)Gut.Kristall] = 0;
+        var kaputt = Sim.Lager!;
+        kaputt.Leben = Sim.W.Gebaeude[kaputt.Art].Leben * 0.5f;
+        var (kl, baeume) = (kaputt.Leben, Sim.S.Quellen.Count(q => q.Art == QuelleArt.Baum));
+        krank.Leben = 5;
+        krank.Huette = -1;
+        (krank.Pos, krank.Halten, krank.Tun, krank.Ziel) = (orte[GebArt.Heilerzelt] + new Vector3(3.2f, 0, 0), orte[GebArt.Heilerzelt] + new Vector3(3.2f, 0, 0), Tun.Steht, -1);
+        Sim.Statistik.Clear();
+        var geheilt = 0f;
+        // Uebungsplatz: eine Wache anwerben
+        var speer = await Anwerben(Beruf.Speer, 1);
+        geheilt = krank.Leben;
+        // das Anwerben fuellt den Vorrat; ueber der Obergrenze ruhen Saegewerk und Schmiede (so soll es sein)
+        Sim.S.Vorrat[(int)Gut.Bretter] = Sim.S.Vorrat[(int)Gut.Werkzeug] = Sim.S.Vorrat[(int)Gut.Kristall] = 0;
+        Sim.Statistik.Clear();
+        // genug Arbeiter fuer alle Werkstaetten
+        var mehr = await Anwerben(Beruf.Arbeiter, 6);
+        Sim.S.Vorrat[(int)Gut.Bretter] = Sim.S.Vorrat[(int)Gut.Werkzeug] = Sim.S.Vorrat[(int)Gut.Kristall] = 0;
+        Zeile($"SPIELPROBE {mehr.Count} Arbeiter dazu, Werkstaetten besetzt: {string.Join(" ", Sim.S.Gebaeude.Where(g => AeSim.Huette(g.Art)).Select(g => $"{g.Art}={(g.Arbeiter >= 0 ? "ja" : "nein")}"))}");
+        Pruefen("Uebungsplatz macht Wachen staerker", speer.Count > 0 && speer.All(p => p.Geuebt && p.Leben > Sim.W.Leute[Beruf.Speer].Leben), $"{speer.Count} Speerwachen mit Leben {speer.FirstOrDefault()?.Leben:0} (Grundwert {Sim.W.Leute[Beruf.Speer].Leben:0})");
+        Engine.TimeScale = 10;
+        await Warten(() => false, 90);
+        float St(GebArt a) => Sim.Statistik.GetValueOrDefault($"Werkstueck {a}");
+        Pruefen("Heilerzelt heilt", Mathf.Max(krank.Leben, geheilt) > 30, $"Leben 5 -> {krank.Leben:0}");
+        Pruefen("Werkstatt repariert", kaputt.Leben > kl + 50, $"Lager {kl:0} -> {kaputt.Leben:0}");
+        Pruefen("Saegewerk macht Bretter", St(GebArt.Saegewerk) > 0, $"{St(GebArt.Saegewerk)} mal, Vorrat {Sim.S.Vorrat[(int)Gut.Bretter]}");
+        Pruefen("Schmiede macht Werkzeug", St(GebArt.Schmiede) > 0, $"{St(GebArt.Schmiede)} mal, Vorrat {Sim.S.Vorrat[(int)Gut.Werkzeug]}");
+        Pruefen("Acker bringt Nahrung", St(GebArt.Acker) > 0, $"{St(GebArt.Acker)} Ernten");
+        Pruefen("Foerster pflanzt", St(GebArt.Foerster) > 0, $"{St(GebArt.Foerster)} Baeume, vorher {baeume}");
+        await Warten(() => Sim.S.Vorrat[(int)Gut.Kristall] > 0, 120);
+        Pruefen("Kristallgrube foerdert Lichtkristall", Sim.S.Vorrat[(int)Gut.Kristall] > 0, $"{Sim.S.Vorrat[(int)Gut.Kristall]}");
+        // Balliste: eine Echse 18 m entfernt, kein Kaempfer in der Naehe
+        foreach (var p in Sim.S.Leute.Where(p => AeSim.Wache(p.Beruf)))
+        {
+            p.Pos = p.Halten = AeKarte.Lager + new Vector3(8, 0, 14);
+        }
+        var bo = orte[GebArt.Balliste];
+        var echse = new Wesen { Id = 90001, Art = WesenArt.Echse, Pos = Sim.Wege.Naechster(Sim.Karte.Auf(bo + new Vector3(0, 0, -18))), Leben = 1000 };
+        Sim.S.Wesen.Add(echse);
+        Sim.Statistik.Clear();
+        var weit = 0f;
+        await Warten(() => Sim.Statistik.ContainsKey("Schuss Balliste") && (weit = AeSim.Flach(echse.Pos, bo)) > 0, 12);
+        Pruefen("Balliste schiesst weiter als der Wachturm (15 m)", weit > 15 && echse.Leben <= 1000 - Sim.W.BallisteSchaden, $"erster Schuss auf {weit:0} m, Leben 1000 -> {echse.Leben:0}");
+        Sim.S.Wesen.Remove(echse);
+        Engine.TimeScale = 1;
+        if (!_gegen && _aus.Length > 0)
+        {
+            // Nacht abwarten fuer die Nahaufnahmen im Dunkeln
+            Engine.TimeScale = 20;
+            await Warten(() => Sim.IstNacht, 900);
+            await Warten(() => false, 15);
+            Engine.TimeScale = 0.05f;
+            await Bild("Nacht");
+            await Einzeln(gesetzt, "Nacht");
+        }
+    }
+
+    private readonly string _aus = OS.GetCmdlineUserArgs() is var a && Array.IndexOf(a, "--aus") is >= 0 and var i && i + 1 < a.Length ? a[i + 1] : "";
+
+    private async Task Einzeln(Dictionary<GebArt, Gebaeude> l, string zeit)
+    {
+        if (_aus.Length == 0 || _gegen)
+        {
+            return;
+        }
+        var ob = _spiel.Oberflaeche;
+        ob.Visible = false;
+        _spiel.Bild.Auswahl.Clear();
+        foreach (var (art, g) in l)
+        {
+            await Schauen(g.Pos, 13);
+            await Bilder(6);
+            await Bild($"{zeit}_{art}");
+        }
+        ob.Visible = true;
+    }
+
+    private async Task Bild(string name)
+    {
+        if (_aus.Length == 0 || _gegen)
+        {
+            return;
+        }
+        await Bilder(2);
+        using var img = GetViewport().GetTexture().GetImage();
+        img.SavePng($"{_aus}/bauten_{name}.png");
+    }
+
+    /// <summary>Baumenue oeffnen, Gruppe und Gebaeude mit der Maus anklicken.</summary>
+    private async Task<bool> Waehlen(GebArt art)
+    {
+        var name = AeOberflaeche.GebName(art);
+        if (!_spiel.Oberflaeche.BauOffen && !await Druecken("Bauen", genau: true))
+        {
+            return false;
+        }
+        var gruppe = AeOberflaeche.BauGruppen.First(g => g.Arten.Contains(art)).Name;
+        if (!await Druecken(gruppe, genau: true))
+        {
+            return false;
+        }
+        if (art is GebArt.Saegewerk or GebArt.Acker or GebArt.Blockhaus or GebArt.Laternenpfahl or GebArt.Balliste)
+        {
+            await Bild($"Menue_{gruppe.Replace(' ', '_')}");
+        }
+        MenuePruefen(gruppe);
+        return await Druecken(name + " (", genau: false);
+    }
+
+    private readonly HashSet<string> _menue = [];
+
+    /// <summary>Kein Knopf und kein Text des Baumenues ragt aus dem Bild oder ueber einen anderen Knopf.</summary>
+    private void MenuePruefen(string gruppe)
+    {
+        if (!_menue.Add(gruppe))
+        {
+            return;
+        }
+        var schirm = _spiel.Oberflaeche.GetViewport().GetVisibleRect();
+        var knoepfe = Knoepfe().ToList();
+        var raus = knoepfe.Where(k => !schirm.Encloses(k.GetGlobalRect())).Select(k => k.Text).ToList();
+        var ueber = (from x in knoepfe from y in knoepfe where x.GetInstanceId() < y.GetInstanceId() && x.GetGlobalRect().Grow(-1).Intersects(y.GetGlobalRect().Grow(-1)) select $"{x.Text}/{y.Text}").ToList();
+        var texte = _spiel.Oberflaeche.FindChildren("*", "Label", true, false).Cast<Label>().Where(l => l.IsVisibleInTree() && l.Text.Length > 0 && !schirm.Encloses(l.GetGlobalRect())).Select(l => l.Text).ToList();
+        raus.AddRange(_spiel.Oberflaeche.Anzeigen().Where(f => !schirm.Grow(-3).Encloses(f.Rahmen)).Select(f => $"Tafel {f.Name} {f.Rahmen}"));
+        Pruefen($"Baumenue {gruppe}: nichts abgeschnitten, nichts uebereinander", raus.Count + ueber.Count + texte.Count == 0, $"{knoepfe.Count} Knoepfe; {string.Join(", ", raus.Concat(ueber).Concat(texte))}", immer: true);
+    }
+
+    private IEnumerable<Button> Knoepfe() => _spiel.Oberflaeche.FindChildren("*", "Button", true, false).Cast<Button>().Where(k => k.IsVisibleInTree() && k.Text.Length > 0);
+
+    private async Task<bool> Druecken(string text, bool genau)
+    {
+        await Bilder(2);
+        var k = Knoepfe().FirstOrDefault(k => genau ? k.Text == text : k.Text.StartsWith(text, StringComparison.Ordinal));
+        if (k is null || k.Disabled)
+        {
+            Zeile($"FEHLER: Knopf „{text}“ {(k is null ? "fehlt" : "ist gesperrt")}; sichtbar: {string.Join(", ", Knoepfe().Select(k => k.Text))}");
+            return false;
+        }
+        await Maus(MouseButton.Left, k.GetGlobalRect().GetCenter());
+        await Bilder(1);
+        return true;
+    }
+
+    /// <summary>Naechster erlaubter Platz um den Ort.</summary>
+    private Vector3 Platz(GebArt art, Vector3 ort)
+    {
+        for (var r = 0f; r < 22; r += 1)
+        {
+            for (var w = 0f; w < 6.2f; w += 0.4f)
+            {
+                var q = Sim.Karte.Auf(ort + (new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * r));
+                if (Sim.Bauverbot(art, q) is null)
+                {
+                    return q;
+                }
+            }
+        }
+        throw new InvalidOperationException($"kein Platz fuer {art}");
+    }
+
+    // ---------------- AE-60: Figuren ruckeln (mit --fixed-fps 60 starten, dann ist jedes Bild genau 1/60 s)
+    /// <summary>Misst am gezeichneten Bild (Stellung in der MultiMesh), wie weit laufende Figuren je Bild springen; erst glatt, dann wie TP1.</summary>
+    private async Task Ruckeln()
+    {
+        Engine.TimeScale = 1;
+        var alle = Sim.S.Leute.Where(p => !p.Umgefallen).ToList();
+        var ort = AeKarte.Lager + new Vector3(0, 0, 8);
+        await Schauen(ort, 26);
+        var echse = new Wesen { Id = 90001, Art = WesenArt.Echse, Pos = Sim.Wege.Naechster(Sim.Karte.Auf(AeKarte.Lager + new Vector3(18, 0, 6))), Leben = 5000 };
+        Sim.S.Wesen.Add(echse);
+        var werte = new List<(float Stehen, float Sprung)>();
+        GetViewport().Disable3D = true; // gemessen wird die Stellung in der MultiMesh, nicht das Bild
+        foreach (var alt in new[] { false, true })
+        {
+            _spiel.RuckelnFuerProbe = alt;
+            Sim.Befehl(alle, ort + new Vector3(alt ? -14 : 12, 0, 2), null, null, null, null);
+            await Bilder(20);
+            var vor = new Dictionary<int, Vector3>();
+            var schritte = new List<float>();
+            var dreh = new List<float>();
+            for (var b = 0; b < 120; b++)
+            {
+                await Bilder(1);
+                var mm = _spiel.Bild.LeuteBild;
+                var sicht = Sim.S.Leute.Where(p => !p.Umgefallen).ToList();
+                for (var i = 0; i < sicht.Count; i++)
+                {
+                    var p = sicht[i];
+                    var o = mm.GetInstanceTransform(i).Origin with { Y = 0 };
+                    if (vor.TryGetValue(p.Id, out var v) && p.Laeuft)
+                    {
+                        schritte.Add(o.DistanceTo(v));
+                    }
+                    if (p.Laeuft)
+                    {
+                        vor[p.Id] = o;
+                    }
+                    else
+                    {
+                        vor.Remove(p.Id);
+                    }
+                }
+            }
+            if (schritte.Count < 200)
+            {
+                Zeile($"FEHLER: Ruckeln: nur {schritte.Count} Messwerte");
+                return;
+            }
+            var mittel = schritte.Average();
+            var steht = schritte.Count(x => x < mittel * 0.2f) * 100f / schritte.Count;
+            var sprung = schritte.Max() / mittel;
+            werte.Add((steht, sprung));
+            Zeile($"MESS Ruckeln {(alt ? "alter Stand (TP1)" : "neu")}: {schritte.Count} Bilder-Schritte, je Bild im Mittel {mittel * 100:0.0} cm, groesster {schritte.Max() * 100:0.0} cm ({sprung:0.0}-faches), Bilder ohne Bewegung {steht:0} %");
+        }
+        Zeile($"SPIELPROBE Bildtakt {1 / GetProcessDeltaTime():0} je Sekunde");
+        Pruefen("Figuren laufen gleichmaessig", werte[0].Stehen < 5 && werte[0].Sprung < 2, $"ohne Bewegung {werte[0].Stehen:0} %, groesster Sprung {werte[0].Sprung:0.0}-fach", immer: true);
+        Zeile(werte[1].Stehen > 50 && werte[1].Sprung > 4 ? $"SPIELPROBE Gegenprobe alter Stand: rot wie verlangt (ohne Bewegung {werte[1].Stehen:0} %, Sprung {werte[1].Sprung:0.0}-fach)" : "FEHLER: Gegenprobe Ruckeln: alter Stand gruen");
     }
 
     // ---------------- ARK-80: Geisterachse eines ausgeschalteten Controllers

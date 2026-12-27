@@ -4,7 +4,7 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
-public enum Tun { Steht, Geht, Sammelt, Baut, Traegt, Kaempft, Liest, Fischt, Flieht, Zerstoert }
+public enum Tun { Steht, Geht, Sammelt, Baut, Traegt, Kaempft, Liest, Fischt, Flieht, Zerstoert, Werkelt }
 
 public sealed class Person
 {
@@ -31,9 +31,13 @@ public sealed class Person
     public int Huette { get; set; } = -1;
     public float Faehigkeit { get; set; }
     public bool Laeuft { get; set; }
+
+    /// <summary>Auf dem Uebungsplatz ausgebildet: mehr Leben und Schaden.</summary>
+    public bool Geuebt { get; set; }
     [JsonIgnore] public Vector3[] Weg { get; set; } = [];
     [JsonIgnore] public int WegNr { get; set; }
     [JsonIgnore] public int WegVersion { get; set; }
+    [JsonIgnore] public Bewegung Zeigen { get; } = new();
 }
 
 public sealed class Gebaeude
@@ -43,13 +47,54 @@ public sealed class Gebaeude
     public Vector3 Pos { get; set; }
     public float Dreh { get; set; }
     public float Fortschritt { get; set; }
-    public int[] Geliefert { get; set; } = [0, 0, 0, 0];
-    public int[] Unterwegs { get; set; } = [0, 0, 0, 0];
+    public int[] Geliefert { get; set; } = AeWerte.Voll([]);
+    public int[] Unterwegs { get; set; } = AeWerte.Voll([]);
     public bool Fertig { get; set; }
     public float Leben { get; set; }
     public bool Brennt { get; set; }
     public float Takt { get; set; }
     public int Arbeiter { get; set; } = -1;
+
+    /// <summary>Vom Spieler freigegeben: holt sich keinen Arbeiter mehr von selbst (bis man einen zuteilt).</summary>
+    public bool Gesperrt { get; set; }
+}
+
+/// <summary>
+/// Stand einer Figur am Ende des vorigen Rechenschritts (AE-60, Nico TP1: "Figuren ruckeln"). Die Simulation rechnet 10 Schritte je Sekunde;
+/// die Darstellung zeichnet jedes Bild dazwischen (<see cref="AeBild.Anteil"/>), sonst springen die Figuren 10-mal je Sekunde.
+/// Nur fuer das Bild: nichts in der Simulation liest es, der Ablauf bleibt gleich.
+/// </summary>
+public sealed class Bewegung
+{
+    private const float DrehJeSchritt = 1.1f;
+    private Vector3 _pos = new(float.NaN, 0, 0);
+    private float _phase, _takt, _blickAlt, _blickNeu;
+
+    public void Merken(Vector3 pos, float blick, float phase, float takt)
+    {
+        _blickAlt = float.IsNaN(_pos.X) ? blick : _blickNeu;
+        _blickNeu = _blickAlt + Mathf.Clamp(Mathf.AngleDifference(_blickAlt, blick), -DrehJeSchritt, DrehJeSchritt);
+        (_pos, _phase, _takt) = (pos, phase, takt);
+    }
+
+    /// <summary>Gezeichneter Ort; neue Figuren und Spruenge (Rueckruf ans Lagerfeuer) ohne Zwischenbild.</summary>
+    public Vector3 Ort(Vector3 jetzt, float a) => _pos.DistanceSquaredTo(jetzt) < 2.25f ? _pos.Lerp(jetzt, a) : jetzt;
+
+    public float Blick(float jetzt, float a) => float.IsNaN(_pos.X) ? jetzt : Mathf.LerpAngle(_blickAlt, _blickNeu, a);
+
+    /// <summary>Gangphase 0..1; ganze Umlaeufe je Schritt (Treffer zaehlen +1) sind im Bild kein Umlauf.</summary>
+    public float Phase(float jetzt, float a) => Mathf.PosMod(_phase + (Mathf.PosMod(jetzt - _phase, 1) * a), 1);
+
+    /// <summary>Langsame Arbeitsphase (ein Drittel der Gangphase).</summary>
+    public float Arbeit(float jetzt, float a) => Mathf.PosMod(Mathf.Lerp(_phase, jetzt, a) / 3, 1);
+
+    /// <summary>Ausholen und Schlagen: 0 ohne Schlag, steigt in der letzten halben Sekunde vor dem Treffer und faellt danach zurueck.</summary>
+    public float Schlag(float jetzt, float a, float dauer)
+    {
+        var t = jetzt > _takt ? jetzt : Mathf.Lerp(_takt, jetzt, a);
+        var seit = dauer - t;
+        return seit < 0.25f ? 1 - (Mathf.Max(0, seit) / 0.25f) : Mathf.Clamp(1 - (t / 0.35f), 0, 1);
+    }
 }
 
 public sealed class Wesen
@@ -68,6 +113,7 @@ public sealed class Wesen
     [JsonIgnore] public Vector3[] Weg { get; set; } = [];
     [JsonIgnore] public int WegNr { get; set; }
     [JsonIgnore] public int WegVersion { get; set; }
+    [JsonIgnore] public Bewegung Zeigen { get; } = new();
     [JsonIgnore] public Vector3 WegZiel { get; set; }
 }
 
@@ -120,7 +166,7 @@ public sealed class AeStand
 {
     public float Zeit { get; set; }
     public int NaechsteId { get; set; } = 1;
-    public int[] Vorrat { get; set; } = [0, 0, 0, 0];
+    public int[] Vorrat { get; set; } = AeWerte.Voll([]);
     public List<Person> Leute { get; set; } = [];
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Wesen> Wesen { get; set; } = [];
@@ -380,7 +426,7 @@ public sealed class AeSim
                 return;
             case GebArt.Tor:
                 return;
-            case GebArt.Palisade:
+            case GebArt.Palisade or GebArt.Steinmauer:
                 Wege.Stueck(k, g.Pos, g.Dreh, 4.1f, 0.7f);
                 break;
             default:
@@ -410,6 +456,11 @@ public sealed class AeSim
     public Quelle? Que(int id) => S.Quellen.Find(q => q.Id == id);
 
     public Gebaeude? Lager => S.Gebaeude.Find(g => g.Art is GebArt.Lager1 or GebArt.Lager2);
+
+    /// <summary>Steht ein fertiger Uebungsplatz? Dann sind neue Wachen schneller ausgebildet und staerker.</summary>
+    public bool Uebungsplatz => S.Gebaeude.Any(g => g.Art == GebArt.Uebungsplatz && g.Fertig);
+
+    public float HoechstLeben(Person p) => W.Leute[p.Beruf].Leben * (p.Geuebt ? W.UebungBonus : 1);
 
     public int Plaetze => S.Gebaeude.Where(g => g.Fertig).Sum(g => W.Gebaeude[g.Art].Plaetze);
 
@@ -461,6 +512,10 @@ public sealed class AeSim
             else if (g.Art == GebArt.Vorposten)
             {
                 yield return (g.Pos, W.LichtRadiusVorposten);
+            }
+            else if (g.Art == GebArt.Laternenpfahl)
+            {
+                yield return (g.Pos, W.LichtRadiusLaternenpfahl);
             }
         }
         if (S.AhnensteinBesetzt)
@@ -527,9 +582,13 @@ public sealed class AeSim
             return "Noch nicht erkundet";
         }
         var r = W.Gebaeude[art].Radius;
-        if (art == GebArt.Wachturm && Lager?.Art != GebArt.Lager2)
+        if (art is GebArt.Wachturm or GebArt.Balliste && Lager?.Art != GebArt.Lager2)
         {
-            return "Wachturm erst mit dem Holzlager";
+            return $"{AeOberflaeche.GebName(art)} erst mit dem Holzlager";
+        }
+        if (art == GebArt.Kristallgrube && !S.Quellen.Any(q => q.Art == QuelleArt.Ader && q.Menge > 0 && Flach(q.Pos, p) < 10))
+        {
+            return "Kristallgrube nur bei der Kristallader";
         }
         if (art == GebArt.Fischer && Mathf.Abs(p.Z - AeKarte.Fluss(p.X)) > 8)
         {
@@ -546,7 +605,7 @@ public sealed class AeSim
         }
         foreach (var g in S.Gebaeude)
         {
-            if (g.Art != GebArt.Bruecke && Flach(g.Pos, p) < r + W.Gebaeude[g.Art].Radius - (art == GebArt.Palisade && g.Art is GebArt.Palisade or GebArt.Tor ? 1.5f : 0.2f))
+            if (g.Art != GebArt.Bruecke && Flach(g.Pos, p) < r + W.Gebaeude[g.Art].Radius - (Mauer(art) && (Mauer(g.Art) || g.Art == GebArt.Tor) ? 1.5f : 0.2f))
             {
                 return "Kein Platz";
             }
@@ -558,7 +617,7 @@ public sealed class AeSim
                 return "Kein Platz";
             }
         }
-        if (AufWeg(p) && art is not (GebArt.Leuchtfeuer or GebArt.Palisade or GebArt.Tor or GebArt.Vorposten or GebArt.Wachturm))
+        if (AufWeg(p) && art is not (GebArt.Leuchtfeuer or GebArt.Laternenpfahl or GebArt.Balliste or GebArt.Steinmauer or GebArt.Palisade or GebArt.Tor or GebArt.Vorposten or GebArt.Wachturm))
         {
             return "Hier führt der Weg entlang";
         }
@@ -586,8 +645,8 @@ public sealed class AeSim
             alt.Art = GebArt.Lager2;
             alt.Fertig = false;
             alt.Fortschritt = 0;
-            alt.Geliefert = [0, 0, 0, 0];
-            alt.Unterwegs = [0, 0, 0, 0];
+            alt.Geliefert = AeWerte.Voll([]);
+            alt.Unterwegs = AeWerte.Voll([]);
             GebaeudeGeaendert = true;
             return alt;
         }
@@ -634,13 +693,15 @@ public sealed class AeSim
     public (Vector3 Mitte, float Radius) Grundriss(Gebaeude g) => g.Art switch
     {
         GebArt.Lager1 or GebArt.Lager2 => (g.Pos + (new Basis(Vector3.Up, g.Dreh) * new Vector3(0, 0, 3)), 2.6f),
-        GebArt.Palisade => (g.Pos, 0.35f),
+        GebArt.Palisade or GebArt.Steinmauer => (g.Pos, 0.35f),
         GebArt.Bruecke or GebArt.Tor => (g.Pos, 0),
         _ => (g.Pos, W.Gebaeude[g.Art].Radius * 0.8f),
     };
 
-    /// <summary>Palisade als Linie von a nach b, in Stuecken zu 4 m.</summary>
-    public int PalisadenLinie(Vector3 a, Vector3 b)
+    public static bool Mauer(GebArt a) => a is GebArt.Palisade or GebArt.Steinmauer;
+
+    /// <summary>Palisade oder Steinmauer als Linie von a nach b, in Stuecken zu 4 m.</summary>
+    public int PalisadenLinie(Vector3 a, Vector3 b, GebArt art = GebArt.Palisade)
     {
         var d = b - a;
         d.Y = 0;
@@ -650,7 +711,7 @@ public sealed class AeSim
         for (var i = 0; i < n; i++)
         {
             var p = a + (d * ((i + 0.5f) / n));
-            if (Bauplan(GebArt.Palisade, p, dreh) is not null)
+            if (Bauplan(art, p, dreh) is not null)
             {
                 gesetzt++;
             }
@@ -664,9 +725,26 @@ public sealed class AeSim
         {
             return;
         }
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < AeWerte.Waren; i++)
         {
             S.Vorrat[i] += g.Geliefert[i];
+        }
+        Entfernen(g);
+    }
+
+    public static bool Abreissbar(Gebaeude g) => g.Fertig && g.Art is not (GebArt.Lager1 or GebArt.Lager2 or GebArt.Bruecke);
+
+    /// <summary>Fertiges Gebaeude abreissen: die Haelfte des Materials kommt zurueck, der Platz wird frei.</summary>
+    public void Abreissen(Gebaeude g)
+    {
+        if (!Abreissbar(g))
+        {
+            return;
+        }
+        var kosten = W.Gebaeude[g.Art].Kosten;
+        for (var i = 0; i < AeWerte.Waren; i++)
+        {
+            S.Vorrat[i] += kosten[i] / 2;
         }
         Entfernen(g);
     }
@@ -676,7 +754,7 @@ public sealed class AeSim
         foreach (var p in S.Leute.Where(p => p.Huette == g.Id))
         {
             p.Huette = -1;
-            if (p.Tun is Tun.Sammelt or Tun.Fischt)
+            if (p.Tun is Tun.Sammelt or Tun.Fischt or Tun.Werkelt)
             {
                 p.Tun = Tun.Steht;
             }
@@ -707,7 +785,7 @@ public sealed class AeSim
         }
         for (var i = 0; i < anzahl; i++)
         {
-            S.Ausbildung.Add((b, 8 + i));
+            S.Ausbildung.Add((b, Wache(b) && Uebungsplatz ? 4 + (i * 0.5f) : 8 + i));
         }
         return null;
     }
@@ -735,7 +813,7 @@ public sealed class AeSim
         {
             return false;
         }
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < AeWerte.Waren; i++)
         {
             S.Vorrat[i] -= k[i];
         }
@@ -811,7 +889,21 @@ public sealed class AeSim
         }
     }
 
-    public static bool Huette(GebArt a) => a is GebArt.Holzfaeller or GebArt.Steinbruch or GebArt.Sammler or GebArt.Fischer;
+    public static bool Huette(GebArt a) => a is GebArt.Holzfaeller or GebArt.Steinbruch or GebArt.Sammler or GebArt.Fischer or GebArt.Kristallgrube || Handwerk(a);
+
+    /// <summary>Hier wird am Haus selbst gearbeitet (nichts gesammelt).</summary>
+    public static bool Handwerk(GebArt a) => a is GebArt.Saegewerk or GebArt.Schmiede or GebArt.Acker or GebArt.Foerster;
+
+    /// <summary>Den festen Arbeiter eines Gebaeudes wieder freigeben (Knopf am Gebaeude).</summary>
+    public void Freigeben(Gebaeude g)
+    {
+        if (Leut(g.Arbeiter) is { } p && p.Huette == g.Id)
+        {
+            (p.Huette, p.Ziel, p.Tun, p.Halten) = (-1, -1, Tun.Steht, p.Pos);
+        }
+        g.Arbeiter = -1;
+        g.Gesperrt = true;
+    }
 
     private void AblegenWennUnterwegs(Person p)
     {
@@ -847,14 +939,14 @@ public sealed class AeSim
         {
             alt.Arbeiter = -1;
         }
-        g.Arbeiter = p.Id;
+        (g.Arbeiter, g.Gesperrt) = (p.Id, false);
         p.Huette = g.Id;
         ZurHuette(p, g);
     }
 
     private void ZurHuette(Person p, Gebaeude h)
     {
-        (p.Tun, p.Ziel, p.Takt) = (h.Art == GebArt.Fischer ? Tun.Fischt : Tun.Sammelt, -1, 0);
+        (p.Tun, p.Ziel, p.Takt) = (h.Art == GebArt.Fischer ? Tun.Fischt : Handwerk(h.Art) ? Tun.Werkelt : Tun.Sammelt, -1, 0);
         Gehe(p, h.Pos);
     }
 
@@ -863,7 +955,7 @@ public sealed class AeSim
     /// </summary>
     private void HuettenBesetzen()
     {
-        foreach (var g in S.Gebaeude.Where(g => g.Fertig && Huette(g.Art) && g.Arbeiter < 0))
+        foreach (var g in S.Gebaeude.Where(g => g.Fertig && Huette(g.Art) && g.Arbeiter < 0 && !g.Gesperrt))
         {
             var frei = S.Leute.Where(p => p.Beruf == Beruf.Arbeiter && !p.Umgefallen && p.Huette < 0).ToList();
             if (frei.Count < 2)
@@ -1043,6 +1135,14 @@ public sealed class AeSim
         {
             return;
         }
+        foreach (var p in S.Leute)
+        {
+            p.Zeigen.Merken(p.Pos, p.Blick, p.Phase, p.Takt);
+        }
+        foreach (var w in S.Wesen)
+        {
+            w.Zeigen.Merken(w.Pos, w.Blick, w.Phase, w.Takt);
+        }
         var warNacht = IstNacht;
         var tag = Tag;
         S.Zeit += Schritt;
@@ -1076,6 +1176,7 @@ public sealed class AeSim
             GebSchritt(g);
         }
         Quellenschritt();
+        Wachsen();
         if (!HuetteLoesenFuerProbe && Mathf.PosMod(S.Zeit, 2f) < Schritt)
         {
             HuettenBesetzen();
@@ -1218,6 +1319,11 @@ public sealed class AeSim
         foreach (var (b, _) in fertig)
         {
             var p = Neu(b, lager.Pos + new Vector3(Mathf.Sin(S.Zeit) * 3, 0, -4), Wache(b) ? gruppe : -1);
+            if (Wache(b) && Uebungsplatz)
+            {
+                p.Geuebt = true;
+                p.Leben = HoechstLeben(p);
+            }
             Ereignisse.Add(new("angeworben", p.Pos));
         }
     }
@@ -1235,7 +1341,7 @@ public sealed class AeSim
                 if (p.Rueckruf < 0)
                 {
                     p.Umgefallen = false;
-                    p.Leben = W.Leute[p.Beruf].Leben;
+                    p.Leben = HoechstLeben(p);
                     p.Mut = 100;
                     p.Pos = Wege.Naechster(Lager!.Pos + new Vector3(0, 0, -3));
                     p.Tun = Tun.Steht;
@@ -1284,6 +1390,9 @@ public sealed class AeSim
                 break;
             case Tun.Fischt:
                 Fischen(p);
+                break;
+            case Tun.Werkelt:
+                Werkeln(p);
                 break;
             case Tun.Baut:
                 Bauen(p);
@@ -1484,7 +1593,8 @@ public sealed class AeSim
         var bd = max;
         foreach (var q in S.Quellen)
         {
-            if (q.Art == art && q.Menge > 0)
+            // vom Foerster gepflanzte Baeume muessen erst gross werden
+            if (q.Art == art && q.Menge > 0 && (art != QuelleArt.Baum || q.Groesse >= 1.2f))
             {
                 var d = Flach(q.Pos, p);
                 if (d < bd)
@@ -1498,7 +1608,7 @@ public sealed class AeSim
 
     private static Gut GutVon(QuelleArt a) => a switch { QuelleArt.Baum => Gut.Holz, QuelleArt.Fels => Gut.Stein, QuelleArt.Busch => Gut.Nahrung, _ => Gut.Kristall };
 
-    private static QuelleArt ArtVon(GebArt h) => h switch { GebArt.Holzfaeller => QuelleArt.Baum, GebArt.Steinbruch => QuelleArt.Fels, _ => QuelleArt.Busch };
+    private static QuelleArt ArtVon(GebArt h) => h switch { GebArt.Holzfaeller => QuelleArt.Baum, GebArt.Steinbruch => QuelleArt.Fels, GebArt.Kristallgrube => QuelleArt.Ader, _ => QuelleArt.Busch };
 
     private void Sammeln(Person p)
     {
@@ -1591,6 +1701,92 @@ public sealed class AeSim
             p.Arbeit = 0;
             S.Vorrat[(int)Gut.Nahrung] += 1;
             Ereignisse.Add(new("fisch", p.Pos));
+        }
+    }
+
+    /// <summary>Arbeit am eigenen Haus: Saegewerk, Schmiede, Acker, Foerster.</summary>
+    private void Werkeln(Person p)
+    {
+        var h = Geb(p.Huette);
+        if (h is null || !h.Fertig)
+        {
+            p.Tun = Tun.Steht;
+            return;
+        }
+        if (!Laufen(p, h.Pos, W.Gebaeude[h.Art].Radius + 1.2f))
+        {
+            return;
+        }
+        p.Blick = Mathf.Atan2(-(h.Pos.X - p.Pos.X), -(h.Pos.Z - p.Pos.Z));
+        var v = S.Vorrat;
+        var geht = h.Art switch
+        {
+            GebArt.Saegewerk => v[(int)Gut.Holz] >= W.HolzReserve + 2 && v[(int)Gut.Bretter] < W.BretterHoechstens,
+            GebArt.Schmiede => v[(int)Gut.Holz] > W.HolzReserve && v[(int)Gut.Stein] >= 2 && v[(int)Gut.Werkzeug] < W.WerkzeugHoechstens,
+            GebArt.Foerster => S.Quellen.Count(q => q.Art == QuelleArt.Baum && Flach(q.Pos, h.Pos) < 12) < 16,
+            _ => true,
+        };
+        if (!geht)
+        {
+            return;
+        }
+        p.Arbeit += Schritt * Kraft(p);
+        p.Phase += Schritt * 3;
+        if (p.Arbeit < h.Art switch { GebArt.Saegewerk => W.SaegeSekunden, GebArt.Schmiede => W.SchmiedeSekunden, GebArt.Foerster => W.FoersterSekunden, _ => W.AckerSekunden })
+        {
+            return;
+        }
+        p.Arbeit = 0;
+        Zaehlen($"Werkstueck {h.Art}", 1);
+        switch (h.Art)
+        {
+            case GebArt.Saegewerk:
+                v[(int)Gut.Holz] -= 2;
+                v[(int)Gut.Bretter] += 2;
+                Ereignisse.Add(new("hacken", h.Pos));
+                break;
+            case GebArt.Schmiede:
+                v[(int)Gut.Holz] -= 1;
+                v[(int)Gut.Stein] -= 2;
+                v[(int)Gut.Werkzeug] += 1;
+                Ereignisse.Add(new("abbauen", h.Pos));
+                break;
+            case GebArt.Foerster:
+                Pflanzen(h);
+                break;
+            default:
+                v[(int)Gut.Nahrung] += 3;
+                Ereignisse.Add(new("abgeliefert", h.Pos));
+                break;
+        }
+    }
+
+    private void Pflanzen(Gebaeude h)
+    {
+        for (var k = 0; k < 24; k++)
+        {
+            var w = (S.Zeit * 0.7f) + (k * 2.4f);
+            var ort = Karte.Auf(h.Pos + (new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (4.5f + (k % 5 * 1.4f))));
+            if (!Karte.AufKarte(ort) || Karte.ImFluss(ort, 2) || AufWeg(ort) || S.Quellen.Any(q => Flach(q.Pos, ort) < 1.8f)
+                || S.Gebaeude.Any(g => g.Art != GebArt.Bruecke && Flach(g.Pos, ort) < W.Gebaeude[g.Art].Radius + 1.2f))
+            {
+                continue;
+            }
+            S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Baum, Pos = ort, Dreh = w, Groesse = 0.4f, Menge = 10, Form = k % 3 == 0 ? 1 : 0 });
+            Ereignisse.Add(new("bauplan", ort));
+            return;
+        }
+    }
+
+    /// <summary>Junge Baeume wachsen in etwa einer Minute auf Erntegroesse.</summary>
+    private void Wachsen()
+    {
+        foreach (var q in S.Quellen)
+        {
+            if (q.Art == QuelleArt.Baum && q.Groesse < 1.3f)
+            {
+                q.Groesse += Schritt * 0.015f;
+            }
         }
     }
 
@@ -1705,7 +1901,7 @@ public sealed class AeSim
             foreach (var g in S.Gebaeude.Where(g => !g.Fertig).OrderBy(g => g.Id))
             {
                 var bedarf = Bedarf(g);
-                for (var i = 0; i < 4; i++)
+                for (var i = 0; i < AeWerte.Waren; i++)
                 {
                     var n = Math.Min(Math.Min(bedarf[i], S.Vorrat[i]), (int)W.TraegerLast);
                     if (n <= 0)
@@ -1766,6 +1962,8 @@ public sealed class AeSim
     /// <summary>Offener Riss unter dem Bodenpunkt (Klick oder Befehl), sonst null.</summary>
     public Riss? RissBei(Vector3 boden) => S.Risse.Where(r => !r.Versiegelt && Flach(r.Pos, boden) < RissRand + 1.3f).OrderBy(r => Flach(r.Pos, boden)).FirstOrDefault();
 
+    private float Schaden(Person p, LeuteWert lw) => lw.Schaden * Kraft(p) * (p.Geuebt ? W.UebungBonus : 1);
+
     private void RissAngreifen(Person p, LeuteWert lw)
     {
         if (p.Ziel < 0 || p.Ziel >= S.Risse.Count || S.Risse[p.Ziel].Versiegelt)
@@ -1797,12 +1995,12 @@ public sealed class AeSim
         }
         r.SeitTreffer = 0;
         var stufe = RissStufe(r);
-        r.Leben -= lw.Schaden * Kraft(p);
+        r.Leben -= Schaden(p, lw);
         if (RissStufe(r) != stufe)
         {
             QuellenGeaendert = true;
         }
-        Zaehlen($"Schaden {p.Beruf}>Riss {r.Name}", lw.Schaden * Kraft(p));
+        Zaehlen($"Schaden {p.Beruf}>Riss {r.Name}", Schaden(p, lw));
         if (p.Beruf == Beruf.Armbrust)
         {
             Effekte.Add(new(p.Pos + new Vector3(0, 1.35f, 0), r.Pos + new Vector3(0, 1.2f, 0), S.Zeit + 0.18f, 0));
@@ -1914,7 +2112,7 @@ public sealed class AeSim
             Effekte.Add(new(p.Pos + Vector3.Up, w.Pos + Vector3.Up * 1.5f, S.Zeit + 0.2f, 2));
             return;
         }
-        w.Leben -= lw.Schaden * Kraft(p);
+        w.Leben -= Schaden(p, lw);
         if (p.Beruf == Beruf.Armbrust)
         {
             Effekte.Add(new(p.Pos + new Vector3(0, 1.35f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.18f, 0));
@@ -2170,23 +2368,50 @@ public sealed class AeSim
     // ---------------- Gebaeude, Quellen, Siegel, Obelisk
     private void GebSchritt(Gebaeude g)
     {
-        if (!g.Fertig || g.Art != GebArt.Wachturm)
+        if (!g.Fertig)
         {
             return;
         }
+        if (g.Art == GebArt.Heilerzelt)
+        {
+            foreach (var p in S.Leute.Where(p => !p.Umgefallen && Flach(p.Pos, g.Pos) < W.HeilerRadius))
+            {
+                p.Leben = Mathf.Min(HoechstLeben(p), p.Leben + (W.HeilerJeSekunde * Schritt));
+            }
+            return;
+        }
+        if (g.Art == GebArt.Werkstatt)
+        {
+            // das am staerksten beschaedigte Gebaeude in der Naehe
+            var kaputt = S.Gebaeude.Where(b => b.Fertig && b.Leben < W.Gebaeude[b.Art].Leben && Flach(b.Pos, g.Pos) < W.WerkstattRadius)
+                .OrderBy(b => b.Leben / W.Gebaeude[b.Art].Leben).FirstOrDefault();
+            if (kaputt is not null)
+            {
+                kaputt.Leben = Mathf.Min(W.Gebaeude[kaputt.Art].Leben, kaputt.Leben + (W.WerkstattJeSekunde * Schritt));
+            }
+            return;
+        }
+        if (g.Art is not (GebArt.Wachturm or GebArt.Balliste))
+        {
+            return;
+        }
+        var gross = g.Art == GebArt.Balliste;
         g.Takt -= Schritt;
         if (g.Takt > 0)
         {
             return;
         }
-        var w = NaechstesWesen(g.Pos, 15, nurVerwundbar: true);
+        var w = NaechstesWesen(g.Pos, gross ? W.BallisteReichweite : 15, nurVerwundbar: true);
         if (w is null)
         {
             return;
         }
-        g.Takt = 1.6f;
-        w.Leben -= 12;
-        Effekte.Add(new(g.Pos + new Vector3(0, 4.5f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.2f, 0));
+        g.Takt = gross ? W.BallisteTakt : 1.6f;
+        w.Leben -= gross ? W.BallisteSchaden : 12;
+        Zaehlen($"Schuss {g.Art}", 1);
+        g.Dreh = gross ? Mathf.Atan2(-(w.Pos.X - g.Pos.X), -(w.Pos.Z - g.Pos.Z)) : g.Dreh;
+        GebaeudeGeaendert |= gross;
+        Effekte.Add(new(g.Pos + new Vector3(0, gross ? 1.8f : 4.5f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.2f, 0));
         Ereignisse.Add(new("bolzen", g.Pos));
         if (w.Leben <= 0)
         {

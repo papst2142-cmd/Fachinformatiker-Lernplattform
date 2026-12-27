@@ -24,6 +24,19 @@ func _init():
 	teile["leuchtfeuer"] = func(b): ModelleA.leuchtfeuer(b, false)
 	teile["leuchtfeuer_an"] = func(b): ModelleA.leuchtfeuer(b, true)
 	teile["vorposten"] = func(b): ModelleA.vorposten(b)
+	teile["saegewerk"] = func(b): ModelleA.saegewerk(b)
+	teile["schmiede"] = func(b): ModelleA.schmiede(b)
+	teile["kristallgrube"] = func(b): ModelleA.kristallgrube(b)
+	teile["acker"] = func(b): ModelleA.acker(b)
+	teile["foerster"] = func(b): ModelleA.foerster(b)
+	teile["uebungsplatz"] = func(b): ModelleA.uebungsplatz(b)
+	teile["heilerzelt"] = func(b): ModelleA.heilerzelt(b)
+	teile["werkstatt"] = func(b): ModelleA.werkstatt(b)
+	teile["blockhaus"] = func(b): ModelleA.blockhaus_geb(b)
+	teile["steinmauer"] = func(b): ModelleA.steinmauer(b)
+	teile["balliste"] = func(b): ModelleA.balliste(b)
+	teile["laternenpfahl"] = func(b): ModelleA.laternenpfahl(b, false)
+	teile["laternenpfahl_an"] = func(b): ModelleA.laternenpfahl(b, true)
 	teile["baum0"] = func(b): ModelleA.baum(b, 0, gr)
 	teile["baum1"] = func(b): ModelleA.baum(b, 1, gr.darkened(0.1))
 	teile["stumpf"] = func(b): ModelleA.stumpf(b)
@@ -53,6 +66,8 @@ func _init():
 	for name in teile:
 		var b := Bau.new()
 		teile[name].call(b)
+		if name in ["saegewerk", "schmiede", "kristallgrube", "acker", "foerster", "uebungsplatz", "heilerzelt", "werkstatt", "blockhaus"]:
+			b.umdrehen() # Tuer, Werkbank und Schild zeigen zur Kamera
 		lib.create_item(n)
 		lib.set_item_name(n, name)
 		lib.set_item_mesh(n, b.netz())
