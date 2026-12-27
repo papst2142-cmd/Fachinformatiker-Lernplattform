@@ -48,6 +48,12 @@ internal sealed partial class SzenarioSeite : ScrollContainer, ISeiteGeladen
         {
             rand.AddThemeConstantOverride("margin_" + s, 16);
         }
+        // die App legt die Scrollleiste (6) ueber den Inhalt, Godot stellt sie daneben: rechts 6 weniger Rand, solange Godot sie zeigt
+        // (wie FragenLernen); so sind Liste und Aufgabe so breit wie in der App
+        var leiste = GetVScrollBar();
+        void RandRechts() => rand.AddThemeConstantOverride("margin_right", leiste.Visible ? 10 : 16);
+        leiste.VisibilityChanged += RandRechts;
+        RandRechts();
         _raster.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_raster);
         AddChild(rand);
@@ -301,6 +307,9 @@ internal sealed partial class SzenarioSeite : ScrollContainer, ISeiteGeladen
 
     private (float Faktor, float Breite)? _laengstes;
 
+    /// <summary>Trennzeichen der App (LernText.Leerraum): Leerzeichen, geschuetztes Leerzeichen, Zeilenende, Tab.</summary>
+    private static readonly char[] Leerraum = [' ', '\u00A0', '\n', '\r', '\t'];
+
     /// <summary>
     /// Breit: Liste und Aufgabe nebeneinander (2 : 5), die Liste mindestens so breit, dass das laengste Wort eines Titels (halbfett, 14
     /// wie die App) ganz bleibt. Reicht dafuer weniger als die Haelfte der Breite nicht oder ist das Fenster schmaler als
@@ -315,8 +324,9 @@ internal sealed partial class SzenarioSeite : ScrollContainer, ISeiteGeladen
         if (_laengstes is not { } l || !Mathf.IsEqualApprox(l.Faktor, (float)AppStil.Faktor))
         {
             var schrift = AppStil.Schrift(AppStil.Normal, true);
+            // Trennzeichen wie LernText.LaengstesWort der App: auch das geschuetzte Leerzeichen nach der Nummer ("19.\u00A0Zwei-...")
             var woerter = a.Eintraege.Select((e, i) => SzenarienTexte.Eintrag(i, e.Titel ?? "", true))
-                .SelectMany(t => t.Split((char[])[' ', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries)).Distinct(StringComparer.Ordinal);
+                .SelectMany(t => t.Split(Leerraum, StringSplitOptions.RemoveEmptyEntries)).Distinct(StringComparer.Ordinal);
             _laengstes = l = ((float)AppStil.Faktor, woerter.Select(w => schrift.GetStringSize(w, HorizontalAlignment.Left, -1, AppStil.Normal).X).DefaultIfEmpty(0).Max());
         }
         // Rand der Seite, Karte, Zeile und Farbstreifen
