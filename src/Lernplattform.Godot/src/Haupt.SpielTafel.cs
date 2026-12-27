@@ -3,6 +3,8 @@ using Lernplattform.GodotTeil;
 using Lernplattform.GodotTeil.TafelModell;
 using M = Lernplattform.GodotTeil.TafelModell;
 
+using KastenFeld = Lernplattform.GodotSpiel.Kasten;
+
 namespace Lernplattform.GodotSpiel;
 
 /// <summary>
@@ -69,6 +71,8 @@ public partial class Haupt
         };
         _spielTafel = new Tafel(_tafelSitzung, TafelVerlassen, LernWege());
         _spielTafel.Gezeichnet += () => _tafelNeuZeichnen = true;
+        // Patch 2a (GU-45ax): Tafel „Controller“ speichert ueber den Wunsch an die App
+        _spielTafel.ControllerSpeichern = ControllerSpeichern;
         if (kern.Spiel is { } spiel)
         {
             // A 1.67.0 (GU-45b Punkt 1): Knoepfe des Fahrplans (Zug, Paket laden, suchen) zuerst, alles andere wie bisher die Tafel
@@ -138,6 +142,7 @@ public partial class Haupt
         }
         KurzhinweisTakt(dt);
         TafelSchrittTakt(dt);
+        _spielTafel?.ControllerTakt(Time.GetTicksMsec() / 1000.0);
         // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
         StartmessungTakt();
         KnopfZeitTakt();
@@ -208,6 +213,8 @@ public partial class Haupt
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             SizeFlagsVertical = Godot.Control.SizeFlags.ExpandFill,
+            // Patch 2a (SL 631): das mit dem Controller gewaehlte Feld rollt ins Bild
+            FollowFocus = true,
         };
         LeisteStil(_tafelRolle);
         _tafelRolle.GetVScrollBar().VisibilityChanged += () => { if (_spaltenRand is { } r) { MitteSetzen(r); } };
@@ -276,6 +283,9 @@ public partial class Haupt
             return;
         }
         ((ColorRect)_tafelWurzel!.GetNode("Hinten")).Color = TafelFarbe("bg");
+        // Patch 2a (SL 631): sichtbare Wahl (Controller/Tastatur) merken und nach dem Neubau an dieselbe Stelle setzen
+        KastenFeld.WahlFarbe = TafelFarbe("accent");
+        var wahl = TafelWahlStelle();
         var s = TafelMassstab;
         SchriftSetzen(_tafelKrumen!, 11, "muted", true);
         _tafelKrumen!.Text = t.KrumenText;
@@ -318,6 +328,44 @@ public partial class Haupt
         }
         // nach dem Anordnen die Stelle im Bildlauf wieder setzen (gleiche Seite, neuer Stand)
         Callable.From(() => _tafelRolle.ScrollVertical = stelle).CallDeferred();
+        if (wahl.Stelle >= 0)
+        {
+            Callable.From(() => TafelWahlSetzen(wahl)).CallDeferred();
+        }
+    }
+
+    /// <summary>Waehlbare Felder unter <paramref name="wurzel"/> in Reihenfolge (ohne Felder, die gerade verschwinden).</summary>
+    private static List<KastenFeld> TafelWaehlbar(Godot.Node? wurzel) =>
+        wurzel is null ? [] : [.. Nachfahren(wurzel).OfType<KastenFeld>().Where(k => k.Klick is not null && !k.IsQueuedForDeletion())];
+
+    /// <summary>Waehlbare Felder im Kopf (fest oben, z. B. „Zurück“): alle der Tafel ausser denen im Bildlauf.</summary>
+    private List<KastenFeld> TafelWaehlbarKopf()
+    {
+        var spalte = TafelWaehlbar(_tafelRolle).ToHashSet();
+        return [.. TafelWaehlbar(_tafelWurzel).Where(k => !spalte.Contains(k))];
+    }
+
+    /// <summary>
+    /// Stelle der sichtbaren Wahl (Controller/Tastatur): getrennt nach Kopf und Bildlauf gezaehlt, weil beim Neuzeichnen Kopf und
+    /// Spalte neu entstehen und eine gemeinsame Zaehlung sich dabei verschiebt (Fund GU-85-Bilder: Wahl sprang auf „Zurück“).
+    /// </summary>
+    private (bool Kopf, int Stelle) TafelWahlStelle()
+    {
+        var spalte = TafelWaehlbar(_tafelRolle).FindIndex(k => k.HasFocus(true));
+        return spalte >= 0 ? (false, spalte) : (true, TafelWaehlbarKopf().FindIndex(k => k.HasFocus(true)));
+    }
+
+    private void TafelWahlSetzen((bool Kopf, int Stelle) wahl)
+    {
+        var alle = wahl.Kopf ? TafelWaehlbarKopf() : TafelWaehlbar(_tafelRolle);
+        if (alle.Count > 0 && _tafelRolle is { } rolle)
+        {
+            // Bildlauf bleibt, wo er war (eben neu gesetzt): Folgen erst nach dem Setzen wieder an, sonst rechnet die Rolle mit der
+            // noch nicht angeordneten neuen Spalte und springt ans Ende (Fund GU-85-Bilder)
+            rolle.FollowFocus = false;
+            alle[Math.Min(wahl.Stelle, alle.Count - 1)].GrabFocus();
+            Callable.From(() => rolle.FollowFocus = true).CallDeferred();
+        }
     }
 
     /// <summary>Nach einer Bedienung (Klick in der Tafel): Modell neu lesen und zeichnen (wie render()).</summary>

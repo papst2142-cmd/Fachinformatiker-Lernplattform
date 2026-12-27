@@ -1,6 +1,7 @@
 using System.Globalization;
 using Godot;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -35,6 +36,22 @@ public partial class Haupt
     }
 
     private static bool AusApp => AustauschOrdner() is not null;
+
+    /// <summary>A 1.67.4 (EE-W7): Ordner des Austauschs, wenn die App die Lern-Probe wuenscht (Uebergabe lern_probe), sonst null.</summary>
+    internal static string? LernProbeOrdner() =>
+        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0 }
+            ? ordner : null;
+
+    /// <summary>A 1.67.4 (EE-W7): Farbwelt der App fuer die Lern-Probe ("darstellung|grundfarbe|hintergrund") oder null.</summary>
+    internal static string? LernProbeFarbwelt() =>
+        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe: { Length: > 0 } f }
+            ? f : null;
+
+    /// <summary>EE-W14: die App wuenscht gleich die Arkade-Liste (Uebergabe arkade zusammen mit lern_probe).</summary>
+    internal static bool ArkadeAusApp() =>
+        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0, Arkade: true };
+
+    private static bool LernProbeGewuenscht() => LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart");
 
     private Uebergabe? _uebergabe;
     private GrafikwegStand? _grafikweg;
@@ -84,7 +101,7 @@ public partial class Haupt
             // GP-50 Fund 2: laeuft schon ein Godot-Teil mit diesem Austausch (zweiter Druck, waehrend der erste noch startete),
             // beendet sich dieser zweite sofort: nie zwei Messungen nebeneinander, nichts wird geschrieben
             GD.Print("AUSTAUSCH zweiter_start beendet (es laeuft schon ein Godot-Teil)");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
             return true;
         }
         _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
@@ -139,7 +156,7 @@ public partial class Haupt
                     return true;
                 }
                 OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
                 return true;
             case GrafikwegTun.Messen:
                 _messPhase = 0;
@@ -437,7 +454,7 @@ public partial class Haupt
     private void Zurueck()
     {
         AustauschEnde("zurueck");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     private bool _endeGeschrieben;
@@ -484,7 +501,7 @@ public partial class Haupt
     {
         _lernWeg = weg;
         AustauschEnde("lernen");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>Die Wege der Tafel in den Lernteil (wie <c>SpielWege</c> der App), fuer die Tafel des Godot-Teils.</summary>
@@ -509,12 +526,13 @@ public partial class Haupt
             }
             TonEnde();
             AustauschEnde("zurueck");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
         else if (what == NotificationWMCloseRequest)
         {
             TonEnde();
             AustauschEnde("fenster");
+            GodotEnde.Beenden(GetTree());
         }
         else if (what == NotificationApplicationPaused || what == NotificationApplicationResumed)
         {
@@ -525,8 +543,14 @@ public partial class Haupt
                 FingerAlleLos(Eingabemessung.Grund.Fokus); // A 1.67.2 (GU-45al)
             }
         }
+        else if (what == NotificationApplicationFocusIn)
+        {
+            _padFokusWeg = false;
+        }
         else if (what == NotificationApplicationFocusOut)
         {
+            // Patch 2a (SL 631): ohne Fokus zaehlt der Controller nicht (wie die Tastatur), gehaltene Knoepfe erst nach neuem Druck
+            _padFokusWeg = !EingabeOhneLoesung;
             GehTastenLoslassen();
             // A 1.67.2 (GU-45al): auch Finger und Sticks (eine Systemgeste nimmt den Fokus mitten im Druck, ihr Loslassen kommt nie)
             FingerAlleLos(Eingabemessung.Grund.Fokus);

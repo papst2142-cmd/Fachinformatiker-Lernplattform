@@ -37,6 +37,8 @@ public partial class App : Application
         Programm.Diagnosedienst.Starten(Programm.Zustand.Werte);
         // Phase 8 W8: Tastenbelegung, Toene und Vollbild aus den Einstellungen
         Core.Spiel.Probe.Tastenbelegung.Aktuell = Core.Spiel.Probe.Tastenbelegung.Lesen(Programm.Zustand.Werte);
+        // Patch 2a (Weisung GU-45ax): ein liegengebliebener Wunsch des Spiels (Absturz, vom System beendet) zuerst uebernehmen
+        Lernplattform.Spiel.ControllerUebernahme.Ausfuehren();
         Core.Spiel.Gehbedienung.AntippenAn = Core.Spiel.Gehbedienung.Lesen(Programm.Zustand.Werte);
         Core.Spiel.Umsehbedienung.Uebernehmen(Programm.Zustand.Werte);
         Core.Spiel.Ichwackeln.Uebernehmen(Programm.Zustand.Werte);

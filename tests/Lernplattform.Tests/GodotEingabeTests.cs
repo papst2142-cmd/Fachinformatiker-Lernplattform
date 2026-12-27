@@ -186,11 +186,12 @@ public sealed class GodotEingabeTests
     }
 
     [Fact]
-    public void GodotBericht_AlleDurchsichtWegeUndEingabe_Passen()
+    public void GodotBericht_GrosserKopfUndEingabe_Passen()
     {
-        // fester Kopf wie am Lenovo 23.12.2026 (rund 25 KB Wege mit Streuung): alles steht drin, nichts gekuerzt
+        // fester Kopf so gross wie am Lenovo 23.12.2026 (rund 25 KB, damals Durchsicht-Wege; seit A 1.67.9 Zeitbuch, Eingabe,
+        // Monitore): alles steht drin, nichts gekuerzt
         var wege = Kopfzeilen(25_000).Split('\n');
-        var log = new GodotBildLog { DurchWegeZeilen = wege, EingabeZeilen = new Eingabemessung().Zeilen(0) };
+        var log = new GodotBildLog { ZeitbuchZeilen = wege, EingabeZeilen = new Eingabemessung().Zeilen(0) };
         var text = log.Text();
         Assert.True(Encoding.UTF8.GetByteCount(text) <= GodotBildLog.DateiMax);
         Assert.Contains(wege[^1], text, StringComparison.Ordinal);

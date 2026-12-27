@@ -228,7 +228,7 @@ Lernplattform.Grundlagen  ←  Lernplattform.Engine  ←  Lernplattform.Core  �
    Werte dorthin weiter (gleiche Werte). Eine neue Regel = neues Mitglied in `ISpielRegeln`, Umsetzung in
    `Core/Spiel/SpielKernRegeln.cs` (nur weiterreichen).
 3. **Projekt** `src/Lernplattform.Engine` (`Spiel/Probe`, `Stadtbau`). Was die Engine an das Spiel bindet, blieb im
-   Spiel-Kern: `StadtSpiel`, `HinweisWahl`, `Tastenbelegung`, `Stadtbau/StadtbauSpiel.cs` (Probestand, Stadt aus Fassung,
+   Spiel-Kern: `StadtSpiel`, `HinweisWahl`, `Tastenbelegung`, `Controllerbelegung`, `Controllerwunsch` (GU-45ax), `Stadtbau/StadtbauSpiel.cs` (Probestand, Stadt aus Fassung,
    bewegte Teile der Grenzen).
 4. **Zeichnen** liegt in `src/Lernplattform.GodotEngine` (Godot), nicht in der Engine.
 

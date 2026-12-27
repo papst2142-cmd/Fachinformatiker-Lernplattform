@@ -46,4 +46,83 @@
     <!-- Umstieg Godot (GU-02, Luecke L3): dieselben Toene wie die App (CC0, toene.json), gelesen von TonGodot.Lesen -->
     <EmbeddedResource Include="..\Lernplattform.App\Assets\Toene\*.*" LogicalName="toene/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
+  <!-- Oberflaechen-Probe EE-W3 F1: Lerninhalte auf dem Weg der App (Lernen/LernDaten.cs). Beim Bauen entstehen dieselben Teile wie
+       beim Bauen der App (LernenTeile.targets, Teiler werkzeuge/bau/LernenTeile.cs: Lern-Listen geteilt und an den Paket-Stellen
+       geschnitten, bisherige Listen an den FISI-Stellen geschnitten), aber unter eigenem Namen lernprobe/... im Programm; die ganzen
+       inhalte/ des Spiels bleiben unveraendert. LernenTeile.targets selbst wird nicht eingebunden (es ersetzt inhalte/). -->
+  <UsingTask TaskName="Lernplattform.Bau.LernenTeileBauen" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Quelle ParameterType="System.String" Required="true" />
+      <Ziel ParameterType="System.String" Required="true" />
+      <NurImPaket ParameterType="System.String" Required="false" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)../../werkzeuge/bau/LernenTeile.cs" />
+    </Task>
+  </UsingTask>
+  <UsingTask TaskName="Lernplattform.Bau.BisherSchneidenBauen" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Quelle ParameterType="System.String" Required="true" />
+      <Stellen ParameterType="System.String" Required="true" />
+      <Ziel ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)../../werkzeuge/bau/LernenTeile.cs" />
+    </Task>
+  </UsingTask>
+  <ItemGroup>
+    <LernprobeQuellen Include="..\..\inhalte_csharp\lernen\*.json" />
+    <LernprobeBisher Include="..\..\inhalte\karteikarten.json;..\..\inhalte\quizfragen.json;..\..\inhalte\szenarien_ap2.json;..\..\inhalte\projektarbeiten.json;..\..\inhalte\fachgespraech.json" />
+    <!-- wie Lernplattform.App.csproj: die ganzen Lern-Listen kommen geschnitten (unten), die Uebungsaufgaben B1/B2 nur im Paket -->
+    <EmbeddedResource Include="..\..\inhalte_csharp\lernen\*.json" Exclude="..\..\inhalte_csharp\lernen\karteikarten.json;..\..\inhalte_csharp\lernen\quizfragen.json;..\..\inhalte_csharp\lernen\szenarien_ap2.json;..\..\inhalte_csharp\lernen\projektarbeiten.json;..\..\inhalte_csharp\lernen\fachgespraech.json;..\..\inhalte_csharp\lernen\pruefungssaetze.json;..\..\inhalte_csharp\lernen\uebungsaufgaben_2026_*_b?.json" LogicalName="lernprobe/lernen/%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+  </ItemGroup>
+  <Target Name="LernprobeZiel">
+    <PropertyGroup>
+      <LernprobeZiel>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(IntermediateOutputPath), lernprobe))</LernprobeZiel>
+    </PropertyGroup>
+  </Target>
+  <Target Name="LernprobeTeilen" BeforeTargets="BeforeBuild" DependsOnTargets="LernprobeZiel"
+          Inputs="@(LernprobeQuellen);@(LernprobeBisher);..\..\werkzeuge\bau\bisher_si_stellen.json;..\..\werkzeuge\bau\LernenTeile.cs"
+          Outputs="$(LernprobeZiel)teile.json;$(LernprobeZiel)ganz/quizfragen.json;$(LernprobeZiel)bisher/quizfragen.json">
+    <Lernplattform.Bau.LernenTeileBauen Quelle="$(MSBuildProjectDirectory)/../../inhalte_csharp/lernen/" Ziel="$(LernprobeZiel)" NurImPaket="ae;dpa;dv;si" />
+    <Lernplattform.Bau.BisherSchneidenBauen Quelle="$(MSBuildProjectDirectory)/../../inhalte/" Stellen="$(MSBuildProjectDirectory)/../../werkzeuge/bau/bisher_si_stellen.json" Ziel="$(LernprobeZiel)bisher/" />
+  </Target>
+  <Target Name="LernprobeEinbetten" AfterTargets="LernprobeTeilen" BeforeTargets="BeforeBuild" DependsOnTargets="LernprobeZiel">
+    <ItemGroup>
+      <LernprobeTeil Include="$(LernprobeZiel)*.json" />
+      <EmbeddedResource Include="@(LernprobeTeil)" LogicalName="lernprobe/lernen_teile/%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+      <LernprobeGanz Include="$(LernprobeZiel)ganz/*.json" />
+      <EmbeddedResource Include="@(LernprobeGanz)" LogicalName="lernprobe/lernen/%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+      <LernprobeBisherTeil Include="$(LernprobeZiel)bisher/*.json" />
+      <EmbeddedResource Include="@(LernprobeBisherTeil)" LogicalName="lernprobe/inhalte/%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+      <FileWrites Include="@(LernprobeTeil);@(LernprobeGanz);@(LernprobeBisherTeil)" />
+    </ItemGroup>
+  </Target>
+  <!-- Oberflaechenprobe EE-1 (Lauf 6): die eigene Godot-APK des Emulators hatte kein libe_sqlite3.so (DllNotFoundException beim
+       Lesen der Lernstand-Kopie). Ursache: SQLitePCLRaw.lib.e_sqlite3 2.1.13 liefert keine runtimes/android-*; Android bekommt
+       SQLite nur ueber SQLitePCLRaw.lib.e_sqlite3.android (AAR, nur fuer net*-android). Fuer android-x64 nimmt NuGet ueber die
+       RID-Kette android -> linux die glibc-Datei runtimes/linux-x64 (laedt unter Android/bionic nicht). In der echten App kommt
+       die Datei aus dem Avalonia-Teil, deshalb wirkt das hier NUR, wenn der Probe-Workflow OBERFLAECHENPROBE_SQLITE_ANDROID=ja
+       setzt: die linux-Datei wird durch die aus der AAR ersetzt, Godots Export legt jede .so der Publish-Ausgabe nach lib/<abi>. -->
+  <ItemGroup Condition="'$(OBERFLAECHENPROBE_SQLITE_ANDROID)' == 'ja'">
+    <PackageDownload Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="[2.1.13]" />
+  </ItemGroup>
+  <Target Name="OberflaechenprobeSqliteAndroid" AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(OBERFLAECHENPROBE_SQLITE_ANDROID)' == 'ja' and $(RuntimeIdentifier.StartsWith('android-'))">
+    <PropertyGroup>
+      <_EeAbi Condition="'$(RuntimeIdentifier)' == 'android-x64'">x86_64</_EeAbi>
+      <_EeAbi Condition="'$(RuntimeIdentifier)' == 'android-arm64'">arm64-v8a</_EeAbi>
+      <_EeAar>$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3.android/2.1.13/lib/net6.0-android31.0/SQLitePCLRaw.lib.e_sqlite3.android.aar</_EeAar>
+      <_EeZiel>$(IntermediateOutputPath)ee_sqlite/</_EeZiel>
+    </PropertyGroup>
+    <Error Condition="'$(_EeAbi)' == ''" Text="Oberflaechenprobe: unbekannte Android-Kennung $(RuntimeIdentifier)" />
+    <Error Condition="!Exists('$(_EeAar)')" Text="Oberflaechenprobe: $(_EeAar) fehlt" />
+    <Unzip SourceFiles="$(_EeAar)" DestinationFolder="$(_EeZiel)" Include="jni/$(_EeAbi)/libe_sqlite3.so" />
+    <Error Condition="!Exists('$(_EeZiel)jni/$(_EeAbi)/libe_sqlite3.so')" Text="Oberflaechenprobe: libe_sqlite3.so fuer $(_EeAbi) fehlt in der AAR" />
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'libe_sqlite3.so'" />
+      <ResolvedFileToPublish Include="$(_EeZiel)jni/$(_EeAbi)/libe_sqlite3.so" RelativePath="libe_sqlite3.so" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Message Importance="high" Text="OBERFLAECHENPROBE: libe_sqlite3.so ($(_EeAbi)) in die Publish-Ausgabe" />
+  </Target>
 </Project>

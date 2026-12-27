@@ -1,0 +1,69 @@
+{
+ "name": "1-1 Ladedeck", "startX": 2, "startY": 0, "abgrund": -7,
+ "boeden": [
+  {"von": -12, "bis": 24, "y": 0}, {"von": 24, "bis": 27.5, "y": -1.5}, {"von": 27.5, "bis": 44, "y": 0},
+  {"von": 47.5, "bis": 66, "y": 0}, {"von": 71, "bis": 84, "y": 0}, {"von": 90.5, "bis": 100, "y": 0},
+  {"von": 103.5, "bis": 146, "y": 0}, {"von": 150, "bis": 176, "y": 0}, {"von": 176, "bis": 184, "y": 1},
+  {"von": 196, "bis": 222, "y": 0}, {"von": 226, "bis": 252, "y": 0}
+ ],
+ "platten": [
+  {"x": 74.5, "y": 6, "breite": 5}, {"x": 80, "y": 6.8, "breite": 4},
+  {"x": 157, "y": 2, "breite": 3}, {"x": 187.6, "y": 1.6, "breite": 3}, {"x": 192, "y": 2.4, "breite": 3}
+ ],
+ "kisten": [
+  {"x": 13, "y": 0, "breit": 1, "hoch": 1}, {"x": 19, "y": 0, "breit": 2, "hoch": 2}, {"x": 57, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 131, "y": 0, "breit": 1, "hoch": 1}, {"x": 209, "y": 0, "breit": 1, "hoch": 1}, {"x": 210, "y": 0, "breit": 1, "hoch": 2}
+ ],
+ "luefter": [{"x": 68.5, "y": -2, "hoehe": 8.2, "halb": 1.4, "tempo": 9}],
+ "gegner": [
+  {"art": "krabbler", "von": 35, "bis": 41, "y": 0, "schiesst": false},
+  {"art": "krabbler", "von": 93, "bis": 98, "y": 0, "schiesst": false},
+  {"art": "krabbler", "von": 138, "bis": 143, "y": 0},
+  {"art": "auge", "von": 159, "bis": 163, "y": 4.3},
+  {"art": "krabbler", "von": 168, "bis": 173, "y": 0},
+  {"art": "auge", "von": 190, "bis": 193, "y": 6},
+  {"art": "krabbler", "von": 201, "bis": 206, "y": 0},
+  {"art": "krabbler", "von": 213, "bis": 219, "y": 0}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 30, "y": 0},
+  {"art": "karte", "x": 80.6, "y": 6.8},
+  {"art": "truhe", "x": 79.2, "y": 6.8},
+  {"art": "pult", "x": 108, "y": 0},
+  {"art": "ping", "x": 117, "y": 0},
+  {"art": "waffe", "x": 125, "y": 0},
+  {"art": "pult", "x": 179, "y": 1},
+  {"art": "schalter", "x": 238, "y": 0}
+ ],
+ "zellen": [
+  {"x": 7, "y": 0.8, "anzahl": 4, "dx": 1}, {"x": 13.5, "y": 2, "anzahl": 1}, {"x": 19.5, "y": 3, "anzahl": 2, "dx": 1},
+  {"x": 45, "y": 2.4, "anzahl": 3, "dx": 0.8}, {"x": 50, "y": 0.8, "anzahl": 4, "dx": 1}, {"x": 68.5, "y": 1, "anzahl": 5, "dx": 0, "dy": 1.2},
+  {"x": 73, "y": 6.8, "anzahl": 4, "dx": 1}, {"x": 73, "y": 0.8, "anzahl": 5, "dx": 1}, {"x": 86.2, "y": 3.6, "anzahl": 3, "dx": 1},
+  {"x": 101, "y": 2.4, "anzahl": 2, "dx": 1}, {"x": 147, "y": 2.4, "anzahl": 3, "dx": 0.8}, {"x": 156, "y": 2.8, "anzahl": 3, "dx": 1},
+  {"x": 187, "y": 2.6, "anzahl": 2, "dx": 1}, {"x": 191.5, "y": 3.4, "anzahl": 2, "dx": 1}, {"x": 223, "y": 2.4, "anzahl": 3, "dx": 0.8},
+  {"x": 229, "y": 0.8, "anzahl": 6, "dx": 1}
+ ],
+ "schilder": [
+  {"x": 74.9, "y": 6, "breite": 3.8, "zeilen": [{"text": "Truhe öffnen", "tasten": ["handeln"]}]},
+  {"x": 108, "y": 0, "breite": 3.6, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 179, "y": 1, "breite": 3.6, "zeilen": [{"text": "Licht an", "tasten": ["handeln"]}]},
+  {"x": 234.4, "y": 0, "breite": 5.2, "zeilen": [{"text": "Hauptschalter", "tasten": ["handeln"]}]},
+  {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Starte die Station neu!"}, {"text": "Pause", "tasten": ["arkade_pause"]}]},
+  {"x": 3.2, "y": 0, "breite": 4.6, "zeilen": [{"text": "Laufen", "tasten": ["geh_links", "geh_rechts"]}]},
+  {"x": 8.6, "y": 0, "breite": 5.0, "zeilen": [{"text": "Springen", "tasten": ["springen"], "klein": "Länger drücken: höher springen"}]},
+  {"x": 30.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Licht an", "tasten": ["handeln"], "klein": "Ohne Herzen geht es hier weiter"}]},
+  {"x": 37.4, "y": 0, "breite": 4.6, "zeilen": [{"text": "Auf den Kopf springen", "klein": "schaltet Krabbler sofort ab"}]},
+  {"x": 62.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Lüfter", "klein": "Er trägt dich nach oben."}]},
+  {"x": 80.6, "y": 0, "breite": 5.6, "zeilen": [{"text": "Doppelsprung", "tasten": ["springen"], "klein": "In der Luft noch einmal drücken"}]},
+  {"x": 80, "y": 6.8, "breite": 6.0, "nach": "karte", "zeilen": [{"text": "Notiz der Besatzung", "klein": "„Nachtweih schraubt nachts an etwas."}, {"text": "", "klein": "Wir sollen nicht fragen.“"}]},
+  {"x": 116.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Kiste öffnen", "tasten": ["handeln"]}]},
+  {"x": 124.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Schießen", "tasten": ["arkade_schiessen"], "klein": "Halten: die Munition geht nie aus"}, {"text": "Zielen", "tasten": ["maus_zielen"]}]},
+  {"x": 134.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Orange = Schuss kommt", "klein": "Spring darüber oder weiche aus."}]}
+ ],
+ "sprueche": [
+  {"wer": "Dr. Nachtweih", "text": "Wer hat da mein Licht angemacht? Der Fehler sitzt wohl wieder vor dem Bildschirm.", "dauer": 5, "nach": "pult1", "holo": 34.2},
+  {"wer": "Ping", "text": "Hallo! Ich bin Ping. Zwei Schüsse fange ich für dich ab, dann muss ich kurz laden.", "dauer": 5, "nach": "ping"},
+  {"wer": "Ping", "text": "Ein Wächterauge! Es zielt dorthin, wo du gerade stehst. Bleib in Bewegung.", "dauer": 4, "x": 150.5},
+  {"wer": "Ping", "text": "Da vorn ist der Hauptschalter!", "dauer": 3, "x": 228}
+ ]
+}

@@ -65,7 +65,7 @@ public partial class Ansicht : StadtBild
                 // Emulator-Probe B2 (Teil T7): dieselbe Datei in einem neuen Prozess frisch von der Platte gelesen, dann zu
                 FingerMelden("gelesen " + Baeume(gelesen));
                 AustauschEnde("zaehlen");
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
             }
         }
         else if (Wert("--fassung") is { } n)
@@ -235,6 +235,8 @@ public partial class Ansicht : StadtBild
 
     public override void _Process(double delta)
     {
+        // Patch 2 Teil 1 (Weisung GU-45av): Godot-Monitore, hoechstens alle 10 s gelesen (Ansicht.Monitore.cs)
+        MonitoreSchritt();
         if (NochAmRechnen())
         {
             return;

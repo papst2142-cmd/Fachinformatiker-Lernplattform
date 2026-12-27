@@ -27,6 +27,10 @@ vorbereiten() {
   mkdir -p "$p/src/Logik" "$p/arkade"
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
   cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
+  # Weisung EE-W16: Programmende nur ueber GodotEnde (wie in der App), dazu seine drei Hilfsklassen
+  mkdir -p "$p/src/GodotEngine/Logik"
+  cp "$WURZEL/src/Lernplattform.GodotEngine/GodotEnde.cs" "$p/src/GodotEngine/"
+  cp "$WURZEL/src/Lernplattform.GodotEngine/Logik/"{SchlangenStand,TonWarten,EndeBlocker}.cs "$p/src/GodotEngine/Logik/"
   cp -r "$WURZEL/arkade/$KENNUNG" "$p/arkade/"
   # Figur der Stadt (Mann) unveraendert fuer den Wirt; paket.py laesst alles ausserhalb von arkade/<kennung> weg
   local q=$WURZEL/src/Lernplattform.Godot

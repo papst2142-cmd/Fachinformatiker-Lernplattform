@@ -74,21 +74,21 @@ public sealed class GodotNachwaermenTests
     }
 
     /// <summary>
-    /// A 1.66.1 (Weisung GU-28 Punkt 1a, Lenovo: Steher beim ersten durchsichtigen Haus): auf Geraeten mit Vorpass der Durchsicht jedes
-    /// Programm einmal bei 100 % neben einem Begleiter mit Durchsicht-Variante (Godot legt so die Tiefen-Fassung an), auch die Programme
-    /// der uebrigen Szene (Leute mit eigenen Daten je Stueck), erst wenn alles Bewegte gebaut ist; Gegenprobe --ohne-nachwaermen-vorpass.
+    /// A 1.67.9 (Weisung GU-45br): die Durchsicht-Variante ohne discard liegt in Godots Durchgang fuer Durchsichtiges und hat keine
+    /// Vorpass-Zeile; das Nachwaermen der Tiefen-Fassungen (A 1.66.1, GU-28 Punkt 1a, mit Begleiter) und der Wege ist entfallen.
+    /// Die Durchsicht-Variante selbst wird weiter bei 100 % nachgewaermt; erst wenn alles Bewegte gebaut ist.
     /// </summary>
     [Fact]
-    public void Nachwaermen_VorpassGeraete_JedesProgrammMitBegleiter()
+    public void Nachwaermen_DurchsichtBei100_OhneTiefenFassungen()
     {
         var n = Lesen(Ordner + "Haupt.Nachwaermen.cs");
-        Assert.Contains("var vorpass = !Arg(\"--ohne-durchsicht\") && !Arg(\"--ohne-nachwaermen-vorpass\") && VorpassFuerDurchsicht() && _durchJeQuelle.Count > 0;", n, StringComparison.Ordinal);
-        Assert.Contains("JedesProgramm(1f);", n, StringComparison.Ordinal);
-        Assert.Contains("MaterialOverride = _durchJeQuelle.Values.First(),", n, StringComparison.Ordinal);
+        Assert.Contains("_nachwaermListe.Add((d, NachwaermArt.Netz, 1f));", n, StringComparison.Ordinal);
+        Assert.DoesNotContain("VorpassFuerDurchsicht", n, StringComparison.Ordinal);
+        Assert.DoesNotContain("_nachwaermBegleiter", n, StringComparison.Ordinal);
+        Assert.DoesNotContain("JedesProgramm(1f);", n, StringComparison.Ordinal);
         Assert.Contains("SzeneMaterialien(this, Fremd);", n, StringComparison.Ordinal);
         Assert.Contains("UseCustomData = daten, UseColors = daten", n, StringComparison.Ordinal);
         Assert.Contains("if (_nachwaermNr < 0 && _bewegtAufbau < BewegtTeile)", n, StringComparison.Ordinal);
-        Assert.Contains("_nachwaermBegleiter?.QueueFree();", n, StringComparison.Ordinal);
     }
 
     /// <summary>A 1.66.1 (GU-28 Punkt 3): Start-Test-Schritt "Durchsicht" mit Grenzen, Runde wie am Lenovo und Gegenproben.</summary>
@@ -107,9 +107,11 @@ public sealed class GodotNachwaermenTests
         var s = Lesen("werkzeuge/godot/startmessung.sh");
         Assert.Contains("printf '[rendering]\\n\\ndriver/depth_prepass/enable=false\\n' > \"$p/override.cfg\"", s, StringComparison.Ordinal);
         Assert.Contains("mali durchsicht_mali --durchsicht-abstand\n", s, StringComparison.Ordinal);
-        Assert.Contains("mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass", s, StringComparison.Ordinal);
+        Assert.Contains("mali durchsicht_mali_gegenprobe --ohne-nachwaermen\n", s, StringComparison.Ordinal);
+        Assert.Contains("mali durchsicht_mali_discard --durch-discard\n", s, StringComparison.Ordinal);
+        Assert.Contains("grep -aqE \"^DURCHSICHT Weg ohne discard .*Treiber opengl3.*Vorpass aus\" \"$aus/$f.log\"", s, StringComparison.Ordinal);
         Assert.Contains("for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do", s, StringComparison.Ordinal);
-        Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\" \"Grenze: Durchsicht Wegwechsel\"; do", s, StringComparison.Ordinal);
+        Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\"; do", s, StringComparison.Ordinal);
         Assert.Contains("grep -q \"Grenze: Durchsicht erstes Bild\" \"$aus/durchsicht_mali_gegenprobe.txt\"", s, StringComparison.Ordinal);
     }
 

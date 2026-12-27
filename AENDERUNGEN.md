@@ -1,5 +1,59 @@
 # Änderungen
 
+## A 1.67.9
+Verbesserung: das Durchsehen durch Häuser ist neu gebaut, die Messungen dafür sind wieder entfernt.
+
+- Steht ein Haus zwischen Kamera und Spielfigur, wird es wie bisher gitterartig durchsichtig. Das Gitter sieht genauso aus wie vorher, wird aber auf eine andere Art gezeichnet: die Grafik rechnet das Haus jetzt so, wie es die Spiel-Engine Godot für Durchsichtiges vorsieht, statt einzelne Bildpunkte wegzuwerfen. Das soll Tablets und Handys mit schwächerer Grafik beim Durchsehen weniger ausbremsen.
+- Die zusätzlichen Messungen der Version A 1.67.8 (Grafik-Zeit je Bild, wechselnde Zeichenarten beim Durchsehen, die Anzeige „Messung Durchsicht“ oben im Bild) sind entfernt. Sie haben das Spiel selbst gebremst.
+- Ohne Durchsicht läuft das Spiel damit wieder wie in A 1.67.7.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.67.8
+Messversion: das Spiel misst jetzt genauer, was das Durchsehen durch Häuser auf dem Tablet kostet.
+
+- Auf Handy und Tablet misst das Spiel zusätzlich, wie lange die Grafik selbst für jedes Bild braucht. Bisher war dort nur die Arbeit des Prozessors messbar.
+- Für jedes Durchsehen vergleicht die Messung jetzt mit den Sekunden kurz davor am selben Ort, ohne Durchsicht. So zeigt sich ehrlich, wie viel das Durchsehen allein kostet.
+- Im Spiel ändert sich nichts Sichtbares; die Messung bremst das Spiel nicht.
+- So hilfst du bei der Messung am Tablet: Spiel starten und ein bis zwei Minuten draußen spielen. Dabei mehrmals zu einem Haus gehen und hinsehen, bis oben „Messung Durchsicht AN“ steht, etwa 10 Sekunden stehen bleiben, dann wegsehen, bis „AUS“ steht. Danach zurück zur Lernplattform und „Bericht senden“.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.67.7
+Fehlerbehebung: Spiel und Stadtbau beenden sich wieder zuverlässig.
+
+- Unter Windows und Linux blieb das Spiel manchmal hängen, wenn man es kurz nach dem Start schloss (über das X des Fensters oder „Zurück zur App“): das Fenster blieb stehen und das Programm lief im Hintergrund weiter. Grund war ein Fehler in der Spiel-Engine Godot, wenn die Grafikkarte noch Vorarbeit erledigte. Spiel und Stadtbau warten jetzt kurz, bis diese Vorarbeit fertig ist, und beenden sich dann sauber.
+- Zusätzlich räumt das Programm vor dem Beenden seinen Speicher auf, damit es beim Schließen nicht abstürzen kann.
+- Das Beenden dauert dadurch höchstens einen kaum merklichen Augenblick länger.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.67.6
+Messversion: die Probe des künftigen Lernteils lässt sich jetzt sicher wieder verlassen, und ihre Messwerte gehen nicht mehr verloren.
+
+- Oben rechts auf jeder Seite der Probe steht der Knopf „Zurück zur App“. Ein Druck beendet die Probe, und die gewohnte App ist sofort wieder da.
+- „Programm beenden“ in der Seitenleiste der Probe beendet sie ebenso.
+- „← Zurück“ oben und die Zurück-Geste gehen wie in der App eine Seite zurück; auf dem Startbildschirm „Lernen | Spielen“ beenden sie die Probe.
+- Die Probe sichert ihre Messwerte schon während der Benutzung alle paar Sekunden. Auch wenn sie einmal hart beendet werden muss, stehen Startzeiten, Bilder je Sekunde und die Bildzeiten beim Scrollen danach in „Bericht senden“.
+- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
+
+## A 1.67.5
+Neu im Spiel: Steuern mit einem Controller (Gamepad), frei belegbar.
+
+- Ein angesteckter Controller (zum Beispiel für Xbox oder PlayStation) steuert jetzt das Spiel: der linke Stick lässt die Figur gehen, der rechte bewegt die Kamera. Die Sticks lassen sich tauschen.
+- Ab Werk belegt: A = Handlung hier (Tür, Bus, Gegenstand), B = Zurück, X = Springen, Y = Hinweis, Schulter links und rechts = drehen, Start = Aufträge öffnen, Abzug links = näher heran, Abzug rechts = weiter weg, linken Stick drücken = ducken und wieder aufstehen, rechten Stick drücken = Ich-Sicht ein und aus.
+- Jeden Knopf kannst du selbst belegen: in der Übersicht des Spiels unter „Steuerung“ auf „Controller belegen“, bei einer Aufgabe „Belegen“ wählen und den gewünschten Knopf drücken. „Zurücksetzen“ stellt die Belegung ab Werk wieder her. Die Seite lässt sich auch mit dem Controller bedienen (Steuerkreuz wählt, A drückt, B geht zurück).
+- In den Optionen der Lernplattform steht unter der Tastenbelegung, wie der Controller gerade belegt ist, mit einem Knopf zum Zurücksetzen.
+- Lässt das Spiel den Fokus los, öffnet sich das Handy oder wird der Controller abgezogen, bleibt kein Knopf „hängen“.
+- „Bericht senden“ misst jetzt zusätzlich, wie viel Arbeit das Bild kostet. Die Messung beim Durchsehen durch Häuser bleibt: die kleine Anzeige oben im Bild zeigt weiter, welche Zeichenart gerade läuft.
+- So hilfst du bei der Messung am Tablet: Spiel starten, draußen zu einem Haus gehen und hinsehen, bis oben „Messung Durchsicht AN“ steht, etwa 10 Sekunden stehen bleiben, dann wegsehen, bis „AUS“ steht. Das wiederholen, bis die Anzeige jeden Weg (zum Beispiel „von 5“) mindestens zwei Mal gezeigt hat. Ist ein Controller da: anstecken, gehen, umsehen und in „Controller belegen“ einen Knopf umbelegen und ausprobieren. Danach zurück zur Lernplattform und „Bericht senden“.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.67.4
+Messversion: eine Probe des Lernteils, wie er künftig aussehen soll, zum Ausprobieren auf dem eigenen Gerät.
+
+- Unter „Optionen“ → „Grafik“ gibt es den neuen Knopf „Probe: Lernen in Godot (Messung)“. Er öffnet einen Startbildschirm „Lernen | Spielen“ und von dort die Prüfungsfragen, wie sie künftig gezeigt werden, mit einem Feld für eine eigene Antwort.
+- Die Probe liest deinen Lernstand nur und speichert nichts. Mit der Zurück-Taste endest du sie; Startzeiten und Bilder je Sekunde stehen danach in „Bericht senden“.
+- Ausgewählte Antworten zeigen in der Probe die Systemfarbe deines Geräts, wie die App.
+- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
+
 ## A 1.67.3
 Kleine Fehlerbehebung im gemeinsamen Teil mit dem Stadtbau-Werkzeug.
 
