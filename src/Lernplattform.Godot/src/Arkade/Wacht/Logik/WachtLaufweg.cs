@@ -20,6 +20,12 @@ public sealed class WachtLaufweg
     /// <summary>Radius des Helden wie in <c>daten/wacht_zahlen.json</c> (der Generator kennt die Zahlen nicht; ein Test haelt beide gleich).</summary>
     public const float HeldRadius = 0.36f;
 
+    /// <summary>
+    /// So viel breiter als der Held muss jeder Weg auf jeder Seite sein (Meter). Fund des Durchspielers: zwischen Saeule und Podest blieb ein Spalt von
+    /// 2 cm, rechnerisch frei, aber dort bleibt man mit Maus wie Stick haengen.
+    /// </summary>
+    public const float Luft = 0.1f;
+
     private readonly WachtRaum _raum;
     private readonly float _radius;
     private readonly HashSet<(int X, int Y)> _erreicht = [];
@@ -67,7 +73,8 @@ public sealed class WachtLaufweg
     private static Vector2 Mitte((int X, int Y) z) => new((z.X + 0.5f) * Feld, (z.Y + 0.5f) * Feld);
 
     /// <summary>Liegt ein erreichter Punkt hoechstens <paramref name="nah"/> Meter von <paramref name="ziel"/>?</summary>
-    public bool Erreicht(Vector2 ziel, float nah)
+    /// <param name="gleicheHoehe">nur von derselben Ebene aus (Truhe auf dem Podest)</param>
+    public bool Erreicht(Vector2 ziel, float nah, bool gleicheHoehe = false)
     {
         var r = (int)MathF.Ceiling(nah / Feld) + 1;
         var m = Zelle(ziel);
@@ -75,7 +82,7 @@ public sealed class WachtLaufweg
         {
             for (var y = m.Y - r; y <= m.Y + r; y++)
             {
-                if (_erreicht.Contains((x, y)) && Vector2.Distance(Mitte((x, y)), ziel) <= Math.Max(nah, Feld * 0.75f)) { return true; }
+                if (_erreicht.Contains((x, y)) && Vector2.Distance(Mitte((x, y)), ziel) <= Math.Max(nah, Feld * 0.75f) && (!gleicheHoehe || _raum.GleicheHoehe(Mitte((x, y)), ziel))) { return true; }
             }
         }
         return false;
@@ -83,7 +90,7 @@ public sealed class WachtLaufweg
 
     /// <summary>
     /// Was in einem Raum erreichbar sein muss und wie nah (Weisung ARK-81 L1): jede Tuer, die Treppe hinab, das Wachfeuer, jede Truhe, jeder
-    /// Schnipsel und der Platz des Bosses. Leer = alles erreichbar; sonst je fehlendem Ziel eine Zeile.
+    /// Schnipsel, jeder Gegner und der Platz des Bosses. Leer = alles erreichbar; sonst je fehlendem Ziel eine Zeile.
     /// </summary>
     public static IReadOnlyList<string> Fehlt(WachtPlan p, float radius, bool vomPodestSpringen = false)
     {
@@ -99,10 +106,12 @@ public sealed class WachtLaufweg
             foreach (var d in raum.Dinge.Where(d => d.Teil is "truhe" or "schnipsel" or "wachfeuer"))
             {
                 var nah = d.Teil == "wachfeuer" ? WachtWelt.FeuerNah : WachtWelt.DingNah + d.Radius;
-                if (!weg.Erreicht(WachtRaum.Punkt(d.Ort), nah)) { fehlt.Add($"{d.Teil} bei {d.Ort[0]:0.0}/{d.Ort[1]:0.0} von Tuer {rein}"); }
+                if (!weg.Erreicht(WachtRaum.Punkt(d.Ort), nah, true)) { fehlt.Add($"{d.Teil} bei {d.Ort[0]:0.0}/{d.Ort[1]:0.0} von Tuer {rein}"); }
             }
             if (raum.Abgang is { } a && !weg.Erreicht(WachtRaum.Punkt(a), WachtWelt.TuerNah)) { fehlt.Add($"Treppe hinab von Tuer {rein}"); }
             if (raum.Boss is { } b && !weg.Erreicht(WachtRaum.Punkt(b), 1.6f)) { fehlt.Add($"Boss von Tuer {rein}"); }
+            // jeder Gegner: einer in einer Tasche zwischen Saeule und Mauer waere nie zu erreichen und der Raum nie geraeumt (Fund des Durchspielers)
+            foreach (var g in raum.Gruppen.SelectMany(x => x).Where(g => !weg.Erreicht(WachtRaum.Punkt(g), 0.6f))) { fehlt.Add($"Gegner bei {g[0]:0.0}/{g[1]:0.0} von Tuer {rein}"); }
             // nur von einer Tuer aus messen reicht nicht: alle Tueren sind Eingaenge (man kommt aus jedem Nachbarraum)
         }
         return fehlt;

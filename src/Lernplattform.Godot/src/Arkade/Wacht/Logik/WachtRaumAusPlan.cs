@@ -67,6 +67,9 @@ public sealed partial record WachtRaum
         return Plan.Treppe.Contains((i, j)) ? Podest * Math.Clamp(((j + 1) * WachtPlan.Zelle - p.Y) / WachtPlan.Zelle, 0, 1) : Podest;
     }
 
+    /// <summary>Stehen zwei Punkte auf derselben Ebene (beide oben oder beide unten; die obere Haelfte der Treppe zaehlt zu oben)?</summary>
+    public bool GleicheHoehe(Vector2 a, Vector2 b) => MathF.Abs(Hoehe(a) - Hoehe(b)) < Podest / 2;
+
     /// <summary>
     /// Spielflaeche aus dem Bauplan; der Held kommt durch Tuer <paramref name="eingang"/> herein und steht einen Schritt im Raum. Gegner werden je
     /// Ecke des Raums zu Gruppen (wer einen sieht, weckt die anderen der Gruppe).

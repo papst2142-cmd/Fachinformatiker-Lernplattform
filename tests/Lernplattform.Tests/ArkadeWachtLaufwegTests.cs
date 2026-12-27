@@ -28,7 +28,7 @@ public sealed class ArkadeWachtLaufwegTests
                     foreach (var p in d.Raeume)
                     {
                         raeume++;
-                        fehler.AddRange(WachtLaufweg.Fehlt(p, Zahlen.Held.Radius).Select(f => $"Startzahl {s} Abschnitt {a} Dungeon {n} {p.Signatur}: {f}"));
+                        fehler.AddRange(WachtLaufweg.Fehlt(p, Zahlen.Held.Radius + WachtLaufweg.Luft).Select(f => $"Startzahl {s} Abschnitt {a} Dungeon {n} {p.Signatur}: {f}"));
                     }
                 }
             }

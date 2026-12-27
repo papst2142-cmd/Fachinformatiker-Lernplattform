@@ -37,6 +37,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-truheprobe") is { } truhe) { Truheprobe(truhe); }
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
+        if (Angabe("--wacht-bestenprobe") is { } besten) { Bestenprobe(besten); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
         if (Angabe("--wacht-laufprobe") is { } laufen) { Laufprobe(laufen); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }

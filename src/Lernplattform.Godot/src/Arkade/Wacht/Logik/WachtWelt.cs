@@ -262,7 +262,8 @@ public sealed partial class WachtWelt
         {
             var d = Raum.Dinge[k];
             var weit = Vector2.Distance(Ort, WachtRaum.Punkt(d.Ort));
-            if (weit > DingNah + d.Radius) { _gemeldet.Remove(k); continue; }
+            // eine Truhe auf dem Podest oeffnet nur, wer oben steht (sonst griffe man von unten ueber die Kante, und das Podest haette keinen Zweck)
+            if (weit > DingNah + d.Radius || !Raum.GleicheHoehe(Ort, WachtRaum.Punkt(d.Ort))) { _gemeldet.Remove(k); continue; }
             if (d.Teil == "schnipsel") { _offen.Remove(k); Melden(WachtArt.Schnipsel, Ort, k); continue; }
             var b = WachtBeute.Truhe(WachtZufall.Aus(_startzahlBeute, k, 31), Stufe);
             if (b.Fund is { } f && !Besitz.Aufnehmen(f))
@@ -303,8 +304,47 @@ public sealed partial class WachtWelt
             if (t == _scharf.Length - 1 && Raum.Abgang is not null && BossLebt) { continue; }
             var weit = Vector2.Distance(Ort, Raum.TuerOrt(t));
             if (weit > TuerScharf) { _scharf[t] = true; }
-            else if (_scharf[t] && weit < TuerNah) { _scharf[t] = false; Melden(WachtArt.Tuer, Ort, t); }
+            else if (_scharf[t] && weit < TuerNah && WillHinaus(t)) { _scharf[t] = false; Melden(WachtArt.Tuer, Ort, t); }
         }
+    }
+
+    /// <summary>
+    /// Durch eine Tuer geht nur, wer selbst zu ihr hin laeuft oder rollt. Wer dort kaempft und dabei an die Schwelle gedraengt wird, bleibt im Raum: vorher
+    /// stand er ploetzlich nebenan, und der Kampf begann von vorn (Fund des Durchspielers).
+    /// </summary>
+    private bool WillHinaus(int t)
+    {
+        if (_ziel != 0 || Tun is not (HeldTun.Geht or HeldTun.Weicht)) { return false; }
+        if (t == Raum.Plan!.Tueren.Count) { return true; }
+        // mit einem Ziel im Raum laeuft er an der Tuer vorbei, nur ein Klick auf die Tuer fuehrt hinaus
+        if (_gehZiel is { } z) { return Vector2.Distance(z, Raum.TuerOrt(t)) < TuerScharf; }
+        var (di, dj) = WachtGenerator.Schritt(Raum.Plan.Tueren[t].Seite);
+        var hin = Tun == HeldTun.Weicht ? _ausweichRichtung : _gehRichtung;
+        return Vector2.Dot(hin, new Vector2(di, dj)) > 0.3f;
+    }
+
+    private Vector2 _gehRichtung;
+
+    /// <summary>
+    /// Ein Schritt oder Schubs: nie dorthin, wohin man von hier nicht auf gerader Linie kommt. Beim Schieben gegen eine Saeule sucht
+    /// <see cref="WachtRaum.Herausschieben"/> die naechste freie Stelle, und die lag auch einmal in einer geschlossenen Tasche hinter der Saeule: nach dem
+    /// Bosskampf kam der Held dort nicht mehr heraus (Fund des Durchspielers).
+    /// </summary>
+    private static Vector2 Schieben(WachtRaum raum, Vector2 von, Vector2 nach, float radius)
+    {
+        // die ungenaue 0,015 laesst das Entlanggleiten an runden Saeulen zu
+        bool Geht(Vector2 p) => raum.Frei(p, radius - 1.5e-3f) && raum.FreieLinie(von, p, radius - 0.015f);
+        var frei = raum.Herausschieben(nach, radius);
+        if (Geht(frei) || !raum.Frei(von, radius * 0.5f)) { return frei; }
+        // im Winkel zwischen Saeule und Kante: seitlich daran entlang, sonst bliebe er dort stecken
+        var hin = nach - von;
+        foreach (var grad in (ReadOnlySpan<float>)[20, -20, 40, -40, 60, -60, 80, -80])
+        {
+            var (sin, cos) = MathF.SinCos(grad * MathF.PI / 180);
+            var p = von + (new Vector2((hin.X * cos) - (hin.Y * sin), (hin.X * sin) + (hin.Y * cos)) * cos);
+            if (Geht(p)) { return p; }
+        }
+        return von;
     }
 
     // ---------- Held ----------
@@ -321,7 +361,7 @@ public sealed partial class WachtWelt
         {
             case HeldTun.Weicht:
                 // vom Podest aus rollt er ueber die Kante hinab (ARK-81 L2); unten halten die Kanten wie bisher
-                Ort = (_vonOben && Raum.OhneKanten is { } frei ? frei : Raum).Herausschieben(Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
+                Ort = Schieben(_vonOben && Raum.OhneKanten is { } frei ? frei : Raum, Ort, Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
                 if (Zeit >= Z.Held.AusweichDauer) { Werden(HeldTun.Steht); }
                 break;
             case HeldTun.Schlaegt:
@@ -352,6 +392,7 @@ public sealed partial class WachtWelt
         }
         if (!e.Halten) { (_haltenAufGegner, _haltenAufBoden) = (false, false); }
         if (_haltenAufBoden && e.Zeiger is { } z) { _gehZiel = z; }
+if (_gehZiel is { } auf) { _gehZiel = Davor(auf, e.Klick); }
         if (_haltenAufGegner)
         {
             _einmal = true;
@@ -363,6 +404,33 @@ public sealed partial class WachtWelt
         }
         if (e.Gehen.LengthSquared() > 0.01f) { (_ziel, _gehZiel) = (0, null); }
     }
+
+    /// <summary>
+    /// Klick auf eine Truhe oder ein anderes festes Ding: hingehen heisst davor treten, und zwar auf derselben Hoehe. Ohne das lag das Ziel fuer eine Truhe
+    /// auf dem Podest manchmal unten jenseits der Kante, und der Held blieb stehen (Fund des Durchspielers).
+    /// </summary>
+    private Vector2 Davor(Vector2 z, bool neu)
+    {
+        var nr = Array.FindIndex(Raum.Dinge, d => d.Radius > 0 && Vector2.Distance(WachtRaum.Punkt(d.Ort), z) < d.Radius + Z.Held.Radius);
+        if (nr < 0) { _davorDing = -1; return z; }
+        if (nr == _davorDing && !neu) { return _davor; }
+        var ding = Raum.Dinge[nr];
+        var (mitte, weit) = (WachtRaum.Punkt(ding.Ort), ding.Radius + Z.Held.Radius + 0.05f);
+        _davorDing = nr;
+        _davor = z;
+        foreach (var p in Enumerable.Range(0, 48).Select(k => mitte + (new Vector2(MathF.Cos(k * MathF.Tau / 24), MathF.Sin(k * MathF.Tau / 24)) * (weit + (k / 24 * 0.5f))))
+            .Where(p => Raum.Frei(p, Z.Held.Radius) && Raum.GleicheHoehe(p, mitte)).OrderBy(p => Vector2.DistanceSquared(p, z) + (0.25f * Vector2.DistanceSquared(p, Ort))))
+        {
+            // nur wo man auch hinkommt: die Truhe kann das Podest in zwei Teile trennen
+            if (!Raum.FreieLinie(Ort, p, Z.Held.Radius) && (_wege.Weg(Ort, p) is not { Count: > 0 } weg || Vector2.Distance(weg[^1], p) > 0.3f)) { continue; }
+            _davor = p;
+            break;
+        }
+        return _davor;
+    }
+
+    private int _davorDing = -1;
+    private Vector2 _davor;
 
     private void Blicken(in WachtEingabe e)
     {
@@ -441,7 +509,8 @@ public sealed partial class WachtWelt
 
     private void Gehen(Vector2 richtung)
     {
-        Ort = Raum.Herausschieben(Ort + (richtung * (Z.Held.Tempo * Besitz.Tempo * Takt)), Z.Held.Radius);
+        _gehRichtung = richtung;
+        Ort = Schieben(Raum, Ort, Ort + (richtung * (Z.Held.Tempo * Besitz.Tempo * Takt)), Z.Held.Radius);
         var tun = richtung.LengthSquared() > 1e-4f ? HeldTun.Geht : HeldTun.Steht;
         if (Tun is HeldTun.Steht or HeldTun.Geht && Tun != tun) { Werden(tun); }
     }
@@ -527,7 +596,7 @@ public sealed partial class WachtWelt
         var frueher = g.Ort;
         if (g.Stoss.LengthSquared() > 0.01f)
         {
-            g.Ort = Raum.Herausschieben(g.Ort + (g.Stoss * Takt), g.Platz);
+            g.Ort = Schieben(Raum, g.Ort, g.Ort + (g.Stoss * Takt), g.Platz);
             g.Stoss *= MathF.Exp(-9 * Takt);
         }
         var hin = Ort - g.Ort;
@@ -592,7 +661,7 @@ public sealed partial class WachtWelt
             }
         }
         g.Blick = Drehen(g.Blick, hin, 9);
-        g.Ort = Raum.Herausschieben(g.Ort + (hin * ((tempo > 0 ? tempo : Z.Aschling.Tempo) * Takt)), r);
+        g.Ort = Schieben(Raum, g.Ort, g.Ort + (hin * ((tempo > 0 ? tempo : Z.Aschling.Tempo) * Takt)), r);
     }
 
     private static Vector2 Drehen(Vector2 blick, Vector2 hin, float tempo)
@@ -633,8 +702,8 @@ public sealed partial class WachtWelt
                 var hin = ab.Length() < 1e-3f ? new Vector2(1, 0) : Vector2.Normalize(ab);
                 // der schwerere Boss wird kaum geschoben
                 var (wi, wk) = (_gegner[i].Boss ? 0.05f : 0.25f, _gegner[k].Boss ? 0.05f : 0.25f);
-                _gegner[i].Ort = Raum.Herausschieben(_gegner[i].Ort - (hin * (fehlt * wi)), _gegner[i].Platz);
-                _gegner[k].Ort = Raum.Herausschieben(_gegner[k].Ort + (hin * (fehlt * wk)), _gegner[k].Platz);
+                _gegner[i].Ort = Schieben(Raum, _gegner[i].Ort, _gegner[i].Ort - (hin * (fehlt * wi)), _gegner[i].Platz);
+                _gegner[k].Ort = Schieben(Raum, _gegner[k].Ort, _gegner[k].Ort + (hin * (fehlt * wk)), _gegner[k].Platz);
             }
             if (Tun == HeldTun.Weicht || !Lebt) { continue; }
             var g = _gegner[i];
@@ -645,8 +714,8 @@ public sealed partial class WachtWelt
             var raus = zum.Length() < 1e-3f ? Blick : Vector2.Normalize(zum);
             // gegen einen Aschling ist der Held der schwerere, gegen einen Boss der leichtere
             var (gw, hw) = g.Boss ? (0.1f, 0.6f) : (0.6f, 0.2f);
-            g.Ort = Raum.Herausschieben(g.Ort + (raus * (eng * gw)), g.Platz);
-            Ort = Raum.Herausschieben(Ort - (raus * (eng * hw)), Z.Held.Radius);
+            g.Ort = Schieben(Raum, g.Ort, g.Ort + (raus * (eng * gw)), g.Platz);
+            Ort = Schieben(Raum, Ort, Ort - (raus * (eng * hw)), Z.Held.Radius);
         }
     }
 

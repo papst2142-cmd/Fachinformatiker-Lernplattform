@@ -52,6 +52,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _bausteine = WachtBausteine.Lesen(Datei("daten/wacht_bausteine.json"));
         _startzahl = Startzahl();
         _geschichte = WachtGeschichte.Lesen(Datei("daten/wacht_schnipsel.json"));
+        _zeiten = WachtZeiten.Lesen(Datei("daten/wacht_bestwerte.json"));
+        _besten = ArkadeBestenTafel.Laden(Kontext);
+        LaufBeginnt();
         DungeonBeginnen(0, 1);
 
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -230,6 +233,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _erledigt.Clear();
         _besucht.Clear();
         _uebrig.Clear();
+        _dungeonZeit = 0;
         RaumBetreten(_dungeon.Hauptweg[0], 0);
         _anzeige?.Titel();
     }
@@ -252,6 +256,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (tuer == _dungeon.Raeume[_raumNr].Tueren.Count)
         {
             // Treppe hinab: naechster Dungeon, nach Dungeon 10 (Boss) der naechste Abschnitt, nach dem dritten Boss ist die Wacht vollbracht
+            DungeonGeschafft();
             var (a, n) = _dungeon.Nummer == 10 ? (_dungeon.Abschnitt + 1, 1) : (_dungeon.Abschnitt, _dungeon.Nummer + 1);
             if (a > 2) { Sieg(); return; }
             DungeonBeginnen(a, n);
@@ -269,7 +274,66 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         LageZeigen();
         _klickOrt = null;
         (_tipps, _haelt) = (default, false);
+        if (_geschafft is not null) { GeschafftTafel(); }
     }
+
+    // ---------- Zeiten und Bestenlisten (Weisung ARK-39) ----------
+
+    private WachtZeiten _zeiten = null!;
+    private ArkadeBestenstand _besten = new();
+
+    /// <summary>Spielzeit im laufenden Dungeon (Sekunden, ohne Pause und Tafeln).</summary>
+    private double _dungeonZeit;
+
+    private (string Titel, string Zeile, ArkadeBestenliste Liste, int Platz)? _geschafft;
+
+    private void LaufBeginnt() => _besten = _zeiten.LaufBeginnt(_besten);
+
+    private void BestenSichern()
+    {
+        if (!ArkadeBestenTafel.Speichern(Kontext, _besten)) { Kontext.Protokoll?.Invoke("Bestenliste nicht gespeichert"); }
+    }
+
+    /// <summary>Gefallen, neu begonnen oder verlassen: die Zeit zaehlt als Fehlversuch dieses Dungeons.</summary>
+    private void VersuchZaehlen()
+    {
+        if (_dungeonZeit <= 0) { return; }
+        _besten = _zeiten.Gefallen(_besten, _dungeon.Abschnitt, _dungeon.Nummer, _dungeonZeit);
+        _dungeonZeit = 0;
+        BestenSichern();
+    }
+
+    private void DungeonGeschafft()
+    {
+        (_besten, var e) = _zeiten.Geschafft(_besten, _dungeon.Abschnitt, _dungeon.Nummer, _dungeonZeit, ArkadeBestenTafel.Heute());
+        _dungeonZeit = 0;
+        BestenSichern();
+        var k = WachtZeiten.Schluessel(_dungeon.Abschnitt, _dungeon.Nummer);
+        _geschafft = e.Durchlauf is { } d
+            ? (T("sieg"), Zeitzeile(d), Liste(ArkadeBestenstand.DurchlaufSchluessel), d.Platz)
+            : (string.Format(CultureInfo.InvariantCulture, T("dungeon_geschafft"), Dungeonname(k)), Zeitzeile(e.Dungeon), Liste(k), e.Dungeon.Platz);
+    }
+
+    private void GeschafftTafel()
+    {
+        var g = _geschafft!.Value;
+        _geschafft = null;
+        _laeuft = false;
+        _ton.Leise(true);
+        _zeiger.Ueber(false);
+        _tafel.Geschafft(g.Titel, g.Zeile, g.Liste, g.Platz, (T("weiter"), Spielen));
+    }
+
+    private ArkadeBestenliste Liste(string schluessel) => _besten.Liste(schluessel, schluessel == ArkadeBestenstand.DurchlaufSchluessel ? _zeiten.Durchlauf : _zeiten.Von(schluessel), ArkadeWertung.Zeit);
+
+    private string Zeitzeile(ArkadeErgebnis e) => string.Format(CultureInfo.InvariantCulture, T(e.NeueBestzeit ? "zeit_neu" : "zeit_alt"), ArkadeBestenliste.Text(e.Wert, ArkadeWertung.Zeit), ArkadeBestenliste.Text(e.Bestwert, ArkadeWertung.Zeit))
+        + (e.Platz > 0 ? string.Format(CultureInfo.InvariantCulture, T("zeit_platz"), e.Platz) : T("zeit_kein_platz"));
+
+    private string Dungeonname(string schluessel) => schluessel == ArkadeBestenstand.DurchlaufSchluessel ? T("durchlauf")
+        : $"{WachtGenerator.Abschnitte[schluessel[0] - '1']} {int.Parse(schluessel[2..], CultureInfo.InvariantCulture)}";
+
+    private void Bestentafel() => _tafel.Bestenlisten(T("bestenliste"), T("durchlauf"),
+        [.. WachtGenerator.Abschnitte.Select((a, i) => (a, (IReadOnlyList<string>)[.. Enumerable.Range(1, 10).Select(n => WachtZeiten.Schluessel(i, n))]))], Liste, Dungeonname, T("zurueck"), Pausetafel);
 
     private void BildNeu()
     {
@@ -293,7 +357,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         _laeuft = false;
         _ton.Leise(true);
-        _tafel.Ende(T("sieg"), string.Format(CultureInfo.InvariantCulture, T("sieg_text"), _welt.Besiegt), (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
+        var g = _geschafft!.Value;
+        _geschafft = null;
+        _tafel.Geschafft(g.Titel, g.Zeile, g.Liste, g.Platz, (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
     }
 
     private void Los()
@@ -320,10 +386,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         Pausetafel();
     }
 
-    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(), (T("weiter"), Spielen), (T("tasten"), Tastentafel), (T("neu"), Neu), (T("verlassen"), Verlassen));
+    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(), (T("weiter"), Spielen), (T("bestenliste"), Bestentafel), (T("tasten"), Tastentafel), (T("neu"), Neu), (T("verlassen"), Verlassen));
 
     private void Neu()
     {
+        VersuchZaehlen();
+        LaufBeginnt();
         _startzahl++;
         // neuer Lauf: leere Tasche, aber die Staerkungen vom Wachfeuer bleiben (dauerhaft, Nico 25.12. 07:56)
         _besitz = new WachtBesitz(_besitz.Staerkung);
@@ -340,6 +408,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private async void Verlassen()
     {
         _laeuft = false;
+        VersuchZaehlen();
         await _ton.Verstummen();
         Beenden(_welt.Besiegt);
     }
@@ -406,6 +475,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             {
                 _laeuft = false;
                 _ton.Leise(true);
+                VersuchZaehlen();
                 _tafel.Ende(T("gefallen"), string.Format(CultureInfo.InvariantCulture, T("besiegt"), _welt.Besiegt), (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
             }
         }
@@ -423,6 +493,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _tipps = default;
         _bild.Merken();
         _welt.Schritt(e);
+        if (!_ende) { _dungeonZeit += WachtWelt.Takt; }
         if (e.Klick && e.Gegner == 0 && !e.Schlag && _welt.Gehziel is { } z) { _bild.Klickring(z); }
         foreach (var was in _welt.Ereignisse)
         {

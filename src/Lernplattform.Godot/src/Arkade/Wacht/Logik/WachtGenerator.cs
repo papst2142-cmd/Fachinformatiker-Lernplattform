@@ -418,7 +418,7 @@ public static class WachtGenerator
         var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser" or "abgang" or "wachfeuer").Select(x => (x.I, x.J)));
         if (!ziele.All(erreicht.Contains) || erreicht.Count < flaeche * 0.55) { return null; }
         // Weisung ARK-81 L1: dazu mit der Spielflaeche des Helden pruefen (Truhen, Wachfeuer und Podestkanten sperren dort wie im Spiel), sonst neu wuerfeln
-        if (WachtLaufweg.Fehlt(p, WachtLaufweg.HeldRadius).Count > 0) { return null; }
+        if (WachtLaufweg.Fehlt(p, WachtLaufweg.HeldRadius + WachtLaufweg.Luft).Count > 0) { return null; }
         // ARK-81 L2: vom Podest muss man irgendwo frei hinunterrollen koennen
         if (p.Hoch.Count == 0) { return p; }
         var flaecheAus = WachtRaum.AusPlan(p, 0);
