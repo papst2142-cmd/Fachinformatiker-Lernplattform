@@ -93,6 +93,14 @@ public sealed partial class MechSpiel : ArkadeSpiel
 
     public void Protokoll(string zeile) => Kontext.Protokoll?.Invoke(zeile);
 
+    /// <summary>Nur Proben: Geraet 0 gilt als echtes Gamepad (im Container ist keins angeschlossen); <paramref name="alt"/> = alte Eingabe ohne Achsenwache (Gegenprobe).</summary>
+    public void GamepadProbe(bool echt, bool alt)
+    {
+        ArkadeEingabe.EchtesGamepadFuerProbe = echt ? _ => true : null;
+        ArkadeEingabe.OhneAchsenwache = alt;
+        ArkadeEingabe.GeraetGewechselt(0);
+    }
+
     /// <summary>Die Starttafel ist zu: die Lautstaerke kommt noch einmal sanft hoch.</summary>
     public void Sanft() => SanftAnfangen();
 

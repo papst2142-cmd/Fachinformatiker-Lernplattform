@@ -59,7 +59,7 @@ func _notification(w: int) -> void:
 var _endet := false
 func beenden() -> void:
 	if _endet: return
-	_endet = true
+	_endet = true; _abbruch()
 	if stand and not probe(): stand.sichern()
 	klang.aus(); get_tree().paused = false; _maus(false); wirt.Ende(0)
 func _unhandled_input(e: InputEvent) -> void:
@@ -72,23 +72,30 @@ func _zu() -> void:
 	if menue: menue.queue_free(); menue = null
 func _maus(fest: bool) -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if fest else Input.MOUSE_MODE_VISIBLE; maus = Vector2.ZERO; rad = false
 func start_tafel() -> void:
-	_zu(); menue = Menue.new(klang, stand, 860); menue.name = "Start"; add_child(menue); menue.start(_zu)
+	_zu(); menue = Menue.new(klang, stand, 860); menue.name = "Start"; add_child(menue); menue.start(func(): _zu(); wirt.Sanft())
+# Ein abgebrochener Kampf zaehlt als Fehlversuch (Zeit bis zum Abbruch); ist er schon entschieden, zaehlt das Ergebnis
+var kampf_offen := false
+func _abbruch() -> void:
+	if not kampf_offen or kampf == null: return
+	kampf_offen = false
+	if kampf.phase == "ende": stand.eintragen(kampf.ergebnis(), wirt)
+	else: wirt.Ergebnis(kampf.nummer, kampf.zeit, false, "")
 func werkstatt() -> void:
-	_zu(); _maus(false); get_tree().paused = false
-	if kampf: kampf.queue_free(); kampf = null
+	_abbruch(); _zu(); _maus(false); get_tree().paused = false
+	if kampf: kampf.set_process(false); kampf.queue_free(); kampf = null      # rechnet bis zum Abraeumen nicht weiter
 	if ebene: ebene.queue_free(); ebene = null
 	if hangar == null: hangar = Hangar.new(); hangar.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(hangar); hangar.bauen(mat, klang, stand); hangar.kampf.connect(kaempfen); hangar.pause.connect(pausieren)
 	grafik(); klang.musik_an("musik_werkstatt")
 func kaempfen(nr: int) -> void:
-	_zu(); get_tree().paused = false
+	_abbruch(); _zu(); get_tree().paused = false
 	if hangar: hangar.queue_free(); hangar = null
-	if kampf: kampf.queue_free(); kampf = null
+	if kampf: kampf.set_process(false); kampf.queue_free(); kampf = null      # rechnet bis zum Abraeumen nicht weiter
 	if ebene: ebene.queue_free()
 	ebene = CanvasLayer.new(); var c := ColorRect.new(); c.color = Color(0.02, 0.024, 0.03); c.set_anchors_preset(Control.PRESET_FULL_RECT); ebene.add_child(c); var n := Menue.label("%s betritt die Arena" % Daten.GEGNER[nr].name, 44, Stil.C, 3); n.set_anchors_preset(Control.PRESET_FULL_RECT); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; c.add_child(n); add_child(ebene)
 	for i in 2: await get_tree().process_frame      # Tafel zeigen, dann bauen
-	wirt.Anfangen(nr); var k := Kampf.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.bauen(mat, klang, stand.d.bau, nr); kampf = k; anzeige(k); k.vorbei.connect(fertig); k.eingabe = eingabe; grafik(); _maus(true); klang.musik_an("musik_kampf", -15.0)
+	wirt.Anfangen(nr); var k := Kampf.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.bauen(mat, klang, stand.d.bau, nr); kampf = k; kampf_offen = true; anzeige(k); k.vorbei.connect(fertig); k.eingabe = eingabe; grafik(); _maus(true); klang.musik_an("musik_kampf", -9.0)
 func fertig(e: Dictionary) -> void:
-	var r := stand.eintragen(e, wirt); _maus(false); _zu(); menue = Menue.new(klang, stand, 780, 0.45); menue.name = "Ergebnis"; add_child(menue); menue.ergebnis(e, r, {nochmal = kaempfen.bind(e.nummer), werkstatt = werkstatt})
+	kampf_offen = false; var r := stand.eintragen(e, wirt); _maus(false); _zu(); menue = Menue.new(klang, stand, 780, 0.45); menue.name = "Ergebnis"; add_child(menue); menue.ergebnis(e, r, {nochmal = kaempfen.bind(e.nummer), werkstatt = werkstatt})
 func pausieren() -> void:
 	if menue: return
 	_maus(false); get_tree().paused = true; menue = Menue.new(klang, stand, 820); menue.name = "Pause"; add_child(menue)

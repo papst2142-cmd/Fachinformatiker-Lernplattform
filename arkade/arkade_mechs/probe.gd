@@ -89,18 +89,18 @@ func leiterzeit(a: PackedStringArray) -> void:
 	for plan in a.slice(1):
 		var zeiten := []
 		for lauf in 4:
-			var s := Stand.new("user://leiterzeit_%d.json" % OS.get_process_id()); s.neu(); var ok := true; var einzeln := []
+			var s := Stand.new("user://leiterzeit_%d.json" % OS.get_process_id()); s.neu(); var ok := true; var ges := 0.0; var einzeln := []
 			for nr in 3:
 				for q in plan.split("|")[nr].split(",", false): if not s.einbauen(q.split(":")[0], q.split(":")[1]): einzeln.append("NICHT " + q + " " + s.hindernis(q.split(":")[0], q.split(":")[1]))
 				seed(100 + lauf); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, 1.0); bot.uhr = lauf * 1.7; k.eingabe = bot.eingabe; var t := 0.0
 				while k.phase != "ende" and t < 200.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
-				ok = ok and k.gegner.tot; einzeln.append(snappedf(k.zeit, 0.1)); s.eintragen(k.ergebnis()); k.free()
-			zeiten.append([snappedf(s.d.leiter, 0.1) if ok else -1.0, einzeln])
+				ok = ok and k.gegner.tot; ges += k.zeit; einzeln.append(snappedf(k.zeit, 0.1)); s.eintragen(k.ergebnis()); k.free()
+			zeiten.append([snappedf(ges, 0.1) if ok else -1.0, einzeln])
 		zeiten.sort_custom(func(x, y): return x[0] < y[0]); print("LEITER ", plan, " ", zeiten)
 	get_tree().quit()
 # werkstatt <ordner> [a|b|c]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
 func werkstatt(a: PackedStringArray) -> void:
-	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.stand.d.zeiten["0"] = [{wert = 52.3}]; m.stand.d.leiter = 140.0; m.werkstatt(); var h: Hangar = m.hangar
+	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.wirt.Ergebnis(0, 52.3, true, "Nico"); m.werkstatt(); var h: Hangar = m.hangar
 	var nur := a[2] if a.size() > 2 else "abc"; var alle := [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "bastion"], ["rahmen", "titan"], ["titan", "emp"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]
 	for i in alle.size():
 		var q: Array = alle[i]; if not nur.contains("a" if i < 4 else "b"): continue
@@ -359,14 +359,14 @@ func _leiter(kauf: String) -> void:
 	for gut in [0.4, 0.9]:
 		var zeiten := []; var meist := 0
 		for lauf in 4:
-			var s := Stand.new("user://pruefung_%s.json" % kauf); s.neu(); var nr := 0; var vers := 0
+			var s := Stand.new("user://pruefung_%s.json" % kauf); s.neu(); var nr := 0; var vers := 0; var ges := 0.0
 			while nr < 3 and vers < 15:
 				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1].replace("?", kauf))
 				seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
 				while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
-				s.eintragen(k.ergebnis()); if k.gegner.tot: nr += 1
+				s.eintragen(k.ergebnis()); ges += k.zeit; if k.gegner.tot: nr += 1
 				vers += 1; k.free()
-			meist = maxi(meist, vers); zeiten.append(roundi(s.d.leiter)); if nr < 3: zeiten.append(-1)
+			meist = maxi(meist, vers); zeiten.append(roundi(ges)); if nr < 3: zeiten.append(-1)
 		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
 	var k2 := _kampf(BAUTEN.scout, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
@@ -915,7 +915,7 @@ func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=za
 	print("SICHT %s n %d min %.2f 1%% %.2f 5%% %.2f 20%% %.2f Mitte %.2f | unter 0.5: %d, unter 0.7: %d | Fuellung Mitte %.2f 95%% %.2f max %.2f | %s boden %d | Blick nach unten 5%% %.2f 20%% %.2f Mitte %.2f | Anzeige verdeckt Mitte %.2f 95%% %.2f" % [" ".join(a.slice(2)), A.size(), A[0], A[A.size() / 100], A[A.size() / 20], A[A.size() / 5], A[A.size() / 2], A.filter(func(x): return x < 0.5).size(), A.filter(func(x): return x < 0.7).size(), F[F.size() / 2], F[F.size() * 95 / 100], F[-1], e[2], e[3], e[4][e[4].size() / 20], e[4][e[4].size() / 5], e[4][e[4].size() / 2], e[5][e[5].size() / 2], e[5][e[5].size() * 95 / 100]]); get_tree().quit()
 # 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
 func _druck(e: InputEvent, an: bool) -> void:
-	e = e.duplicate()
+	e = e.duplicate(); e.device = 0
 	if e is InputEventJoypadMotion: e.axis_value = e.axis_value if an else 0.0
 	else: e.pressed = an
 	Input.parse_input_event(e)
@@ -944,12 +944,58 @@ func _geist_lauf(geist: bool, echt := false) -> Array:      # [Blick, Ort, Schue
 	var w := InputEventKey.new(); w.keycode = KEY_W; w.physical_keycode = KEY_W; w.pressed = false; Input.parse_input_event(w)
 	for q in GEIST: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = q[0]; e.axis_value = 0.0; Input.parse_input_event(e)
 	var r := [snappedf(angle_difference(g0, k.gier), 0.001), sp.global_position - p0, sp.gefeuert - s0]; m.werkstatt(); await _warte(4); return r
+# Pausetafel mit Geisterachse: Fokus und Lautstaerkeregler duerfen sich nicht bewegen (Fund N4: die stehende Achse schob den Regler auf fast 0, das wurde gespeichert und das Spiel blieb stumm)
+func _geist_regler(geist: bool, echt := false) -> Array:
+	var vor: float = m.stand.d.optionen.laut; m.pausieren(); await _warte(5); var f0 := get_viewport().gui_get_focus_owner(); var x := PackedStringArray()
+	for t in 400:
+		if geist:
+			for q in [[JOY_AXIS_LEFT_Y, 0.55 if not echt or t > 2 else 0.0], [JOY_AXIS_LEFT_X, -0.62 if t % 30 > 3 else (-0.40 if not echt else 0.0)]]:
+				var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = q[0]; e.axis_value = q[1]; Input.parse_input_event(e)
+		await get_tree().process_frame
+	var gleich := get_viewport().gui_get_focus_owner() == f0; var r := [m.stand.d.optionen.laut - vor, gleich]
+	for a in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = a; e.axis_value = 0.0; Input.parse_input_event(e)
+	m.stand.d.optionen.laut = vor; m.weiter(); await _warte(3); return r
+# N4 Klang: Musik und Geraeusche kommen wirklich am Tonkanal der Grundlage an, im Hangar und im Kampf
+func _pegel(sek: float, tut := Callable()) -> Array:      # [Spitze dB, Mittel dB] der naechsten Sekunden (echte Zeit)
+	var bus := AudioServer.get_bus_index("Arkade"); if bus < 0: return [-200.0, -200.0]
+	var auf := AudioEffectRecord.new(); AudioServer.add_bus_effect(bus, auf); auf.set_recording_active(true); var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < sek * 1000.0:
+		if tut.is_valid(): tut.call()
+		await get_tree().process_frame; OS.delay_msec(4)
+	var w := auf.get_recording(); auf.set_recording_active(false); AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
+	if w == null: return [-200.0, -200.0]
+	var sp := 0.0; var su := 0.0; var n := w.data.size() / 2
+	for i in n: var q := w.data.decode_s16(i * 2) / 32768.0; sp = maxf(sp, absf(q)); su += q * q
+	return [linear_to_db(maxf(sp, 1e-9)), linear_to_db(maxf(sqrt(su / maxi(n, 1)), 1e-9))]
+func p_klang() -> void:
+	m.werkstatt(); await _warte(5); await _pegel(6.0); var h: Array = await _pegel(3.0)      # Musik blendet ein, die Grundlage hebt den Pegel nach 5 s an
+	sagt("Im Hangar spielt Musik", h[0] > -30.0 and h[1] > -42.0, "Spitze %.1f dB, Mittel %.1f dB" % h)
+	m.stand.d.bau = BAUTEN.scout2.duplicate(); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; m.menue = null; k.phase = "kampf"; k.set_process(false)
+	var schuss := func(): k.eingabe = func(_dt): return {gier = 0.0, nick = 0.0, lauf = Vector3.ZERO, feuer = true, feuer2 = true, schild = false, stoss = false, einheit = false, sicht = false, wechsel = false}; k.takt(1.0 / 60.0)
+	var ka: Array = await _pegel(4.0, schuss); sagt("Im Kampf sind Schuesse und Musik zu hoeren", ka[0] > -20.0 and ka[1] > -34.0, "Spitze %.1f dB, Mittel %.1f dB" % ka)
+	m.klang.stumm = true; m.klang.musik.stop(); for a in m.klang.frei: a.stop()
+	await _pegel(1.0); var st: Array = await _pegel(2.0); sagt("  Gegenprobe: ohne Klang faellt die Pruefung durch", st[0] < -60.0, "Spitze %.1f dB" % st[0])
+	m.klang.stumm = false; m.klang.lautstaerke(0.05); m.klang.musik_an("musik_kampf", MUSIK_DB); await _pegel(3.0); var le: Array = await _pegel(2.0); m.klang.lautstaerke(0.8)
+	sagt("  Gegenprobe: Regler auf 5 %, so wie ihn die Geisterachse in TP1d hinterliess, faellt durch", le[1] < -42.0, "Mittel %.1f dB" % le[1])
+const MUSIK_DB := -9.0
 func p_geister() -> void:
-	var ruhig: Array = await _geist_lauf(false); var geist: Array = await _geist_lauf(true)
-	print("GEISTER ohne Geraet: Blick %.3f rad, Weg %s, Schuesse %d | mit Geisterachse: Blick %.3f rad, Weg %s, Schuesse %d" % [ruhig[0], ruhig[1], ruhig[2], geist[0], geist[1], geist[2]])
+	# Geraet 0 gilt als echtes Gamepad (Xbox Elite 2, ausgeschaltet, aber angemeldet): die Achsen stehen schon beim ersten Ereignis ausserhalb der Ruhe
+	m.wirt.GamepadProbe(true, false); var ruhig: Array = await _geist_lauf(false); m.wirt.GamepadProbe(true, false); var geist: Array = await _geist_lauf(true)
 	sagt("Geisterachse 60 s: Blick, Weg und Schuesse wie ohne Geraet, Taste W wirkt", absf(geist[0] - ruhig[0]) < 0.01 and geist[1].distance_to(ruhig[1]) < 0.05 and geist[2] == ruhig[2] and ruhig[1].length() > 1.0, "Blick %+.2f rad, Weg %.2f m daneben, Schuesse %d statt %d" % [geist[0] - ruhig[0], geist[1].distance_to(ruhig[1]), geist[2], ruhig[2]])
-	var echt: Array = await _geist_lauf(true, true)
+	m.wirt.GamepadProbe(true, true); var alt: Array = await _geist_lauf(true)
+	sagt("  Gegenprobe: mit der alten Eingabe dreht der Mech von selbst und schiesst", absf(alt[0] - ruhig[0]) > 0.5 and alt[2] > 0, "Blick %+.2f rad, Weg %.2f m daneben, Schuesse %d" % [alt[0] - ruhig[0], alt[1].distance_to(ruhig[1]), alt[2]])
+	m.wirt.GamepadProbe(true, false); var echt: Array = await _geist_lauf(true, true)
 	sagt("  Gegenprobe: bewegt sich die Achse wirklich, dreht der Mech", absf(echt[0] - ruhig[0]) > 0.5, "Blick %+.2f rad" % (echt[0] - ruhig[0]))
+	m.wirt.GamepadProbe(true, false); var rg: Array = await _geist_regler(true); sagt("Geisterachse in der Pause: Lautstaerke und Auswahl bleiben stehen", absf(rg[0]) < 0.001 and rg[1], "Lautstaerke %+.2f, Auswahl %s" % [rg[0], "gleich" if rg[1] else "gewandert"])
+	m.wirt.GamepadProbe(true, true); var ra: Array = await _geist_regler(true); sagt("  Gegenprobe: mit der alten Eingabe wandert die Lautstaerke gegen 0", ra[0] < -0.3, "Lautstaerke %+.2f" % ra[0])
+	m.wirt.GamepadProbe(true, false); var re: Array = await _geist_regler(true, true); sagt("  Gegenprobe: ein bewegter Stick stellt die Lautstaerke", absf(re[0]) > 0.05, "Lautstaerke %+.2f" % re[0])
+	m.wirt.GamepadProbe(false, false)
+func p_abbruch() -> void:      # MX-W22: ein abgebrochener Kampf zaehlt zur Zeit des naechsten Sieges
+	for zaehlt in [true, false]:
+		m.kaempfen(0); await _warte(6); m.kampf.zeit = 12.0; if not zaehlt: m.kampf_offen = false
+		m.werkstatt(); await _warte(3); var r: Dictionary = m.wirt.Ergebnis(0, 20.0, true, "")
+		if zaehlt: sagt("Abgebrochener Kampf zaehlt als Fehlversuch", absf(r.zeit - 32.0) < 0.1, "%.1f s" % r.zeit)
+		else: sagt("  Gegenprobe: ohne die Meldung fehlt seine Zeit", absf(r.zeit - 20.0) < 0.1, "%.1f s" % r.zeit)
 func p_eingabe() -> void:
 	m.stand.d.bau = BAUTEN.real2.merged({arm0 = "schild", schulter1 = "raketen"}, true); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; var sp := k.spieler; k.phase = "kampf"; m.menue = null
 	k.gegner.global_position = Vector3(25, 0, -20); k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
@@ -958,6 +1004,10 @@ func p_eingabe() -> void:
 			for e in InputMap.action_get_events(_akt(n, geraet == 1)): if (e is InputEventJoypadButton or e is InputEventJoypadMotion) == (geraet == 1): return e
 			return null
 		var na: String = ["Maus und Tasten", "Controller"][geraet]; var p0 := sp.global_position
+		if geraet == 1:      # ein echter Controller meldet seine Achsen in der Ruhe, bevor sie jemand bewegt (ARK-80)
+			m.wirt.GamepadProbe(true, false)
+			for q in 6: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = q; e.axis_value = 0.0; Input.parse_input_event(e)
+			await _warte(2)
 		_druck(E.call("vor"), true); await _warte(40); _druck(E.call("vor"), false); sagt(na + ": Laufen", sp.global_position.distance_to(p0) > 1.0, "%.1f m" % sp.global_position.distance_to(p0))
 		var g0 := k.gier
 		if geraet == 0: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; m.maus += Vector2(200, 0)
@@ -1017,3 +1067,14 @@ func lichtprobe(a: PackedStringArray) -> void:
 			var w := q.split("="); en.set(w[0], Color.from_string(w[1], Color.RED) if w[0].ends_with("color") else float(w[1]))
 		await _warte(6); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[1], v.split(":")[0]])
 	get_tree().quit()
+# halterbild <ordner>   N3: leerer Waffenplatz am Arm aus 4 Blickwinkeln, alt (Kappe schwebt) und neu
+func halterbild(a: PackedStringArray) -> void:
+	DirAccess.make_dir_recursive_absolute(a[1]); var bau: Dictionary = BAUTEN.scout2.duplicate(); bau.arm0 = ""; m.stand.d.bau = bau
+	for alt in [true, false]:
+		Entwurf.halter_alt = alt; Mech.vorrat.clear(); m.werkstatt(); if m.menue: m._zu()
+		var h = m.hangar; await _warte(6); h.oben.visible = false; h.set_process(false); var ziel := Vector3(0, 3.6, 0)
+		for i in 4:
+			var w := TAU * i / 4.0 + 0.6; h.cam.h_offset = 0.0; h.cam.look_at_from_position(ziel + Vector3(sin(w) * 6.0, 1.0, cos(w) * 6.0), ziel); await _warte(4)
+			await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [a[1], "alt" if alt else "neu", i])
+		m.hangar.queue_free(); m.hangar = null; await _warte(2)
+	Entwurf.halter_alt = false; get_tree().quit()

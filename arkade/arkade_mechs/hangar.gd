@@ -77,8 +77,8 @@ func waffenstaender(b: Bau, p: Vector3, g: float, l: Array) -> void:
 		me.waffe(t * Transform3D(Basis(Vector3.UP, deg_to_rad(90)).scaled(Vector3.ONE * 0.95), Vector3(-1.4 + (i % 2) * 4.0, 2.50 if i < 2 else 4.90, 0.2)), l[i])
 		if l[i] != "": b.kasten(t * Transform3D(Basis(), Vector3(-1.4 + (i % 2) * 4.0, 2.12 if i < 2 else 4.52, 0.2)), Vector3(0.5, 0.2, 0.9), Color(0.1, 0.1, 0.11), Bau.GUMMI)
 func _halle() -> void:
-	env = Arena.umwelt("empty_warehouse_01.hdr", 0.8, Color(1.0, 0.97, 0.93)); Arena.dunst(env, 0.004, Color(0.25, 0.24, 0.23)); var we := WorldEnvironment.new(); we.environment = env; add_child(we)
-	Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.62, 0.62, 0.64), 2, 0.75))
+	env = Arena.umwelt("empty_warehouse_01.hdr", 1.6, Color(1.0, 0.97, 0.93)); Arena.dunst(env, 0.004, Color(0.25, 0.24, 0.23)); var we := WorldEnvironment.new(); we.environment = env; add_child(we)
+	Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(1.08, 1.16, 1.28), 2, 0.4))
 	var b := Bau.new()
 	b.grob = 0.6; b.schatten = false
 	var wa := Color(0.30, 0.32, 0.36); var tr := Color(0.17, 0.18, 0.21)
@@ -94,7 +94,7 @@ func _halle() -> void:
 		for x in [-1, 0, 1]: b.kasten(Transform3D(Basis(), Vector3(x * 12.0, 14.9, zz)), Vector3(5.0, 0.18, 0.6), Color(1.0, 0.86, 0.66), Bau.GLAS, 0.01, 6.0)
 	b.grob = 0.0; b.schatten = true
 	# Hebebuehne
-	b.rohr(Transform3D(Basis(), Vector3(0, 0.22, 0)), 5.6, 5.3, 0.45, Color(0.24, 0.25, 0.27), Bau.LACK, 28); b.rohr(Transform3D(Basis(), Vector3(0, 0.47, 0)), 4.9, 4.9, 0.06, Color(0.15, 0.155, 0.165), Bau.METALL, 28)
+	b.rohr(Transform3D(Basis(), Vector3(0, 0.22, 0)), 5.6, 5.3, 0.45, Color(0.24, 0.25, 0.27), Bau.LACK, 28); b.rohr(Transform3D(Basis(), Vector3(0, 0.47, 0)), 4.9, 4.9, 0.06, Color(0.34, 0.345, 0.36), Bau.LACK, 28)
 	for i in 14: var w := TAU * i / 14.0; b.kasten(Transform3D(Basis(Vector3.UP, -w), Vector3(cos(w), 0, sin(w)) * 5.45 + Vector3(0, 0.30, 0)), Vector3(0.12, 0.12, 0.9), Color(1.0, 0.55, 0.15), Bau.GLAS, 0.01, 4.0)
 	# Wartungsbuehnen
 	b.grob = 0.25
@@ -322,6 +322,6 @@ func _liste(h: Control, n: int) -> void:
 	for i in Daten.GEGNER.size() + 1:
 		var k := _knopf(Daten.GEGNER[i].name if i < Daten.GEGNER.size() else "Ganze Leiter", 22); k.custom_minimum_size = Vector2(300, 54); k.toggle_mode = true; k.button_pressed = i == n
 		k.pressed.connect(_liste_waehlen.bind(h, i)); l.add_child(k)
-	var p := PanelContainer.new(); p.custom_minimum_size = Vector2(1100, TAFELHOEHE); h.add_child(p); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v)
+	var p := PanelContainer.new(); p.custom_minimum_size = Vector2(1244, TAFELHOEHE); h.add_child(p); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v)
 	v.add_child(_label(Daten.GEGNER[n].name if n < Daten.GEGNER.size() else "Ganze Leiter", 34, Stil.C, 3)); v.add_child(_label("Zeit je Kampf, Fehlversuche zählen mit" if n < Daten.GEGNER.size() else "alle Kämpfe hintereinander, Fehlversuche zählen mit", 20, Stil.M))
 	v.add_child(w.Tafel(n, 28, 0))

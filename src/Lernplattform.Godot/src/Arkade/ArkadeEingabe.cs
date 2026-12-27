@@ -219,6 +219,78 @@ public static class ArkadeEingabe
         NeueAktionen.Clear();
     }
 
+    /// <summary>
+    /// Weisung ARK-80 (Nico 26.12.: ausgeschalteter, aber angemeldeter Xbox Elite 2 dreht den Mech, schiebt alles nach rechts, Taste A wirkt nicht):
+    /// Windows meldet so ein Geraet weiter, mit einer stehenden Achse. Godot haelt dann die Aktion dieser Achse gedrueckt, bis ein neuer Wert kommt.
+    /// Darum zaehlt eine Achse erst, wenn sie wirklich benutzt wurde: einmal in der Totzone gesehen (Ruhe wie ein echter Stick) oder um mehr als
+    /// <see cref="AchseLebt"/> bewegt. Bis dahin werden ihre Aktionen sofort wieder losgelassen; Tastatur und Maus ueberstimmt sie nie.
+    /// Gelesen werden nur echte Gamepads (Godot kennt die Zuordnung).
+    /// </summary>
+    public const float AchseLebt = 0.25f;
+
+    private static readonly Dictionary<(int Geraet, JoyAxis Achse), (float Zuletzt, bool Frei)> Achsen = [];
+
+    /// <summary>Probe: so tun, als waere ein echtes Gamepad angeschlossen (ohne Geraet kennt Godot keins).</summary>
+    public static Func<int, bool>? EchtesGamepadFuerProbe;
+
+    /// <summary>Gegenprobe der Geisterprobe: die alte Fassung, jede Achse zaehlt sofort.</summary>
+    public static bool OhneAchsenwache;
+
+    /// <summary>Ein Geraet kam oder ging: seine Achsen muessen sich neu als benutzt zeigen.</summary>
+    public static void GeraetGewechselt(int geraet)
+    {
+        foreach (var k in Achsen.Keys.Where(k => k.Geraet == geraet).ToList())
+        {
+            Achsen.Remove(k);
+        }
+    }
+
+    /// <summary>
+    /// Stand vor dem Spiel: eine Achse, die schon beim Start ausserhalb der Ruhe steht (das Ereignis kam vor dem Spiel), wird genauso behandelt.
+    /// </summary>
+    public static void AchsenPruefen()
+    {
+        foreach (var d in Input.GetConnectedJoypads())
+        {
+            for (var a = JoyAxis.LeftX; a < JoyAxis.Max; a++)
+            {
+                var wert = Input.GetJoyAxis(d, a);
+                if (!Achsen.ContainsKey((d, a)) && Math.Abs(wert) > ArkadeBelegung.Totzone)
+                {
+                    AchseGesehen(new InputEventJoypadMotion { Device = d, Axis = a, AxisValue = wert });
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Jede Achsen-Bewegung kommt hier durch (aus <see cref="ArkadeGeraet"/>). Gibt zurueck, ob sie zaehlt; wenn nicht, sind ihre Aktionen danach losgelassen.
+    /// </summary>
+    public static bool AchseGesehen(InputEventJoypadMotion j)
+    {
+        if (OhneAchsenwache)
+        {
+            return true;
+        }
+        var echt = EchtesGamepadFuerProbe?.Invoke(j.Device) ?? Input.IsJoyKnown(j.Device);
+        var k = (j.Device, j.Axis);
+        var frei = Achsen.TryGetValue(k, out var alt) && alt.Frei;
+        // in der Ruhe gesehen oder deutlich bewegt: eine echte Hand (eine stehende Achse meldet immer denselben Wert ausserhalb der Ruhe)
+        frei |= echt && (Math.Abs(j.AxisValue) <= ArkadeBelegung.Totzone || (Achsen.ContainsKey(k) && Math.Abs(j.AxisValue - alt.Zuletzt) > AchseLebt));
+        Achsen[k] = (j.AxisValue, frei);
+        if (!frei)
+        {
+            foreach (var aktion in InputMap.GetActions().Select(a => a.ToString()))
+            {
+                if (InputMap.ActionGetEvents(aktion).OfType<InputEventJoypadMotion>().Any(e => e.Axis == j.Axis && (e.Device == -1 || e.Device == j.Device)))
+                {
+                    Input.ActionRelease(aktion);
+                }
+            }
+        }
+        return frei;
+    }
+
     /// <summary>Laufrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Tasten, Bildschirmknoepfen und Stick.</summary>
     public static Vector2 Richtung()
     {
