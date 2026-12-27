@@ -178,7 +178,7 @@ func teile(a: PackedStringArray) -> void:
 	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-40, 205, 0); l.light_energy = 2.4
 	var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.position = Vector3(0, 0, -40); c.rotation_degrees = Vector3(0, 180, 0); c.current = true
 	var B := Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0)); var R := Kampf.ROT; var C := Kampf.CREME
-	var NW := ["mini", "schwer", "zwilling", "klinge", "emp", "kasten9"]
+	var NW := ["mini", "schwer", "zwilling", "klinge", "emp", "kasten9", "sturm", "praezision", "faust", "rotation", "klaue", "waben", "doppel", "vipergewehr", "artillerie"]
 	for u in a[2].split(",") if a.size() > 2 else PackedStringArray(NEU + NW + ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "feile", "meissel", "ramme", "amboss", "hochofen", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "huelle"]):
 		var n := Node3D.new(); v.add_child(n); var b := Bau.new(); b.schatten = false; var ST := MechBau.ST; var DK := MechBau.DK
 		if u in ["zweibein", "vierbein", "ketten", "raeder", "hover"]:
@@ -216,6 +216,7 @@ func teile(a: PackedStringArray) -> void:
 					var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1
 					if u in NW: me = Entwurf.new(b, Transform3D(), R, C, Kampf.GLUT); me.ra = "bastion"; me.det = 1
 					if u == "zwilling": (me as Entwurf)._zwillingsrohr(Transform3D(), 1.0, 1.0)
+					elif u == "vipergewehr": (me as Entwurf)._vipergewehr(Transform3D())
 					else: me.waffe(Transform3D(), u)
 			B = Basis.from_euler(Vector3(deg_to_rad(-10), deg_to_rad(68), 0)) if u in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"] + NW else Basis.from_euler(Vector3(deg_to_rad(-22), deg_to_rad(28), 0))
 		b.rein(n, m.mat); var bx := AABB(b.v[0], Vector3.ZERO)
@@ -235,10 +236,13 @@ func gegner(a: PackedStringArray) -> void:
 	var v := SubViewport.new(); v.size = Vector2i(920, 420); v.transparent_bg = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; v.own_world_3d = true; add_child(v)
 	var w := WorldEnvironment.new(); w.environment = Arena.umwelt("empty_warehouse_01.hdr", 1.0); w.environment.glow_enabled = false; v.add_child(w)
 	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-35, 215, 0); l.light_energy = 2.2; var c := Camera3D.new(); v.add_child(c); c.fov = 24; c.current = true
-	for n in 3:
+	for n in Daten.GEGNER.size():
+		if a.size() > 2 and not str(n) in a[2].split(","): continue
 		var d: Dictionary = Daten.GEGNER[n]; var h := Mech.new(); v.add_child(h); h.kurs = deg_to_rad(24); h.rumpf = h.kurs; h.panzerart = d.panzer; h.aufbauen(d.bau.merged({det = 1}), d.farbe[0], d.farbe[1], d.licht, m.mat, 1.0, 0.8)
 		for i in 60: h.bewegen(1.0 / 60.0, Vector3(-3, 3.0, -20))
-		var ho: float = [6.2, 9.2, 11.4][n]
+		var ho := 0.0; var br := 0.0      # Hoehe und halbe Breite dieses Mechs, damit jeder ganz im Bild steht
+		for q in _koerperteile(h): ho = maxf(ho, (q[0] as AABB).end.y); br = maxf(br, maxf((q[0] as AABB).end.x, -(q[0] as AABB).position.x))
+		ho = maxf(ho * 1.06, br * 1.30)
 		c.look_at_from_position(Vector3(0, ho * 0.52, -ho * 2.55), Vector3(0, ho * 0.47, 0))
 		for i in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw
