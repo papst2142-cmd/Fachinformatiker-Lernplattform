@@ -217,21 +217,32 @@ internal sealed class StreamGeometryContext(StreamGeometry g) : IDisposable
 }
 
 /// <summary>
-/// Text wie Avalonia.Media.FormattedText: Schrift der Lernseiten (AppStil.Schrift, Groesse ungerundet wie die App), mit Hoechstbreite
-/// umbrochen und ausgerichtet; Breite und Hoehe wie dort (Breite der breitesten Zeile, Hoehe aller Zeilen).
+/// Text wie Avalonia.Media.FormattedText: Schrift der Lernseiten (AppStil.Schrift; Godot setzt die Glyphen in ganzen Groessen), mit
+/// Hoechstbreite umbrochen und ausgerichtet; Breite und Hoehe wie dort (Breite der breitesten Zeile, Hoehe aller Zeilen). GU 74: Zeilen
+/// wie Avalonia nach den hhea-Werten von Roboto (Zeile 1,1719 x Groesse, Grundlinie 0,9277 x Groesse unter dem Zeilenanfang) mit der
+/// ungerundeten Groesse; vorher zaehlte Godots TextParagraph (bei 10,8 = 11 Punkten nur 11 statt 12,66 hoch): Netzplan-Knoten, Tabellen
+/// und Beschriftungen der Bilder standen niedriger als in der App.
 /// </summary>
 internal sealed class FormattedText
 {
+    /// <summary>Zeilenhoehe je Schriftgroesse (Roboto hhea: (1900 + 500) / 2048), wie Avalonia und AppStil.Schrift.</summary>
+    private const double ZeileJeGroesse = 2400.0 / 2048;
+
+    /// <summary>Abstand der Grundlinie vom Zeilenanfang je Schriftgroesse (Roboto hhea: 1900 / 2048).</summary>
+    private const double ObenJeGroesse = 1900.0 / 2048;
+
     private readonly TextParagraph _absatz = new();
     private readonly string _text;
     private readonly Font _schrift;
     private readonly int _groesse;
+    private readonly double _genau;
     private double _hoechstbreite = double.PositiveInfinity;
     private TextAlignment _ausrichtung = TextAlignment.Left;
 
     public FormattedText(string text, double groesse, bool fett, IBrush? farbe)
     {
         _text = text;
+        _genau = Math.Max(1, groesse);
         _groesse = Math.Max(1, (int)Math.Round(groesse));
         _schrift = AppStil.Schrift(_groesse, fett);
         Farbe = farbe?.Farbe ?? Colors.Black;
@@ -284,10 +295,32 @@ internal sealed class FormattedText
             breite = Math.Max(breite, _absatz.GetLineWidth(i));
         }
         Width = breite;
-        Height = _absatz.GetSize().Y;
+        Height = _absatz.GetLineCount() * ZeileJeGroesse * _genau;
     }
 
-    internal void Zeichnen(Rid flaeche, Point oben) => _absatz.Draw(flaeche, oben.V, Farbe);
+    /// <summary>
+    /// Je Zeile gezeichnet (Grundlinie wie Avalonia bei Zeile x 1,1719 + 0,9277 Groessen), ausgerichtet wie TextParagraph.Draw
+    /// (mittig abgerundet auf ganze Punkte in der Hoechstbreite).
+    /// </summary>
+    internal void Zeichnen(Rid flaeche, Point oben)
+    {
+        var breite = _absatz.Width;
+        for (var i = 0; i < _absatz.GetLineCount(); i++)
+        {
+            var x = oben.X;
+            if (breite > 0)
+            {
+                x += _ausrichtung switch
+                {
+                    TextAlignment.Center => Math.Floor((breite - _absatz.GetLineWidth(i)) / 2),
+                    TextAlignment.Right => breite - _absatz.GetLineWidth(i),
+                    _ => 0,
+                };
+            }
+            var grundlinie = oben.Y + i * ZeileJeGroesse * _genau + ObenJeGroesse * _genau;
+            _absatz.DrawLine(flaeche, new Vector2((float)x, (float)(grundlinie - _absatz.GetLineAscent(i))), i, Farbe);
+        }
+    }
 
     public override string ToString() => _text;
 }

@@ -96,6 +96,7 @@ internal sealed partial class EchtSchreibtischTeil : VBoxContainer
                         ring.Visible = true;
                         Waehlen(zz);
                         Zeigen(box);
+                        InSicht(box);
                         // vor dem ersten Layout (Fokus beim Oeffnen) noch einmal, sobald die Groessen feststehen
                         Callable.From(() =>
                         {
@@ -248,6 +249,39 @@ internal sealed partial class EchtSchreibtischTeil : VBoxContainer
         }
         RollenAuf(o);
         Einpassen();
+    }
+
+    /// <summary>
+    /// GU 74: BringIntoView der App beim Fokus. Nach dem GotFocus-Handler (<see cref="Zeigen"/>) rollt Avalonia das Kaestchen selbst
+    /// noch so wenig wie noetig in die Sicht des Bildlaufs, und zwar mit der Breite, die er bis zum naechsten Layout noch hat (das
+    /// Einpassen aus <see cref="Zeigen"/> wirkt erst dann). Das zaehlt wie Wischen von Hand: danach rastet das Raster nach 200 ms
+    /// auf einen Spaltenanfang ein (gemessen in der App, schmal 400x880, Schreibtischtest: Zeigen 280, Fokus 363, Einrasten 368).
+    /// Godots follow_focus kaeme vor <see cref="Zeigen"/> und mit dem alten Versatz, darum hier von Hand in derselben Reihenfolge.
+    /// </summary>
+    private void InSicht(LineEdit box)
+    {
+        if (Sicht <= 0 || !box.IsInsideTree() || !_raster.IsInsideTree())
+        {
+            return;
+        }
+        // Lage im Raster (unabhaengig vom Versatz: das Raster ordnet erst beim naechsten Bild neu)
+        var links = (double)(box.GlobalPosition.X - _raster.GlobalPosition.X);
+        var rechts = links + box.Size.X;
+        var o = Versatz;
+        if (rechts > o + Sicht)
+        {
+            o = rechts - Sicht;
+        }
+        if (links < o)
+        {
+            o = links;
+        }
+        o = Math.Clamp(o, 0, Math.Max(0, _raster.Size.X - Sicht));
+        if (Math.Abs(o - Versatz) >= 0.5)
+        {
+            // nicht ueber RollenAuf: wie die App kein eigenes Rollen, das Einrasten startet
+            _rollen.ScrollHorizontal = (int)Math.Round(o);
+        }
     }
 
     /// <summary>
