@@ -171,7 +171,7 @@ func werkstatt(a: PackedStringArray) -> void:
 		if q[0] == "titan": m.stand.d.bau = BAUTEN.titan2.duplicate(); q[0] = "arm0"      # grosser Mech ueber zwei Kartenreihen
 		h._platz(q[0]); h._waehlen(q[1]); await _warte(30); await bild(a[1] + "/w2_%s_%s.png" % q)
 	if nur.begins_with("mechs:"):      # jede Art mit ihrem Bauplan in der Werkstatt, mechs:scout2,titan2
-		for n in nur.substr(6).split(","): m.stand.d.bau = BAUTEN[n].duplicate(); m.werkstatt(); await _warte(20); await bild("%s/ws_%s.png" % [a[1], n])
+		for n in nur.substr(6).split(","): m.stand.d.bau = BAUTEN[n].duplicate(); m.werkstatt(); h.zeigen(m.stand.d.bau); h.auffrischen(); h._platz("rahmen"); await _warte(20); await bild("%s/ws_%s.png" % [a[1], n])
 	if nur.begins_with("mechs:") or not nur.contains("c"): get_tree().quit(); return
 	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu(); h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
 	m.pausieren(); await bild(a[1] + "/w5_pause.png"); m.weiter()
@@ -1219,7 +1219,18 @@ func p_geister() -> void:
 	m.wirt.GamepadProbe(true, false); var rg: Array = await _geist_regler(true); sagt("Geisterachse in der Pause: Lautstaerke und Auswahl bleiben stehen", absf(rg[0]) < 0.001 and rg[1], "Lautstaerke %+.2f, Auswahl %s" % [rg[0], "gleich" if rg[1] else "gewandert"])
 	m.wirt.GamepadProbe(true, true); var ra: Array = await _geist_regler(true); sagt("  Gegenprobe: mit der alten Eingabe wandert die Lautstaerke gegen 0", ra[0] < -0.3, "Lautstaerke %+.2f" % ra[0])
 	m.wirt.GamepadProbe(true, false); var re: Array = await _geist_regler(true, true); sagt("  Gegenprobe: ein bewegter Stick stellt die Lautstaerke", absf(re[0]) > 0.05, "Lautstaerke %+.2f" % re[0])
+	m.wirt.GamepadProbe(true, false); var ha := await _geist_halten(); sagt("Maustaste gehalten, der stehende Abzug meldet sich: schiesst weiter, nach dem Loslassen nichts mehr", ha[0] > 3 and ha[1] == 0, "%d und %d Schuesse" % ha)
+	m.wirt.GamepadProbe(true, true); ha = await _geist_halten(); sagt("  Gegenprobe: mit der alten Eingabe schiesst der stehende Abzug nach dem Loslassen weiter", ha[1] > 0, "%d und %d Schuesse" % ha)
 	m.wirt.GamepadProbe(false, false)
+func _geist_halten() -> Array:      # [Schuesse, waehrend die Maus haelt und der stehende Abzug meldet, Schuesse nach dem Loslassen]
+	m.stand.d.bau = BAUTEN.scout2.duplicate(); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; var sp := k.spieler; k.phase = "kampf"; m.menue = null
+	k.gegner.global_position = Vector3(25, 0, -20); k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
+	var maus := func(an: bool): var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = an; e.button_mask = 1 if an else 0; Input.parse_input_event(e)
+	_achse(JOY_AXIS_TRIGGER_RIGHT, 0.6); await _warte(3); maus.call(true); await _warte(20); _achse(JOY_AXIS_TRIGGER_RIGHT, 0.6); await _warte(6)
+	var n := sp.gefeuert; for i in 90: sp.hitze = 0.0; await _warte(1)
+	var r := [sp.gefeuert - n]; _achse(JOY_AXIS_TRIGGER_RIGHT, 0.6); await _warte(6); maus.call(false); await _warte(30); n = sp.gefeuert
+	for i in 60: sp.hitze = 0.0; await _warte(1)
+	r.append(sp.gefeuert - n); _achse(JOY_AXIS_TRIGGER_RIGHT, 0.0); m.werkstatt(); await _warte(4); return r
 func p_abbruch() -> void:      # MX-W22: ein abgebrochener Kampf zaehlt zur Zeit des naechsten Sieges
 	for zaehlt in [true, false]:
 		m.kaempfen(0); await _warte(6); m.kampf.zeit = 12.0; if not zaehlt: m.kampf_offen = false
