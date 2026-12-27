@@ -1187,6 +1187,33 @@ func p_eingabe() -> void:
 	k.gegner.zonen.rumpf[0] = 1.0; k._trifft(k.gegner, "rumpf", 9.0, Vector3.ZERO, Vector3.FORWARD, sp, "kanone"); var t := 0.0
 	while (m.menue == null or m.menue.name != "Ergebnis") and t < 30.0: t += 0.016; await get_tree().process_frame
 	sagt("Ergebnistafel kommt", m.menue != null and m.menue.name == "Ergebnis"); await _warte(70); var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true; Input.parse_input_event(a); await _warte(2); a = a.duplicate(); a.pressed = false; Input.parse_input_event(a); await _warte(8); sagt("Zurueck in die Werkstatt", m.hangar != null and m.kampf == null)
+# Controller so gut wie die Maus (ARK-86): rechter Stick zielt in 8 Richtungen rundum, waehrend der linke laeuft; rechter Trigger trifft den Gegner dort, der Schuss kommt aus der Muendung
+func _achse(a: int, w: float) -> void: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = a; e.axis_value = w; Input.parse_input_event(e)
+func _zielrunde(rechts: bool) -> Array:      # [getroffene Richtungen, groesster Abstand Schussanfang zur Muendung, gelaufen]
+	var k: Kampf = m.kampf; var sp := k.spieler; var g := k.gegner; var treffer := []; var weit := 0.0; var weg := 0.0
+	for r in 8:
+		sp.global_position = Vector3.ZERO; sp.hitze = 0.0; k.nick = -0.1; k.gier = 0.0; var w := TAU * r / 8.0; var ort := Vector3(-sin(w), 0, -cos(w)) * 14.0; g.global_position = ort; g.v = Vector3.ZERO; g.zonen.rumpf[0] = g.zonen.rumpf[1]; var tr := false; var hp: float = g.huelle + g.schild; var p0 := sp.global_position
+		for z in g.zonen: hp += g.zonen[z][0]
+		for i in 220:
+			g.global_position = ort      # der Gegner steht, der Spieler laeuft
+			var l := (k._zonenmitte(g, "rumpf") - k._kamlage().origin).normalized(); var dg := angle_difference(k.gier, atan2(-l.x, -l.z)); var dn := asin(clampf(l.y, -1.0, 1.0)) - k.nick
+			if rechts: var st := Vector2(-dg, -dn) * 4.0; st = st.limit_length(1.0) if st.length() > 1.0 else st.normalized() * sqrt(st.length()); _achse(JOY_AXIS_RIGHT_X, st.x); _achse(JOY_AXIS_RIGHT_Y, st.y)      # wie eine Hand: weit weg voll, nah dran fein
+			_achse(JOY_AXIS_LEFT_X, 0.8 if i % 60 < 30 else -0.8); _achse(JOY_AXIS_TRIGGER_RIGHT, 1.0 if i > 40 else 0.0); var n0 := k.geschosse.size(); await _warte(1); weg = maxf(weg, sp.global_position.distance_to(p0))
+			if k.geschosse.size() > n0: weit = maxf(weit, minf((k.geschosse[-1].o as Vector3).distance_to(sp.muendung("arm1")), (k.geschosse[-1].o as Vector3).distance_to(sp.muendung("arm0"))))
+			var h: float = g.huelle + g.schild
+			for z in g.zonen: h += g.zonen[z][0]
+			if h < hp - 0.01: tr = true; break
+		for q in 6: _achse(q, 0.0)
+		await _warte(30); if tr: treffer.append(r)
+	return [treffer, weit, weg]
+func p_zielstick() -> void:
+	m.stand.d.bau = BAUTEN.titan1.merged({schulter0 = "", schulter1 = ""}, true); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; k.phase = "kampf"; m.menue = null; k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
+	m.wirt.GamepadProbe(true, false)
+	for q in 6: _achse(q, 0.0)
+	await _warte(2); var a := await _zielrunde(true); sagt("Controller: rechter Stick zielt in alle 8 Richtungen, Trigger trifft", a[0].size() == 8, "getroffen %s" % [a[0]]); sagt("Controller: Schuss kommt aus der Muendung", a[1] < 3.5, "%.2f m nach einem Bild Flug" % a[1]); sagt("Controller: laeuft dabei mit dem linken Stick", a[2] > 1.0, "%.1f m" % a[2])
+	var b := await _zielrunde(false); sagt("  Gegenprobe: nur mit dem linken Stick trifft man nicht rundum", b[0].size() < 4, "getroffen %s" % [b[0]])
+	for q in [-1.0, 1.0]:
+		_achse(JOY_AXIS_RIGHT_Y, q); await _warte(120); _achse(JOY_AXIS_RIGHT_Y, 0.0); var mit := k.nick; await _warte(2); m.maus = Vector2(0, 4000.0 * q); await _warte(2); sagt("Controller: Blick ganz nach %s so weit wie mit der Maus" % ("oben" if q < 0.0 else "unten"), is_equal_approx(mit, k.nick), "%.2f und %.2f" % [mit, k.nick])
 # licht <ordner>   N2 (MX-W20): Licht im Hangar und in der Arena aus 4 Blickwinkeln (Bilder vorher/nachher)
 func licht(a: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(a[1]); m.stand.d.bau = BAUTEN.scout2.duplicate(); m.werkstatt(); if m.menue: m._zu()
