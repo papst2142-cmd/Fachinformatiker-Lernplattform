@@ -128,14 +128,21 @@ func melden(t: String, dauer := 1.2) -> void: meldung = t; meldung_t = dauer
 # =============================================================== Zielen und Kamera
 # Masse der Aussenkamera. seite/breit: Abstand zur Schulter (breit mal halbe Breite des Mechs), hoch: ueber der Rumpfhoehe, *_nah: Zuschlag bei nahem Gegner (ab nah_ab Metern),
 # neben: Zuschlag, wenn der Gegner links vom Fadenkreuz steht, steig: wie stark sie steigt, wenn sie heranruecken muss, tief: groesster Blick nach unten
-const KAM_ALT := {seite = 3.1, breit = 0.0, seite_nah = 0.0, hoch = 1.5, hoch_nah = 0.0, weit = 11.5, steig = 0.28, tief = 0.62, nah_ab = 26.0, neben = 0.0, eng = 9.0, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 0.0, gross = 1.0, weit_eng = 0.0}      # Testprogramm 1, nur noch Gegenprobe
-const KAM := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.75, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 6.5, gross = 0.7, weit_eng = 4.0}      # ausgemessen mit der Probe sichttest; Gegner naeher als etwa 6 m: weich hoeher, zurueck und etwas mehr zur Seite (MX-W16)
-const KAM_1C := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.6, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 3.0, gross = 0.7, weit_eng = 0.0}      # Testprogramm 1c, nur fuer Bilder vorher
+const KAM_ALT := {seite = 3.1, breit = 0.0, seite_nah = 0.0, hoch = 1.5, hoch_nah = 0.0, weit = 11.5, steig = 0.28, tief = 0.62, nah_ab = 26.0, neben = 0.0, eng = 9.0, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 0.0, gross = 1.0, weit_eng = 0.0, eng_breit = 0.0, fov_nah = 0.0}      # Testprogramm 1, nur noch Gegenprobe
+const KAM := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.82, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 4.0, gross = 1.0, weit_eng = 0.0, eng_breit = 0.6, fov_nah = 12.0}      # ausgemessen mit der Probe sichttest gegen alle zehn Gegner (MX-7): naeher und tiefer als vorher, weil breite Mechs nicht mehr ineinander stehen (abstand_nah)
+const KAM_1C := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.6, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 3.0, gross = 0.7, weit_eng = 0.0, eng_breit = 0.0, fov_nah = 0.0}      # Testprogramm 1c, nur fuer Bilder vorher
 static var kam: Dictionary = KAM.duplicate()
 func blickri() -> Vector3: return Basis.from_euler(Vector3(nick, gier, 0)) * Vector3(0, 0, -1)
 static var wand_alt := false      # nur fuer die Gegenprobe kamwand: Kamera ohne Halt vor der Bande
 static var hart := false      # nur fuer die Gegenprobe kamweich: Uebergang mit Sprung statt weich
 static func _eng(d: float) -> float: return (1.0 if d < 5.25 else 0.0) if hart else smoothstep(6.5, 4.0, d)      # 0 ab 6,5 m, 1 ab 4 m Abstand
+var eng_an := 0.0      # 0 bis 1: Gegner ganz nah oder Wand im Ruecken
+# Bildwinkel: dann weiter, damit der eigene Mech im Bild bleibt (Fund F2)
+func bildwinkel() -> float: return 70.0 if innen else 60.0 + kam.fov_nah * eng_an
+# Weg von a in Richtung r, bis die Kamera an der Bande steht (Kreis Arena.KAMERA)
+static func _bis_bande(a: Vector3, r: Vector3) -> float:
+	var A := r.x * r.x + r.z * r.z; var B := a.x * r.x + a.z * r.z; var C := a.x * a.x + a.z * a.z - Arena.KAMERA * Arena.KAMERA
+	return INF if A < 0.0001 else (-B + sqrt(maxf(0.0, B * B - A * C))) / A
 func _kamlage() -> Transform3D:
 	var B := Basis.from_euler(Vector3(nick, gier, 0)); var p := spieler.global_position
 	if innen:
@@ -143,15 +150,17 @@ func _kamlage() -> Transform3D:
 		return Transform3D(B, R * Vector3(0, spieler.masse.sy * 0.95, -0.7 * spieler.masse.r))
 	var h := spieler.rumpfhoehe(); var q := gegner.global_position - p; q.y = 0.0
 	var nah := 0.0 if gegner.tot else smoothstep(kam.nah_ab, 6.0, q.length())      # je naeher der Gegner, desto breiter steht er im Bild: Kamera weiter zur Seite und hoeher
+	var eng_ab: float = q.length() - kam.eng_breit * maxf(0.0, gegner.halbbreit - 2.0)      # ein breiter Gegner ist schon frueher ganz nah
 	var vh := h / gegner.rumpfhoehe(); var gross := clampf(vh, kam.gross, 1.0); var klein := smoothstep(1.0, 1.6, vh) if kam.gross < 1.0 else 1.0      # einen groesseren Gegner sieht man ohnehin ueber dem eigenen Mech: Kamera bleibt flacher
 	var links := angle_difference(gier, atan2(-q.x, -q.z)); var neben := 0.0 if gegner.tot else smoothstep(0.0, 0.25, links) * (1.0 - smoothstep(0.55, 0.9, links))      # Gegner links vom Fadenkreuz stuende hinter dem eigenen Mech: Kamera weiter nach rechts
-	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah * gross + kam.hoch_eng * klein * _eng(q.length()), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah + kam.weit_eng * klein * _eng(q.length()); var zur := -(B * Vector3(0, 0, -1))
+	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah * gross + kam.hoch_eng * klein * _eng(eng_ab), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah + kam.weit_eng * klein * _eng(eng_ab); var zur := -(B * Vector3(0, 0, -1))
 	var l := Vector2(dreh.x, dreh.z).length()
 	var rand := Arena.KAMERA if not wand_alt else Arena.R - 0.8
 	if l > rand: dreh.x *= rand / l; dreh.z *= rand / l
 	var fuss := p + Vector3(0, 1.0, 0); var hin := dreh + zur * weit      # Saeule darf auch die Beine nicht verdecken, nicht nur die Blicklinie
-	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = minf(frei, weit * arena.saeule_auf(fuss, hin, 0.3) / fuss.distance_to(hin)); frei = maxf(frei, 1.2)
-	var o := dreh + zur * frei + Vector3(0, (weit - frei) * kam.steig, 0); var a := Vector2(o.x, o.z).length()
+	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = minf(frei, weit * arena.saeule_auf(fuss, hin, 0.3) / fuss.distance_to(hin)); if not wand_alt: frei = minf(frei, _bis_bande(dreh, zur))
+	frei = maxf(frei, 1.2)
+	var o := dreh + zur * frei + Vector3(0, (weit - frei) * kam.steig, 0); var a := Vector2(o.x, o.z).length(); eng_an = maxf(0.0 if gegner.tot else smoothstep(12.0, 6.0, q.length()), clampf(1.0 - frei / weit, 0.0, 1.0))
 	if a > Arena.KAMERA and not wand_alt: o.x *= Arena.KAMERA / a; o.z *= Arena.KAMERA / a      # mindestens 1,2 m Abstand schoeben die Kamera sonst in die Bande (Fund F1)
 	return Transform3D(B, o)
 func _zielen() -> void:
@@ -169,7 +178,7 @@ func _zielen() -> void:
 func _kamera() -> void:
 	var K := _kamlage(); var w := wackel * wackel * 0.35 * (0.35 if innen else 1.0); var t := uhr * 31.0
 	K.origin += K.basis * Vector3(sin(t) * w, cos(t * 1.27) * w, 0); K.basis = K.basis * Basis(Vector3.BACK, sin(t * 0.83) * w * 0.05)
-	cam.global_transform = K; cam.fov = lerpf(cam.fov, (70.0 if innen else 60.0) + (7.0 if spieler.stoss > 0.0 else 0.0), 0.2)
+	cam.global_transform = K; cam.fov = lerpf(cam.fov, bildwinkel() + (7.0 if spieler.stoss > 0.0 else 0.0), 0.2)
 	(spieler.sk.get_node("Netz") as MeshInstance3D).visible = not innen
 	if cockpit:
 		cockpit.visible = innen and not spieler.tot
@@ -200,13 +209,17 @@ func _rammen() -> void:
 	if spieler.stoss <= 0.0: gerammt = false; return
 	if gerammt or Daten.kniff(spieler.bau) != "ramme" or gegner.tot or phase != "kampf": return
 	var q := gegner.global_position - spieler.global_position; q.y = 0.0
-	if q.length() > 1.9 * (1.0 + gegner.gr) + 0.3 or q.normalized().dot(spieler.stoss_ri) < 0.5: return
+	if q.length() > abstand_nah() + 0.3 or q.normalized().dot(spieler.stoss_ri) < 0.5: return
 	gerammt = true; var o := spieler.global_position + q * 0.5 + Vector3(0, 3.0, 0); eff.knall(o, 2.4, Color(1.0, 0.7, 0.4)); wackel = minf(1.2, wackel + 0.7); klang.spiel("bruch", 0.0); gegner.v += q.normalized() * 6.0
 	_wirkt(gegner, "rumpf", RAMMSCHADEN, "wucht", o, q.normalized(), spieler, "kanone", o, gegner.schild_deckt(spieler.global_position))
+# So nah kommen sich die beiden Mechs hoechstens: breite Mechs stehen nicht ineinander (halbbreit = halbe Breite mit Armen, die Arme duerfen sich streifen)
+const TRENN := 0.8
+static var ineinander := false      # nur fuer die Gegenprobe sichtalt: Abstand wie im Testprogramm 1d
+func abstand_nah() -> float: return maxf(1.9 * (1.0 + gegner.gr), (0.0 if ineinander else TRENN) * (spieler.halbbreit + gegner.halbbreit))
 func _trennen() -> void:
 	_rammen()
 	if ki.zustand == "rennt": return
-	var q := spieler.global_position - gegner.global_position; q.y = 0.0; var weg := 1.9 * (1.0 + gegner.gr)
+	var q := spieler.global_position - gegner.global_position; q.y = 0.0; var weg := abstand_nah()
 	if q.length() < weg:
 		var s := q.normalized() if q.length() > 0.01 else Vector3.RIGHT; spieler.global_position += s * (weg - q.length()); begrenzen(spieler)
 

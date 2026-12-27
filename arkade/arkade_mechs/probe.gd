@@ -971,7 +971,7 @@ class Schau:
 		return best
 # [sichtbarer Anteil oder -1, Anteil des Bildes, den der eigene Mech fuellt]
 func _frei(k: Kampf, ich: Schau, er: Schau, voll := false) -> Array:
-	var K := k._kamlage(); var o := K.origin; var ty := tan(deg_to_rad(30.0)); var tx := ty * 16.0 / 9.0; var le := er.lagen(); var li := ich.lagen(); var r := Rect2(); var erst := true; var inv := K.affine_inverse()
+	var K := k._kamlage(); var o := K.origin; var ty := tan(deg_to_rad(k.bildwinkel() * 0.5)); var tx := ty * 16.0 / 9.0; var le := er.lagen(); var li := ich.lagen(); var r := Rect2(); var erst := true; var inv := K.affine_inverse()
 	for e in le:
 		for i in 8:
 			var p: Vector3 = inv * ((e[0] as Transform3D) * (e[2] as AABB).get_endpoint(i)); if p.z > -0.3: continue
@@ -992,13 +992,23 @@ func _frei(k: Kampf, ich: Schau, er: Schau, voll := false) -> Array:
 		for i in 12:      # Lebensanzeige unten links: 28 bis 498 von 1920, 880 bis 1052 von 1080
 			for j in 5: if Schau.naechst(li, o, o + (K.basis * Vector3(((28 + 470 * (i + 0.5) / 12.0) / 960.0 - 1.0) * tx, (1.0 - (880 + 172 * (j + 0.5) / 5.0) / 540.0) * ty, -1)) * 60.0) < INF: tafel += 1
 	return [1.0 - float(zu) / da if da >= 6 else -1.0, fuell / 144.0, tafel / 60.0]
+# Anteil des eigenen Mechs (Hoehe Boden bis Rumpfmitte und darueber), der im Bild liegt
+const EIGEN_MIN := 0.4; const EIGEN_RAUS := 0.05      # im Nahkampf hoechstens 5 von 100 Blicken (oder ein einzelner) ohne den eigenen Mech (Fund F2)
+const NAHKAMPF := 9.0      # Reichweite von Schwert, Faust und Klaue; weiter weg mit dem Ruecken an der Bande (bis 14 m) fehlt er in etwa 1 von 10 Blicken
+func _eigen(k: Kampf) -> float:
+	var inv := k._kamlage().affine_inverse(); var ty := tan(deg_to_rad(k.bildwinkel() * 0.5)); var n := 0; var h := k.spieler.rumpfhoehe() * 1.35
+	for i in 10:
+		var p := inv * (k.spieler.global_position + Vector3(0, h * (i + 0.5) / 10.0, 0))
+		if p.z < -0.3 and absf(p.x / -p.z / (ty * 16.0 / 9.0)) < 0.97 and absf(p.y / -p.z / ty) < 0.97: n += 1
+	return n / 10.0
 # Kaempfe mit dem Probespieler, vier Blicke je Sekunde: [alle Anteile sortiert, Fuellung sortiert, schlechteste Stelle]
 func _sichtlauf(bauten: Array, zeit := 45.0, irre := 0.0) -> Array:
-	var A := []; var F := []; var wo := [2.0]; var bodenlos := 0; var N := []; var P := []
+	var A := []; var F := []; var wo := [2.0]; var bodenlos := 0; var N := []; var P := []; var eig := [0, 0, "", []]
 	for nr in Daten.GEGNER.size():
 		if OS.has_environment("GEGNER") and not str(nr) in OS.get_environment("GEGNER").split(","): continue      # Teile einzeln, laufen nebeneinander
 		for bn in bauten:
 			seed(7); var k := _kampf(BAUTEN[bn], nr); var ich := Schau.new(k.spieler); var er := Schau.new(k.gegner); var bot := Bot.new(k, 0.9); k.eingabe = bot.eingabe; var i := 0; if nr == 0: print("BREIT ", bn, " ", k.spieler.halbbreit, " hoch ", k.spieler.rumpfhoehe())
+			if OS.has_environment("VH"): print("VH ", bn, " ", nr, " ", snappedf(k.spieler.rumpfhoehe() / k.gegner.rumpfhoehe(), 0.01), " breit ", snappedf(k.gegner.halbbreit, 0.1))
 			while k.phase != "ende" and i < zeit * 60:
 				k.takt(1.0 / 60.0); k.eff.l.clear(); i += 1
 				if i % 15 == 0:
@@ -1006,11 +1016,14 @@ func _sichtlauf(bauten: Array, zeit := 45.0, irre := 0.0) -> Array:
 					var q := _frei(k, ich, er, i % 60 == 0); if i % 60 == 0: F.append(q[1]); P.append(q[2])
 					var K := k._kamlage(); if K.origin.y < 0.4: bodenlos += 1
 					N.append(k.nick)
+					if k.phase == "kampf" and not k.gegner.tot and not k.spieler.tot and k.spieler.global_position.distance_to(k.gegner.global_position) < NAHKAMPF:      # eigener Mech im Bild (Fund F2)
+						eig[0] += 1; eig[3].append(k._kamlage().origin.y)
+						if _eigen(k) < EIGEN_MIN: eig[1] += 1; if eig[2] == "": eig[2] = "Gegner %d %s %.1f s Abstand %.1f Blick %.2f Anteil %.2f Ort %s" % [nr + 1, bn, i / 60.0, k.spieler.global_position.distance_to(k.gegner.global_position), k.nick, _eigen(k), k.spieler.global_position.snappedf(0.1)]
 					k.gier = g0
 					if q[0] >= 0.0:
 						A.append(q[0]); if q[0] < wo[0]: wo = [q[0], nr + 1, bn, snappedf(i / 60.0, 0.01), k.spieler.global_position.snapped(Vector3.ONE * 0.1), k.gegner.global_position.snapped(Vector3.ONE * 0.1), snappedf(k.nick, 0.01)]
 			k.free()
-	A.sort(); F.sort(); N.sort(); P.sort(); return [A, F, wo, bodenlos, N, P]
+	A.sort(); F.sort(); N.sort(); P.sort(); return [A, F, wo, bodenlos, N, P, eig]
 
 # 15 Waffenformen: die Plasmakugel ist rund, das Praezisionsgewehr hat genau einen Lauf. Gegenproben: grobe Kugel, Doppelrohr der Viper
 func _netz(bauen: Callable, fein := 0.2) -> Bau:
@@ -1054,8 +1067,8 @@ func p_formen() -> void:
 	l = _laeufe(_netz(func(e): e._vipergewehr(Transform3D())), -3.4); sagt("  Gegenprobe: Doppelrohr der Viper zaehlt zwei", l == 2, "%d" % l)
 const SICHT_MIN := 0.5; const SICHT_5 := 0.75      # Vorschlag MX-5a, die Grenze legt Nico fest
 func _sichtsagt(name: String, e: Array, soll := true) -> void:
-	var A: Array = e[0]; var ok: bool = A.size() > 200 and A[0] >= SICHT_MIN and A[A.size() / 20] >= SICHT_5
-	sagt(name, ok == soll, "%d Blicke, schlechtester %.0f %%, 95 von 100 mindestens %.0f %%, Mitte %.0f %%, eigener Mech fuellt hoechstens %.0f %% des Bildes, schlechteste Stelle %s" % [A.size(), A[0] * 100, A[A.size() / 20] * 100, A[A.size() / 2] * 100, e[1][-1] * 100, e[2]])
+	var A: Array = e[0]; var ok: bool = A.size() > 200 and A[0] >= SICHT_MIN and A[A.size() / 20] >= SICHT_5 and e[6][1] <= maxf(1.0, e[6][0] * EIGEN_RAUS)
+	sagt(name, ok == soll, "%d Blicke, schlechtester %.0f %%, 95 von 100 mindestens %.0f %%, Mitte %.0f %%, eigener Mech fuellt hoechstens %.0f %% des Bildes, im Nahkampf %d von %d Blicken im Bild, schlechteste Stelle %s" % [A.size(), A[0] * 100, A[A.size() / 20] * 100, A[A.size() / 2] * 100, e[1][-1] * 100, e[6][0] - e[6][1], e[6][0], e[2]])
 func p_sicht() -> void:
 	_halt_env(); _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
 func p_sicht2() -> void: _sichtsagt("Gegner frei zu sehen, einfache und volle Bauplaene", _sichtlauf(["scout", "scout3", "bastion", "bastion2", "titan1", "titan3"]))
@@ -1098,11 +1111,11 @@ func p_kamwand() -> void:
 	var g := _kamwand(); sagt("Kamera nie in Bande, Tor, Saeule oder Boden", g[1] == 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
 	Kampf.wand_alt = true; g = _kamwand(); Kampf.wand_alt = false; sagt("  Gegenprobe: ohne Halt vor der Bande faellt auf", g[1] > 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
 func p_sichtalt() -> void:
-	Kampf.kam = Kampf.KAM_ALT; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate()
+	Kampf.kam = Kampf.KAM_ALT; Kampf.ineinander = true; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate(); Kampf.ineinander = false
 func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=zahl ...]   Kamera ausmessen
 	for q in a.slice(2): if q.contains("="): Kampf.kam[q.split("=")[0]] = float(q.split("=")[1])
 	var e := _sichtlauf(a[1].split(","), 45.0, 0.35 if a.has("irre") else 0.0); var A: Array = e[0]; var F: Array = e[1]
-	print("SICHT %s n %d min %.2f 1%% %.2f 5%% %.2f 20%% %.2f Mitte %.2f | unter 0.5: %d, unter 0.7: %d | Fuellung Mitte %.2f 95%% %.2f max %.2f | %s boden %d | Blick nach unten 5%% %.2f 20%% %.2f Mitte %.2f | Anzeige verdeckt Mitte %.2f 95%% %.2f" % [" ".join(a.slice(2)), A.size(), A[0], A[A.size() / 100], A[A.size() / 20], A[A.size() / 5], A[A.size() / 2], A.filter(func(x): return x < 0.5).size(), A.filter(func(x): return x < 0.7).size(), F[F.size() / 2], F[F.size() * 95 / 100], F[-1], e[2], e[3], e[4][e[4].size() / 20], e[4][e[4].size() / 5], e[4][e[4].size() / 2], e[5][e[5].size() / 2], e[5][e[5].size() * 95 / 100]]); get_tree().quit()
+	(e[6][3] as Array).sort(); print("EIGEN ", e[6].slice(0, 3), " HOCH %.0f %.0f" % [e[6][3][e[6][3].size() / 2], e[6][3][e[6][3].size() * 95 / 100]] if e[6][3].size() else ""); print("SICHT %s n %d min %.2f 1%% %.2f 5%% %.2f 20%% %.2f Mitte %.2f | unter 0.5: %d, unter 0.7: %d | Fuellung Mitte %.2f 95%% %.2f max %.2f | %s boden %d | Blick nach unten 5%% %.2f 20%% %.2f Mitte %.2f | Anzeige verdeckt Mitte %.2f 95%% %.2f" % [" ".join(a.slice(2)), A.size(), A[0], A[A.size() / 100], A[A.size() / 20], A[A.size() / 5], A[A.size() / 2], A.filter(func(x): return x < 0.5).size(), A.filter(func(x): return x < 0.7).size(), F[F.size() / 2], F[F.size() * 95 / 100], F[-1], e[2], e[3], e[4][e[4].size() / 20], e[4][e[4].size() / 5], e[4][e[4].size() / 2], e[5][e[5].size() / 2], e[5][e[5].size() * 95 / 100]]); get_tree().quit()
 # 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
 func _druck(e: InputEvent, an: bool) -> void:
 	e = e.duplicate(); e.device = 0
