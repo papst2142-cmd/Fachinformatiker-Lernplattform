@@ -146,6 +146,20 @@ public sealed class ArkadePaketTests : IDisposable
         }
     }
 
+    /// <summary>ARK-86, AEB-23: in einem Strategie-Spiel stoeren sich Zoom, Welle, Tempo, Kamera, Bauen und Pause weder auf Tasten noch am Controller.</summary>
+    [Fact]
+    public void Strategie_AbWerkOhneDoppelteBelegung()
+    {
+        string[] spielt = [ArkadeBelegung.Links, ArkadeBelegung.Rechts, ArkadeBelegung.Hoch, ArkadeBelegung.Runter, ArkadeBelegung.ZoomRein, ArkadeBelegung.ZoomRaus,
+            ArkadeBelegung.Welle, ArkadeBelegung.Tempo, ArkadeBelegung.Pause, ArkadeBelegung.Kraft1, ArkadeBelegung.Kraft2, ArkadeBelegung.Schiessen];
+        var lage = ArkadeBelegung.Aufgaben.Where(a => spielt.Contains(a.Id)).ToList();
+        Assert.Equal(spielt.Length, lage.Count);
+        Assert.Empty(ArkadeBelegung.Doppelt(lage.Select(a => (a.Id, a.Tasten.Append(a.Knopf)))));
+        Assert.All(lage.Where(a => a.Id is ArkadeBelegung.ZoomRein or ArkadeBelegung.ZoomRaus), a => Assert.NotNull(ArkadeBelegung.Knopfnummer(a.Knopf)));
+        // Gegenprobe: Bauen auf F stieße mit „Welle rufen“ zusammen
+        Assert.Single(ArkadeBelegung.Doppelt(lage.Select(a => (a.Id, a.Tasten.Append(a.Knopf))).Append(("Bauen", ["F"]))));
+    }
+
     /// <summary>Weisung ARK-4: je Lage hat eine Taste nur eine Aufgabe. Zwei Wege zum selben Ergebnis sind erlaubt.</summary>
     [Fact]
     public void Doppelt_FindetZweiAufgabenAufEinerTaste()

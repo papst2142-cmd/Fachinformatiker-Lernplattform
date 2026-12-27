@@ -121,6 +121,13 @@ public static class ArkadeEingabe
         }
     }
 
+    /// <summary>Mausrad zoomt (nur fuer Spiele, in denen es nicht die Waffe wechselt). Wie bei <see cref="MausWechselt"/> als Ereignis auswerten.</summary>
+    public static void MausZoomt()
+    {
+        MausTaste(ArkadeBelegung.ZoomRein, MouseButton.WheelUp);
+        MausTaste(ArkadeBelegung.ZoomRaus, MouseButton.WheelDown);
+    }
+
     /// <summary>Richtung (x nach rechts, y nach oben, Laenge 1) von einem Punkt der Spielebene zum Mauszeiger; null, wenn er genau darauf liegt.</summary>
     public static Vector2? MausRichtung(Camera3D kamera, Vector3 von)
     {
@@ -147,7 +154,8 @@ public static class ArkadeEingabe
             return [new(ArkadeZeichenForm.Wort, _fingerNamen.TryGetValue(aufgabe, out var name) ? name : aufgabe switch
             {
                 ArkadeBelegung.Links or ArkadeBelegung.Rechts => TouchSticks ? LinkerStick : "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
-                ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II", _ => aufgabe,
+                ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II",
+                ArkadeBelegung.ZoomRein or ArkadeBelegung.ZoomRaus => "zwei Finger", ArkadeBelegung.Welle => "Welle rufen", ArkadeBelegung.Tempo => "Tempo", _ => aufgabe,
             })];
         }
         if (!InputMap.HasAction(aufgabe))
