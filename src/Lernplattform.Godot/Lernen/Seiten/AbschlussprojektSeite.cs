@@ -140,7 +140,8 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
         pdf.Pressed += async () => await ExportAsync("pdf");
         var text = LernTeile.Knopf(ProjektTexte.AlsText, false, _p);
         text.Pressed += async () => await ExportAsync("txt");
-        var reihe = AppStil.Umbruch();
+        // WrapPanel der App: die ComboBox bekommt ihre Wunschbreite, hoechstens die Breite der Reihe
+        var reihe = new WunschUmbruch();
         // App: die ComboBox steht oben in der Zeile, Beschriftung und Knoepfe (46 hoch) mittig
         foreach (var c in (Control[])[mitRand, _projekte, neu, loeschen, pdf, text])
         {
@@ -155,7 +156,10 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
     /// <summary>ComboBox der App: so breit wie der gewaehlte Eintrag, mindestens 220, hoechstens 420.</summary>
     private void BreiteDerAuswahl() => AuswahlBreite(_projekte, 220, 420);
 
-    /// <summary>ComboBox der App: so breit wie der gewaehlte Eintrag (Innenabstand 11, Pfeil mit Rand), zwischen min und max.</summary>
+    /// <summary>
+    /// ComboBox der App: so breit wie der gewaehlte Eintrag (Innenabstand 11, Pfeil mit Rand), zwischen min und max, hoechstens aber die
+    /// Breite der Reihe (<see cref="WunschUmbruch"/> liest die Wunschbreite aus der Meta "wunsch"; fest ist nur min).
+    /// </summary>
     private static void AuswahlBreite(OptionButton liste, float min, float max)
     {
         liste.FitToLongestItem = false;
@@ -163,7 +167,9 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
         var schrift = AppStil.Schrift(AppStil.G(AppStil.Normal), false);
         var text = liste.Selected >= 0 ? liste.GetItemText(liste.Selected) : "";
         var b = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, AppStil.G(AppStil.Normal)).X + 11 + 12 + 12 + 12 + 2;
-        liste.CustomMinimumSize = new Vector2(Mathf.Clamp(Mathf.Ceil(b), min, max), 32);
+        liste.CustomMinimumSize = new Vector2(min, 32);
+        liste.SetMeta("wunsch", Mathf.Clamp(Mathf.Ceil(b), min, max));
+        (liste.GetParent() as Container)?.QueueSort();
     }
 
     /// <summary>_load_project: Reiter abbauen, Auswahl neu, gezeigten Reiter neu bauen.</summary>
@@ -354,7 +360,9 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
         {
             eckdaten.AddChild(Zeile(name, Feld(feld, name: name)));
         }
-        var fachbereich = LernTeile.Themenliste(_p, ProjektTexte.Fachbereich);
+        // wie die ComboBox der App: so breit wie der gewaehlte Eintrag (mindestens 260), hoechstens der Platz (Begrenzer); Godots
+        // fit_to_longest_item machte sie so breit wie der laengste Fachbereich und schob die Seite bei 384 riesig ueber den Rand
+        var fachbereich = LernTeile.Themenliste(_p, ProjektTexte.Fachbereich, begrenzt: true);
         var werte = Fachbereiche.Alle.Prepend(ProjektTexte.KeinFachbereich).ToList();
         foreach (var w in werte)
         {
@@ -371,7 +379,7 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
         // die Auswahl ist mindestens 260 breit (Themenliste): reicht der Platz daneben nicht, steht sie darunter
         var fz = new Formzeile(340, 260) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         fz.AddChild(AppStil.Text(ProjektTexte.Fachbereich, AppStil.Klein, false, F("text_dim")));
-        fz.AddChild(fachbereich);
+        fz.AddChild(LernTeile.Begrenzt(fachbereich));
         eckdaten.AddChild(fz);
 
         var fortschritt = AppStil.Text("", AppStil.Normal, true, F("text"));
@@ -382,7 +390,9 @@ internal sealed partial class AbschlussprojektSeite : ScrollContainer, ISeiteGel
             Zeile(ProjektTexte.ErwartetePunkte, Feld(Abschlussprojekt.SchaetzungFeld, breite: 90, name: ProjektTexte.ErwartetePunkte)));
 
         var vorlage = Stapel(8, Hinweis(ProjektTexte.VorlageHinweis));
-        var reihe = AppStil.Umbruch();
+        // WrapPanel der App: jede ComboBox so breit wie ihr gewaehlter Eintrag, hoechstens die Breite der Reihe (bei 384 riesig war
+        // "Netzwerk & Protokolle" breiter als die Karte und schob die Seite ueber den Rand)
+        var reihe = new WunschUmbruch();
         var bereich = LernTeile.Themenliste(_p, VorleseTexte.VorlageFachbereich);
         foreach (var f in Fachbereiche.Alle)
         {

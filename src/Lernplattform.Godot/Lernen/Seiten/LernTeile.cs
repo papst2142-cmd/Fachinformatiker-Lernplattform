@@ -333,6 +333,84 @@ internal sealed partial class Begrenzer : Container
 }
 
 /// <summary>
+/// WrapPanel der App mit Aufklapplisten darin: Avalonia gibt jedem Kind seine Wunschbreite, hoechstens aber die Breite der Reihe (ComboBox
+/// mit HorizontalAlignment="Left"). Godots HFlowContainer kennt nur Mindestbreiten; eine Liste so breit wie ihr gewaehlter Eintrag schob
+/// darin bei 384 riesig die Seite ueber den Rand (Layoutprobe Regel 4). Hier legt ein Kind mit Meta "wunsch" (float) nur seine feste
+/// Mindestbreite vor und bekommt min(Wunsch, Breite); sonst wie HFlowContainer (Abstand 8/8, Zeilen von links, Hoehe der Zeile = groesstes
+/// Kind, senkrecht nach den SizeFlags Fill, ShrinkCenter oder ShrinkBegin).
+/// </summary>
+internal sealed partial class WunschUmbruch(float waagerecht = 8, float senkrecht = 8) : Container
+{
+    private static float Breite(Control c, float platz)
+    {
+        var min = c.GetCombinedMinimumSize().X;
+        return c.HasMeta("wunsch") ? Mathf.Max(min, Mathf.Min((float)c.GetMeta("wunsch"), platz)) : min;
+    }
+
+    private IEnumerable<Control> Kinder => GetChildren().OfType<Control>().Where(c => c.Visible && !c.IsSetAsTopLevel());
+
+    /// <summary>Zeilen fuer die Breite <paramref name="platz"/>: je Kind Lage x und Breite, je Zeile Hoehe.</summary>
+    private List<(List<(Control Kind, float X, float B)> Teile, float Hoehe)> Zeilen(float platz)
+    {
+        var zeilen = new List<(List<(Control, float, float)>, float)>();
+        var teile = new List<(Control, float, float)>();
+        float x = 0, hoehe = 0;
+        foreach (var c in Kinder)
+        {
+            var b = Breite(c, platz);
+            if (teile.Count > 0 && x + waagerecht + b > platz)
+            {
+                zeilen.Add((teile, hoehe));
+                (teile, x, hoehe) = ([], 0, 0);
+            }
+            var links = teile.Count > 0 ? x + waagerecht : 0;
+            teile.Add((c, links, b));
+            x = links + b;
+            hoehe = Mathf.Max(hoehe, c.GetCombinedMinimumSize().Y);
+        }
+        if (teile.Count > 0)
+        {
+            zeilen.Add((teile, hoehe));
+        }
+        return zeilen;
+    }
+
+    public override Vector2 _GetMinimumSize()
+    {
+        var breite = Kinder.Select(c => c.GetCombinedMinimumSize().X).DefaultIfEmpty(0).Max();
+        var zeilen = Zeilen(Mathf.Max(Size.X, breite));
+        return new Vector2(breite, zeilen.Sum(z => z.Hoehe) + senkrecht * Mathf.Max(0, zeilen.Count - 1));
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationResized)
+        {
+            UpdateMinimumSize();
+        }
+        if (what != NotificationSortChildren)
+        {
+            return;
+        }
+        float y = 0;
+        foreach (var (teile, hoehe) in Zeilen(Size.X))
+        {
+            foreach (var (c, x, b) in teile)
+            {
+                var h = c.GetCombinedMinimumSize().Y;
+                var flags = c.SizeFlagsVertical;
+                var oben = flags.HasFlag(SizeFlags.Fill) ? y : flags.HasFlag(SizeFlags.ShrinkCenter) ? y + Mathf.Floor((hoehe - h) / 2) : y;
+                // ohne FitChildInRect: das richtet waagerecht nach den SizeFlags aus (ShrinkBegin der Themenliste gaebe nur die Mindestbreite)
+                c.Position = new Vector2(x, oben);
+                c.Size = new Vector2(b, flags.HasFlag(SizeFlags.Fill) ? hoehe : h);
+            }
+            y += hoehe + senkrecht;
+        }
+        UpdateMinimumSize();
+    }
+}
+
+/// <summary>
 /// Schrift.KartenKopf der App als Godot-Behaelter: Strich (4), Titel und Unterschrift mit je 8 Abstand. Nebeneinander (Spalten 3* und 2*,
 /// Unter rechtsbuendig) bis Faktor 1,3 (<c>UntereinanderAb</c>), sonst oder wenn das laengste Wort von Titel oder Unter nicht in seine
 /// Spalte passt untereinander (Zeilenabstand 2, Unter linksbuendig), damit nie ein Wort mitten getrennt wird (Layoutpruefung Regel 1).
