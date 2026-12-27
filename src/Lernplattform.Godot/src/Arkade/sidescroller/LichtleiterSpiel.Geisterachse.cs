@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
@@ -86,7 +87,7 @@ public partial class LichtleiterSpiel
             var gruen = _geistFalsch == 0 && fehlt.Count == 0 && Geraet.Jetzt == ArkadeGeraet.Art.Tastatur && _geistSchritte > 0;
             GD.Print(string.Create(CultureInfo.InvariantCulture,
                 $"GEISTERACHSE {(gruen ? "gruen" : "ROT")} {(_geistAchsen ? "mit stehenden Achsen" : "ohne Achsen")}: {_geistFalsch} von {_geistSchritte} Rechenschritten mit falscher Eingabe, Boot hoechstens {_geistWeg:0.00} m weg und {_geistDreh:0.0} Grad gedreht, Tasten ohne Wirkung: {(fehlt.Count == 0 ? "keine" : string.Join(", ", fehlt))}, Schilder fuer {Geraet.Jetzt}{(gruen ? "" : "  FEHLER")}"));
-            GetTree().Quit(gruen ? 0 : 1);
+            GodotEnde.Beenden(GetTree(), gruen ? 0 : 1);
         }
     }
 
