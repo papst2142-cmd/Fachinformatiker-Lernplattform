@@ -164,8 +164,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private static string Knopf(string aufgabe) => ArkadeEingabe.Zeichen(aufgabe, ArkadeGeraet.Art.Controller) is { Count: > 0 } z ? z[0].Text : "";
 
-    /// <summary>Alle Zeilen ausser den vier Gehrichtungen (die stehen zusammen im Fuss der Tafel).</summary>
-    private IReadOnlyList<WachtTafel.Zeile> Zeilen(bool nurUmbelegbar = false) =>
+    /// <summary>Alle Zeilen ausser den vier Gehrichtungen (die stehen zusammen im Fuss der Tafel); mit dem Finger mit den Namen seiner Knoepfe.</summary>
+    private IReadOnlyList<WachtTafel.Zeile> Zeilen(bool nurUmbelegbar = false) => Finger && !nurUmbelegbar ? FingerZeilen() :
         [.. WachtSteuerung.Liste.Where(e => nurUmbelegbar ? WachtSteuerung.Umbelegbar(e) : !e.Gehen).Select(e => new WachtTafel.Zeile(T(e.Text), Womit(e.Aufgabe), e.Feld, nurUmbelegbar ? "" : Knopf(e.Aufgabe), e.Aufgabe))];
 
     private string Fuss() => Finger ? T("fuss_finger") : string.Format(CultureInfo.InvariantCulture, T("fuss"), string.Join(" ", new[] { ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts }.Select(a => Womit(a).Text)));
@@ -206,7 +206,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         });
     }
 
-    private void Starttafel() => _tafel.Start(T("tafel"), Finger ? FingerZeilen() : Zeilen(), Fuss(), T("los"), Los);
+    private void Starttafel() => _tafel.Start(T("tafel"), Zeilen(), Fuss(), T("los"), Los);
 
     private void Tastentafel()
     {
@@ -390,7 +390,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         Pausetafel();
     }
 
-    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Finger ? FingerZeilen() : Zeilen(), Fuss(),
+    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(),
         [(T("weiter"), Spielen), (T("bestenliste"), Bestentafel), .. Finger ? [] : new (string, Action)[] { (T("tasten"), Tastentafel) }, (T("neu"), Neu), (T("verlassen"), Verlassen)]);
 
     private void Neu()
