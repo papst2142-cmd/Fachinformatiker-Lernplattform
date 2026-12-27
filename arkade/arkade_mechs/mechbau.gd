@@ -33,10 +33,10 @@ const RAHMEN := {
 	"amboss": {r = 1.34, hy = 2.35, s = 1.16, sx = 2.30, sy = 1.18, wp = [1.10, 2.16, 0.45], bein = "block", al = 0.72},
 	"hochofen": {r = 1.62, hy = 3.95, s = 1.50, sx = 2.52, sy = 2.55, wp = [1.30, 3.35, -0.10], bein = "block"},
 	# Nicos zehn Arten zu MX-4b (Formen in entwurf.gd). hu = feste Huefthoehe auch ohne Beine
-	"scout": {r = 1.10, hy = 2.80, s = 0.78, sx = 1.16, sy = 1.14, wp = [0.80, 1.62, 0.30], bein = "vogel", kant = true, spreiz = 1.05},
+	"scout": {r = 1.10, hy = 2.80, s = 0.78, sx = 1.16, sy = 1.14, wp = [0.80, 1.62, 0.30], wt = 0.25, bein = "vogel", kant = true, spreiz = 1.05},
 	"titan": {r = 1.26, hy = 5.45, s = 1.16, sx = 1.78, sy = 2.00, wp = [1.48, 2.30, 0.30], bein = "ritter", kant = true},
 	"phantom": {r = 0.92, hy = 4.55, s = 0.90, sx = 1.20, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "klingenlauf", kant = true},
-	"spider": {r = 1.30, hy = 2.85, s = 1.10, sx = 0.80, sy = 1.72, wp = [0.5, 1.6, 0.5], bein = "spinne", kant = true},
+	"spider": {r = 1.30, hy = 2.85, s = 1.10, sx = 0.80, sy = 1.72, wp = [0.5, 1.6, 0.5], wt = 0.45, bein = "spinne", kant = true},
 	"viper": {r = 0.92, hy = 4.60, s = 0.90, sx = 1.06, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "stelze", kant = true},
 	"crusher": {r = 1.30, hy = 3.10, s = 1.18, sx = 2.00, sy = 2.10, wp = [0.9, 2.4, 0.5], bein = "stempel", kant = true},
 	"atlas": {r = 1.34, hy = 3.05, hu = 3.05, s = 1.14, sx = 2.02, sy = 1.72, wp = [0.9, 2.4, 0.5], kant = true},
@@ -74,12 +74,12 @@ func baue(o: Dictionary) -> void:
 	b.knochen(nr["unten"])
 	_taille(hy, R.r)
 	if panzer >= 2:      # Schuerzen an der Huefte
-		for x in [-1.0, 1.0]: b.platte(T(Vector3(0, hy, 0)), sp([[0.10 * s, 0.86 * R.r, 0.62 * R.r, 0, 0, 2.6, -36, 36], [-0.30 * s, 1.02 * R.r + 0.24 * s, 0.70 * R.r, 0, 0, 2.6, -38, 38], [-0.62 * s, 1.0 * R.r + 0.26 * s, 0.60 * R.r, 0, 0, 2.6, -28, 28]], x), PZ, 0.08 * s, 0.0, 8, Bau.METALL, 0.0, true)
+		for x in [-1.0, 1.0]: b.platte(T(Vector3(0, hy, 0)), sp([[0.10 * s, 0.86 * R.r, 0.62 * R.r, 0, 0, 2.6, -36, 36], [-0.30 * s, 1.02 * R.r + 0.24 * s, 0.70 * R.r, 0, 0, 2.6, -38, 38], [-0.62 * s, 1.0 * R.r + 0.26 * s, 0.60 * R.r, 0, 0, 2.6, -28, 28]], x), PZ, 0.08 * s, 0.0, 8, Bau.METALL, 0.0, true); b.stab(t * Vector3(x * 0.40 * R.r, hy - 0.04, 0), t * Vector3(x * (0.96 * R.r + 0.12 * s), hy - 0.10 * s, 0), 0.10 * s, DK, Bau.METALL, 10)      # Traeger der Schuerze
 	t = Transform3D(Basis(), Vector3(0, hy + 0.28, 0)); var tr := t
 	K("rumpf", tr)
 	t = tr * _skal(R.r); call("_rumpf_" + o.rahmen, o)
 	if det > 0: _technik_rumpf(o.rahmen)
-	if panzer >= 4: b.platte(T(Vector3.ZERO), [[1.52, 1.20, 1.06, 0, 0.02, 2.7, 128, 412], [1.80, 1.12, 0.98, 0, 0.02, 2.7, 124, 416], [2.02, 0.98, 0.84, 0, 0.02, 2.7, 130, 410]] if o.rahmen != "ramme" else [[1.56, 1.48, 1.16, 0, 0.02, 2.7, 128, 412], [1.92, 1.36, 1.02, 0, 0.02, 2.7, 124, 416], [2.10, 1.20, 0.90, 0, 0.02, 2.7, 130, 410]], PZ, 0.07, 0.10, 14, Bau.METALL, 0.0, true)
+	if panzer >= 4: b.platte(T(Vector3(0, -0.14 if o.rahmen == "scout" else 0.0, 0)), [[0.44, 1.26, 1.42, 0, -0.10, 2.7, 128, 412], [0.62, 1.20, 1.34, 0, -0.10, 2.7, 124, 416], [0.76, 1.12, 1.22, 0, -0.10, 2.7, 130, 410]] if o.rahmen == "spider" else [[1.52, 1.20, 1.06, 0, 0.02, 2.7, 128, 412], [1.80, 1.12, 0.98, 0, 0.02, 2.7, 124, 416], [2.02, 0.98, 0.84, 0, 0.02, 2.7, 130, 410]] if o.rahmen != "ramme" else [[1.56, 1.48, 1.16, 0, 0.02, 2.7, 128, 412], [1.92, 1.36, 1.02, 0, 0.02, 2.7, 124, 416], [2.10, 1.20, 0.90, 0, 0.02, 2.7, 130, 410]], PZ, 0.07, 0.10, 14, Bau.METALL, 0.0, true)
 	t = tr
 	punkte["kern"] = tr * Vector3(0, R.sy * 0.8, 0)
 	for i in 2:
@@ -93,6 +93,7 @@ func _schulterwaffe(x: float, i: int, art: String, R: Dictionary) -> void:
 	var s: float = R.s; b.knochen(nr["rumpf"])
 	var tt := T(Vector3(x * R.wp[0], R.wp[1], R.wp[2]))
 	b.dreh(tt, [[0.34 * s, -0.42 * s], [0.30 * s, 0.0], [0.40 * s, 0.06 * s], [0.40 * s, 0.20 * s], [0.01, 0.22 * s]], DK, Bau.METALL, 14)
+	if R.has("wt"): b.dreh(tt, [[0.24 * s, -(0.42 + R.wt) * s], [0.24 * s, -0.30 * s]], DK, Bau.METALL, 12)      # Saeule bis auf den Rumpf
 	var dp := tt * Vector3(0, 0.60 * s, 0); K("schulter%d" % i, Transform3D(Basis(), dp))
 	waffe(Transform3D(Basis().scaled(Vector3.ONE * s * 0.92), dp), art, "schulter%d" % i)
 
@@ -107,8 +108,9 @@ func _gelenk(p: Vector3, r: float, br: float, achse := Vector3.RIGHT, kappe := t
 		b.dreh(z, P, f2 if kappe else ST, Bau.LACK if kappe else Bau.METALL, 12)
 func _ober(G: Transform3D, l: float, s: float, x: float) -> void:   # Oberschenkel, Huefte im Ursprung, zeigt nach -Y
 	b.loft(G, [[0.05 * s, 0.24 * s, 0.30 * s, 0, 0, 2.6], [-l * 0.35, 0.27 * s, 0.34 * s, 0, 0.02 * s, 2.6], [-l, 0.20 * s, 0.24 * s, 0, 0, 2.6]], DK, Bau.METALL, 12)
+	b.loft(G, [[-l * 0.45, 0.40 * s, 0.48 * s, 0, 0, 2.7], [-l * 0.37, 0.40 * s, 0.48 * s, 0, 0, 2.7]], DK, Bau.METALL, 14)      # Spant traegt die Schale
 	b.platte(G, sp([[-0.02 * s, 0.38 * s, 0.44 * s, 0, 0, 2.7, -165, 35], [-l * 0.22, 0.45 * s, 0.54 * s, 0, -0.02 * s, 2.7, -170, 45], [-l * 0.55, 0.42 * s, 0.50 * s, 0, -0.02 * s, 2.7, -168, 40], [-l * 0.86, 0.32 * s, 0.36 * s, 0, 0, 2.7, -150, 10]], x), f1, 0.07 * s, 0.0, 10)
-	b.platte(G, sp([[-l * 0.14, 0.45 * s, 0.50 * s, 0.03 * s, 0, 2.6, -38, 38], [-l * 0.36, 0.47 * s, 0.54 * s, 0.04 * s, 0, 2.6, -44, 44], [-l * 0.60, 0.43 * s, 0.46 * s, 0.03 * s, 0, 2.6, -30, 30]], x), f2, 0.06 * s, 0.05 * s, 6)
+	b.platte(G, sp([[-l * 0.14, 0.45 * s, 0.50 * s, 0.03 * s, 0, 2.6, -38, 38], [-l * 0.36, 0.47 * s, 0.54 * s, 0.04 * s, 0, 2.6, -44, 44], [-l * 0.60, 0.43 * s, 0.46 * s, 0.03 * s, 0, 2.6, -30, 30]], x), f2, 0.06 * s, 0.02 * s, 6)
 	if det > 0:
 		var A := sp([[-l * 0.22, 0.45 * s, 0.54 * s, 0, -0.02 * s, 2.7], [-l * 0.55, 0.42 * s, 0.50 * s, 0, -0.02 * s, 2.7], [-l * 0.86, 0.32 * s, 0.36 * s, 0, 0, 2.7]], x)
 		b.bolzen(G, A, [[0.1, -118], [0.1, -62], [1.5, -112], [1.5, -68]], 0.0, 0.045 * s); b.aufkleber(G, A, 0.25, 1.15, -122, -58, 0.0, 15, Color(0.85, 0.83, 0.76))
@@ -119,6 +121,7 @@ func _ober(G: Transform3D, l: float, s: float, x: float) -> void:   # Oberschenk
 		for i in 4: b.dreh(G * Transform3D(Basis(), Vector3(0, -l * (0.86 + i * 0.03), 0)), [[0.22 * s, -0.012 * s], [0.31 * s, 0.0], [0.22 * s, 0.012 * s]], ST, Bau.METALL, 14)
 func _unter(G: Transform3D, l: float, s: float, x: float) -> void:   # Unterschenkel, Knie im Ursprung
 	b.loft(G, [[0.0, 0.20 * s, 0.22 * s, 0, 0, 2.6], [-l * 0.4, 0.22 * s, 0.26 * s, 0, 0.04 * s, 2.6], [-l, 0.17 * s, 0.17 * s, 0, 0, 2.6]], DK, Bau.METALL, 12)
+	for q in [0.32, 0.74]: b.loft(G, [[-l * q - 0.05 * s, 0.38 * s, 0.45 * s, 0, 0.01 * s, 2.8], [-l * q + 0.05 * s, 0.38 * s, 0.45 * s, 0, 0.01 * s, 2.8]], DK, Bau.METALL, 14)      # Spanten tragen die Schale
 	# Schienbeinschale: unten weiter, laeuft wie ein Stiefel aus
 	b.platte(G, sp([[-0.20 * s, 0.30 * s, 0.38 * s, 0, 0, 2.8, -165, -15], [-l * 0.30, 0.42 * s, 0.50 * s, 0, 0.0, 2.8, -188, 8], [-l * 0.62, 0.44 * s, 0.50 * s, 0, 0.02 * s, 2.8, -194, 14], [-l * 0.90, 0.36 * s, 0.40 * s, 0, 0.0, 2.8, -180, 0]], x), f1, 0.07 * s, 0.0, 10, Bau.LACK, 0.0, true)
 	b.platte(G, sp([[-l * 0.20, 0.30 * s, 0.34 * s, 0, 0.04 * s, 2.5, 42, 138], [-l * 0.38, 0.38 * s, 0.44 * s, 0, 0.05 * s, 2.5, 30, 150], [-l * 0.66, 0.32 * s, 0.36 * s, 0, 0.03 * s, 2.5, 42, 138]], x), f1, 0.06 * s, 0.0, 8)
@@ -192,8 +195,9 @@ func _ketten(hy: float, s: float, r: float, _o: Dictionary) -> void:
 		for i in GLIEDER:
 			var w := TAU * i / GLIEDER; var w2 := TAU * (i + 1) / GLIEDER; var G := kettenglied(w, w2, s); G.origin += c
 			K("kette%d_%d" % [0 if x < 0 else 1, i], G); var schalt := b.schatten; b.schatten = false
-			b.keil(G, Vector2(0.12 * s, br), Vector2(0.12 * s, br), kettenpunkt(w, s).distance_to(kettenpunkt(w2, s)) * 0.93, GU, Bau.GUMMI, Vector2.ZERO, 0.03); b.schatten = schalt
+			b.keil(G, Vector2(0.12 * s, br), Vector2(0.12 * s, br), kettenpunkt(w, s).distance_to(kettenpunkt(w2, s)) * 0.99, GU, Bau.GUMMI, Vector2.ZERO, 0.03); b.schatten = schalt
 		b.knochen(nr["unten"])
+		for z in [-0.85, 0.85]: b.stab(t * Vector3(x * 0.50 * r, hy - 0.95 * s, z * s), t * (c + Vector3(-x * 0.20 * s, 0.92 * s, z * s)), 0.16 * s, DK, Bau.METALL, 10)      # Achstraeger zwischen Wanne und Laufwerk
 		for z in [-1.25, -0.62, 0.0, 0.62, 1.25]: _gelenk(c + Vector3(0, 0.46 * s, z * s), 0.30 * s, br * 1.04)
 		b.loft(T(c + Vector3(0, 0.78 * s, 0)), [[-0.22 * s, br * 0.40, 1.45 * s, 0, 0, 3.4], [0.30 * s, br * 0.40, 1.55 * s, 0, 0, 3.4]], DK, Bau.METALL, 14, 0.06 * s)
 		b.loft(T(c + Vector3(0, 1.46 * s, 0)), [[0.0, br * 0.64, 2.00 * s, 0, 0, 3.4], [0.16 * s, br * 0.60, 1.80 * s, 0, 0, 3.2], [0.32 * s, br * 0.36, 1.15 * s, 0, 0.1 * s, 3.0]], f1, Bau.LACK, 20, 0.07 * s)
@@ -209,8 +213,8 @@ func _raeder(hy: float, s: float, r: float, _o: Dictionary) -> void:
 			for i in 16: b.keil(A * Transform3D(Basis(Vector3.UP, TAU * i / 16.0), Vector3.ZERO) * Transform3D(Basis(Vector3.UP, 0.0), Vector3(R * 0.985, 0, 0)), Vector2(0.09 * s, 0.13 * s), Vector2(0.09 * s, 0.13 * s), 0.46 * s, GU, Bau.GUMMI, Vector2.ZERO, 0.03)
 			b.dreh(A, [[R * 0.64, 0.20 * s], [R * 0.60, 0.31 * s], [R * 0.44, 0.22 * s], [R * 0.30, 0.24 * s], [R * 0.24, 0.34 * s], [0.01, 0.36 * s]], f2, Bau.LACK, 16)
 			b.knochen(nr["unten"])
-			b.stab(T(Vector3.ZERO) * Vector3(x * 0.4 * r, hy - 0.42 * s, z * 1.0 * s), t * (c - Vector3(x * 0.2 * s, 0, 0)), 0.15 * s, DK, Bau.METALL, 10)
-			b.kolben(t * Vector3(x * 0.55 * r, hy - 0.15 * s, z * 0.9 * s), t * (c + Vector3(-x * 0.34 * s, 0.22 * s, 0)), 0.09 * s)
+			b.stab(T(Vector3.ZERO) * Vector3(x * 0.4 * r, hy - 0.42 * s, z * 1.0 * s), t * (c + Vector3(x * 0.27 * s, 0, 0)), 0.15 * s, DK, Bau.METALL, 10)
+			b.kolben(t * Vector3(x * 0.55 * r, hy - 0.15 * s, z * 0.9 * s), t * (c + Vector3(-x * 0.34 * s, 0.12 * s, 0)), 0.09 * s); b.stab(t * Vector3(x * 0.50 * r, hy - 0.40 * s, z * 1.35 * s), t * (c + Vector3(-x * 0.22 * s, R * 1.17, 0)), 0.07 * s, DK, Bau.METALL, 8)      # Halter des Kotfluegels
 			# Kotfluegel ueber dem Rad
 			b.platte(T(c) * Transform3D(Basis(Vector3(0, 0, 1), -PI / 2), Vector3.ZERO), [[-0.40 * s, R * 1.10, R * 1.10, 0, 0, 2.0, 118, 242], [-0.30 * s, R * 1.24, R * 1.24, 0, 0, 2.0, 112, 248], [0.30 * s, R * 1.24, R * 1.24, 0, 0, 2.0, 112, 248], [0.40 * s, R * 1.10, R * 1.10, 0, 0, 2.0, 118, 242]], f1, 0.07 * s, 0.0, 12)
 
@@ -473,7 +477,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			for i in 20: b.dreh(A.call((i % 5 - 2) * 0.225, (i / 5 - 1.5) * 0.17 + 0.06), [[0.075, 0.58], [0.075, 0.66], [0.055, 0.66], [0.04, 0.70], [0.002, 0.74]], ST if i % 2 else Color(1.0, 0.45, 0.10), Bau.METALL, 8)
 			m = Vector3(0, 0.06, -0.85)
 		"kuppel":     # Kuppelwerfer: Schale mit leuchtender Kugel
-			b.dreh(w, [[0.30, -0.35], [0.36, -0.10], [0.28, 0.02], [0.24, 0.16], [0.44, 0.30], [0.60, 0.50], [0.56, 0.54], [0.38, 0.38], [0.14, 0.30]], f1, Bau.LACK, 22); b.dreh(w, [[0.10, 0.28], [0.24, 0.38], [0.27, 0.54], [0.19, 0.70], [0.01, 0.78]], GL, Bau.GLAS, 18, 3.4)
+			b.dreh(w, [[0.30, -0.52], [0.36, -0.10], [0.28, 0.02], [0.24, 0.16], [0.44, 0.30], [0.60, 0.50], [0.56, 0.54], [0.38, 0.38], [0.14, 0.30]], f1, Bau.LACK, 22); b.dreh(w, [[0.10, 0.28], [0.24, 0.38], [0.27, 0.54], [0.19, 0.70], [0.01, 0.78]], GL, Bau.GLAS, 18, 3.4)
 			for i in 3: var g := w * Transform3D(Basis(Vector3.UP, TAU * i / 3.0), Vector3.ZERO); b.zug(g, [[Vector3(0.54, 0.46, 0), 0.05, 0.08], [Vector3(0.56, 0.72, 0), 0.04, 0.07], [Vector3(0.40, 0.96, 0), 0.025, 0.04]], Vector3.RIGHT, f2, Bau.LACK, 8, 2.6)
 			m = Vector3(0, 0.55, 0)
 		"schild":     # gewoelbter Schildwerfer

@@ -292,7 +292,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 		"kanone":      # Feldgeschuetz: eckiger Verschluss, langes dickes Rohr, breite Muendungsbremse, Ruecklaufzylinder
 			b.riss(w, [[0.42, 0.30, 0.26], [0.16, 0.46, 0.32], [-0.72, 0.46, 0.32], [-0.98, 0.28, 0.28], [-0.98, -0.24, 0.28], [-0.66, -0.40, 0.32], [0.42, -0.40, 0.30]], DK, Bau.METALL)
 			b.riss(w, [[0.08, 0.54, 0.24], [-0.62, 0.54, 0.24], [-0.74, 0.42, 0.24], [0.16, 0.42, 0.24]], f1)
-			b.dreh(V, [[0.26, 0.92], [0.24, 1.30], [0.185, 1.40], [0.16, 2.60]], ST, Bau.METALL, 16); b.dreh(V, [[0.17, 1.72], [0.21, 1.75], [0.21, 1.92], [0.17, 1.95]], f2, Bau.LACK, 16)
+			b.dreh(V, [[0.26, 0.92], [0.24, 1.30], [0.185, 1.40], [0.16, 2.72]], ST, Bau.METALL, 16); b.dreh(V, [[0.17, 1.72], [0.21, 1.75], [0.21, 1.92], [0.17, 1.95]], f2, Bau.LACK, 16)
 			for y in [0.31, -0.31]: b.dreh(A.call(0, y), [[0.09, 0.80], [0.09, 1.55], [0.05, 1.58], [0.05, 1.85], [0.01, 1.86]], ST, Bau.METALL, 9)
 			b.kasten(w * Transform3D(Basis(), Vector3(0, 0, -2.74)), Vector3(0.62, 0.34, 0.16), DK, Bau.METALL); b.kasten(w * Transform3D(Basis(), Vector3(0, 0, -2.98)), Vector3(0.56, 0.32, 0.14), DK, Bau.METALL); b.kasten(w * Transform3D(Basis(), Vector3(0, 0, -2.86)), Vector3(0.24, 0.26, 0.34), DK, Bau.METALL)
 			b.dreh(V, [[0.12, 3.051], [0.01, 3.051]], GU, Bau.GUMMI, 12)
@@ -315,7 +315,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			b.riss(w, [[0.50, 0.04, 0.12], [0.10, 0.34, 0.20], [-0.86, 0.28, 0.18], [-2.35, 0.09, 0.09], [-2.35, -0.09, 0.09], [-1.10, -0.20, 0.16], [-0.70, -0.52, 0.09], [-0.30, -0.52, 0.09], [-0.10, -0.22, 0.18]], f1)
 			for i in 5: b.riss(w, [[-0.10 - i * 0.20, 0.24, 0.25], [-0.02 - i * 0.20, 0.52 - i * 0.03, 0.20], [-0.09 - i * 0.20, 0.52 - i * 0.03, 0.20], [-0.17 - i * 0.20, 0.24, 0.25]], ST, Bau.METALL, 0.0)
 			b.riss(w, [[-1.05, 0.05, 0.19], [-1.05, -0.04, 0.19], [-2.20, -0.03, 0.105], [-2.20, 0.03, 0.105]], GL, Bau.GLAS, 0.0, 3.0)
-			b.dreh(V, [[0.12, 2.28], [0.22, 2.36], [0.22, 2.58], [0.15, 2.60]], DK, Bau.METALL, 12); b.dreh(V, [[0.17, 2.56], [0.10, 2.62], [0.01, 2.64]], GL, Bau.GLAS, 12, 5.0); m = Vector3(0, 0, -2.66)
+			b.dreh(V, [[0.05, 2.18], [0.12, 2.28], [0.22, 2.36], [0.22, 2.58], [0.15, 2.60]], DK, Bau.METALL, 12); b.dreh(V, [[0.17, 2.575], [0.13, 2.62], [0.01, 2.64]], GL, Bau.GLAS, 12, 5.0); m = Vector3(0, 0, -2.66)
 		"saege":      # senkrechtes Saegeblatt mit Schutzhaube
 			b.riss(w, [[0.30, 0.22, 0.22], [-0.40, 0.26, 0.22], [-1.30, 0.12, 0.10], [-1.30, -0.12, 0.10], [-0.40, -0.26, 0.22], [0.30, -0.22, 0.22]], f1)
 			var B := w * Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(0, 0, -1.55)); b.dreh(B, [[0.90, -0.03], [0.94, 0.0], [0.90, 0.03], [0.01, 0.04]], ST, Bau.METALL, 24); b.dreh(B, [[0.01, -0.04], [0.90, -0.03]], ST, Bau.METALL, 24)
@@ -325,7 +325,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			for i in 7: var q := deg_to_rad(-10 + i * 25.0); H.append([Vector3(0, sin(q) * 1.22, -1.55 + cos(q) * 1.22), 0.16, 0.05])
 			b.zug(w, H, Vector3.RIGHT, f2, Bau.LACK, 8, 3.4); m = Vector3(0, 0, -2.6)
 		"hammer":      # Rammfaust: dicker Kolben, riesiger Kopf quer
-			b.dreh(V, [[0.24, -0.30], [0.36, -0.20], [0.36, 0.42], [0.28, 0.50]], f1, Bau.LACK, 16); b.dreh(V, [[0.19, 0.46], [0.19, 1.20]], ST, Bau.METALL, 14)
+			b.dreh(V, [[0.01, -0.31], [0.24, -0.30], [0.36, -0.20], [0.36, 0.42], [0.28, 0.50]], f1, Bau.LACK, 16); b.dreh(V, [[0.19, 0.46], [0.19, 1.20]], ST, Bau.METALL, 14)
 			b.riss(w, [[-1.06, 0.40, 0.42], [-1.30, 0.62, 0.52], [-1.86, 0.62, 0.52], [-2.02, 0.44, 0.44], [-2.02, -0.44, 0.44], [-1.86, -0.62, 0.52], [-1.30, -0.62, 0.52], [-1.06, -0.40, 0.42]], DK, Bau.METALL, 0.05); b.riss(w, [[-1.42, 0.66, 0.56], [-1.68, 0.66, 0.56], [-1.68, -0.66, 0.56], [-1.42, -0.66, 0.56]], f2)
 			for q in [[-1, -1], [1, -1], [-1, 1], [1, 1]]: b.riss(w * Transform3D(Basis(), Vector3(q[0] * 0.22, q[1] * 0.22, 0)), [[-2.0, 0.16, 0.16], [-2.28, 0.02, 0.02], [-2.28, -0.02, 0.02], [-2.0, -0.16, 0.16]], ST, Bau.METALL); 
 			for q in [-0.30, 0.30]: b.kolben(w * Vector3(q, 0.26, 0.10), w * Vector3(q, 0.26, -1.15), 0.09)
@@ -341,7 +341,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			for x in [-1.0, 1.0]:
 				var W := w * Transform3D(Basis(Vector3.BACK, -x * 0.35), Vector3(x * 0.42, 0.10, 0)); b.riss(W, [[0.50, -0.20, 0.30], [0.36, 0.26, 0.34], [-0.30, 0.32, 0.36], [-0.30, -0.28, 0.36]], f1 if x > 0 else f1)
 				for i in 10: b.dreh(W * Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3((i % 5 - 2) * 0.145, (0.13 if i < 5 else -0.12), -0.20)), [[0.066, 0.0], [0.066, 0.62 + 0.08 * (2 - absi(i % 5 - 2))], [0.045, 0.62 + 0.08 * (2 - absi(i % 5 - 2))], [0.002, 0.74 + 0.08 * (2 - absi(i % 5 - 2))]], ST if i % 2 else Color(1.0, 0.45, 0.10), Bau.METALL, 6)
-			b.kasten(w * Transform3D(Basis(), Vector3(0, -0.08, 0.10)), Vector3(0.5, 0.34, 0.6), DK, Bau.METALL); m = Vector3(0, 0.06, -0.95)
+			b.dreh(w, [[0.20, -0.56], [0.20, -0.10]], DK, Bau.METALL, 14); b.kasten(w * Transform3D(Basis(), Vector3(0, -0.08, 0.10)), Vector3(0.5, 0.34, 0.6), DK, Bau.METALL); m = Vector3(0, 0.06, -0.95)
 		"moerser":      # kurzes, sehr dickes Steilrohr auf einer Wiege
 			b.riss(w, [[0.44, -0.40, 0.42], [0.36, 0.02, 0.44], [-0.36, 0.02, 0.44], [-0.50, -0.40, 0.42]], DK, Bau.METALL)
 			for x in [-1.0, 1.0]: b.riss(w * Transform3D(Basis(), Vector3(x * 0.46, 0, 0)), [[0.36, -0.20, 0.06], [0.16, 0.56, 0.05], [-0.16, 0.56, 0.05], [-0.40, -0.20, 0.06]], f1)
@@ -349,11 +349,11 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			b.dreh(M, [[0.10, -0.50], [0.32, -0.42], [0.39, -0.20], [0.39, 0.52], [0.44, 0.56], [0.44, 0.78], [0.33, 0.80], [0.31, 0.40]], f1, Bau.LACK, 18); b.dreh(M, [[0.32, 0.46], [0.01, 0.46]], GU, Bau.GUMMI, 14); b.dreh(M, [[0.39, 0.06], [0.42, 0.09], [0.42, 0.22], [0.39, 0.25]], f2, Bau.LACK, 18)
 			m = Vector3(0, 0.95, -0.60)
 		"turm":      # kleiner Drehturm mit Zwillingsrohr
-			b.dreh(w, [[0.40, -0.40], [0.44, -0.30], [0.36, -0.12]], DK, Bau.METALL, 14); b.facett(w, [[-0.14, Bau.acht(0.40, 0.46, 0.14)], [0.12, Bau.acht(0.44, 0.54, 0.16)], [0.40, Bau.acht(0.26, 0.34, 0.10, 0.06)]], f1)
+			b.dreh(w, [[0.40, -0.52], [0.44, -0.30], [0.36, -0.12]], DK, Bau.METALL, 14); b.facett(w, [[-0.14, Bau.acht(0.40, 0.46, 0.14)], [0.12, Bau.acht(0.44, 0.54, 0.16)], [0.40, Bau.acht(0.26, 0.34, 0.10, 0.06)]], f1)
 			for x in [-0.15, 0.15]: b.dreh(A.call(x, 0.08), [[0.10, 0.40], [0.10, 0.72], [0.055, 0.76], [0.055, 1.62], [0.085, 1.64], [0.085, 1.84], [0.04, 1.85]], ST, Bau.METALL, 8)
-			b.kasten(w * Transform3D(Basis(), Vector3(0.58, 0.08, 0.05)), Vector3(0.26, 0.40, 0.56), f2); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.10)), Vector3(0.18, 0.16, 0.30), DK, Bau.METALL); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.26)), Vector3(0.12, 0.10, 0.03), licht, Bau.GLAS, 0.0, 4.0); m = Vector3(0, 0.08, -1.9)
+			b.kasten(w * Transform3D(Basis(), Vector3(0.53, 0.06, 0.05)), Vector3(0.26, 0.40, 0.56), f2); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.10)), Vector3(0.18, 0.16, 0.30), DK, Bau.METALL); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.26)), Vector3(0.12, 0.10, 0.03), licht, Bau.GLAS, 0.0, 4.0); m = Vector3(0, 0.08, -1.9)
 		"plasma":      # Brennkammer aus Glas zwischen drei Krallen
-			b.facett(V, [[-0.45, _okt(0.26, 0.28)], [-0.10, _okt(0.42, 0.44)], [0.40, _okt(0.36, 0.38)]], f1); b.dreh(V, [[0.36, 0.36], [0.47, 0.40], [0.47, 0.52], [0.36, 0.56]], ST, Bau.METALL, 16)
+			b.facett(V, [[-0.45, _okt(0.26, 0.28)], [-0.10, _okt(0.42, 0.44)], [0.40, _okt(0.36, 0.38)]], f1); b.dreh(V, [[0.36, 0.36], [0.47, 0.40], [0.47, 0.52], [0.36, 0.56], [0.28, 0.63]], ST, Bau.METALL, 16)
 			b.kugel(V * Transform3D(Basis(), Vector3(0, 0.90, 0)), 0.43, Color(0.16, 0.42, 1.0), Bau.GLAS, 1.1)
 			for i in 3: b.zug(V * Transform3D(Basis(Vector3.UP, TAU * i / 3.0 + 0.52), O), [[Vector3(0.34, 0.30, 0), 0.10, 0.15], [Vector3(0.54, 0.75, 0), 0.08, 0.14], [Vector3(0.50, 1.25, 0), 0.07, 0.11], [Vector3(0.24, 1.85, 0), 0.02, 0.04]], Vector3.RIGHT, f2, Bau.LACK, 6, 3.4)
 			m = Vector3(0, 0, -1.8)

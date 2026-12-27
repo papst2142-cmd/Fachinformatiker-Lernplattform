@@ -612,6 +612,127 @@ func p_koerper() -> void:
 	var g := _koerper(false); sagt("Keine Handwaffe schneidet den eigenen Mech", g[0] == 0, "%d Bilder mit Schnitt, %d Mechs, %d Bilder, %s" % [g[0], g[2], g[1], g[3] if g[3] != "" else "nirgends"])
 	for ra in g[4]: print("         %s: %d Bilder mit Schnitt" % [ra, g[4][ra]])
 	var s := _koerper(true); sagt("  Gegenprobe: Haltung aus Testprogramm 1b faellt auf", s[0] > 0, "%d Bilder mit Schnitt, zuerst %s" % [s[0], s[3]])
+# 13c Kein Teil schwebt frei (Fund N3: Kappe des leeren Waffenplatzes am Scout neben dem Arm). Das Netz wird in zusammenhaengende Koerper zerlegt;
+# jeder muss den Mech beruehren, direkt oder ueber andere Koerper (hoechstens SPALT Abstand). Geprueft in Ruhe und mit gehobenen, gesenkten und seitlich zielenden Armen.
+const SPALT := 0.03
+func _koerperteile(h: Mech) -> Array:      # je Koerper [Kiste, Dreiecke] in der jetzigen Haltung
+	var b: Bau = h.form.bau; var P := PackedVector3Array(); P.resize(b.v.size()); var T_ := []
+	for i in h.umk.size(): T_.append(h.L[i] * h.umk[i])
+	for i in P.size():
+		var g: float = b.gw[i * 4]; P[i] = (T_[b.bo[i * 4]] as Transform3D) * b.v[i]
+		if g < 0.999: P[i] = P[i] * g + ((T_[b.bo[i * 4 + 1]] as Transform3D) * b.v[i]) * (1.0 - g)
+	if _inselform != h.form.bau: _inselform = b; _insel = _inseln(b.v)
+	var K := []
+	for q in _insel:
+		var D := []; var bx := AABB(P[q[0]], Vector3.ZERO)
+		for i in q: D.append([P[i], P[i + 1], P[i + 2]]); bx = bx.expand(P[i]).expand(P[i + 1]).expand(P[i + 2])
+		K.append([bx, D, q[0]])
+	return K
+var _insel := []; var _inselform: Bau
+func _inseln(v: PackedVector3Array) -> Array:      # Dreiecke mit gemeinsamen Ecken gehoeren zu einem Koerper
+	var wer := {}; var chef := range(v.size() / 3); var G := {}
+	var kopf := func(i: int) -> int:
+		while chef[i] != i: chef[i] = chef[chef[i]]; i = chef[i]
+		return i
+	for i in v.size():
+		var s := Vector3i((v[i] * 2000.0).round()); var d := i / 3
+		if wer.has(s): chef[kopf.call(d)] = kopf.call(wer[s])
+		else: wer[s] = d
+	for d in chef.size(): G.get_or_add(kopf.call(d), []).append(d * 3)
+	return G.values()
+static func _beruehrt(a: Array, b: Array) -> bool:
+	var A: Array = a[1].filter(func(t): return _box(t).grow(SPALT).intersects(b[0])); var B: Array = b[1].filter(func(t): return _box(t).grow(SPALT).intersects(a[0]))
+	for t in A:
+		var bt := _box(t).grow(SPALT); var nt: Vector3 = (t[1] - t[0]).cross(t[2] - t[0]).normalized() * SPALT
+		for r in B:
+			if not bt.intersects(_box(r)): continue
+			var nr_: Vector3 = (r[1] - r[0]).cross(r[2] - r[0]).normalized() * SPALT
+			for k in 3:
+				if Geometry3D.segment_intersects_triangle(t[k], t[(k + 1) % 3], r[0], r[1], r[2]) != null or Geometry3D.segment_intersects_triangle(r[k], r[(k + 1) % 3], t[0], t[1], t[2]) != null: return true
+				if Geometry3D.segment_intersects_triangle(t[k] - nr_, t[k] + nr_, r[0], r[1], r[2]) != null or Geometry3D.segment_intersects_triangle(r[k] - nt, r[k] + nt, t[0], t[1], t[2]) != null: return true
+				for q in 3: if (t[k] as Vector3).distance_to(r[q]) < SPALT: return true
+	return false
+static func _drin(a: Array, b: Array) -> bool:      # a liegt ganz im Inneren von b, also unsichtbar
+	if not (b[0] as AABB).encloses(a[0]): return false
+	var p: Vector3 = (a[0] as AABB).get_center(); var n := 0; var ri := Vector3(0.3713, 0.8391, 0.3977) * 40.0
+	for r in b[1]: if Geometry3D.segment_intersects_triangle(p, p + ri, r[0], r[1], r[2]) != null: n += 1
+	return n % 2 == 1
+func _schwebende(h: Mech) -> Array:      # [Zahl, Abstandstext]
+	var K := _koerperteile(h); K.sort_custom(func(x, y): return (x[0] as AABB).get_volume() > (y[0] as AABB).get_volume())
+	var fest := [K[0]]; var los := K.slice(1); var i := 0
+	while i < fest.size() and not los.is_empty():
+		var f: Array = fest[i]; var fb := (f[0] as AABB).grow(SPALT); var rest := []; i += 1
+		for q in los:
+			if fb.intersects(q[0]) and (_beruehrt(f, q) or _drin(q, f)): fest.append(q)
+			else: rest.append(q)
+		los = rest
+	# was uebrig ist, zu Gruppen verbinden und den Abstand jeder Gruppe zum Mech messen
+	var wo := []; var gruppen := 0
+	while not los.is_empty():
+		var g := [los.pop_back()]; var j := 0
+		while j < g.size():
+			var rest := []
+			for q in los:
+				if (g[j][0] as AABB).grow(SPALT).intersects(q[0]) and _beruehrt(g[j], q): g.append(q)
+				else: rest.append(q)
+			los = rest; j += 1
+		var weg := _abstand(g, fest)
+		if weg <= SPALT: fest.append_array(g); continue      # Kante knapp an Kante: beruehrt auch
+		gruppen += 1; var bx: AABB = g[0][0]; for q in g: bx = bx.merge(q[0])
+		wo.append([weg, "%s bei %s, Groesse %s" % [h.nr.find_key(h.form.bau.bo[g[0][2] * 4]), bx.get_center().snappedf(0.01), bx.size.snappedf(0.01)]])
+	wo.sort_custom(func(x, y): return x[0] > y[0]); return [gruppen, wo]
+static func _abstand(g: Array, fest: Array) -> float:      # kleinster Abstand Ecke gegen Dreieck, beide Richtungen
+	var best := 9.0
+	for q in g:
+		for f in fest:
+			if not (q[0] as AABB).grow(best).intersects(f[0]): continue
+			for X in [[q, f], [f, q]]:
+				for r in X[1][1]:
+					if not _box(r).grow(best).intersects(X[0][0]): continue
+					for t in X[0][1]: best = minf(best, _punkt_dreieck(t[0], r))
+	return best
+static func _punkt_dreieck(p: Vector3, r: Array) -> float:
+	var n: Vector3 = (r[1] - r[0]).cross(r[2] - r[0]); var d := INF
+	if n.length_squared() > 1e-14:
+		n = n.normalized(); var q := p - n * n.dot(p - r[0]); var rein := true
+		for k in 3: if ((r[(k + 1) % 3] - r[k]) as Vector3).cross(q - r[k]).dot(n) < 0.0: rein = false
+		if rein: return p.distance_to(q)
+	for k in 3: d = minf(d, p.distance_to(Geometry3D.get_closest_point_to_segment(p, r[k], r[(k + 1) % 3])))
+	return d
+func _schweben(bauten: Array) -> Array:      # [schwebende Teile, Mechs, Haltungen, wo]
+	var n := 0; var hal := 0; var wo := []; Mech.vorrat.clear()
+	for b in bauten:
+		var h := Mech.new(); add_child(h); h.aufbauen(b, Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.8)
+		for ziel in [Vector3(0, 0, -20), Vector3(14, 12, -14), Vector3(-14, -8, -14)]:
+			for j in 40: h.tick(1.0 / 60.0, {lauf = Vector3.ZERO, ziel = h.global_position + Vector3(0, h.rumpfhoehe(), 0) + ziel}); h.hitze = 0.0
+			var r := _schwebende(h); hal += 1; n += r[0]
+			if r[0] > 0: wo.append("%s/%s %s|%s|%s|%s: %d, %s" % [b.rahmen, b.unten, b.arm0, b.arm1, b.schulter0, b.schulter1, r[0], "; ".join(r[1].slice(0, 60).map(func(q): return "%.2f %s" % q))]); break
+		h.free()
+	Mech.vorrat.clear(); return [n, bauten.size(), hal, wo]
+func inseln(a: PackedStringArray) -> void:      # inseln <rahmen> <unten>: Liste der Koerper (Messhilfe)
+	var h := Mech.new(); add_child(h); h.aufbauen(Daten.umbau(BAUTEN.titan1, a[1]).merged({arm0 = "", arm1 = "", schulter0 = "schwarm", schulter1 = "schwarm", unten = a[2], panzer = "0"}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.8)
+	for q in _koerperteile(h): if (q[0] as AABB).get_volume() > 0.05: print(h.nr.find_key(h.form.bau.bo[q[2] * 4]), " ", (q[0] as AABB).position.snappedf(0.01), " ", (q[0] as AABB).end.snappedf(0.01))
+	print(_schwebende(h)); get_tree().quit()
+func p_schwebt() -> void: for t in 5: _schwebt(t)
+func p_schwebt0() -> void: _schwebt(0)      # je zwei Arten, damit die Teile nebeneinander laufen
+func p_schwebt1() -> void: _schwebt(1)
+func p_schwebt2() -> void: _schwebt(2)
+func p_schwebt3() -> void: _schwebt(3)
+func p_schwebt4() -> void: _schwebt(4)
+func _schwebt(teil: int) -> void:
+	var B := []; var U := ["zweibein", "vierbein", "ketten", "raeder", "hover"]; var S: Array = Daten.TEILE.schulter.keys()
+	var n := 0; 
+	for ra in Entwurf.ARTEN.slice(teil * 2, teil * 2 + 2):
+		for w in Daten.TEILE.arm:
+			if not Daten.erlaubt("arm0", w, ra): continue
+			var s: String = S[n % S.size()]; var nr_ := n; n += 1
+			if Daten.teil("schulter0", s).get("nur", ra) != ra: s = ""
+			var b := Daten.umbau(BAUTEN.titan1, ra).merged({arm0 = w, arm1 = w, schulter0 = s, schulter1 = s, unten = U[nr_ % U.size()], panzer = str(nr_ % 5)}, true); B.append(b)
+	var r := _schweben(B); sagt("Kein Teil schwebt frei, jedes beruehrt seinen Traeger", r[0] == 0, "%d schwebende Teile, %d Mechs in %d Haltungen" % [r[0], r[1], r[2]])
+	for t in r[3]: print("         ", t)
+	if teil > 0: return
+	Entwurf.halter_alt = true; var g := _schweben([Daten.umbau(BAUTEN.titan1, "scout").merged({arm0 = "", arm1 = "mini"}, true)]); Entwurf.halter_alt = false
+	sagt("  Gegenprobe: leerer Platz des Scout aus Testprogramm 1d faellt auf", g[0] > 0, "%d schwebend, %s" % [g[0], g[3][0] if g[0] else ""])
 # 14 Kein Fenster aendert Groesse oder Lage, solange es offen ist (ARK-59)
 func p_fenster() -> void:
 	m.stand.d.siege = 2; m.werkstatt(); var h: Hangar = m.hangar; await _warte(3); var tafeln := {}

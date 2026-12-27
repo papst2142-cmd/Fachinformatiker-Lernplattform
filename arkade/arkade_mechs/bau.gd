@@ -342,6 +342,7 @@ func rohr(t: Transform3D, r1: float, r2: float, h: float, f: Color, typ := METAL
 	var nb := t.basis.inverse().transposed()
 	if grob > 0.0: k = 0.0
 	var ganz := k > 0.03
+	if not ganz: k = 0.0      # ohne Fase schliesst der Deckel buendig ab, vorher stand er bis 3 cm vor dem Mantel (N3)
 	var ringe := [[-0.5 * h, r1 - k], [-0.5 * h + k, r1], [0.5 * h - k, r2], [0.5 * h, r2 - k]]
 	for i in seg:
 		var a0 := TAU * i / seg; var a1 := TAU * (i + 1) / seg
