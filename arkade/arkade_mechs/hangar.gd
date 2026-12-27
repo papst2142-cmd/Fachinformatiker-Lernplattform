@@ -272,14 +272,18 @@ func _rechts_malen() -> void:
 		Stil.text(c, Vector2(180, 594), "   ".join(r), 25, Stil.O, 3, 188, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # =============================================================== Arena-Auswahl und Bestenliste
-const TAFELHOEHE := 840.0      # Gegnerwahl und Bestenliste gleich gross
+const TAFELHOEHE := 844.0      # Gegnerwahl und Bestenliste gleich gross
+# Die Werkstatt-Tafeln treten zurueck, solange Gegnerwahl oder Bestenliste offen ist (sonst liegt Schrift auf Schrift)
+func _werkstatt_sichtbar(an: bool) -> void:
+	for c in oben.get_children(): (c as Control).modulate.a = 1.0 if an else 0.0
 func _arena_zu() -> void:
 	if arena_tafel: arena_tafel.queue_free(); arena_tafel = null
+	_werkstatt_sichtbar(true)
 	for n in ["Arena"]: oben.get_node(n).grab_focus.call_deferred()
 func _arena_auf(bestenliste := false) -> void:
 	if arena_tafel: arena_tafel.queue_free()
 	zeigen(stand.d.bau); wahl = stand.d.bau[platz]; _waehlen(wahl)
-	arena_tafel = ColorRect.new(); (arena_tafel as ColorRect).color = Color(0.01, 0.015, 0.02, 0.72); arena_tafel.set_anchors_preset(Control.PRESET_FULL_RECT); oben.add_child(arena_tafel)
+	arena_tafel = ColorRect.new(); (arena_tafel as ColorRect).color = Color(0.01, 0.015, 0.02, 0.72); arena_tafel.set_anchors_preset(Control.PRESET_FULL_RECT); _werkstatt_sichtbar(false); oben.add_child(arena_tafel)
 	var mi := CenterContainer.new(); mi.set_anchors_preset(Control.PRESET_FULL_RECT); arena_tafel.add_child(mi); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 20); mi.add_child(v)
 	var kopf := HBoxContainer.new(); v.add_child(kopf); var u := _label("Bestenliste" if bestenliste else "Wähle deinen Gegner", 46, Stil.C, 3); u.size_flags_horizontal = Control.SIZE_EXPAND_FILL; kopf.add_child(u)
 	var um := _knopf("Gegner" if bestenliste else "Bestenliste", 26); um.custom_minimum_size = Vector2(210, 60); um.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_auf(not bestenliste)); kopf.add_child(um); var zu := _knopf("Zurück", 26); zu.custom_minimum_size = Vector2(160, 60); zu.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_zu()); kopf.add_child(zu)
@@ -302,7 +306,7 @@ func _gegnerwahl(h: Control, n: int) -> void:
 		k.pressed.connect(_gegner_waehlen.bind(h, i)); l.add_child(k)
 	var d: Dictionary = Daten.GEGNER[n]; var offen: bool = n <= siege; var p := PanelContainer.new(); p.custom_minimum_size = Vector2(1244, TAFELHOEHE); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 10); p.add_child(w)
 	w.add_child(_label("Rang %d · %s" % [d.rang, d.ort], 25, Stil.O)); w.add_child(_label(d.name, 48, Stil.C, 3))
-	var bi := TextureRect.new(); bi.texture = bildvon("res://arkade/arkade_mechs/tex/gegner%d.png" % n); bi.custom_minimum_size = Vector2(1180, 350); bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; w.add_child(bi)
+	var bi := TextureRect.new(); bi.texture = bildvon("res://arkade/arkade_mechs/tex/gegner%d.png" % n); bi.custom_minimum_size = Vector2(1180, 318); bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; w.add_child(bi)
 	if not offen: bi.modulate = Color(0.12, 0.12, 0.14)
 	var tx := _label(d.text if offen else "Besiege zuerst %s." % Daten.GEGNER[n - 1].name, 24, Stil.C, 1); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.custom_minimum_size = Vector2(1180, 64); w.add_child(tx)
 	if offen:

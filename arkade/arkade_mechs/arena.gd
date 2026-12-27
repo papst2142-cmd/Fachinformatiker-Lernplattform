@@ -4,6 +4,7 @@ extends Node3D
 const Bau = preload("res://arkade/arkade_mechs/bau.gd")
 const R := 34.0
 const INNEN := 32.6              # so weit kommt ein Mech
+const KAMERA := 32.9             # so weit kommt die Kamera: vor den Torpfeilern (innere Kante bei 33,2)
 const N := 12
 var mat: Material
 var en: Environment

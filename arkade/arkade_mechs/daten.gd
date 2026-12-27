@@ -42,7 +42,7 @@ const TEILE := {
 		"saege": {n = "Säge", bald = true, sa = "projektil", e = 10, k = 0, s = 0}, "hammer": {n = "Hammer", bald = true, sa = "wucht", e = 10, k = 0, s = 0},
 		"sturm": {n = "Sturmgewehr", wie = "gatling", t = "Feuerstöße zu drei Schuss, sofort bereit und genauer als die Gatling", sa = "projektil", e = 12, k = 700, s = 50, schaden = 9.5, takt = 0.07, stoss = 3, ruhe = 0.42, anlauf = 0.0, hitze = 2.1, v = 200.0, streu = 0.2},
 		"praezision": {n = "Präzisionsgewehr", kurz = "Präzision", t = "Kurz laden, dann ein Schuss ohne Flugzeit und ohne Streuung", sa = "projektil", e = 18, k = 1300, s = 100, schaden = 105.0, takt = 1.9, hitze = 15.0, v = 0.0, streu = 0.0, laden = 0.5, nicht = ["bastion", "viper", "aegis"], warum = "der lange Schaft stößt an die Schulterwaffe"},
-		"faust": {n = "Hydraulikfaust", kurz = "Faust", wie = "klinge", t = "Schlägt nur ganz nah zu und wirft den Gegner zurück", sa = "wucht", e = 10, k = 700, s = 80, schaden = 88.0, takt = 1.1, hitze = 7.5, reich = 8.0, wirft = 14.0},
+		"faust": {n = "Hydraulikfaust", kurz = "Faust", wie = "klinge", t = "Schlägt nur ganz nah zu und wirft den Gegner zurück", sa = "wucht", e = 10, k = 700, s = 80, schaden = 74.0, takt = 1.1, hitze = 7.5, reich = 8.0, wirft = 14.0},
 		"rotation": {n = "Rotationskanone", kurz = "Rotation", wie = "gatling", t = "Läuft lange an, trifft dann hart und wird schnell heiß", sa = "projektil", e = 20, k = 1200, s = 110, schaden = 5.4, takt = 0.08, anlauf = 58.0, hitze = 2.2, v = 190.0, streu = 0.7},
 		"klaue": {n = "Bergeklaue", kurz = "Klaue", wie = "klinge", t = "Packt ganz nah zu und hält den Gegner 1,2 Sekunden fest", sa = "wucht", e = 10, k = 700, s = 80, schaden = 55.0, takt = 1.4, hitze = 7.0, reich = 8.5, packt = 1.2},
 		"waben": {n = "Wabenschild", kurz = "Waben", wie = "schild", t = "Leichter Frontschild, hält weniger aus, lädt aber doppelt so schnell", e = 12, k = 600, s = 60, haelt = 210.0, lad = 2.0},
@@ -251,7 +251,8 @@ static func rahmenname(rahmen: String) -> String: return TEILE.rahmen[rahmen].n 
 static func kniff(bau: Dictionary) -> String: return TEILE.rahmen.get(bau.rahmen, {}).get("kniff", "")
 # Teile, die im Hangar zur Wahl stehen
 static func waehlbar(gruppe: String, rahmen := "", _platz := "") -> Dictionary:      # mit Rahmen und Platz: nur, was dort hinpasst
-	var o := {}
+	var o := {}      # der leere Platz steht immer vorn
+	if TEILE[gruppe].has(""): o[""] = TEILE[gruppe][""]
 	for k in TEILE[gruppe]:
 		if TEILE[gruppe][k].get("bald", false) or (gruppe == "rahmen" and k not in rahmenwahl): continue
 		if rahmen != "" and TEILE[gruppe][k].get("nur", rahmen) != rahmen: continue

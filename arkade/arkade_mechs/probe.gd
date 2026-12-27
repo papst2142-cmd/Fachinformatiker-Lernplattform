@@ -90,6 +90,36 @@ func messen(a: PackedStringArray) -> void:
 			schwer += k.schwere; aus += k.notaus_zahl; ab_ += k.getrennt; k.free()
 		zt.sort(); print("G%s %-8s gut %s Siege %d/%s Zeit %s Rest %.2f schwer %.1f notaus %.1f ab %.1f" % [a[1], n, a[2], siege, a[3], zt.map(func(x): return snappedf(x, 0.1)), rest / maxf(siege, 1), schwer / float(a[3]), aus / float(a[3]), ab_ / float(a[3])])
 	get_tree().quit()
+# bestbau <gegner> <startbau> [sekunden]   sucht den schnellsten Bauplan gegen einen Gegner: ein Platz nach dem anderen, alle Teile, bis nichts mehr schneller wird (MX-W22)
+func _dauer(bau: Dictionary, nr: int, koennen: float, lauf: int, grenze := 200.0) -> float:      # Zeit bis zum Sieg, 999 ohne Sieg
+	seed(100 + lauf); var k := _kampf(bau, nr); var bot := Bot.new(k, koennen); bot.uhr = lauf * 1.7; k.eingabe = bot.eingabe; var t := 0.0
+	while k.phase != "ende" and t < grenze + 6.0 and k.zeit < grenze: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+	var z: float = k.zeit if k.gegner.tot else 999.0; k.free(); return z
+func _mittel(bau: Dictionary, nr: int, koennen: float, n: int, grenze := 200.0) -> float:
+	var g := 0.0
+	for i in n: g += _dauer(bau, nr, koennen, i, grenze)
+	return g / n
+func bestbau(a: PackedStringArray) -> void:
+	var nr := int(a[1]); var b: Dictionary = BAUTEN[a[2]].duplicate(); var ende := Time.get_ticks_msec() + (float(a[3]) if a.size() > 3 else 100.0) * 1000.0
+	var best := _mittel(b, nr, 1.0, 2); var neu := true; var n := 0
+	while neu and Time.get_ticks_msec() < ende:
+		neu = false
+		for p in ["arm0", "arm1", "schulter0", "schulter1", "rahmen", "modul", "unten", "panzer"]:
+			for q in Daten.waehlbar(Daten.GRUPPE[p], b.rahmen if p != "rahmen" else "", p):
+				if q == b[p] or Time.get_ticks_msec() > ende: continue
+				var c: Dictionary = Daten.umbau(b, q) if p == "rahmen" else b.merged({p: q}, true)
+				for mo in ["4", "3", "2", "1"]:
+					if Daten.passt("motor", mo, c.rahmen) and Daten.gueltig(c.merged({motor = mo}, true)): c.motor = mo; break
+				if not Daten.gueltig(c): continue
+				n += 1; var t := _dauer(c, nr, 1.0, 0, best * 1.2)
+				if t < best * 1.1: t = (t + _dauer(c, nr, 1.0, 1, best * 1.3)) * 0.5
+				if t < best - 0.05: best = t; b = c; neu = true
+	print("BESTBAU G%d %.2f %s %s Versuche %d %s" % [nr, best, "fertig" if not neu else "abgebrochen", a[2], n, JSON.stringify(b)]); get_tree().quit()
+# koennen <gegner> <bau als JSON>   dieselbe Maschine mit verschieden guten Spielern
+func koennen(a: PackedStringArray) -> void:
+	var b: Dictionary = JSON.parse_string(a[2]); var o := []
+	for g in [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]: o.append("%.1f: %.1f" % [g, _mittel(b, int(a[1]), g, 4)])
+	print("KOENNEN G%s %s" % [a[1], ", ".join(o)]); get_tree().quit()
 # leiterzeit <kauf|kauf|kauf> <kaempfe je Gegner>   ganze Leiter vom Start mit selbst verdientem Geld, schnellster Lauf ohne Niederlage. kauf = platz:teil,... vor jedem Gegner
 func leiterzeit(a: PackedStringArray) -> void:
 	for plan in a.slice(1):
@@ -831,6 +861,15 @@ func p_fenster() -> void:
 	sagt("  Gegenprobe: ohne feste Hoehe springt sie", ohne.size() > 1, "%d Groessen" % ohne.size()); var g := []
 	for b in [false, true]: h._arena_auf(b); await _warte(3); g.append((h.arena_tafel.get_child(0).get_child(0) as Control).get_global_rect())
 	sagt("Gegnerwahl und Bestenliste gleich gross", g[0] == g[1], str(g))
+	# Jeder der zehn Gegner, gesperrt und frei: die Tafel bleibt stehen, alles liegt im Bild
+	var gr := {}; var zu := []
+	for si in [2, Daten.GEGNER.size()]:
+		m.stand.d.siege = si; h._arena_auf(false); await _warte(3)
+		for n in Daten.GEGNER.size():
+			h.arena_tafel.find_child("gegner%d" % n, true, false).pressed.emit(); await _warte(3)
+			var kn: Button = h.arena_tafel.find_child("kampf%d" % n, true, false); gr[(kn.get_parent().get_parent() as Control).get_global_rect()] = true
+			if kn.disabled != (n > si): zu.append(n)
+	sagt("Gegnertafel bleibt bei allen zehn gleich gross und im Bild", gr.size() == 1 and get_viewport().get_visible_rect().encloses(gr.keys()[0]), str(gr.keys())); sagt("Nur besiegte und der naechste Gegner sind offen", zu.is_empty(), str(zu))
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
@@ -982,6 +1021,8 @@ func _sichtsagt(name: String, e: Array, soll := true) -> void:
 func p_sicht() -> void:
 	_halt_env(); _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
 func p_sicht2() -> void: _sichtsagt("Gegner frei zu sehen, einfache und volle Bauplaene", _sichtlauf(["scout", "scout3", "bastion", "bastion2", "titan1", "titan3"]))
+func p_sicht3() -> void: _sichtsagt("Gegner frei zu sehen, Viper, Specter, Atlas", _sichtlauf(["viper", "specter", "atlas"]))
+func p_sicht4() -> void: _sichtsagt("Gegner frei zu sehen, Spider, Crusher, Phantom, Aegis", _sichtlauf(["spider", "crusher", "phantom", "aegis"]))
 # Kamera rueckt bei nahem Gegner weich: der Gegner kommt von 12 m auf 2 m heran, groesster Sprung der Kamera je Schritt (MX-W16).
 # Weich heisst: halber Schritt, halber Sprung. Ein echter Sprung bleibt gleich gross, wie fein man auch misst (keine feste Grenze in Metern)
 func _kamsprung(schritt: float) -> float:
@@ -997,6 +1038,27 @@ func _kamsprung(schritt: float) -> float:
 func p_kamweich() -> void:
 	var a := _kamsprung(0.04); var b := _kamsprung(0.01); sagt("Kamera rueckt bei nahem Gegner weich, ohne Sprung", b <= a * 0.5, "groesster Schritt %.3f m bei 4 cm, %.3f m bei 1 cm Gegnerweg" % [a, b])
 	Kampf.hart = true; var c := _kamsprung(0.04); var d := _kamsprung(0.01); Kampf.hart = false; sagt("  Gegenprobe: Uebergang mit Sprung faellt auf", d > c * 0.5, "%.3f m bei 4 cm, %.3f m bei 1 cm" % [c, d])
+# Kamera nie in Bande, Tor, Saeule oder Boden (Fund F1): alle Arten rundum am Rand und an den Saeulen, Blick in alle Richtungen
+func _kamwand() -> Array:      # [Lagen, Lagen im Hindernis, wo]
+	var n := 0; var f := 0; var wo := ""
+	for bn in NEU:
+		for nr in ([0, 6, 9] if bn in ["scout", "phantom", "titan", "spider"] else [0]):
+			var k := _kampf(BAUTEN[{"scout": "scout2", "titan": "titan2", "bastion": "bastion3"}.get(bn, bn)], nr); var orte := []
+			for w in 24: orte.append(Vector3(sin(TAU * w / 24.0), 0, cos(TAU * w / 24.0)) * Arena.INNEN)
+			for s in k.arena.saeulen: for w in 8: orte.append(s[0] + Vector3(sin(TAU * w / 8.0), 0, cos(TAU * w / 8.0)) * (s[1] + k.spieler.halbbreit))
+			for o in orte:
+				o.y = 0.0; k.spieler.global_position = o; k.gegner.global_position = -o * 0.7
+				for g in 16:
+					for ni in [-0.7, -0.3, 0.0, 0.4]:
+						k.gier = TAU * g / 16.0; k.nick = ni; var K := k._kamlage().origin; n += 1; var drin := Vector2(K.x, K.z).length() > 33.0 or K.y < 0.3
+						for s in k.arena.saeulen: drin = drin or (Vector2(K.x - s[0].x, K.z - s[0].z).length() < s[1] + 0.1 and K.y < s[2])
+						if drin: f += 1
+						if drin and wo == "": wo = "%s Ort %s Blick %.1f/%.1f Kamera %s" % [bn, o.snappedf(0.1), k.gier, ni, K.snappedf(0.1)]
+			k.free()
+	return [n, f, wo]
+func p_kamwand() -> void:
+	var g := _kamwand(); sagt("Kamera nie in Bande, Tor, Saeule oder Boden", g[1] == 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
+	Kampf.wand_alt = true; g = _kamwand(); Kampf.wand_alt = false; sagt("  Gegenprobe: ohne Halt vor der Bande faellt auf", g[1] > 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
 func p_sichtalt() -> void:
 	Kampf.kam = Kampf.KAM_ALT; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate()
 func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=zahl ...]   Kamera ausmessen
