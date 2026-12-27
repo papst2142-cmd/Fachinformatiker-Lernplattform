@@ -4,7 +4,8 @@ namespace Lernplattform.GodotSpiel.Arkade;
 
 /// <summary>
 /// Merkt sich, womit gerade gespielt wird, damit Schilder, Fadenkreuz und Hinweise dazu passen. Haengt an jedem
-/// <see cref="ArkadeSpiel"/> (<c>Geraet</c>) und hoert nur zu, es schluckt keine Eingabe.
+/// <see cref="ArkadeSpiel"/> (<c>Geraet</c>) und hoert nur zu. Einzige Eingabe, die es schluckt: eine
+/// stehende Achse, die niemand bewegt hat (ARK-80).
 /// </summary>
 public sealed partial class ArkadeGeraet : Node
 {
@@ -26,6 +27,16 @@ public sealed partial class ArkadeGeraet : Node
     public ArkadeGeraet()
     {
     }
+
+    public override void _EnterTree()
+    {
+        Input.Singleton.JoyConnectionChanged += Verbunden;
+        ArkadeEingabe.AchsenPruefen();
+    }
+
+    public override void _ExitTree() => Input.Singleton.JoyConnectionChanged -= Verbunden;
+
+    private static void Verbunden(long geraet, bool da) => ArkadeEingabe.GeraetGewechselt((int)geraet);
 
     public ArkadeGeraet(bool touch)
     {
@@ -58,8 +69,13 @@ public sealed partial class ArkadeGeraet : Node
             case InputEventKey { Pressed: true }:
                 Wechseln(Art.Tastatur);
                 break;
+            // ARK-80: eine stehende Achse (ausgeschalteter Controller) zaehlt nicht und schaltet nicht auf Controller um
+            // Sie bedient auch keine Tafel: Godot gaebe das Ereignis sonst an die Bedienelemente weiter (Auswahl wandert, Regler verstellen sich).
+            case InputEventJoypadMotion j when !ArkadeEingabe.AchseGesehen(j):
+                GetViewport().SetInputAsHandled();
+                break;
             case InputEventJoypadButton { Pressed: true }:
-            case InputEventJoypadMotion j when Math.Abs(j.AxisValue) > 0.5f:
+            case InputEventJoypadMotion j2 when Math.Abs(j2.AxisValue) > 0.5f:
                 MausAus();
                 Wechseln(Art.Controller);
                 break;
