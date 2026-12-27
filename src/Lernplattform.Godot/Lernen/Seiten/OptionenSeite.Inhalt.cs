@@ -19,6 +19,7 @@ internal sealed partial class OptionenSeite
         Optionen.Grafik => GrafikKarte(),
         Optionen.Spiel => SpielKarte(),
         Optionen.Ton => Ton(),
+        Optionen.Tasten => Tasten(),
         _ => Platzhalterzeile(),
     };
 
