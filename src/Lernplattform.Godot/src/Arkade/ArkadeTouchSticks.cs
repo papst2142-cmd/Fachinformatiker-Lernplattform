@@ -16,6 +16,7 @@ public sealed partial class ArkadeTouchSticks : Control
     private readonly ArkadeGeraet _geraet = null!;
     private readonly VirtualJoystick _links = null!;
     private readonly VirtualJoystick? _rechts;
+    private readonly HashSet<VirtualJoystick> _gefasst = [];
     private bool _an;
 
     public ArkadeTouchSticks()
@@ -133,16 +134,21 @@ public sealed partial class ArkadeTouchSticks : Control
 
     /// <summary>
     /// Ein versteckter Stick bekommt das Loslassen des Fingers nicht mehr mit und hielte seine Richtung fest. Godot setzt ihn nur zurueck, wenn sich
-    /// seine Groesse aendert.
+    /// seine Groesse aendert. Nur ein wirklich gefasster Stick wird losgelassen: seine Aktionen sind dieselben wie die des Controllers, sonst liesse der
+    /// Wechsel vom Finger zum Controller dessen gerade ausgelenkten Stick los, und er wirkte erst bei der naechsten Bewegung wieder.
     /// </summary>
-    private static void Los(VirtualJoystick s)
+    private void Los(VirtualJoystick s)
     {
+        if (!_gefasst.Remove(s))
+        {
+            return;
+        }
         var gross = s.JoystickSize;
         s.JoystickSize = gross + 1;
         s.JoystickSize = gross;
     }
 
-    private static void Setzen(VirtualJoystick s, Rect2 flaeche, Vector2 mitte, float gross)
+    private void Setzen(VirtualJoystick s, Rect2 flaeche, Vector2 mitte, float gross)
     {
         var ruhe = (mitte - flaeche.Position) / flaeche.Size;
         // jede Aenderung setzt den Stick zurueck: nur, wenn sich wirklich etwas geaendert hat
@@ -169,14 +175,20 @@ public sealed partial class ArkadeTouchSticks : Control
         }
     }
 
-    private static VirtualJoystick Stick(string links, string rechts, string hoch, string runter) => new()
+    private VirtualJoystick Stick(string links, string rechts, string hoch, string runter)
     {
-        JoystickMode = VirtualJoystick.JoystickModeEnum.Dynamic,
-        // die Totzone rechnet ArkadeEingabe, fuer Controller und Bildschirm gleich
-        DeadzoneRatio = 0,
-        ActionLeft = links,
-        ActionRight = rechts,
-        ActionUp = hoch,
-        ActionDown = runter,
-    };
+        var s = new VirtualJoystick
+        {
+            JoystickMode = VirtualJoystick.JoystickModeEnum.Dynamic,
+            // die Totzone rechnet ArkadeEingabe, fuer Controller und Bildschirm gleich
+            DeadzoneRatio = 0,
+            ActionLeft = links,
+            ActionRight = rechts,
+            ActionUp = hoch,
+            ActionDown = runter,
+        };
+        s.Pressed += () => _gefasst.Add(s);
+        s.Released += _ => _gefasst.Remove(s);
+        return s;
+    }
 }
