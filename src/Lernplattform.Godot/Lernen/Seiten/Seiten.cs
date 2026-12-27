@@ -173,6 +173,9 @@ internal sealed class Seitenwahl
                 // U3 (GU 70): on_show der Szenarien und Testprojekte
                 z.Gezeigt();
                 break;
+            case AbschlussprojektSeite ap when gebaut:
+                ap.Gezeigt();
+                break;
             case OptionenSeite o:
                 o.Gezeigt();
                 break;
@@ -246,6 +249,13 @@ internal sealed class Seitenwahl
         GD.Print("SEITEN fehlt Notizblock " + quelle);
     }
 
+    /// <summary>use_as_template (Seite Testprojekt) wie AlsVorlageAsync der App: erst das Abschlussprojekt zeigen, dann uebernehmen.</summary>
+    private void AlsVorlage(Core.Inhalte.Lerninhalt vorlage)
+    {
+        Zeige("abschluss");
+        (_seiten.GetValueOrDefault("abschluss") as AbschlussprojektSeite)?.Vorlage(vorlage);
+    }
+
     /// <summary>"Rundgang starten" (Hilfe); der Rundgang haengt sich hier an.</summary>
     public event Action? RundgangStarten;
 
@@ -272,7 +282,9 @@ internal sealed class Seitenwahl
             // U3 (GU 70): AP1-/AP2-Szenarien und Testprojekt wie die App (Testprojekt "Als Vorlage" folgt mit dem Abschlussprojekt)
             "ap1scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap1),
             "scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap2),
-            "testproject" => new SzenarioSeite(_p, Core.Lernen.Quellen.Projekt),
+            "testproject" => new SzenarioSeite(_p, Core.Lernen.Quellen.Projekt, vorlage => AlsVorlage(vorlage)),
+            // U3 (GU 71): Abschlussprojekt wie die App (6 Reiter, PDF und Text aus dem Core)
+            "abschluss" => new AbschlussprojektSeite(_p),
             _ => null,
         };
         if (seite is not null)

@@ -20,7 +20,8 @@ internal static class SeitenProbe
     public static Control? Bauen(string id, Palette p, Action beenden)
     {
         var teile = id.Split(':');
-        _zusatz = teile.Length > 1 ? teile[1] : "";
+        // U3 (GU 71): weitere Zusaetze nach einem zweiten Doppelpunkt wie "|" ("abschluss:reiter=antrag:unten")
+        _zusatz = teile.Length > 1 ? string.Join('|', teile[1..]) : "";
         var wahl = new Seitenwahl(p);
         var rahmen = wahl.Rahmen(teile[0], beenden);
         _palette = p;
@@ -97,6 +98,16 @@ internal static class SeitenProbe
                 {
                     await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
                 }
+            }
+        }
+        // U3 (GU 71): "reiter=<schluessel>" zeigt im Abschlussprojekt den Reiter (wie ein Klick), "hinweis" dazu den Hinweis der Frage
+        if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("reiter=", StringComparison.Ordinal)) is { } reiter
+            && AlleSeiten(rahmen).OfType<Seiten.AbschlussprojektSeite>().FirstOrDefault() is { } abschluss)
+        {
+            abschluss.Probe(reiter[7..]);
+            if (_zusatz.Split('|').Contains("hinweis"))
+            {
+                abschluss.ProbeHinweis(true);
             }
         }
         // U2 (GU 70): "rundgang=<n>" zeigt ueber der Seite den Rundgang (Probe, speichert nichts) auf Seite n (1 bis 5)
