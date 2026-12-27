@@ -11,19 +11,19 @@ public static partial class Modelle
     public static IEnumerable<(string Name, Netz Netz)> Gegner()
     {
         // Kuestenmeer (1 bis 10)
-        yield return ("g_muraene", Muraene());
+        yield return ("g_muraene", MuraeneFein());
         yield return ("g_muraenenfels", Muraenenfels());
         yield return ("g_kugelfisch", Kugelfisch());
-        yield return ("g_barrakuda", Barrakuda());
+        yield return ("g_barrakuda", BarrakudaFein());
         // Nordmeer (11 bis 15)
-        yield return ("g_robbe", Robbe());
+        yield return ("g_robbe", RobbeFein());
         yield return ("g_hai", Hai());
         yield return ("g_maehne", Maehne());
         yield return ("g_maehne_faeden", MaehneFaeden());
         // Feuergrund (16 bis 20)
         yield return ("g_glutaal", Glutaal());
         yield return ("g_eisenschnecke", Eisenschnecke());
-        yield return ("g_spuckfisch", Spuckfisch());
+        yield return ("g_spuckfisch", SpuckfischFein());
         yield return ("g_glutblase", new Netz().Mit("#ff7a2a", 1f).Kugel(0.22f, 1, 0.1f, 6));
         // Abgrund (21 bis 25)
         yield return ("g_viperfisch", Viperfisch());
