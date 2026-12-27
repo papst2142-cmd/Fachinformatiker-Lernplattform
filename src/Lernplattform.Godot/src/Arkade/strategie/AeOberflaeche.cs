@@ -135,13 +135,24 @@ public sealed partial class AeOberflaeche : CanvasLayer
         ecke.AddThemeConstantOverride("separation", 6);
         _bauTafel.AddChild(ecke);
         _finger = finger;
+        Control buch = ecke;
         if (finger)
         {
-            // am Tablet gibt es keine Tasten: Pause und Uebersicht (dort auch Verlassen) brauchen Knoepfe
-            Knopf(ecke, "Übersicht", () => Menue?.Invoke());
-            Knopf(ecke, "Pause", () => Pausieren?.Invoke());
+            // am Tablet gibt es keine Tasten: Pause und Uebersicht (dort auch Verlassen) brauchen Knoepfe. Oben rechts untereinander:
+            // unten rechts laege die Reihe ueber der breiten Tafel des Lagers
+            var rechts = new PanelContainer();
+            rechts.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+            wurzel.AddChild(rechts);
+            rechts.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+            rechts.GrowHorizontal = Control.GrowDirection.Begin;
+            (rechts.OffsetRight, rechts.OffsetTop) = (-8, 88 * _schrift);
+            _flaechen.Add(rechts);
+            buch = new VBoxContainer();
+            rechts.AddChild(buch);
+            Knopf(buch, "Pause", () => Pausieren?.Invoke());
+            Knopf(buch, "Übersicht", () => Menue?.Invoke());
         }
-        Knopf(ecke, "Feldbuch", FeldbuchZeigen);
+        Knopf(buch, "Feldbuch", FeldbuchZeigen);
         Knopf(ecke, "Bauen", () => BauOffen = true);
         _flaechen.Add(_bauTafel);
         // Tafel am Wesen (Name und was es tut)
@@ -559,6 +570,22 @@ public sealed partial class AeOberflaeche : CanvasLayer
             Plan(false, "Schließen", () => BauOffen = false);
         }
         _auswahlText.Visible = _auswahlText.Text.Length > 0;
+    }
+
+    /// <summary>Sichtbare Tafeln, die sich ueberdecken (fuer die Spielprobe).</summary>
+    public IEnumerable<string> Ueberdeckt()
+    {
+        var da = _flaechen.Where(f => f.IsVisibleInTree()).Select(f => f.GetGlobalRect()).ToList();
+        for (var i = 0; i < da.Count; i++)
+        {
+            for (var j = i + 1; j < da.Count; j++)
+            {
+                if (da[i].Intersects(da[j]))
+                {
+                    yield return $"{da[i]} und {da[j]}";
+                }
+            }
+        }
     }
 
     private void MehrerePlan(string text) => Plan(true, text, () => { Mehrere?.Invoke(!Mehrere(null)); _auswahlStand = -1; }, aktiv: Mehrere?.Invoke(null) ?? false);

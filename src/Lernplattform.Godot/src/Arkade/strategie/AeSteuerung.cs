@@ -63,6 +63,7 @@ public sealed partial class AeSteuerung : Node
     public override void _Process(double delta)
     {
         var d = (float)delta;
+        _fingerZeit += delta;
         // Karte schieben: Tasten (WASD, Pfeile), rechter Stick, Bildrand mit der Maus
         var schub = new Vector2(
             Input.GetActionStrength(ArkadeBelegung.Rechts) - Input.GetActionStrength(ArkadeBelegung.Links),
@@ -284,7 +285,7 @@ public sealed partial class AeSteuerung : Node
             _finger[st.Index] = st.Position;
             if (_finger.Count == 1)
             {
-                (_fingerStart, _fingerZeit, _fingerGezogen, _fingerRahmen, _fingerZwei) = (st.Position, Time.GetTicksMsec() / 1000.0, false, false, false);
+                (_fingerStart, _fingerZeit, _fingerGezogen, _fingerRahmen, _fingerZwei) = (st.Position, 0, false, false, false);
                 ControllerZeiger = false;
             }
             if (_finger.Count == 2)
@@ -371,7 +372,7 @@ public sealed partial class AeSteuerung : Node
         {
             _fingerGezogen = true;
             // lange gehalten, dann gezogen: Rahmen
-            if ((Time.GetTicksMsec() / 1000.0) - _fingerZeit > 0.4)
+            if (_fingerZeit > 0.4)
             {
                 _fingerRahmen = true;
                 _rahmenStart = _fingerStart;

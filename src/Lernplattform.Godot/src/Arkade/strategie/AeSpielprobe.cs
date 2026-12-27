@@ -1013,6 +1013,13 @@ public sealed partial class AeSpielprobe : Node
         {
             Zeile($"FEHLER: Knopf „{text}“ ragt aus dem Bild: {k.GetGlobalRect()} in {flaeche.Size}");
         }
+        if (!_spiel.Oberflaeche.PauseOffen && !_spiel.Oberflaeche.FeldbuchOffen)
+        {
+            foreach (var u in _spiel.Oberflaeche.Ueberdeckt())
+            {
+                Zeile($"FEHLER: vor „{text}“ liegen zwei Tafeln uebereinander: {u}");
+            }
+        }
         await Tippen(k.GetGlobalRect().GetCenter());
         await Bilder(2);
         return true;
@@ -1060,11 +1067,6 @@ public sealed partial class AeSpielprobe : Node
         _spiel.Bild.Auswahl.Clear();
         await Tipp(0, r.Position, true);
         await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
-        var t0 = Time.GetTicksMsec();
-        while (Time.GetTicksMsec() - t0 < 500)
-        {
-            await Bilder(1);
-        }
         await Ziehen((r.Position, r.End));
         await Tipp(0, r.End, false);
         Pruefen("lange halten und ziehen waehlt mehrere", _spiel.Bild.Auswahl.IsSupersetOf(leute.Select(p => p.Id)), $"{_spiel.Bild.Auswahl.Count} gewaehlt", immer: true);
@@ -1137,6 +1139,7 @@ public sealed partial class AeSpielprobe : Node
         await Schauen(Sim.Lager!.Pos, 26);
         await Tippen(Schirm(Sim.Lager.Pos, 1));
         var n = Sim.S.Ausbildung.Count;
+        await Bild("Finger_Lager");
         await TippKnopf("Arbeiter");
         Pruefen("Lager antippen und anwerben", Sim.S.Ausbildung.Count > n, $"{Sim.S.Ausbildung.Count} in Ausbildung", immer: true);
         Pruefen("Tippen auf einen Knopf trifft nicht die Karte", _spiel.Bild.GewaehltesGebaeude == Sim.Lager.Id, $"{_spiel.Bild.GewaehltesGebaeude}", immer: true);
