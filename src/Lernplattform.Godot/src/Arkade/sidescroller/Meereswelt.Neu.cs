@@ -35,7 +35,7 @@ public sealed partial class Meereswelt
     private static readonly (string Name, int Zahl)[] NeueKulisse =
     [
         ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
-        ("rumpf", 2), ("furche", 40), ("schatten", 4),
+        ("rumpf", 2), ("furche", 40),
     ];
 
     private readonly HashSet<string> _neueNamen = [];
@@ -63,6 +63,12 @@ public sealed partial class Meereswelt
         {
             _scharen["tinte"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("tinte"), 40, mitForm: true);
             AddChild(_scharen["tinte"]);
+        }
+        // weicher Schatten am Grund (Weisung ARK-88): ein flaches Viereck mit eigenem Stoff statt einer schwarzen Scheibe
+        if (!_scharen.ContainsKey("schatten"))
+        {
+            _scharen["schatten"] = new Schar(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }, Stoff("schatten"), 12);
+            AddChild(_scharen["schatten"]);
         }
         // das Ziel des Abschnitts: nur sein eigenes Modell
         if (!_scharen.ContainsKey(_abschnitt.Kulisse.Ziel))

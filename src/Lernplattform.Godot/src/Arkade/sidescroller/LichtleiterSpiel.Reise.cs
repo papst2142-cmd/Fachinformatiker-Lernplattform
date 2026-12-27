@@ -296,7 +296,7 @@ public partial class LichtleiterSpiel
     {
         var kopf = _texte["wissen_kopf"];
         satz = satz.StartsWith(kopf, StringComparison.Ordinal) ? satz[kopf.Length..].TrimStart() : satz;
-        _anzeige.TafelZeigen(titel, zeilen, _tabelle, false, [new Tafelknopf(_texte["weiter"], () => _anzeige.WissenZeigen(kopf, satz, reihen))]);
+        _anzeige.ErgebnisZeigen(titel, zeilen, _tabelle!, new Tafelknopf(_texte["weiter"], () => _anzeige.WissenZeigen(kopf, satz, reihen)));
     }
 
     private void EtappeZuEnde(Regeln r)
@@ -311,11 +311,11 @@ public partial class LichtleiterSpiel
         _endlosErgebnis = null;
         var neu = EndlosMerken();
         var fahrt = ArkadeBestenliste.Text(_endlosZeit + r.Zeit, ArkadeWertung.Zeit);
-        _anzeige.TafelZeigen(_texte["endlos_ende"],
+        _anzeige.ErgebnisZeigen(_texte["endlos_ende"],
             [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], Punkte(r.Punkte)) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Punkte(BestwerteLesen().GetValueOrDefault(Endlos)))),
                 _endlosErgebnis is { Platz: > 0 } e ? string.Format(_texte["endlos_platz"], fahrt, e.Platz) : string.Format(_texte["endlos_keiner"], fahrt)],
-            Tabelle(EndlosListe(), _endlosErgebnis?.Platz ?? 0), false,
-            [new(_texte["nochmal"], EndlosBeginnen)], [new(_texte["seekarte"], ZurStarttafel)], [new(_texte["zurueck"], Verlassen)]);
+            Tabelle(EndlosListe(), _endlosErgebnis?.Platz ?? 0),
+            new(_texte["nochmal"], EndlosBeginnen), new(_texte["seekarte"], ZurStarttafel), new(_texte["zurueck"], Verlassen));
     }
 
     // ---------- Schluss an der Kueste ----------

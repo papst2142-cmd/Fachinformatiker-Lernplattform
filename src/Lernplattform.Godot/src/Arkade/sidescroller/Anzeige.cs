@@ -328,30 +328,7 @@ public sealed partial class Anzeige : CanvasLayer
             spalte.AddChild(Bedienung(m));
         }
         var knopfSpalte = spalte;
-        List<Button> knoepfe = [];
-        foreach (var reihe in reihen)
-        {
-            var neben = new HBoxContainer();
-            neben.AddThemeConstantOverride("separation", (int)(12 * m));
-            knopfSpalte.AddChild(neben);
-            foreach (var (text, tun, dazu) in reihe)
-            {
-                var b = dazu.Length > 0 ? Wahlknopf(text, dazu, m) : Knopf(text, m);
-                b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-                b.CustomMinimumSize = new Vector2(((Breite * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
-                b.Pressed += () =>
-                {
-                    if (Time.GetTicksMsec() < _gesperrtBis)
-                    {
-                        return;
-                    }
-                    _gedrueckt = b;
-                    tun();
-                };
-                neben.AddChild(b);
-                knoepfe.Add(b);
-            }
-        }
+        var knoepfe = KnopfReihen(knopfSpalte, Breite, m, reihen);
         // Waere die Tafel hoeher als das Bild (lange Liste eingebauter Teile vor der Teile-Wahl, ARK-51), stehen Text und Knoepfe
         // nebeneinander: jede Zeile und jeder Knopf bleibt ganz im Bild und in voller Schriftgroesse lesbar.
         if (!Einspaltig && reihen.Length > 0 && Hoehe(spalte, m) > TafelPlatz.Y)
@@ -370,6 +347,11 @@ public sealed partial class Anzeige : CanvasLayer
             nebeneinander.AddChild(knopfSpalte);
             _tafel.AddChild(nebeneinander);
         }
+        TafelAuf(titel, knoepfe);
+    }
+
+    private void TafelAuf(string titel, IReadOnlyList<Button> knoepfe)
+    {
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
         _knoepfe = knoepfe;
@@ -377,6 +359,79 @@ public sealed partial class Anzeige : CanvasLayer
         _erster?.GrabFocus();
         TafelOffen?.Invoke(titel);
     }
+
+    private List<Button> KnopfReihen(VBoxContainer spalte, float breit, float m, Tafelknopf[][] reihen)
+    {
+        List<Button> knoepfe = [];
+        foreach (var reihe in reihen)
+        {
+            var neben = new HBoxContainer();
+            neben.AddThemeConstantOverride("separation", (int)(12 * m));
+            spalte.AddChild(neben);
+            foreach (var (text, tun, dazu) in reihe)
+            {
+                var b = dazu.Length > 0 ? Wahlknopf(text, dazu, m) : Knopf(text, m);
+                b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                b.CustomMinimumSize = new Vector2(((breit * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
+                b.Pressed += () =>
+                {
+                    if (Time.GetTicksMsec() < _gesperrtBis)
+                    {
+                        return;
+                    }
+                    _gedrueckt = b;
+                    tun();
+                };
+                neben.AddChild(b);
+                knoepfe.Add(b);
+            }
+        }
+        return knoepfe;
+    }
+
+    /// <summary>
+    /// Ergebnis mit Bestenliste (Weisung ARK-88): Ueberschrift, darunter links die Zeilen und rechts die Liste, darunter die Knoepfe ueber die ganze Breite.
+    /// Nach jedem Abschnitt gleich gross, egal wie viele Zeilen es sind (feste Groesse, ARK-59).
+    /// </summary>
+    public void ErgebnisZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control> liste, params Tafelknopf[] knoepfe)
+    {
+        const float Luecke = 26;
+        foreach (var k in _tafel.GetChildren())
+        {
+            _tafel.RemoveChild(k);
+            k.QueueFree();
+        }
+        var m = Mass;
+        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
+        // auf schmalen Bildern (4:3) werden beide Haelften schmaler, die Zeilen brechen dann um
+        var halb = Mathf.Min(Breite, ((TafelPlatz.X / m) - Luecke) / 2);
+        var ganz = (2 * halb) + Luecke;
+        var spalte = Spalte(m);
+        spalte.AddThemeConstantOverride("separation", (int)(20 * m));
+        spalte.CustomMinimumSize = new Vector2(ganz * m, 0);
+        _tafel.AddChild(spalte);
+        _textSpalte = spalte;
+        spalte.AddChild(Text(titel, 40 * m, Hell));
+        var neben = new HBoxContainer();
+        neben.AddThemeConstantOverride("separation", (int)(Luecke * m));
+        spalte.AddChild(neben);
+        var links = Spalte(m);
+        links.Alignment = BoxContainer.AlignmentMode.Center;
+        var zeile = ThemeDB.FallbackFont.GetHeight((int)(TextGross * m));
+        links.CustomMinimumSize = new Vector2(halb * m, (MeisteZeilen * zeile) + ((MeisteZeilen - 1) * 12 * m));
+        foreach (var z in zeilen)
+        {
+            var l = Text(z, TextGross * m, Colors.White);
+            l.CustomMinimumSize = new Vector2(halb * m, 0);
+            links.AddChild(l);
+        }
+        neben.AddChild(links);
+        neben.AddChild(liste(m, halb * m));
+        TafelAuf(titel, KnopfReihen(spalte, ganz, m, [knoepfe]));
+    }
+
+    /// <summary>So viele Zeilen hat das laengste Ergebnis (Schluss der Reise): danach richtet sich die Groesse jeder Ergebnistafel.</summary>
+    private const int MeisteZeilen = 7;
 
     private IReadOnlyList<Button> _knoepfe = [];
 
