@@ -44,7 +44,7 @@ public partial class LichtleiterSpiel
         reihen.Add(EndlosOffen ? [new(_texte["endlos"], EndlosBeginnen), HelligkeitsKnopf()] : [HelligkeitsKnopf()]);
         reihen.Add([new(_texte["bestenliste"], () =>
         {
-            _bestenSicht = (0, false);
+            _bestenSicht = (0, false, false);
             BestenTafel();
         }), new(_texte["zurueck"], Verlassen)]);
         _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false, [.. reihen]);
@@ -134,7 +134,7 @@ public partial class LichtleiterSpiel
         // in der Endlosfahrt gilt die zweite Stufe, sobald das zweite Meer erreicht ist
         var vor = _etappe > 0 ? (Erreicht() > Reise.JeMeer ? Ausbau.ZweiteStufeAb : 1) : _lauf.Nummer;
         var angebot = _ausbau.Angebot(_lauf.Teile, voraus, vor, _etappe > 0 ? unchecked((_lauf.Zufall * 31) + _etappe) : _lauf.Wuerfel);
-        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], _mit!.Value.Punkte)]
+        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], Punkte(_mit!.Value.Punkte))]
             : _werftZiel > 0 ? [string.Format(_texte["werft_zeile"], _lauf.Nummer - 1, _werftZiel - 1, _werftZiel, Station(_werftZiel).Name)]
             : [string.Format(_texte["als_naechstes"], _lauf.Nummer, Station(_lauf.Nummer).Name)];
         if (angebot.Count > 0)
@@ -242,15 +242,18 @@ public partial class LichtleiterSpiel
         if (r.Ausgang != Ausgang.Geschafft)
         {
             VersuchZaehlen();
-            _anzeige.TafelZeigen(_texte["verloren"], [string.Format(_texte["punkte"], r.Punkte), _texte["verloren_text"]], false, [wieder], [karte], [halle]);
+            _anzeige.TafelZeigen(_texte["verloren"], [string.Format(_texte["punkte"], Punkte(r.Punkte)), _texte["verloren_text"]], false, [wieder], [karte], [halle]);
             return;
         }
         var neu = BestwertMerken(BestwertName(_mission, r.Ruhig), r.Punkte);
         // Punkte und Bestwert in einer Zeile, damit die Liste darunter auch auf kleinen Bildern Platz hat
-        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig))))];
+        List<string> zeilen = [string.Format(_texte["punkte"], Punkte(r.Punkte)) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Punkte(BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig)))))];
         // Weisung ARK-39: Zeit mit allen Fehlversuchen, Bestzeit, Platz und die Liste des Abschnitts
         var (besten, liste, platz, lauf) = Eintragen(r);
-        zeilen.AddRange(besten);
+        zeilen[0] += besten[0];
+        zeilen.AddRange(besten.Skip(1));
+        // Chat-Fund zu SS-22a: die Tafel nennt Abschnitt und Stufe
+        zeilen.Insert(0, string.Format(_texte["besten_abschnitt"], r.Abschnitt.Nummer, r.Abschnitt.Name, _texte[Stufe(r.Ruhig)]));
         _lauf = lauf;
         _tabelle = Tabelle(liste, platz);
         var satz = _texte[r.Abschnitt.Wissen];
@@ -309,7 +312,7 @@ public partial class LichtleiterSpiel
         var neu = EndlosMerken();
         var fahrt = ArkadeBestenliste.Text(_endlosZeit + r.Zeit, ArkadeWertung.Zeit);
         _anzeige.TafelZeigen(_texte["endlos_ende"],
-            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], r.Punkte) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(Endlos))),
+            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], Punkte(r.Punkte)) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Punkte(BestwerteLesen().GetValueOrDefault(Endlos)))),
                 _endlosErgebnis is { Platz: > 0 } e ? string.Format(_texte["endlos_platz"], fahrt, e.Platz) : string.Format(_texte["endlos_keiner"], fahrt)],
             Tabelle(EndlosListe(), _endlosErgebnis?.Platz ?? 0), false,
             [new(_texte["nochmal"], EndlosBeginnen)], [new(_texte["seekarte"], ZurStarttafel)], [new(_texte["zurueck"], Verlassen)]);

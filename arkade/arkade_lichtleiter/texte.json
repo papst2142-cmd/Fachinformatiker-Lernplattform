@@ -86,13 +86,17 @@
   "zeit_neu": "Zeit {0} · neue Bestzeit!",
   "platz": "Platz {0}",
   "platz_keiner": "nicht unter den besten zehn",
-  "reise_zeit": "Ganze Reise: {0} · Platz {1}",
-  "reise_zeit_keiner": "Ganze Reise: {0}",
+  "reise_punkte": "Ganze Reise: {0} Punkte",
+  "reise_zeit": "Ganze Reise: Zeit {0}",
   "endlos_platz": "Fahrzeit {0} · Platz {1}",
   "endlos_keiner": "Fahrzeit {0}",
   "besten_abschnitt": "Abschnitt {0} {1} · {2}",
   "besten_reise": "Ganze Reise 1 bis 30 · {0}",
   "besten_hier": "Abschnitt",
   "besten_reise_knopf": "Ganze Reise",
-  "besten_stufe": "Stufe {0} zeigen"
+  "besten_stufe": "Stufe {0}",
+  "besten_nach_punkten": "nach Punkten",
+  "besten_nach_zeit": "nach Zeit",
+  "besten_punkte_knopf": "Nach Punkten",
+  "besten_zeit_knopf": "Nach Zeit"
 }

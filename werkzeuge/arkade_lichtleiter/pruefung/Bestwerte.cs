@@ -9,7 +9,7 @@ namespace Lichtleiter.Pruefung;
 /// <summary>
 /// Weisung ARK-39 fuer „Lichtleiter“: die belegten Bestwerte B, aus denen das Spiel die zehn ausgedachten Plaetze jeder Bestenliste rechnet
 /// (Datei <c>bestenliste_b.json</c> im Paket). Belegt mit dem automatischen Spieler der Regelpruefung im echten Regelwerk, ohne Ausbauteile:
-/// je Abschnitt und Stufe seine Punkte und seine Zeit (er schafft jeden Abschnitt), die Reise je Stufe = Summe der Zeiten der Abschnitte 1 bis 30
+/// je Abschnitt und Stufe seine Punkte und seine Zeit (er schafft jeden Abschnitt), die Reise je Stufe = Summe der Zeiten und Punkte der Abschnitte 1 bis 30
 /// (so faehrt man sie), die Endlosfahrt = sein bestes Ergebnis aus zehn Fahrten. So liegt Platz 1 (0,8 B bzw. 1,25 B) sicher unter dem, was im Spiel geht.
 /// Die Pruefung vergleicht die Datei mit frisch gerechneten Werten: aendert sich ein Abschnitt, wird sie rot, bis die Datei neu geschrieben ist.
 /// </summary>
@@ -35,6 +35,7 @@ public static class Bestwerte
         var fehler = new List<string>();
         var abschnitte = new JsonObject();
         var reise = new Dictionary<string, double> { ["normal"] = 0, ["ruhig"] = 0 };
+        var reisePunkte = new Dictionary<string, int> { ["normal"] = 0, ["ruhig"] = 0 };
         foreach (var (name, a) in missionen)
         {
             foreach (var ruhig in new[] { false, true })
@@ -51,6 +52,7 @@ public static class Bestwerte
                 if (missionen.First(m => m.Abschnitt.Nummer == a.Nummer).Name == name)
                 {
                     reise[stufe] += r.Zeit;
+                    reisePunkte[stufe] += r.Punkte;
                 }
             }
         }
@@ -77,6 +79,8 @@ public static class Bestwerte
             ["abschnitte"] = abschnitte,
             ["reise_normal"] = Rund(reise["normal"]),
             ["reise_ruhig"] = Rund(reise["ruhig"]),
+            ["reise_punkte_normal"] = reisePunkte["normal"],
+            ["reise_punkte_ruhig"] = reisePunkte["ruhig"],
             ["endlos"] = endlos,
         }, fehler);
     }
@@ -95,6 +99,6 @@ public static class Bestwerte
             File.WriteAllText(pfad, neu);
         }
         var alt = File.Exists(pfad) ? File.ReadAllText(pfad) : "";
-        pruefe($"Bestenliste: {Datei} passt zu den heutigen Abschnitten", alt == neu, alt.Length == 0 ? "Datei fehlt" : alt == neu ? string.Create(CultureInfo.InvariantCulture, $"Reise Normal {werte["reise_normal"]} s, Endlos {werte["endlos"]} Punkte") : "veraltet: neu schreiben mit Teil „besten schreiben“");
+        pruefe($"Bestenliste: {Datei} passt zu den heutigen Abschnitten", alt == neu, alt.Length == 0 ? "Datei fehlt" : alt == neu ? string.Create(CultureInfo.InvariantCulture, $"Reise Normal {werte["reise_normal"]} s und {werte["reise_punkte_normal"]} Punkte, Endlos {werte["endlos"]} Punkte") : "veraltet: neu schreiben mit Teil „besten schreiben“");
     }
 }

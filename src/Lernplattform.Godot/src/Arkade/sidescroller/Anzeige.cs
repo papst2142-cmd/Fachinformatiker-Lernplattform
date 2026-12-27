@@ -272,7 +272,7 @@ public sealed partial class Anzeige : CanvasLayer
             spalte.AddChild(Bedienung(m));
         }
         var knopfSpalte = spalte;
-        Button? erster = null;
+        List<Button> knoepfe = [];
         foreach (var reihe in reihen)
         {
             var neben = new HBoxContainer();
@@ -293,7 +293,7 @@ public sealed partial class Anzeige : CanvasLayer
                     tun();
                 };
                 neben.AddChild(b);
-                erster ??= b;
+                knoepfe.Add(b);
             }
         }
         // Waere die Tafel hoeher als das Bild (lange Liste eingebauter Teile vor der Teile-Wahl, ARK-51), stehen Text und Knoepfe
@@ -316,9 +316,19 @@ public sealed partial class Anzeige : CanvasLayer
         }
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
-        _erster = erster;
-        erster?.GrabFocus();
+        _knoepfe = knoepfe;
+        _erster = knoepfe.FirstOrDefault();
+        _erster?.GrabFocus();
         TafelOffen?.Invoke(titel);
+    }
+
+    private IReadOnlyList<Button> _knoepfe = [];
+
+    /// <summary>Der Rahmen liegt auf diesem Knopf der offenen Tafel statt auf dem ersten (Reihenfolge wie beim Zeigen, ab 0).</summary>
+    public void KnopfWaehlen(int nummer)
+    {
+        _erster = _knoepfe[nummer];
+        _erster.GrabFocus();
     }
 
     /// <summary>Bis hierher (Godot-Uhr in ms) nehmen die Knoepfe der Wissen-Karte noch keinen Druck an.</summary>

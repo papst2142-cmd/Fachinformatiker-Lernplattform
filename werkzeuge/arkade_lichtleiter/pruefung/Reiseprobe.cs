@@ -53,6 +53,11 @@ public sealed class Reiseprobe(string ordner, IReadOnlyList<Abschnitt> missionen
             falsch += zurueck with { Teile = lauf.Teile } == lauf && zurueck.Teile.SequenceEqual(lauf.Teile) ? 0 : 1;
         }
         pruefe("Ausbau: vor jedem Abschnitt drei Teile zur Wahl, bis 10 nur neue, ab 11 auch zweite Stufe, nie dritte, Speichern verliert nichts", falsch == 0 && gesehen.Count == 30, $"{angebote} Angebote, {gesehen.Count} verschiedene Teile und Stufen, {falsch} falsch");
+        // Punkte der ganzen Reise (Weisung ARK-85): ein Abschnitt zaehlt nur einmal, noch einmal gefahren zaehlt der bessere Versuch; die Zeit laeuft immer weiter
+        var fahrt = new Lauf { Start = 1 }.Geschafft(1, 100, 3000).Geschafft(1, 100, 2500).Geschafft(1, 100, 3400) with { Nummer = 2 };
+        var weiter = Lauf.Lesen(fahrt.Schreiben()).Geschafft(2, 50, 1000);
+        pruefe("Reise: Punkte zaehlen je Abschnitt einmal (der beste Versuch), Zeit mit allen Versuchen, Speichern behaelt beides", fahrt is { Punkte: 3400, Zeit: 300 } && weiter is { Punkte: 4400, Zeit: 350, Start: 1 },
+            $"{weiter.Punkte} Punkte, {weiter.Zeit} s");
         // ein Stand aus der Zeit mit zehn Abschnitten (Nicos Reise) liest sich unveraendert
         var alt = Lauf.Lesen("""{"ruhig":true,"nummer":7,"teile":["langer_arm","reservebalken","koeder","isolierung","breiter_schall","schnellflicker"],"zufall":123456789,"waehlen":true}""");
         pruefe("Reise: ein Spielstand im Format vor ARK-23 laedt unveraendert", alt is { Ruhig: true, Nummer: 7, Zufall: 123456789, Waehlen: true } && alt.Teile.Count == 6 && _ausbau.Zu(alt.Teile).Count == 6 && Lauf.Lesen(alt.Schreiben()) is { Nummer: 7 },

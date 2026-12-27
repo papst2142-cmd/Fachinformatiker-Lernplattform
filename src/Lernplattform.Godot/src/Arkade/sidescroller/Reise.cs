@@ -119,6 +119,11 @@ public sealed record Lauf
     public bool Waehlen { get; init; }
     /// <summary>Spielzeit dieser Reise in Sekunden, alle Versuche mitgezaehlt (Weisung ARK-39); die Pause zaehlt nicht.</summary>
     public double Zeit { get; init; }
+    /// <summary>Punkte aller geschafften Abschnitte dieser Reise (Weisung ARK-85); Fehlversuche bringen keine.</summary>
+    public int Punkte { get; init; }
+    /// <summary>Der zuletzt geschaffte Abschnitt und seine Punkte in <see cref="Punkte"/>: noch einmal gefahren zaehlt nur, was besser ist.</summary>
+    public int LetzterAbschnitt { get; init; }
+    public int LetztePunkte { get; init; }
     /// <summary>Bei welchem Abschnitt die Reise begann; nur eine Reise ab 1 kommt in die Bestenliste. 0 = aus der Zeit davor, unbekannt.</summary>
     public int Start { get; init; }
 
@@ -128,6 +133,14 @@ public sealed record Lauf
     {
         var l = Daten.Lesen<Lauf>(json);
         return l.Nummer is >= 1 and <= Reise.Stationen ? l : throw new InvalidDataException("Reise: Abschnitt " + l.Nummer);
+    }
+
+    /// <summary>Der Abschnitt ist geschafft: Zeit dazu, Punkte dazu (beim selben Abschnitt nur der Zugewinn).</summary>
+    public Lauf Geschafft(int nummer, double zeit, int punkte)
+    {
+        var bisher = nummer == LetzterAbschnitt ? LetztePunkte : 0;
+        var beste = Math.Max(bisher, punkte);
+        return this with { Zeit = Zeit + zeit, Punkte = Punkte + beste - bisher, LetzterAbschnitt = nummer, LetztePunkte = beste };
     }
 
     public Lauf Mit(Ausbauteil teil) => this with { Teile = [.. Teile, teil.Kennung], Waehlen = false };

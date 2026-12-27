@@ -252,5 +252,7 @@
   },
   "reise_normal": 4247.17,
   "reise_ruhig": 5060.24,
+  "reise_punkte_normal": 106575,
+  "reise_punkte_ruhig": 108475,
   "endlos": 45800
 }

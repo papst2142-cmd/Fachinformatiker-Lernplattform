@@ -8,9 +8,9 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// Bestenliste und Zeiten (Weisung ARK-39, Nico 27.12.2026: „keine Bestenliste und keine Zeiten“). Alles ueber die gemeinsame Arkade-Grundlage
 /// (<see cref="ArkadeBestenstand"/> in <c>bestenliste.json</c>, <see cref="ArkadeBestenTafel"/>, <see cref="ArkadeUhr"/> fuer Fehlversuche):
 /// <list type="bullet">
-/// <item>je Abschnitt und Stufe eine Liste nach Punkten mit der Zeit daneben (die Zeit ist fast fest, das Signal faehrt mit festem Tempo);
-/// dazu still eine Liste nach Zeit, sie liefert die Bestzeit des Abschnitts;</item>
-/// <item>die ganze Reise 1 bis 30 je Stufe nach Zeit: alle Versuche zaehlen mit, auch abgebrochene; nur eine Reise, die bei 1 begonnen hat;</item>
+/// <item>zwei Listen (Nico, Weisung ARK-85): Punkte ist die Hauptliste, daneben eine eigene Liste nach Zeit, beide je Stufe;</item>
+/// <item>je Abschnitt und fuer die ganze Reise 1 bis 30. Zeit = gesamte Spielzeit mit allen Versuchen, auch abgebrochenen; Punkte = nur geschaffte
+/// Abschnitte; in die Reise-Listen kommt nur eine Reise, die bei 1 begonnen hat;</item>
 /// <item>die Endlosfahrt nach Punkten mit der Fahrzeit daneben.</item>
 /// </list>
 /// Die alte Datei <c>bestwerte.json</c> bleibt daneben unveraendert (sie bestimmt, was auf der Seekarte geschafft ist). B = belegte Bestwerte aus
@@ -24,8 +24,8 @@ public partial class LichtleiterSpiel
     private bool _gezaehlt;
     /// <summary>Fahrzeit der laufenden Endlosfahrt ohne die laufende Etappe.</summary>
     private double _endlosZeit;
-    /// <summary>Was die Tafel „Bestenliste“ zeigt: 0 = gewaehlter Abschnitt, 1 = ganze Reise, 2 = Endlosfahrt; dazu die Stufe.</summary>
-    private (int Was, bool Ruhig) _bestenSicht;
+    /// <summary>Was die Tafel „Bestenliste“ zeigt: 0 = gewaehlter Abschnitt, 1 = ganze Reise, 2 = Endlosfahrt; dazu die Stufe und ob nach Zeit statt nach Punkten.</summary>
+    private (int Was, bool Ruhig, bool Zeit) _bestenSicht;
 
     private static readonly IReadOnlyList<string> KeineReihe = [];
 
@@ -56,7 +56,12 @@ public partial class LichtleiterSpiel
 
     private ArkadeBestenliste ReiseListe(bool ruhig) => _besten.Liste("reise_" + Stufe(ruhig), _b.GetProperty("reise_" + Stufe(ruhig)).GetDouble(), ArkadeWertung.Zeit);
 
+    private ArkadeBestenliste ReisePunkteListe(bool ruhig) => _besten.Liste("reise_punkte_" + Stufe(ruhig), _b.GetProperty("reise_punkte_" + Stufe(ruhig)).GetDouble(), ArkadeWertung.Punkte);
+
     private ArkadeBestenliste EndlosListe() => _besten.Liste(Endlos, _b.GetProperty("endlos").GetDouble(), ArkadeWertung.Punkte);
+
+    /// <summary>Punkte in den Tafeln ueberall gleich geschrieben wie in der Liste (81.550).</summary>
+    private static string Punkte(int punkte) => ArkadeBestenliste.Text(punkte, ArkadeWertung.Punkte);
 
     private void BestenSpeichern()
     {
@@ -97,18 +102,24 @@ public partial class LichtleiterSpiel
         var (zeiten, zeitErgebnis) = ZeitListe(_mission, r.Ruhig).Eintragen(zeit, heute);
         _besten = _besten.Mit(s, punkte).Mit(s + "_zeit", zeiten) with { Uhr = uhr };
         var t = ArkadeBestenliste.Text(zeit, ArkadeWertung.Zeit);
+        // erst der Platz der Punkte (die Zeile faengt die Ergebnistafel an), dann Zeit mit eigenem Platz
+        string Platz(ArkadeErgebnis e) => " · " + (e.Platz > 0 ? string.Format(_texte["platz"], e.Platz) : _texte["platz_keiner"]);
         List<string> zeilen =
         [
+            Platz(ergebnis),
             (zeitErgebnis.NeueBestzeit ? string.Format(_texte["zeit_neu"], t) : string.Format(_texte["zeit"], t, ArkadeBestenliste.Text(zeitErgebnis.Bestwert, ArkadeWertung.Zeit)))
-                + " · " + (ergebnis.Platz > 0 ? string.Format(_texte["platz"], ergebnis.Platz) : _texte["platz_keiner"]),
+                + Platz(zeitErgebnis),
         ];
-        var lauf = r.Abschnitt.Nummer == _lauf.Nummer ? _lauf with { Zeit = _lauf.Zeit + r.Zeit } : _lauf;
-        if (r.Abschnitt.Nummer == Reise.Stationen && lauf.Start == 1 && lauf.Zeit > 0)
+        var lauf = r.Abschnitt.Nummer == _lauf.Nummer ? _lauf.Geschafft(_lauf.Nummer, r.Zeit, r.Punkte) : _lauf;
+        if (r.Abschnitt.Nummer == Reise.Stationen && lauf is { Start: 1, Zeit: > 0, Punkte: > 0 })
         {
             var (reise, reiseErgebnis) = ReiseListe(r.Ruhig).Eintragen(lauf.Zeit, heute);
-            _besten = _besten.Mit("reise_" + Stufe(r.Ruhig), reise);
-            zeilen.Add(reiseErgebnis.Platz > 0 ? string.Format(_texte["reise_zeit"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit), reiseErgebnis.Platz)
-                : string.Format(_texte["reise_zeit_keiner"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit)));
+            var (reisePunkte, punkteErgebnis) = ReisePunkteListe(r.Ruhig).Eintragen(lauf.Punkte, heute, zeit: lauf.Zeit);
+            _besten = _besten.Mit("reise_" + Stufe(r.Ruhig), reise).Mit("reise_punkte_" + Stufe(r.Ruhig), reisePunkte);
+            zeilen.Add(string.Format(_texte["reise_punkte"], Punkte(lauf.Punkte)) + Platz(punkteErgebnis));
+            zeilen.Add(string.Format(_texte["reise_zeit"], ArkadeBestenliste.Text(lauf.Zeit, ArkadeWertung.Zeit)) + Platz(reiseErgebnis));
+            // die Reise ist eingetragen: Abschnitt 30 noch einmal gefahren gibt keine zweite Zeile
+            lauf = lauf with { Start = 0 };
         }
         BestenSpeichern();
         return (zeilen, punkte, ergebnis.Platz, lauf);
@@ -153,22 +164,34 @@ public partial class LichtleiterSpiel
 
     private void BestenTafel()
     {
-        var (was, ruhig) = _bestenSicht;
+        var (was, ruhig, nachZeit) = _bestenSicht;
         var a = _missionen[_mission].Abschnitt;
         var (zeile, liste) = was switch
         {
-            1 => (string.Format(_texte["besten_reise"], _texte[Stufe(ruhig)]), ReiseListe(ruhig)),
+            1 => (string.Format(_texte["besten_reise"], _texte[Stufe(ruhig)]), nachZeit ? ReiseListe(ruhig) : ReisePunkteListe(ruhig)),
             2 => (_texte["endlos"], EndlosListe()),
-            _ => (string.Format(_texte["besten_abschnitt"], a.Nummer, a.Name, _texte[Stufe(ruhig)]), PunkteListe(_mission, ruhig)),
+            _ => (string.Format(_texte["besten_abschnitt"], a.Nummer, a.Name, _texte[Stufe(ruhig)]), nachZeit ? ZeitListe(_mission, ruhig) : PunkteListe(_mission, ruhig)),
         };
-        void Zeigen((int, bool) sicht)
+        if (was != 2)
+        {
+            zeile += " · " + _texte[nachZeit ? "besten_nach_zeit" : "besten_nach_punkten"];
+        }
+        // der Rahmen bleibt auf dem gedrueckten Knopf: mit Controller und Tasten geht es dort weiter
+        void Zeigen((int, bool, bool) sicht, int knopf)
         {
             _bestenSicht = sicht;
             BestenTafel();
+            _anzeige.KnopfWaehlen(knopf);
         }
-        Tafelknopf[] stufe = was == 2 ? [] : [new(string.Format(_texte["besten_stufe"], _texte[Stufe(!ruhig)]), () => Zeigen((was, !ruhig)))];
+        // die Endlosfahrt hat nur Punkte und nur eine Stufe
+        Tafelknopf[] stufe = was == 2 ? [] :
+        [
+            new(string.Format(_texte["besten_stufe"], _texte[Stufe(!ruhig)]), () => Zeigen((was, !ruhig, nachZeit), 3)),
+            new(_texte[nachZeit ? "besten_punkte_knopf" : "besten_zeit_knopf"], () => Zeigen((was, ruhig, !nachZeit), 4)),
+        ];
         _anzeige.TafelZeigen(_texte["bestenliste"], [zeile], Tabelle(liste, 0), false,
-            [new(_texte["besten_hier"], () => Zeigen((0, ruhig))), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig))), new(_texte["endlos"], () => Zeigen((2, ruhig)))],
+            [new(_texte["besten_hier"], () => Zeigen((0, ruhig, nachZeit), 0)), new(_texte["besten_reise_knopf"], () => Zeigen((1, ruhig, nachZeit), 1)), new(_texte["endlos"], () => Zeigen((2, ruhig, nachZeit), 2))],
             [.. stufe, new(_texte["seekarte"], StartTafel)]);
+        _anzeige.KnopfWaehlen(was);
     }
 }
