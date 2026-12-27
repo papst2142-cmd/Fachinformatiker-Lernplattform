@@ -301,6 +301,7 @@ internal sealed partial class Begrenzer : Container
         _kind = kind;
         _wunsch = wunsch;
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        kind.SizeFlagsHorizontal = SizeFlags.Fill;   // sonst setzt FitChildInRect das Kind auf seine Mindestbreite
         MouseFilter = MouseFilterEnum.Pass;
         AddChild(kind);
         Visible = kind.Visible;

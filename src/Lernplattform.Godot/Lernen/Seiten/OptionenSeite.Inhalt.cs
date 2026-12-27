@@ -21,6 +21,7 @@ internal sealed partial class OptionenSeite
         Optionen.Ton => Ton(),
         Optionen.Tasten => Tasten(),
         Optionen.Loeschen => Loeschen(),
+        Optionen.Abgleich => AbgleichKarte(),
         Optionen.Datenbank => Datenbank(),
         _ => Platzhalterzeile(),
     };
