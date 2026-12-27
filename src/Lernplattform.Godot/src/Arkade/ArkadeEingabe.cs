@@ -228,6 +228,8 @@ public static class ArkadeEingabe
         Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
+        Geist.Clear();
+        Finger.Clear();
     }
 
     /// <summary>
@@ -298,12 +300,62 @@ public static class ArkadeEingabe
             {
                 if (InputMap.ActionGetEvents(aktion).OfType<InputEventJoypadMotion>().Any(e => e.Axis == j.Axis && (e.Device == -1 || e.Device == j.Device)))
                 {
-                    Input.ActionRelease(aktion);
+                    Geist.Add(aktion);
                 }
             }
+            GeistLoslassen();
         }
         return frei;
     }
+
+    /// <summary>Aktionen, die eine stehende Achse gedrueckt hat, waehrend etwas Echtes sie haelt (z. B. Schießen auf Maus und Abzug).</summary>
+    private static readonly HashSet<string> Geist = [];
+
+    /// <summary>Aktionen, die gerade ein Finger auf dem Bildschirm haelt; Godot kennt dazu keine Taste.</summary>
+    private static readonly HashSet<string> Finger = [];
+
+    public static void FingerDrueckt(string aktion)
+    {
+        Finger.Add(aktion);
+        Input.ActionPress(aktion);
+    }
+
+    public static void FingerLaesst(string aktion)
+    {
+        Finger.Remove(aktion);
+        Input.ActionRelease(aktion);
+    }
+
+    /// <summary>
+    /// Laesst Aktionen los, die nur noch eine stehende Achse haelt. Solange Taste, Maus, Knopf, Finger oder ein benutzter Stick dieselbe Aktion haelt,
+    /// bleibt sie gedrueckt; <see cref="ArkadeGeraet"/> ruft das bei jeder Eingabe auf, damit sie mit dem Loslassen auch wirklich endet
+    /// (Godot hielte sie sonst wegen der stehenden Achse fest).
+    /// </summary>
+    public static void GeistLoslassen()
+    {
+        if (Geist.Count == 0)
+        {
+            return;
+        }
+        foreach (var aktion in Geist.Where(a => !Finger.Contains(a) && !(InputMap.HasAction(a) && InputMap.ActionGetEvents(a).Any(Gehalten))).ToList())
+        {
+            Geist.Remove(aktion);
+            if (InputMap.HasAction(aktion))
+            {
+                Input.ActionRelease(aktion);
+            }
+        }
+    }
+
+    private static bool Gehalten(InputEvent e) => e switch
+    {
+        InputEventKey { PhysicalKeycode: not Key.None } k => Input.IsPhysicalKeyPressed(k.PhysicalKeycode),
+        InputEventKey k => Input.IsKeyPressed(k.Keycode),
+        InputEventMouseButton m => Input.IsMouseButtonPressed(m.ButtonIndex),
+        InputEventJoypadButton b => Input.GetConnectedJoypads().Any(d => (b.Device == -1 || b.Device == d) && Input.IsJoyButtonPressed(d, b.ButtonIndex)),
+        InputEventJoypadMotion m => Achsen.Any(a => a.Value.Frei && a.Key.Achse == m.Axis && (m.Device == -1 || m.Device == a.Key.Geraet) && a.Value.Zuletzt * Math.Sign(m.AxisValue) > ArkadeBelegung.Totzone),
+        _ => false,
+    };
 
     /// <summary>Laufrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Tasten, Bildschirmknoepfen und Stick.</summary>
     public static Vector2 Richtung()

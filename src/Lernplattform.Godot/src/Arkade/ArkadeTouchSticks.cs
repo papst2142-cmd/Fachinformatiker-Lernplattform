@@ -105,11 +105,11 @@ public sealed partial class ArkadeTouchSticks : Control
         _gezogen = an;
         if (an)
         {
-            Input.ActionPress(ZiehenLoestAus);
+            ArkadeEingabe.FingerDrueckt(ZiehenLoestAus);
         }
         else if (InputMap.HasAction(ZiehenLoestAus))
         {
-            Input.ActionRelease(ZiehenLoestAus);
+            ArkadeEingabe.FingerLaesst(ZiehenLoestAus);
         }
     }
 
