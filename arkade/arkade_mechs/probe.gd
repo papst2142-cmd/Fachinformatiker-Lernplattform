@@ -658,7 +658,7 @@ func _koerper(alt: bool) -> Array:
 			if not Daten.erlaubt("arm0", w, ra) and not OS.has_environment("GESPERRT"): continue      # gesperrte Paare gibt es im Spiel nicht (MX-W17); GESPERRT nur zum Messen
 			var h := Mech.new(); add_child(h); h.aufbauen(_koerper_bau(ra, w), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			if OS.has_environment("NUR") and OS.get_environment("NUR") != ra + ":" + w: h.free(); continue
-			if OS.has_environment("WAFFE") and OS.get_environment("WAFFE") != w: h.free(); continue
+			if OS.has_environment("WAFFE") and not w in OS.get_environment("WAFFE").split(","): h.free(); continue
 			var t0 := Time.get_ticks_msec(); var A := _koerper_vorbereiten(h); if A.is_empty(): h.free(); continue
 			if OS.has_environment("NUR"): print("vorb ", Time.get_ticks_msec() - t0, " G ", A[0].G.size(), " weich ", A[0].weich.size(), " W ", A[0].W.size())
 			proben += 1; var n0 := n; var wo_m := ""

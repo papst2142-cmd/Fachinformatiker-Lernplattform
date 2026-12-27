@@ -283,31 +283,43 @@ func _arena_auf(bestenliste := false) -> void:
 	var mi := CenterContainer.new(); mi.set_anchors_preset(Control.PRESET_FULL_RECT); arena_tafel.add_child(mi); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 20); mi.add_child(v)
 	var kopf := HBoxContainer.new(); v.add_child(kopf); var u := _label("Bestenliste" if bestenliste else "Wähle deinen Gegner", 46, Stil.C, 3); u.size_flags_horizontal = Control.SIZE_EXPAND_FILL; kopf.add_child(u)
 	var um := _knopf("Gegner" if bestenliste else "Bestenliste", 26); um.custom_minimum_size = Vector2(210, 60); um.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_auf(not bestenliste)); kopf.add_child(um); var zu := _knopf("Zurück", 26); zu.custom_minimum_size = Vector2(160, 60); zu.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_zu()); kopf.add_child(zu)
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); v.add_child(h); var erster: Button
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); v.add_child(h)
 	if bestenliste:
 		_liste(h, liste_nr)
 		um.grab_focus(); return
-	for n in 3:
-		var d: Dictionary = Daten.GEGNER[n]; var offen: bool = n <= int(stand.d.siege); var p := PanelContainer.new(); p.custom_minimum_size = Vector2(508, TAFELHOEHE); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 8); p.add_child(w)
-		w.add_child(_label("Rang %d · %s" % [d.rang, d.ort], 23, Stil.O)); w.add_child(_label(d.name, 42, Stil.C, 3))
-		var bi := TextureRect.new(); bi.texture = load("res://arkade/arkade_mechs/tex/gegner%d.png" % n) if ResourceLoader.exists("res://arkade/arkade_mechs/tex/gegner%d.png" % n) else null; bi.custom_minimum_size = Vector2(460, 210); bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; w.add_child(bi)
-		if not offen: bi.modulate = Color(0.12, 0.12, 0.14)
-		var tx := _label(d.text if offen else "Besiege zuerst %s." % Daten.GEGNER[n - 1].name, 22, Stil.C, 1); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.custom_minimum_size = Vector2(460, 84); w.add_child(tx)
-		if offen:
-			var te := []
-			for q in ["arm0", "arm1", "schulter0", "schulter1"]:
-				if d.bau[q] != "" and not te.has(Daten.teil(q, d.bau[q]).n): te.append(Daten.teil(q, d.bau[q]).n)
-			for z in [["Bauplan", "%s, %s" % [Daten.teil("rahmen", d.bau.rahmen).n, Daten.teil("unten", d.bau.unten).n]], ["Teile", ", ".join(te)], ["Schild", "", Daten.GEGEN_SCHILD.get(Daten.schildart(d.bau), {}), Daten.SCHILDNAME[Daten.schildart(d.bau)]], ["Panzerung", "", Daten.GEGEN_PANZER[d.panzer], Daten.PANZERNAME[d.panzer]], ["Angriffe", d.mustertext], ["Preis", "%s Kronen, %d Stahl, %d Kupfer" % [Stil.geld(d.preis), d.stahl, d.kupfer]], ["Bestzeit", _best(n)]]:
-				var r := HBoxContainer.new(); w.add_child(r); var a := _label(z[0], 20, Stil.M); a.custom_minimum_size = Vector2(108, 0); r.add_child(a)
-				if z.size() > 2:      # Schwaeche in der Farbe der Schadensart
-					r.add_child(_label(z[3] + ("," if not z[2].is_empty() else ""), 20))
-					for q in Daten.schwaeche(z[2], 1.25).slice(0, 2): r.add_child(_label("%s %s" % [Daten.ARTEN[q[0]].n, Daten.mal(q[1])], 20, Daten.ARTEN[q[0]].f, 3))
-					continue
-				var b := _label(z[1], 20); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.custom_minimum_size = Vector2(360, 0); r.add_child(b)
-		var f := Control.new(); f.size_flags_vertical = Control.SIZE_EXPAND_FILL; w.add_child(f)
-		var k := _knopf("Kämpfen" if offen else "Gesperrt", 30, offen); k.name = "kampf%d" % n; k.disabled = not offen; k.custom_minimum_size = Vector2(0, 70); k.pressed.connect(func(): klang.spiel("klick", 0.0); kampf.emit(n)); w.add_child(k)
-		if offen: erster = k
-	erster.grab_focus()
+	_gegnerwahl(h, clampi(gegner_nr if gegner_nr >= 0 else int(stand.d.siege), 0, Daten.GEGNER.size() - 1))
+var gegner_nr := -1      # zuletzt angesehener Gegner, -1 = der naechste der Leiter
+func _gegner_waehlen(h: Control, i: int) -> void:
+	klang.spiel("klick", -8.0); gegner_nr = i
+	for c in h.get_children(): h.remove_child(c); c.queue_free()
+	_gegnerwahl(h, i)
+# Links die Leiter von unten nach oben, rechts der gewaehlte Gegner mit Bild, Bauplan und Schwaechen
+func _gegnerwahl(h: Control, n: int) -> void:
+	var siege := int(stand.d.siege); var l := VBoxContainer.new(); l.add_theme_constant_override("separation", 6); h.add_child(l)
+	for i in Daten.GEGNER.size():
+		var g: Dictionary = Daten.GEGNER[i]; var k := _knopf("%d  %s" % [g.rang, g.name], 22); k.alignment = HORIZONTAL_ALIGNMENT_LEFT; k.name = "gegner%d" % i; k.custom_minimum_size = Vector2(300, 54); k.toggle_mode = true; k.button_pressed = i == n
+		if i > siege: k.modulate = Color(1, 1, 1, 0.45)
+		k.pressed.connect(_gegner_waehlen.bind(h, i)); l.add_child(k)
+	var d: Dictionary = Daten.GEGNER[n]; var offen: bool = n <= siege; var p := PanelContainer.new(); p.custom_minimum_size = Vector2(1244, TAFELHOEHE); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 10); p.add_child(w)
+	w.add_child(_label("Rang %d · %s" % [d.rang, d.ort], 25, Stil.O)); w.add_child(_label(d.name, 48, Stil.C, 3))
+	var bi := TextureRect.new(); bi.texture = bildvon("res://arkade/arkade_mechs/tex/gegner%d.png" % n); bi.custom_minimum_size = Vector2(1180, 350); bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; w.add_child(bi)
+	if not offen: bi.modulate = Color(0.12, 0.12, 0.14)
+	var tx := _label(d.text if offen else "Besiege zuerst %s." % Daten.GEGNER[n - 1].name, 24, Stil.C, 1); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.custom_minimum_size = Vector2(1180, 64); w.add_child(tx)
+	if offen:
+		var te := []
+		for q in ["arm0", "arm1", "schulter0", "schulter1"]:
+			if d.bau[q] != "" and not te.has(Daten.teil(q, d.bau[q]).n): te.append(Daten.teil(q, d.bau[q]).n)
+		var sp := GridContainer.new(); sp.columns = 2; sp.add_theme_constant_override("h_separation", 24); sp.add_theme_constant_override("v_separation", 6); w.add_child(sp)
+		for z in [["Bauplan", "%s, %s" % [Daten.teil("rahmen", d.bau.rahmen).n, Daten.teil("unten", d.bau.unten).n]], ["Teile", ", ".join(te)], ["Schild", "", Daten.GEGEN_SCHILD.get(Daten.schildart(d.bau), {}), Daten.SCHILDNAME[Daten.schildart(d.bau)]], ["Panzerung", "", Daten.GEGEN_PANZER[d.panzer], Daten.PANZERNAME[d.panzer]], ["Angriffe", d.mustertext], ["Preis", "%s Kronen, %d Stahl, %d Kupfer" % [Stil.geld(d.preis), d.stahl, d.kupfer]], ["Bestzeit", _best(n)]]:
+			var r := HBoxContainer.new(); r.custom_minimum_size = Vector2(578, 0); sp.add_child(r); var a := _label(z[0], 22, Stil.M); a.custom_minimum_size = Vector2(118, 0); r.add_child(a)
+			if z.size() > 2:      # Schwaeche in der Farbe der Schadensart
+				r.add_child(_label(z[3] + ("," if not z[2].is_empty() else ""), 22))
+				for q in Daten.schwaeche(z[2], 1.25).slice(0, 2): r.add_child(_label("%s %s" % [Daten.ARTEN[q[0]].n, Daten.mal(q[1])], 22, Daten.ARTEN[q[0]].f, 3))
+				continue
+			var b := _label(z[1], 22); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.custom_minimum_size = Vector2(450, 0); r.add_child(b)
+	var f := Control.new(); f.size_flags_vertical = Control.SIZE_EXPAND_FILL; w.add_child(f)
+	var k := _knopf("Kämpfen" if offen else "Gesperrt", 30, offen); k.name = "kampf%d" % n; k.disabled = not offen; k.custom_minimum_size = Vector2(0, 70); k.pressed.connect(func(): klang.spiel("klick", 0.0); gegner_nr = -1; kampf.emit(n)); w.add_child(k)
+	(k if offen else l.get_child(n)).grab_focus.call_deferred()
 func _best(n: int) -> String:
 	var e: Dictionary = get_parent().wirt.Eigen(n)
 	return "%s, Platz %d" % [Stil.zeit(e.best), e.platz] if e.best > 0 and e.platz > 0 else (Stil.zeit(e.best) if e.best > 0 else "noch keine")

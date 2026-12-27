@@ -66,7 +66,7 @@ var L: Array[Transform3D] = []    # jetzige Lage je Knochen (Raum des Mechs)
 static var ARM_GIER := Vector2(0.40, 1.05)      # Bogenmass: wie weit die Arme gegenueber dem Rumpf nach innen (x) und aussen (y) zielen
 static var ARM_NICK := Vector2(0.70, 0.40)      # Bogenmass: wie weit die Arme gegenueber dem Rumpf nach unten (x) und oben (y) zielen
 # Arten mit Waffen auf der Schulter direkt ueber dem Arm heben die Arme weniger (MX-W16), gemessen mit der Pruefung koerper; "art/waffe" vor "art"
-static var ARM_NICK_ART := {"bastion": Vector2(0.70, 0.25), "viper": Vector2(0.70, 0.25), "viper/klinge": Vector2(0.70, -0.10), "aegis": Vector2(0.70, 0.0), "titan/praezision": Vector2(0.70, 0.10)}
+static var ARM_NICK_ART := {"bastion": Vector2(0.70, 0.25), "viper": Vector2(0.70, 0.10), "viper/klinge": Vector2(0.70, -0.10), "aegis": Vector2(0.70, 0.0), "titan/praezision": Vector2(0.70, 0.0), "atlas": Vector2(0.30, 0.40)}
 var fuss := []                    # {p, von, ziel, steht, yaw, u}
 var ph := 0.0
 var senk := 0.0
@@ -402,7 +402,7 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 	for i in 2:
 		var x := -1.0 if i == 0 else 1.0
 		var ka: int = nr["arm%d" % i]; var ku: int = nr["unterarm%d" % i]
-		var A := Rr * ruhe[ka] * Transform3D(Basis(Vector3.RIGHT, sin(ph * TAU + (PI if i == 0 else 0.0)) * 0.10 * clampf(tempo / 6.0, 0.0, 1.0) - (0.0 if not (offen > 0.0 or tot) else 0.2)) * Basis(Vector3.BACK, x * 0.02), Vector3.ZERO)
+		var A := Rr * ruhe[ka] * Transform3D(Basis(Vector3.RIGHT, sin(ph * TAU + (PI if i == 0 else 0.0)) * (0.10 if bau["arm%d" % i] != "praezision" else 0.03) * clampf(tempo / 6.0, 0.0, 1.0) - (0.0 if not (offen > 0.0 or tot) else 0.2)) * Basis(Vector3.BACK, x * 0.02), Vector3.ZERO)
 		var E: Vector3 = A * (umk[ka] * ruhe[ku].origin)
 		var soll := R.basis
 		if Daten.ist_schild(bau["arm%d" % i]):

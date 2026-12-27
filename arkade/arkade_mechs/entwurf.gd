@@ -437,7 +437,8 @@ const GEWEHRE := ["schwer", "emp", "sturm", "praezision"]
 static var HALTUNG := {"schwer": [Vector3(0.34, -0.75, -0.65), 0.50], "emp": [Vector3(0.34, -0.75, -0.65), 0.50], "sturm": [Vector3(0.34, -0.75, -0.65), 0.50], "praezision": [Vector3(0.34, -0.30, -0.95), 0.80],
 	"bastion/schwer": [Vector3(0.15, -0.62, -0.77), 0.30], "bastion/emp": [Vector3(0.15, -0.62, -0.77), 0.30],
 	"viper/schwer": [Vector3(0.15, -0.62, -0.77), 0.30], "viper/emp": [Vector3(0.15, -0.62, -0.77), 0.30],
-	"aegis/schwer": [Vector3(0.20, -0.50, -0.85), 0.30], "aegis/emp": [Vector3(0.20, -0.50, -0.85), 0.30]}      # je Art eigene Haltung, wo Waffen auf der Schulter im Weg sind (MX-W16)
+	"aegis/schwer": [Vector3(0.20, -0.50, -0.85), 0.30], "aegis/emp": [Vector3(0.20, -0.50, -0.85), 0.30],
+	"atlas/klinge": [Vector3(0.50, -0.20, -0.85), 0.0], "titan/praezision": [Vector3(0.28, -0.20, -1.00), 0.50]}      # je Art eigene Haltung, wo Waffen auf der Schulter im Weg sind (MX-W16)
 static var gewehr_tp1a := false      # nur fuer die Gegenproben: Schaft und Handschutz des Praezisionsgewehrs wie in Testprogramm 1a
 static var haltung_alt := ""      # nur fuer Gegenproben: "tp1a" = Unterarm waagrecht wie Testprogramm 1a, "tp1b" = Haltung wie Testprogramm 1b
 func _neig(art: String) -> float:
@@ -446,6 +447,7 @@ func _neig(art: String) -> float:
 func _haltung(art: String) -> Array: return HALTUNG.get(ra + "/" + art, HALTUNG[art])      # eigene Haltung einer Art, sonst die des Gewehrs
 func _ellbogen(art: String, x: float) -> Vector3:
 	var v: Vector3 = _haltung(art)[0] if _neig(art) > 0.0 and haltung_alt == "" else Vector3(0.34, -0.99, 0.16)
+	if art == "klinge" and HALTUNG.has(ra + "/klinge"): v = HALTUNG[ra + "/klinge"][0]
 	return Vector3(x * v.x, v.y, v.z).normalized()
 var spiel := false      # Kampfhaltung mit tauschbaren Waffen; sonst die Haltung der Vorbilder
 func baue(o: Dictionary) -> void: spiel = o.get("spiel", false); super(o)
@@ -610,7 +612,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 		"doppel": b.dreh(w, [[0.17, -0.56], [0.17, -0.12]], DK, Bau.METALL, 14); _zwillingsturm(w * _an(Vector3(0, -0.18, 0)), 1.0); m.z = -1.6
 		"kasten9": _raketenkasten(w, 1.0); m.z = -1.0
 		"artillerie": _artillerie(w, 1.0, 1.0); m.z = -4.1
-		"waben": b.stab(w * Vector3(0, 0, 0.35), w * Vector3(0, 0, -0.20), 0.14, DK, Bau.METALL, 10); b.dreh(w * _vorn(), [[0.12, 0.08], [0.40, 0.16], [0.40, 0.28], [0.24, 0.34]], f1, Bau.LACK, 22); for q in [-1.0, 1.0]: b.stab(w * Vector3(q * 0.34, 0, -0.22), w * Vector3(q * 1.08, 0, -0.30), 0.045, ST, Bau.METALL, 6); b.dreh(w * _vorn(), [[0.25, 0.30], [0.12, 0.36], [0.001, 0.38]], licht, Bau.GLAS, 18, 4.4); _wabenschild(w * _an(Vector3(0, 0, -0.62)), 1.02, 1.62)      # zwei Arme halten den Rahmen
+		"waben": b.stab(w * Vector3(0, 0, 0.35), w * Vector3(0, 0, -0.20), 0.14, DK, Bau.METALL, 10); b.dreh(w * _vorn(), [[0.12, 0.08], [0.40, 0.16], [0.40, 0.28], [0.24, 0.34]], f1, Bau.LACK, 22); for q in [-1.0, 1.0]: b.stab(w * Vector3(q * 0.34, 0, -0.22), w * Vector3(q * 1.08, 0, -0.30), 0.045, ST, Bau.METALL, 6); b.dreh(w * _vorn(), [[0.28, 0.325], [0.12, 0.36], [0.001, 0.38]], licht, Bau.GLAS, 18, 4.4); _wabenschild(w * _an(Vector3(0, 0, -0.62)), 1.02, 1.62)      # zwei Arme halten den Rahmen
 		_: super(w, art, name); return
 	if name != "": punkte[name] = w * m
 func _minigun(F: Transform3D, x: float, s: float, dreh := "") -> void:      # Scout: schlanke Zwillings-Gatling
