@@ -46,6 +46,10 @@
     <Compile Include="..\Lernplattform.App\Aktualisierung\Aktualisierung.cs" Link="Lernen\App\Aktualisierung.cs" />
     <Compile Include="..\Lernplattform.App\Programm\Messpunktdienst.cs" Link="Lernen\App\Messpunktdienst.cs" />
     <Compile Include="..\Lernplattform.App\Programm\HardwareDienst.Werte.cs" Link="Lernen\App\HardwareDienst.Werte.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\UpdateDienst.cs" Link="Lernen\App\UpdateDienst.cs" />
+    <Compile Include="..\Lernplattform.Desktop\Updater.cs" Link="Lernen\App\Updater.cs" />
+    <Compile Include="..\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="Lernen\App\StoerungsfesteQuelle.cs" />
+    <Compile Include="..\Lernplattform.Desktop\LinienQuelle.cs" Link="Lernen\App\LinienQuelle.cs" />
     <Compile Include="..\Lernplattform.App\Spiel\SpielStart.cs" Link="Lernen\App\SpielStart.cs" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->

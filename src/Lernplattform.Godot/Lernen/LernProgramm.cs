@@ -27,6 +27,11 @@ internal static class LernProgramm
         Zustand.Starten();
         // wie App.axaml.cs: Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
         Diagnosedienst.Starten(Zustand.Werte);
+        if (!OperatingSystem.IsAndroid())
+        {
+            // U6 (EE-W34): Update am PC ueber Velopack im Godot-Programm (vorher Lernplattform.Desktop/Program.cs)
+            Lernplattform.Desktop.Updater.Verbinden();
+        }
         // wie Programmende.VorDemAbgleich der App: offene Eingaben speichern, dann BeimBeenden (einmal, auf jedem Weg zum Ende)
         GodotEnde.VorDemEnde += Beenden;
         // U5 (GU 69): Entfernen eines Pakets gesperrt, solange die Figur in seiner Stadt ist (wie SpielStart.EntfernenSperre der App)

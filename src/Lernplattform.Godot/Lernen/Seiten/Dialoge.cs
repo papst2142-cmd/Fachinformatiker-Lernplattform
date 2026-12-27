@@ -23,10 +23,17 @@ internal static partial class Dialoge
 
     /// <summary>Wie oben; <paramref name="vorbereiten"/> bekommt die Knoepfe vor dem Zeigen (Dialog.Zeigen der App mit Knopf-Rueckruf).</summary>
     public static Task<int> Zeigen(Node wirt, Palette p, string titel, Control inhalt, IReadOnlyList<string> knoepfe,
-        Action<IReadOnlyList<Button>>? vorbereiten)
+        Action<IReadOnlyList<Button>>? vorbereiten) => Zeigen(wirt, p, titel, inhalt, knoepfe, vorbereiten, null);
+
+    /// <summary>
+    /// Wie oben mit <paramref name="gewaehlt"/> wie Dialog.Zeigen der App: bekommt die Nummer des Knopfs (Escape = der letzte) und
+    /// gibt true zurueck, wenn der Dialog offen bleibt (Update: "Jetzt aktualisieren" laedt im Fenster).
+    /// </summary>
+    public static Task<int> Zeigen(Node wirt, Palette p, string titel, Control inhalt, IReadOnlyList<string> knoepfe,
+        Action<IReadOnlyList<Button>>? vorbereiten, Func<int, bool>? gewaehlt)
     {
         var fertig = new TaskCompletionSource<int>();
-        var ebene = new DialogEbene(knoepfe.Count - 1, fertig);
+        var ebene = new DialogEbene(knoepfe.Count - 1, fertig) { Gewaehlt = gewaehlt };
         ebene.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var dunkel = new ColorRect { Color = new Color(0, 0, 0, 0x99 / 255f), MouseFilter = Control.MouseFilterEnum.Stop };
         dunkel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -75,8 +82,14 @@ internal static partial class Dialoge
     {
         public CanvasLayer? Schicht { get; set; }
 
+        public Func<int, bool>? Gewaehlt { get; init; }
+
         public void Schliessen(int nr)
         {
+            if (Gewaehlt is { } bleiben && bleiben(nr))
+            {
+                return;
+            }
             if (fertig.TrySetResult(nr))
             {
                 Offen--;
