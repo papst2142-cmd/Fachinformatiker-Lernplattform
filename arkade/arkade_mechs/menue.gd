@@ -28,14 +28,15 @@ func zeile(a: String, b: String, f := Stil.C, g := 26) -> void:
 	var h := HBoxContainer.new(); v.add_child(h); var x := label(a, g, Stil.C if f == Stil.C else f); x.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(x); h.add_child(label(b, g, f, 3))
 
 # ---- Start: Name und eine kleine Tafel mit den Tasten, danach keine Hinweise mehr
-const TASTEN := [["", "Maus und Tasten", "Controller"], ["Zielen", "Maus", "rechter Stick"], ["Laufen", "W A S D", "linker Stick"], ["Armwaffen", "linke Maustaste", "RT"], ["Schulterwaffe", "rechte Maustaste", "LT"], ["Schulter wechseln", "Mausrad", "RB"], ["Ausweichen", "Leertaste", "A"], ["Frontschild halten", "Umschalt", "LB"], ["Einheit auslösen", "F", "X"], ["Sicht wechseln", "V", "Y"], ["Pause", "Esc", "Start"]]
+const TASTEN := [["", "Maus und Tasten", "Controller", "Finger"], ["Zielen", "Maus", "rechter Stick", "rechter Stick oder Feuer ziehen"], ["Laufen", "W A S D", "linker Stick", "linker Stick"], ["Armwaffen", "linke Maustaste", "RT", "Feuer"], ["Schulterwaffe", "rechte Maustaste", "LT", "Schulter"], ["Schulter wechseln", "Mausrad", "RB", "Wechsel"], ["Ausweichen", "Leertaste", "A", "Ausweichen"], ["Frontschild halten", "Umschalt", "LB", "Schild"], ["Einheit auslösen", "F", "X", "Einheit"], ["Sicht wechseln", "V", "Y", "Sicht"], ["Pause", "Esc", "Start", "Knopf oben rechts"]]
+var finger := false      # am Tablet: Finger statt Maus und Tasten
 func start(los: Callable) -> void:
 	v.add_child(label("Schweiß, Stahl und Mechs", 54, Stil.C, 3))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 18); v.add_child(h); var nl := label("Dein Name", 28, Stil.M); h.add_child(nl); var e := LineEdit.new(); e.text = stand.d.name; e.max_length = 16; e.custom_minimum_size = Vector2(420, 58); e.add_theme_font_size_override("font_size", 30); e.select_all_on_focus = true
 	e.add_theme_stylebox_override("normal", Stil.tafel(14, Color(0.10, 0.13, 0.17, 1), Color(1, 1, 1, 0.3))); e.add_theme_stylebox_override("focus", Stil.tafel(14, Color(0, 0, 0, 0), Stil.O, 3)); h.add_child(e); e.name = "Name"
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 46); g.add_theme_constant_override("v_separation", 5); v.add_child(g)
 	for z in TASTEN:
-		for i in 3: g.add_child(label(z[i], 24, Stil.O if z[0] == "" else (Stil.C if i == 0 else Stil.M), 3 if z[0] == "" else 2))
+		for i in ([0, 1, 2] if not finger else [0, 3, 2]): g.add_child(label(z[i], 24, Stil.O if z[0] == "" else (Stil.C if i == 0 else Stil.M), 3 if z[0] == "" else 2))
 	var fertig := func():
 		var n := e.text.strip_edges(); stand.d.name = n if n != "" else "Hagen Voss"; stand.sichern(); los.call()
 	e.text_submitted.connect(func(_t): fertig.call()); var b := knopf("In die Werkstatt", fertig, true, 34); v.add_child(b); b.grab_focus.call_deferred()

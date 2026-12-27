@@ -1117,7 +1117,29 @@ func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=za
 	var e := _sichtlauf(a[1].split(","), 45.0, 0.35 if a.has("irre") else 0.0); var A: Array = e[0]; var F: Array = e[1]
 	(e[6][3] as Array).sort(); print("EIGEN ", e[6].slice(0, 3), " HOCH %.0f %.0f" % [e[6][3][e[6][3].size() / 2], e[6][3][e[6][3].size() * 95 / 100]] if e[6][3].size() else ""); print("SICHT %s n %d min %.2f 1%% %.2f 5%% %.2f 20%% %.2f Mitte %.2f | unter 0.5: %d, unter 0.7: %d | Fuellung Mitte %.2f 95%% %.2f max %.2f | %s boden %d | Blick nach unten 5%% %.2f 20%% %.2f Mitte %.2f | Anzeige verdeckt Mitte %.2f 95%% %.2f" % [" ".join(a.slice(2)), A.size(), A[0], A[A.size() / 100], A[A.size() / 20], A[A.size() / 5], A[A.size() / 2], A.filter(func(x): return x < 0.5).size(), A.filter(func(x): return x < 0.7).size(), F[F.size() / 2], F[F.size() * 95 / 100], F[-1], e[2], e[3], e[4][e[4].size() / 20], e[4][e[4].size() / 5], e[4][e[4].size() / 2], e[5][e[5].size() / 2], e[5][e[5].size() * 95 / 100]]); get_tree().quit()
 # 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
-func _druck(e: InputEvent, an: bool) -> void:
+func _geraete() -> Array: return [2, 3] if m.wirt.Finger() else [0, 1]      # mit --touch: Finger und Controller am Tablet
+# Finger auf dem Bildschirm (ARK-86a): echte Beruehrungen, Orte aus der Anzeige des Kampfs
+func _tipp(nr: int, ort: Vector2, an: bool) -> void:
+	var e := InputEventScreenTouch.new(); e.index = nr; e.pressed = an; e.position = get_tree().root.get_final_transform() * ort; Input.parse_input_event(e)
+func _zug(nr: int, ort: Vector2, weg := Vector2.ONE) -> void:
+	var e := InputEventScreenDrag.new(); e.index = nr; e.position = get_tree().root.get_final_transform() * ort; e.relative = get_tree().root.get_final_transform().basis_xform(weg); Input.parse_input_event(e)
+var _fasst := {}
+func _stick(rechts: bool, v: Vector2) -> void:      # v: x nach rechts, y nach unten, Laenge bis 1; Null laesst los
+	var nr := 1 if rechts else 0; var g: Vector2 = m.kampf.hud.size; var o := Vector2(g.x - 520 if rechts else 240.0, g.y - 230)
+	if v == Vector2.ZERO:
+		if _fasst.has(nr): _fasst.erase(nr); _tipp(nr, o, false)
+		return
+	if not _fasst.has(nr): _fasst[nr] = true; _tipp(nr, o, true)
+	_zug(nr, o + v * 140.0)
+func _taste(n: String) -> Vector2:
+	for q in m.kampf.hud.tasten(): if q[0] == n: return q[2]
+	return Vector2(-999, -999)
+func _druck(e: Variant, an: bool) -> void:
+	if e is String:      # Finger
+		if e == "vor": _stick(false, Vector2(0, -1.0) if an else Vector2.ZERO)
+		elif e == "blick_rechts": _stick(true, Vector2(1.0, 0) if an else Vector2.ZERO)
+		else: _tipp(5, _taste(e), an)
+		return
 	e = e.duplicate(); e.device = 0
 	if e is InputEventJoypadMotion: e.axis_value = e.axis_value if an else 0.0
 	else: e.pressed = an
@@ -1202,13 +1224,15 @@ func p_abbruch() -> void:      # MX-W22: ein abgebrochener Kampf zaehlt zur Zeit
 func p_eingabe() -> void:
 	m.stand.d.bau = BAUTEN.real2.merged({arm0 = "schild", schulter1 = "raketen"}, true); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; var sp := k.spieler; k.phase = "kampf"; m.menue = null
 	k.gegner.global_position = Vector3(25, 0, -20); k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
-	for geraet in [0, 1]:
-		var E := func(n: String) -> InputEvent:
-			for e in InputMap.action_get_events(_akt(n, geraet == 1)): if (e is InputEventJoypadButton or e is InputEventJoypadMotion) == (geraet == 1): return e
+	for geraet in _geraete():
+		var E := func(n: String) -> Variant:
+			if geraet == 2: return n
+			for e in InputMap.action_get_events(_akt(n, geraet % 2 == 1)): if (e is InputEventJoypadButton or e is InputEventJoypadMotion) == (geraet % 2 == 1): return e
 			return null
-		var na: String = ["Maus und Tasten", "Controller"][geraet]; var p0 := sp.global_position
-		if geraet == 1:      # ein echter Controller meldet seine Achsen in der Ruhe, bevor sie jemand bewegt (ARK-80)
-			m.wirt.GamepadProbe(true, false)
+		var na: String = ["Maus und Tasten", "Controller", "Finger", "Controller am Tablet, unbekanntes Modell"][geraet]; var p0 := sp.global_position
+		if geraet % 2 == 1:      # ein echter Controller meldet seine Achsen in der Ruhe, bevor sie jemand bewegt (ARK-80)
+			if geraet == 1: m.wirt.GamepadProbe(true, false)
+			else: m.wirt.TabletProbe(true)
 			for q in 6: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = q; e.axis_value = 0.0; Input.parse_input_event(e)
 			await _warte(2)
 		_druck(E.call("vor"), true); await _warte(40); _druck(E.call("vor"), false); sagt(na + ": Laufen", sp.global_position.distance_to(p0) > 1.0, "%.1f m" % sp.global_position.distance_to(p0))
@@ -1225,12 +1249,21 @@ func p_eingabe() -> void:
 		var inn := k.innen; _druck(E.call("sicht"), true); await _warte(3); _druck(E.call("sicht"), false); await _warte(2); sagt(na + ": Sicht wechselt genau einmal", k.innen != inn)
 		sp.einheit = 100.0; _druck(E.call("einheit"), true); await _warte(3); _druck(E.call("einheit"), false); sagt(na + ": Einheit", sp.einheit_an > 0.0); sp.einheit_an = 0.0
 		_druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false); await _warte(3); var z0 := k.zeit; await _warte(10); sagt(na + ": Pause haelt an", get_tree().paused and k.zeit == z0)
-		_druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false); await _warte(5); sagt(na + ": Pause endet", not get_tree().paused and k.zeit > z0)
+		if geraet == 2: await _nimm("Weiter")      # in der Pause sind die Knoepfe des Kampfs weg, der Finger nimmt "Weiter" auf der Tafel
+		else: _druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false)
+		await _warte(5); sagt(na + ": Pause endet", not get_tree().paused and k.zeit > z0)
 	k.gegner.zonen.rumpf[0] = 1.0; k._trifft(k.gegner, "rumpf", 9.0, Vector3.ZERO, Vector3.FORWARD, sp, "kanone"); var t := 0.0
 	while (m.menue == null or m.menue.name != "Ergebnis") and t < 30.0: t += 0.016; await get_tree().process_frame
 	sagt("Ergebnistafel kommt", m.menue != null and m.menue.name == "Ergebnis"); await _warte(70); var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true; Input.parse_input_event(a); await _warte(2); a = a.duplicate(); a.pressed = false; Input.parse_input_event(a); await _warte(8); sagt("Zurueck in die Werkstatt", m.hangar != null and m.kampf == null)
 # Controller so gut wie die Maus (ARK-86): rechter Stick zielt in 8 Richtungen rundum, waehrend der linke laeuft; rechter Trigger trifft den Gegner dort, der Schuss kommt aus der Muendung
 func _achse(a: int, w: float) -> void: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = a; e.axis_value = w; Input.parse_input_event(e)
+var _mit_finger := false
+func _lenken(links: Vector2, rechts: Vector2, feuer: bool) -> void:
+	if not _mit_finger:
+		_achse(JOY_AXIS_RIGHT_X, rechts.x); _achse(JOY_AXIS_RIGHT_Y, rechts.y); _achse(JOY_AXIS_LEFT_X, links.x); _achse(JOY_AXIS_TRIGGER_RIGHT, 1.0 if feuer else 0.0); return
+	_stick(false, links); _stick(true, rechts)
+	if feuer != _fasst.has(2): _tipp(2, _taste("feuer"), feuer); if feuer: _fasst[2] = true
+	if not feuer: _fasst.erase(2)
 func _zielrunde(rechts: bool) -> Array:      # [getroffene Richtungen, groesster Abstand Schussanfang zur Muendung, gelaufen]
 	var k: Kampf = m.kampf; var sp := k.spieler; var g := k.gegner; var treffer := []; var weit := 0.0; var weg := 0.0
 	for r in 8:
@@ -1239,13 +1272,14 @@ func _zielrunde(rechts: bool) -> Array:      # [getroffene Richtungen, groesster
 		for i in 220:
 			g.global_position = ort      # der Gegner steht, der Spieler laeuft
 			var l := (k._zonenmitte(g, "rumpf") - k._kamlage().origin).normalized(); var dg := angle_difference(k.gier, atan2(-l.x, -l.z)); var dn := asin(clampf(l.y, -1.0, 1.0)) - k.nick
-			if rechts: var st := Vector2(-dg, -dn) * 4.0; st = st.limit_length(1.0) if st.length() > 1.0 else st.normalized() * sqrt(st.length()); _achse(JOY_AXIS_RIGHT_X, st.x); _achse(JOY_AXIS_RIGHT_Y, st.y)      # wie eine Hand: weit weg voll, nah dran fein
-			_achse(JOY_AXIS_LEFT_X, 0.8 if i % 60 < 30 else -0.8); _achse(JOY_AXIS_TRIGGER_RIGHT, 1.0 if i > 40 else 0.0); var n0 := k.geschosse.size(); await _warte(1); weg = maxf(weg, sp.global_position.distance_to(p0))
+			var st := Vector2.ZERO
+			if rechts: st = Vector2(-dg, -dn) * 4.0; st = st.limit_length(1.0) if st.length() > 1.0 else st.normalized() * sqrt(st.length())      # wie eine Hand: weit weg voll, nah dran fein
+			_lenken(Vector2(0.8 if i % 60 < 30 else -0.8, 0), st, i > 40); var n0 := k.geschosse.size(); await _warte(1); weg = maxf(weg, sp.global_position.distance_to(p0))
 			if k.geschosse.size() > n0: weit = maxf(weit, minf((k.geschosse[-1].o as Vector3).distance_to(sp.muendung("arm1")), (k.geschosse[-1].o as Vector3).distance_to(sp.muendung("arm0"))))
 			var h: float = g.huelle + g.schild
 			for z in g.zonen: h += g.zonen[z][0]
 			if h < hp - 0.01: tr = true; break
-		for q in 6: _achse(q, 0.0)
+		_lenken(Vector2.ZERO, Vector2.ZERO, false)
 		await _warte(30); if tr: treffer.append(r)
 	return [treffer, weit, weg]
 func p_zielstick() -> void:
@@ -1256,6 +1290,84 @@ func p_zielstick() -> void:
 	var b := await _zielrunde(false); sagt("  Gegenprobe: nur mit dem linken Stick trifft man nicht rundum", b[0].size() < 4, "getroffen %s" % [b[0]])
 	for q in [-1.0, 1.0]:
 		_achse(JOY_AXIS_RIGHT_Y, q); await _warte(120); _achse(JOY_AXIS_RIGHT_Y, 0.0); var mit := k.nick; await _warte(2); m.maus = Vector2(0, 4000.0 * q); await _warte(2); sagt("Controller: Blick ganz nach %s so weit wie mit der Maus" % ("oben" if q < 0.0 else "unten"), is_equal_approx(mit, k.nick), "%.2f und %.2f" % [mit, k.nick])
+# Einmal durchs ganze Spiel ohne Maus: Starttafel, Werkstatt, Teil einbauen, Mech drehen, Gegner, Kampf, Pause (ARK-86a); mit --touch per Finger, sonst mit dem Controller
+func _hin(b: Control) -> bool:      # kuerzester Weg mit dem Steuerkreuz zum Knopf suchen, dann wirklich druecken, am Ende A
+	var kreuz := {SIDE_RIGHT: JOY_BUTTON_DPAD_RIGHT, SIDE_LEFT: JOY_BUTTON_DPAD_LEFT, SIDE_BOTTOM: JOY_BUTTON_DPAD_DOWN, SIDE_TOP: JOY_BUTTON_DPAD_UP}
+	var druck := func(t: int) -> void: _pad(t, true); await _warte(2); _pad(t, false); await _warte(2)
+	if get_viewport().gui_get_focus_owner() == null: await druck.call(JOY_BUTTON_DPAD_DOWN)
+	var f := get_viewport().gui_get_focus_owner(); if f == null: return false
+	var weg := {f: []}; var offen: Array = [f]
+	while not offen.is_empty() and not weg.has(b):
+		var c: Control = offen.pop_front()
+		for s in kreuz:
+			if c is Slider and s in [SIDE_LEFT, SIDE_RIGHT]: continue      # dort stellt links und rechts den Regler
+			var n := c.find_valid_focus_neighbor(s)
+			if n and not weg.has(n): weg[n] = weg[c] + [kreuz[s]]; offen.append(n)
+	if not weg.has(b): return false
+	for t in weg[b]: await druck.call(t)
+	if get_viewport().gui_get_focus_owner() != b: return false
+	await druck.call(JOY_BUTTON_A); await _warte(2); return true
+func _pad(t: int, an: bool) -> void: var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = t; e.pressed = an; Input.parse_input_event(e)
+func _nimm(text: String) -> bool:
+	for b in get_tree().root.find_children("*", "BaseButton", true, false):
+		if b.is_visible_in_tree() and (b.name == text or str(b.get("text")).strip_edges().begins_with(text)):
+			if not m.wirt.Finger(): return await _hin(b)
+			return await _finger_auf(b)
+	return false
+func _dahinter(tafel: Control) -> int:      # von der Auswahl aus erreichbare Knoepfe, die nicht zur Tafel gehoeren
+	var f := get_viewport().gui_get_focus_owner(); var da := {f: 1}; var offen: Array = [f]; var n := 0
+	while not offen.is_empty():
+		var c: Control = offen.pop_front()
+		for s in 4: var w := c.find_valid_focus_neighbor(s); if w and not da.has(w): da[w] = 1; offen.append(w); n += int(not tafel.is_ancestor_of(w))
+	return n
+func p_weg() -> void:
+	var f: bool = m.wirt.Finger(); var na := "Finger" if f else "Controller"
+	if not f:
+		m.wirt.GamepadProbe(true, false)
+		for q in 6: _achse(q, 0.0)
+	else: _tipp(9, Vector2(900, 500), true); _tipp(9, Vector2(900, 500), false)
+	m.stand.d.kronen = 90000; m.stand.d.stahl = 900; m.stand.d.kupfer = 900; m.stand.d.bau = BAUTEN.start.duplicate(true); m.werkstatt(); m.start_tafel(); await _warte(8)
+	var a := await _nimm("In die Werkstatt"); sagt(na + ": Starttafel zu", a and m.menue == null); var h: Hangar = m.hangar; await _warte(5)
+	a = (await _finger_auf(h.knoepfe.arm0)) if f else (await _hin(h.knoepfe.arm0)); sagt(na + ": Platz am Mech gewaehlt", a and h.platz == "arm0", h.platz)
+	a = await _nimm("k_kanone"); sagt(na + ": Teil gewaehlt", a and h.wahl == "kanone", h.wahl)
+	a = await _nimm("Kaufen und einbauen"); if not a: a = await _nimm("Einbauen")
+	sagt(na + ": Teil eingebaut", a and m.stand.d.bau.arm0 == "kanone", str(m.stand.d.bau.arm0))
+	var d := h.dreh; await _drehen(f); sagt(na + ": Mech in der Werkstatt gedreht", absf(h.dreh - d) > 20.0, "%.0f Grad" % (h.dreh - d))
+	a = await _nimm("Arena"); await _warte(3); sagt(na + ": Gegnerwahl offen", a and h.arena_tafel != null)
+	if not f: sagt(na + ": Auswahl bleibt auf der Tafel, nichts dahinter", _dahinter(h.arena_tafel) == 0); for q in h.oben.get_children(): q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if not f: sagt("  Gegenprobe: ohne die Sperre laeuft sie in die Werkstatt dahinter", _dahinter(h.arena_tafel) > 0); for q in h.oben.get_children(): if q != h.arena_tafel: q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	a = await _nimm("Bestenliste"); var c := await _nimm("Gegner"); sagt(na + ": Bestenliste auf und zurueck", a and c, "%s %s, Auswahl %s" % [a, c, get_viewport().gui_get_focus_owner()])
+	a = await _nimm("Kämpfen"); await _warte(8); sagt(na + ": Kampf beginnt", a and m.kampf != null and m.hangar == null)
+	if m.kampf == null: return
+	if f: _druck("pause", true); await _warte(3); _druck("pause", false)
+	else: _pad(JOY_BUTTON_START, true); await _warte(3); _pad(JOY_BUTTON_START, false)
+	await _warte(5); sagt(na + ": Pause", m.menue != null and m.menue.name == "Pause"); a = await _nimm("Kampf abbrechen"); await _warte(5); sagt(na + ": zurueck in die Werkstatt", a and m.hangar != null and m.kampf == null)
+func _finger_auf(b: Control) -> bool: var o: Vector2 = b.get_global_transform_with_canvas() * (b.size * 0.5); _tipp(6, o, true); await _warte(3); _tipp(6, o, false); await _warte(3); return true
+func _drehen(f: bool) -> void:
+	if not f: _achse(JOY_AXIS_RIGHT_X, 1.0); await _warte(30); _achse(JOY_AXIS_RIGHT_X, 0.0); await _warte(3); return
+	var o := Vector2(960, 520); _tipp(6, o, true); await _warte(2)
+	for i in 20: _zug(6, o + Vector2(8 * i, 0), Vector2(8, 0)); await _warte(1)
+	_tipp(6, o + Vector2(160, 0), false); await _warte(2)
+# Dasselbe am Tablet (mit --touch): Finger auf den Sticks und Knoepfen, dann ein Controller, den Godot nicht beim Namen kennt (ARK-86a)
+func p_tablet() -> void:
+	if not m.wirt.Finger(): sagt("Tablet: braucht --touch (tablet@TOUCH=1)", false); return
+	m.stand.d.bau = BAUTEN.titan2.merged({arm0 = "schild", schulter0 = "moerser"}, true); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; k.phase = "kampf"; m.menue = null; k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
+	_mit_finger = true; _tipp(9, Vector2(900, 500), true); _tipp(9, Vector2(900, 500), false); await _warte(3); var a := await _zielrunde(true)
+	sagt("Finger: rechter Stick zielt in alle 8 Richtungen, Feuer trifft", a[0].size() == 8, "getroffen %s" % [a[0]]); sagt("Finger: laeuft dabei mit dem linken Stick", a[2] > 1.0, "%.1f m" % a[2])
+	var f := _taste("feuer"); var g0 := k.gier; var n0 := k.spieler.gefeuert; k.spieler.hitze = 0.0; _tipp(3, f, true)
+	for i in 30: _zug(3, f + Vector2(-i * 6, 0), Vector2(-6, 0)); await _warte(1)
+	var g1 := k.gier; _tipp(3, f, false); await _warte(3); sagt("Finger: Feuer halten und ziehen schiesst und zielt zugleich", g1 > g0 + 0.2 and k.spieler.gefeuert > n0, "%.2f rad, %d Schuesse" % [g1 - g0, k.spieler.gefeuert - n0])
+	var o: Array = k.hud.tasten(); var eng := INF; var raus := 0
+	for i in o.size():
+		for j in i: eng = minf(eng, (o[i][2] as Vector2).distance_to(o[j][2]) - o[i][3] - o[j][3])
+		if not Rect2(Vector2.ZERO, k.hud.size).encloses(Rect2(o[i][2] - Vector2.ONE * o[i][3], Vector2.ONE * 2.0 * o[i][3])): raus += 1
+	sagt("Finger: Knoepfe im Bild und ohne Ueberschneidung", eng >= 0.0 and raus == 0 and o.size() == 8, "%d Knoepfe, kleinster Abstand %.0f" % [o.size(), eng])
+	for t in [true, false]:
+		_mit_finger = false; m.wirt.TabletProbe(t)
+		for q in 6: _achse(q, 0.0)
+		await _warte(2); var b := await _zielrunde(true)
+		if t: sagt("Controller am Tablet, unbekanntes Modell: zielt in alle 8 Richtungen", b[0].size() == 8, "getroffen %s" % [b[0]])
+		else: sagt("  Gegenprobe: ohne die Android-Regel sind die Sticks tot", b[0].size() < 4 and b[2] < 0.5, "getroffen %s, gelaufen %.1f m" % [b[0], b[2]])
 # licht <ordner>   N2 (MX-W20): Licht im Hangar und in der Arena aus 4 Blickwinkeln (Bilder vorher/nachher)
 func licht(a: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(a[1]); m.stand.d.bau = BAUTEN.scout2.duplicate(); m.werkstatt(); if m.menue: m._zu()

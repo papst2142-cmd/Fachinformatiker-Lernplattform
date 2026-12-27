@@ -8,11 +8,21 @@ const Mech = preload("res://arkade/arkade_mechs/mech.gd")
 const Stil = preload("res://arkade/arkade_mechs/stil.gd")
 var k: Kampf
 var bilder := {}
+var finger := false      # mit dem Finger gespielt: Tafeln machen den Sticks und Knoepfen Platz
 var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07, 0.88), Stil.O, 3); var tafel_w := Stil.tafel(20)
 func _init(kampf: Kampf) -> void:
 	k = kampf; mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
 	for g in ["arm", "schulter"]:
 		for n in Daten.TEILE[g]: if n != "" and not Daten.TEILE[g][n].get("bald", false): bilder[n] = load("res://arkade/arkade_mechs/tex/teil_%s.png" % n)
+# Knoepfe auf dem Bildschirm: [Aufgabe, Text, Mitte, Halbmesser, als Ereignis]; nur, was der Mech auch hat
+func tasten() -> Array:
+	var W := size.x; var H := size.y; var b: Dictionary = k.spieler.bau; var o := [["pause", "II", Vector2(W - 62, 66), 40.0, true], ["sicht", "Sicht", Vector2(W - 62, 168), 44.0, false]]
+	o.append(["feuer", "Feuer", Vector2(W - 170, H - 190), 100.0, false]); o.append(["stoss", "Aus-\nweichen", Vector2(500, H - 130), 72.0, false]); o.append(["einheit", "%d\nEinheit" % roundi(k.spieler.einheit), _einheit_ort(), 74.0, false])
+	if b.schulter0 != "" or b.schulter1 != "": o.append(["feuer2", "Schulter", Vector2(W - 150, H - 400), 80.0, false])
+	if b.schulter0 != "" and b.schulter1 != "": o.append(["wechsel", "Wechsel", Vector2(W - 330, H - 440), 58.0, true])
+	if k.spieler.hat_schild() >= 0: o.append(["schild", "Schild", Vector2(500, H - 300), 64.0, false])
+	return o
+func _einheit_ort() -> Vector2: return Vector2(size.x - 740, size.y - 110) if finger else Vector2(size.x - 116, size.y - 112)
 func farbe(u: float) -> Color: return Color(0.35, 0.37, 0.40, 0.5) if u <= 0.0 else (Stil.R if u < 0.34 else (Stil.O if u < 0.67 else Stil.G))
 func eck(r: Rect2, rad: float, f: Color) -> void: var s := StyleBoxFlat.new(); s.bg_color = f; s.set_corner_radius_all(int(rad)); draw_style_box(s, r)
 # Umriss des Mechs, spiegel = Gegner von vorn gesehen
@@ -112,13 +122,14 @@ func _aussen(W: float, H: float) -> void:
 	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.rahmenname(d.bau.rahmen) + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
 	if g.schirm() >= 0.0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schirm(), Stil.B if not g.schirm_bricht() else Stil.M)
 	Stil.balken(self, Rect2(x + 114, 108, 480, 13), g.anteil("rumpf"), Stil.R)
-	var y := H - 200; draw_style_box(tafel, Rect2(28, y, 470, 172)); mech(s, Vector2(46, y + 18), 1.05)
+	var y := H - 200 if not finger else 140.0; draw_style_box(tafel, Rect2(28, y, 470, 172)); mech(s, Vector2(46, y + 18), 1.05)
 	Stil.text(self, Vector2(164, y + 42), Daten.rahmenname(s.bau.rahmen), 30, Stil.C, 3)
 	var hz := s.hitze / 100.0
 	for z in [["Rumpf", s.anteil("rumpf"), farbe(s.anteil("rumpf")), str(ceili(s.zonen.rumpf[0]))], ["Schild", s.schirm(), Stil.B if not s.schirm_bricht() else Stil.M, "%d %%" % roundi(100.0 * s.schirm())] if s.schirm() >= 0.0 else ["Antrieb", s.anteil("unten"), farbe(s.anteil("unten")), str(ceili(s.zonen.unten[0]))], ["Hitze", hz, Stil.O if hz < 0.8 else Stil.R, "%d %%" % roundi(s.hitze)]]:
 		y += 38; Stil.text(self, Vector2(164, y + 38), z[0], 23); Stil.balken(self, Rect2(262, y + 24, 140, 13), z[1], z[2]); Stil.text(self, Vector2(404, y + 38), z[3], 24, Stil.C, 3, 72, HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(262 + 112, y + 20), Vector2(262 + 112, y + 41), Color.WHITE, 2.5)
 	var l := waffen(); x = W - 230 - l.size() * 190; y = H - 144
+	if finger: draw_set_transform(Vector2(W - 128 - l.size() * 190 * 0.66, 24), 0.0, Vector2.ONE * 0.66); x = 0.0; y = 0.0      # klein oben rechts
 	for w in l:
 		draw_style_box(tafel_an if w[3] and not w[5] else tafel_w, Rect2(x, y, 176, 116)); var f := Color(1, 1, 1, 1) if not w[5] else Color(0.4, 0.4, 0.4, 0.5)
 		var t: Texture2D = w[0]; var h := 68.0; var b := h * t.get_width() / t.get_height(); draw_texture_rect(t, Rect2(x + 88 - b * 0.5, y + 6, b, h), false, f)
@@ -126,11 +137,13 @@ func _aussen(W: float, H: float) -> void:
 		if w.size() > 6 and not w[5]: draw_circle(Vector2(x + 160, y + 17), 6.5, w[6])      # Farbe der Schadensart
 		if w[4] < 1.0 and not w[5]: Stil.balken(self, Rect2(x + 14, y + 104, 148, 6), w[4], Stil.O)
 		x += 190
-	_einheit(Vector2(W - 116, H - 112), 78)
+	draw_set_transform_matrix(Transform2D())
+	_einheit(_einheit_ort(), 78)
 func _einheit(o: Vector2, r: float) -> void:
 	var s := k.spieler; draw_circle(o, r, Color(0.055, 0.07, 0.10, 0.85)); draw_arc(o, r, 0, TAU, 48, Color(1, 1, 1, 0.16), 2, true); draw_arc(o, r - 20, 0, TAU, 48, Color(1, 1, 1, 0.14), 10, true)
 	var voll := s.einheit >= 100.0; var f := Stil.B.lerp(Color.WHITE, 0.5 + 0.5 * sin(k.uhr * 8.0)) if voll else Stil.B
 	if s.einheit > 1.0: draw_arc(o, r - 20, -PI / 2, -PI / 2 + TAU * s.einheit / 100.0, 48, f, 10, true)
+	if finger: return      # die Zahl steht auf dem Knopf
 	Stil.text(self, o + Vector2(-60, 8), str(roundi(s.einheit)), 40, Color.WHITE, 3, 120, HORIZONTAL_ALIGNMENT_CENTER); Stil.text(self, o + Vector2(-60, 32), "Einheit", 21, Color("bfe6ff"), 2, 120, HORIZONTAL_ALIGNMENT_CENTER)
 func _innen() -> void:
 	if k.cockpit == null: return

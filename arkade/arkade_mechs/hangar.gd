@@ -179,7 +179,11 @@ static func wissenshoehe() -> float:
 func _maus(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: ziehen = e.pressed
 	elif e is InputEventMouseMotion and ziehen: dreh += e.relative.x * 0.35
+# Steuerkreuz oder Pfeiltasten ohne gewaehlten Knopf (Starttafel oder Pause gerade zu): der gewaehlte Platz bekommt die Auswahl, sonst kaeme man ohne Maus nicht weiter
 func _unhandled_input(e: InputEvent) -> void:
+	if get_viewport().gui_get_focus_owner() == null:
+		for r in ["ui_up", "ui_down", "ui_left", "ui_right"]:
+			if e.is_action_pressed(r): (arena_tafel.find_next_valid_focus() if arena_tafel else knoepfe[platz]).grab_focus(); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed(get_parent().aktion("pause")) or e.is_action_pressed("ui_cancel"):
 		if arena_tafel: _arena_zu()
 		else: pause.emit()
@@ -275,7 +279,8 @@ func _rechts_malen() -> void:
 const TAFELHOEHE := 844.0      # Gegnerwahl und Bestenliste gleich gross
 # Die Werkstatt-Tafeln treten zurueck, solange Gegnerwahl oder Bestenliste offen ist (sonst liegt Schrift auf Schrift)
 func _werkstatt_sichtbar(an: bool) -> void:
-	for c in oben.get_children(): (c as Control).modulate.a = 1.0 if an else 0.0
+	for c in oben.get_children(): (c as Control).modulate.a = 1.0 if an else 0.0; c.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if an else Control.FOCUS_BEHAVIOR_DISABLED      # nur unsichtbar genuegt nicht: die Auswahl liefe sonst hinter die Tafel
+func auswahl(an: bool) -> void: oben.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if an else Control.FOCUS_BEHAVIOR_DISABLED
 func _arena_zu() -> void:
 	if arena_tafel: arena_tafel.queue_free(); arena_tafel = null
 	_werkstatt_sichtbar(true)

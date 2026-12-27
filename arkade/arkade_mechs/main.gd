@@ -37,8 +37,23 @@ func probe() -> bool: return not wirt.Angaben.is_empty()
 func aktion(n: String) -> String: return wirt.Aktion(n)
 func _input(e: InputEvent) -> void:
 	if kampf == null or menue: return
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: maus += e.relative
+	if e is InputEventScreenTouch or e is InputEventScreenDrag: _finger(e)
+	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: maus += e.relative
 	elif e.is_action_pressed(aktion("wechsel")): rad = true
+# Finger auf einem Feuerknopf: halten schiesst, ziehen zielt dabei (sonst muesste derselbe Daumen Stick und Knopf bedienen, ARK-86a)
+var _zieht := -1
+func _finger(e: InputEvent) -> void:
+	if e is InputEventScreenDrag:
+		if e.index == _zieht: maus += e.relative * 1.3
+	elif not e.pressed:
+		if e.index == _zieht: _zieht = -1
+	elif wirt.FingerJetzt():
+		for q in kampf.hud.tasten(): if q[0] in ["feuer", "feuer2"] and (q[2] as Vector2).distance_to(e.position) < q[3] * 1.25: _zieht = e.index
+func _bildschirm() -> void:
+	var an := kampf != null and menue == null and kampf.phase != "ende" and kampf.hud != null
+	if not an: _zieht = -1; wirt.Bildschirm(false, [], [], 0.0); return
+	kampf.hud.finger = wirt.FingerJetzt(); var g := (kampf.hud as Control).size
+	wirt.Bildschirm(true, kampf.hud.tasten(), [Rect2(0, g.y * 0.38, g.x * 0.40, g.y * 0.62), Vector2(240, g.y - 230), Rect2(g.x * 0.52, g.y * 0.38, g.x * 0.48, g.y * 0.62), Vector2(g.x - 520, g.y - 230)], 280.0)
 func eingabe(dt: float) -> Dictionary:
 	var o: Dictionary = stand.d.optionen; var ho := -1.0 if not o.umkehr else 1.0; var e := {}
 	var bl: Vector2 = wirt.Blick(); var st := Vector2(bl.x, -bl.y); st *= st.length() * (0.55 if kampf.ziel_gegner else 1.0)      # Stick wird auf dem Gegner ruhiger
@@ -51,7 +66,7 @@ func eingabe(dt: float) -> Dictionary:
 var _schon := {}
 
 # =============================================================== Ablauf
-func _process(_dt: float) -> void: _schon.clear()
+func _process(_dt: float) -> void: _schon.clear(); _bildschirm()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and kampf and not menue and kampf.phase != "ende" and stand and not probe(): pausieren()
 	elif w == NOTIFICATION_WM_CLOSE_REQUEST and stand and not probe(): stand.sichern()      # schliessen macht die Grundlage (GodotEnde)
@@ -70,9 +85,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 func _zu() -> void:
 	if menue: menue.queue_free(); menue = null
-func _maus(fest: bool) -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if fest else Input.MOUSE_MODE_VISIBLE; maus = Vector2.ZERO; rad = false
+	if hangar: hangar.auswahl(true)
+# Eine Tafel oben auf: die Auswahl (Controller, Pfeiltasten) bleibt auf ihr und wandert nicht in die Werkstatt dahinter
+func _tafel(n: String, breit: float, dunkel := 0.62) -> void:
+	menue = Menue.new(klang, stand, breit, dunkel); menue.name = n; add_child(menue)
+	if hangar: hangar.auswahl(false)
+func _maus(fest: bool) -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if fest and not wirt.Finger() else Input.MOUSE_MODE_VISIBLE; maus = Vector2.ZERO; rad = false
 func start_tafel() -> void:
-	_zu(); menue = Menue.new(klang, stand, 860); menue.name = "Start"; add_child(menue); menue.start(func(): _zu(); wirt.Sanft())
+	_zu(); _tafel("Start", 860); menue.finger = wirt.Finger(); menue.start(func(): _zu(); wirt.Sanft())
 # Ein abgebrochener Kampf zaehlt als Fehlversuch (Zeit bis zum Abbruch); ist er schon entschieden, zaehlt das Ergebnis
 var kampf_offen := false
 func _abbruch() -> void:
@@ -95,10 +115,10 @@ func kaempfen(nr: int) -> void:
 	for i in 2: await get_tree().process_frame      # Tafel zeigen, dann bauen
 	wirt.Anfangen(nr); var k := Kampf.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.bauen(mat, klang, stand.d.bau, nr); kampf = k; kampf_offen = true; anzeige(k); k.vorbei.connect(fertig); k.eingabe = eingabe; grafik(); _maus(true); klang.musik_an("musik_kampf", -9.0)
 func fertig(e: Dictionary) -> void:
-	kampf_offen = false; var r := stand.eintragen(e, wirt); _maus(false); _zu(); menue = Menue.new(klang, stand, 780, 0.45); menue.name = "Ergebnis"; add_child(menue); menue.ergebnis(e, r, {nochmal = kaempfen.bind(e.nummer), werkstatt = werkstatt})
+	kampf_offen = false; var r := stand.eintragen(e, wirt); _maus(false); _zu(); _tafel("Ergebnis", 780, 0.45); menue.ergebnis(e, r, {nochmal = kaempfen.bind(e.nummer), werkstatt = werkstatt})
 func pausieren() -> void:
 	if menue: return
-	_maus(false); get_tree().paused = true; menue = Menue.new(klang, stand, 820); menue.name = "Pause"; add_child(menue)
+	_maus(false); get_tree().paused = true; _tafel("Pause", 820)
 	menue.pause(kampf != null, {weiter = weiter, neu = _neu, werkstatt = werkstatt, ende = beenden})
 func weiter() -> void: _zu(); stand.sichern(); get_tree().paused = false; _maus(kampf != null)
 func _neu() -> void: grafik()
