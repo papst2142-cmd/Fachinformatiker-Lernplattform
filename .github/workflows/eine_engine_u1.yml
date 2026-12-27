@@ -312,7 +312,7 @@ jobs:
     # Eine Engine U6 (EE-W33 Frage 1 = a, EE-W34): Update IN der einen Godot-APK (Plugin LernUpdate), Emulator x86_64. Drei
     # Godot-APKs n, n+1, n+2 mit App-Kennung, Probe-Schluessel dieses Laufs und Umgebung UpdateProbe=true (nie ausgeliefert);
     # Version und Preset nur in dieser Kopie des Laufs geaendert (nie eingecheckt). Ablauf und Urteil werkzeuge/godot/update_probe_godot.sh.
-    name: M3 Android (Update der Godot-APK durch sich selbst, Emulator)
+    name: M3 Android (heutige App -> Godot-APK -> Godot-APK, Update im Programm, Emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -393,6 +393,22 @@ jobs:
             cp /tmp/props.bak ../../Directory.Build.props; cp /tmp/presets.bak export_presets.cfg
           done
           git -C ../.. status --short -- Directory.Build.props src/Lernplattform.Godot/export_presets.cfg
+          echo "FP=$fp" >> "$GITHUB_ENV"
+      - name: Android-Workload
+        run: dotnet workload install android
+      - name: Heutige App als Update-Probe (Version n-1, mit dem Probe-Schluessel neu signiert)
+        run: |
+          set -euo pipefail
+          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          basis=${v%.*}; fix=${v##*.}
+          dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$basis.$((fix - 1)) \
+            -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
+            || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/apksigner" sign --ks ~/probe-schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel \
+            --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
+          "$BT/aapt2" dump badging ausgabe/m3/app_alt.apk | head -n 1
+          "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -407,7 +423,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
-          script: bash werkzeuge/godot/update_probe_godot.sh ausgabe/m3/godot_0.apk ausgabe/m3/godot_1.apk ausgabe/m3/godot_2.apk ausgabe/m3/ergebnis.txt
+          script: bash werkzeuge/godot/update_probe_godot.sh ausgabe/m3/app_alt.apk ausgabe/m3/godot_0.apk ausgabe/m3/godot_1.apk ausgabe/m3/godot_2.apk ausgabe/m3/ergebnis.txt
 
   layoutprobe:
     # Eine Engine U6 (Weisung GU-45ck, Nico 26.12.2026 19:41 "Jetzt, auch wenn rot"): Layoutpruefung der Lernseiten im Godot-Baum

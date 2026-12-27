@@ -3,12 +3,13 @@
 # (eine_engine_u1.yml, Job M3). Drei Godot-APKs n, n+1, n+2 (Export mit Umgebung UpdateProbe=true, x86_64, Probe-Schluessel
 # dieses Laufs, App-Kennung io.github.papst2142cmd.lernplattform). Gleicher Ablauf wie werkzeuge/android/update_probe.sh der
 # App (Testserver wie die GitHub-API, Suche beim Start, Laden, Pruefen, Uebergabe an Android ueber das Plugin LernUpdate):
-#   Schritt 1: n per adb installiert, Update auf n+1.  Schritt 2: n+1 hat sich selbst installiert, Update auf n+2.
+#   Schritt 0: heutige App per adb installiert, Update auf die Godot-APK n (ueber HandyInstaller der App).
+#   Schritt 1: Update n -> n+1 (ab hier das Plugin LernUpdate).  Schritt 2: n+1 hat sich selbst installiert, Update auf n+2.
 #   Schritt 3: Start von n+2 liest update.log und die Sicherheitskopien, findet kein neueres Angebot.
 # Vollbild (Schritt 4) und Inhaltspakete (Schritt 3b) der App-Probe prueft diese Probe nicht (eigene Proben des Godot-Teils).
-# Aufruf: update_probe_godot.sh <apk_n> <apk_n1> <apk_n2> <ergebnisdatei>
+# Aufruf: update_probe_godot.sh <app_alt> <apk_n> <apk_n1> <apk_n2> <ergebnisdatei>
 set -u
-APK0=$1; APK1=$2; APK2=$3; ERGEBNIS=$4
+ALT=$1; APK0=$2; APK1=$3; APK2=$4; ERGEBNIS=$5
 PORT=8765
 SERVER=$(mktemp -d)
 LOG=$(mktemp)
@@ -18,13 +19,13 @@ zeile() { echo "$*" | tee -a "$ERGEBNIS"; }
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
 badging() { "$BT/aapt2" dump badging "$1" > "$SERVER/badging.txt"; head -n 1 "$SERVER/badging.txt"; }
 # Lauf 502: ".*name=" traf gierig "compileSdkVersionCodename='16'"; deshalb mit Anfang bzw. Leerzeichen davor
-PAKET=$(badging "$APK0" | sed -nE "s/^package: name='([^']+)'.*/\1/p")
+PAKET=$(badging "$ALT" | sed -nE "s/^package: name='([^']+)'.*/\1/p")
 code() { badging "$1" | sed -nE "s/.* versionCode='([0-9]+)'.*/\1/p"; }
 version() { badging "$1" | sed -nE "s/.* versionName='([^']+)'.*/\1/p"; }
-C0=$(code "$APK0"); C1=$(code "$APK1"); C2=$(code "$APK2")
-zeile "Paket $PAKET, Versionscodes $C0 -> $C1 -> $C2"
+CA=$(code "$ALT"); C0=$(code "$APK0"); C1=$(code "$APK1"); C2=$(code "$APK2")
+zeile "Paket $PAKET, Versionscodes $CA (heutige App) -> $C0 -> $C1 -> $C2"
 case "$PAKET" in io.github.papst2142cmd.lernplattform) ;; *) zeile "FEHLER: Paketname nicht gelesen ($PAKET)"; exit 1;; esac
-[ -n "$C0" ] && [ -n "$C1" ] && [ -n "$C2" ] && [ "$C0" -lt "$C1" ] && [ "$C1" -lt "$C2" ] || { zeile "FEHLER: Versionscodes nicht gelesen"; exit 1; }
+[ -n "$CA" ] && [ "$CA" -lt "$C0" ] && [ -n "$C0" ] && [ -n "$C1" ] && [ -n "$C2" ] && [ "$C0" -lt "$C1" ] && [ "$C1" -lt "$C2" ] || { zeile "FEHLER: Versionscodes nicht gelesen"; exit 1; }
 
 # Testserver: latest.json wie die GitHub-API, APK unter ihrem Namen
 python3 -I -m http.server "$PORT" --bind 0.0.0.0 --directory "$SERVER" > "$SERVER/../server_$PORT.log" 2>&1 &
@@ -128,9 +129,15 @@ schritt() {   # $1 Nummer, $2 Ziel-Versionscode
 
 rc=0
 adb uninstall "$PAKET" > /dev/null 2>&1 || true
-adb install -r "$APK0" > /dev/null || { zeile "FEHLER: Installation von n per adb"; exit 1; }
+adb install -r "$ALT" > /dev/null || { zeile "FEHLER: Installation der heutigen App per adb"; exit 1; }
 # Erlaubnis "Unbekannte Apps installieren" wie nach dem Antippen in der Einstellung (Nico 1a, Fenster ErlaubnisTitel)
 adb shell appops set "$PAKET" REQUEST_INSTALL_PACKAGES allow
+anbieten "$APK0"
+schritt 0 "$C0" || { zeile "FEHLER: Update heutige App -> Godot-APK n nicht angekommen"; rc=1; }
+zeile "Pause 35 s (Drossel stiller Updates von Android)"
+sleep 35
+# die Erlaubnis gehoert dem Paket und bleibt ueber das Update; zur Sicherheit wie am Geraet nachsehen
+adb shell appops get "$PAKET" REQUEST_INSTALL_PACKAGES | tr -d '\r' | sed 's/^/  Erlaubnis nach dem Wechsel: /' | tee -a "$ERGEBNIS"
 anbieten "$APK1"
 schritt 1 "$C1" || { zeile "FEHLER: Update n -> n+1 nicht angekommen"; rc=1; }
 # Android (ab 12) laesst dieselbe App von demselben Installer nur einmal in 30 s ohne Rueckfrage aktualisieren (Lauf 846)
@@ -149,7 +156,7 @@ done
 sed 's/^.*UPDATEPROBE: /  /' "$LOG" | tee -a "$ERGEBNIS"
 n_ab=$(grep -c "UPDATEPROBE: LOG .*Update auf .* abgeschlossen" "$LOG" || true)
 grep -q "UPDATEPROBE: LOG .*NICHT abgeschlossen" "$LOG" && { zeile "FEHLER: update.log meldet ein nicht abgeschlossenes Update"; rc=1; }
-[ "$n_ab" -ge 2 ] || { zeile "FEHLER: update.log nennt $n_ab statt 2 abgeschlossene Updates"; rc=1; }
+[ "$n_ab" -ge 3 ] || { zeile "FEHLER: update.log nennt $n_ab statt 3 abgeschlossene Updates"; rc=1; }
 grep -q "UPDATEPROBE: KOPIEN .*vor_update_" "$LOG" || { zeile "FEHLER: keine Sicherheitskopie vor_update_*"; rc=1; }
 grep -q "UPDATEPROBE: KEIN ANGEBOT" "$LOG" || { zeile "FEHLER: n+2 meldet nicht KEIN ANGEBOT"; rc=1; }
 if [ $rc != 0 ]; then
