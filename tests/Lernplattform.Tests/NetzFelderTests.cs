@@ -70,7 +70,7 @@ public class NetzFelderTests
                 funde.AddRange(Funde(rel, File.ReadAllText(d)));
             }
         }
-        Assert.True(funde.Count == 0, "Netz-Felder nur ueber NetzFelder (Flaeche/Hole/Wert/Art/Setze), sonst raeumt C# ein Feld mitten im Godot-Aufruf weg:\n" + string.Join("\n", funde));
+        Assert.True(funde.Count == 0, "Netz-Felder nur ueber NetzFelder (Flaeche/Hole/Wert/Art/Eintragen), sonst raeumt C# ein Feld mitten im Godot-Aufruf weg:\n" + string.Join("\n", funde));
     }
 
     [Fact]

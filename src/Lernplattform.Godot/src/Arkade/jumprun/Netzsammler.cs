@@ -71,13 +71,13 @@ internal sealed class Netzsammler
     {
         var a = new Godot.Collections.Array();
         a.Resize((int)Mesh.ArrayType.Max);
-        a.Setze(Mesh.ArrayType.Vertex, _orte.ToArray());
-        a.Setze(Mesh.ArrayType.Normal, _normalen.ToArray());
-        a.Setze(Mesh.ArrayType.Tangent, _tangenten.ToArray());
-        a.Setze(Mesh.ArrayType.TexUV, _uv.ToArray());
-        a.Setze(Mesh.ArrayType.TexUV2, _uv2.ToArray());
-        a.Setze(Mesh.ArrayType.Color, _farben.ToArray());
-        a.Setze(Mesh.ArrayType.Index, _ecken.ToArray());
+        a.Eintragen(Mesh.ArrayType.Vertex, _orte.ToArray());
+        a.Eintragen(Mesh.ArrayType.Normal, _normalen.ToArray());
+        a.Eintragen(Mesh.ArrayType.Tangent, _tangenten.ToArray());
+        a.Eintragen(Mesh.ArrayType.TexUV, _uv.ToArray());
+        a.Eintragen(Mesh.ArrayType.TexUV2, _uv2.ToArray());
+        a.Eintragen(Mesh.ArrayType.Color, _farben.ToArray());
+        a.Eintragen(Mesh.ArrayType.Index, _ecken.ToArray());
         var m = new ArrayMesh();
         NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, a);
         return m;

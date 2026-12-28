@@ -60,10 +60,10 @@ internal sealed partial class Station
         {
             var a = new Godot.Collections.Array();
             a.Resize((int)Mesh.ArrayType.Max);
-            a.Setze(Mesh.ArrayType.Vertex, _orte.ToArray());
-            a.Setze(Mesh.ArrayType.Normal, _normalen.ToArray());
-            a.Setze(Mesh.ArrayType.TexUV, Array.Empty<Vector2>());
-            a.Setze(Mesh.ArrayType.Index, Enumerable.Range(0, _orte.Count).ToArray());
+            a.Eintragen(Mesh.ArrayType.Vertex, _orte.ToArray());
+            a.Eintragen(Mesh.ArrayType.Normal, _normalen.ToArray());
+            a.Eintragen(Mesh.ArrayType.TexUV, Array.Empty<Vector2>());
+            a.Eintragen(Mesh.ArrayType.Index, Enumerable.Range(0, _orte.Count).ToArray());
             return a;
         }
     }

@@ -234,7 +234,7 @@ public sealed class FigurBau
                     Melde(string.Create(CultureInfo.InvariantCulture, $"  loch geschlossen {kleidung} {m.Name}: ecken {l.Length} mitte ({mitte.X:0.000},{mitte.Y:0.000},{mitte.Z:0.000})"));
                     zu++;
                 }
-                ar.Setze(Mesh.ArrayType.Index, idx.ToArray());
+                ar.Eintragen(Mesh.ArrayType.Index, idx.ToArray());
                 var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
@@ -341,7 +341,7 @@ public sealed class FigurBau
                 {
                     if (ziel.TryGetValue(w[i], out var z)) { p[i] = z; bewegt++; }
                 }
-                ar.Setze(Mesh.ArrayType.Vertex, p);
+                ar.Eintragen(Mesh.ArrayType.Vertex, p);
                 var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
@@ -441,8 +441,8 @@ public sealed class FigurBau
                         if (q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
                     }
                 }
-                ar.Setze(Mesh.ArrayType.Vertex, p);
-                if (mitGewicht) { ar.Setze(Mesh.ArrayType.Bones, bo); ar.Setze(Mesh.ArrayType.Weights, we); }
+                ar.Eintragen(Mesh.ArrayType.Vertex, p);
+                if (mitGewicht) { ar.Eintragen(Mesh.ArrayType.Bones, bo); ar.Eintragen(Mesh.ArrayType.Weights, we); }
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
@@ -620,7 +620,7 @@ public sealed class FigurBau
                         if (!(gut[idx[i]] && gut[idx[i + 1]] && gut[idx[i + 2]])) { weg++; continue; }
                         behalten.AddRange([idx[i], idx[i + 1], idx[i + 2]]);
                     }
-                    ar.Setze(Mesh.ArrayType.Index, behalten.ToArray());
+                    ar.Eintragen(Mesh.ArrayType.Index, behalten.ToArray());
                 }
                 else if (IstInnen(mat?.ResourceName ?? ""))
                 {
@@ -664,7 +664,7 @@ public sealed class FigurBau
                         {
                             if (schub.TryGetValue(Lage(p[v]), out var s)) { p[v] += s; geschoben++; }
                         }
-                        ar.Setze(Mesh.ArrayType.Vertex, p);
+                        ar.Eintragen(Mesh.ArrayType.Vertex, p);
                         if (schub.Count > 0)
                         {
                             nach.Clear();
@@ -759,7 +759,7 @@ public sealed class FigurBau
                         }
                     }
                     inselWeg += iw;
-                    ar.Setze(Mesh.ArrayType.Index, behalten.ToArray());
+                    ar.Eintragen(Mesh.ArrayType.Index, behalten.ToArray());
                 }
                 var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
@@ -991,9 +991,9 @@ public sealed class FigurBau
                     vv[v] = e.A + (e.D * t) + (rad * ((f * rz) + ((1f - f) * r)) / r);
                     gezogen++;
                 }
-                ar.Setze(Mesh.ArrayType.Vertex, vv);
-                ar.Setze(Mesh.ArrayType.Bones, bo);
-                ar.Setze(Mesh.ArrayType.Weights, we);
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
+                ar.Eintragen(Mesh.ArrayType.Bones, bo);
+                ar.Eintragen(Mesh.ArrayType.Weights, we);
             }
             FigurNetz.Kompakt(ar, li.ToArray());
             NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
@@ -1135,9 +1135,9 @@ public sealed class FigurBau
                 {
                     if (!weg[h.Idx[i]] && !weg[h.Idx[i + 1]] && !weg[h.Idx[i + 2]]) { li.Add(h.Idx[i]); li.Add(h.Idx[i + 1]); li.Add(h.Idx[i + 2]); }
                 }
-                ar.Setze(Mesh.ArrayType.Vertex, vv);
-                ar.Setze(Mesh.ArrayType.Bones, h.Bo);
-                ar.Setze(Mesh.ArrayType.Weights, h.We);
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
+                ar.Eintragen(Mesh.ArrayType.Bones, h.Bo);
+                ar.Eintragen(Mesh.ArrayType.Weights, h.We);
                 FigurNetz.Kompakt(ar, li.ToArray());
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
@@ -1241,7 +1241,7 @@ public sealed class FigurBau
                     {
                         if (!raus[h.Idx[i]] && !raus[h.Idx[i + 1]] && !raus[h.Idx[i + 2]]) { li.Add(h.Idx[i]); li.Add(h.Idx[i + 1]); li.Add(h.Idx[i + 2]); }
                     }
-                    ar.Setze(Mesh.ArrayType.Vertex, vv);
+                    ar.Eintragen(Mesh.ArrayType.Vertex, vv);
                     FigurNetz.Kompakt(ar, li.ToArray());
                     NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
                     neu.SurfaceSetMaterial(k, m.Mesh.SurfaceGetMaterial(k));
@@ -1780,16 +1780,16 @@ public sealed class FigurBau
             idx = [.. Enumerable.Range(0, pos.Length)];
             var ar = new Godot.Collections.Array();
             ar.Resize((int)Mesh.ArrayType.Max);
-            ar.Setze(Mesh.ArrayType.Vertex, pos);
-            ar.Setze(Mesh.ArrayType.Normal, nor);
-            ar.Setze(Mesh.ArrayType.Tangent, tan);
-            ar.Setze(Mesh.ArrayType.TexUV, uvs);
+            ar.Eintragen(Mesh.ArrayType.Vertex, pos);
+            ar.Eintragen(Mesh.ArrayType.Normal, nor);
+            ar.Eintragen(Mesh.ArrayType.Tangent, tan);
+            ar.Eintragen(Mesh.ArrayType.TexUV, uvs);
             var bo = new int[pos.Length * st];
             var we = new float[pos.Length * st];
             for (var i = 0; i < pos.Length; i++) { bo[i * st] = bi; we[i * st] = 1f; }
-            ar.Setze(Mesh.ArrayType.Bones, bo);
-            ar.Setze(Mesh.ArrayType.Weights, we);
-            ar.Setze(Mesh.ArrayType.Index, idx.ToArray());
+            ar.Eintragen(Mesh.ArrayType.Bones, bo);
+            ar.Eintragen(Mesh.ArrayType.Weights, we);
+            ar.Eintragen(Mesh.ArrayType.Index, idx.ToArray());
             var neu = new ArrayMesh();
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
@@ -1886,7 +1886,7 @@ public sealed class FigurBau
                     vv[v] += d;
                     gezogen++;
                 }
-                ar.Setze(Mesh.ArrayType.Vertex, vv);
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
                 NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(haut, k, h.St));
                 neu.SurfaceSetMaterial(k, haut.SurfaceGetMaterial(k));
             }

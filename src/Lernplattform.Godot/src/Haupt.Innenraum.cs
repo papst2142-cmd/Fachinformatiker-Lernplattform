@@ -185,10 +185,10 @@ public partial class Haupt
         }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays.Setze(Mesh.ArrayType.Vertex, lage);
-        arrays.Setze(Mesh.ArrayType.Normal, normale);
-        arrays.Setze(Mesh.ArrayType.Custom0, farbe);
-        arrays.Setze(Mesh.ArrayType.Index, n.Indizes);
+        arrays.Eintragen(Mesh.ArrayType.Vertex, lage);
+        arrays.Eintragen(Mesh.ArrayType.Normal, normale);
+        arrays.Eintragen(Mesh.ArrayType.Custom0, farbe);
+        arrays.Eintragen(Mesh.ArrayType.Index, n.Indizes);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         NetzFelder.Flaeche(mesh, Mesh.PrimitiveType.Triangles, arrays, format);

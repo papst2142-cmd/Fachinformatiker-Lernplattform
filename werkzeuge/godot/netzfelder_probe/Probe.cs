@@ -40,9 +40,9 @@ public partial class Probe : Node
         for (var e = 0; e < k; e++) { lage[e] = new Vector3(e, e % 7, 1); nor[e] = Vector3.Up; }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        Lernplattform.GodotEngine.NetzFelder.Setze(arrays, Mesh.ArrayType.Vertex, lage);
-        Lernplattform.GodotEngine.NetzFelder.Setze(arrays, Mesh.ArrayType.Normal, nor);
-        Lernplattform.GodotEngine.NetzFelder.Setze(arrays, Mesh.ArrayType.Custom0, f);
+        Lernplattform.GodotEngine.NetzFelder.Eintragen(arrays, Mesh.ArrayType.Vertex, lage);
+        Lernplattform.GodotEngine.NetzFelder.Eintragen(arrays, Mesh.ArrayType.Normal, nor);
+        Lernplattform.GodotEngine.NetzFelder.Eintragen(arrays, Mesh.ArrayType.Custom0, f);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         Lernplattform.GodotEngine.NetzFelder.Flaeche(mesh, Mesh.PrimitiveType.Triangles, arrays, format);

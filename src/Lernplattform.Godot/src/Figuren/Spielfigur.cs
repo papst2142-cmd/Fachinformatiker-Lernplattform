@@ -523,9 +523,9 @@ public sealed class Spielfigur
         }
         var neu = new Godot.Collections.Array();
         neu.Resize((int)Mesh.ArrayType.Max);
-        neu.Setze(Mesh.ArrayType.Vertex, nv);
-        neu.Setze(Mesh.ArrayType.Normal, nn);
-        neu.Setze(Mesh.ArrayType.TexUV, ar.Wert(Mesh.ArrayType.TexUV));
+        neu.Eintragen(Mesh.ArrayType.Vertex, nv);
+        neu.Eintragen(Mesh.ArrayType.Normal, nn);
+        neu.Eintragen(Mesh.ArrayType.TexUV, ar.Wert(Mesh.ArrayType.TexUV));
         // Bereiche Haut/Haar: Faktor 1 (Eckfarbe 1 / EckTeiler; die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
         var farben = ar.Hole<Color[]>(Mesh.ArrayType.Color);
         var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
@@ -536,9 +536,9 @@ public sealed class Spielfigur
             var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 1f / FigurZusammen.EckTeiler;
             farben[i] = new Color(f, f, f, c.A);
         }
-        neu.Setze(Mesh.ArrayType.Color, farben);
-        neu.Setze(Mesh.ArrayType.Custom0, ar.Wert(Mesh.ArrayType.Custom0));
-        neu.Setze(Mesh.ArrayType.Index, ar.Wert(Mesh.ArrayType.Index));
+        neu.Eintragen(Mesh.ArrayType.Color, farben);
+        neu.Eintragen(Mesh.ArrayType.Custom0, ar.Wert(Mesh.ArrayType.Custom0));
+        neu.Eintragen(Mesh.ArrayType.Index, ar.Wert(Mesh.ArrayType.Index));
         var netz = new ArrayMesh();
         NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, neu,
             (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
