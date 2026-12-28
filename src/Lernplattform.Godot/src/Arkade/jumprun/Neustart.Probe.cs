@@ -470,7 +470,9 @@ public sealed partial class Neustart
     {
         string[] namen = [.. Steuerung.Lagen.SelectMany(l => l.Aufgaben).Select(a => a.Aufgabe).Distinct()
             .SelectMany(a => new[] { ArkadeGeraet.Art.Tastatur, ArkadeGeraet.Art.Controller }.SelectMany(g => ArkadeEingabe.Zeichen(a, g))).Select(z => z.Text)];
-        foreach (var t in _anzeige.Eingeblendet)
+        // vom Titel zaehlt im Bonuslevel nur der Teil vor der Uhr
+        var titel = _anzeige.Titelzeile.Split("   ")[0];
+        foreach (var t in _anzeige.Eingeblendet.Concat(titel.Length == 0 || LevelTexte.TitelMeintKeineTaste(_kennung, titel) ? [] : [titel]))
         {
             _texte++;
             if (ArkadeBelegung.NenntTaste(t, namen) && _hinweise++ < 5)
@@ -759,6 +761,10 @@ public sealed partial class Neustart
         // sofort lesen: im Bonuslevel schreibt die Uhr den Titel im naechsten Bild neu
         EinblendungPruefen();
         Pruefen("Einblendung, Gegenprobe: ein Tastenhinweis über dem Spiel fällt auf", _hinweise > 0);
+        _hinweise = 0;
+        _anzeige.Titel("5-Bonus Drücke Start");
+        EinblendungPruefen();
+        Pruefen("Einblendung, Gegenprobe: auch ein Titel mit „Drücke Start“ fällt auf", _hinweise > 0);
         _anzeige.Titel(_level.Name);
         await Warten(0.1);
         _hinweise = 0;

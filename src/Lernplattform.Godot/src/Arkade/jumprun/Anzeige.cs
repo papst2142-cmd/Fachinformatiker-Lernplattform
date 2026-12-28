@@ -563,8 +563,11 @@ internal sealed partial class Anzeige : CanvasLayer
         (zuerst ?? _zurueck).GrabFocus();
     }
 
-    /// <summary>Alles, was gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
-    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(_knoepfe.Texte).Concat(new[] { _titel, _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
+    /// <summary>Die Zeile oben in der Mitte; im Bonuslevel steht hinter dem Titel die Uhr.</summary>
+    public string Titelzeile => !_tafel.Visible && _titel.IsVisibleInTree() ? _titel.Text : "";
+
+    /// <summary>Alles, was sonst gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
+    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(_knoepfe.Texte).Concat(new[] { _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
 
     /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt; am Tablet Bildschirm und Controller.</summary>
     private static string Steuerung(bool touch)

@@ -72,6 +72,7 @@ public sealed class ArkadeNeustartWeltTests
     /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 bis 1-5: Schießen am
     /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt. Welt 2: Schrotflinte an der morschen Wand, Rutschen unter dem Balken, Rueckenwind.
     /// Welt 3: Stampfer durch den morschen Boden, Luefter wieder hinauf, Schrotflinte statt Maschinengewehr an der morschen Wand.
+    /// Welt 4: Funkstrahl, Wagen, Schuesse auf den Greifarm. Welt 5: Einsen, zweiter Schalter durch die Kopie, Pakete, Farbe, Umkehrung, Blume.
     /// </summary>
     [Theory]
     [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
@@ -93,18 +94,33 @@ public sealed class ArkadeNeustartWeltTests
     [InlineData("3-3", "stampfen", 0, true, 66, 68)]
     [InlineData("3-5", "mg", 0, true, 54, 56)]
     [InlineData("3-7", "stampfen", 0, true, 62, 63.5f)]
+    [InlineData("4-3", "funk", 0, true, 42, 44)]
+    [InlineData("4-5", "bahnen", 0, true, 34, 56)]
+    [InlineData("4-7", "", 0, false, 100, 138)]
+    [InlineData("5-1", "bits", 0, true, 34, 48)]
+    [InlineData("5-2", "kopie", 0, true, 78, 82)]
+    [InlineData("5-3", "bahnen", 0, true, 38, 46)]
+    [InlineData("5-4", "farben", 0, true, 34, 36.5f)]
+    [InlineData("5-5", "umkehr", 0, true, 38, 56)]
+    [InlineData("5-6", "blume", 57.9f, true, 57, 77.5f)]
     public void OhneDasNoetige_IstDortSchluss(string kennung, string art, float x, bool schiessen, float von, float bis)
     {
         var level = Alle[kennung];
-        if (art is "rutschen" or "wind" or "stampfen" or "luft" or "mg")
+        if (art is not ("" or "pult" or "ping" or "waffe" or "blume"))
         {
             level = art switch
             {
                 "wind" => level with { Winde = [] },
                 "stampfen" => level with { Stampfen = false },
-                "luft" => level with { Luefter = [] },
+                "luft" or "funk" => level with { Luefter = [] },
+                "bahnen" => level with { Bahnen = [] },
+                "bits" => level with { Bits = [] },
+                "kopie" => level with { Kopie = 0 },
+                "farben" => level with { Farben = [] },
+                "umkehr" => level with { Umkehrungen = [] },
                 "mg" => level with { Waffen = [2] },
-                _ => level with { Rutschen = false },
+                "rutschen" => level with { Rutschen = false },
+                _ => throw new ArgumentOutOfRangeException(nameof(art), art, null),
             };
         }
         else if (art.Length > 0)
@@ -115,8 +131,8 @@ public sealed class ArkadeNeustartWeltTests
         }
         var start = new Lauf(level, W) { OhnePing = true };
         start.X = Math.Max(level.StartX, von - 12);
-        // ohne Luefter geht es im unteren Gang los, sonst auf dem obersten Boden
-        start.Y = start.BodenUnter(start.X, art == "luft" ? -1.5f : 20);
+        // ohne Luefter geht es im unteren Gang los, ohne Umkehrung unter der Decke, sonst auf dem obersten Boden
+        start.Y = start.BodenUnter(start.X, art switch { "luft" => -1.5f, "umkehr" => 5, _ => 20 });
         Assert.Null(ArkadeNeustartSuche.Suchen(start, 60, 40, out var weit, schiessen));
         Assert.InRange(weit, von, bis);
     }
@@ -374,10 +390,8 @@ public sealed class ArkadeNeustartWeltTests
         Assert.All(Alle.Values.SelectMany(l => l.Sprueche), s => Assert.False(Anweisung(s.Text), s.Text));
         Assert.True(Anweisung("Spring auf den Schalter!") && Anweisung("Schieß sie aus!"));
 
-        // Weisung ARK-92: „Start“ heisst auch ein Knopf am Controller. Im Titel von 5-Bonus ist aber der Tag gemeint, an dem NULL zum ersten Mal lief;
-        // ausgenommen ist nur diese ganze Zeichenkette, nur im Titel und nur in diesem Level, nie das Wort allein.
         List<string> TastenIn(string kennung, Level l) => [.. l.Sprueche.Select(s => s.Text).Concat(l.Dinge.Select(d => d.Text).Where(t => t.Length > 0))
-            .Concat(kennung == "5-Bonus" && l.Name == TitelMitStart ? [] : [l.Name]).Where(t => ArkadeBelegung.NenntTaste(t, namen))];
+            .Concat(LevelTexte.TitelMeintKeineTaste(kennung, l.Name) ? [] : [l.Name]).Where(t => ArkadeBelegung.NenntTaste(t, namen))];
 
         static bool Anweisung(string text) => System.Text.RegularExpressions.Regex.IsMatch(text, @"(^|[.!?] )(Spring|Schieß|Rutsch|Stampf|Lauf|Drück|Benutz|Nimm|Ziel|Triff|Geh|Warte|Pass)\b");
     }
