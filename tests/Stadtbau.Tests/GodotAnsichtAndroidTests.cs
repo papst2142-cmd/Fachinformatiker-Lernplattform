@@ -73,10 +73,12 @@ public class GodotAnsichtAndroidTests
         var versionen = Datei("Directory.Packages.props");
         Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.Fragment\" Version=\"1.8.9.2\" />", versionen, StringComparison.Ordinal);
         Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.DocumentFile\" Version=\"1.1.0.3\" />", versionen, StringComparison.Ordinal);
-        // dieselben Versionen stehen schon in der Lizenzliste (ausgeliefert mit der Lernplattform)
+        // Die Lizenzliste der Lernplattform enthielt diese Pakete nur, solange die Lernplattform-APK sie selbst mitbrachte. Seit dem
+        // einen Programm (A 1.67.10) liefert die Lernplattform AndroidX aus Godots Bauvorlage (eigener Eintrag), die Xamarin-Pakete nur
+        // noch das Werkzeug; dessen Liste erzeugt baue_stadtbau.sh beim Bau aus den Paketen (jede Datei braucht einen Bestandteil).
         var hinweise = Datei("THIRD_PARTY_NOTICES.txt");
-        Assert.Contains("- Xamarin.AndroidX.Fragment (1.8.9.2) |", hinweise, StringComparison.Ordinal);
-        Assert.Contains("- Xamarin.AndroidX.DocumentFile (1.1.0.3) |", hinweise, StringComparison.Ordinal);
+        Assert.Contains("- AndroidX (Android Jetpack) (aus der Godot-Bauvorlage 4.8", hinweise, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Xamarin.AndroidX.Fragment (", hinweise, StringComparison.Ordinal);
     }
 
     [Fact]
