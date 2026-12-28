@@ -11,4 +11,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>Lernplattform.GodotSpiel</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- wie in der App (Lernplattform.Godot.csproj): der Engine-Teil ist ueberall ohne using sichtbar (NetzFelder, GodotEnde; EE-W35 Punkt 4) -->
+    <Using Include="Lernplattform.GodotEngine" />
+  </ItemGroup>
 </Project>

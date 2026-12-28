@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
@@ -142,7 +143,10 @@ public sealed partial class Meereswelt
         {
             var netz = GD.Load<Mesh>(pfad);
             netz = gold.Contains(name) ? Golden(netz) : netz;
-            st.AppendFrom(leuchten.Contains(name) ? Leuchtend(netz) : netz, 0, Transform3D.Identity);
+            netz = leuchten.Contains(name) ? Leuchtend(netz) : netz;
+            st.AppendFrom(netz, 0, Transform3D.Identity);
+            // das eben gebaute Netz gehoert nur diesem Aufruf: bis hierher festhalten
+            GC.KeepAlive(netz);
         }
         return st.Commit();
 
@@ -154,20 +158,20 @@ public sealed partial class Meereswelt
     private static ArrayMesh Leuchtend(Mesh m)
     {
         var f = m.SurfaceGetArrays(0);
-        var werte = f[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        var werte = f.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
         for (var i = 0; i < werte.Length; i++)
         {
             werte[i].X = 1f;
         }
-        f[(int)Mesh.ArrayType.TexUV] = werte;
-        var farben = f[(int)Mesh.ArrayType.Color].AsColorArray();
+        f.Eintragen(Mesh.ArrayType.TexUV, werte);
+        var farben = f.Hole<Color[]>(Mesh.ArrayType.Color);
         for (var i = 0; i < farben.Length; i++)
         {
             farben[i] = farben[i].Lerp(Colors.White, 0.35f);
         }
-        f[(int)Mesh.ArrayType.Color] = farben;
+        f.Eintragen(Mesh.ArrayType.Color, farben);
         var neu = new ArrayMesh();
-        neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, f);
         return neu;
     }
 
@@ -175,15 +179,15 @@ public sealed partial class Meereswelt
     private static ArrayMesh Golden(Mesh m)
     {
         var f = m.SurfaceGetArrays(0);
-        var farben = f[(int)Mesh.ArrayType.Color].AsColorArray();
+        var farben = f.Hole<Color[]>(Mesh.ArrayType.Color);
         for (var i = 0; i < farben.Length; i++)
         {
             var hell = Mathf.Clamp(0.62f + (farben[i].Luminance * 0.5f), 0f, 1.08f);
             farben[i] = farben[i].Lerp(new Color(hell, 0.76f * hell, 0.2f * hell), 0.85f);
         }
-        f[(int)Mesh.ArrayType.Color] = farben;
+        f.Eintragen(Mesh.ArrayType.Color, farben);
         var neu = new ArrayMesh();
-        neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, f);
         return neu;
     }
 
