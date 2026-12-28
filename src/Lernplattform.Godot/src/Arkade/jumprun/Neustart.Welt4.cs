@@ -41,7 +41,9 @@ public sealed partial class Neustart
         {
             var farbe = _station.Shader("sturm");
             var daecher = _level.Platten.Where(p => p.X + (p.Breite / 2) > s.Von && p.X - (p.Breite / 2) < s.Bis).Select(p => new Vector3(p.X - (p.Breite / 2), p.X + (p.Breite / 2), p.Y - 0.1f)).ToArray();
-            farbe.SetShaderParameter("dach", daecher.Concat(Enumerable.Repeat(Vector3.Zero, 24 - daecher.Length)).ToArray());
+            // eigener Wert, erst nach dem Aufruf freigegeben: Godots Anbindung haelt ein uebergebenes Feld nicht fest (siehe NetzFelder)
+            using Variant dach = daecher.Concat(Enumerable.Repeat(Vector3.Zero, 24 - daecher.Length)).ToArray();
+            farbe.SetShaderParameter("dach", dach);
             farbe.SetShaderParameter("daecher", daecher.Length);
             var n = new MeshInstance3D { Name = "Sturm", Mesh = new QuadMesh { Size = Vector2.One }, MaterialOverride = farbe, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             _welt.AddChild(n);

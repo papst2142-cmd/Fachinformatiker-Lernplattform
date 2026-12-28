@@ -52,11 +52,11 @@ internal sealed partial class Station
         }
         var r = new Godot.Collections.Array();
         r.Resize((int)Mesh.ArrayType.Max);
-        r[(int)Mesh.ArrayType.Vertex] = orte.ToArray();
-        r[(int)Mesh.ArrayType.Normal] = normalen.ToArray();
-        r[(int)Mesh.ArrayType.Tangent] = normalen.SelectMany(n => n.X != 0 ? new[] { 0f, 0, -n.X, 1 } : [1f, 0, 0, 1]).ToArray();
-        r[(int)Mesh.ArrayType.TexUV] = Array.Empty<Vector2>();
-        r[(int)Mesh.ArrayType.Index] = ecken.ToArray();
+        r.Eintragen(Mesh.ArrayType.Vertex, orte.ToArray());
+        r.Eintragen(Mesh.ArrayType.Normal, normalen.ToArray());
+        r.Eintragen(Mesh.ArrayType.Tangent, normalen.SelectMany(n => n.X != 0 ? new[] { 0f, 0, -n.X, 1 } : [1f, 0, 0, 1]).ToArray());
+        r.Eintragen(Mesh.ArrayType.TexUV, Array.Empty<Vector2>());
+        r.Eintragen(Mesh.ArrayType.Index, ecken.ToArray());
         return r;
 
         void Dreieck(int a, int b, int c)

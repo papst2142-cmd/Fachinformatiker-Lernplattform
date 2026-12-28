@@ -181,7 +181,7 @@ internal static partial class Formen
     private static void Dazu(SurfaceTool st, PrimitiveMesh netz, Color farbe, Transform3D lage, Vector2 uv)
     {
         var a = netz.GetMeshArrays();
-        var (v, n, idx) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (int[])a[(int)Mesh.ArrayType.Index]);
+        var (v, n, idx) = (a.Hole<Vector3[]>(Mesh.ArrayType.Vertex), a.Hole<Vector3[]>(Mesh.ArrayType.Normal), a.Hole<int[]>(Mesh.ArrayType.Index));
         foreach (var i in idx)
         {
             st.SetColor(farbe);

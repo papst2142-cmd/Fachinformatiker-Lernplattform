@@ -84,8 +84,8 @@ public sealed partial class Neustart
                 // Ecken mit UV: beim Laeufer schwingt der Shader (laeufer.gdshader) die Beine (UV.y = 1) um die Huefte, laufend um bis zu
                 // LaeuferSchwung, im Sprung angezogen um LaeuferAnziehen, der Fuss geht dabei hoch; die Probe rechnet das genauso nach
                 var flaeche = form.SurfaceGetArrays(0);
-                var ecken = flaeche[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                var uvs = flaeche[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var ecken = flaeche.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var uvs = flaeche.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
                 var (l, r, u, o) = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
                 var schweben = g.Fliegt ? 0.1f : 0;
                 // (Beinwinkel, Neigung, beide Beine gleich, abgesenkt): am Boden laufend ohne Neigung (Winkel je Seite mal UV.x), im Sprung angezogen

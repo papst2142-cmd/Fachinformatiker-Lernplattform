@@ -387,7 +387,10 @@ internal sealed partial class Station : Node3D
     private Texture2DArray Stapel(Func<StandardMaterial3D, Texture2D> welche)
     {
         var a = new Texture2DArray();
-        var fehler = a.CreateFromImages([.. _vorlagen.Select(m => welche(m).GetImage())]);
+        // Bilderliste bis nach dem Aufruf festhalten: Godots Anbindung tut es nicht (siehe NetzFelder)
+        Godot.Collections.Array<Image> bilder = [.. _vorlagen.Select(m => welche(m).GetImage())];
+        var fehler = a.CreateFromImages(bilder);
+        GC.KeepAlive(bilder);
         return fehler == Error.Ok ? a : throw new InvalidOperationException("Texturen der Station passen nicht zusammen: " + fehler);
     }
 
