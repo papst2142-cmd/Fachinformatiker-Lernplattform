@@ -183,9 +183,12 @@ android() {
     android_programm; android_pruefen "$APK_FERTIG"
     # Plan EE-28 Punkt 3: Lizenzliste aus den .NET-Paketen des Godot-Teils (project.assets.json seines Android-Baus) und der
     # Zuordnung des Godot-Teils in der APK (deps.json unter assets/.godot/mono/publish/arm64/)
-    local assets
-    assets="$(ls -t "$WURZEL/src/Lernplattform.Godot/.godot/mono/temp/obj/project.assets.json" \
-      "$WURZEL/src/Lernplattform.Godot/obj/project.assets.json" 2>/dev/null | head -n 1)"
+    local assets="" kandidat
+    # Godot.NET.Sdk legt die Zwischenstaende unter .godot/mono/temp/obj ab (sonst obj/); der erste vorhandene gilt
+    for kandidat in "$WURZEL/src/Lernplattform.Godot/.godot/mono/temp/obj/project.assets.json" \
+      "$WURZEL/src/Lernplattform.Godot/obj/project.assets.json"; do
+      if [ -z "$assets" ] && [ -f "$kandidat" ]; then assets="$kandidat"; fi
+    done
     if [ -z "$assets" ]; then echo "FEHLER: project.assets.json des Godot-Teils fehlt"; exit 1; fi
     echo "Lizenzen Android (ein Programm): $assets"
     "${LIZENZEN[@]}" sammeln android "$assets" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
