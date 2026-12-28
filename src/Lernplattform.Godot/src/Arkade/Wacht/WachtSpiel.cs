@@ -86,11 +86,11 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var schrift = new WachtSchrift(_ordner);
         var ebene = new CanvasLayer { Layer = 5 };
         AddChild(ebene);
-        ebene.AddChild(_anzeige = new WachtAnzeige { Visible = false });
+        ebene.AddChild(_anzeige = new WachtAnzeige { Visible = false, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps });
         _anzeige.Beginnen(_zeichen, schrift, T, _bild.Bildpunkt, _welt);
         _anzeige.WarnungIn = r => _bild.WarnungIn(r);
         FingerEinrichten(ebene);
-        ebene.AddChild(_tafel = new WachtTafel { Finger = () => Finger, Controller = () => Controller });
+        ebene.AddChild(_tafel = new WachtTafel { TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, Finger = () => Finger, Controller = () => Controller });
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
         Geraet.Gewechselt += _tafel.GeraetGewechselt;
@@ -118,6 +118,28 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _fenster.Scaling3DScale = g == ArkadeGrafik.Niedrig ? 0.75f : 1;
         _fenster.PositionalShadowAtlasSize = g == ArkadeGrafik.Hoch ? 2048 : 0;
         _bild.Grafik(g);
+        _hallenbilder = 3;
+    }
+
+    /// <summary>So viele Bilder der Halle fehlen noch, bis eine offene Tafel sie anhalten darf (neuer Raum, neue Fenstergroesse).</summary>
+    private int _hallenbilder;
+
+    /// <summary>Nur Proben, die allein Tafeln pruefen: die Halle bleibt immer stehen.</summary>
+    private bool _ohneHalle;
+
+    /// <summary>
+    /// Hinter einer offenen Tafel steht das Spiel: Godot zeichnet die Halle dann nicht in jedem Bild neu, ihr letztes Bild bleibt stehen. Das spart am
+    /// Tablet Strom, und in der Figurwahl kaemen sonst zwei Figuren zur ganzen Halle dazu (54 statt hoechstens 32 Aufrufe).
+    /// </summary>
+    private void HalleZeichnen()
+    {
+        var an = !_ohneHalle && (_laeuft || !_tafel.Visible || _hallenbilder > 0);
+        if (_hallenbilder > 0) { _hallenbilder--; }
+        var soll = an ? SubViewport.UpdateMode.WhenVisible : SubViewport.UpdateMode.Disabled;
+        if (_fenster.RenderTargetUpdateMode != soll) { _fenster.RenderTargetUpdateMode = soll; }
+        // die Figuren der Wahl erst, wenn die Halle steht: nie beide im selben Bild
+        soll = an ? SubViewport.UpdateMode.Disabled : SubViewport.UpdateMode.Always;
+        foreach (var v in _vorschau) { if (!_ohneHalle && v.Bild.RenderTargetUpdateMode != soll) { v.Bild.RenderTargetUpdateMode = soll; } }
     }
 
     /// <summary>Leiste, Tafeln und Zeiger zur Fenstergroesse; die Skizzen rechnen mit 1920 x 1080.</summary>
@@ -125,10 +147,11 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         var g = _rahmen.GetViewportRect().Size;
         var f = MathF.Max(0.4f, MathF.Min(g.Y / 1080, g.X / 1300));
-        _zeichen.Vergessen();
+        _zeichen.Vorrat(f);
         _anzeige.Mass(f);
         _tafel.Mass(f);
         FingerLegen(g, f);
+        _hallenbilder = 3;
         _zeiger.Bilder(_zeichen, Math.Clamp(f, 0.55f, 2));
     }
 
@@ -356,6 +379,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _bild.Grafik(Kontext.Grafik);
         _anzeige.Bildpunkt = _bild.Bildpunkt;
         _bild.Zeigen(1, 0);
+        _hallenbilder = 3;
     }
 
     private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
@@ -513,6 +537,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         FingerZeigen();
+        HalleZeichnen();
         var zeit = MathF.Min((float)delta, 0.1f);
         _ton.Stimmung(WachtKlang.Stimmung(_welt));
         // die beiden Figuren der Wahl stehen wie im Spiel, leicht zur Seite gedreht

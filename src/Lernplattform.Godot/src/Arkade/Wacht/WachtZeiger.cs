@@ -54,7 +54,7 @@ public sealed partial class WachtZeiger : Node
     public void Bilder(WachtZeichen z, float mass)
     {
         _mass = mass;
-        (_pfeil, _klinge) = (z.Bild("pfeil", mass), z.Bild("klinge", mass));
+        (_pfeil, _klinge) = (ImageTexture.CreateFromImage(z.Malen("pfeil", mass)), ImageTexture.CreateFromImage(z.Malen("klinge", mass)));
         Zeigen();
     }
 

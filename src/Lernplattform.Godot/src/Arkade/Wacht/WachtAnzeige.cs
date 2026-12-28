@@ -14,27 +14,101 @@ public sealed record WachtLage(WachtDungeon Dungeon, int Raum, IReadOnlySet<int>
 
 public sealed class WachtZeichen(string json)
 {
-    private readonly Dictionary<string, string> _quelle = JsonSerializer.Deserialize<Dictionary<string, string>>(json)!;
-    private readonly Dictionary<(string, float), ImageTexture> _fertig = [];
+    private const int Luft = 2;
 
-    public ImageTexture Bild(string name, float mass)
+    private readonly Dictionary<string, string> _quelle = JsonSerializer.Deserialize<Dictionary<string, string>>(json)!;
+    private readonly Dictionary<(string Name, float Mass), AtlasTexture> _fertig = [];
+    private Image _bild = null!;
+    private int _x, _y, _reihe;
+
+    /// <summary>Alle Bildchen der Anzeige in einem gemeinsamen Bild: so zeichnet Godot sie zusammen in einem Aufruf.</summary>
+    public ImageTexture Atlas { get; private set; } = null!;
+
+    /// <summary>Mitte des weissen Flecks im gemeinsamen Bild, in Anteilen: daraus werden einfarbige Flaechen.</summary>
+    public Vector2 Weiss { get; private set; }
+
+    /// <summary>Ein eigenes Bild, z. B. fuer den Mauszeiger.</summary>
+    public Image Malen(string name, float mass)
     {
-        if (_fertig.TryGetValue((name, mass), out var da)) { return da; }
         var b = new Image();
-        if (b.LoadSvgFromString(_quelle[name], mass) != Error.Ok) { throw new InvalidOperationException("Zeichnung nicht lesbar: " + name); }
-        return _fertig[(name, mass)] = ImageTexture.CreateFromImage(b);
+        if (b.LoadSvgFromString(_quelle[name], mass) != Error.Ok) { throw new InvalidOperationException("Zeichen nicht lesbar: " + name); }
+        b.Convert(Image.Format.Rgba8);
+        return b;
     }
 
-    /// <summary>Andere Fenstergroesse: die alten Bilder braucht niemand mehr.</summary>
-    public void Vergessen() => _fertig.Clear();
+    public AtlasTexture Bild(string name, float mass)
+    {
+        if (_fertig.TryGetValue((name, mass), out var da)) { return da; }
+        // nicht im Vorrat: dazulegen, solange Platz ist
+        using var b = Malen(name, mass);
+        Ablegen(name, mass, b);
+        Atlas.Update(_bild);
+        return _fertig[(name, mass)];
+    }
+
+    /// <summary>Wo ein Bildchen im gemeinsamen Bild liegt, in Bildpunkten.</summary>
+    public Rect2 Stelle(string name, float mass) => Bild(name, mass).Region;
+
+    private Vector2I Platz(Vector2I gross)
+    {
+        if (_x + gross.X + Luft > _bild.GetWidth()) { (_x, _y, _reihe) = (Luft, _y + _reihe + Luft, 0); }
+        var ort = new Vector2I(_x, _y);
+        (_x, _reihe) = (_x + gross.X + Luft, Math.Max(_reihe, gross.Y));
+        return ort;
+    }
+
+    private void Ablegen(string name, float mass, Image b)
+    {
+        var ort = Platz(b.GetSize());
+        if (ort.Y + b.GetHeight() > _bild.GetHeight()) { throw new InvalidOperationException($"Zeichen {name} mal {mass} passt nicht mehr ins gemeinsame Bild"); }
+        _bild.BlitRect(b, new Rect2I(Vector2I.Zero, b.GetSize()), ort);
+        _fertig[(name, mass)] = new AtlasTexture { Atlas = Atlas, Region = new Rect2(ort, b.GetSize()) };
+    }
+
+    /// <summary>Neue Fenstergroesse: alle Bildchen in den Groessen, in denen Leiste (1, halb) und Tafeln (0,5 bis 0,8) sie brauchen, neu malen.</summary>
+    public void Vorrat(float f)
+    {
+        _fertig.Clear();
+        var alle = _quelle.Keys.Where(n => n is not ("pfeil" or "klinge")).Select(n => (n, f))
+            .Concat(_quelle.Keys.Where(n => n.StartsWith("stein_", StringComparison.Ordinal) || n == "fassung").Select(n => (n, f * 0.6f)))
+            .Concat(from n in new[] { "maus_links", "maus_rechts" } from g in new[] { 0.5f, 0.55f, 0.8f } select (n, f * g))
+            .Concat(new[] { "schwert", "wirbel", "eisen", "laterne" }.Select(n => (n, f * 0.5f))).Distinct()
+            .Select(z => (Name: z.n, Mass: z.Item2, Bild: Malen(z.n, z.Item2))).OrderByDescending(z => z.Bild.GetHeight()).ToList();
+        // zwei Durchgaenge: erst zaehlen, wie hoch das gemeinsame Bild wird, dann ablegen; etwas Platz bleibt fuer Groessen ausserhalb des Vorrats
+        var breit = (int)Mathf.NearestPo2(Math.Max(512, alle.Max(z => z.Bild.GetWidth()) + (2 * Luft)));
+        _bild = Image.CreateEmpty(breit, 4, false, Image.Format.Rgba8);
+        void Vorn() => (_x, _y, _reihe) = (Luft + 8, Luft, 8);
+        Vorn();
+        foreach (var z in alle) { Platz(z.Bild.GetSize()); }
+        _bild = Image.CreateEmpty(breit, _y + _reihe + Luft + (int)(80 * MathF.Max(1, f)), false, Image.Format.Rgba8);
+        _bild.FillRect(new Rect2I(0, 0, 8, 8), Colors.White);
+        Weiss = new Vector2(4, 4) / _bild.GetSize();
+        Atlas = ImageTexture.CreateFromImage(_bild);
+        Vorn();
+        foreach (var z in alle) { Ablegen(z.Name, z.Mass, z.Bild); z.Bild.Dispose(); }
+        Atlas.Update(_bild);
+    }
 }
 
 /// <summary>Schriften des Pakets (Alegreya und Alegreya Sans, OFL).</summary>
 public sealed class WachtSchrift(string ordner)
 {
-    public Font Titel { get; } = GD.Load<Font>(ordner + "schrift/alegreya_fett.woff2");
-    public Font Text { get; } = GD.Load<Font>(ordner + "schrift/alegreya_sans.woff2");
-    public Font Fett { get; } = GD.Load<Font>(ordner + "schrift/alegreya_sans_fett.woff2");
+    public Font Titel { get; } = Laden(ordner + "schrift/alegreya_fett.woff2", true);
+    public Font Text { get; } = Laden(ordner + "schrift/alegreya_sans.woff2");
+    public Font Fett { get; } = Laden(ordner + "schrift/alegreya_sans_fett.woff2");
+
+    /// <summary>
+    /// Als Abstandsbild (MSDF): alle Schriftgroessen kommen aus einem Bild je Schrift, sonst waere jede Groesse ein eigener
+    /// Zeichenaufruf. Ab Groesse 65 legt Godot die Zeichen in Bilder von 1024 Bildpunkten statt 512: so passt jede Schrift ganz in eins.
+    /// Der schmale Rand und bei der Titelschrift verkleinerte Stufen halten sie sauber: sonst standen helle Punkte an den Fuessen der Buchstaben.
+    /// Die feine Textschrift bleibt ohne Stufen, sie wuerde damit blasser.
+    /// </summary>
+    private static FontFile Laden(string datei, bool stufen = false)
+    {
+        var f = GD.Load<FontFile>(datei);
+        if (!f.MultichannelSignedDistanceField) { (f.MsdfSize, f.MsdfPixelRange, f.GenerateMipmaps, f.MultichannelSignedDistanceField) = (72, 6, stufen, true); }
+        return f;
+    }
 }
 
 /// <summary>
@@ -102,8 +176,7 @@ public sealed partial class WachtAnzeige : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // liegt ueber dem ganzen Bild und laesst jeden Klick ans Spiel durch: darunter schluckte sonst eine Flaeche des Startprogramms die Klicks am oberen Rand
         MouseFilter = MouseFilterEnum.Pass;
-        AddChild(_leiste = new WachtLeiste { Zeichnen = LeisteZeichnen, MouseFilter = MouseFilterEnum.Ignore });
-        _leiste.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _z = new WachtFlaeche(zeichen);
         Runde(welt);
     }
 
@@ -116,7 +189,6 @@ public sealed partial class WachtAnzeige : Control
         // neuer Raum: noch keine Warnung, die Leiste ist voll zu sehen (ARK-63 Fund 6: vorher blieb sie so durchsichtig wie bei der letzten Warnung
         // im vorigen Raum, bis das Spiel wieder lief; in der Bossprobe blieb sie das fuer jedes folgende Bild)
         LeisteSicht = 1;
-        if (_leiste is not null) { _leiste.Modulate = Colors.White; }
         if (!AlteTafel) { QueueRedraw(); }
     }
 
@@ -161,7 +233,6 @@ public sealed partial class WachtAnzeige : Control
         // liegt eine Warnung unter der Leiste, wird sie schnell durchsichtig, damit man die Warnung ganz sieht (ARK-46 Fund 4)
         var soll2 = !AlteLeiste && WarnungIn?.Invoke(LeisteFlaeche) == true ? 0.15f : 1f;
         LeisteSicht = Mathf.MoveToward(LeisteSicht, soll2, zeit * 7);
-        if (_leiste is not null) { _leiste.Modulate = new Color(1, 1, 1, LeisteSicht); }
         QueueRedraw();
     }
 
@@ -192,19 +263,35 @@ public sealed partial class WachtAnzeige : Control
                 Pruefung.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: \"{text}\" ragt aus {t.Name} (Text {feld.Position.X:0}..{feld.End.X:0} x {feld.Position.Y:0}..{feld.End.Y:0}, Tafel {innen.Position.X:0}..{innen.End.X:0} x {innen.Position.Y:0}..{innen.End.Y:0})"));
             }
         }
-        DrawStringOutline(schrift, ort, text, fontSize: g, size: Math.Max(2, (int)(7 * _f)), modulate: Dunkel with { A = Dunkel.A * farbe.A });
-        DrawString(schrift, ort, text, fontSize: g, modulate: farbe);
+        // auf einer dunklen Tafel ist der dunkle Umriss nicht zu sehen und kostet nur einen Aufruf je Schrift
+        _z.Text(schrift, ort, text, g, farbe, _tafel is { Name: not "Bild" } ? 0 : Math.Max(2, (int)(7 * _f)), Dunkel with { A = Dunkel.A * farbe.A });
     }
 
-    private void Malen(CanvasItem z, string name, Vector2 ort, Color? farbe = null, float gross = 1) => z.DrawTextureRect(_zeichen.Bild(name, _f), new Rect2(ort, _zeichen.Bild(name, _f).GetSize() * gross), false, farbe);
+    private void Malen(WachtFlaeche z, string name, Vector2 ort, Color? farbe = null, float gross = 1)
+    {
+        var r = _zeichen.Stelle(name, _f);
+        z.Bild(r, new Rect2(ort, r.Size * gross), farbe ?? Colors.White);
+    }
+
+    private readonly List<Rect2> _belegt = [];
+
+    /// <summary>Kommt eine Tafel ueber etwas zu liegen, das schon da ist (Zahl, andere Tafel), beginnt eine neue Schicht, damit sie auch dessen Schrift verdeckt.</summary>
+    private void Belegen(Rect2 flaeche)
+    {
+        if (_belegt.Any(r => r.Intersects(flaeche))) { _z.Schicht(); _belegt.Clear(); }
+        _belegt.Add(flaeche);
+    }
 
     public override void _Draw()
     {
         if (_welt is null) { return; }
         var (b, h) = (Size.X, Size.Y);
+        _z.Beginnen(this);
+        _belegt.Clear();
         foreach (var z in _zahlen)
         {
             var p = _bildpunkt(z.Ort) - new Vector2(0, 46 * _f * MathF.Sqrt(z.Alter / 0.9f));
+            _belegt.Add(new Rect2(p - (new Vector2(60, 50) * _f), new Vector2(120, 70) * _f));
             Schreiben(_schrift.Fett, p, z.Text, 40, z.Farbe with { A = Math.Clamp((0.9f - z.Alter) * 4, 0, 1) }, HorizontalAlignment.Center);
         }
 
@@ -215,6 +302,7 @@ public sealed partial class WachtAnzeige : Control
         if (_welt.Finden(Gegner) is { } g)
         {
             Schreiben(_schrift.Titel, new Vector2(b / 2, 52 * _f), g.Boss ? _welt.Raum.Name : _t("aschling"), 30, g.Boss ? new Color("ff7a5a") : Knochen, HorizontalAlignment.Center);
+            Belegen(new Rect2((b / 2) - (250 * _f), 20 * _f, 500 * _f, 66 * _f));
             Balken(new Rect2((b / 2) - (250 * _f), 66 * _f, 500 * _f, 18 * _f), (float)g.Leben / g.Voll);
         }
         else if (_satzAlter < 4) { Schreiben(_schrift.Titel, new Vector2(b / 2, 60 * _f), _satz, 34, Knochen with { A = Math.Clamp(MathF.Min(_satzAlter * 3, 4 - _satzAlter), 0, 1) }, HorizontalAlignment.Center); }
@@ -223,8 +311,11 @@ public sealed partial class WachtAnzeige : Control
         if (Lage is { } l2 && Karte && (AlteKarte || TafelOffen?.Invoke() != true)) { KarteZeichnen(l2); }
         if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
-        // unten: die Leiste zeichnet sich selbst (eigene Ebene, damit sie durchsichtig werden kann, ARK-46 Fund 4)
-        _leiste?.QueueRedraw();
+        // unten: die Leiste, durchsichtig, wenn eine Warnung darunter liegt (ARK-46 Fund 4)
+        Belegen(LeisteFlaeche);
+        _z.Ton = new Color(1, 1, 1, LeisteSicht);
+        LeisteZeichnen(_z);
+        _z.Schicht();
     }
 
     /// <summary>Wo die Leiste unten das Bild verdeckt (Lampe, Lebensbalken, Felder), in Bildpunkten.</summary>
@@ -249,19 +340,19 @@ public sealed partial class WachtAnzeige : Control
     /// <summary>Wo die Karte beim letzten Zeichnen lag, in Bildpunkten; null = nicht gezeichnet.</summary>
     public Rect2? KarteFlaeche { get; private set; }
 
-    private WachtLeiste? _leiste;
+    private WachtFlaeche _z = null!;
 
     /// <summary>Unten: alles in den Einheiten der Skizze, Leiste 260 hoch.</summary>
-    private void LeisteZeichnen(CanvasItem z)
+    private void LeisteZeichnen(WachtFlaeche z)
     {
         if (_welt is null) { return; }
         var (b, h) = (Size.X, Size.Y);
         Vector2 P(float x, float y) => new((b / 2) + ((x - 960) * _f), h - ((260 - y) * _f));
         Malen(z, "leiste", P(420, 0));
         var leben = (float)_welt.Leben / _welt.LebenVoll;
-        var balken = _zeichen.Bild("leben", _f);
+        var balken = _zeichen.Stelle("leben", _f);
         z.DrawRect(new Rect2(P(493, 199), new Vector2(334 * _lebenSpur, 28) * _f), new Color(1, 0.86f, 0.70f, 0.55f));
-        z.DrawTextureRectRegion(balken, new Rect2(P(493, 199), new Vector2(334 * leben, 28) * _f), new Rect2(0, 0, balken.GetWidth() * leben, balken.GetHeight()), leben < 0.3f ? Colors.White.Lerp(new Color(1.6f, 1.2f, 1.2f), 0.5f + (0.5f * MathF.Sin(Time.GetTicksMsec() * 0.008f))) : Colors.White);
+        z.Bild(balken, new Rect2(P(493, 199), new Vector2(334 * leben, 28) * _f), leben < 0.3f ? Colors.White.Lerp(new Color(1.6f, 1.2f, 1.2f), 0.5f + (0.5f * MathF.Sin(Time.GetTicksMsec() * 0.008f))) : Colors.White, leben);
         Malen(z, "lampe", P(830, 0), _welt.Lebt ? null : new Color(0.35f, 0.35f, 0.40f));
         var voll = _welt.Z.Held.SeelenGrenze;
         for (var i = 0; i < voll; i++)
@@ -282,15 +373,15 @@ public sealed partial class WachtAnzeige : Control
     }
 
     /// <summary>Kleines Schild an der unteren rechten Ecke eines Feldes (Skizze 02, von Nico angenommen).</summary>
-    private void Taste(CanvasItem z, Vector2 ecke, (string Maus, string Text, bool Knopf) t)
+    private void Taste(WachtFlaeche z, Vector2 ecke, (string Maus, string Text, bool Knopf) t)
     {
         if (t.Maus.Length > 0)
         {
-            var bild = _zeichen.Bild(t.Maus, _f * 0.5f);
-            var r = new Rect2(ecke - bild.GetSize() + new Vector2(4, 0) * _f, bild.GetSize());
+            var bild = _zeichen.Stelle(t.Maus, _f * 0.5f);
+            var r = new Rect2(ecke - bild.Size + new Vector2(4, 0) * _f, bild.Size);
             z.DrawRect(r.Grow(3 * _f), new Color("f3ead8"));
             z.DrawRect(r.Grow(3 * _f), new Color("a9977a"), false, MathF.Max(1, 1.5f * _f));
-            z.DrawTextureRect(bild, r, false);
+            z.Bild(bild, r, Colors.White);
             return;
         }
         if (t.Text.Length == 0) { return; }
@@ -299,7 +390,7 @@ public sealed partial class WachtAnzeige : Control
         var kasten = new Rect2(ecke - new Vector2(breit - (4 * _f), 26 * _f), new Vector2(breit, 28 * _f));
         z.DrawRect(kasten, t.Knopf ? new Color("232a33") : new Color("f3ead8"));
         z.DrawRect(new Rect2(kasten.Position + new Vector2(0, kasten.Size.Y - (3 * _f)), new Vector2(kasten.Size.X, 3 * _f)), t.Knopf ? new Color("4a5562") : new Color("a9977a"));
-        z.DrawString(_schrift.Fett, new Vector2(kasten.Position.X + ((breit - _schrift.Fett.GetStringSize(t.Text, fontSize: g).X) / 2), kasten.Position.Y + (20 * _f)), t.Text, fontSize: g, modulate: t.Knopf ? Knochen : new Color("1c1712"));
+        z.Text(_schrift.Fett, new Vector2(kasten.Position.X + ((breit - _schrift.Fett.GetStringSize(t.Text, fontSize: g).X) / 2), kasten.Position.Y + (20 * _f)), t.Text, g, t.Knopf ? Knochen : new Color("1c1712"));
     }
 
     private static readonly Color Gold = new("f0b04c"), Matt = new("9a8f7c"), Feind = new("e0523a"), Tuerkis = new("5fd3c3"), Grund = new(0.03f, 0.035f, 0.05f, 0.82f);
@@ -307,8 +398,7 @@ public sealed partial class WachtAnzeige : Control
     private void Raute(Vector2 m, float r, Color farbe, bool voll)
     {
         Vector2[] p = [m + new Vector2(0, -r), m + new Vector2(r, 0), m + new Vector2(0, r), m + new Vector2(-r, 0)];
-        if (voll) { DrawColoredPolygon(p, farbe); }
-        DrawPolyline([.. p, p[0]], farbe, MathF.Max(1, 1.6f * _f), true);
+        _z.Vieleck(p, farbe, voll, MathF.Max(1, 1.6f * _f));
     }
 
     /// <summary>Erste Zeile der Ortstafel und Boss des Abschnitts, wie sie fuer diese Lage stehen muessen.</summary>
@@ -324,7 +414,8 @@ public sealed partial class WachtAnzeige : Control
         var breit = AlteBreiten ? 560 : MathF.Max(560, MathF.Max(MathF.Max(30 + Breite(_schrift.Titel, oben, 30), 30 + Breite(_schrift.Text, raum, 21)), 396 + Breite(_schrift.Titel, WachtGenerator.Bosse[d.Abschnitt], 24)) + 30);
         var rahmen = new Rect2(Vector2.Zero, new Vector2(breit, 172) * _f);
         _tafel = ("Ortstafel", rahmen);
-        DrawRect(rahmen, Grund);
+        Belegen(rahmen);
+        _z.DrawRect(rahmen, Grund);
         Schreiben(_schrift.Titel, new Vector2(30, 44) * _f, oben, 30, Knochen);
         GezeichneterOrt = OrtSoll(l);
         Schreiben(_schrift.Text, new Vector2(30, 76) * _f, raum, 21, Matt);
@@ -333,14 +424,14 @@ public sealed partial class WachtAnzeige : Control
             var nr = i + 1;
             Raute(new Vector2(42 + (i * 31), 108) * _f, 10.5f * _f, nr <= d.Nummer ? Gold : Matt with { A = 0.7f }, nr < d.Nummer);
         }
-        DrawCircle(new Vector2(372, 108) * _f, 13 * _f, Feind, false, MathF.Max(1, 2 * _f), true);
-        DrawCircle(new Vector2(368, 106) * _f, 2.5f * _f, Feind, true, -1, true);
-        DrawCircle(new Vector2(376, 106) * _f, 2.5f * _f, Feind, true, -1, true);
-        DrawLine(new Vector2(367, 113) * _f, new Vector2(377, 113) * _f, Feind, MathF.Max(1, 1.5f * _f), true);
+        _z.DrawCircle(new Vector2(372, 108) * _f, 13 * _f, Feind, false, MathF.Max(1, 2 * _f), true);
+        _z.DrawCircle(new Vector2(368, 106) * _f, 2.5f * _f, Feind, true, -1, true);
+        _z.DrawCircle(new Vector2(376, 106) * _f, 2.5f * _f, Feind, true, -1, true);
+        _z.DrawLine(new Vector2(367, 113) * _f, new Vector2(377, 113) * _f, Feind, MathF.Max(1, 1.5f * _f), true);
         Schreiben(_schrift.Titel, new Vector2(396, 117) * _f, WachtGenerator.Bosse[d.Abschnitt], 24, Feind);
         Schreiben(_schrift.Text, new Vector2(30, 152) * _f, _t("schwierigkeit"), 18, Knochen);
         var punkte = (int)MathF.Ceiling(d.Schwierigkeit / 3f);
-        for (var i = 0; i < 10; i++) { DrawCircle(new Vector2(142 + (i * 13), 146) * _f, 4 * _f, i < punkte ? Gold : Matt with { A = 0.5f }, true, -1, true); }
+        for (var i = 0; i < 10; i++) { _z.DrawCircle(new Vector2(142 + (i * 13), 146) * _f, 4 * _f, i < punkte ? Gold : Matt with { A = 0.5f }, true, -1, true); }
         Schreiben(_schrift.Text, new Vector2(282, 152) * _f, string.Format(CultureInfo.InvariantCulture, _t("stufe"), d.Schwierigkeit), 18, Matt);
         _tafel = null;
     }
@@ -363,15 +454,16 @@ public sealed partial class WachtAnzeige : Control
         var o = new Vector2(KarteMitte ? ((Size.X / _f) - breit) / 2 : (Size.X / _f) - breit - 40, 200);
         _tafel = ("Karte", new Rect2(o * _f, new Vector2(breit, hoch) * _f));
         KarteFlaeche = _tafel.Value.Rahmen;
-        DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));
-        DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color("8a6630"), false, MathF.Max(1, 2 * _f));
+        Belegen(_tafel.Value.Rahmen);
+        _z.DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));
+        _z.DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color("8a6630"), false, MathF.Max(1, 2 * _f));
         Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, kartentitel, 26, Knochen);
         // Norden oben: Y waechst nach oben, also von unten zeichnen
         Vector2 M(int r) => o + new Vector2(30 + ((d.Lage[r].X - minX) * Abst) + (Feld / 2), 70 + ((maxY - d.Lage[r].Y) * Abst) + (Feld / 2));
         bool Bekannt(int r) => l.Besucht.Contains(r) || d.Raeume[r].Tueren.Any(t => t.Ziel >= 0 && l.Besucht.Contains(t.Ziel));
         for (var r = 0; r < d.Raeume.Count; r++)
         {
-            foreach (var t in d.Raeume[r].Tueren.Where(t => t.Ziel > r && Bekannt(r) && Bekannt(t.Ziel))) { DrawLine(M(r) * _f, M(t.Ziel) * _f, Matt, MathF.Max(1, 3 * _f)); }
+            foreach (var t in d.Raeume[r].Tueren.Where(t => t.Ziel > r && Bekannt(r) && Bekannt(t.Ziel))) { _z.DrawLine(M(r) * _f, M(t.Ziel) * _f, Matt, MathF.Max(1, 3 * _f)); }
         }
         for (var r = 0; r < d.Raeume.Count; r++)
         {
@@ -379,26 +471,26 @@ public sealed partial class WachtAnzeige : Control
             var neben = !d.Hauptweg.Contains(r);
             var rect = new Rect2((M(r) - new Vector2(Feld / 2, Feld / 2)) * _f, new Vector2(Feld, Feld) * _f);
             var rand = r == l.Raum ? Gold : neben ? Tuerkis : new Color("c9c0ae");
-            DrawRect(rect, l.Besucht.Contains(r) ? new Color(0.13f, 0.14f, 0.17f) : new Color(0.05f, 0.06f, 0.08f));
-            if (l.Besucht.Contains(r)) { DrawRect(rect, rand, false, MathF.Max(1, 2.5f * _f)); }
+            _z.DrawRect(rect, l.Besucht.Contains(r) ? new Color(0.13f, 0.14f, 0.17f) : new Color(0.05f, 0.06f, 0.08f));
+            if (l.Besucht.Contains(r)) { _z.DrawRect(rect, rand, false, MathF.Max(1, 2.5f * _f)); }
             else { Gestrichelt(rect, rand); }
             var m = M(r) * _f;
-            if (r == l.Raum) { DrawCircle(m, 7 * _f, Gold, true, -1, true); }
-            else if (l.Gegner.TryGetValue(r, out var n) && n > 0) { DrawCircle(m, 6 * _f, Feind, true, -1, true); }
+            if (r == l.Raum) { _z.DrawCircle(m, 7 * _f, Gold, true, -1, true); }
+            else if (l.Gegner.TryGetValue(r, out var n) && n > 0) { _z.DrawCircle(m, 6 * _f, Feind, true, -1, true); }
             if (d.Raeume[r].Art == WachtRaumArt.Treppe) { Treppe(m); }
-            if (d.Raeume[r].Art == WachtRaumArt.Boss) { DrawCircle(m + (new Vector2(14, -14) * _f), 7 * _f, Feind, false, MathF.Max(1, 2 * _f), true); }
+            if (d.Raeume[r].Art == WachtRaumArt.Boss) { _z.DrawCircle(m + (new Vector2(14, -14) * _f), 7 * _f, Feind, false, MathF.Max(1, 2 * _f), true); }
         }
         // Legende: jedes Zeichen der Karte
         var y = o.Y + 70 + ((maxY + 1) * Abst) + 12;
         var zeilen = new (Action<Vector2> Zeichen, string Text)[]
         {
-            (p => { DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), Gold, false, 2 * _f); DrawCircle(p, 4 * _f, Gold, true, -1, true); }, _t("legende_du")),
-            (p => DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), new Color("c9c0ae"), false, 2 * _f), _t("legende_betreten")),
+            (p => { _z.DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), Gold, false, 2 * _f); _z.DrawCircle(p, 4 * _f, Gold, true, -1, true); }, _t("legende_du")),
+            (p => _z.DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), new Color("c9c0ae"), false, 2 * _f), _t("legende_betreten")),
             (p => Gestrichelt(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), new Color("c9c0ae")), _t("legende_offen")),
-            (p => DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), Tuerkis, false, 2 * _f), _t("legende_neben")),
-            (p => DrawCircle(p, 5 * _f, Feind, true, -1, true), _t("legende_gegner")),
+            (p => _z.DrawRect(new Rect2(p - new Vector2(9, 9) * _f, new Vector2(18, 18) * _f), Tuerkis, false, 2 * _f), _t("legende_neben")),
+            (p => _z.DrawCircle(p, 5 * _f, Feind, true, -1, true), _t("legende_gegner")),
             (Treppe, _t("legende_treppe")),
-            (p => DrawCircle(p, 7 * _f, Feind, false, 2 * _f, true), _t("legende_boss")),
+            (p => _z.DrawCircle(p, 7 * _f, Feind, false, 2 * _f, true), _t("legende_boss")),
         };
         for (var i = 0; i < zeilen.Length; i++)
         {
@@ -413,12 +505,12 @@ public sealed partial class WachtAnzeige : Control
     {
         var dick = MathF.Max(1, 2 * _f);
         Vector2[] e = [r.Position, r.Position + new Vector2(r.Size.X, 0), r.End, r.Position + new Vector2(0, r.Size.Y)];
-        for (var k = 0; k < 4; k++) { DrawDashedLine(e[k], e[(k + 1) % 4], farbe, dick, 5 * _f); }
+        for (var k = 0; k < 4; k++) { _z.DrawDashedLine(e[k], e[(k + 1) % 4], farbe, dick, 5 * _f); }
     }
 
     private void Treppe(Vector2 m)
     {
-        for (var k = 0; k < 3; k++) { DrawLine(m + (new Vector2(-8 + (k * 5), 6 - (k * 5)) * _f), m + (new Vector2(-3 + (k * 5), 6 - (k * 5)) * _f), Tuerkis, MathF.Max(1, 2 * _f)); DrawLine(m + (new Vector2(-3 + (k * 5), 6 - (k * 5)) * _f), m + (new Vector2(-3 + (k * 5), 1 - (k * 5)) * _f), Tuerkis, MathF.Max(1, 2 * _f)); }
+        for (var k = 0; k < 3; k++) { _z.DrawLine(m + (new Vector2(-8 + (k * 5), 6 - (k * 5)) * _f), m + (new Vector2(-3 + (k * 5), 6 - (k * 5)) * _f), Tuerkis, MathF.Max(1, 2 * _f)); _z.DrawLine(m + (new Vector2(-3 + (k * 5), 6 - (k * 5)) * _f), m + (new Vector2(-3 + (k * 5), 1 - (k * 5)) * _f), Tuerkis, MathF.Max(1, 2 * _f)); }
     }
 
     private void Titeltafel(WachtLage l)
@@ -432,8 +524,9 @@ public sealed partial class WachtAnzeige : Control
         var breit = AlteBreiten ? 580 : MathF.Max(580, MathF.Max(Breite(_schrift.Titel, titel, 38), Breite(_schrift.Text, unter, 21)) + 64);
         var r = new Rect2(new Vector2((b / 2) - (breit / 2), h - 450) * _f, new Vector2(breit, 118) * _f);
         _tafel = ("Titeltafel", r);
-        DrawRect(r, new Color(0.03f, 0.035f, 0.05f, 0.92f * a));
-        DrawRect(r, new Color(0.54f, 0.4f, 0.19f, a), false, MathF.Max(1, 2 * _f));
+        Belegen(r);
+        _z.DrawRect(r, new Color(0.03f, 0.035f, 0.05f, 0.92f * a));
+        _z.DrawRect(r, new Color(0.54f, 0.4f, 0.19f, a), false, MathF.Max(1, 2 * _f));
         Schreiben(_schrift.Titel, new Vector2(b / 2, h - 386) * _f, titel, 38, Knochen with { A = a }, HorizontalAlignment.Center);
         Schreiben(_schrift.Text, new Vector2(b / 2, h - 352) * _f, unter, 21, Matt with { A = a }, HorizontalAlignment.Center);
         _tafel = null;
@@ -441,8 +534,8 @@ public sealed partial class WachtAnzeige : Control
 
     private void Balken(Rect2 r, float anteil)
     {
-        DrawRect(r, new Color("0a0d12"));
-        DrawRect(new Rect2(r.Position, new Vector2(r.Size.X * anteil, r.Size.Y)), new Color("d8452c"));
-        DrawRect(r, new Color("8a6630"), false, MathF.Max(1, 2 * _f));
+        _z.DrawRect(r, new Color("0a0d12"));
+        _z.DrawRect(new Rect2(r.Position, new Vector2(r.Size.X * anteil, r.Size.Y)), new Color("d8452c"));
+        _z.DrawRect(r, new Color("8a6630"), false, MathF.Max(1, 2 * _f));
     }
 }

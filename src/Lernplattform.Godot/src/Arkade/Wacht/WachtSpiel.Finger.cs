@@ -71,7 +71,7 @@ public sealed partial class WachtSpiel
     /// </summary>
     private void FingerZeigen()
     {
-        var an = _laeuft && !_ende && Finger;
+        var an = (_laeuft || _zaehlt) && !_ende && Finger;
         _sticks.An = an;
         if (_knoepfe.An != an) { _knoepfe.An = an; }
         _anzeige.KarteMitte = Finger;

@@ -457,7 +457,7 @@ public sealed partial class WachtSpiel
             RaumBetreten(0, 0);
             await Bilderlang(5);
             // die Tafeln liegen ueber dem Spiel: das Bild dahinter muss fuer sie nicht neu gezeichnet werden
-            _fenster.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+            _ohneHalle = true;
             // die beiden Figuren der Wahl vom Start sind weg, sonst zeichnete Godot sie weiter mit
             Frisch();
             // --wacht-knopfteil tafeln|tasche|spiel: nur dieser Teil, damit die drei nebeneinander laufen koennen

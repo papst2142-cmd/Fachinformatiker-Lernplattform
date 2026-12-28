@@ -36,7 +36,7 @@ public sealed partial class WachtTafel : Control
 
     public void Beginnen(WachtZeichen zeichen, WachtSchrift schrift)
     {
-        (_zeichen, _schrift) = (zeichen, schrift);
+        (_zeichen, _schrift, _flaeche) = (zeichen, schrift, new WachtFlaeche(zeichen));
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
@@ -81,16 +81,17 @@ public sealed partial class WachtTafel : Control
     {
         foreach (var k in GetChildren()) { RemoveChild(k); k.QueueFree(); }
         Erster = null;
+        _kaesten.Clear();
+        _gehoert.Clear();
+        QueueRedraw();
     }
 
     private int G(float x) => (int)MathF.Round(x * _f);
 
-    private StyleBoxFlat Kasten(Color farbe, Color rand, float dick, float innenX, float innenY, float rund = 0)
+    private StyleBoxEmpty Kasten(Color farbe, Color rand, float dick, float innenX, float innenY, float rund = 0)
     {
-        var s = new StyleBoxFlat { BgColor = farbe, BorderColor = rand, ContentMarginLeft = G(innenX), ContentMarginRight = G(innenX), ContentMarginTop = G(innenY), ContentMarginBottom = G(innenY), AntiAliasing = rund > 0 };
-        s.SetBorderWidthAll(dick <= 0 ? 0 : Math.Max(1, G(dick)));
-        (s.CornerRadiusTopLeft, s.CornerRadiusTopRight) = (G(rund), G(rund));
-        return s;
+        var rand0 = dick <= 0 ? 0 : Math.Max(1, G(dick));
+        return Kasten(new WachtKasten(farbe, rand, rand0, rand0, G(rund), 0), innenX, innenY);
     }
 
     private Label Text(string text, Font schrift, float groesse, Color farbe)
@@ -114,7 +115,7 @@ public sealed partial class WachtTafel : Control
     {
         Leeren();
         Visible = true;
-        var schleier = new ColorRect { Color = new Color(0.015f, 0.02f, 0.03f, 0.55f), MouseFilter = MouseFilterEnum.Ignore };
+        var schleier = Farbflaeche(new Color(0.015f, 0.02f, 0.03f, 0.55f));
         schleier.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(schleier);
         var mitte = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -130,6 +131,13 @@ public sealed partial class WachtTafel : Control
         var v = Abstand(new VBoxContainer(), "separation", G(18));
         innen.AddChild(v);
         return v;
+    }
+
+    private Panel Strich()
+    {
+        var p = Farbflaeche(new Color("4a3a22"));
+        p.CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0);
+        return p;
     }
 
     private Button Knopf(string text, Action tun, bool gold)
@@ -169,9 +177,7 @@ public sealed partial class WachtTafel : Control
     private Label Kappe(string text, float groesse, bool controller = false)
     {
         var taste = Text(text, _schrift.Fett, groesse - 4, controller ? Knochen : new Color("1c1712"));
-        var s = Kasten(controller ? new Color("232a33") : new Color("f3ead8"), controller ? new Color("4a5562") : new Color("a9977a"), controller ? 1 : 0, 10, 2);
-        s.SetCornerRadiusAll(G(6));
-        if (!controller) { s.BorderWidthBottom = Math.Max(1, G(3)); }
+        var s = Kasten(new WachtKasten(controller ? new Color("232a33") : new Color("f3ead8"), controller ? new Color("4a5562") : new Color("a9977a"), controller ? Math.Max(1, G(1)) : 0, Math.Max(1, G(controller ? 1 : 3)), G(6), G(6)), 10, 2);
         taste.AddThemeStyleboxOverride("normal", s);
         (taste.SizeFlagsVertical, taste.SizeFlagsHorizontal) = (SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         return taste;
@@ -265,7 +271,7 @@ public sealed partial class WachtTafel : Control
             var links = Abstand(new VBoxContainer(), "separation", G(16));
             foreach (var (text, tun) in knoepfe()) { links.AddChild(Knopf(text, tun, false)); }
             h.AddChild(links);
-            h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
+            h.AddChild(Strich());
             var rechts = Abstand(new VBoxContainer(), "separation", G(12));
             rechts.AddChild(Text(steuerung, _schrift.Titel, 32, Knochen));
             var g = Steuerung(zeilen(), 23, true);
@@ -348,7 +354,8 @@ public sealed partial class WachtTafel : Control
                     k.AddThemeStyleboxOverride(zustand, Kasten(new Color("0e141c"), new Color(rand), zustand is "pressed" or "hover_pressed" ? 4 : 2, 8, 8));
                 }
                 var innen = Abstand(new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore }, "separation", G(4));
-                innen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                // innerhalb des Rahmens, sonst deckt das Bild dessen obere Kante zu
+                innen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, G(4));
                 innen.AddChild(new TextureRect { Texture = wahl[i].Bild, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
                 var name = Text(wahl[i].Name, _schrift.Titel, 36, i == gewaehlt ? Gold : Knochen);
                 name.HorizontalAlignment = HorizontalAlignment.Center;

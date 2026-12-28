@@ -62,6 +62,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-kulissenprobe") is { } kulisse) { Kulissenprobe(kulisse); }
         if (Angabe("--wacht-standprobe") is { } stand) { Standprobe(stand); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
+        if (Angabe("--wacht-zaehlprobe") is { } gezaehlt) { Zaehlprobe(gezaehlt, Angabe("--wacht-zaehlbilder")); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");

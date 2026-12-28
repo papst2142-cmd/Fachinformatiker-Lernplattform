@@ -48,23 +48,28 @@ public sealed partial class WachtTafel
     /// <summary>Welches Kaestchen gerade gewaehlt ist (Maus darueber oder Controller).</summary>
     public string Fokus => _fokus;
 
-    private StyleBoxFlat Feld(Color grund, Color rand, float dick) => Kasten(grund, rand, dick, 4, 4);
+    private StyleBoxEmpty Feld(Color grund, Color rand, float dick) => Kasten(grund, rand, dick, 4, 4);
 
     /// <summary>Ein Kaestchen: Bild, kleine Zahl darunter, Klick und Rechtsklick (Controller A und Y, Taste Entf).</summary>
     private Button Kaestchen(Dictionary<string, Button> alle, string schluessel, Texture2D? bild, string unten, Wert wert, Action<Wert> zeigen, Action? links, Action? rechts, float groesse = 84, bool hell = false)
     {
         var k = new Button
         {
-            Icon = bild, ExpandIcon = true, IconAlignment = HorizontalAlignment.Center, VerticalIconAlignment = VerticalAlignment.Top, Text = unten, ClipText = true,
+            Icon = bild, ExpandIcon = true, IconAlignment = HorizontalAlignment.Center, VerticalIconAlignment = VerticalAlignment.Top,
             CustomMinimumSize = new Vector2(G(groesse), G(groesse)), Size = new Vector2(G(groesse), G(groesse)), MouseDefaultCursorShape = CursorShape.Arrow,
         };
-        k.AddThemeFontOverride("font", _schrift.Fett);
-        k.AddThemeFontSizeOverride("font_size", Math.Max(9, G(groesse > 60 ? 17 : 13)));
+        // die Schrift liegt fuer sich, damit alle Bilder der Tasche hintereinander kommen
+        if (unten.Length > 0)
+        {
+            var l = Text(unten, _schrift.Fett, groesse > 60 ? 17 : 13, Knochen);
+            (l.HorizontalAlignment, l.VerticalAlignment, l.TextOverrunBehavior, l.MouseFilter) = (HorizontalAlignment.Center, bild is null ? VerticalAlignment.Center : VerticalAlignment.Bottom, TextServer.OverrunBehavior.TrimChar, MouseFilterEnum.Ignore);
+            l.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: G(4));
+            k.AddChild(l);
+        }
         k.AddThemeConstantOverride("icon_max_width", G(groesse * 0.62f));
         var grund = hell ? new Color("2a2418") : new Color("121820");
         k.AddThemeStyleboxOverride("normal", Feld(grund, hell ? Gold : new Color("6d5630"), 2));
         foreach (var z in new[] { "hover", "focus", "pressed", "hover_pressed" }) { k.AddThemeStyleboxOverride(z, Feld(new Color("1f2a38"), Gold, 3)); }
-        foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" }) { k.AddThemeColorOverride(n, Knochen); }
         k.MouseEntered += () => k.GrabFocus();
         wert = wert with { TunLinks = links, TunRechts = rechts };
         k.FocusEntered += () => { _fokus = schluessel; zeigen(wert); };
@@ -180,7 +185,10 @@ public sealed partial class WachtTafel
 
             // links: die Figur mit ihren Plaetzen
             var figur = new Control { CustomMinimumSize = new Vector2(G(360), G(400)) };
-            figur.AddChild(new TextureRect { Texture = _zeichen.Bild("figur", _f), Position = new Vector2(G(80), G(50)), MouseFilter = MouseFilterEnum.Ignore });
+            // die Umrissfigur liegt unter den Kaestchen, darum kommt sie mit in deren Netz
+            var umriss = new Control { Position = new Vector2(G(80), G(50)), Size = _zeichen.Bild("figur", _f).GetSize(), MouseFilter = MouseFilterEnum.Ignore };
+            _grundbild = (umriss.GetInstanceId(), "figur");
+            figur.AddChild(umriss);
             void Platz(WachtPlatz p, float x, float y)
             {
                 var name = t("platz_" + p.ToString().ToLowerInvariant());
@@ -307,7 +315,7 @@ public sealed partial class WachtTafel
                 mitte.AddChild(l);
             }
             h.AddChild(mitte);
-            h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
+            h.AddChild(Strich());
             h.AddChild(info);
 
             var zurueck = Knopf(t("zurueck"), zu, true);
