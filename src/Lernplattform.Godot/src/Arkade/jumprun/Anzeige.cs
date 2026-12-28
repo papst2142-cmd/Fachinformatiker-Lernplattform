@@ -269,6 +269,24 @@ internal sealed partial class Anzeige : CanvasLayer
         Input.ParseInputEvent(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
     }
 
+    /// <summary>Levelauswahl: Knoepfe, deren Schrift breiter ist als der Knopf (sie waere dort abgeschnitten).</summary>
+    public IEnumerable<string> Abgeschnitten => _welche != Welche.Auswahl ? [] : _liste.GetChildren().OfType<Button>()
+        .Where(b => Breite(b, b.GetThemeFontSize("font_size")) > Platz(b)).Select(b => b.Text.Split('\n')[0]);
+
+    private static float Breite(Button b, int schrift) => b.GetThemeFont("font").GetMultilineStringSize(b.Text, HorizontalAlignment.Left, -1, schrift).X;
+
+    private static float Platz(Button b) => b.Size.X - b.GetThemeStylebox("normal").GetMinimumSize().X;
+
+    /// <summary>Die Knoepfe der Levelauswahl sind alle gleich breit; ein langer Name („4-Bonus Weltraumspaziergang“) wird kleiner geschrieben statt abgeschnitten.</summary>
+    private static int Passend(Button b, int schrift)
+    {
+        while (!OhneVorrat && schrift > 9 && Platz(b) > 0 && Breite(b, schrift) > Platz(b))
+        {
+            schrift--;
+        }
+        return schrift;
+    }
+
     /// <summary>Levelauswahl: leer, wenn der Text oben zum markierten Knopf gehoert (oder noch keiner gewaehlt ist), sonst was nicht passt.</summary>
     public string AuswahlFehler => _welche != Welche.Auswahl ? ""
         : _mausAuf is { } maus && GetViewport().GuiGetFocusOwner() != maus ? $"Maus auf {maus.Text.Split('\n')[0]}, Rahmen auf {(GetViewport().GuiGetFocusOwner() as Button)?.Text.Split('\n')[0] ?? "nichts"}"
@@ -670,7 +688,7 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
             foreach (var c in new Control[] { _tafelText, _buchText, _bestenText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
             {
-                c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
+                c.AddThemeFontSizeOverride("font_size", c.GetParent() == _liste ? Passend((Button)c, Groesse(17)) : Groesse(22));
             }
             // ARK-59: einmal je Fenster (und wenn sich Breite oder Schrift aendern) die Hoehe fuer den laengsten Inhalt, nie beim Ueberfahren
             var stand = (_welche, tafel, Groesse(22), _titelVorrat.Length, _textVorrat.Length);

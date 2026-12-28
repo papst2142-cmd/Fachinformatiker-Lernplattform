@@ -16,7 +16,9 @@ public sealed partial class Neustart
     private async void Fensterprobe(string ordner, bool alt)
     {
         Anzeige.OhneVorrat = alt;
-        var (fehlerhaft, schritte, auswahl) = (new List<string>(), 0, 0);
+        // --nur Levelauswahl,Ziel: nur diese Fenster, damit sich die lange Probe in Teile zerlegen laesst
+        string[] nur = [.. OS.GetCmdlineUserArgs().SkipWhile(a => a != "--nur").Skip(1).Take(1).SelectMany(a => a.Split(','))];
+        var (fehlerhaft, schritte, auswahl, abgeschnitten) = (new List<string>(), 0, 0, 0);
         async Task Warten()
         {
             for (var i = 0; i < 4; i++)
@@ -26,6 +28,10 @@ public sealed partial class Neustart
         }
         async Task Fenster(string name, IEnumerable<(string Fassung, Action Oeffnen)> fassungen)
         {
+            if (nur.Length > 0 && !nur.Contains(name))
+            {
+                return;
+            }
             Rect2? erstes = null;
             var (kurz, lang, abweichung) = (int.MaxValue, -1, "");
             async Task Messen(string was)
@@ -45,6 +51,11 @@ public sealed partial class Neustart
                     // ARK-64: Text oben und gelber Rahmen gehoeren zu zwei verschiedenen Leveln
                     auswahl++;
                     GD.Print($"FEHLER Auswahl {name} | {was}: {falsch}");
+                }
+                if (_anzeige.Abgeschnitten.FirstOrDefault() is { } schmal)
+                {
+                    abgeschnitten++;
+                    GD.Print($"FEHLER Auswahl {name} | {was}: „{schmal}“ ist breiter als sein Knopf");
                 }
                 if (ordner.Length > 0 && (laenge < kurz || laenge > lang))
                 {
@@ -130,6 +141,7 @@ public sealed partial class Neustart
             ("vor dem Finale", () => _anzeige.Buch(_reihe, leer, _alle, _woerter, 0, Listen()))]);
         await Fenster("Nachwort", [("Nachwort", () => _anzeige.Nachwort(_woerter.Nachwort, () => { }))]);
         GD.Print($"AUSWAHLPROBE {(auswahl == 0 ? "gut" : "FEHLER")}: in {auswahl} Zustaenden gehoerte der Text oben nicht zum markierten Level");
+        GD.Print($"KNOPFTEXT {(abgeschnitten == 0 ? "gut" : "FEHLER")}: in {abgeschnitten} Zustaenden der Levelauswahl war ein Name breiter als sein Knopf");
         GD.Print($"FENSTERPROBE {(alt ? "Gegenprobe alte Fassung" : "neue Fassung")}: {schritte} Messungen, " + (fehlerhaft.Count == 0 ? "alle Fenster fest" : $"FEHLER in {string.Join(", ", fehlerhaft)}"));
         ArkadeEnde.Beenden(GetTree());
     }
