@@ -181,6 +181,7 @@ public partial class Drachen : ArkadeSpiel
             }
         }
         (Feld, _bild, _insel, Sim) = (null, null, null, null);
+        Meldung = ("", 0);   // eine Meldung gehoert zu ihrem Feld; auf der Missionskarte liefe sie in die Tafel rechts
         Anzeige.Knoepfe.Clear();   // die der alten Seite duerfen bis zum naechsten Malen keinen Druck mehr nehmen
     }
 

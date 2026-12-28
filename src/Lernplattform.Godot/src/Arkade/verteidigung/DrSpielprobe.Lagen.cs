@@ -104,7 +104,7 @@ public sealed partial class DrSpielprobe
             new("Menü", () => { Laeuft(); _s.Ausloesen("menue"); }, () => _s.Seite == DrSeite.Menue),
             new("Bedienung aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("bedienung"); }, () => _s.Seite == DrSeite.Bedienung && _s.Sim is not null),
             new("Chronik aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("chronik"); }, () => _s.Seite == DrSeite.Chronik && _s.Sim is not null),
-            new("Karte, Mission frei", () => { Karte(); Punkt("wilds_1"); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission == "wilds_1"),
+            new("Karte, Mission frei", () => { Karte(); Punkt("wilds_1"); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission == "wilds_1" && _s.Meldung.Noch <= 0),
             new("Karte, Prolog", () => { Karte(); Punkt("prolog"); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission == "prolog"),
             new("Karte, kommt später", () => { Karte(); Punkt("", 20); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission.Length == 0),
             new("Bedienung", () => { Karte(); _s.Ausloesen("bedienung"); }, () => _s.Seite == DrSeite.Bedienung && _s.Sim is null),
