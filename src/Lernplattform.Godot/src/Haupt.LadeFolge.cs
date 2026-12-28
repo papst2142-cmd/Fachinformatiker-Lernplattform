@@ -16,7 +16,8 @@ public partial class Haupt
     private int _ladeGesperrt;
 
     /// <summary>Gegenprobe der Emulator-Probe: <c>--ladefolge-alt</c> nimmt den Weg bis A 1.58.3 (fertig, sobald die Stadt da ist).</summary>
-    private bool LadefolgeAlt => Arg("--ladefolge-alt");
+    // GU-45cp Frage 2 a: am Handy kommt der Schalter im Start-Zusatz ee_args (ProbeArg), nicht auf der Befehlszeile
+    private bool LadefolgeAlt => ProbeArg("--ladefolge-alt");
 
     /// <summary>Je Bild: true, sobald alles geladen ist (danach immer true).</summary>
     private bool LadenFertig()
@@ -48,6 +49,7 @@ public partial class Haupt
         if (fertig)
         {
             _ladeFertig = true;
+            LeistenPruefen("stadt");   // GU-45cp Frage 1 a
             StartAbschnitt("fertig geladen");
             // die erwartete Ladezeit des naechsten Starts misst bis hierher (der Ring des Startbilds laeuft bis hierher)
             LadezeitMerken();

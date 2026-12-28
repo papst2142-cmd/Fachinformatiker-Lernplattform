@@ -649,6 +649,7 @@ public partial class Haupt
         else if (what == NotificationApplicationFocusIn)
         {
             _padFokusWeg = false;
+            LeistenPruefen("fokus");   // GU-45cp Frage 1 a: zurueck im Vordergrund (z. B. nach den Benachrichtigungen)
         }
         else if (what == NotificationApplicationFocusOut)
         {

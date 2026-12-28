@@ -84,6 +84,10 @@ public partial class Haupt : StadtBild
         Laden();
         // A 1.58.4 (P12-863 Punkt 2): den Spielstand gleich neben der Stadt oeffnen; das Startbild wartet auf beide (LadeFolge)
         SpielKernStarten();
+        // Weisung GU-45cp Frage 2 a: Beginn der Ladefolge dieser Stadt (Grenze der Bildfolge in werkzeuge/godot/ladefolge.py; frueher die
+        // Zeile "LPSPIEL spiel_start" des eigenen Prozesses ":spiel"), Frage 1 a: Systemleisten beim Startbild
+        GD.Print($"LADEFOLGE spiel_start ms={Time.GetTicksMsec()} uhr={DateTime.UtcNow:HH:mm:ss.fff} runde={StadtImProzess.Runden} pid={OS.GetProcessId()}");
+        LeistenStart();
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
     }
 
