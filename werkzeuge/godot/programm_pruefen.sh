@@ -20,7 +20,9 @@ case "$teil" in
     test -f "$pub/$starter" || { echo "FEHLER: Starter $starter fehlt"; exit 1; }
     test -f "$pub/$spiel" || { echo "FEHLER: Godot-Programm $spiel fehlt neben dem Starter"; exit 1; }
     test -d "$pub/$daten" || { echo "FEHLER: $daten fehlt neben dem Starter"; exit 1; }
-    test ! -e "$pub/spiel" || { echo "FEHLER: alter Ordner spiel/ (App mit eingebautem Spiel) im Paket"; exit 1; }
+    # Meldung GU-122 (Lauf 52290063187): nicht "test -e": die Windows-Shell (MSYS) findet "spiel" auch, wenn nur Spiel.exe da ist
+    # (sie haengt .exe an und vergleicht ohne Gross/klein); darum der genaue Name in der Liste des Ordners
+    ! ls -1A "$pub" | grep -qx "spiel" || { echo "FEHLER: alter Ordner spiel/ (App mit eingebautem Spiel) im Paket"; exit 1; }
     echo "PROGRAMM-DESKTOP $teil GRUEN"
     ;;
   android)
@@ -43,6 +45,7 @@ case "$teil" in
     "$bt/aapt2" dump badging "$a" | grep -E "^package:|application-label:|launchable-activity"
     "$bt/aapt2" dump badging "$a" > "$inhalt.badging"
     grep -q "name='io.github.papst2142cmd.lernplattform'" "$inhalt.badging" || { echo "FEHLER: falsche Kennung"; exit 1; }
+    bash werkzeuge/godot/apk_symbol.sh "$a"
     # Versionscode wie preset_programm.py (Stufe x 1 000 000 + Haupt x 10 000 + Neben x 100 + Fix aus Directory.Build.props)
     code=$("$PY" -I -c "import sys; sys.path.insert(0, 'werkzeuge/godot'); import preset_programm as p; print(p.version('Directory.Build.props', 0)[0])")
     grep -q "versionCode='$code'" "$inhalt.badging" || { echo "FEHLER: versionCode ungleich $code"; exit 1; }
