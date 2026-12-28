@@ -117,12 +117,19 @@ public sealed partial class WachtSpiel
         using var aus = new StreamWriter(datei) { AutoFlush = true };
         aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
         _tafel.Schliessen();
+        // die Bilder der Figurwahl gibt es im Spiel nur, solange die Wahl offen ist
+        foreach (var v in _vorschau) { v.Bild.QueueFree(); }
+        _vorschau.Clear();
         _anzeige.Visible = true;
         Mengen(datei + ".netze.txt");
         // Godots Fernformen (LOD) haengen von der Groesse des Fensters ab: ohne sie zaehlt die Probe den hoechsten Wert, der auf jedem Bildschirm gilt
         _fenster.MeshLodThreshold = 0;
         // kleine Schattenbilder: gleich viele Aufrufe und Dreiecke, nur schneller gezeichnet
-        if (bilder is null) { RenderingServer.DirectionalShadowAtlasSetSize(256, true); }
+        if (bilder is null)
+        {
+            RenderingServer.DirectionalShadowAtlasSetSize(256, true);
+            _fenster.PositionalShadowAtlasSize = Math.Min(_fenster.PositionalShadowAtlasSize, 256);
+        }
         var proben = Angabe("--wacht-raumprobe-dungeons") is { } d ? d.Split(',') : ["1:0:1", "2:0:5", "3:1:3", "4:2:10"];
         foreach (var probe in proben)
         {

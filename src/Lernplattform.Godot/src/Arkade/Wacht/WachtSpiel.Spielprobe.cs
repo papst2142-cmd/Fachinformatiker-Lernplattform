@@ -85,9 +85,12 @@ public sealed partial class WachtSpiel
                 _probeAus.WriteLine(summen[^1]);
             }
 
+            // ein echter Stick ruht zuerst: vorher zaehlt seine Achse nicht (Schutz vor Geisterachsen)
+            Fuehren(geraet, default);
+            await Bilderlang(2);
             var wahl = Angabe("--wacht-spielabschnitte")?.Split(',');
             bool Soll(string was) => wahl is null || wahl.Any(w => was.StartsWith(w, StringComparison.Ordinal));
-            foreach (var (art, blick, stick) in new[] { ("voraus", 0f, 1f), ("quer", 45f, 1f), ("quer", -45f, 1f), ("seitlich", 90f, 1f), ("zurueck", 180f, 1f), ("gehen", 0f, 0.42f) })
+            foreach (var (art, blick, stick) in new[] { ("steht", 0f, 0f), ("voraus", 0f, 1f), ("quer", 45f, 1f), ("quer", -45f, 1f), ("seitlich", 90f, 1f), ("zurueck", 180f, 1f), ("gehen", 0f, 0.42f) })
             {
                 // langsam gehen kann man nur mit einem Stick
                 if ((art == "gehen" && geraet == "maus") || !Soll(art)) { continue; }

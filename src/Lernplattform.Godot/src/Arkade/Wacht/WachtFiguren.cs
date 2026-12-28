@@ -35,7 +35,7 @@ public sealed partial class WachtHeld : Node3D
 
     /// <summary>
     /// Trage-Griff der Schwerthand (Weisung ARK-90): so weit ist die Faust nach aussen gedreht und nach vorn gekippt (Bogenmass), im Stehen
-    /// haengt die Spitze tiefer als beim Laufen. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
+    /// und Gehen haengt die Spitze tiefer als beim Laufen. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
     /// die Klinge senkrecht zum Unterarm, und dessen Schwung fuehrt die Faust vor die Brust: so kam sie in den Kopf.
     /// Weit genug nach aussen, dass die Klinge auch im schraegen Blick der Spielkamera nur selten vor dem Kopf liegt.
     /// </summary>
@@ -93,7 +93,7 @@ public sealed partial class WachtHeld : Node3D
         if (_fuehrung < 1) { KlingeVorbei(_linkerArm, ArmLuft); }
         if (_fuehrung <= 0) { return; }
         // im Handknochen zeigt y zu den Fingern, z zum Daumen (dort sitzt die Klinge), x zum Handruecken
-        var laeuft = MathF.Min(1, _lauf.Length() / Gehstelle);
+        var laeuft = Math.Clamp((_lauf.Length() - Gehstelle) / (1 - Gehstelle), 0, 1);
         var griff = new Quaternion(Vector3.Up, GriffAussen) * new Quaternion(Vector3.Right, -Mathf.Lerp(GriffTief, GriffHoch, laeuft));
         _skelett.SetBonePoseRotation(_handRechts, (_skelett.GetBonePoseRotation(_handRechts) * Quaternion.Identity.Slerp(griff, _fuehrung)).Normalized());
         if (_quer <= 0) { return; }
