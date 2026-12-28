@@ -12,6 +12,9 @@ Drei Schritte:
 Aufrufe (python3 -I):
   erzeuge_lizenzen.py sammeln desktop <rid> <publish-ordner> <aus.json> [paketdatei ...]
   erzeuge_lizenzen.py sammeln android <project.assets.json> <apk> <aus.json>
+  erzeuge_lizenzen.py sammeln android-programm <project.assets.json des Godot-Teils> <apk> <aus.json>
+    (Plan EE-28 Punkt 3: die eine Godot-APK; Zusaetze mit "ein_programm": true und ihren Pfadmustern "pfade" zaehlen nur hier,
+     NuGet-Pakete ohne eine Datei in der APK, z. B. Godot.SourceGenerators beim Bau, sind nicht ausgeliefert)
   erzeuge_lizenzen.py schreiben <uebersicht.txt> <volltexte.txt> <sammlung.json> ...
   erzeuge_lizenzen.py pruefen <THIRD_PARTY_NOTICES.txt im Repo> <sammlung.json> ...
 """
@@ -103,10 +106,16 @@ def lies(pfad):
         return d.read().replace("\r\n", "\n").strip() + "\n"
 
 
+EIN_PROGRAMM = False
+
+
 def zusaetze(bestand, rid):
+    # Plan EE-28 Punkt 3: Zusaetze der einen Godot-APK nur im Aufruf sammeln android-programm
     # Phase 13 Welle 3b (Weisung P12-19 Abschnitt 2.6): Feld "programme" (ohne = beide Programme) ordnet einen Zusatz nur
     # einem Programm zu; die Pakete des vollen Katalogs liefert nur das Stadtbau-Werkzeug aus
     for z in bestand["zusaetze"]:
+        if z.get("ein_programm", False) != EIN_PROGRAMM and z.get("ein_programm", False):
+            continue
         if rid in z.get("plattformen", [rid]) and PROGRAMM in z.get("programme", [PROGRAMM]):
             yield z
 
@@ -347,10 +356,15 @@ def sammeln_android(assets, apk, aus):
     # Phase 1 Godot: Projekt des Godot-Teils unter assets/ (eigen, ausser .NET-Paketen) und seine Bibliotheken
     godot_wurzeln = godot_assets_wurzeln() if godot else set()
     fremd_godot = {d: z["id"] for z in zusaetze(bestand, "android-arm64") if z.get("godot") for d in z["dateien"]}
+    # Plan EE-28 Punkt 3: Pfadmuster der Zusaetze der einen Godot-APK (Gradle-Bau: Godot-Bauvorlage, AndroidX, Kotlin)
+    muster = [(re.compile(m), z["id"]) for z in zusaetze(bestand, "android-arm64") if z.get("ein_programm") for m in z.get("pfade", [])]
     for pfad in sorted(namen):
         name = pfad.rsplit("/", 1)[-1]
+        treffer = next((i for m, i in muster if m.match(pfad)), None)
         if ANDROID_SIGNATUR.match(pfad):
             dateien[pfad] = "eigen"
+        elif treffer:
+            dateien[pfad] = treffer
         elif sdk and ANDROID_BAU.match(pfad):
             dateien[pfad] = sdk
         elif ARKADE_PAKET.match(pfad[len("assets/"):] if pfad.startswith("assets/") else ""):
@@ -393,6 +407,11 @@ def sammeln_android(assets, apk, aus):
     # ein Workload-Paket zaehlt nur, wenn eine Datei der APK daraus stammt
     for name in laufzeit:
         if name not in dateien.values():
+            pakete.pop(name)
+    if EIN_PROGRAMM:
+        # nur Pakete, aus denen eine Datei der APK stammt (Bau-Werkzeuge wie Godot.SourceGenerators liefern nichts aus)
+        for name in [n for n in pakete if n not in dateien.values()]:
+            print("android-programm: Paket %s liefert keine Datei in der APK (nicht ausgeliefert)" % name)
             pakete.pop(name)
     daten2, rot = ergebnis("android", "android-arm64", dateien, pakete, bestand, ohne)
     schreibe_json(aus, daten2)
@@ -582,6 +601,10 @@ def main():
     befehl = sys.argv[1]
     if befehl == "sammeln" and sys.argv[2] == "desktop":
         return sammeln_desktop(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:])
+    if befehl == "sammeln" and sys.argv[2] == "android-programm":
+        global EIN_PROGRAMM
+        EIN_PROGRAMM = True
+        return sammeln_android(sys.argv[3], sys.argv[4], sys.argv[5])
     if befehl == "sammeln" and sys.argv[2] == "android":
         return sammeln_android(sys.argv[3], sys.argv[4], sys.argv[5])
     if befehl == "schreiben":

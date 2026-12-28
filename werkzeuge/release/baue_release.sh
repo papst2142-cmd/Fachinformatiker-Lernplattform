@@ -191,7 +191,7 @@ android() {
     done
     if [ -z "$assets" ]; then echo "FEHLER: project.assets.json des Godot-Teils fehlt"; exit 1; fi
     echo "Lizenzen Android (ein Programm): $assets"
-    "${LIZENZEN[@]}" sammeln android "$assets" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
+    "${LIZENZEN[@]}" sammeln android-programm "$assets" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
     return
   fi
   if [ -n "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
