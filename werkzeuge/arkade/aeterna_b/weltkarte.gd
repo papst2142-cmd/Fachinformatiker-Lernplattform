@@ -55,8 +55,11 @@ func mitte(i: int) -> Vector2:
 	return m
 
 func sockel(i: int, k: int) -> Vector2:
-	# reihum um den Obelisken, Mission 1 oben; so weit auseinander, dass jeder Punkt am Tablet seinen eigenen Finger hat
-	return Vector2.from_angle(-PI / 2 + k * TAU / MISSIONEN) * (RING + (1.2 if GEBIETE[i][0] == "celestia" else 0.0))
+	# reihum um den Obelisken; so weit auseinander, dass jeder Punkt am Tablet seinen eigenen Finger hat.
+	# Am Nordhang rueckt das Bild die Punkte zusammen, dort beginnt der Ring darum schraeg statt oben
+	var hang: bool = GEBIETE[i][0] in ["azure", "frostfall"]
+	var anfang := -PI / 2 + (PI / 5 if hang else 0.0)
+	return Vector2.from_angle(anfang + k * TAU / MISSIONEN) * (RING + (1.2 if GEBIETE[i][0] == "celestia" else 0.7 if hang else 0.0))
 
 func gebiet(p: Vector2) -> int:
 	var beste := 0
@@ -250,12 +253,13 @@ func missionen() -> void:
 				bau.zyl(an(Vector2(q.x, q.z), 0.1), 0.16, 0.16, 0.08, 5, Color(0.4, 0.37, 0.35))
 		vor = o
 
-# Kleinster Abstand zweier Punkte in Metern
+# Kleinster Abstand zweier Punkte in Metern, so wie die Kamera der Karte sie sieht (DrSteuerung.KarteEinpassen)
 func engste() -> float:
 	var eng := INF
 	for i in punkte.size():
 		for j in i:
-			eng = minf(eng, Vector2(punkte[i][2].x, punkte[i][2].z).distance_to(Vector2(punkte[j][2].x, punkte[j][2].z)))
+			var d: Vector3 = punkte[i][2] - punkte[j][2]
+			eng = minf(eng, Vector2(d.x, d.z * 0.82 - d.y * 0.572).length())
 	return eng
 
 func angaben() -> Dictionary:

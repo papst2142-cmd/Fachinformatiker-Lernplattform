@@ -218,7 +218,23 @@ public sealed partial class DrSpielprobe
             }
             await Feld(l, hand);
         }
-        Pruefen($"Jeder Knopf in jeder Lage mit {art}", _fehler == 0, $"{lagen} Lagen, {gedrueckt} Drucke");
+        // zuletzt „Beenden“: danach raeumt der Wirt das Spiel samt dieser Probe weg, das Ergebnis kommt deshalb schon mit dem Signal
+        await Herstellen(Lagen().First(l => l.Name == "Karte, Prolog"));
+        await Umschalten(hand);
+        _s.Beendet += _ =>
+        {
+            GD.Print("SPIELPROBE Beenden gibt an den Wirt zurueck: gruen");
+            Urteil();
+            Schluss();
+        };
+        await hand.Knopf("beenden");
+        await Bild(5);
+        if (IsInsideTree() && !_zuEnde)
+        {
+            Zeile("FEHLER: Beenden wirkt nicht");
+            Urteil();
+        }
+        void Urteil() => Pruefen($"Jeder Knopf in jeder Lage mit {art}", _fehler == 0, $"{lagen} Lagen, {gedrueckt} Drucke");
     }
 
     /// <summary>In jeder Lage des freien Felds: anderer freier Sockel, belegter Sockel und freier Boden tun, was sie sollen.</summary>

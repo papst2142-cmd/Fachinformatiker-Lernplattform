@@ -113,14 +113,14 @@ public sealed partial class DrAnzeige : Node
     {
         M.Ebene = 0;
         // oben links: was man hat
-        M.Kasten(new Rect2(14, 12, 424, 50));
+        M.Kasten(new Rect2(14, 12, 440, 50));
         var herz = Mathf.Clamp(1 - _s.SeitTreffer, 0, 1);
         M.Symbol("herz", new Vector2(40, 37), 28 + (herz * 10));
         M.Text(new Vector2(60, 45), $"{s.Leben}", 23, s.Leben <= 5 || herz > 0 ? Rot : null, 36, fett: true);
         M.Symbol("kristall", new Vector2(116, 37), 28);
-        M.Text(new Vector2(134, 45), $"{s.Kristalle}", 23, DrMaler.Gold, 66, fett: true);
-        M.Text(new Vector2(204, 45), $"Welle {s.Welle}/{s.Mission.Wellen}", 21, null, 122, fett: true);
-        M.Text(new Vector2(334, 45), Zeit(s.Zeit), 21, DrMaler.Leise, 88, HorizontalAlignment.Right);
+        M.Text(new Vector2(134, 45), $"{s.Kristalle}", 23, DrMaler.Gold, 80, fett: true);
+        M.Text(new Vector2(220, 45), $"Welle {s.Welle}/{s.Mission.Wellen}", 21, null, 122, fett: true);
+        M.Text(new Vector2(350, 45), Zeit(s.Zeit), 21, DrMaler.Leise, 88, HorizontalAlignment.Right);
         // oben rechts
         M.Rund("menue", new Vector2(G.X - 42, 40), 27, "zahnrad");
         M.Rund("tempo", new Vector2(G.X - 106, 40), 27, "", $"×{_s.Tempo}", gewaehlt: _s.Tempo == 2);

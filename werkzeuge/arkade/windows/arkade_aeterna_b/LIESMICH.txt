@@ -24,7 +24,23 @@ Starten
 3. Warnt Windows vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
    Das Programm ist nur ein Test und hat deshalb keine Signatur.
 
-@STEUERUNG@
+Steuerung
+                           Maus und Tastatur                 Controller
+Wählen, anklicken          linke Maustaste                   rechter Stick zeigt, A wählt
+Turm bauen                 Sockel, dann Turm (oder 1 bis 5)  Sockel, LB und RB wechseln, A baut
+Drache schicken            Drache, dann das Ziel             Drache, dann das Ziel mit A
+Drachenruf                 Q, dann das Ziel                  X, dann das Ziel mit A
+Selbst der Drache sein     E (noch einmal: zurück)           rechten Stick drücken (noch einmal: zurück)
+  fliegen                  W A S D                           linker Stick
+  zielen                   Maus bewegen                      rechter Stick
+  angreifen (halten)       linke Maustaste                   RT
+Nächste Welle rufen        F                                 Y
+Tempo ×1 und ×2            Tab                               Back
+Pause                      Leertaste                         Start
+Karte schieben             W A S D, Bildrand oder mittlere   linker Stick
+                           Maustaste ziehen
+Näher und weiter           Mausrad                           Steuerkreuz hoch und runter
+Zurück, Menü               Esc, zurück auch mit Rechtsklick  B
 Beim ersten Start zeigt eine kleine Tafel das Wichtigste. Die ganze Übersicht steht im Menü (Zahnrad) unter "Bedienung", jeweils
 für das Gerät, das du gerade benutzt.
 Am Tablet geht alles mit den Fingern. Hier unter Windows siehst du das nur auf einem Bildschirm, den man berühren kann.
@@ -34,7 +50,8 @@ Gut zu wissen
 - Verkaufen bringt die Hälfte zurück.
 - Geschaffte Missionen, Sterne, Chronik und Bestzeiten werden gespeichert, mitten in einer Mission nicht.
 - Musik gibt es noch nicht.
-- Beenden: einfach das Fenster schließen.
+- Beenden: einfach das Fenster schließen. Der Knopf "Beenden" auf der Karte führt später zurück in die Arkadehalle. Die gibt es
+  noch nicht, deshalb kommt hier nur ein graues Bild; von dort geht es mit "Noch einmal spielen" weiter.
 
 Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
 

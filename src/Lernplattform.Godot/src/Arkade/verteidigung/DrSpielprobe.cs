@@ -31,6 +31,7 @@ public sealed partial class DrSpielprobe : Node
     private readonly bool _gegen;
     private int _fehler;
     private int _bildNr;
+    private bool _zuEnde;
     private (int Dreiecke, int Aufrufe, int Gemessen) _hoechst;
     private int _besiegtDirekt;
 
@@ -125,6 +126,16 @@ public sealed partial class DrSpielprobe : Node
         {
             Zeile($"FEHLER: Probe abgebrochen: {e}");
         }
+        Schluss();
+    }
+
+    private void Schluss()
+    {
+        if (_zuEnde)
+        {
+            return;
+        }
+        _zuEnde = true;
         if (_hoechst.Gemessen > 0)
         {
             Zeile($"SPIELPROBE Hoechstwerte aus {_hoechst.Gemessen} Bildern: {_hoechst.Dreiecke} Dreiecke, {_hoechst.Aufrufe} Aufrufe");
