@@ -48,12 +48,38 @@ test -n "$NOTIZEN_SHA256"
 KANAL_ARG=()
 case "$RID" in win-*) KANAL=win ;; linux-*) KANAL=linux ;; osx-x64) KANAL=osx-x64; KANAL_ARG=(-c osx-x64) ;; osx-*) KANAL=osx ;; esac
 
-baue() { # Stufe Version
-  local stufe="$1" version="$2"
+# Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): mit LERNPLATTFORM_EIN_PROGRAMM=1 (ci.yml, Job pakete) unter Windows und
+# Linux Nicos echter Weg: die erste Version ist die alte App, die zwei Updates sind das EINE Programm wie im Release (Starter ohne
+# Fenster + Godot-Export, baue_release.sh). Der Godot-Teil liest Version und Stufe aus Directory.Build.props: das Skript setzt sie
+# fuer den Export und stellt die Datei danach wieder her (geprueft). Mac und ohne Schalter: alle drei die alte App wie bisher.
+EIN_PROGRAMM=0
+if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then case "$RID" in win-x64|linux-x64) EIN_PROGRAMM=1 ;; esac; fi
+PROPS="$WURZEL/Directory.Build.props"
+PROPS_SICHER="$AUS/Directory.Build.props.sicher"
+props_zurueck() { if [ -f "$PROPS_SICHER" ]; then cp "$PROPS_SICHER" "$PROPS"; rm -f "$PROPS_SICHER"; fi; }
+trap props_zurueck EXIT
+
+baue() { # Stufe Version [programm]
+  local stufe="$1" version="$2" art="${3:-app}"
   local paket="1.0.0-$(echo "$stufe" | tr 'A-Z' 'a-z').$version"
   local pub="$AUS/pub-$stufe-$version" feed="$AUS/feed-$stufe-$version"
+  if [ "$art" = programm ]; then
+    rm -rf "$pub"
+    dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$RID" -p:Version="$version" -p:Stufe="$stufe" \
+      -p:DebugType=none -p:StripSymbols=true -o "$pub"
+    cp "$PROPS" "$PROPS_SICHER"
+    # nur der erste Eintrag (Lernplattform); der zweite (Stufe S, Version des Werkzeugs) bleibt
+    sed -i -E "0,/<Version>[^<]*<\/Version>/s//<Version>$version<\/Version>/; 0,/<Stufe>[^<]*<\/Stufe>/s//<Stufe>$stufe<\/Stufe>/" "$PROPS"
+    grep -m2 -E "<(Version|Stufe)>" "$PROPS"
+    case "$RID" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
+    props_zurueck
+    test -f "$pub/$EXE" || { echo "FEHLER: Starter $EXE fehlt in $pub"; exit 1; }
+    test ! -e "$pub/Avalonia.Base.dll" || { echo "FEHLER: Avalonia im Programm $stufe $version"; exit 1; }
+    echo "gebaut als ein Programm (Starter + Godot): $stufe $version"
+  else
   dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$RID" --self-contained \
     -p:Version="$version" -p:Stufe="$stufe" -p:DebugType=none -o "$pub"
+  fi
   vpk pack -u "$ID" -v "$paket" -p "$pub" -e "$EXE" \
     -i "$ICON" --packTitle "Fachinformatiker Lernplattform" \
     --releaseNotes "$NOTIZEN" ${KANAL_ARG[@]+"${KANAL_ARG[@]}"} -o "$feed"
@@ -84,8 +110,15 @@ baue() { # Stufe Version
 }
 
 baue A 1.67.10
-baue A 1.67.11
-baue B 0.1.0
+if [ "$EIN_PROGRAMM" = 1 ]; then
+  baue A 1.67.11 programm
+  baue B 0.1.0 programm
+  git -C "$WURZEL" diff --quiet -- Directory.Build.props || { echo "FEHLER: Directory.Build.props nach den Exporten veraendert"; exit 1; }
+  echo "Update-Probe $RID: alte App A 1.67.10 -> ein Programm A 1.67.11 -> ein Programm B 0.1.0"
+else
+  baue A 1.67.11
+  baue B 0.1.0
+fi
 ls -la "$AUS"/feed-*
 
 # Linux: Ein ZIP (GitHub-Artefakt, Browser-Download) verliert das Ausfuehrungsrecht.

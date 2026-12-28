@@ -23,6 +23,24 @@ internal static class LernProgramm
             return;
         }
         Schreibend = true;
+        if (!OperatingSystem.IsAndroid())
+        {
+            // Fund der Update-Probe alte App -> ein Programm (Meldung EE-32): ohne diesen Aufruf kennt Velopack im Godot-Programm
+            // seinen Ort nicht ("No VelopackLocator has been set"), jedes Suchen nach Updates am PC endete mit diesem Fehler.
+            // Wie ganz oben in Lernplattform.Desktop/Program.Main; die Schritte Installieren, Update, Deinstallieren erledigt
+            // weiter der Starter (sie kommen hier nie an), ein geladenes Update spielt sich nie von allein ein (Phase 5 W3).
+            Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+        }
+        // Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): Ablauf ohne Oberflaeche fuer die Update-Probe der CI
+        // (werkzeuge/pakete/pakete_und_update.sh), genau wie Lernplattform.Desktop/Program.cs vor allem anderen: Updater.Auto
+        // (derselbe Code), danach Ende mit seiner Rueckgabe. Der Starter startet das Programm dafuer mit --headless.
+        if (!OperatingSystem.IsAndroid() && System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 } modus)
+        {
+            AutoRueckgabe = Lernplattform.Desktop.Updater.Auto(modus);
+            GD.Print("LERNPROGRAMM update-auto " + modus + " rueckgabe " + AutoRueckgabe);
+            ProbeFertig = true;
+            return;
+        }
         Zustand.Fehlermeldung = text => Core.Diagnose.Fehlerprotokoll.Schreiben(text);
         Zustand.Starten();
         // wie App.axaml.cs: Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
@@ -56,6 +74,9 @@ internal static class LernProgramm
 
     /// <summary>true nach der Sicherungs-Probe: der Aufrufer beendet das Programm (GodotEnde).</summary>
     public static bool ProbeFertig { get; private set; }
+
+    /// <summary>Rueckgabe von <c>Updater.Auto</c> im Ablauf ohne Oberflaeche (sonst 0); Rueckgabe des Programms.</summary>
+    public static int AutoRueckgabe { get; private set; }
 
     private static bool _beendet;
 

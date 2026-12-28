@@ -160,6 +160,9 @@ jobs:
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
           # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.10 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
+          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.67.10 ->
+          #   ein Programm A 1.67.11 -> ein Programm B 0.1.0 (pakete_und_update.sh); der Mac bleibt bei der alten App
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
       - uses: actions/upload-artifact@v7

@@ -40,6 +40,11 @@ internal static class Program
         Fehlerprotokoll.Einrichten(version);
         // wie bisher in Lernplattform.Desktop: der Start ohne Bedienung (Start-Test) ist von der Sperre ausgenommen
         var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
+        // Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): Update-Probe der CI ohne Oberflaeche (LERNPLATTFORM_UPDATE_AUTO) wie
+        // bisher in Lernplattform.Desktop vor der Sperre; das Godot-Programm laeuft dabei ohne Fenster (--headless), der Starter
+        // wartet auf sein Ende und gibt dessen Rueckgabe weiter (das Paketskript prueft sie)
+        var updateAuto = Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 };
+        auto |= updateAuto;
         // EE-W29 Punkt 3 (nur Erststart-Probe der CI, Weg "appstarter"): der Starter startet statt Spiel.exe die heutige App
         // (Pfad unter dem Starter-Ordner). Die App nimmt ihre Sperre selbst; der Starter haelt dann keine (sonst endete die
         // App als "zweiter Start"). Ohne gesetzte Probe-Datei wirkt der Schalter nie.
@@ -60,6 +65,10 @@ internal static class Program
         var spiel = string.IsNullOrEmpty(ziel) ? StarterRegel.SpielPfad(AppContext.BaseDirectory, OperatingSystem.IsWindows())
             : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, ziel));
         var start = new ProcessStartInfo(spiel) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(spiel)! };
+        if (updateAuto)
+        {
+            start.ArgumentList.Add("--headless");
+        }
         foreach (var a in args)
         {
             start.ArgumentList.Add(a);
@@ -77,6 +86,12 @@ internal static class Program
         if (prozess is null)
         {
             return 1;
+        }
+        if (updateAuto)
+        {
+            prozess.WaitForExit();
+            Zeile(probe, "STARTER update-auto beendet code=" + prozess.ExitCode.ToString(CultureInfo.InvariantCulture));
+            return prozess.ExitCode;
         }
         if (uebergabe is null)
         {

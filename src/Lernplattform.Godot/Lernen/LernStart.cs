@@ -125,7 +125,7 @@ public partial class LernStart : Control
             LernProgramm.Starten();
             if (LernProgramm.ProbeFertig)
             {
-                GodotEnde.Beenden(GetTree());
+                GodotEnde.Beenden(GetTree(), LernProgramm.AutoRueckgabe);
                 return;
             }
             // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
