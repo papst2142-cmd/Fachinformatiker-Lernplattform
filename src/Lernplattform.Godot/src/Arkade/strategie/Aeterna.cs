@@ -623,11 +623,11 @@ public partial class Aeterna : ArkadeSpiel
         var alteBest = liste.Bestzeit;
         var platz = liste.Eintragen("Du", Spielzeit);
         liste.Speichern(pfad);
-        var tabelle = string.Join("\n", liste.Liste.Take(10).Select((e, i) => $"{i + 1,2}. {e.Wer,-12} {AeBestenliste.Uhr(e.Sekunden)}"));
         Oberflaeche.EndeZeigen(
             $"Der Obelisk der Wurzeln ist erwacht!\nIn der Ferne landet ein Drache.\n\nAbschnitt Flussschlucht: {AeBestenliste.Uhr(Spielzeit)}" +
-            $"{(Sim.Neustarts > 0 ? $" (mit {Sim.Neustarts} Neustarts)" : "")}\nBestzeit: {AeBestenliste.Uhr(Math.Min(alteBest ?? double.MaxValue, Spielzeit))}   Platz {platz}\n\n{tabelle}",
-            [("Zurück zur Arkadehalle", () => Oberflaeche.Verlassen?.Invoke())]);
+            $"{(Sim.Neustarts > 0 ? $" (mit {Sim.Neustarts} Neustarts)" : "")}\nBestzeit: {AeBestenliste.Uhr(Math.Min(alteBest ?? double.MaxValue, Spielzeit))}   Platz {platz}",
+            [("Zurück zur Arkadehalle", () => Oberflaeche.Verlassen?.Invoke())],
+            liste.Liste.Take(10).Select(e => (e.Wer, AeBestenliste.Uhr(e.Sekunden))));
     }
 
     private void Verlassen()

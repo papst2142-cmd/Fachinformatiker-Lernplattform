@@ -563,7 +563,15 @@ public sealed partial class AeSpielprobe
         }
         else
         {
-            if (_spiel.Steuerung.TippenWaehlt)
+            if (gross.Count > 0)
+            {
+                // eine grosse Tafel darf andere ganz ausblenden; sie selbst muss dann zu schliessen sein
+                if (da.All(k => NameVon(k, gross) is not ("Feldbuch/Schließen" or "Pause/Weiter")))
+                {
+                    Fund("grosse Tafel laesst sich nicht schliessen", wo);
+                }
+            }
+            else if (_spiel.Steuerung.TippenWaehlt)
             {
                 if (!texte.Contains("Abbrechen"))
                 {
@@ -574,7 +582,7 @@ public sealed partial class AeSpielprobe
             {
                 Fund(Ob.BauOffen ? "Baumenue gilt als offen, ist aber nicht zu sehen" : "Knopf „Bauen“ fehlt", wo);
             }
-            if (da.All(k => k.Text != "Feldbuch" || gross.Any(g => g.Tafel == Rahmen(k))))
+            if (gross.Count == 0 && da.All(k => k.Text != "Feldbuch"))
             {
                 Fund("Knopf „Feldbuch“ fehlt", wo);
             }
@@ -592,7 +600,7 @@ public sealed partial class AeSpielprobe
         {
             Fund($"„{k.Text}“ ragt aus dem Bild", $"{wo}: {k.GetGlobalRect()} in {schirm.Size}");
         }
-        if (gross.Count == 0 && !Ob.EndeOffen)
+        if (!Ob.EndeOffen)
         {
             foreach (var u in Ob.Ueberdeckt())
             {

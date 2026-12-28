@@ -492,6 +492,9 @@ public sealed class AeSim
 
     public Vector3 Auf(Vector3 p) => new(p.X, Hoehe(p), p.Z);
 
+    /// <summary>Fliegende Wesen folgen dem Boden, aber nie durch die Bruecke und nie ins Wasser (vorher folgten sie dem Flussbett).</summary>
+    private Vector3 Flug(Vector3 p) => new(p.X, Mathf.Max(Hoehe(p), AeKarte.WasserHoehe), p.Z);
+
     /// <summary>Lichtquellen (Ort, Radius) der Nacht; tagsueber ist alles hell.</summary>
     public IEnumerable<(Vector3 P, float R)> Lichter()
     {
@@ -1293,7 +1296,7 @@ public sealed class AeSim
             }
             var p = ort + new Vector3(Mathf.Sin(nr * 2.3f) * 2, 0, Mathf.Cos(nr * 1.7f) * 2);
             var art = W.Wesen[w.Art];
-            var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Karte.Auf(p) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
+            var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Flug(p) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
             S.Wesen.Add(wesen);
             Zaehlen($"Erschienen {w.Art} {w.Von}", 1);
         }
@@ -2209,7 +2212,7 @@ public sealed class AeSim
             if (r.Length() > 0.01f)
             {
                 var schritt = r.Normalized() * Mathf.Min(r.Length(), tempo * Schritt);
-                w.Pos = Karte.Auf(w.Pos + schritt);
+                w.Pos = Flug(w.Pos + schritt);
                 w.Blick = Mathf.Atan2(-r.X, -r.Z);
             }
         }

@@ -24,6 +24,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private PanelContainer _feldbuch = null!, _pause = null!, _ende = null!;
     private Label _feldbuchText = null!, _endeText = null!;
     private VBoxContainer _endeKnoepfe = null!;
+    private GridContainer _endeTabelle = null!;
+    private bool _auswahlSoll, _bauSoll;
+    private Control _rechts = null!;
     private double _meldungBis;
     private PanelContainer _meldungTafel = null!;
     private StyleBoxFlat _meldungPlatte = null!;
@@ -42,7 +45,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     /// <summary>Rahmen der Meldung auf dem Bild (leer, wenn keine Meldung steht) und ihre Schriftfarbe.</summary>
     public string MeldungText => _meldung.Text;
 
-    public Rect2? MeldungRahmen => _meldungTafel.Visible ? _meldungTafel.GetGlobalRect() : null;
+    public Rect2? MeldungRahmen => _meldungTafel.IsVisibleInTree() ? _meldungTafel.GetGlobalRect() : null;
     private float _schrift = 1;
     public Action<GebArt>? Bauen;
     public Action? Weiter, AmMorgen, Verlassen, Pausieren, Menue, AuswahlWeg;
@@ -151,6 +154,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
             rechts.GrowHorizontal = Control.GrowDirection.Begin;
             (rechts.OffsetRight, rechts.OffsetTop) = (-8, 88 * _schrift);
             _flaechen.Add(rechts);
+            _rechts = rechts;
             buch = new VBoxContainer();
             rechts.AddChild(buch);
             Knopf(buch, "Pause", () => Pausieren?.Invoke());
@@ -190,6 +194,10 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _endeText = Text(en, "", 18);
         _endeText.CustomMinimumSize = new Vector2(560 * _schrift, 0);
         _endeText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        // Platz, Name und Zeit in eigenen Spalten: mit Leerzeichen aufgefuellt standen die Zeiten schief (die Schrift ist nicht gleich breit)
+        _endeTabelle = new GridContainer { Columns = 3 };
+        _endeTabelle.AddThemeConstantOverride("h_separation", (int)(18 * _schrift));
+        en.AddChild(_endeTabelle);
         _endeKnoepfe = new VBoxContainer();
         en.AddChild(_endeKnoepfe);
     }
@@ -413,6 +421,29 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             _feldbuchText.Text = FeldbuchText();
         }
+        Freiraeumen();
+    }
+
+    /// <summary>
+    /// Feldbuch und Uebersicht sind mit der groesseren Schrift am Tablet so breit, dass sie andere Tafeln halb verdecken: abgeschnittene Texte
+    /// und Knoepfe, die nur am Rand noch gehen. Eine Tafel, ueber der eine grosse liegt, ist solange ganz weg.
+    /// </summary>
+    private void Freiraeumen()
+    {
+        var gross = _feldbuch.Visible ? _feldbuch : _pause.Visible ? _pause : null;
+        bool Frei(Control t) => gross is null || !gross.GetGlobalRect().Intersects(t.GetGlobalRect());
+        _auswahl.Visible = _auswahlSoll;
+        // den Behaelter ausblenden, nicht die Tafel: unsichtbare Tafeln ordnet Godot nicht mehr an, ihr Platz waere dann veraltet
+        foreach (var t in new[] { _oben, _helden.GetParent<Control>(), _auswahl, _meldungTafel })
+        {
+            t.GetParent<Control>().Visible = Frei(t);
+        }
+        _bauTafel.Visible = _bauSoll && Frei(_bauTafel);
+        if (_rechts is not null)
+        {
+            _rechts.Visible = Frei(_rechts);
+        }
+        _wesenTafelRahmen.Visible &= Frei(_wesenTafelRahmen);
     }
 
     private void Helden()
@@ -493,11 +524,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _knoepfe.Visible = _knoepfe.GetChildCount() > 0;
         _reihe.Visible = _reihe.GetChildCount() > 0;
         // ohne Auswahl und bei geschlossenem Baumenue steht unten in der Mitte nichts
-        _auswahl.Visible = _knoepfe.Visible || _reihe.Visible || _auswahlText.Visible;
+        _auswahlSoll = _knoepfe.Visible || _reihe.Visible || _auswahlText.Visible;
         _auswahl.ResetSize();
         // nur „Bauen“ selbst geht weg, solange das Baumenue offen ist oder gesetzt wird; am PC steht „Feldbuch“ daneben und bleibt
         _bauKnopf.Visible = !_bauOffen && baut is null;
-        _bauTafel.Visible = _bauKnopf.Visible || !_finger;
+        _bauSoll = _bauKnopf.Visible || !_finger;
         _bauTafel.ResetSize();
     }
 
@@ -566,7 +597,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         }
         else
         {
-            var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}" : AeSim.Name(g.Key));
+            var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}{(AeSim.Wache(g.Key) ? "n" : "")}" : AeSim.Name(g.Key));
             var erste = auswahl[0];
             _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}{(erste.Huette >= 0 && _sim.Geb(erste.Huette) is { } h ? $" (fest: {GebName(h.Art)})" : "")}" : "");
             Plan(true, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
@@ -749,9 +780,29 @@ public sealed partial class AeOberflaeche : CanvasLayer
         }
     }
 
-    public void EndeZeigen(string text, IEnumerable<(string Titel, Action Wenn)> knoepfe)
+    public void EndeZeigen(string text, IEnumerable<(string Titel, Action Wenn)> knoepfe, IEnumerable<(string Wer, string Zeit)>? tabelle = null)
     {
         _endeText.Text = text;
+        foreach (var c in _endeTabelle.GetChildren())
+        {
+            _endeTabelle.RemoveChild(c);
+            c.QueueFree();
+        }
+        var platz = 0;
+        foreach (var (wer, zeit) in tabelle ?? [])
+        {
+            foreach (var (t, rechts) in new[] { ($"{++platz}.", true), (wer, false), (zeit, true) })
+            {
+                var l = Text(_endeTabelle, t, 18);
+                l.HorizontalAlignment = rechts ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+                l.SizeFlagsHorizontal = Control.SizeFlags.Fill;
+                if (wer == "Du")
+                {
+                    l.AddThemeColorOverride("font_color", Gold);
+                }
+            }
+        }
+        _endeTabelle.Visible = platz > 0;
         foreach (var c in _endeKnoepfe.GetChildren())
         {
             c.QueueFree();
@@ -774,7 +825,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             yield return (f == _auswahl ? "unten" : f == _bauTafel ? "Bauen" : f == _helden.GetParent() ? "Forschende" : f == _oben ? "oben" : "Tafel", f.GetGlobalRect());
         }
-        if (_meldungTafel.Visible)
+        if (_meldungTafel.IsVisibleInTree())
         {
             yield return ("Meldung", _meldungTafel.GetGlobalRect());
         }

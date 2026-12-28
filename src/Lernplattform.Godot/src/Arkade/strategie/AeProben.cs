@@ -615,6 +615,10 @@ public sealed partial class AeProben : Node
             {
                 funde.Add($"{name} steckt im Boden ({pos.Y:0.00} < {boden:0.00})");
             }
+            if (fliegt && pos.Y < AeKarte.WasserHoehe - 0.01f)
+            {
+                funde.Add($"{name} fliegt unter Wasser ({pos.Y:0.00} < {AeKarte.WasserHoehe:0.00})");
+            }
             var aufBruecke = Fertig(GebArt.Bruecke) is not null && Mathf.Abs(pos.X - AeKarte.BrueckeX) < 2.2f;
             if (!fliegt && _sim.Karte.ImFluss(pos, -1.2f) && !aufBruecke)
             {
