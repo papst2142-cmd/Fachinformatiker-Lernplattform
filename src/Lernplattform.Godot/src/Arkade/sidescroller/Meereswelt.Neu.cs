@@ -116,20 +116,20 @@ public sealed partial class Meereswelt
     private static ArrayMesh Leuchtend(Mesh m)
     {
         var f = m.SurfaceGetArrays(0);
-        var werte = f[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        var werte = f.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
         for (var i = 0; i < werte.Length; i++)
         {
             werte[i].X = 1f;
         }
-        f[(int)Mesh.ArrayType.TexUV] = werte;
-        var farben = f[(int)Mesh.ArrayType.Color].AsColorArray();
+        f.Setze(Mesh.ArrayType.TexUV, werte);
+        var farben = f.Hole<Color[]>(Mesh.ArrayType.Color);
         for (var i = 0; i < farben.Length; i++)
         {
             farben[i] = farben[i].Lerp(Colors.White, 0.35f);
         }
-        f[(int)Mesh.ArrayType.Color] = farben;
+        f.Setze(Mesh.ArrayType.Color, farben);
         var neu = new ArrayMesh();
-        neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, f);
         return neu;
     }
 

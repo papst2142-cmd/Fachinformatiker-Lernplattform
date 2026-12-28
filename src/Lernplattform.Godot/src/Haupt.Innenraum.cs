@@ -185,13 +185,13 @@ public partial class Haupt
         }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = lage;
-        arrays[(int)Mesh.ArrayType.Normal] = normale;
-        arrays[(int)Mesh.ArrayType.Custom0] = farbe;
-        arrays[(int)Mesh.ArrayType.Index] = n.Indizes;
+        arrays.Setze(Mesh.ArrayType.Vertex, lage);
+        arrays.Setze(Mesh.ArrayType.Normal, normale);
+        arrays.Setze(Mesh.ArrayType.Custom0, farbe);
+        arrays.Setze(Mesh.ArrayType.Index, n.Indizes);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, format);
+        NetzFelder.Flaeche(mesh, Mesh.PrimitiveType.Triangles, arrays, format);
         var mi = new MeshInstance3D { Mesh = mesh, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         _innenKnoten.AddChild(mi);
         return mi;

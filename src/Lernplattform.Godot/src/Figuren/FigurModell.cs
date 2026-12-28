@@ -191,10 +191,10 @@ public sealed class FigurModell
             for (var k = 0; k < q.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = q.Mesh.SurfaceGetArrays(k);
-                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
-                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-                var st = bo.Length / ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+                var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
+                var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+                var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
+                var st = bo.Length / (ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex)).Length;
                 var neu = new List<int>();
                 for (var t = 0; t + 2 < idx.Length; t += 3)
                 {
@@ -206,7 +206,7 @@ public sealed class FigurModell
                 }
                 if (neu.Count == 0) { continue; }
                 FigurNetz.Kompakt(ar, [.. neu]);
-                netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(q.Mesh, k, st));
+                NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(q.Mesh, k, st));
                 netz.SurfaceSetMaterial(netz.GetSurfaceCount() - 1, q.Mesh.SurfaceGetMaterial(k));
             }
         }

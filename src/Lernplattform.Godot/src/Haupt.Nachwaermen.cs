@@ -119,15 +119,15 @@ public partial class Haupt
         }
         // um den Nullpunkt (die Kamera der kleinen Ansicht sieht genau dorthin)
         var arrays = b.M.SurfaceGetArrays(b.F);
-        var lage = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var lage = arrays.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
         var anfang = lage.Length > 0 ? lage[0] : Vector3.Zero;
         for (var i = 0; i < lage.Length; i++)
         {
             lage[i] -= anfang;
         }
-        arrays[(int)Mesh.ArrayType.Vertex] = lage;
+        arrays.Setze(Mesh.ArrayType.Vertex, lage);
         _nachwaermFlaeche = new ArrayMesh();
-        _nachwaermFlaeche.AddSurfaceFromArrays(b.M.SurfaceGetPrimitiveType(b.F), arrays, null, null, b.M.SurfaceGetFormat(b.F));
+        NetzFelder.Flaeche(_nachwaermFlaeche, b.M.SurfaceGetPrimitiveType(b.F), arrays, b.M.SurfaceGetFormat(b.F));
 
         _nachwaermListe.Clear();
         // 1) bei 100 %: Durchsicht der vier Haus-Teilmaterialien (sie tragen alle Hausflaechen, auch nachgeladener Stadtteile)

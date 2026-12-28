@@ -104,12 +104,12 @@ public static class FigurZusammen
             herkunftNamen.Add(mi.GetActiveMaterial(k)?.ResourceName ?? "");
             herkunftAb.Add(ecken.Count);
             var ar = mi.Mesh.SurfaceGetArrays(k);
-            var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-            var n = ar[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? new Vector3[v.Length] : (Vector3[])ar[(int)Mesh.ArrayType.Normal];
-            var uv = ar[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil ? new Vector2[v.Length] : (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
-            var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-            var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-            var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+            var v = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+            var n = ar.Art(Mesh.ArrayType.Normal) == Variant.Type.Nil ? new Vector3[v.Length] : ar.Hole<Vector3[]>(Mesh.ArrayType.Normal);
+            var uv = ar.Art(Mesh.ArrayType.TexUV) == Variant.Type.Nil ? new Vector2[v.Length] : ar.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
+            var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+            var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
+            var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
             var st = bo.Length / v.Length;
             var umbau = new int[mi.Skin.GetBindCount()];
             for (var b = 0; b < umbau.Length; b++)
@@ -145,17 +145,17 @@ public static class FigurZusammen
         }
         var neu = new Godot.Collections.Array();
         neu.Resize((int)Mesh.ArrayType.Max);
-        neu[(int)Mesh.ArrayType.Vertex] = ecken.ToArray();
-        neu[(int)Mesh.ArrayType.Normal] = normalen.ToArray();
-        neu[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
-        neu[(int)Mesh.ArrayType.Color] = farben.ToArray();
-        neu[(int)Mesh.ArrayType.Custom0] = kacheln.ToArray();
-        neu[(int)Mesh.ArrayType.Bones] = knochen.ToArray();
-        neu[(int)Mesh.ArrayType.Weights] = gewichte.ToArray();
-        neu[(int)Mesh.ArrayType.Index] = indizes.ToArray();
+        neu.Setze(Mesh.ArrayType.Vertex, ecken.ToArray());
+        neu.Setze(Mesh.ArrayType.Normal, normalen.ToArray());
+        neu.Setze(Mesh.ArrayType.TexUV, uvs.ToArray());
+        neu.Setze(Mesh.ArrayType.Color, farben.ToArray());
+        neu.Setze(Mesh.ArrayType.Custom0, kacheln.ToArray());
+        neu.Setze(Mesh.ArrayType.Bones, knochen.ToArray());
+        neu.Setze(Mesh.ArrayType.Weights, gewichte.ToArray());
+        neu.Setze(Mesh.ArrayType.Index, indizes.ToArray());
         var netz = new ArrayMesh();
         var format = Mesh.ArrayFormat.FlagUse8BoneWeights | (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null, format);
+        NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, neu, format);
         netz.SurfaceSetMaterial(0, mat);
         herkunftAb.Add(ecken.Count);
         netz.SetMeta(HerkunftNamen, herkunftNamen.ToArray());

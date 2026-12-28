@@ -83,17 +83,17 @@ public sealed partial class Kabelnetz : Node3D
         }
         var f = new Godot.Collections.Array();
         f.Resize((int)Mesh.ArrayType.Max);
-        f[(int)Mesh.ArrayType.Vertex] = ort;
-        f[(int)Mesh.ArrayType.Normal] = alle.SelectMany(t => t.Richtung).ToArray();
+        f.Setze(Mesh.ArrayType.Vertex, ort);
+        f.Setze(Mesh.ArrayType.Normal, alle.SelectMany(t => t.Richtung).ToArray());
         if (farbe is { } c)
         {
             var farben = new Color[ort.Length];
             Array.Fill(farben, c);
-            f[(int)Mesh.ArrayType.Color] = farben;
-            f[(int)Mesh.ArrayType.TexUV] = new Vector2[ort.Length];
+            f.Setze(Mesh.ArrayType.Color, farben);
+            f.Setze(Mesh.ArrayType.TexUV, new Vector2[ort.Length]);
         }
         var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, f);
         return netz;
     }
 
