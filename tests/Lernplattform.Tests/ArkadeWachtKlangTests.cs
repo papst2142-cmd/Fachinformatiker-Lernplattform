@@ -24,9 +24,59 @@ public sealed class ArkadeWachtKlangTests
     public void JederTon_LiegtAlsDatei()
     {
         Assert.All(WachtKlang.Stimmungen, s => Assert.True(Ton("stimmung_" + s), s));
-        Assert.All(Enum.GetNames<WachtBoden>().Select(b => "schritt_" + b).Concat(Enum.GetNames<WachtGewicht>().Select(g => "ruestung_" + g)).SelectMany(n => new[] { 1, 2, 3 }.Select(k => $"{n.ToLowerInvariant()}_{k}")), n => Assert.True(Ton(n), n));
+        Assert.All(Enum.GetNames<WachtBoden>().Select(b => "schritt_" + b).Concat(Enum.GetNames<WachtGewicht>().Select(g => "ruestung_" + g)).SelectMany(n => Enumerable.Range(1, 5).Select(k => $"{n.ToLowerInvariant()}_{k}")), n => Assert.True(Ton(n), n));
         Assert.All(Zahlen.Waffen.Values.SelectMany(w => w.Klang.Schwung.Concat(w.Klang.Treffer)), n => Assert.True(Ton(n), n));
         Assert.All(Zahlen.Waffen.Values, w => Assert.True(w.Klang.Schwung.Length > 0 && w.Klang.Treffer.Length > 0));
+    }
+
+    /// <summary>
+    /// Nico 28.12.2026: Schritte klangen "wie auf Glas". Glas und Glocke sind einzelne Toene, die stehen bleiben: kein Schritt darf mehr als fuenf Prozent seiner
+    /// Schallenergie in solchen Linien ueber 600 Hz haben (die alten hatten bis 77). Gegenprobe: zwei kurze Sinustoene fallen durch.
+    /// </summary>
+    [Fact]
+    public void SchritteUndRuestung_KlirrenNicht()
+    {
+        var dateien = Directory.GetFiles(Path.Combine(Ordner, "ton", "wacht"), "*.wav").Where(f => Path.GetFileName(f).StartsWith("schritt_", StringComparison.Ordinal) || Path.GetFileName(f).StartsWith("ruestung_", StringComparison.Ordinal)).ToList();
+        Assert.Equal(40, dateien.Count);
+        Assert.All(dateien, f =>
+        {
+            var b = File.ReadAllBytes(f);
+            Assert.Equal((1, 44100, 16), (BitConverter.ToInt16(b, 22), BitConverter.ToInt32(b, 24), BitConverter.ToInt16(b, 34)));
+            var k = Klirren([.. Enumerable.Range(0, (b.Length - 44) / 2).Select(i => BitConverter.ToInt16(b, 44 + (2 * i)) / 32768.0)]);
+            Assert.True(k < 0.05, $"{Path.GetFileName(f)} klirrt: {k:0.00}");
+        });
+        Assert.True(Klirren([.. Enumerable.Range(0, 8000).Select(i => (Math.Sin(i * 0.33) + Math.Sin(i * 0.47)) * Math.Exp(-i / 1500.0))]) > 0.5);
+    }
+
+    /// <summary>Wie <c>klirr</c> in <c>mische_schritte.py</c>: Fenster von 2048 Werten, eine Linie ragt zwoelffach ueber den Median ihrer Nachbarn.</summary>
+    private static double Klirren(double[] ton)
+    {
+        const int N = 2048;
+        var (linien, alles) = (0.0, 0.0);
+        for (var ab = 0; ab < ton.Length; ab += N / 4)
+        {
+            var x = new Complex[N];
+            for (var i = 0; i < N && ab + i < ton.Length; i++) { x[i] = ton[ab + i] * (0.5 - (0.5 * Math.Cos(2 * Math.PI * i / (N - 1)))); }
+            var s = Spektrum(x).Take((N / 2) + 1).Select(c => (c.Real * c.Real) + (c.Imaginary * c.Imaginary)).ToArray();
+            for (var k = 0; k < s.Length; k++)
+            {
+                alles += s[k];
+                if (k * 44100.0 / N <= 600) { continue; }
+                var nah = s[Math.Max(0, k - 12)..Math.Min(s.Length, k + 13)];
+                Array.Sort(nah);
+                if (s[k] > 12 * nah[nah.Length / 2]) { linien += s[k]; }
+            }
+        }
+        return linien / alles;
+    }
+
+    private static Complex[] Spektrum(Complex[] x)
+    {
+        if (x.Length == 1) { return x; }
+        var (g, u) = (Spektrum([.. x.Where((_, i) => i % 2 == 0)]), Spektrum([.. x.Where((_, i) => i % 2 == 1)]));
+        var aus = new Complex[x.Length];
+        for (var k = 0; k < g.Length; k++) { var t = Complex.FromPolarCoordinates(1, -2 * Math.PI * k / x.Length) * u[k]; (aus[k], aus[k + g.Length]) = (g[k] + t, g[k] - t); }
+        return aus;
     }
 
     /// <summary>Alle 30 Dungeons: jeder Raum hat die Stimmung seiner Art, in keinem klingt eine, die es nicht gibt.</summary>

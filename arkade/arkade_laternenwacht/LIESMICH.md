@@ -8,7 +8,7 @@ Schritt 1: eine Halle der Klosterruine, die Maus führt. Der Ordner enthält nur
 | `daten/wacht_*.json` | alle Zahlen, die Halle, alle Texte, Zeichen und Leiste (SVG) |
 | `grafik/wacht/` | Steinbilder, Aschling, weitere Bewegungen, Oberflächen (Shader) |
 | `schrift/` | Alegreya und Alegreya Sans |
-| `ton/wacht/` | Stimmung je Raumart, Schritte je Boden und Rüstung, Waffen- und Kampftöne (alle aus `werkzeug/neu/erzeuge_toene.py`) |
+| `ton/wacht/` | Stimmung je Raumart, Schritte je Boden und Rüstung, Waffen- und Kampftöne (Schritte und Rüstung aus `werkzeug/neu/mische_schritte.py`, alle anderen aus `erzeuge_toene.py`) |
 | `werkzeug/neu/` | Erzeuger für Bilder, Zeichen, Aschling und Töne, der Packer des Wachfeuers, dazu die Blickprobe (kommen nicht ins Paket) |
 
 Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau weiter `ruine.glb`, `bewegungen.glb`, `schwert.fbx`, `kleidung.gdshader`, einige Töne und die Bausteine
@@ -20,6 +20,8 @@ Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau 
 | `grafik/ruine.glb`, `ton/`, `*.gdshader`, `daten/wacht_zeichen.json`, `grafik/wacht/*.png` | selbst erzeugt (`werkzeug/`) | eigene |
 | `grafik/bewegungen.glb` | Quaternius, Universal Animation Library (23 Bewegungen, unverändert) | CC0 |
 | `grafik/wacht/bewegungen2.glb` | Quaternius, Universal Animation Library 2 (10 Bewegungen, unverändert) | CC0 |
+| `grafik/wacht/gangarten.glb` | Quaternius, Universal Animation Library 1 und 2 (Gehen und Joggen in acht Richtungen, Umdrehen; Bilder unverändert, jede Schleife beginnt mit dem linken Fuß, `werkzeug/neu/gangarten.py`) | CC0 |
+| `ton/wacht/schritt_*`, `ton/wacht/ruestung_*` | Kenney, Impact Sounds und RPG Audio, gemischt mit `werkzeug/neu/mische_schritte.py` | CC0 |
 | `grafik/wacht/aschling.glb` | Körper aus der Universal Animation Library (Quaternius), vereinfacht und umgeformt (`erzeuge_aschling.mjs`) | CC0 |
 | `grafik/schwert.fbx` | Quaternius, Medieval Weapons Pack (`Sword.fbx`, unverändert) | CC0 |
 | `schrift/*.woff2` | Alegreya, Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica) | SIL Open Font License 1.1, `schrift/OFL.txt` |

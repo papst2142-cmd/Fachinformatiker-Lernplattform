@@ -271,7 +271,7 @@ public sealed partial class WachtAnzeige : Control
         }
         for (var i = 0; i < 4; i++)
         {
-            var geht = _welt.Seelenvorrat >= _kosten[i];
+            var geht = _welt.Seelenvorrat >= _kosten[i] && (i != 3 || _welt.KannHeilen);
             var o = P(1092 + (89 * i), 144);
             Malen(z, "feld", o, new Color(1, 1, 1).Lerp(new Color(2.2f, 1.9f, 1.3f), _gedrueckt[i]));
             Malen(z, Felder[i], o + (new Vector2(12, 8) * _f), geht ? null : new Color(0.45f, 0.45f, 0.5f, 0.45f), 0.875f);

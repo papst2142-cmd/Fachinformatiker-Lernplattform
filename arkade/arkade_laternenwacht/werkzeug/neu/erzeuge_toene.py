@@ -114,18 +114,8 @@ x = liegt(110, .22, 1, .2) + liegt(164.8, .16, 2, .3) + liegt(220, .08, 3, .5) +
 for _ in range(260): setzen(x, 24 * R.random(), kohle(R.random()), .9 * R.random() ** 3 + .06)
 stimmung("wachfeuer", hall(x, .8, .2, 5000), -30)
 
-# Schritte: der Boden (fuenf Arten) und dazu leise die Ruestung (drei Gewichte), je drei Fassungen, damit es nicht rattert
+# Schritte und Ruestung sind seit Testprogramm 9 echte Aufnahmen (mische_schritte.py)
 koerner = lambda t, dichte, f: tief(rauschen(t) * (R.random(len(t)) > 1 - dichte), f)
-for nr in range(1, 4):
-    v = 1 + .07 * (nr - 2); t = zeit(.24); stoss = ton(t, 95 * v + 70 * np.exp(-t * 70)) * huelle(t, .002, .032); ballen = np.where(t > .045, np.exp(-(t - .045) / .02), 0)
-    schreiben(f"schritt_stein_{nr}", stoss + 1.3 * tief(rauschen(t), 2600 * v) * huelle(t, .001, .010) + .5 * tief(rauschen(t), 1500) * ballen, .5)
-    schreiben(f"schritt_nass_{nr}", .9 * stoss + 1.1 * tief(rauschen(t), 1900 * v) * huelle(t, .002, .016) + sum(.25 * ton(t, f * v * (1 + 1.5 * t)) * np.where(t > b, np.exp(-(t - b) / .012), 0) for f, b in ((620, .03), (910, .055), (760, .085))), .5)
-    schreiben(f"schritt_asche_{nr}", .8 * stoss + 5 * koerner(t, .06, 2300 * v) * huelle(t, .008, .045), .5)
-    t = zeit(.34); schreiben(f"schritt_geroell_{nr}", ton(t, 110 * v) * huelle(t, .002, .03) + 7 * koerner(t, .02, 4200) * huelle(t, .004, .07) + sum(.4 * ton(t, f * v) * np.where(t > b, np.exp(-(t - b) / .006), 0) for f, b in ((1300, .05), (1750, .11), (1500, .17), (2100, .2))), .5)
-    t = zeit(.24); schreiben(f"schritt_gras_{nr}", .8 * ton(t, 85 * v) * huelle(t, .004, .03) + 1.6 * (tief(rauschen(t), 3200 * v) - tief(rauschen(t), 700)) * huelle(t, .02, .035), .5)
-    t = zeit(.3); schreiben(f"ruestung_leicht_{nr}", (tief(rauschen(t), 900 * v) - tief(rauschen(t), 250)) * np.sin(np.pi * np.minimum(t / .16, 1)) ** 2 * (1 + .7 * np.sin(2 * np.pi * 47 * v * t)), .5)
-    schreiben(f"ruestung_mittel_{nr}", sum(R.uniform(.3, 1) * ton(t, R.uniform(2300, 5200)) * np.where(t > b, np.exp(-(t - b) / .014), 0) for b in R.uniform(0, .11, 14)), .5)
-    schreiben(f"ruestung_schwer_{nr}", ton(t, 130 * v) * huelle(t, .002, .04) + sum(a * ton(t, f * v) * (huelle(t, .001, d) + .5 * np.where(t > .07, np.exp(-(t - .07) / d), 0)) for f, a, d in ((410, .6, .05), (690, .5, .04), (1130, .35, .03), (1870, .2, .02))), .5)
 
 # Schwerttreffer: Schlag in den Leib (tief, gesaettigt, damit ihn auch ein Tablet wiedergibt), brechende Asche und Knochen, zuletzt die Klinge
 for nr in range(1, 4):

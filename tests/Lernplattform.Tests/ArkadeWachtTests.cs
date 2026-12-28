@@ -124,6 +124,22 @@ public sealed class ArkadeWachtTests
         Assert.Equal((2, 0f), (w.Seelenvorrat, w.Eisen));
     }
 
+    /// <summary>Nico 28.12.2026: mit vollem Leben heilt die Laterne nicht und kostet auch keine Seelen; fehlt nur ein Punkt, heilt sie genau bis voll.</summary>
+    [Fact]
+    public void Laterne_HeiltNurWennLebenFehlt_UndNieUeberVoll()
+    {
+        var w = Welt([11.2f, 10]);
+        var e = Lauf(w, 0.1f, i => new(Zeiger: new Vector2(12, 10), Laterne: i == 0));
+        Assert.Equal((Zahlen.Held.Leben, Zahlen.Held.SeelenStart), (w.Leben, w.Seelenvorrat));
+        Assert.Contains(e, x => x.Art == WachtArt.LebenIstVoll);
+        Assert.DoesNotContain(e, x => x.Art is WachtArt.Geheilt or WachtArt.ZuWenigSeelen);
+        Lauf(w, 1.4f, _ => new(Zeiger: new Vector2(12, 10)));
+        Assert.True(w.Leben < Zahlen.Held.Leben);
+        e = Lauf(w, WachtWelt.Takt, _ => new(Zeiger: new Vector2(12, 10), Laterne: true));
+        Assert.Equal((Zahlen.Held.Leben, Zahlen.Held.SeelenStart - Zahlen.Laterne.Seelen), (w.Leben, w.Seelenvorrat));
+        Assert.Contains(e, x => x.Art == WachtArt.Geheilt);
+    }
+
     [Fact]
     public void Aschling_HoltSichtbarAus_AusweichenRettet_EisenhautHalbiert()
     {

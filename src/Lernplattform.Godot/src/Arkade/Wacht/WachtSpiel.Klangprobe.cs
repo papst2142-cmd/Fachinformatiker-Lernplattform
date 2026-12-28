@@ -73,9 +73,8 @@ public sealed partial class WachtSpiel
                     hoch = MathF.Max(hoch, held.Fusshoehe(0));
                     if (held.Auftritt) { auf.Add(i); }
                 }
-                // unabhaengig gerechnet: eine Runde der Laufbewegung hat zwei Schritte
-                var gang = blick switch { 0 => "Jog_Fwd", 90 => "Jog_Right", -90 => "Jog_Left", _ => "Jog_Bwd" };
-                var erwartet = 2 * 4 * Math.Clamp(_zahlen.Held.Tempo * tempo / (5 * 1.12f), 0.6f, 1.6f) / _bild.BewegungLaenge(gang);
+                // unabhaengig gerechnet: aus Tempo und Schrittlaenge der Bewegung
+                var erwartet = 4 * WachtGang.SchritteJeSekunde(Mathf.DegToRad(blick), _zahlen.Held.Tempo * tempo, 1.12f);
                 var abstand = auf.Zip(auf.Skip(1), (a, b) => b - a).ToList();
                 var (kurz, lang) = abstand.Count == 0 ? (0, 0) : (abstand.Min(), abstand.Max());
                 Belegt(string.Create(CultureInfo.InvariantCulture, $"Schritte {name}, Blick {blick} Grad zur Laufrichtung: {auf.Count} in 4 s (nach der Laenge der Bewegung {erwartet:0.0}), Abstand {kurz / 60f:0.00} bis {lang / 60f:0.00} s, Fuss hebt {hoch * 100:0} cm"),

@@ -20,7 +20,7 @@ public enum HeldTun { Steht, Geht, Schlaegt, Hiebt, Weicht, Faellt }
 
 public enum AschlingTun { Wartet, Kommt, HoltAus, Erholt, Taumelt }
 
-public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt, Tuer,
+public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, LebenIstVoll, HalleStill, Nachschub, Bemerkt, Tuer,
     /// <summary>Asche/Stein von einem Gegner (Wert = Asche, Nr = Stein + 1, 0 = keiner).</summary>
     Beute,
     /// <summary>Truhe geoeffnet (Nr = Ding im Raum, Wert = Asche).</summary>
@@ -134,6 +134,9 @@ public sealed partial class WachtWelt
 
     /// <summary>Volles Leben mit Ring und Staerkung vom Wachfeuer.</summary>
     public int LebenVoll => Z.Held.Leben + Besitz.MehrLeben;
+
+    /// <summary>Fehlt Leben, das die Laterne heilen koennte?</summary>
+    public bool KannHeilen => Leben < LebenVoll;
 
     /// <summary>Steht der Held nah genug am Wachfeuer, um dort Steine herauszunehmen und sich zu staerken?</summary>
     public bool AmFeuer => _feuer is { } f && Vector2.Distance(Ort, f) < FeuerNah;
@@ -461,7 +464,9 @@ public sealed partial class WachtWelt
     /// <summary>Heilen und Eisenhaut wirken sofort, auch mitten im Laufen oder Schlagen.</summary>
     private void Sofort(in WachtEingabe e)
     {
-        if (e.Laterne && Bezahlen(Z.Laterne.Seelen))
+        // mit vollem Leben gibt es nichts zu heilen, dann bleiben auch die Seelen (Nico 28.12.2026)
+        if (e.Laterne && !KannHeilen) { Melden(WachtArt.LebenIstVoll, Ort); }
+        else if (e.Laterne && Bezahlen(Z.Laterne.Seelen))
         {
             var heilt = Math.Min(Z.Laterne.Heilt + Besitz.MehrHeilung, LebenVoll - Leben);
             Leben += heilt;

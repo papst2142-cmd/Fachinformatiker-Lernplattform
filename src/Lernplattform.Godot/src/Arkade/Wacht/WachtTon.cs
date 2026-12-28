@@ -8,7 +8,7 @@ using Lernplattform.GodotTeil.Arkade.Wacht;
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
 /// <summary>
-/// Toene der Laternenwacht (selbst gerechnet, <c>werkzeug/</c>). Der Anfang ist leise: die Stimmung blendet langsam ein, kein Schlag auf den Start.
+/// Toene der Laternenwacht (selbst gerechnet, Schritte und Ruestung aus echten Aufnahmen gemischt, <c>werkzeug/</c>). Der Anfang ist leise: die Stimmung blendet langsam ein, kein Schlag auf den Start.
 /// Je Raumart liegt eine eigene Stimmung (<see cref="WachtKlang"/>), und Schritte und Schlaege klingen nach dem Raum: sie laufen ueber einen eigenen
 /// Tonkanal mit Godots Nachhall.
 /// </summary>
@@ -22,14 +22,14 @@ public sealed partial class WachtTon : Node
     {
         [WachtArt.Zerfallen] = ("zerfallen", 0.75f), [WachtArt.HeldGetroffen] = ("held_getroffen", 1f),
         [WachtArt.HeldGefallen] = ("verloren", 0.8f), [WachtArt.Seele] = ("seele", 0.65f), [WachtArt.Seelenhieb] = ("wacht/seelenhieb", 1f), [WachtArt.Eisenhaut] = ("wacht/eisenhaut", 0.8f),
-        [WachtArt.Geheilt] = ("laterne", 0.85f), [WachtArt.Ausgewichen] = ("ausweichen", 0.6f), [WachtArt.ZuWenigSeelen] = ("geht_nicht", 0.6f), [WachtArt.Nachschub] = ("wacht/tor", 0.7f), [WachtArt.Bemerkt] = ("wacht/fauchen", 0.6f),
+        [WachtArt.Geheilt] = ("laterne", 0.85f), [WachtArt.Ausgewichen] = ("ausweichen", 0.6f), [WachtArt.ZuWenigSeelen] = ("geht_nicht", 0.6f), [WachtArt.LebenIstVoll] = ("geht_nicht", 0.6f), [WachtArt.Nachschub] = ("wacht/tor", 0.7f), [WachtArt.Bemerkt] = ("wacht/fauchen", 0.6f),
         [WachtArt.BossHolt] = ("wacht/fauchen", 0.75f), [WachtArt.BossSchlag] = ("welle", 0.85f), [WachtArt.BossRuf] = ("wacht/tor", 0.85f), [WachtArt.BossLandet] = ("treffer", 0.9f),
     };
 
-    private const float SchwungLaut = 0.5f, TrefferLaut = 1, PanzerLaut = 0.6f, SchrittLaut = 0.6f;
+    private const float SchwungLaut = 0.5f, TrefferLaut = 1, PanzerLaut = 0.6f, SchrittLaut = 0.7f;
 
     /// <summary>Wie laut die Ruestung bei jedem Schritt mitklingt.</summary>
-    private static float RuestungLaut(WachtGewicht g) => g switch { WachtGewicht.Leicht => 0.16f, WachtGewicht.Mittel => 0.22f, _ => 0.42f };
+    private static float RuestungLaut(WachtGewicht g) => g switch { WachtGewicht.Leicht => 0.18f, WachtGewicht.Mittel => 0.24f, _ => 0.34f };
 
     /// <summary>Nachhall je Stimmung: Groesse des Raums, Anteil, wie schnell die Hoehen verschwinden.</summary>
     private static (float Raum, float Anteil, float Dumpf) Nachhall(string stimmung) => stimmung switch
@@ -76,8 +76,8 @@ public sealed partial class WachtTon : Node
                 _toene["treffer " + art] = Wechselnd(w.Klang.Treffer.Select(d => "wacht/" + d));
             }
             _toene["panzer"] = Wechselnd(["wacht/klinge"]);
-            foreach (var b in Enum.GetValues<WachtBoden>()) { _toene["schritt " + b] = Dreifach("schritt_" + b); }
-            foreach (var g in Enum.GetValues<WachtGewicht>()) { _toene["ruestung " + g] = Dreifach("ruestung_" + g); }
+            foreach (var b in Enum.GetValues<WachtBoden>()) { _toene["schritt " + b] = Fuenffach("schritt_" + b); }
+            foreach (var g in Enum.GetValues<WachtGewicht>()) { _toene["ruestung " + g] = Fuenffach("ruestung_" + g); }
             for (var i = 0; i < _spieler.Length; i++) { AddChild(_spieler[i] = new AudioStreamPlayer { Bus = Raumkanal }); }
         }
         if (musik <= 0) { return; }
@@ -89,7 +89,7 @@ public sealed partial class WachtTon : Node
             AddChild(_stimmungen[name] = new AudioStreamPlayer { Stream = s, VolumeLinear = 0 });
         }
 
-        AudioStreamRandomizer Dreifach(string name) => Wechselnd(Enumerable.Range(1, 3).Select(n => $"wacht/{name.ToLowerInvariant()}_{n}"));
+        AudioStreamRandomizer Fuenffach(string name) => Wechselnd(Enumerable.Range(1, 5).Select(n => $"wacht/{name.ToLowerInvariant()}_{n}"));
     }
 
     private void RaumkanalBauen()

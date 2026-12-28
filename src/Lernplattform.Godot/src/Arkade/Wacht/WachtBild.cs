@@ -72,7 +72,7 @@ public sealed partial class WachtBild : Node3D
         var ruine = GD.Load<PackedScene>(g + "ruine.glb").Instantiate();
         foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = n.Mesh; }
         ruine.Free();
-        _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(g + "bewegungen.glb"), GD.Load<PackedScene>(g + "wacht/bewegungen2.glb"));
+        _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(g + "bewegungen.glb"), GD.Load<PackedScene>(g + "wacht/bewegungen2.glb"), GD.Load<PackedScene>(g + "wacht/gangarten.glb"));
         // in jedem Raum dieselben: nur einmal bauen
         _laterne = _laternenNetz ??= RpgBuehne.MitLicht(_teile["laterne"], _teile["laterne_licht"]);
         _schwert = _schwertNetz ??= RpgBuehne.InEinem(GD.Load<PackedScene>(g + "schwert.fbx"));

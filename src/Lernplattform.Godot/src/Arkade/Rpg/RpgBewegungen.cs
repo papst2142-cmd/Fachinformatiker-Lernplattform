@@ -23,11 +23,19 @@ public sealed class RpgBewegungen : IDisposable
 
     public AnimationLibrary Alle { get; } = new();
 
-    public RpgBewegungen(PackedScene datei, PackedScene? weitere = null)
+    /// <summary>
+    /// Die Bewegungen, so wie Godot sie eingelesen hat. Sie gehoeren der Datei und nicht uns: hier bleiben ihre Griffe fest, solange die Figuren leben. Liess
+    /// man sie los (using) oder ueberliess man sie der Speicherbereinigung, bekam ein spaeteres Laden derselben Datei von Godot denselben, schon
+    /// geschlossenen Griff wieder ("Handle is not initialized", Weisung ARK-103).
+    /// </summary>
+    private readonly List<Animation> _originale = [];
+
+    /// <param name="weitere">Weitere Dateien mit demselben Skelett; traegt eine den Namen einer frueheren Bewegung, gilt die spaetere.</param>
+    public RpgBewegungen(PackedScene datei, params PackedScene[] weitere)
     {
         _quelle = datei.Instantiate<Node3D>();
         Dazu(_quelle);
-        if (weitere?.Instantiate<Node3D>() is { } mehr) { Dazu(mehr); mehr.Free(); }
+        foreach (var w in weitere) { var mehr = w.Instantiate<Node3D>(); Dazu(mehr); mehr.Free(); }
         var skelett = NeuesSkelett();
         foreach (var name in NurOben) { HuefteEinrechnen(Alle.GetAnimation(name), skelett); }
         skelett.Free();
@@ -38,9 +46,8 @@ public sealed class RpgBewegungen : IDisposable
         var spieler = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         foreach (var name in spieler.GetAnimationList())
         {
-            // sofort loslassen: raeumte .NET den Griff auf die gemeinsame Bewegung erst irgendwann auf, traefe das ein spaeteres Instantiate derselben
-            // Datei ("Handle is not initialized" beim Raumwechsel)
-            using var original = spieler.GetAnimation(name);
+            var original = spieler.GetAnimation(name);
+            _originale.Add(original);
             var a = (Animation)original.Duplicate();
             for (var i = a.GetTrackCount() - 1; i >= 0; i--)
             {
@@ -60,6 +67,7 @@ public sealed class RpgBewegungen : IDisposable
             }
             // Godot nimmt beim Einlesen das "_Loop" aus dem Namen
             if (Array.Exists(Schleifen, s => name.ToString().StartsWith(s, StringComparison.Ordinal))) { a.LoopMode = Animation.LoopModeEnum.Linear; }
+            if (Alle.HasAnimation(name)) { Alle.RemoveAnimation(name); }
             Alle.AddAnimation(name, a);
         }
     }

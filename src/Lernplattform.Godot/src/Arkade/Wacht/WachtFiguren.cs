@@ -8,7 +8,7 @@ using Lernplattform.GodotTeil.Arkade.Wacht;
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
 /// <summary>
-/// Der Held im Bild: die Figur der App mit Schwert rechts und Laterne links. Godots AnimationTree mischt Stehen und Laufen in vier Richtungen, darueber
+/// Der Held im Bild: die Figur der App mit Schwert rechts und Laterne links. Godots AnimationTree mischt Stehen, Gehen und Laufen in acht Richtungen, darueber
 /// einmalige Bewegungen. Danach dreht diese Klasse Oberkoerper und Kopf zum Zeiger: die Beine laufen zum Ziel, der Blick bleibt beim Zeiger. Das rechnet
 /// sie selbst statt mit LookAtModifier3D, weil der einen Knochen auf einen Punkt kippt (der Zeiger liegt am Boden, die Figur saehe auf ihre Fuesse) und
 /// die Drehung hier auf fuenf Knochen verteilt nur um die Hochachse geht.
@@ -18,10 +18,10 @@ public sealed partial class WachtHeld : Node3D
     private const float Groesse = 1.12f, Oberkoerper = 1.25f, Hals = 1.0f;
 
     private static readonly StringName Mischung = "parameters/lauf/blend_position", LaufTempo = "parameters/lauf_tempo/scale", LinkerArm = "parameters/arm/blend_amount", RechterArm = "parameters/arm_rechts/blend_amount",
-        RechteHand = "parameters/hand/blend_amount", ObenStart = "parameters/oben_einmal/request", ObenTempo = "parameters/oben_tempo/scale", GanzStart = "parameters/ganz_einmal/request", GanzTempo = "parameters/ganz_tempo/scale";
+        RechteHand = "parameters/hand/blend_amount", Gang = "parameters/gang/blend_amount", Anfang = "parameters/lauf_anfang/seek_request", DrehStart = "parameters/dreh_einmal/request", DrehTempo = "parameters/dreh_tempo/scale", ObenStart = "parameters/oben_einmal/request", ObenTempo = "parameters/oben_tempo/scale", GanzStart = "parameters/ganz_einmal/request", GanzTempo = "parameters/ganz_tempo/scale";
 
     private AnimationTree _baum = null!;
-    private AnimationNodeAnimation _oben = null!, _ganz = null!;
+    private AnimationNodeAnimation _oben = null!, _ganz = null!, _dreh = null!;
     private RpgBewegungen _bewegungen = null!;
     private Skeleton3D _skelett = null!;
     private RpgFaust _faust = null!;
@@ -53,11 +53,22 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
     private const float Einblenden = 0.05f;
 
-    /// <summary>Stelle des Gehens zwischen Stehen (0) und Joggen (1) in der Mischung.</summary>
-    private const float Gehstelle = 0.4f;
+    private const float Gehstelle = WachtGang.Gehstelle;
 
-    /// <summary>Tempo (Meter je Sekunde), zu dem die Schritte der Bewegungen passen, und bis bzw. ab wann nur gegangen oder nur gejoggt wird.</summary>
-    private const float GehTempo = 1.0f * Groesse, JogTempo = 5f * Groesse, NurGehen = 1.6f, NurJoggen = 3.0f;
+    /// <summary>In dieser Zeit (Sekunden) loest beim Losgehen der erste Schritt das Stehen ab, und beim Anhalten das Stehen den letzten.</summary>
+    private const float Losgehen = 0.10f, Stehenbleiben = 0.18f;
+
+    /// <summary>So weit (Bogenmass) dreht sich im Stehen nur der Oberkoerper zum Zeiger; darueber setzt er die Fuesse um.</summary>
+    private const float NurOberkoerper = 50 * MathF.PI / 180;
+
+    /// <summary>Wie weit das Gehen das Stehen abgeloest hat (0 bis 1), und wie weit davon die Mischung schon Gehen ist.</summary>
+    private float _gang;
+
+    private float GehAnteil => _gang * MathF.Min(1, _lauf.Length() / Gehstelle);
+
+    // Umdrehen auf der Stelle: Anfang, ganzer Weg (Bogenmass), Anteil und Dauer
+    private bool _dreht;
+    private float _drehVon, _drehWeg, _drehTeil, _drehDauer;
 
     private WachtSchatten.Teil[] _schatten = [];
 
@@ -85,8 +96,8 @@ public sealed partial class WachtHeld : Node3D
     private bool _rollt;
     private float _fuehrung, _quer;
     private int _handRechts, _becken;
-    private int[] _fuesse = [];
-    private readonly bool[] _gehoben = new bool[2];
+    private int[] _fuesse = [], _ballen = [];
+    private readonly float[] _gehoben = new float[2];
     private int[] _linkerArm = [], _rechtesBein = [];
 
     /// <summary>So viel Luft (Meter) haelt die Klinge beim Schlagen zur Mitte des linken Arms: der gepolsterte Oberarm ist am dicksten.</summary>
@@ -130,7 +141,7 @@ public sealed partial class WachtHeld : Node3D
     /// </summary>
     private void LaternenarmHalten()
     {
-        var anteil = _arm * MathF.Min(1, _lauf.Length());
+        var anteil = _arm * _gang * MathF.Min(1, _lauf.Length());
         if (anteil <= 0) { return; }
         var arm = _linkerArm[0];
         var hier = _skelett.GetBonePoseRotation(arm);
@@ -149,7 +160,9 @@ public sealed partial class WachtHeld : Node3D
     {
         var anteil = MathF.Min(_arm, _fuehrung) * _geht;
         if (anteil <= 0) { return; }
-        float Vor(int oben, int unten) => _skelett.GetBoneGlobalPose(unten).Origin - _skelett.GetBoneGlobalPose(oben).Origin is var r ? MathF.Atan2(r.Z, -r.Y) : 0;
+        // die Schenkel nach der Huefte gemessen: laeuft er schraeg, dreht die Bewegung sie um 45 Grad, die Brust bleibt vorn
+        var becken = _skelett.GetBoneGlobalPose(_becken).Basis * _skelett.GetBoneGlobalRest(_becken).Basis.Inverse() * Vector3.Back;
+        float Vor(int oben, int unten) => _skelett.GetBoneGlobalPose(unten).Origin - _skelett.GetBoneGlobalPose(oben).Origin is var r ? MathF.Atan2(r.Dot(becken), -r.Y) : 0;
         var spreiz = Mathf.RadToDeg(Vor(_linkesBein[0], _linkesBein[1]) - Vor(_rechtesBein[0], _rechtesBein[1]));
         var voll = Mathf.Lerp(SpreizGehen, SpreizJoggen, Math.Clamp((_lauf.Length() - Gehstelle) / (1 - Gehstelle), 0, 1));
         var hinten = _hinten = Schwungmitte - (Armschwung * Math.Clamp(spreiz / voll, -1, 1));
@@ -299,6 +312,7 @@ public sealed partial class WachtHeld : Node3D
         h._linkesBein = [.. new[] { "thigh_l", "calf_l" }.Select(n => sk.FindBone(n))];
         h._rechterArm = [.. new[] { "upperarm_r", "lowerarm_r", "hand_r" }.Select(n => sk.FindBone(n))];
         h._fuesse = [.. new[] { "foot_l", "foot_r" }.Select(n => sk.FindBone(n))];
+        h._ballen = [.. new[] { "ball_l", "ball_r" }.Select(n => sk.FindBone(n))];
         (h._handRechts, h._becken) = (sk.FindBone("hand_r"), sk.FindBone("pelvis"));
         (h._kopf, h._brust) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
         h._kopfVorn = sk.GetBoneGlobalRest(h._kopf).Basis.Inverse() * Vector3.Back;
@@ -318,15 +332,14 @@ public sealed partial class WachtHeld : Node3D
     private void BaumBauen()
     {
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + _bewegungen.Da(name) };
-        // alle Bewegungen unveraendert aus der Bibliothek von Quaternius (ARK-90); Gehen und Joggen haben verschieden lange Schritte, Godot haelt sie im Takt
+        // alle Bewegungen unveraendert aus der Bibliothek von Quaternius (ARK-90): Gehen und Joggen in acht Richtungen (WachtGang), Godot haelt sie im Takt
         var lauf = new AnimationNodeBlendSpace2D { MinSpace = new Vector2(-1.2f, -1.2f), MaxSpace = new Vector2(1.2f, 1.2f), AutoTriangles = true, SyncMode = AnimationNodeBlendSpace2D.SyncModeEnum.CyclicMutable };
         lauf.AddBlendPoint(A("Idle_Lantern"), Vector2.Zero, -1, "steht");
-        lauf.AddBlendPoint(A("Walk"), new Vector2(0, Gehstelle), -1, "geht");
-        lauf.AddBlendPoint(A("Jog_Fwd"), new Vector2(0, 1), -1, "vor");
-        lauf.AddBlendPoint(A("Jog_Bwd"), new Vector2(0, -1), -1, "zurueck");
-        lauf.AddBlendPoint(A("Jog_Left"), new Vector2(-1, 0), -1, "links");
-        lauf.AddBlendPoint(A("Jog_Right"), new Vector2(1, 0), -1, "rechts");
-        (_oben, _ganz) = (A("Hit_Chest"), A("Sword_Regular_A"));
+        foreach (var (ring, weit) in new[] { (WachtGang.Gehen, Gehstelle), (WachtGang.Joggen, 1f) })
+        {
+            foreach (var g in ring) { lauf.AddBlendPoint(A(g.Name), WachtGang.Stelle(Mathf.DegToRad(g.Grad), weit) is var s ? new Vector2(s.X, s.Y) : default, -1, g.Name); }
+        }
+        (_oben, _ganz, _dreh) = (A("Hit_Chest"), A("Sword_Regular_A"), A("Turn90_L"));
         var arm = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "upperarm_l"));
         var armRechts = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "clavicle_r"));
         var hand = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "hand_r") && n != "hand_r");
@@ -336,12 +349,13 @@ public sealed partial class WachtHeld : Node3D
         var b = new AnimationNodeBlendTree();
         foreach (var (name, knoten) in new (string, AnimationNode)[]
         {
-            ("lauf", lauf), ("lauf_tempo", new AnimationNodeTimeScale()), ("fackel", A("Idle_Lantern")), ("arm", arm), ("haengt", A("Idle")), ("arm_rechts", armRechts), ("griff", A("Sword_Idle")), ("hand", hand),
+            ("lauf", lauf), ("lauf_anfang", new AnimationNodeTimeSeek()), ("lauf_tempo", new AnimationNodeTimeScale()), ("steht", A("Idle_Lantern")), ("dreh", _dreh), ("dreh_tempo", new AnimationNodeTimeScale()),
+            ("dreh_einmal", new AnimationNodeOneShot { FadeInTime = 0.06f, FadeOutTime = 0.12f }), ("gang", new AnimationNodeBlend2()), ("fackel", A("Idle_Lantern")), ("arm", arm), ("haengt", A("Idle")), ("arm_rechts", armRechts), ("griff", A("Sword_Idle")), ("hand", hand),
             ("oben", _oben), ("oben_tempo", new AnimationNodeTimeScale()), ("oben_einmal", oben), ("ganz", _ganz), ("ganz_tempo", new AnimationNodeTimeScale()), ("ganz_einmal", ganz),
         }) { b.AddNode(name, knoten); }
         foreach (var (nach, eingang, von) in new[]
         {
-            ("lauf_tempo", 0, "lauf"), ("arm", 0, "lauf_tempo"), ("arm", 1, "fackel"), ("oben_tempo", 0, "oben"), ("arm_rechts", 0, "arm"), ("arm_rechts", 1, "haengt"), ("oben_einmal", 0, "arm_rechts"), ("oben_einmal", 1, "oben_tempo"),
+            ("lauf_anfang", 0, "lauf"), ("lauf_tempo", 0, "lauf_anfang"), ("dreh_tempo", 0, "dreh"), ("dreh_einmal", 0, "steht"), ("dreh_einmal", 1, "dreh_tempo"), ("gang", 0, "dreh_einmal"), ("gang", 1, "lauf_tempo"), ("arm", 0, "gang"), ("arm", 1, "fackel"), ("oben_tempo", 0, "oben"), ("arm_rechts", 0, "arm"), ("arm_rechts", 1, "haengt"), ("oben_einmal", 0, "arm_rechts"), ("oben_einmal", 1, "oben_tempo"),
             ("ganz_tempo", 0, "ganz"), ("ganz_einmal", 0, "oben_einmal"), ("ganz_einmal", 1, "ganz_tempo"), ("hand", 0, "ganz_einmal"), ("hand", 1, "griff"), ("output", 0, "hand"),
         }) { b.ConnectNode(nach, eingang, von); }
         _baum = new AnimationTree { TreeRoot = b, RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
@@ -404,60 +418,144 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>Hoehe der beiden Fussknochen ueber ihrer Ruhelage (Meter), auch zum Messen.</summary>
     public float Fusshoehe(int fuss) => _skelett.GetBoneGlobalPose(_fuesse[fuss]).Origin.Y - _skelett.GetBoneGlobalRest(_fuesse[fuss]).Origin.Y;
 
-    private void Auftreten(bool bewegt)
+    /// <summary>
+    /// So hoch steht die Sohle ueber dem Boden (Meter): Ferse oder Ballen, was tiefer ist. Beim Abrollen hebt sich die Ferse, der Ballen steht noch. Gemessen
+    /// gegen seine Haltung im Stehen, nicht gegen die Ruhelage des Skeletts: in der haengen die Fuesse fuenf Zentimeter hoeher, und jeder Schritt, der den
+    /// Fuss weniger als 15 cm hob, blieb darum bis Testprogramm 8 stumm.
+    /// </summary>
+    public float Sohle(int fuss) => (MathF.Min(Hoehe(_fuesse[fuss]) - Stand[fuss, 0], Hoehe(_ballen[fuss]) - Stand[fuss, 1]) * Groesse) + _hebt;
+
+    private float _hebt;
+
+    private float Hoehe(int knochen) => _skelett.GetBoneGlobalPose(knochen).Origin.Y;
+
+    private float[,]? _stehtSo;
+
+    /// <summary>Hoehe von Ferse und Ballen, wenn er steht; einmal am ersten Bild abgelesen, bevor sich etwas bewegt.</summary>
+    private float[,] Stand
+    {
+        get
+        {
+            if (_stehtSo is null)
+            {
+                _baum.Advance(0);
+                _stehtSo = new float[2, 2];
+                for (var i = 0; i < 2; i++) { (_stehtSo[i, 0], _stehtSo[i, 1]) = (Hoehe(_fuesse[i]), Hoehe(_ballen[i])); }
+            }
+            return _stehtSo;
+        }
+    }
+
+    /// <summary>Nur zum Messen: wo der Ballen in der Welt steht.</summary>
+    public Vector3 Fussort(int fuss) => _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_ballen[fuss]).Origin;
+
+    private float _runde = -1;
+
+    /// <summary>
+    /// Wann ein Schritt klingt. Im Gehen steht es in der Bewegung selbst: jede Schleife aus <c>gangarten.glb</c> setzt den linken Fuss an ihrem Anfang auf und
+    /// den rechten in ihrer Mitte, und Godot haelt alle im Takt. Eine Hoehe als Schwelle ging nie fuer alle acht Richtungen: seitwaerts hebt sich der Fuss
+    /// sechs Zentimeter, vorwaerts achtunddreissig. Bleibt er stehen oder dreht sich um, klingt jeder Fuss, der noch oben war, wenn er den Boden beruehrt.
+    /// </summary>
+    private void Auftreten(bool geht, bool bewegt)
     {
         Auftritt = false;
+        var runde = geht ? Runde() : -1;
+        if (runde >= 0 && _runde >= 0) { Auftritt = bewegt && (runde < _runde || (_runde < 0.5f && runde >= 0.5f)); }
+        _runde = runde;
         for (var i = 0; i < 2; i++)
         {
-            var hoch = Fusshoehe(i);
-            if (hoch > 0.10f) { _gehoben[i] = true; }
-            else if (hoch < 0.05f && _gehoben[i]) { _gehoben[i] = false; Auftritt |= bewegt; }
+            if (geht) { _gehoben[i] = 0; continue; }
+            var hoch = Sohle(i);
+            if (hoch > 0.018f) { _gehoben[i] = MathF.Max(_gehoben[i], hoch); }
+            else if (_gehoben[i] > 0 && hoch < 0.01f) { _gehoben[i] = 0; Auftritt |= bewegt; }
         }
+    }
+
+    /// <summary>Wo die Schleife steht (0 bis 1), an der Bewegung abgelesen, die in der Mischung am naechsten liegt.</summary>
+    private float Runde()
+    {
+        var naechste = WachtGang.Naechste(new System.Numerics.Vector2(_lauf.X, _lauf.Y));
+        var (stelle, laenge) = ((float)_baum.Get($"parameters/lauf/{naechste}/current_position"), (float)_baum.Get($"parameters/lauf/{naechste}/current_length"));
+        return laenge > 0 ? Mathf.PosMod(stelle, laenge) / laenge : -1;
     }
 
     private static float Winkel(Vector2 r) => MathF.Atan2(r.X, r.Y);
 
     private static float Kurz(float w) => MathF.IEEERemainder(w, MathF.Tau);
 
+    /// <summary>
+    /// Im Stehen folgt erst der Oberkoerper dem Zeiger. Zeigt er weiter zur Seite, setzt der Held die Fuesse um, mit der Bewegung von Quaternius dafuer: sie
+    /// dreht sich gleichmaessig, genauso dreht hier die Figur, dann stehen die Fuesse fest. Dreht der Zeiger derweil weiter, waechst der Weg mit.
+    /// </summary>
+    private void Umdrehen(float blick, float zeit)
+    {
+        if (!_dreht)
+        {
+            var weg = Kurz(blick - _huefte);
+            if (MathF.Abs(weg) <= NurOberkoerper) { return; }
+            var (name, winkel, dreht) = WachtGang.Drehung(Mathf.RadToDeg(weg));
+            (_dreht, _drehVon, _drehWeg, _drehTeil) = (true, _huefte, weg, 0);
+            _drehDauer = winkel > 90 ? 0.6f : Mathf.Lerp(0.3f, 0.48f, MathF.Abs(weg) / (0.75f * MathF.PI));
+            _dreh.Animation = "rpg/" + _bewegungen.Da(name);
+            _baum.Set(DrehTempo, dreht / _drehDauer);
+            _baum.Set(DrehStart, (int)AnimationNodeOneShot.OneShotRequest.Fire);
+        }
+        var mehr = _drehWeg + Kurz(blick - _drehVon - _drehWeg);
+        if (MathF.Abs(mehr) < MathF.PI && MathF.Sign(mehr) == MathF.Sign(_drehWeg)) { _drehWeg = mehr; }
+        _drehTeil = MathF.Min(1, _drehTeil + (zeit / _drehDauer));
+        _huefte = _drehVon + (_drehWeg * _drehTeil);
+        if (_drehTeil >= 1) { UmdrehenAbbrechen(); }
+    }
+
+    private void UmdrehenAbbrechen()
+    {
+        if (!_dreht) { return; }
+        _dreht = false;
+        _baum.Set(DrehStart, (int)AnimationNodeOneShot.OneShotRequest.FadeOut);
+    }
+
     /// <summary>Ein Bild: Lage aus den Regeln, dann Haltung, Blick und Laterne.</summary>
     public void Zeigen(WachtWelt w, System.Numerics.Vector2 hin, Vector3 ort, float zeit)
     {
         Position = ort;
+        _ = Stand;
         _ganzRest -= zeit;
         var blick = OhneDrehung ? 0 : Winkel(new(hin.X, hin.Y));
         var lauf = new Vector2(w.Lauf.X, w.Lauf.Y);
         var geht = w.Tun == HeldTun.Geht && lauf.Length() > 0.3f;
-        var soll = blick;
-        if (geht)
-        {
-            // Beine zum Ziel: bis 55 Grad dreht sich nur der Oberkoerper zum Zeiger, darueber dreht die Huefte mit bis zum reinen Rueckwaertsgehen
-            var ab = Kurz(blick - Winkel(lauf));
-            const float Weit = 55 * MathF.PI / 180;
-            var a = MathF.Abs(ab);
-            soll = OhneDrehung ? Winkel(lauf) : blick - (MathF.Sign(ab) * (a <= Weit ? a : Weit * (MathF.PI - a) / (MathF.PI - Weit)));
-        }
         var fest = w.Tun is HeldTun.Schlaegt or HeldTun.Hiebt or HeldTun.Weicht || _ganzRest > 0;
-        var vorher = _huefte;
-        _huefte += Kurz(soll - _huefte) * (1 - MathF.Exp(-(fest ? 32f : 13f) * zeit));
+        // im Gehen schaut die Figur zum Zeiger, und die Beine laufen dorthin, wo er hingeht: dafuer hat Quaternius je Richtung eine eigene Bewegung
+        if (geht || fest) { UmdrehenAbbrechen(); _huefte += Kurz((OhneDrehung && geht ? Winkel(lauf) : blick) - _huefte) * (1 - MathF.Exp(-(fest ? 32f : 13f) * zeit)); }
+        else { Umdrehen(blick, zeit); }
         Rotation = new Vector3(0, _huefte, 0);
 
-        var rel = geht ? Winkel(lauf) - _huefte : 0;
-        // langsam vorwaerts geht er, sonst joggt er; zur Seite und zurueck gibt es nur das Joggen
-        var joggt = Math.Clamp((lauf.Length() - NurGehen) / (NurJoggen - NurGehen), 0, 1);
-        joggt = Mathf.Lerp(1, joggt, MathF.Max(0, MathF.Cos(rel)));
-        var ziel = geht ? new Vector2(-MathF.Sin(rel), MathF.Cos(rel)) * Mathf.Lerp(Gehstelle, 1, joggt) : Vector2.Zero;
-        // Drehen auf der Stelle: kleine Seitschritte, sonst rutschten die Fuesse
-        if (!geht && !fest && zeit > 0) { ziel.X = Math.Clamp(-Kurz(_huefte - vorher) / zeit * 0.09f, -0.45f, 0.45f); }
-        _lauf = _lauf.Lerp(ziel, 1 - MathF.Exp(-16f * zeit));
+        if (geht)
+        {
+            var (stelle, abspielen, _) = WachtGang.Mischung(Winkel(lauf) - _huefte, lauf.Length(), Groesse);
+            var ziel = new Vector2(stelle.X, stelle.Y);
+            if (_gang <= 0)
+            {
+                // aus dem Stand beginnt er mit einem Gehschritt, auch wenn er losrennt: das Joggen steht 16 cm tiefer, und unmittelbar aus dem Stehen
+                // hineingemischt traten die Fuesse 6 cm in den Boden. Zur linken Seite geht der linke Fuss zuerst (halbe Runde), sonst der rechte
+                _lauf = ziel.LimitLength(Gehstelle);
+                _baum.Set(Anfang, ziel.X < -1.05f * MathF.Abs(ziel.Y) ? 0.5f * WachtGang.GehRunde : 0f);
+            }
+            _lauf = _lauf.Lerp(ziel, 1 - MathF.Exp(-16f * zeit));
+            _baum.Set(LaufTempo, abspielen);
+        }
+        _gang = Mathf.MoveToward(_gang, geht ? 1 : 0, zeit / (geht ? Losgehen : Stehenbleiben));
         _baum.Set(Mischung, _lauf);
-        _baum.Set(LaufTempo, geht ? Math.Clamp(lauf.Length() / Mathf.Lerp(GehTempo, JogTempo, joggt), 0.6f, 1.6f) : 1.2f);
+        _baum.Set(Gang, _gang);
         _arm = Mathf.MoveToward(_arm, fest ? 0 : 1, zeit * 8);
         _baum.Set(LinkerArm, _arm);
         // im Stehen haengt der Schwertarm ruhig, im Gehen und Joggen schwingt er wie in der Bewegung
-        _baum.Set(RechterArm, _arm * (1 - MathF.Min(1, _lauf.Length() / Gehstelle)));
+        _baum.Set(RechterArm, _arm * (1 - GehAnteil));
         if (NurOriginal) { foreach (var was in new[] { LinkerArm, RechterArm, RechteHand }) { _baum.Set(was, 0f); } }
         _baum.Advance(zeit);
         if (NurOriginal) { return; }
+        // zwischen zwei Haltungen sind die Beine gemischt laenger als in jeder einzelnen: dann hebt sich der Held so weit, dass der tiefere Fuss auf dem Boden steht
+        _hebt = _gang > 0 ? MathF.Max(0, _hebt - MathF.Min(Sohle(0), Sohle(1))) : 0;
+        Position = ort + new Vector3(0, _hebt, 0);
 
         if (w.Lebt && !OhneDrehung)
         {
@@ -474,12 +572,12 @@ public sealed partial class WachtHeld : Node3D
         if (!WieTestprogramm6)
         {
             LaternenarmHalten();
-            var gehen = MathF.Min(1, _lauf.Length() / Gehstelle);
+            var gehen = GehAnteil;
             _geht = MathF.Max(gehen, Mathf.MoveToward(_geht, gehen, zeit / Anhalten));
             if (!WieMeldung23) { SchwertarmTragen(); }
         }
         KlingeFuehren(zeit);
-        Auftreten(geht || fest);
+        Auftreten(geht, w.Lebt && !(_rollt && _ganzRest > 0));
         var (griff, achse) = _faust.Schliessen(_skelett);
         var lage = GlobalTransform.AffineInverse() * _skelett.GlobalTransform;
         (griff, achse) = (lage * griff, (lage.Basis * achse).Normalized());

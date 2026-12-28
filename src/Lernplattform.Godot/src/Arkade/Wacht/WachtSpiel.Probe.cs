@@ -56,6 +56,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-film") is { } film) { Film(film); }
         if (Angabe("--wacht-klangprobe") is { } klang) { Klangprobe(klang); }
         if (Angabe("--wacht-tuerprobe") is { } durch) { Tuerprobe(durch); }
+        if (Angabe("--wacht-gangprobe") is { } gang) { Gangprobe(gang); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
