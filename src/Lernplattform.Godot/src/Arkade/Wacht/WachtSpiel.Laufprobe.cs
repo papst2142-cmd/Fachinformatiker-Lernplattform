@@ -60,9 +60,10 @@ public sealed partial class WachtSpiel
         var alt = Hat("--wacht-laufprobe-alt");
         var bilder = Angabe("--wacht-laufbilder");
         WachtHeld.WieTestprogramm6 = alt;
+        WachtHeld.WieMeldung23 = Hat("--wacht-griff-alt");
         _tafel.Schliessen();
         using var aus = new StreamWriter(datei) { AutoFlush = true };
-        aus.WriteLine("figur;fall;bild;tun;klinge_kopf;klinge_rumpf;klinge_beine;klinge_arm_l;kopf_nah_cm;kopf_seit_cm;brust_seit_cm;huefte_seit_cm;kopf_dreh;brust_dreh;huefte_dreh;neigung;wo;soll_kopf_cm;soll_brust_cm;soll_huefte_cm;laterne_grad");
+        aus.WriteLine("figur;fall;bild;tun;klinge_kopf;klinge_rumpf;klinge_beine;klinge_arm_l;kopf_nah_cm;kopf_seit_cm;brust_seit_cm;huefte_seit_cm;kopf_dreh;brust_dreh;huefte_dreh;neigung;wo;soll_kopf_cm;soll_brust_cm;soll_huefte_cm;laterne_grad;klinge_ueber_schulter_cm;klinge_seitlich_cm;spitze_boden_cm;klinge_cm");
         var zusammen = new List<string>();
         foreach (var frau in Angabe("--wacht-lauffigur") is { } nur ? new[] { nur == "frau" } : [false, true])
         {
@@ -87,6 +88,7 @@ public sealed partial class WachtSpiel
                 var (sollKopf, sollBrust, abweichung) = (new List<float>(), new List<float>(), 0f);
                 var (kopf, brust, huefte, dreh) = (new List<float>(), new List<float>(), new List<float>(), new List<float>());
                 var laterne = new List<float>();
+                var traegt = new Traegt();
                 var (schnitte, teile, nah, erstes) = (0, new int[4], float.MaxValue, -1);
                 for (var i = 0; i < fall.Bilder; i++)
                 {
@@ -97,16 +99,20 @@ public sealed partial class WachtSpiel
                     {
                         if (e.Art == WachtArt.Schlag) { held.Schlag(e.Nr); }
                         if (e.Art == WachtArt.Ausgewichen) { held.Rolle(_zahlen.Held.AusweichDauer); }
-                        if (e.Art == WachtArt.Seelenhieb) { held.Hieb(_zahlen.Seelenhieb.Dauer); }
                     }
+                    // wie im Spiel (WachtBild): die Bewegung beginnt mit dem Hieb; das Ereignis kommt erst, wenn er trifft, und fuehrte sie hier 0,24 s zu spaet
+                    if (w.Tun == HeldTun.Hiebt && w.Zeit <= WachtWelt.Takt) { held.Hieb(_zahlen.Seelenhieb.Dauer); }
                     if (fall.Getroffen && i % 40 == 20) { held.Getroffen(); }
                     held.Zeigen(w, w.Blick, WachtBild.Welt(w.Ort), WachtWelt.Takt);
                     var m = messer.Messen();
                     var s = held.Seitlich();
                     soll.Zeigen(w, w.Blick, WachtBild.Welt(w.Ort), WachtWelt.Takt);
                     var o = soll.Seitlich();
+                    var lage = held.Klingenlage();
                     if (i >= fall.Ab)
                     {
+                        // nur wenn er wirklich traegt: Schlag, Hieb und Rolle fuehren die Klinge selbst, danach blendet die Haltung noch aus
+                        traegt.Dazu(w.Tun, lage, WachtWelt.Takt);
                         for (var t = 0; t < 4; t++) { teile[t] += m.Schnitt[t] ? 1 : 0; }
                         if (m.Schnitt.Any(x => x)) { schnitte++; if (erstes < 0) { erstes = i; } }
                         nah = MathF.Min(nah, m.KopfNah);
@@ -115,7 +121,7 @@ public sealed partial class WachtSpiel
                         sollKopf.Add(o.Kopf); sollBrust.Add(o.Brust);
                         abweichung = MathF.Max(abweichung, MathF.Max(MathF.Abs(s.Kopf - o.Kopf), MathF.Abs(s.Brust - o.Brust)));
                     }
-                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{figur};{fall.Name};{i};{w.Tun};{(m.Schnitt[0] ? 1 : 0)};{(m.Schnitt[1] ? 1 : 0)};{(m.Schnitt[2] ? 1 : 0)};{(m.Schnitt[3] ? 1 : 0)};{m.KopfNah * 100:0.0};{s.Kopf * 100:0.0};{s.Brust * 100:0.0};{s.Huefte * 100:0.0};{s.KopfDreh:0.0};{s.BrustDreh:0.0};{s.HuefteDreh:0.0};{held.Neigung:0.0};{messer.Wo};{o.Kopf * 100:0.0};{o.Brust * 100:0.0};{o.Huefte * 100:0.0};{held.Laternenpendel:0}"));
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{figur};{fall.Name};{i};{w.Tun};{(m.Schnitt[0] ? 1 : 0)};{(m.Schnitt[1] ? 1 : 0)};{(m.Schnitt[2] ? 1 : 0)};{(m.Schnitt[3] ? 1 : 0)};{m.KopfNah * 100:0.0};{s.Kopf * 100:0.0};{s.Brust * 100:0.0};{s.Huefte * 100:0.0};{s.KopfDreh:0.0};{s.BrustDreh:0.0};{s.HuefteDreh:0.0};{held.Neigung:0.0};{messer.Wo};{o.Kopf * 100:0.0};{o.Brust * 100:0.0};{o.Huefte * 100:0.0};{held.Laternenpendel:0};{lage.UeberSchulter * 100:0.0};{lage.Seitlich * 100:0.0};{lage.Boden * 100:0.0};{lage.Laenge * 100:0.0}"));
                     if (bilder is not null && i >= fall.Ab && (i - fall.Ab) % 9 == 0 && (i - fall.Ab) / 9 < 5)
                     {
                         foreach (var (seite, winkel) in new[] { ("vorn", 0f), ("schraeg", 0.8f) })
@@ -129,7 +135,7 @@ public sealed partial class WachtSpiel
                     }
                 }
                 float Weite(List<float> l) => l.Count == 0 ? 0 : l.Max() - l.Min();
-                zusammen.Add(string.Create(CultureInfo.InvariantCulture, $"SUMME;{figur};{fall.Name};bilder {fall.Bilder - fall.Ab};klinge_im_koerper {schnitte};kopf {teile[0]};rumpf {teile[1]};beine {teile[2]};arm_l {teile[3]};kopf_nah_cm {nah * 100:0.0};laterne_grad {laterne.Max():0} im Mittel {laterne.Average():0}")
+                zusammen.Add(string.Create(CultureInfo.InvariantCulture, $"SUMME;{figur};{fall.Name};bilder {fall.Bilder - fall.Ab};klinge_im_koerper {schnitte};kopf {teile[0]};rumpf {teile[1]};beine {teile[2]};arm_l {teile[3]};kopf_nah_cm {nah * 100:0.0};laterne_grad {laterne.Max():0} im Mittel {laterne.Average():0};{traegt}")
                     + (fall.Gerade ? string.Create(CultureInfo.InvariantCulture, $";schwankt_kopf_cm {Weite(kopf) * 100:0.0};brust_cm {Weite(brust) * 100:0.0};huefte_cm {Weite(huefte) * 100:0.0};brust_dreh_grad {Weite(dreh):0.0};original_kopf_cm {Weite(sollKopf) * 100:0.0};original_brust_cm {Weite(sollBrust) * 100:0.0};groesste_abweichung_cm {abweichung * 100:0.0}") : ""));
             }
             vor.QueueFree();
@@ -139,6 +145,31 @@ public sealed partial class WachtSpiel
         foreach (var z in zusammen) { aus.WriteLine(z); }
         aus.Flush();
         ArkadeEnde.Beenden(GetTree());
+    }
+
+    /// <summary>
+    /// Trage-Regel (ARK-94): beim Gehen und Laufen liegt die Klinge nie hoeher als die Schulter und ragt nie weiter als ihre eigene Laenge seitlich darueber
+    /// hinaus; nie beruehrt sie den Boden. Gezaehlt ab 0,35 s nach dem letzten Schlag, Hieb oder der letzten Rolle:
+    /// so lange dauert es, bis der Rest des Schlags ausgeblendet und der Arm wieder unten ist.
+    /// </summary>
+    private sealed class Traegt
+    {
+        private int _bilder, _hoch, _weit, _boden;
+        private float _ruhe = 1, _hoechste = float.MinValue, _weiteste = float.MinValue, _tiefste = float.MaxValue;
+
+        public void Dazu(HeldTun tun, (float UeberSchulter, float Seitlich, float Boden, float Laenge) k, float zeit)
+        {
+            _ruhe = tun is HeldTun.Geht or HeldTun.Steht ? _ruhe + zeit : 0;
+            if (tun != HeldTun.Geht || _ruhe < 0.35f) { return; }
+            _bilder++;
+            _hoch += k.UeberSchulter > 0 ? 1 : 0;
+            _weit += k.Seitlich > k.Laenge ? 1 : 0;
+            _boden += k.Boden < 0 ? 1 : 0;
+            (_hoechste, _weiteste, _tiefste) = (MathF.Max(_hoechste, k.UeberSchulter), MathF.Max(_weiteste, k.Seitlich), MathF.Min(_tiefste, k.Boden));
+        }
+
+        public override string ToString() => _bilder == 0 ? "traegt 0" : string.Create(CultureInfo.InvariantCulture,
+            $"traegt {_bilder};zu_hoch {_hoch};zu_weit {_weit};im_boden {_boden};ueber_schulter_cm {_hoechste * 100:0};seitlich_cm {_weiteste * 100:0};boden_cm {_tiefste * 100:0}");
     }
 
     /// <summary>Schneidet die Klinge den gezeichneten Koerper? Alle Netze am Skelett, jede Ecke wie im Bild gerechnet, ohne den Schwertarm selbst.</summary>

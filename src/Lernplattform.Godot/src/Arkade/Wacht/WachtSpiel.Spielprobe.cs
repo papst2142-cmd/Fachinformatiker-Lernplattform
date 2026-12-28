@@ -27,6 +27,7 @@ public sealed partial class WachtSpiel
         var geraet = Angabe("--wacht-spielgeraet") ?? "maus";
         var ordner = Angabe("--wacht-spielbilder");
         WachtHeld.WieTestprogramm6 = Hat("--wacht-laufprobe-alt");
+        WachtHeld.WieMeldung23 = Hat("--wacht-griff-alt");
         ArkadeEingabe.EchtesGamepadFuerProbe = d => d == 0;
         _probeAus = new StreamWriter(datei) { AutoFlush = true };
         _probeAus.WriteLine("figur;abschnitt;bild;tun;tempo;kopf;rumpf;beine;arm_l;wo;kopf_nah_cm;kopf_seit_cm;brust_seit_cm;soll_kopf_cm;soll_brust_cm");
@@ -53,11 +54,13 @@ public sealed partial class WachtSpiel
                 var (teile, nah, schnitte, n) = (new int[4], float.MaxValue, 0, 0);
                 var (kopf, brust, sollKopf, sollBrust) = (new List<float>(), new List<float>(), new List<float>(), new List<float>());
                 var treffer = 0;
+                var traegt = new Traegt();
                 void Messen(NVec hin, Vector3 ort, float zeit)
                 {
                     soll.Zeigen(_welt, hin, ort, zeit);
                     if (++n <= ab) { return; }
                     var m = messer.Messen();
+                    traegt.Dazu(_welt.Tun, _bild.Held.Klingenlage(), zeit);
                     var (k, b) = _bild.Held.Seitlich(quer);
                     var (ok, ob) = soll.Seitlich(quer);
                     kopf.Add(k); brust.Add(b); sollKopf.Add(ok); sollBrust.Add(ob);
@@ -80,7 +83,7 @@ public sealed partial class WachtSpiel
                 _bild.Held.Gezeigt = null;
                 vorSoll.QueueFree();
                 float Weite(List<float> l) => l.Count == 0 ? 0 : (l.Max() - l.Min()) * 100;
-                summen.Add(string.Create(CultureInfo.InvariantCulture, $"SUMME;{geraet};{name};{was};bilder {kopf.Count};klinge_im_koerper {schnitte};kopf {teile[0]};rumpf {teile[1]};beine {teile[2]};arm_l {teile[3]};kopf_nah_cm {nah * 100:0.0};einstecker {treffer}")
+                summen.Add(string.Create(CultureInfo.InvariantCulture, $"SUMME;{geraet};{name};{was};bilder {kopf.Count};klinge_im_koerper {schnitte};kopf {teile[0]};rumpf {teile[1]};beine {teile[2]};arm_l {teile[3]};kopf_nah_cm {nah * 100:0.0};einstecker {treffer};{traegt}")
                     + (gerade is null ? "" : string.Create(CultureInfo.InvariantCulture, $";kopf_cm {Weite(kopf):0.0};original {Weite(sollKopf):0.0};brust_cm {Weite(brust):0.0};original {Weite(sollBrust):0.0};abweichung_cm {kopf.Zip(sollKopf, (a, b) => MathF.Abs(a - b)).DefaultIfEmpty().Max() * 100:0.0}")));
                 _probeAus.WriteLine(summen[^1]);
             }

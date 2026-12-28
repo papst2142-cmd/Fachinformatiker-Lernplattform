@@ -34,12 +34,19 @@ public sealed partial class WachtHeld : Node3D
     private float _huefte, _treffer, _ganzRest, _verdreht, _arm = 1;
 
     /// <summary>
-    /// Trage-Griff der Schwerthand (Weisung ARK-90): so weit ist die Faust nach aussen gedreht (x) und nach vorn gekippt (y, Grad). Im Stehen
-    /// und Gehen haengt die Spitze tiefer als beim Laufen, beim Gehen weiter aussen, damit sie das Schwungbein frei laesst. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
-    /// die Klinge senkrecht zum Unterarm, und dessen Schwung fuehrt die Faust vor die Brust: so kam sie in den Kopf.
-    /// Weit genug nach aussen, dass die Klinge auch im schraegen Blick der Spielkamera nur selten vor dem Kopf liegt.
+    /// Trage-Griff der Schwerthand (Weisungen ARK-90 und ARK-94): so weit ist die Faust nach aussen gedreht (x) und nach vorn gekippt (y, Grad). Mit dem
+    /// haengenden Arm aus <see cref="SchwertarmTragen"/> zeigt die Klinge neben dem Bein schraeg nach vorn unten. Ein fester Griff, kein Nachfuehren.
     /// </summary>
-    private static readonly Vector2 GriffSteht = new(60, 55), GriffGeht = new(80, 40), GriffLaeuft = new(60, 30);
+    private static readonly Vector2 GriffSteht = new(60, 55), GriffTraegt = new(10, 76);
+
+    /// <summary>Griffe der Meldung AR-23 beim Gehen und Laufen, nur fuer die Gegenprobe <see cref="WieMeldung23"/>.</summary>
+    private static readonly Vector2 AltGeht = new(80, 40), AltLaeuft = new(60, 30);
+
+    /// <summary>
+    /// Schwertarm beim Gehen und Laufen: Anteil des Armschwungs von Walk, wie weit der Oberarm absteht (Grad), und bei welcher Spreizung der
+    /// Schenkel (Grad) der Schwung voll ist, beim Gehen und beim Joggen.
+    /// </summary>
+    private const float Armschwung = 0.65f, ArmAb = 17, SpreizGehen = 48, SpreizJoggen = 100;
 
     /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
     private const float Einblenden = 0.05f;
@@ -63,8 +70,14 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>Gegenprobe zur Laufprobe (ARK-81 L3): Haltung und Drehung wie in Testprogramm 6.</summary>
     public static bool WieTestprogramm6 { get; set; }
 
+    /// <summary>Gegenprobe zur Trage-Haltung (ARK-94): Arm und Griff wie in Meldung AR-23, die Klinge steht beim Laufen hoch und quer.</summary>
+    public static bool WieMeldung23 { get; set; }
+
     /// <summary>Sollwert der Laufprobe (ARK-90): nur die unveraenderte Bewegung von Quaternius, kein Arm, keine Drehung, kein Griff von uns.</summary>
     public bool NurOriginal { get; set; }
+
+    /// <summary>Nur zum Zeigen der reinen Bewegung: ohne Schwert und Laterne.</summary>
+    public void OhneGepaeck() => (_schwert.Visible, Laterne.Visible) = (false, false);
 
     private Node3D _schwert = null!;
     private bool _rollt;
@@ -94,7 +107,8 @@ public sealed partial class WachtHeld : Node3D
         if (_fuehrung <= 0) { return; }
         // im Handknochen zeigt y zu den Fingern, z zum Daumen (dort sitzt die Klinge), x zum Handruecken
         var tempo = _lauf.Length();
-        var g = tempo < Gehstelle ? GriffSteht.Lerp(GriffGeht, tempo / Gehstelle) : GriffGeht.Lerp(GriffLaeuft, MathF.Min(1, (tempo - Gehstelle) / (1 - Gehstelle)));
+        var g = GriffSteht.Lerp(WieMeldung23 ? AltGeht : GriffTraegt, MathF.Min(1, tempo / Gehstelle));
+        if (WieMeldung23 && tempo > Gehstelle) { g = AltGeht.Lerp(AltLaeuft, MathF.Min(1, (tempo - Gehstelle) / (1 - Gehstelle))); }
         var griff = new Quaternion(Vector3.Up, Mathf.DegToRad(g.X)) * new Quaternion(Vector3.Right, -Mathf.DegToRad(g.Y));
         _skelett.SetBonePoseRotation(_handRechts, (_skelett.GetBonePoseRotation(_handRechts) * Quaternion.Identity.Slerp(griff, _fuehrung)).Normalized());
         if (_quer <= 0) { return; }
@@ -124,18 +138,55 @@ public sealed partial class WachtHeld : Node3D
         _skelett.SetBonePoseRotation(arm, hier.Slerp(ruhig.Normalized(), anteil).Normalized());
     }
 
+    /// <summary>
+    /// Der Schwertarm traegt: beim Joggen ist der Ellbogen in der Bewegung um 80 bis 95 Grad gebeugt, darum stand die Klinge vor der Brust hoch (ARK-94).
+    /// Quaternius hat keine Bewegung zum Gehen oder Laufen mit Waffe. Darum haengt der Arm wie in seiner Bewegung Walk und schwingt zwischen deren vorderster
+    /// und hinterster Haltung, gegengleich zu den Beinen, wie sie gerade stehen. Wie der Laternenarm richtet er sich nach der Huefte.
+    /// </summary>
+    private void SchwertarmTragen()
+    {
+        var anteil = MathF.Min(_arm, _fuehrung) * MathF.Min(1, _lauf.Length() / Gehstelle);
+        if (anteil <= 0) { return; }
+        float Vor(int oben, int unten) => _skelett.GetBoneGlobalPose(unten).Origin - _skelett.GetBoneGlobalPose(oben).Origin is var r ? MathF.Atan2(r.Z, -r.Y) : 0;
+        var spreiz = Mathf.RadToDeg(Vor(_linkesBein[0], _linkesBein[1]) - Vor(_rechtesBein[0], _rechtesBein[1]));
+        var voll = Mathf.Lerp(SpreizGehen, SpreizJoggen, Math.Clamp((_lauf.Length() - Gehstelle) / (1 - Gehstelle), 0, 1));
+        var hinten = 0.5f - (0.5f * Armschwung * Math.Clamp(spreiz / voll, -1, 1));
+        for (var i = 0; i < 3; i++)
+        {
+            var ziel = _armVorn[i].Slerp(_armHinten[i], hinten);
+            if (i == 0)
+            {
+                var eltern = _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_rechterArm[0])).Basis.GetRotationQuaternion();
+                ziel = eltern.Inverse() * new Quaternion(Vector3.Up, _verdreht * 0.25f) * new Quaternion(Vector3.Back, -Mathf.DegToRad(ArmAb)) * ziel;
+            }
+            _skelett.SetBonePoseRotation(_rechterArm[i], _skelett.GetBonePoseRotation(_rechterArm[i]).Slerp(ziel.Normalized(), anteil).Normalized());
+        }
+    }
+
+    private int[] _rechterArm = [], _linkesBein = [];
+
+    /// <summary>Oberarm (im Raum des Skeletts), Unterarm und Hand (am Gelenk) aus Walk, wo der rechte Arm am weitesten vorn und hinten ist.</summary>
+    private Quaternion[] _armVorn = [], _armHinten = [];
+
+    private Quaternion[] ArmAus(string bewegung, float anteil)
+    {
+        var a = _bewegungen.Alle.GetAnimation(_bewegungen.Da(bewegung));
+        var zeit = a.Length * anteil;
+        return [(Schulter(bewegung, _rechterArm[0], zeit) * Drehung(a, _rechterArm[0], zeit)).Normalized(), Drehung(a, _rechterArm[1], zeit), Drehung(a, _rechterArm[2], zeit)];
+    }
+
     /// <summary>Drehung der linken Schulter im Raum des Skeletts, wenn er mit der Laterne steht (Idle_Lantern).</summary>
     private Quaternion _laternenschulter;
 
-    private Quaternion Schulter(string bewegung)
+    private Quaternion Drehung(Animation a, int knochen, double zeit) =>
+        a.FindTrack(RpgBewegungen.SkelettName + ":" + _skelett.GetBoneName(knochen), Animation.TrackType.Rotation3D) is >= 0 and var spur ? a.RotationTrackInterpolate(spur, zeit) : _skelett.GetBoneRest(knochen).Basis.GetRotationQuaternion();
+
+    /// <summary>Drehung alles dessen, woran <paramref name="arm"/> haengt, im Raum des Skeletts.</summary>
+    private Quaternion Schulter(string bewegung, int arm, double zeit)
     {
         var a = _bewegungen.Alle.GetAnimation(_bewegungen.Da(bewegung));
         var ganz = Quaternion.Identity;
-        for (var k = _skelett.GetBoneParent(_linkerArm[0]); k >= 0; k = _skelett.GetBoneParent(k))
-        {
-            var spur = a.FindTrack(RpgBewegungen.SkelettName + ":" + _skelett.GetBoneName(k), Animation.TrackType.Rotation3D);
-            ganz = (spur < 0 ? _skelett.GetBoneRest(k).Basis.GetRotationQuaternion() : a.RotationTrackInterpolate(spur, 0)) * ganz;
-        }
+        for (var k = _skelett.GetBoneParent(arm); k >= 0; k = _skelett.GetBoneParent(k)) { ganz = Drehung(a, k, zeit) * ganz; }
         return ganz.Normalized();
     }
 
@@ -179,6 +230,18 @@ public sealed partial class WachtHeld : Node3D
     }
 
     /// <summary>
+    /// Nur zum Messen (ARK-94), in Metern: wie hoch die Klinge ueber der Schulter des Schwertarms liegt (minus = darunter), wie weit sie seitlich ueber diese
+    /// Schulter hinausragt, wie hoch die Spitze ueber dem Boden ist, und die Laenge der Klinge.
+    /// </summary>
+    public (float UeberSchulter, float Seitlich, float Boden, float Laenge) Klingenlage()
+    {
+        var (von, bis) = Klinge()[0];
+        var schulter = _skelett.GetBoneGlobalPose(_rechterArm[0]).Origin;
+        // rechts am Koerper ist im Skelett -x
+        return ((MathF.Max(von.Y, bis.Y) - schulter.Y) * Scale.X, (schulter.X - MathF.Min(von.X, bis.X)) * Scale.X, MathF.Min(von.Y, bis.Y) * Scale.X, von.DistanceTo(bis) * Scale.X);
+    }
+
+    /// <summary>
     /// Nur zum Messen: wie weit Kopf, Brust und Huefte neben der Stelle des Helden liegen (Meter, quer zu seiner Laufrichtung nach +y der Halle) und
     /// wohin sie drehen (Grad).
     /// </summary>
@@ -219,13 +282,16 @@ public sealed partial class WachtHeld : Node3D
         h._nacken = [.. new[] { "neck_01", "Head" }.Select(n => sk.FindBone(n))];
         h._linkerArm = [.. new[] { "upperarm_l", "lowerarm_l", "hand_l" }.Select(n => sk.FindBone(n))];
         h._rechtesBein = [.. new[] { "thigh_r", "calf_r", "foot_r" }.Select(n => sk.FindBone(n))];
+        h._linkesBein = [.. new[] { "thigh_l", "calf_l" }.Select(n => sk.FindBone(n))];
+        h._rechterArm = [.. new[] { "upperarm_r", "lowerarm_r", "hand_r" }.Select(n => sk.FindBone(n))];
         h._fuesse = [.. new[] { "foot_l", "foot_r" }.Select(n => sk.FindBone(n))];
         (h._handRechts, h._becken) = (sk.FindBone("hand_r"), sk.FindBone("pelvis"));
         (h._kopf, h._brust) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
         h._kopfVorn = sk.GetBoneGlobalRest(h._kopf).Basis.Inverse() * Vector3.Back;
         h._brustVorn = sk.GetBoneGlobalRest(h._brust).Basis.Inverse() * Vector3.Back;
         h.BaumBauen();
-        h._laternenschulter = h.Schulter("Idle_Lantern");
+        h._laternenschulter = h.Schulter("Idle_Lantern", h._linkerArm[0], 0);
+        (h._armVorn, h._armHinten) = (h.ArmAus("Walk", 0), h.ArmAus("Walk", 0.58f));
         h._schatten = [.. WachtSchatten.Vermessen(sk, sk.GetChildren().OfType<MeshInstance3D>().Where(n => n.Skin is not null && !n.IsQueuedForDeletion()).SelectMany(n => WachtBossGestalt.Koerper.Lesen(n, sk) is var k ? k.Ruhe.Select((o, i) => (k.Haupt(i), o)) : [])),
             new WachtSchatten.Teil(h._handRechts, h._schwert.Transform * WachtSchatten.Kasten(schwert.GetAabb()))];
         foreach (var n in h.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()) { n.Layers = WachtBild.FigurenEbene | WachtBild.HeldEbene | 1u; n.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
@@ -391,7 +457,11 @@ public sealed partial class WachtHeld : Node3D
             Verdrehen(_ruecken, _verdreht);
             if (w.Tun != HeldTun.Weicht) { Verdrehen(_nacken, Math.Clamp(WieTestprogramm6 ? Kurz(blick - Richtung(_kopf, _kopfVorn)) : quer - _verdreht, -Hals, Hals)); }
         }
-        if (!WieTestprogramm6) { LaternenarmHalten(); }
+        if (!WieTestprogramm6)
+        {
+            LaternenarmHalten();
+            if (!WieMeldung23) { SchwertarmTragen(); }
+        }
         KlingeFuehren(zeit);
         Auftreten(geht || fest);
         var (griff, achse) = _faust.Schliessen(_skelett);
