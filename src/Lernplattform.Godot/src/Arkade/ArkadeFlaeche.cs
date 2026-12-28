@@ -13,10 +13,15 @@ public sealed class ArkadeFlaeche
 {
     /// <summary>Breite der weichen Kante von Godots Linien und Boegen (<c>antialiased</c>) und von <c>StyleBoxFlat</c>, in Bildpunkten.</summary>
     private const float FederLinie = 1.25f, FederTafel = 1;
+
+    /// <summary>Groesse der Zeichen im gemeinsamen Schriftbild und Breite des Umrisses darin (6 Bildpunkte bei Schrift 22, mit der Schrift wachsend). Godots
+    /// Seite des Schriftbilds hat 512 x 512 Bildpunkte: mit diesen Werten passen alle deutschen Zeichen auf eine; jede weitere Seite waere ein Aufruf mehr
+    /// je Wechsel (gemessen: mit 48 und 24 waren es sechs statt zwei fuer die Fingerknoepfe). <c>Reichweite</c> = weicher Rand um jedes Zeichen, der Umriss passt hinein.</summary>
+    private const int Schriftbild = 40, Umrissbreite = 11, Reichweite = 12;
     private readonly List<Vector2> _punkte = [];
     private readonly List<Color> _farben = [];
     private readonly List<int> _ecken = [];
-    private readonly List<(Font Schrift, Vector2 Ort, string Text, HorizontalAlignment Lage, float Breit, int Groesse, Color Farbe, int Umriss, Color UmrissFarbe)> _texte = [];
+    private readonly List<(Font Schrift, Vector2 Ort, string Text, HorizontalAlignment Lage, float Breit, int Groesse, Color Farbe, Color? Umriss)> _texte = [];
     private static readonly Dictionary<ulong, Font> Schriften = [];
 
     /// <summary>
@@ -32,8 +37,7 @@ public sealed class ArkadeFlaeche
         if (!Schriften.TryGetValue(datei.GetInstanceId(), out var fertig))
         {
             var neu = (FontFile)datei.Duplicate();
-            // der Umriss braucht im Schriftbild Platz: Godot verlangt mindestens das Doppelte des breitesten Umrisses
-            (neu.MultichannelSignedDistanceField, neu.MsdfSize, neu.MsdfPixelRange) = (true, 48, 24);
+            (neu.MultichannelSignedDistanceField, neu.MsdfSize, neu.MsdfPixelRange) = (true, Schriftbild, Reichweite);
             Schriften[datei.GetInstanceId()] = fertig = neu;
         }
         return fertig;
@@ -53,6 +57,9 @@ public sealed class ArkadeFlaeche
         _farben.Add(c);
         return _punkte.Count - 1;
     }
+
+    /// <summary>Halbe Breite des vollen Teils einer Linie: die weiche Kante liegt je zur Haelfte in ihr, so wirkt sie so breit wie angegeben.</summary>
+    private static float Kern(float breit) => Math.Max(0, (breit - FederLinie) / 2);
 
     private static Color Klar(Color c) => c with { A = 0 };
 
@@ -114,7 +121,7 @@ public sealed class ArkadeFlaeche
             Runde(b, o, rb, 0, Mathf.Tau, true);
             this.Band(a, b, fa, fb, true);
         }
-        var h = breit / 2;
+        var h = Kern(breit);
         Band(a, b, r - h - FederLinie, r - h, Klar(farbe), farbe);
         Band(a, b, r - h, r + h, farbe, farbe);
         Band(a, b, r + h, r + h + FederLinie, farbe, Klar(farbe));
@@ -124,7 +131,7 @@ public sealed class ArkadeFlaeche
     public void Linie(Vector2 a, Vector2 b, float breit, Color farbe)
     {
         var quer = (b - a).Normalized().Orthogonal();
-        var (h, weich) = (quer * breit / 2, quer * ((breit / 2) + FederLinie));
+        var (h, weich) = (quer * Kern(breit), quer * (Kern(breit) + FederLinie));
         Band([a - weich, b - weich], [a - h, b - h], Klar(farbe), farbe, false);
         Band([a - h, b - h], [a + h, b + h], farbe, farbe, false);
         Band([a + h, b + h], [a + weich, b + weich], farbe, Klar(farbe), false);
@@ -133,7 +140,7 @@ public sealed class ArkadeFlaeche
     /// <summary>Geschlossener Umriss eines gewoelbten Vielecks, die Linie liegt mittig auf seinem Rand.</summary>
     public void Umriss(Vector2 mitte, ReadOnlySpan<Vector2> rand, float breit, Color farbe)
     {
-        float[] weit = [-(breit / 2) - FederLinie, -breit / 2, breit / 2, (breit / 2) + FederLinie];
+        float[] weit = [-Kern(breit) - FederLinie, -Kern(breit), Kern(breit), Kern(breit) + FederLinie];
         Vector2[][] stufen = [new Vector2[rand.Length], new Vector2[rand.Length], new Vector2[rand.Length], new Vector2[rand.Length]];
         for (var i = 0; i < rand.Length; i++)
         {
@@ -182,9 +189,9 @@ public sealed class ArkadeFlaeche
         Band(a, b, rand, Klar(rand), true);
     }
 
-    /// <summary>Schrift wie <c>DrawString</c>, mit <paramref name="umriss"/> wie <c>DrawStringOutline</c> davor.</summary>
-    public void Text(Font schrift, Vector2 ort, string text, int groesse, Color farbe, HorizontalAlignment lage = HorizontalAlignment.Left, float breit = -1, int umriss = 0, Color umrissFarbe = default) =>
-        _texte.Add((Schrift(schrift), ort, text, lage, breit, groesse, farbe, umriss, umrissFarbe));
+    /// <summary>Schrift wie <c>DrawString</c>, mit <paramref name="umriss"/> als Farbe eines Umrisses darunter (Breite <see cref="Umrissbreite"/>).</summary>
+    public void Text(Font schrift, Vector2 ort, string text, int groesse, Color farbe, HorizontalAlignment lage = HorizontalAlignment.Left, float breit = -1, Color? umriss = null) =>
+        _texte.Add((Schrift(schrift), ort, text, lage, breit, groesse, farbe, umriss));
 
     /// <summary>Gibt alles in <c>_Draw</c> von <paramref name="wo"/> aus.</summary>
     public void Fertig(CanvasItem wo)
@@ -193,13 +200,24 @@ public sealed class ArkadeFlaeche
         {
             RenderingServer.CanvasItemAddTriangleArray(wo.GetCanvasItem(), [.. _ecken], [.. _punkte], [.. _farben]);
         }
-        foreach (var t in _texte.Where(t => t.Umriss > 0))
+        // Alle Umrisse und Schriften in EINER Groesse, jede auf ihre Groesse verkleinert: Godot fasst sie nur zusammen, wenn der Umriss im Schriftbild gleich breit ist
+        Vector2 Lage(Vector2 ort, int groesse)
         {
-            wo.DrawStringOutline(t.Schrift, t.Ort, t.Text, t.Lage, t.Breit, t.Groesse, t.Umriss, t.UmrissFarbe);
+            wo.DrawSetTransform(ort, 0, Vector2.One * groesse / Schriftbild);
+            return Vector2.Zero;
+        }
+        float Breit(float breit, int groesse) => breit < 0 ? breit : breit * Schriftbild / groesse;
+        foreach (var t in _texte)
+        {
+            if (t.Umriss is { } farbe)
+            {
+                wo.DrawStringOutline(t.Schrift, Lage(t.Ort, t.Groesse), t.Text, t.Lage, Breit(t.Breit, t.Groesse), Schriftbild, Umrissbreite, farbe);
+            }
         }
         foreach (var t in _texte)
         {
-            wo.DrawString(t.Schrift, t.Ort, t.Text, t.Lage, t.Breit, t.Groesse, t.Farbe);
+            wo.DrawString(t.Schrift, Lage(t.Ort, t.Groesse), t.Text, t.Lage, Breit(t.Breit, t.Groesse), Schriftbild, t.Farbe);
         }
+        wo.DrawSetTransform(Vector2.Zero);
     }
 }

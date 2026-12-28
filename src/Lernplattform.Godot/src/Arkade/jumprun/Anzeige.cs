@@ -51,7 +51,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly Zeichnung _bild = null!;
     private readonly ArkadeTouchSticks? _sticks;
     private readonly ArkadeTouchKnoepfe _knoepfe = null!;
-    private readonly Label _titel = null!, _wer = null!, _spruch = null!;
+    private readonly Label _wer = null!, _spruch = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
     private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _naechstes = null!, _auswahl = null!, _zurueck = null!, _verlassen = null!;
@@ -116,7 +116,6 @@ internal sealed partial class Anzeige : CanvasLayer
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_bild);
         AddChild(_knoepfe = new ArkadeTouchKnoepfe(Knoepfe));
-        _titel = Schrift(HorizontalAlignment.Center);
         _spruchTafel = Tafelrahmen();
         // ihren Grund malt die Zeichnung zusammen mit Leiste und Herzen in einem Zug (ARK-110)
         var ohne = new StyleBoxEmpty();
@@ -129,7 +128,7 @@ internal sealed partial class Anzeige : CanvasLayer
         zeilen.AddChild(_wer);
         zeilen.AddChild(_spruch);
         // ein Schriftbild fuer alles, was im Spiel als Schrift ueber dem Bild steht: zusammen ein Aufruf
-        foreach (var l in new[] { _titel, _wer, _spruch })
+        foreach (var l in new[] { _wer, _spruch })
         {
             l.AddThemeFontOverride("font", ArkadeFlaeche.Schrift(ThemeDB.FallbackFont));
         }
@@ -314,15 +313,6 @@ internal sealed partial class Anzeige : CanvasLayer
         _ => [],
     };
 
-    private Label Schrift(HorizontalAlignment lage)
-    {
-        var l = new Label { HorizontalAlignment = lage, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        l.AddThemeConstantOverride("outline_size", 8);
-        l.AddThemeColorOverride("font_outline_color", new(0, 0, 0, 0.75f));
-        AddChild(l);
-        return l;
-    }
-
     private PanelContainer Tafelrahmen()
     {
         var p = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -351,7 +341,9 @@ internal sealed partial class Anzeige : CanvasLayer
         return b;
     }
 
-    public void Titel(string name) => _titel.Text = name;
+    public void Titel(string name) => _titel = name;
+
+    private string _titel = "";
 
     public void Einstellen(bool ruhig, bool halten)
     {
@@ -606,7 +598,7 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     /// <summary>Die Zeile oben in der Mitte; im Bonuslevel steht hinter dem Titel die Uhr.</summary>
-    public string Titelzeile => !_tafel.Visible && _titel.IsVisibleInTree() ? _titel.Text : "";
+    public string Titelzeile => !_tafel.Visible && Visible ? _titel : "";
 
     /// <summary>Alles, was sonst gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
     public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(_knoepfe.Texte).Concat(new[] { _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
@@ -678,10 +670,8 @@ internal sealed partial class Anzeige : CanvasLayer
         BilderSetzen(g);
         if (l.Level.Zielzeit > 0)
         {
-            _titel.Text = $"{l.Level.Name}   {Uhr(l.Zeit)} / {Uhr(l.Level.Zielzeit)}";
+            _titel = $"{l.Level.Name}   {Uhr(l.Zeit)} / {Uhr(l.Level.Zielzeit)}";
         }
-        var gross = Groesse(26);
-        Setzen(_titel, new(g.X / 2 - (250 * _mass), 14 * _mass), new(500 * _mass, 44 * _mass), gross);
 
         var spricht = l.BlaseNr >= 0 && !_tafel.Visible;
         if (spricht)
@@ -787,12 +777,6 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     private int Groesse(float s) => Math.Max(12, (int)(s * _mass));
-
-    private static void Setzen(Label l, Vector2 ort, Vector2 groesse, int schrift)
-    {
-        l.AddThemeFontSizeOverride("font_size", schrift);
-        (l.Position, l.Size) = (ort, groesse);
-    }
 
     // ---------- Bildschirmknoepfe ----------
 
@@ -983,19 +967,18 @@ internal sealed partial class Anzeige : CanvasLayer
             if (Haupt._welche is Welche.Titel or Welche.Auswahl or Welche.Bilder)
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
-                Haupt._titel.Visible = false;
                 return;
             }
             // solange eine Tafel offen ist, kein Levelname: er stuende halb verdeckt hinter ihrem oberen Rand
-            Haupt._titel.Visible = !Haupt._tafel.Visible;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
             var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (l.Geschafft ? "" : Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
             var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
             breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
-            var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
-            if (Haupt._titel.Visible)
+            var titel = schrift.GetStringSize(Haupt._titel, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
+            if (!Haupt._tafel.Visible)
             {
                 _f.Tafel(new((Size.X - titel) / 2, 10 * m, titel, 48 * m), 10, Leistengrund);
+                _f.Text(schrift, new((Size.X - titel) / 2, 46 * m), Haupt._titel, Haupt.Groesse(26), Colors.White, HorizontalAlignment.Center, titel, new(0, 0, 0, 0.75f));
             }
             Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
             _f.Tafel(Haupt.Leiste, 10, Leistengrund);
@@ -1060,7 +1043,7 @@ internal sealed partial class Anzeige : CanvasLayer
         {
             Geschrieben.Add(text);
             var g = Haupt.Groesse(groesse);
-            _f.Text(f, ort, text, g, farbe ?? Colors.White, umriss: 6, umrissFarbe: new(0, 0, 0, 0.75f));
+            _f.Text(f, ort, text, g, farbe ?? Colors.White, umriss: new(0, 0, 0, 0.75f));
         }
 
         private void Herz(Vector2 c, float r, Color f)
