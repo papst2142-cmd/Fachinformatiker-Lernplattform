@@ -17,6 +17,8 @@ func _ready() -> void:
 func lautstaerke(l: float) -> void: laut = l; musik.volume_db = _musik_db + _db(musik_app)
 func _db(app: float) -> float: return linear_to_db(maxf(laut * app, 0.0001))
 var _musik_db := -9.0
+var _zufall := RandomNumberGenerator.new()      # eigene Zahlenfolge: ob ein Klang kommt, haengt an der echten Uhr und darf den Kampf (gemeinsamer Zufall) nicht veraendern
+static var eigen := true      # aus nur fuer die Gegenprobe
 func spiel(n: String, db := 0.0, hoehe := 0.0) -> void:
 	if stumm or not ton.has(n): return
 	var jetzt := Time.get_ticks_msec()
@@ -24,7 +26,7 @@ func spiel(n: String, db := 0.0, hoehe := 0.0) -> void:
 	zuletzt[n] = jetzt; var a := frei[0]
 	for q in frei:
 		if not q.playing: a = q; break
-	frei.erase(a); frei.append(a); a.stream = ton[n]; a.volume_db = db - 6.0 + _db(ton_app); a.pitch_scale = randf_range(0.94, 1.06) if hoehe == 0.0 else hoehe; a.play()
+	frei.erase(a); frei.append(a); a.stream = ton[n]; a.volume_db = db - 6.0 + _db(ton_app); a.pitch_scale = (_zufall.randf_range(0.94, 1.06) if eigen else randf_range(0.94, 1.06)) if hoehe == 0.0 else hoehe; a.play()
 func musik_an(n: String, db := -9.0) -> void:
 	if stumm or not ton.has(n) or (musik.playing and musik.stream == ton[n]): return
 	musik.stream = ton[n]

@@ -150,6 +150,22 @@ func typbau(a: PackedStringArray) -> void:
 		n += 1; var t0 := _dauer(b, nr, MENSCH, 0); var t1 := _dauer(b, nr, MENSCH, 1) if t0 < 999.0 else 999.0
 		if t1 < 999.0: o.append({zeit = snappedf((t0 + t1) * 0.5, 0.1), bau = b})
 	print("BESTBAU ", JSON.stringify({nr = nr, versuche = n, siege = o.size(), alle = o})); get_tree().quit()
+# Derselbe Kampf mit demselben Zufall endet immer gleich, auch wenn der Rechner zwischendurch stockt (vorher zogen Klaenge aus dem Zufall des Kampfes, je nach echter Uhr)
+func p_gleich() -> void:
+	const Klang = preload("res://arkade/arkade_mechs/klang.gd")
+	var o := []
+	for eigen in [true, false]:
+		Klang.eigen = eigen; var z := []
+		for stockt in [0, 1, 3]:
+			seed(100); var k := _kampf(Daten.BESTBAU[9].duplicate(), 9); var bot := Bot.new(k, MENSCH); k.eingabe = bot.eingabe
+			for i in 900:
+				k.takt(1.0 / 60.0); k.eff.l.clear()
+				if stockt: OS.delay_msec(stockt * 2)
+			z.append([k.spieler.global_position, k.gegner.global_position, k.gegner.anteil("rumpf"), k.spieler.anteil("rumpf"), k.zeit]); k.free()
+		o.append(z)
+	Klang.eigen = true
+	sagt("Kampf wiederholbar, auch wenn der Rechner stockt", o[0][0] == o[0][1] and o[0][0] == o[0][2], str(o[0].map(func(q): return [snappedf(q[2], 0.001), snappedf(q[3], 0.001)])))
+	sagt("Gegenprobe: Klang aus dem Zufall des Kampfes faellt auf", o[1][0] != o[1][1] or o[1][0] != o[1][2], str(o[1].map(func(q): return [snappedf(q[2], 0.001), snappedf(q[3], 0.001)])))
 # Bestenliste (MX-W22): kein Platz schneller als die gemessene Untergrenze, Platz 1 fuer einen sehr guten Menschen zu schaffen, gemessene Werte noch gueltig
 func p_liste() -> void: _liste(range(0, 5)); _liste_nico()
 func p_liste2() -> void: _liste(range(5, 10))
@@ -1532,17 +1548,18 @@ func bandetest(a: PackedStringArray) -> void:      # bandetest <kamera> [wert=za
 	for q in a.slice(2): Kampf.kam[q.split("=")[0]] = float(q.split("=")[1])
 	print("GROESSE Kamera ", a[1], " ", a.slice(2), " ", _bandebild()); get_tree().quit()
 # Siegquote mit dem Bauplan, den der Probespieler bei diesem Gegner hat: [Siege, Zeiten, Rest des Gegners, Bauplan]
-func _leiterstand(kauf: String, gut: float, nr: int, n: int) -> Array:
+func _leiterstand(kauf: String, gut: float, nr: int, n: int, ab := 0) -> Array:      # ab: erster Zufall, fuer mehrere Laeufe nebeneinander
 	var s := Stand.new("user://leiterstand_%d.json" % OS.get_process_id()); s.neu(); var o := [0, [], [], {}]
 	for i in nr + 1:
 		_einkaufen(s, i, kauf); if i < nr: s.d.kronen += roundi(Daten.GEGNER[i].preis * 1.3); s.d.stahl += Daten.GEGNER[i].stahl; s.d.kupfer += Daten.GEGNER[i].kupfer; s.d.siege = i + 1
-	for i in n:
+	for i in range(ab, ab + n):
 		seed(900 + i); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = i * 0.37; k.eingabe = bot.eingabe; var t := 0.0
 		while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
 		o[0] += int(k.gegner.tot); o[1].append(roundi(k.zeit)); o[2].append(snappedf(k.gegner.anteil("rumpf"), 0.01)); k.free()
 	o[3] = s.d.bau; return o
-func leiterstand(a: PackedStringArray) -> void:      # leiterstand <titan|bastion> <koennen> <gegner> <kaempfe> [stur]
-	Bot.kreise = not a.has("stur"); print("LEITER ", a.slice(1), " Siege, Zeiten, Rest, Bau ", _leiterstand(a[1], float(a[2]), int(a[3]), int(a[4]))); get_tree().quit()
+func leiterstand(a: PackedStringArray) -> void:      # leiterstand <titan|bastion> <koennen> <gegner> <kaempfe> <erster Zufall> [stur]
+	Bot.kreise = not a.has("stur"); print("LEITER ", a.slice(1), " Siege, Zeiten, Rest, Bau ", _leiterstand(a[1], float(a[2]), int(a[3]), int(a[4]), int(a[5]) if a.size() > 5 else 0)); get_tree().quit()
 func p_kreise() -> void:      # der Probespieler laeuft aus dem roten Kreis der Schwarzen Witwe
-	var a := _leiterstand("titan", 0.9, 6, 8); sagt("Schwarze Witwe: wer aus dem roten Kreis laeuft, gewinnt meist mit dem Titan", a[0] >= 6, "%d von 8 Siegen, Sekunden %s" % a.slice(0, 2))
+	# wahre Siegquote 64 von 80 (gemessen); 8 Kaempfe waren zu wenig, um "meist" sicher zu beurteilen
+	var a := _leiterstand("titan", 0.9, 6, 20); sagt("Schwarze Witwe: wer aus dem roten Kreis laeuft, gewinnt meist mit dem Titan", a[0] >= 12, "%d von 20 Siegen, Sekunden %s" % a.slice(0, 2))
 	Bot.kreise = false; a = _leiterstand("titan", 0.9, 6, 4); Bot.kreise = true; sagt("  Gegenprobe: wer darin stehen bleibt, verliert", a[0] == 0, "%d von 4 Siegen" % a[0])
