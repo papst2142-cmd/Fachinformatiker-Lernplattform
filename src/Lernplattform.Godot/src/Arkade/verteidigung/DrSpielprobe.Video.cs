@@ -4,7 +4,7 @@ using Lernplattform.GodotTeil;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Spielablauf als Video (Weisung ARK-97): <c>--write-movie datei.avi --fixed-fps 60 -- --spielprobe video --ablauf bauen|flug|gift|rundum</c>.
+/// Spielablauf als Video (Weisung ARK-97): <c>--write-movie datei.avi --fixed-fps 60 -- --spielprobe video --ablauf bauen|flug|gift|rundum|karte</c>.
 /// Bedient wird wie in den anderen Proben mit echten Maus-Ereignissen; der weisse Pfeil zeigt im Video, wo die Maus ist.
 /// </summary>
 public sealed partial class DrSpielprobe
@@ -50,6 +50,9 @@ public sealed partial class DrSpielprobe
             case "flug":
                 await VideoFlug(hand);
                 break;
+            case "karte":
+                await VideoKarte(hand);
+                break;
             case "gift":
             case "giftnah":
                 await VideoGift(Angabe("--ablauf", "") == "giftnah");
@@ -75,6 +78,19 @@ public sealed partial class DrSpielprobe
     }
 
     private Vector2 KnopfOrt(string id) => _s.Anzeige.Knoepfe.First(k => k.Id == id).Ort.GetCenter() * _s.Anzeige.Mass;
+
+    /// <summary>Missionswahl auf der Karte: ueber Punkte fahren, freie und noch gesperrte waehlen, Kommandant wechseln.</summary>
+    private async Task VideoKarte(DrMausHand hand)
+    {
+        await Bild(30);
+        foreach (var (gebiet, nr) in new[] { ("prolog", 1), ("wilds", 1), ("ignis", 2), ("ironcoast", 2), ("frostfall", 3), ("wilds", 2) })
+        {
+            await Klick(hand, KnopfOrt($"punkt:{_s.Insel!.Punkte.ToList().FindIndex(p => p.Gebiet == gebiet && p.Nr == nr)}"), 44);
+            await Bild(26);
+        }
+        await Klick(hand, KnopfOrt("kommandant:aris"), 44);
+        await Bild(40);
+    }
 
     /// <summary>Von der Karte in die Mission: bauen, ausbauen, Drachen schicken, Drachenruf, naechste Welle.</summary>
     private async Task VideoBauen(DrMausHand hand)

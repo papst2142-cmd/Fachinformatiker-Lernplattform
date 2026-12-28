@@ -170,7 +170,7 @@ public sealed partial class DrBild : Node3D
             FogEnabled = true,
             FogLightColor = F("nebel"),
             FogDensity = (float)licht["dichte"],
-            FogSkyAffect = ferne is null ? 0.3f : 0.12f,
+            FogSkyAffect = 0.12f,
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.25f,
             AdjustmentContrast = 1.05f,
