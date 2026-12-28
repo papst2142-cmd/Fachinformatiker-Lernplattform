@@ -42,12 +42,56 @@ echo "BEOBACHTER gebaut ms=$(( $(jetzt) - s ))"
 STOPP="$ARB/beobachter_stopp"; rm -f "$STOPP"
 # Suchbegriffe: das installierte Buendel (Pfad unter ~/Applications enthaelt den Titel oder Lernplattform.app) und jedes
 # Velopack-Programm (UpdateMac, auch aus einem Zwischenordner)
-"$ARB/fenster_mac" 50 "$STOPP" "MacProbe" "/Lernplattform.app/" "UpdateMac" >> "$EREIG" 2> "$ARB/beobachter_fehler.txt" &
+"$ARB/fenster_mac" 50 "$STOPP" "MacProbe" "/Lernplattform.app/" "/Spiel.app/" "UpdateMac" >> "$EREIG" 2> "$ARB/beobachter_fehler.txt" &
 BEOB=$!
 ende_beobachter() { touch "$STOPP"; sleep 0.5; kill "$BEOB" 2>/dev/null || true; }
 trap ende_beobachter EXIT
 for _ in $(seq 1 100); do grep -q "^BEOBACHTER bereit" "$EREIG" && break; sleep 0.1; done
 grep -q "^BEOBACHTER bereit" "$EREIG" || { cat "$ARB/beobachter_fehler.txt"; echo "FEHLER: Beobachter startet nicht"; exit 1; }
+
+fenster_von() { grep -E "^FENSTER an .* pid=$1 " "$EREIG" | head -n 1 || true; }
+# Lauf 52276867844 (macos-15-intel): das installierte Programm endete nach dem Godot-Kopf mit "Abort trap: 6" (rc 134), ohne
+# Zeile im Protokoll. Absturzbericht des Systems (DiagnosticReports, .ips) lesen: Ausnahme, Grund, Hinweis (asi), oberste Rahmen
+ABSTURZ_SEIT="$ARB/absturz_seit"; touch "$ABSTURZ_SEIT"
+absturz_bericht() {
+  local f
+  for f in $(find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -type f -newer "$ABSTURZ_SEIT" \( -iname "*Lernplattform*" -o -iname "*Fachinformatiker*" -o -iname "*Godot*" \) 2>/dev/null | head -n 2); do
+    echo "--- Absturzbericht $(basename "$f") ---"
+    python3 -I - "$f" <<'PY' || head -c 3000 "$f"
+import json, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+kopf, _, rumpf = t.partition("\n")
+try:
+    b = json.loads(rumpf)
+except ValueError:
+    print(t[:3000]); sys.exit(0)
+for k in ("exception", "termination", "asi", "lastExceptionBacktrace", "ktriageinfo"):
+    if k in b: print(k, "=", json.dumps(b[k])[:1500])
+bilder = b.get("usedImages", [])
+for th in b.get("threads", []):
+    if th.get("triggered"):
+        for r in th.get("frames", [])[:25]:
+            i = r.get("imageIndex", -1)
+            name = bilder[i].get("name", "?") if 0 <= i < len(bilder) else "?"
+            print("  rahmen", name, r.get("symbol", "?"), r.get("imageOffset", ""))
+PY
+  done
+  touch "$ABSTURZ_SEIT"
+}
+vorprobe() { # $1 Name, $2 Programm: startet das Programm kurz (bis Fenster oder 12 s) und meldet Fenster, Rueckgabe, Haken
+  local pid f="" lebt=ja rc=0
+  LERNPLATTFORM_HAKEN_PROBE="$HAKEN" LERNPLATTFORM_HAKEN_VELOPACK=1 "$2" > "$ARB/vorprobe_$1.log" 2>&1 &
+  pid=$!
+  echo "EIGEN lauf=0 phase=vorprobe_$1 pid=$pid" >> "$EREIG"
+  for _ in $(seq 1 120); do f=$(fenster_von "$pid"); [ -z "$f" ] || break; kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  kill -0 "$pid" 2>/dev/null || lebt=nein
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || rc=$?
+  echo "VORPROBE $1 fenster=$([ -n "$f" ] && echo ja || echo nein) lief_noch=$lebt rc=$rc haken=$(grep -c "^HAKEN" "$HAKEN" || true)"
+  if [ -z "$f" ]; then tail -n 15 "$ARB/vorprobe_$1.log" | cut -c1-200 | sed 's/^/  | /'; sleep 3; absturz_bericht; fi
+}
+# Vorprobe 1: der Export unveraendert (wie godot_spiel / mac_probe.sh, dort laeuft er)
+vorprobe export "$(find "$EXPORT/Contents/MacOS" -maxdepth 1 -type f | head -n 1)"
 
 # 1 zwei Fassungen aus demselben Export: Buendel Lernplattform.app, Programm Lernplattform (wie das echte), eigene Kennung
 for v in 0.0.1 0.0.2; do
@@ -63,6 +107,7 @@ for v in 0.0.1 0.0.2; do
   echo "$v" > "$app/Contents/Resources/probe_version.txt"
   codesign --force --deep --sign - "$app" > /dev/null 2>&1
   codesign --verify --deep --strict "$app" || { echo "FEHLER: Ad-hoc-Signatur $v ungueltig"; exit 1; }
+  [ "$v" != 0.0.1 ] || vorprobe umbenannt "$app/Contents/MacOS/$EXE"
   [ "$v" != 0.0.1 ] || echo "BUENDEL Programm vorher '$altname' jetzt '$EXE', Resources: $(ls "$app/Contents/Resources" | tr '\n' ' ' | cut -c1-300)"
   s=$(jetzt)
   vpk pack -u "$ID" -v "$v" -p "$app" -e "$EXE" --packTitle "$TITEL" -o "$ARB/feed_$v" > "$ARB/pack_$v.log" 2>&1 \
@@ -95,13 +140,12 @@ programme_weg() { # alle Programme aus dem installierten Buendel beenden, bis ke
   for _ in $(seq 1 50); do pgrep -f "$APP/Contents/MacOS/" > /dev/null || return 0; sleep 0.2; done
   pkill -9 -f "$APP/Contents/MacOS/" 2>/dev/null || true; sleep 1
 }
-haken_bis=0
+haken_bis=$(wc -l < "$HAKEN" | tr -d ' ')   # Haken-Zeilen der Vorproben zaehlen nicht in den Laeufen (Zeilen VORPROBE)
 haken_zeilen() { # neue Zeilen des Hakens seit der letzten Phase in die Ereignisse
   local n; n=$(wc -l < "$HAKEN" | tr -d ' ')
   if [ "$n" -gt "$haken_bis" ]; then sed -n "$((haken_bis + 1)),${n}p" "$HAKEN" | sed "s/^/HAKENZEILE $1 /" >> "$EREIG"; fi
   haken_bis=$n
 }
-fenster_von() { grep -E "^FENSTER an .* pid=$1 " "$EREIG" | head -n 1 || true; }
 # alle Haken-Starts bekommen dieselbe Umgebung wie unter Windows (Datei mit vollem Pfad, Velopack an)
 export LERNPLATTFORM_HAKEN_PROBE="$HAKEN" LERNPLATTFORM_HAKEN_VELOPACK=1
 
@@ -122,13 +166,19 @@ for i in $(seq 1 "$N"); do
     /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist" || true
     UPD=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -iname "Update*" | head -n 1)
     echo "Velopack-Programm im Buendel: ${UPD:-keins}"
-    if [ -n "$UPD" ]; then echo "--- $(basename "$UPD") --help ---"; grenze 30 "$UPD" --help 2>&1 | head -n 40 || true; fi
+    if [ -n "$UPD" ]; then echo "--- $(basename "$UPD") --help ---"; grenze 30 "$UPD" --help > "$ARB/update_hilfe.txt" 2>&1 || true; head -n 40 "$ARB/update_hilfe.txt"; fi
+    # Lauf 52276867844: die Hilfe einmal hier lesen, nicht in jeder Deinstallation (dort zaehlte der Beobachter den Aufruf als
+    # von Velopack gestartetes Programm)
+    UNINSTALL_BEFEHL=nein
+    if grep -qiE "^[[:space:]]*(UpdateMac[[:space:]]+)?uninstall" "$ARB/update_hilfe.txt" 2>/dev/null; then UNINSTALL_BEFEHL=ja; fi
+    echo "DEINSTALLIER-BEFEHL im Velopack-Programm: $UNINSTALL_BEFEHL"
   fi
   test -x "$APP/Contents/MacOS/$EXE" || { echo "FEHLER: Lauf $i: $APP/Contents/MacOS/$EXE fehlt nach dem Installieren"; exit 1; }
   # Der Installer bzw. das Paket-Skript startet das Programm evtl. selbst: bis 20 s darauf warten, dann noch 8 s beobachten
   post=-; s2=$(jetzt)
   for _ in $(seq 1 200); do pgrep -f "$APP/Contents/MacOS/" > /dev/null && { post=$(( $(jetzt) - s2 )); break; }; sleep 0.1; done
   [ "$post" = - ] || sleep 8
+  [ "$post" != - ] || { echo "  kein Programm nach dem Installer (postinstall: open)"; absturz_bericht; }
   programme_weg
   haken_zeilen "lauf=$i phase=install"
   marke "lauf=$i phase=install ende"
@@ -147,7 +197,7 @@ for i in $(seq 1 "$N"); do
   haken_zeilen "lauf=$i phase=normal"
   marke "lauf=$i phase=normal ende"
   echo "LAUF $i normal fenster_ab_aufruf_ms=$fenster_ms lief_noch=$lebt"
-  [ -n "$f" ] || { echo "  (kein Fenster) letzte Zeilen:"; tail -n 15 "$ARB/normal_$i.log" | cut -c1-200 | sed 's/^/  | /'; }
+  [ -n "$f" ] || { echo "  (kein Fenster) letzte Zeilen:"; tail -n 15 "$ARB/normal_$i.log" | cut -c1-200 | sed 's/^/  | /'; absturz_bericht; }
 
   # ---- update 0.0.1 -> 0.0.2 ----
   marke "lauf=$i phase=update anfang"
@@ -174,6 +224,7 @@ for i in $(seq 1 "$N"); do
   echo "LAUF $i update programm_ende_ms=$ende rc=$urc haengt=$haengt eingespielt_ms=$fertig version=$ist danach_laufend=${nachher:-keins}"
   if [ "$ist" != 0.0.2 ]; then
     echo "FEHLER: Lauf $i: nach dem Update ist die Fassung '$ist' statt 0.0.2"; tail -n 20 "$ARB/update_$i.log" | cut -c1-200 | sed 's/^/  | /'
+    absturz_bericht
     tail -n 20 "$HAKEN" | sed 's/^/  haken | /'
     find "$HOME/Library" -maxdepth 3 -iname "*velopack*" 2>/dev/null | head -n 10
     for l in $(find "$HOME/Library/Logs" "$HOME/Library/Caches" -maxdepth 3 -iname "*velopack*.log" 2>/dev/null); do echo "--- $l ---"; tail -n 40 "$l"; done
@@ -184,7 +235,7 @@ for i in $(seq 1 "$N"); do
   marke "lauf=$i phase=uninstall anfang"
   s=$(jetzt); weg=geloescht
   UPD=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -iname "Update*" | head -n 1)
-  if [ -n "$UPD" ] && grenze 30 "$UPD" --help 2>&1 | grep -qiE "^[[:space:]]*uninstall"; then
+  if [ -n "$UPD" ] && [ "$UNINSTALL_BEFEHL" = ja ]; then
     weg=uninstall-befehl
     grenze 120 "$UPD" uninstall --silent > "$ARB/uninstall_$i.log" 2>&1 || echo "  Deinstallier-Befehl Rueckgabe $?"
   fi
@@ -234,7 +285,9 @@ for z in zeilen:
         haken.setdefault((int(d["lauf"]), d["phase"]), []).append(z)
     elif z.startswith("PROZESS neu"):
         p = {"pid": int(d["pid"]), "start": int(d["start"]), "gesehen": int(d["t"]), "pfad": d["pfad"].replace("~", " "),
-             "args": d.get("args", "-"), "fenster_an": None, "sichtbar": 0, "ende": None, "dock": False, "vorn": False}
+             "args": d.get("args", "-"), "fenster_an": None, "sichtbar": 0, "ende": None, "dock": False, "vorn": False, "dock_an": None}
+        if p["start"] <= 0:
+            p["start"] = None   # Startzeit nicht lesbar (Prozess endete gerade); Zeiten ab Start dann unbekannt
         prozesse[p["pid"]] = p; liste.append(p)
     elif z.startswith("FENSTER an") and int(d["pid"]) in prozesse:
         p = prozesse[int(d["pid"])]
@@ -245,6 +298,7 @@ for z in zeilen:
     elif z.startswith("APP ") and int(d["pid"]) in prozesse:
         p = prozesse[int(d["pid"])]
         p["dock"] |= d.get("art") == "regular"; p["vorn"] |= d.get("vorn") == "1"
+        if d.get("art") == "regular" and p["dock_an"] is None: p["dock_an"] = int(d["t"])
     elif z.startswith("PROZESS ende") and int(d["pid"]) in prozesse:
         prozesse[int(d["pid"])]["ende"] = int(d["t"])
 def phase_von(t):
@@ -256,6 +310,7 @@ reihen = {}
 def reihe(name, wert):
     if wert is not None: reihen.setdefault(name, []).append(wert)
 fenster_lauf = {}      # (phase, art) -> Laeufe mit Fenster
+dock_lauf = {}         # (phase, art) -> Laeufe mit Dock-Symbol (activationPolicy regular)
 for p in liste:
     ort = phase_von(p["gesehen"])
     if ort is None:
@@ -265,22 +320,27 @@ for p in liste:
     wer = "eigen" if eigen.get(p["pid"]) == ort else "velopack/system"
     prog = p["pfad"].rsplit("/", 1)[-1]
     hook = "--veloapp" in p["args"]
-    f_ms = p["fenster_an"] - p["start"] if p["fenster_an"] is not None else None
-    dauer = p["ende"] - p["start"] if p["ende"] is not None else None
-    print("SCHRITT lauf=%d phase=%s gestartet_von=%s programm=%s args=%s fenster=%s fenster_ab_start_ms=%s sichtbar_ms=%s groesse=%s dauer_ms=%s dock=%s vorn=%s erkannt_nach_ms=%d"
-          % (ort[0], ort[1], wer, prog, p["args"][:120], "ja" if f_ms is not None else "nein", f_ms, p["sichtbar"], p.get("groesse", "-"), dauer,
-             "ja" if p["dock"] else "nein", "ja" if p["vorn"] else "nein", p["gesehen"] - p["start"]))
+    st = p["start"]
+    f_ms = p["fenster_an"] - st if p["fenster_an"] is not None and st else None
+    dauer = p["ende"] - st if p["ende"] is not None and st else None
+    dock_ms = p["dock_an"] - st if p["dock_an"] is not None and st else None
+    print("SCHRITT lauf=%d phase=%s gestartet_von=%s programm=%s args=%s fenster=%s fenster_ab_start_ms=%s sichtbar_ms=%s groesse=%s dauer_ms=%s dock=%s dock_ab_start_ms=%s vorn=%s erkannt_nach_ms=%s"
+          % (ort[0], ort[1], wer, prog, p["args"][:260], "ja" if p["fenster_an"] is not None else "nein", f_ms, p["sichtbar"], p.get("groesse", "-"), dauer,
+             "ja" if p["dock"] else "nein", dock_ms, "ja" if p["vorn"] else "nein", p["gesehen"] - st if st else "-"))
     art = "%s/%s%s" % (ort[1], wer, "/hook" if hook else "")
     if prog == "Lernplattform":
         fenster_lauf.setdefault(art, set())
-        if f_ms is not None: fenster_lauf[art].add(ort[0])
+        if p["fenster_an"] is not None: fenster_lauf[art].add(ort[0])
+        dock_lauf.setdefault(art, set())
+        if p["dock"]: dock_lauf[art].add(ort[0])
+        reihe("%s programm_start_bis_dock_ms" % art, dock_ms)
         reihe("%s programm_start_bis_fenster_ms" % art, f_ms)
         reihe("%s programm_dauer_ms" % art, dauer)
         reihe("%s fenster_sichtbar_ms" % art, p["sichtbar"] if f_ms is not None else None)
     else:
         reihe("%s %s_dauer_ms" % (art, prog), dauer)
         fenster_lauf.setdefault(art + "/" + prog, set())
-        if f_ms is not None: fenster_lauf[art + "/" + prog].add(ort[0])
+        if p["fenster_an"] is not None: fenster_lauf[art + "/" + prog].add(ort[0])
 for (l, ph), zs in sorted(haken.items()):
     for z in zs:
         m = re.search(r"HAKEN uhr=\S+ ms=(\d+)", z)
@@ -293,6 +353,8 @@ for name, w in sorted(reihen.items()):
     print("REIHE %s n=%d min=%d median=%d max=%d" % (name, len(w), w[0], int(statistics.median(w)), w[-1]))
 for art, s in sorted(fenster_lauf.items()):
     print("FENSTERZAHL %s laeufe_mit_fenster=%d von %d" % (art, len(s), len(laeufe)))
+for art, s in sorted(dock_lauf.items()):
+    print("DOCKZAHL %s laeufe_mit_dock_symbol=%d von %d" % (art, len(s), len(laeufe)))
 # Befund
 fehler = []
 gegen = fenster_lauf.get("normal/eigen", set())
@@ -304,7 +366,7 @@ print("BEFUND Gegenprobe: normaler Start mit Fenster in %d von %d Laeufen" % (le
 print("BEFUND Velopack-Haken-Starts (Argumente --veloapp-*): %s" % (", ".join("%s %d Laeufe mit Fenster" % (a, len(s)) for a, s in sorted(hooks.items())) or "keine (Velopack ruft das Programm am Mac mit keinem Haken-Schritt auf)"))
 print("BEFUND von Velopack/System gestartete Programme: %s" % (", ".join("%s: %d Laeufe mit Fenster" % (a, len(s)) for a, s in sorted(velo.items())) or "keine"))
 upd = fenster_lauf.get("update/eigen", set())
-print("BEFUND Update-Aufruf (Haken im Modul-Start, danach sofortiges Ende): Fenster in %d von %d Laeufen" % (len(upd), len(laeufe)))
+print("BEFUND Update-Aufruf (Haken im Modul-Start, danach sofortiges Ende): Fenster in %d von %d Laeufen, Dock-Symbol in %d von %d Laeufen" % (len(upd), len(laeufe), len(dock_lauf.get("update/eigen", set())), len(laeufe)))
 for f in fehler: print("FEHLER: " + f)
 sys.exit(1 if fehler else 0)
 PY

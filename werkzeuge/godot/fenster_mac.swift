@@ -165,8 +165,10 @@ while !FileManager.default.fileExists(atPath: stopp) {
         appZuletzt[pid] = nil
     }
     if t - letzterTakt >= 10000 { takt(t); letzterTakt = t }
-    // Run-Loop statt usleep, damit NSRunningApplication frische Werte bekommt
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: taktMs / 1000))
+    // Run-Loop statt usleep, damit NSRunningApplication frische Werte bekommt. Lauf 52276867844: mit festen 50 ms Pause nach
+    // jeder Probe lag der Abstand im Mittel bei 141 ms (die Probe selbst kostet Zeit); jetzt nur die Restzeit bis zum Takt
+    let rest = max(5.0, taktMs - Double(jetztMs() - t))
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: rest / 1000))
 }
 takt(jetztMs())
 ausgabe("BEOBACHTER ende t=\(jetztMs())")
