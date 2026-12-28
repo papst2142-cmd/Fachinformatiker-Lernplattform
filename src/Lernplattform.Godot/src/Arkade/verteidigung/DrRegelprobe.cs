@@ -14,7 +14,7 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
     /// den Drachen zu den Wesen und nutzt den Drachenruf; <paramref name="RufenBei"/> = er ruft die naechste Welle, sobald hoechstens so viele Wesen
     /// auf dem Feld sind (-1 = er wartet, bis sie von selbst kommt).
     /// </summary>
-    private sealed record Plan((int Sockel, string Art, int Stufe)[] Bauen, bool Fuehren = true, int RufenBei = -1);
+    public sealed record Plan((int Sockel, string Art, int Stufe)[] Bauen, bool Fuehren = true, int RufenBei = -1);
 
     private static readonly (int, string, int)[] Prolog =
         [(2, "kristall", 1), (0, "bogen", 1), (4, "kristall", 1), (2, "kristall", 2), (3, "kanone", 1), (4, "kristall", 2), (2, "kristall", 3)];
@@ -27,7 +27,7 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
 
     private int _fehler;
 
-    private static (int, string, int)[] Bauplan(string mission) => mission switch
+    public static (int Sockel, string Art, int Stufe)[] Bauplan(string mission) => mission switch
     {
         "prolog" => Prolog,
         "wilds_1" => Wilds1,

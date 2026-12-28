@@ -8,7 +8,7 @@ public readonly record struct DrTreffer(Vector2 Boden, int Sockel, bool Drache, 
 
 /// <summary>
 /// Kamera und Eingabe nach der Tabelle AEB-23 (Weisungen ARK-86, ARK-86a, AE-63): Maus, Controller und Finger koennen dasselbe. Alle drei
-/// enden in <see cref="Drachen.Druck"/>, <see cref="Drachen.Zurueck"/> und <see cref="Drachen.Ausloesen"/>, darum gibt es jede Wirkung nur einmal.
+/// enden in <see cref="Drachen.Druck"/>, <see cref="Drachen.Zurueck"/> und <see cref="Drachen.Taste"/>, darum gibt es jede Wirkung nur einmal.
 /// Zwei Ansichten: die Uebersicht und die direkte Steuerung („als waere man selber der Drache“, Nico 28.12.2026).
 /// </summary>
 public sealed partial class DrSteuerung : Node
@@ -19,6 +19,10 @@ public sealed partial class DrSteuerung : Node
 
     /// <summary>Hoehe des Fadenkreuzes im Bild (Anteil von oben): ueber dem Drachen, damit er das Ziel nicht verdeckt.</summary>
     private const float KreuzHoehe = 0.4f;
+
+    /// <summary>Aufgabe der Belegung und der Knopf der Anzeige, den sie ersetzt.</summary>
+    public static readonly (string Aufgabe, string Knopf)[] Tasten =
+        [(ArkadeBelegung.Pause, "pause"), (ArkadeBelegung.Welle, "welle"), (ArkadeBelegung.Tempo, "tempo"), (ArkadeBelegung.Kraft1, "ruf"), (ArkadeBelegung.Kraft2, "direkt")];
 
     private readonly Drachen _spiel = null!;
     private readonly ArkadeGeraet _geraet = null!;
@@ -46,10 +50,14 @@ public sealed partial class DrSteuerung : Node
         Name = "Steuerung";
         ProcessMode = ProcessModeEnum.Always;
         AddChild(Kamera = new Camera3D { Fov = Oeffnung, Far = 400, Current = true });
-        AddChild(_sticks = new ArkadeTouchSticks(geraet));
+        // am Bildschirm greift der gezogene rechte Stick zugleich an: fuer den Abzug fehlt der Finger
+        AddChild(_sticks = new ArkadeTouchSticks(geraet) { ZiehenLoestAus = ArkadeBelegung.Schiessen });
     }
 
     public Camera3D Kamera { get; } = null!;
+
+    /// <summary>Sticks auf dem Bildschirm (Proben).</summary>
+    public ArkadeTouchSticks Sticks => _sticks;
 
     /// <summary>Zeiger des Controllers in Bildpunkten.</summary>
     public Vector2 Zeiger { get; set; }
@@ -77,8 +85,8 @@ public sealed partial class DrSteuerung : Node
 
     private Vector2 Gross => GetViewport().GetVisibleRect().Size;
 
-    /// <summary>Direkte Steuerung, und keine Tafel ist offen.</summary>
-    private bool Fliegt => Direkt && _spiel.FeldFrei;
+    /// <summary>Direkte Steuerung, keine Tafel offen und keine Pause.</summary>
+    private bool Fliegt => _spiel.Fliegt;
 
     private DrSim Sim => _spiel.Sim!;
 
@@ -180,11 +188,11 @@ public sealed partial class DrSteuerung : Node
         {
             return;
         }
-        if (Direkt)
+        if (Fliegt)
         {
             Fliegen(dauer);
         }
-        else
+        else if (!Direkt)
         {
             Uebersicht(dauer);
         }
@@ -210,7 +218,7 @@ public sealed partial class DrSteuerung : Node
         {
             _spiel.Zurueck();
         }
-        foreach (var (aufgabe, id) in new[] { (ArkadeBelegung.Pause, "pause"), (ArkadeBelegung.Welle, "welle"), (ArkadeBelegung.Tempo, "tempo"), (ArkadeBelegung.Kraft1, "ruf"), (ArkadeBelegung.Kraft2, "direkt") })
+        foreach (var (aufgabe, id) in Tasten)
         {
             if (Input.IsActionJustPressed(aufgabe))
             {
@@ -365,7 +373,8 @@ public sealed partial class DrSteuerung : Node
             var dreh = new Basis(Vector3.Up, _dreh) * new Basis(Vector3.Right, _neig);
             var frei = Frei(drehpunkt, dreh.Z);
             _direktAbstand = frei < _direktAbstand ? frei : Mathf.MoveToward(_direktAbstand, frei, dauer * 6);
-            soll = new Transform3D(dreh, drehpunkt + (dreh.Z * _direktAbstand));
+            // je naeher sie heran muss, desto hoeher: der Drache verdeckt sonst den Blick
+            soll = new Transform3D(dreh, drehpunkt + (dreh.Z * _direktAbstand) + (Vector3.Up * (DirektAbstand - _direktAbstand) * 0.22f));
         }
         else
         {
@@ -389,6 +398,7 @@ public sealed partial class DrSteuerung : Node
             var boden = karte.Hoehe(flach);
             if (p.Y < boden + 0.7f
                 || karte.Hindernisse.Any(h => h.Ort.DistanceTo(flach) < h.Radius && p.Y < boden + h.Hoehe)
+                || (karte.Obelisk.DistanceTo(flach) is var o && (o < 1.7f || (o < 3.6f && p.Y < boden + 1.8f)))
                 || Sim.Tuerme.Any(t => t is not null && t.Ort.DistanceTo(flach) < 1.6f && p.Y < boden + 5.5f))
             {
                 return weit;
@@ -489,7 +499,7 @@ public sealed partial class DrSteuerung : Node
                 _spiel.Druck(m.Position);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }:
-                _spiel.Zurueck();
+                _spiel.Zurueck(menue: false);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Middle } m:
                 _mitte = m.Pressed && !Direkt;

@@ -177,6 +177,9 @@ public sealed class DrSim
 
     public int Sterne => Phase == DrPhase.Sieg ? Werte.SterneAbLeben.Count(l => Leben >= l) : 0;
 
+    /// <summary>Nur fuer Proben, die eine bestimmte Lage brauchen (voll ausgebaut, geschafft).</summary>
+    public void SchenkenFuerProbe(int kristalle) => Kristalle += kristalle;
+
     // ---------------- Bauen (auch in der Pause)
     public int? Preis(int sockel, string art) => Tuerme[sockel] is null && Mission.Tuerme.Contains(art) ? Werte.Tuerme[art].Stufen[0].Preis : null;
 

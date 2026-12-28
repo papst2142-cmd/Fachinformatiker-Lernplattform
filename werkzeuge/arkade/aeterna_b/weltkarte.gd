@@ -168,7 +168,7 @@ func missionen() -> void:
 		vor = o
 
 func angaben() -> Dictionary:
-	var aus := {"punkte": [], "namen": {}, "licht": {"himmel": "#598cd9", "horizont": "#bfd9eb", "unten": "#1a3359", "sonne": "#fff2d9", "dreh": [-55, -30, 0], "kraft": 1.4, "nebel": "#bfd9f2", "dichte": 0.002}}
+	var aus := {"punkte": [], "namen": {}, "licht": {"himmel": "#598cd9", "horizont": "#bfd9eb", "unten": "#1a3359", "sonne": "#fff2d9", "dreh": [-55, -30, 0], "kraft": 1.15, "nebel": "#bfd9f2", "dichte": 0.002}}
 	for p in punkte:
 		aus["punkte"].append([p[0], p[1], snappedf(p[2].x, 0.01), snappedf(p[2].y, 0.01), snappedf(p[2].z, 0.01)])
 	for n in namen:

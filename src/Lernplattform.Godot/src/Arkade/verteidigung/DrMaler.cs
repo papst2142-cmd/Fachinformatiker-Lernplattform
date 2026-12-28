@@ -8,7 +8,7 @@ public readonly record struct DrKnopf(string Id, Rect2 Ort, bool Aktiv, bool Run
 
 /// <summary>
 /// Malt die ganze Anzeige in einer Flaeche. Grund: die Oberflaeche zaehlt bei der Grenze von 32 Aufrufen mit, und jeder Godot-<c>Button</c>
-/// kostet zwei. Hier liegen je Ebene erst alle Bilder aus einem Symbolbild, dann alle Texte: das sind zwei bis drei Aufrufe fuer alles.
+/// kostet zwei. Hier liegen Symbole und Buchstaben in einer Textur (<see cref="DrSchrift"/>): die ganze Anzeige ist ein Aufruf, je Ebene erst die Bilder, dann die Texte.
 /// Eine Einheit ist 1/720 der Bildhoehe (bei schmalen Bildern 1/1280 der Breite).
 /// </summary>
 public sealed partial class DrMaler : Control
@@ -19,9 +19,7 @@ public sealed partial class DrMaler : Control
     private readonly record struct Schrift(int Ebene, Vector2 Ort, string Text, int Groesse, Color Farbe, bool Fett);
 
     private readonly Dictionary<string, Rect2> _symbole = [];
-    private readonly Texture2D _textur;
-    private readonly Font _normal = ThemeDB.FallbackFont;
-    private readonly Font _fett = new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.7f };
+    private readonly DrSchrift _schrift;
     private readonly List<Bild> _bilder = [];
     private readonly List<Schrift> _schriften = [];
     private readonly HashSet<string> _zuLang = [];
@@ -40,9 +38,7 @@ public sealed partial class DrMaler : Control
             var z = r.AsFloat32Array();
             _symbole[(string)name] = new Rect2(z[0], z[1], z[2], z[3]);
         }
-        var bild = GD.Load<Texture2D>(DrBild.Ordner + "symbole.png").GetImage();
-        bild.GenerateMipmaps();
-        _textur = ImageTexture.CreateFromImage(bild);
+        _schrift = new DrSchrift(GD.Load<Texture2D>(DrBild.Ordner + "symbole.png").GetImage());
         _kasten = Teiler("kasten");
         _rahmen = Teiler("rahmen");
     }
@@ -67,7 +63,7 @@ public sealed partial class DrMaler : Control
 
     private StyleBoxTexture Teiler(string name)
     {
-        var s = new StyleBoxTexture { Texture = _textur, RegionRect = _symbole[name] };
+        var s = new StyleBoxTexture { Texture = _schrift.Textur, RegionRect = _symbole[name] };
         s.SetTextureMarginAll(16);
         return s;
     }
@@ -116,7 +112,7 @@ public sealed partial class DrMaler : Control
         }
     }
 
-    public float Breite(string text, float groesse, bool fett = false) => (fett ? _fett : _normal).GetStringSize(text, fontSize: Punkte(groesse)).X / Mass;
+    public float Breite(string text, float groesse, bool fett = false) => _schrift.Breite(text, Punkte(groesse), fett) / Mass;
 
     private int Punkte(float groesse) => Math.Max(6, Mathf.RoundToInt(groesse * Mass));
 
@@ -226,6 +222,7 @@ public sealed partial class DrMaler : Control
     public override void _Draw()
     {
         var m = Mass;
+        _schrift.Bereit(_schriften.Select(t => (t.Text, t.Groesse, t.Fett)));
         foreach (var ebene in _bilder.Select(b => b.Ebene).Concat(_schriften.Select(s => s.Ebene)).Distinct().Order().ToArray())
         {
             foreach (var b in _bilder.Where(b => b.Ebene == ebene))
@@ -245,16 +242,13 @@ public sealed partial class DrMaler : Control
                             quelle = new Rect2(quelle.Position + new Vector2(0, quelle.Size.Y * (1 - b.Anteil)), quelle.Size * new Vector2(1, b.Anteil));
                             r = new Rect2(r.Position + new Vector2(0, r.Size.Y * (1 - b.Anteil)), r.Size * new Vector2(1, b.Anteil));
                         }
-                        DrawTextureRectRegion(_textur, r, quelle, b.Farbe);
+                        DrawTextureRectRegion(_schrift.Textur, r, quelle, b.Farbe);
                         break;
                 }
             }
-            foreach (var fett in new[] { false, true })
+            foreach (var t in _schriften.Where(t => t.Ebene == ebene))
             {
-                foreach (var t in _schriften.Where(t => t.Ebene == ebene && t.Fett == fett))
-                {
-                    DrawString(fett ? _fett : _normal, t.Ort * m, t.Text, fontSize: t.Groesse, modulate: t.Farbe);
-                }
+                _schrift.Malen(this, t.Ort * m, t.Text, t.Groesse, t.Fett, t.Farbe);
             }
         }
     }

@@ -61,7 +61,7 @@ public sealed partial class DrInsel : Node3D
         }
         _zeit += dauer;
         _drache.Mesh = _modelle[$"drache_{drache}_fliegt"];
-        _drache.Transform = new Transform3D(new Basis(Vector3.Up, 0.8f).Scaled(Vector3.One * 0.62f), gewaehlt.Ort + new Vector3(0, 2.6f + (0.12f * Mathf.Sin(_zeit * 4)), 0));
+        _drache.Transform = new Transform3D(new Basis(Vector3.Up, 0.8f).Scaled(Vector3.One * 0.95f), gewaehlt.Ort + new Vector3(0, 2.6f + (0.12f * Mathf.Sin(_zeit * 4)), 0));
         _dracheMaterial.SetShaderParameter("schlag", Mathf.Sin(_zeit * 7) * 1.1f);
     }
 }
