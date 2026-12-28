@@ -10,9 +10,9 @@ set DOTNET_DbgMiniDumpName=%~dp0protokoll\abbild_%%p.dmp
 set DOTNET_CreateDumpDiagnostics=1
 rem beim ersten Mal auch fruehere Abstuerze festhalten
 if not exist protokoll\windows.txt call :windows
-rem Ton-Diagnose (Weisung ARK-106), liest nur: laeuft noch ein altes ArkadeWirt, Audiodienst, Standardgeraet. Schreibt protokoll\ton.txt.
+rem Ton-Diagnose (Weisung ARK-106), liest nur: laeuft noch ein altes ArkadeWirt, Audiodienst, Standardgeraet. Schreibt protokoll\spiel_<Zahl>_ton.txt neben das Protokoll desselben Laufs.
 rem Laeuft neben dem Start her, damit das Spiel nicht wartet. Ohne doppelte Anfuehrungszeichen und Prozentzeichen schreiben.
-set "TON=function Z($t) { Add-Content -Encoding UTF8 -LiteralPath protokoll\ton.txt -Value $t };"
+set "TON=function Z($t) { Add-Content -Encoding UTF8 -LiteralPath ($env:SPIELLOG -replace '\.log$', '_ton.txt') -Value $t };"
 set "TON=%TON% function W { Get-Date -Format 'dd.MM.yyyy HH:mm:ss.fff' };"
 set "TON=%TON% $start = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $PID)).ParentProcessId;"
 set "TON=%TON% function Wirte { Get-CimInstance Win32_Process -Filter 'Name=''ArkadeWirt.exe''' };"

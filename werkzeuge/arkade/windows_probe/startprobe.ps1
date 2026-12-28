@@ -25,13 +25,14 @@ function Starten($fassung, $warten = 0, $ausfall = 'nein', $ende = 0) {
     $zu = [DateTime]::UtcNow.Ticks
     [pscustomobject]@{ Start = ([long](Get-Content $env:PROBE_ZEITEN | Select-Object -Last 1) - $los) / 1e4; Ganz = ($zu - $los) / 1e4 }
 }
-function Ton { (Get-Content -Encoding UTF8 "$ort\neu\protokoll\ton.txt" -ErrorAction SilentlyContinue) -join "`n" }
-function TonLeeren { Start-Sleep 3; Remove-Item "$ort\neu\protokoll\ton*.txt" -ErrorAction SilentlyContinue }
+function TonFertig { while (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*_ton.txt*' }) { Start-Sleep -Milliseconds 200 } }
+function Ton { TonFertig; (Get-ChildItem "$ort\neu\protokoll\spiel_*_ton.txt" | Get-Content -Encoding UTF8) -join "`n" }
+function TonLeeren { TonFertig; Remove-Item "$ort\neu\protokoll\spiel_*", "$ort\neu\protokoll\ton_fehler.txt" -ErrorAction SilentlyContinue }
 
 '=== 1. guter Ton, kein altes Programm'
 $null = Starten 'alt'; $null = Starten 'neu'; TonLeeren      # der jeweils erste Start liest noch die Windows-Eintraege zu Abstuerzen
 $null = Starten 'neu' 6000
-Start-Sleep 3; $t = Ton; $t
+$t = Ton; $t
 Soll ($t -match 'ArkadeWirt: keines laeuft' -or $t -match 'dieser Start') 'Programmliste geschrieben'
 Soll ($t -match 'Spiel laeuft:\n  ArkadeWirt: PID \d+.*dieser Start') 'eigenes Spiel erkannt'
 Soll ($t -notmatch 'ANDERES') 'kein fremdes Programm gemeldet'
@@ -48,7 +49,7 @@ TonLeeren
 $fremd = Start-Process "$ort\fremd\ArkadeWirt.exe" -PassThru -WindowStyle Minimized
 Restart-Service Audiosrv -Force -ErrorAction SilentlyContinue
 $null = Starten 'neu' 6000 'ja'
-Start-Sleep 3; $t = Ton; $t
+$t = Ton; $t
 Soll ($t -match "PID $($fremd.Id),.*ANDERES") 'altes Programm erkannt'
 Soll ($t -match '=== .* Tonausfall') 'zweiter Eintrag nach dem Tonausfall'
 Soll (-not $fremd.HasExited) 'altes Programm laeuft weiter, nichts beendet'
@@ -57,7 +58,8 @@ Stop-Process -Id $fremd.Id
 '=== 3. Spiel endet sofort: die Startdatei haengt nicht'
 TonLeeren
 $z = Starten 'neu'
-'  Fenster nach {0:0} ms zu' -f $z.Ganz
+$uhr = [Diagnostics.Stopwatch]::StartNew(); TonFertig
+'  Startdatei nach {0:0} ms zu Ende, Diagnose {1:0} ms danach' -f $z.Ganz, $uhr.ElapsedMilliseconds
 Soll ($z.Ganz -lt 15000) 'Startdatei endet'
 Soll (-not (Test-Path "$ort\neu\protokoll\ton_fehler.txt") -or (Get-Item "$ort\neu\protokoll\ton_fehler.txt").Length -eq 0) 'keine Fehlermeldung der Diagnose'
 Get-Content "$ort\neu\protokoll\ton_fehler.txt" -ErrorAction SilentlyContinue
