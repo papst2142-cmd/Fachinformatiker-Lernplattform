@@ -579,14 +579,15 @@ jobs:
           python3 -I werkzeuge/godot/preset_programm.py "$cfg" Directory.Build.props "Android Emulator"
           # nur hier: Probe-Kennung und Probe-Name (jeder alte Wert genau einmal im Preset, sonst rot)
           python3 -I - "$cfg" <<'PY'
-          import sys
+          import re, sys
           p = sys.argv[1]; s = open(p, encoding="utf-8").read()
           kopf = s.index('name="Android Emulator"'); teil = s.index("[preset.2.options]", kopf); ende = s.index("[preset.3]", teil)
           o = s[teil:ende]
-          for alt, neu in [('package/unique_name="io.github.papst2142cmd.lernplattform"\n', 'package/unique_name="io.github.papst2142cmd.lernplattform.probe"\n'),
-                           ('package/name="Lernplattform Spiel"\n', 'package/name="Lernplattform Probe"\n')]:
-              assert o.count(alt) == 1, alt
-              o = o.replace(alt, neu)
+          # der Name kommt von preset_programm.py (seit EE 41 "Fachinformatiker Lernplattform"), darum jede package/name-Zeile genau einmal
+          for muster, neu in [(r'^package/unique_name="io\.github\.papst2142cmd\.lernplattform"$', 'package/unique_name="io.github.papst2142cmd.lernplattform.probe"'),
+                              (r'^package/name=.*$', 'package/name="Lernplattform Probe"')]:
+              assert len(re.findall(muster, o, re.M)) == 1, muster
+              o = re.sub(muster, neu, o, flags=re.M)
           open(p, "w", encoding="utf-8").write(s[:teil] + o + s[ende:])
           print("PRESET Android Emulator: Probe-Kennung und Probe-Name gesetzt")
           PY
