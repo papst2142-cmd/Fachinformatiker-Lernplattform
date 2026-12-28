@@ -39,6 +39,7 @@ internal sealed partial class Station : Node3D
         _waffen = waffen;
         _grafik = grafik;
         _weltall = Shader("weltall");
+        _weltall.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/weltall.webp"));
         AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
@@ -185,6 +186,8 @@ internal sealed partial class Station : Node3D
             Luefter.Add(f);
         }
         _material = Shader("station");
+        _material.SetShaderParameter("zufall", Rauschen());
+        Lichtkegel();
         // in der dritten Welt ist es ohne Strom noch dunkler; im Kernraum muss man den Kampf sehen
         _material.SetShaderParameter("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
         _material.SetShaderParameter("farbe", Stapel(m => m.AlbedoTexture));
@@ -207,6 +210,7 @@ internal sealed partial class Station : Node3D
         {
             field = value;
             _material.SetShaderParameter("strom_x", value);
+            _kegel?.SetShaderParameter("strom_x", value);
         }
     }
 
@@ -313,7 +317,7 @@ internal sealed partial class Station : Node3D
         var lage = new Transform3D(new Basis(new(breite, 0, 0), new(0, hoehe, 0), new(0, 0, 1)) * dreh, new(x, y, z));
         foreach (var (netz, t, schicht, farbe) in netze)
         {
-            Stelle(x).Dazu(netz, lage * t, schicht, (farbe * (ton ?? _ton)) with { A = _klar }, _lampe);
+            Stelle(x).Dazu(netz, lage * t, schicht, (farbe * (ton ?? _ton)) with { A = _klar }, _lampe, _grund);
         }
     }
 
@@ -367,8 +371,9 @@ internal sealed partial class Station : Node3D
         for (var x = a.X; x < b.X - 0.001f;)
         {
             var ende = Math.Min(b.X, (MathF.Floor((x + 0.001f) / Stueck) + 1) * Stueck);
-            var netz = new BoxMesh { Size = new(ende - x, b.Y - a.Y, b.Z - a.Z) };
-            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe with { A = _klar }, _lampe);
+            var groesse = new Vector3(ende - x, b.Y - a.Y, b.Z - a.Z);
+            // an der Stueckgrenze geht der Kasten weiter: dort keine Kante
+            Stelle(x + 0.001f).Dazu(schicht == -1 && Dick(groesse) ? Fase(groesse, x > a.X + 0.001f, ende < b.X - 0.001f) : new BoxMesh { Size = groesse }.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe with { A = _klar }, _lampe, _grund);
             x = ende;
         }
     }

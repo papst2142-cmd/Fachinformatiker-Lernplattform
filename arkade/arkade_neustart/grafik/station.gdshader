@@ -9,10 +9,18 @@ uniform sampler2DArray orm : repeat_enable, filter_linear_mipmap;
 uniform float strom_x = 0.0;
 uniform float welle_x = -9999.0;
 uniform float dunkel = 0.1;
+uniform sampler2D zufall : repeat_enable, filter_linear;
 varying vec3 ort_w;
+varying flat float liegt;
+// weiches Rauschen aus einer Textur mit 64 x 64 Zufallszahlen
+float rau(vec2 p) {
+	vec2 f = fract(p);
+	return texture(zufall, (floor(p) + f * f * (3.0 - 2.0 * f) + 0.5) / 64.0).r;
+}
 varying flat vec2 art;
 void vertex() {
 	ort_w = VERTEX;
+	liegt = step(0.6, NORMAL.y);
 	art = UV2;
 }
 void fragment() {
@@ -46,6 +54,11 @@ void fragment() {
 			METALLIC = o.b * 0.25 * licht;
 			NORMAL_MAP = texture(normale, stelle).rgb;
 		}
+		// Schatten in der Ecke zwischen Boden und Rueckwand, feine Schlieren, blanke Laufspuren auf dem Boden
+		vec2 q = mix(ort_w.xy + ort_w.z, ort_w.xz, liegt);
+		float breit = rau(q * vec2(0.9, 0.7));
+		grund *= mix(1.0, mix(0.42, 1.0, smoothstep(-6.0, -1.6, ort_w.z)), liegt) * (0.84 + 0.2 * breit + 0.12 * rau(q * vec2(14.0, 1.6)));
+		ROUGHNESS *= mix(1.0, mix(0.55, 1.0, breit), liegt);
 		ALBEDO = grund * mix(dunkel, 1.0, licht);
 		// Lichtfleck unter jeder Lampe (alle acht Meter); je weiter hinten, desto schwaecher
 		vec2 ab = vec2(mod(ort_w.x, 8.0) - 4.0, ort_w.y - art.y + 0.6);

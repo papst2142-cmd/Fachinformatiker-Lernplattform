@@ -11,6 +11,9 @@ internal sealed partial class Station
     /// <summary>Glimmt von selbst, mit und ohne Strom (Pilze, Blueten).</summary>
     private const int Glimmen = -5;
 
+    /// <summary>Das Moos haengt vor den Rohren und Klappen des Bodenschnitts (<see cref="Schnitt"/>, vorderste Stelle 2,24).</summary>
+    private const float VornMoos = 2.28f;
+
     private static readonly Color Laub = new("37802f"), Tief = new("1f5530"), Jung = new("6a9c2c"), Holz = new("7a5a3c"), Erde = new("4a3526"), Stein = new("6f7d78"), Rosa = new("e0609a"), Pilzrot = new("c9503c");
 
     /// <summary>Sammelt die Blaetter einer Pflanze zu einem Netz.</summary>
@@ -22,21 +25,26 @@ internal sealed partial class Station
         public void Blatt(Vector3 fuss, Vector3 weg, float breit, float haengt, int teile = 3)
         {
             var quer = new Vector3(-weg.Y, weg.X, 0).Normalized() * breit;
-            Vector3 P(float t) => fuss + (weg * t) - new Vector3(0, haengt * t * t, 0);
-            for (var i = 0; i < teile; i++)
+            Vector3 Mitte(float t) => fuss + (weg * t) - new Vector3(0, haengt * t * t, 0);
+            // der Rand ist leicht gewellt
+            static float Breite(float t) => Math.Max(0, 0.35f + (1.3f * t) - (1.65f * t * t)) * (1 + (0.07f * MathF.Sin(t * 26)));
+            var stufen = teile * 2;
+            foreach (var seite in new[] { -1f, 1 })
             {
-                var (a, b) = (i / (float)teile, (i + 1) / (float)teile);
-                var (wa, wb) = (quer * Breite(a), quer * Breite(b));
-                Dreieck(P(a) - wa, P(a) + wa, P(b) + wb);
-                if (i < teile - 1)
+                // laengs der Mitte gefaltet: jede Haelfte faengt das Licht anders
+                var n = (new Vector3(0, 0.75f, 0.6f) + (quer.Normalized() * seite * 0.75f)).Normalized();
+                for (var i = 0; i < stufen; i++)
                 {
-                    Dreieck(P(a) - wa, P(b) + wb, P(b) - wb);
+                    var (a, b) = (i / (float)stufen, (i + 1) / (float)stufen);
+                    var (ma, mb, vor) = (Mitte(a), Mitte(b), new Vector3(0, 0, 0.02f));
+                    var (ra, rb) = (ma + (quer * seite * Breite(a)) + vor, mb + (quer * seite * Breite(b)) + vor);
+                    Dreieck(ma, ra, rb, n);
+                    Dreieck(ma, rb, mb, n);
                 }
             }
-            static float Breite(float t) => 0.35f + (1.3f * t) - (1.65f * t * t);
         }
 
-        public void Dreieck(Vector3 a, Vector3 b, Vector3 c)
+        public void Dreieck(Vector3 a, Vector3 b, Vector3 c, Vector3? normale = null)
         {
             if ((c - a).Cross(b - a).Z < 0)
             {
@@ -44,7 +52,7 @@ internal sealed partial class Station
             }
             _orte.AddRange([a, b, c]);
             // nach oben geneigt: so faengt das Laub das Licht der Lampen
-            var n = ((c - a).Cross(b - a).Normalized() + new Vector3(0, 0.9f, 0.4f)).Normalized();
+            var n = normale ?? ((c - a).Cross(b - a).Normalized() + new Vector3(0, 0.9f, 0.4f)).Normalized();
             _normalen.AddRange([n, n, n]);
         }
 
@@ -60,7 +68,7 @@ internal sealed partial class Station
         }
     }
 
-    private void Laubwerk(float x, Blattwerk b, Color farbe, int schicht = -1) => Stelle(x).Dazu(b.Fertig(), Transform3D.Identity, schicht, farbe with { A = _klar }, _lampe);
+    private void Laubwerk(float x, Blattwerk b, Color farbe, int schicht = -1) => Stelle(x).Dazu(b.Fertig(), Transform3D.Identity, schicht, farbe with { A = _klar }, _lampe, _grund);
 
     private static Vector3 Strahl(float grad, float lang, float vor = 0) => new(MathF.Sin(Mathf.DegToRad(grad)) * lang, MathF.Cos(Mathf.DegToRad(grad)) * lang, vor);
 
@@ -75,9 +83,9 @@ internal sealed partial class Station
             var (fuss, haengt) = (new Vector3(x, y, z + (0.05f * (i % 3))), gross * 0.45f * (Math.Abs(i - 3) / 3f));
             b.Blatt(fuss, weg, 0.035f * gross, haengt, 2);
             var quer = new Vector3(-weg.Y, weg.X, 0).Normalized();
-            for (var f = 1; f <= 6; f++)
+            for (var f = 1; f <= 12; f++)
             {
-                var t = 0.12f + (f * 0.14f);
+                var t = 0.12f + (f * 0.07f);
                 var ort = fuss + (weg * t) - new Vector3(0, haengt * t * t, 0);
                 var lang = gross * 0.24f * (1.1f - t);
                 foreach (var s in new[] { -1, 1 })
@@ -127,6 +135,10 @@ internal sealed partial class Station
     private void Gras(float x, float y, float z, float hoch)
     {
         var b = new Blattwerk();
+        for (var i = 0; i < 9; i++)
+        {
+            b.Blatt(new(x + (0.13f * (i - 4)), y, z - 0.1f), Strahl((i - 4) * 9, hoch * (0.4f + (0.45f * Wuerfel(x, i + 30)))), 0.04f, 0.05f, 2);
+        }
         for (var i = 0; i < 7; i++)
         {
             b.Blatt(new(x + (0.07f * (i - 3)), y, z), Strahl((i - 3) * 13, hoch * (0.6f + (0.5f * Wuerfel(x, i)))), 0.045f, 0.03f, 2);
@@ -138,6 +150,11 @@ internal sealed partial class Station
     private void Staude(float x, float y, float z, float gross, Color? frucht = null)
     {
         var (hell, dunkel) = (new Blattwerk(), new Blattwerk());
+        for (var i = 0; i < 11; i++)
+        {
+            var hoch = Wuerfel(x, i + 40) * gross * 0.55f;
+            (i % 3 == 0 ? hell : dunkel).Blatt(new(x + ((Wuerfel(x, i + 60) - 0.5f) * gross * 0.5f), y + hoch, z - 0.1f - (0.03f * i)), Strahl((Wuerfel(x, i + 50) - 0.5f) * 150, gross * (0.5f + (0.3f * Wuerfel(i, x))), 0.1f), gross * 0.13f, gross * 0.15f);
+        }
         for (var i = 0; i < 9; i++)
         {
             var hoch = i / 9f * gross * 0.7f;
@@ -229,8 +246,8 @@ internal sealed partial class Station
                 for (var i = 0; i < n; i++)
                 {
                     var (l, r, tief) = (x + (i * breit / n), x + ((i + 1) * breit / n), 0.25f + (0.75f * Wuerfel(x, i + 13)));
-                    moos.Dreieck(new(l, b.Y + 0.02f, 2.1f), new(r, b.Y + 0.02f, 2.1f), new((l + r) / 2, b.Y - tief, 2.1f));
-                    moos.Dreieck(new(l - 0.1f, b.Y + 0.02f, 2.08f), new(r + 0.1f, b.Y + 0.02f, 2.08f), new(r, b.Y - (tief * 0.6f), 2.08f));
+                    moos.Dreieck(new(l, b.Y + 0.02f, VornMoos), new(r, b.Y + 0.02f, VornMoos), new((l + r) / 2, b.Y - tief, VornMoos));
+                    moos.Dreieck(new(l - 0.1f, b.Y + 0.02f, VornMoos - 0.02f), new(r + 0.1f, b.Y + 0.02f, VornMoos - 0.02f), new(r, b.Y - (tief * 0.6f), VornMoos - 0.02f));
                 }
                 Laubwerk(x + 0.01f, moos, Wuerfel(x, 14) < 0.5f ? Tief : Laub);
             }

@@ -90,7 +90,7 @@ public sealed partial class Neustart : ArkadeSpiel
             ArkadeEingabe.MausWechselt();
         }
         ProbeLesen();
-        // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen (auch auf Hoch unter 40 000 Dreiecken); am Ende zurueck
+        // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen (auch auf Hoch unter 80 000 Dreiecken); am Ende zurueck
         _lodVorher = GetViewport().MeshLodThreshold;
         Vereinfachen();
         GetViewport().SizeChanged += Vereinfachen;
@@ -358,7 +358,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 continue;
             }
             var n = _station.Einzeln("roboter/" + (g.Art is "auge" or "riesenauge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art switch { "auge" => 0.95f, "riese" => 1.85f, "riesenauge" => 2.5f, _ => 0.9f });
-            // Gruppen von Robotern: vereinfachte Fassung etwas frueher, sonst reisst der Kampf die Grenze von 40 000 Dreiecken
+            // Gruppen von Robotern: vereinfachte Fassung etwas frueher, sonst reisst der Kampf die Grenze von 80 000 Dreiecken
             foreach (var m in n.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
             {
                 m.LodBias = g.Art is "riese" or "riesenauge" ? 1 : 0.4f;
