@@ -1,0 +1,12 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <!-- Belegprobe EE-W35 Punkt 4: optimiert uebersetzt wie das exportierte Spiel (Debug haelt Felder bis zum Ende der Methode fest und zeigt den Fehler nie) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Optimize>true</Optimize>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Lernplattform.GodotEngine/NetzFelder.cs" Link="NetzFelder.cs" />
+  </ItemGroup>
+</Project>

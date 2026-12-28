@@ -68,8 +68,8 @@ public static class FigurNetz
             var ar = mesh.SurfaceGetArrays(k);
             var h = new FigurHaut
             {
-                V = (Vector3[])ar[(int)Mesh.ArrayType.Vertex], Bo = (int[])ar[(int)Mesh.ArrayType.Bones],
-                We = (float[])ar[(int)Mesh.ArrayType.Weights], Idx = (int[])ar[(int)Mesh.ArrayType.Index],
+                V = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex), Bo = ar.Hole<int[]>(Mesh.ArrayType.Bones),
+                We = ar.Hole<float[]>(Mesh.ArrayType.Weights), Idx = ar.Hole<int[]>(Mesh.ArrayType.Index),
             };
             h.St = h.Bo.Length / h.V.Length;
             h.Knochen = new int[skin.GetBindCount()];
@@ -155,7 +155,7 @@ public static class FigurNetz
     /// </summary>
     public static void Kompakt(Godot.Collections.Array ar, int[] idx)
     {
-        var nv = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+        var nv = (ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex)).Length;
         var neuNr = new int[nv];
         Array.Fill(neuNr, -1);
         var alt = new List<int>();
@@ -181,7 +181,7 @@ public static class FigurNetz
                 _ => throw new InvalidOperationException($"Flaechen-Daten {k}: {ar[k].VariantType}"),
             };
         }
-        ar[(int)Mesh.ArrayType.Index] = idx.Select(i => neuNr[i]).ToArray();
+        ar.Setze(Mesh.ArrayType.Index, idx.Select(i => neuNr[i]).ToArray());
     }
 
     /// <summary>Loch = Randschleife mit hoechstens so vielen Ecken und so grosser Ausdehnung (P12-873 Fund 1: Peasant-Hose
@@ -256,7 +256,7 @@ public static class FigurNetz
     public static int Dreiecke(Mesh m)
     {
         var n = 0;
-        for (var k = 0; k < m.GetSurfaceCount(); k++) { n += ((int[])m.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index]).Length / 3; }
+        for (var k = 0; k < m.GetSurfaceCount(); k++) { n += (m.SurfaceGetArrays(k).Hole<int[]>(Mesh.ArrayType.Index)).Length / 3; }
         return n;
     }
 }

@@ -499,10 +499,10 @@ public sealed class Spielfigur
             lage[b] = welt * _m.Skelett.GetBoneGlobalPose(knochen) * skin.GetBindPose(b);
         }
         var ar = mi.Mesh.SurfaceGetArrays(0);
-        var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-        var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
-        var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-        var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+        var v = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+        var n = ar.Hole<Vector3[]>(Mesh.ArrayType.Normal);
+        var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+        var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
         var st = bo.Length / v.Length;
         var nv = new Vector3[v.Length];
         var nn = new Vector3[v.Length];
@@ -523,11 +523,11 @@ public sealed class Spielfigur
         }
         var neu = new Godot.Collections.Array();
         neu.Resize((int)Mesh.ArrayType.Max);
-        neu[(int)Mesh.ArrayType.Vertex] = nv;
-        neu[(int)Mesh.ArrayType.Normal] = nn;
-        neu[(int)Mesh.ArrayType.TexUV] = ar[(int)Mesh.ArrayType.TexUV];
+        neu.Setze(Mesh.ArrayType.Vertex, nv);
+        neu.Setze(Mesh.ArrayType.Normal, nn);
+        neu.Setze(Mesh.ArrayType.TexUV, ar.Wert(Mesh.ArrayType.TexUV));
         // Bereiche Haut/Haar: Faktor 1 (Eckfarbe 1 / EckTeiler; die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
-        var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
+        var farben = ar.Hole<Color[]>(Mesh.ArrayType.Color);
         var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
         for (var i = 0; i < farben.Length; i++)
         {
@@ -536,11 +536,11 @@ public sealed class Spielfigur
             var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 1f / FigurZusammen.EckTeiler;
             farben[i] = new Color(f, f, f, c.A);
         }
-        neu[(int)Mesh.ArrayType.Color] = farben;
-        neu[(int)Mesh.ArrayType.Custom0] = ar[(int)Mesh.ArrayType.Custom0];
-        neu[(int)Mesh.ArrayType.Index] = ar[(int)Mesh.ArrayType.Index];
+        neu.Setze(Mesh.ArrayType.Color, farben);
+        neu.Setze(Mesh.ArrayType.Custom0, ar.Wert(Mesh.ArrayType.Custom0));
+        neu.Setze(Mesh.ArrayType.Index, ar.Wert(Mesh.ArrayType.Index));
         var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
+        NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, neu,
             (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
         // A 1.64.0 (P12-929): Herkunft der Flaechen mitnehmen (gleiche Ecken in gleicher Folge, fuer FigurLeuteFarbPruefung)
         foreach (var name in new[] { FigurZusammen.HerkunftNamen, FigurZusammen.HerkunftAb })

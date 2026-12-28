@@ -25,8 +25,8 @@ internal sealed class Netzsammler
     /// <param name="grund">Fußboden des Ortes: die Rueckwand wird zu ihm hin dunkler, hohe glatte Teile werden es nach unten hin.</param>
     public void Dazu(Godot.Collections.Array a, Transform3D lage, int schicht, Color ton, float lampe, float grund)
     {
-        var (v, n, uv, idx) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Vector2[])a[(int)Mesh.ArrayType.TexUV], (int[])a[(int)Mesh.ArrayType.Index]);
-        var t = a[(int)Mesh.ArrayType.Tangent].VariantType == Variant.Type.PackedFloat32Array ? (float[])a[(int)Mesh.ArrayType.Tangent] : [];
+        var (v, n, uv, idx) = (a.Hole<Vector3[]>(Mesh.ArrayType.Vertex), a.Hole<Vector3[]>(Mesh.ArrayType.Normal), a.Hole<Vector2[]>(Mesh.ArrayType.TexUV), a.Hole<int[]>(Mesh.ArrayType.Index));
+        var t = a.Art(Mesh.ArrayType.Tangent) == Variant.Type.PackedFloat32Array ? a.Hole<float[]>(Mesh.ArrayType.Tangent) : [];
         var normal = lage.Basis.Inverse().Transposed();
         var (tief, hoch) = (float.MaxValue, float.MinValue);
         foreach (var e in v)
@@ -71,15 +71,15 @@ internal sealed class Netzsammler
     {
         var a = new Godot.Collections.Array();
         a.Resize((int)Mesh.ArrayType.Max);
-        a[(int)Mesh.ArrayType.Vertex] = _orte.ToArray();
-        a[(int)Mesh.ArrayType.Normal] = _normalen.ToArray();
-        a[(int)Mesh.ArrayType.Tangent] = _tangenten.ToArray();
-        a[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
-        a[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
-        a[(int)Mesh.ArrayType.Color] = _farben.ToArray();
-        a[(int)Mesh.ArrayType.Index] = _ecken.ToArray();
+        a.Setze(Mesh.ArrayType.Vertex, _orte.ToArray());
+        a.Setze(Mesh.ArrayType.Normal, _normalen.ToArray());
+        a.Setze(Mesh.ArrayType.Tangent, _tangenten.ToArray());
+        a.Setze(Mesh.ArrayType.TexUV, _uv.ToArray());
+        a.Setze(Mesh.ArrayType.TexUV2, _uv2.ToArray());
+        a.Setze(Mesh.ArrayType.Color, _farben.ToArray());
+        a.Setze(Mesh.ArrayType.Index, _ecken.ToArray());
         var m = new ArrayMesh();
-        m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
+        NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, a);
         return m;
     }
 }
