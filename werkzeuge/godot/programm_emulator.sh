@@ -99,6 +99,9 @@ runde_zeilen() { log | sed -n "/LERNPROBE stadt offen runde=$1 /,/LERNPROBE stad
 lauf() {
   local name=$1 runden=$2 zusatz=$3 folge_r=$4 schatten=$5 folge_pid="" r s geladen m f weg
   strom="$aus/godot_strom${name:+_$name}.txt"
+  # Lauf 52309903602: der dritte Start kam sofort mit "Prozess beendet" zurueck (Android raeumte den eben beendeten Prozess noch
+  # ab); darum vor jedem Start das Paket ganz anhalten und kurz warten (aendert nichts am Programm, nur am Ablauf der Probe)
+  adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 3
   adb logcat -c
   adb logcat -s godot:I > "$strom" 2>/dev/null &
   strom_pid=$!

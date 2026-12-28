@@ -55,23 +55,41 @@ public partial class Haupt
         var gegen = LeistenGegenprobe;
         GetTree().CreateTimer(0.5, processAlways: true).Timeout += () =>
         {
-            var (nav, status) = LeistenLesen();
-            GD.Print($"LEISTEN nach={anlass} sichtbar={nav} status={status}" + (gegen ? " gegenprobe=ja" : "") + $" runde={runde} pid={OS.GetProcessId()}");
+            var (nav, status, quelle) = LeistenLesen();
+            GD.Print($"LEISTEN nach={anlass} sichtbar={nav} status={status}" + (gegen ? " gegenprobe=ja" : "") + $" runde={runde} pid={OS.GetProcessId()} {quelle}");
         };
     }
 
-    /// <summary>Was Android gerade zeigt: Navigations- und Statusleiste je "ja", "nein" oder "?" (noch kein Fenster).</summary>
-    private static (string Navigation, string Status) LeistenLesen()
+    /// <summary>
+    /// Was Android gerade zeigt: Navigations- und Statusleiste je "ja", "nein" oder "?", dazu die Quelle der Einsaetze.
+    /// Lauf 52309903602: ueber <c>getWindow().peekDecorView()</c> kam immer "?" (die DecorView ist eine versteckte Klasse von Android,
+    /// Godots Bruecke findet ihre Methoden nicht). Darum zuerst die Sicht mit dem Fokus (Godots eigene, oeffentliche Zeichenflaeche),
+    /// dann der Inhalt der Activity; jede Stufe, die fehlt, steht in der Zeile (fehlt=...).
+    /// </summary>
+    private static (string Navigation, string Status, string Quelle) LeistenLesen()
     {
         var aktivitaet = Engine.GetSingleton("AndroidRuntime").Call("getActivity").AsGodotObject();
-        var fenster = aktivitaet?.Call("getWindow").AsGodotObject();
-        var sicht = fenster?.Call("peekDecorView").AsGodotObject();
-        var einsaetze = sicht?.Call("getRootWindowInsets").AsGodotObject();
-        if (einsaetze is null)
+        if (aktivitaet is null)
         {
-            return ("?", "?");
+            return ("?", "?", "fehlt=activity");
         }
-        static string JaNein(Variant v) => v.VariantType == Variant.Type.Bool ? (v.AsBool() ? "ja" : "nein") : "?";
-        return (JaNein(einsaetze.Call("isVisible", LeisteNavigation)), JaNein(einsaetze.Call("isVisible", LeisteStatus)));
+        var fehlt = new List<string>();
+        foreach (var (name, holen) in new (string, Func<GodotObject?>)[]
+                 {
+                     ("fokus", () => aktivitaet.Call("getCurrentFocus").AsGodotObject()),
+                     ("inhalt", () => aktivitaet.Call("findViewById", 16908290).AsGodotObject()),   // android.R.id.content
+                 })
+        {
+            var sicht = holen();
+            var einsaetze = sicht?.Call("getRootWindowInsets").AsGodotObject();
+            if (einsaetze is null)
+            {
+                fehlt.Add(name + (sicht is null ? "_sicht" : "_einsaetze"));
+                continue;
+            }
+            static string JaNein(Variant v) => v.VariantType == Variant.Type.Bool ? (v.AsBool() ? "ja" : "nein") : "?";
+            return (JaNein(einsaetze.Call("isVisible", LeisteNavigation)), JaNein(einsaetze.Call("isVisible", LeisteStatus)), "quelle=" + name);
+        }
+        return ("?", "?", "fehlt=" + string.Join(",", fehlt));
     }
 }
