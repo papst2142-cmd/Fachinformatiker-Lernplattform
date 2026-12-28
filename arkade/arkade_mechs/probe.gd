@@ -119,10 +119,16 @@ func bestbau(a: PackedStringArray) -> void:
 # kassebau <gegner> <startzahl> <sekunden> [bau als JSON]   schnellster Bauplan, den man vor diesem Gegner bezahlen kann (MX-W23): zufaellig ein bis drei Plaetze aendern, behalten was schneller ist
 func kassebau(a: PackedStringArray) -> void:
 	var nr := int(a[1]); var wahl := RandomNumberGenerator.new(); wahl.seed = int(a[2]); var ende := Time.get_ticks_msec() + float(a[3]) * 1000.0; var b: Dictionary = JSON.parse_string(a[4]) if a.size() > 4 else Daten.START.bau.duplicate(); var n := 0; var schon := {}
+	for i in 40:      # zu teurer Anfang: Stufe fuer Stufe billiger, bis die Kasse reicht
+		if Daten.leistbar(b, nr) and Daten.gueltig(b): break
+		var p: String = ["panzer", "zielhilfe", "steuerung", "motor", "unten", "modul", "schulter1"][i % 7]; var c := b.duplicate()
+		if p in ["panzer", "zielhilfe", "steuerung", "motor"]: c[p] = str(maxi(int(b[p]) - 1, 0 if p == "panzer" else 1))
+		elif i > 13: c[p] = "zweibein" if p == "unten" else ""
+		if Daten.werte(c).geht: b = c
 	var best := _mittel(b, nr, 1.0, 2); var seit := 0
 	while Time.get_ticks_msec() < ende:
 		var c := b.duplicate()
-		for i in wahl.randi_range(1, 3 if seit < 60 else 5):
+		for i in wahl.randi_range(1, 2 if seit < 60 else 4):
 			var p: String = Daten.PLAETZE[wahl.randi() % Daten.PLAETZE.size()]; var L: Array = Daten.waehlbar(Daten.GRUPPE[p], c.rahmen if p != "rahmen" else "", p).keys(); var q: String = L[wahl.randi() % L.size()]
 			c = Daten.umbau(c, q) if p == "rahmen" else c.merged({p: q}, true)
 		if schon.has(c.hash()) or not Daten.gueltig(c) or not Daten.leistbar(c, nr): continue
@@ -130,22 +136,38 @@ func kassebau(a: PackedStringArray) -> void:
 		if t < best * 1.1: t = (t + _dauer(c, nr, 1.0, 1, best * 1.3)) * 0.5
 		if t < best - 0.05: best = t; b = c; seit = 0
 	print("BESTBAU ", JSON.stringify({nr = nr, saat = int(a[2]), zeit = snappedf(best, 0.01), versuche = n, seit = seit, kosten = Daten.kosten(b), kasse = Daten.kasse(nr), bau = b})); get_tree().quit()
+# typbau <gegner> <startzahl> <anzahl>   uebliche Mechs an dieser Stelle der Leiter (MX-W23): zufaellige Art und Waffen, dann ausgebaut, bis die Kasse leer ist; Zeit eines sehr guten Menschen, nur Siege
+func typbau(a: PackedStringArray) -> void:
+	var nr := int(a[1]); var wahl := RandomNumberGenerator.new(); wahl.seed = int(a[2]); var o := []; var n := 0
+	while n < int(a[3]):
+		var b: Dictionary = Daten.umbau(Daten.START.bau, Daten.rahmenwahl[wahl.randi() % Daten.rahmenwahl.size()])
+		for i in 60:
+			var p: String = Daten.PLAETZE[wahl.randi() % Daten.PLAETZE.size()]; if p == "rahmen": continue
+			var L: Array = Daten.waehlbar(Daten.GRUPPE[p], b.rahmen, p).keys(); var q: String = L[wahl.randi() % L.size()]
+			if q == "" or (p in ["motor", "panzer", "steuerung", "zielhilfe"] and int(q) < int(b[p])) or (p in ["arm0", "arm1", "schulter0", "schulter1", "modul", "unten"] and i > 25 and b[p] != ""): continue
+			var c := b.merged({p: q}, true); if Daten.gueltig(c) and Daten.leistbar(c, nr): b = c
+		if not Daten.gueltig(b) or not Daten.leistbar(b, nr) or (b.arm0 == "" and b.arm1 == ""): continue
+		n += 1; var t0 := _dauer(b, nr, MENSCH, 0); var t1 := _dauer(b, nr, MENSCH, 1) if t0 < 999.0 else 999.0
+		if t1 < 999.0: o.append({zeit = snappedf((t0 + t1) * 0.5, 0.1), bau = b})
+	print("BESTBAU ", JSON.stringify({nr = nr, versuche = n, siege = o.size(), alle = o})); get_tree().quit()
 # Bestenliste (MX-W22): kein Platz schneller als die gemessene Untergrenze, Platz 1 fuer einen sehr guten Menschen zu schaffen, gemessene Werte noch gueltig
 func p_liste() -> void: _liste(range(0, 5)); _liste_nico()
 func p_liste2() -> void: _liste(range(5, 10))
 func _liste(welche: Array) -> void:
 	var unter := []; var hart := []; var alt := []; var tafel := []
 	for n in welche:
-		var bau: Dictionary = Daten.BESTBAU[n].duplicate(); var w: Array = Array(m.wirt.Werte(n)); var g := _mittel(bau, n, 1.0, 4); var me := _mittel(bau, n, MENSCH, 4)
+		var bau: Dictionary = Daten.BESTBAU[n].duplicate(); var w: Array = Array(m.wirt.Werte(n)); var g := _mittel(bau, n, 1.0, 4); var me := _mittel(Daten.TYPBAU.get(n, bau), n, MENSCH, 4)
 		if w[0] < g: unter.append(n)
 		if me > w[0] * 1.05: hart.append(n)
 		if absf(g - Daten.GRENZE[n]) > Daten.GRENZE[n] * 0.10: alt.append([n, snappedf(g, 0.1), Daten.GRENZE[n]])
 		tafel.append("%s Grenze %.1f, Mensch %.1f, Liste %.1f bis %.1f" % [Daten.GEGNER[n].name, g, me, w[0], w[9]])
 	sagt("Bestenliste: kein Platz unter der Untergrenze", unter.is_empty(), "; ".join(tafel)); sagt("Bestenliste: Platz 1 ist zu schaffen", hart.is_empty(), str(hart)); sagt("Bestenliste: Messwerte passen noch zu den Mechs", alt.is_empty(), str(alt))
 func _liste_nico() -> void:
-	var lang: Dictionary = m.wirt.Ergebnis(1, 71.4, true, "Nico"); var kurz: Dictionary = m.wirt.Ergebnis(1, 20.0, true, "Nico"); var satz := [Menue.platz(lang.platz, "Nico"), Menue.platz(kurz.platz, "Nico")]
+	var w: Array = Array(m.wirt.Werte(1)); var platz := 1 + w.filter(func(x): return x < 68.5).size(); sagt("Nicos 1:08.5 gegen die Zwickmuehle steht in der Liste", platz <= 10, "Platz %d, Liste %.1f bis %.1f" % [platz, w[0], w[9]]); sagt("  Gegenprobe: in der Liste aus Testprogramm 2 (0:11.6 bis 0:37) nicht", 68.5 > 11.6 / 1.25 * 4.0)
+	var lang: Dictionary = m.wirt.Ergebnis(1, 171.4, true, "Nico"); var kurz: Dictionary = m.wirt.Ergebnis(1, 20.0, true, "Nico"); var satz := [Menue.platz(lang.platz, "Nico"), Menue.platz(kurz.platz, "Nico")]
 	sagt("Zeit ausserhalb der ersten zehn nennt keinen Platz 0", not satz[0].contains("0.") and satz[1].contains(". Nico"), str(satz))
-	var w: Array = Array(m.wirt.Werte(0)); var platz := 1 + w.filter(func(x): return x < 23.1).size(); sagt("Nicos 0:23.1 gegen Blechkopf ist ein guter Platz", platz <= 3, "Platz %d" % platz)
+	w = Array(m.wirt.Werte(0)); platz = 1 + w.filter(func(x): return x < 23.1).size(); sagt("Nicos 0:23.1 gegen Blechkopf ist ein guter Platz", platz <= 3, "Platz %d" % platz)
+	sagt("Zwickmuehle: der uebliche Mech ist beim ersten Mal bezahlbar", Daten.gueltig(Daten.TYPBAU[1]) and Daten.leistbar(Daten.TYPBAU[1], 1), "%s von %s" % [Daten.kosten(Daten.TYPBAU[1]), Daten.kasse(1)]); sagt("  Gegenprobe: der schnellste Mech ist es dort nicht", not Daten.leistbar(Daten.BESTBAU[1], 1), str(Daten.kosten(Daten.BESTBAU[1])))
 	var me := _mittel(Daten.BESTBAU[0].duplicate(), 0, MENSCH, 4); sagt("  Gegenprobe: Platz 1 aus Testprogramm 1d (0:05.5) ist nicht zu schaffen", me > 5.5 * 1.05, "%.1f s" % me)
 	var g := _mittel(Daten.BESTBAU[1].duplicate(), 2, 1.0, 2); sagt("  Gegenprobe: ein anderer Gegner passt nicht zum Messwert", absf(g - Daten.GRENZE[1]) > Daten.GRENZE[1] * 0.10, "%.1f statt %.1f" % [g, Daten.GRENZE[1]])
 	var L: Array = Array(m.wirt.Werte(Daten.GEGNER.size())); sagt("Ganze Leiter nicht schneller als alle Untergrenzen zusammen", L[0] > Daten.GRENZE.reduce(func(x, y): return x + y), "Liste %.0f bis %.0f s" % [L[0], L[9]])
@@ -1509,6 +1531,18 @@ func bandetest(a: PackedStringArray) -> void:      # bandetest <kamera> [wert=za
 	Arena.kamera = float(a[1])
 	for q in a.slice(2): Kampf.kam[q.split("=")[0]] = float(q.split("=")[1])
 	print("GROESSE Kamera ", a[1], " ", a.slice(2), " ", _bandebild()); get_tree().quit()
-func kassenliste(_a: PackedStringArray) -> void:
-	for n in Daten.GEGNER.size(): print("GROESSE ", n, " kasse ", Daten.kasse(n), " bestbau kostet ", Daten.kosten(Daten.BESTBAU[n]), " ", Daten.leistbar(Daten.BESTBAU[n], n))
-	get_tree().quit()
+# Siegquote mit dem Bauplan, den der Probespieler bei diesem Gegner hat: [Siege, Zeiten, Rest des Gegners, Bauplan]
+func _leiterstand(kauf: String, gut: float, nr: int, n: int) -> Array:
+	var s := Stand.new("user://leiterstand_%d.json" % OS.get_process_id()); s.neu(); var o := [0, [], [], {}]
+	for i in nr + 1:
+		_einkaufen(s, i, kauf); if i < nr: s.d.kronen += roundi(Daten.GEGNER[i].preis * 1.3); s.d.stahl += Daten.GEGNER[i].stahl; s.d.kupfer += Daten.GEGNER[i].kupfer; s.d.siege = i + 1
+	for i in n:
+		seed(900 + i); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = i * 0.37; k.eingabe = bot.eingabe; var t := 0.0
+		while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+		o[0] += int(k.gegner.tot); o[1].append(roundi(k.zeit)); o[2].append(snappedf(k.gegner.anteil("rumpf"), 0.01)); k.free()
+	o[3] = s.d.bau; return o
+func leiterstand(a: PackedStringArray) -> void:      # leiterstand <titan|bastion> <koennen> <gegner> <kaempfe> [stur]
+	Bot.kreise = not a.has("stur"); print("LEITER ", a.slice(1), " Siege, Zeiten, Rest, Bau ", _leiterstand(a[1], float(a[2]), int(a[3]), int(a[4]))); get_tree().quit()
+func p_kreise() -> void:      # der Probespieler laeuft aus dem roten Kreis der Schwarzen Witwe
+	var a := _leiterstand("titan", 0.9, 6, 8); sagt("Schwarze Witwe: wer aus dem roten Kreis laeuft, gewinnt meist mit dem Titan", a[0] >= 6, "%d von 8 Siegen, Sekunden %s" % a.slice(0, 2))
+	Bot.kreise = false; a = _leiterstand("titan", 0.9, 6, 4); Bot.kreise = true; sagt("  Gegenprobe: wer darin stehen bleibt, verliert", a[0] == 0, "%d von 4 Siegen" % a[0])

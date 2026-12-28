@@ -325,17 +325,20 @@ static func leistbar(bau: Dictionary, nr: int) -> bool:
 # Bestenliste (MX-W22), alles im echten Spiel gemessen (probe bestbau, kreuz, pruefen liste):
 # GRENZE = kuerzeste Zeit, die ein fehlerfreier Probespieler mit dem schnellsten Bauplan (BESTBAU) braucht. PLATZ1 = derselbe Bauplan mit einem sehr guten Menschen,
 # mindestens 1,25 x GRENZE. Letzter Wert = ganze Leiter mit selbst verdientem Geld und allen Fehlversuchen. Aendern sich Werte der Mechs, wird "pruefen liste" rot.
-const GRENZE := [4.2, 8.4, 20.7, 10.0, 17.8, 27.9, 14.1, 31.5, 16.7, 49.6]
-const PLATZ1 := [18.4, 11.6, 25.9, 31.3, 29.9, 34.9, 25.5, 39.4, 22.3, 62.0, 805.0]
+const GRENZE := [4.2, 8.6, 20.2, 9.9, 17.6, 25.3, 14.5, 29.1, 18.7, 49.2]
+# Zwickmuehle (Nico, 28.12.2026, MX-W23): Platz 1 = sehr guter Mensch mit einem ueblichen Mech, den man dort zum ersten Mal bezahlen kann (TYPBAU: bestes Viertel von 60 zufaelligen Bauplaenen, probe typbau).
+# Mit einem spaeteren, staerkeren Mech ist man dort also schneller als Platz 1
+const PLATZ1 := [18.4, 37.5, 25.3, 34.6, 31.3, 35.9, 30.4, 36.4, 23.4, 61.5, 640.0]
+const TYPBAU := {1: {arm0 = "", arm1 = "zwilling", modul = "kuehler", motor = "1", panzer = "0", rahmen = "bastion", schulter0 = "kasten9", schulter1 = "moerser", steuerung = "1", unten = "zweibein", zielhilfe = "1"}}
 const BESTBAU := [
 	{arm0 = "praezision", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "3"},
 	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "doppel", schulter1 = "artillerie", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
-	{arm0 = "schiene", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "0", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "raeder", zielhilfe = "3"},
-	{arm0 = "kanone", arm1 = "kanone", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "ketten", zielhilfe = "3"},
-	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "vierbein", zielhilfe = "3"},
-	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "raeder", zielhilfe = "3"},
-	{arm0 = "kanone", arm1 = "kanone", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "ketten", zielhilfe = "3"},
-	{arm0 = "praezision", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
-	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "crusher", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "3", panzer = "1", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "1"},
+	{arm0 = "kanone", arm1 = "kanone", modul = "kuehler", motor = "2", panzer = "3", rahmen = "aegis", schulter0 = "doppel", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "2"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "3", panzer = "1", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "1"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "3", panzer = "1", rahmen = "viper", schulter0 = "vipergewehr", schulter1 = "artillerie", steuerung = "3", unten = "zweibein", zielhilfe = "1"},
+	{arm0 = "kanone", arm1 = "kanone", modul = "flicker", motor = "2", panzer = "0", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "ketten", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "schiene", modul = "kuehler", motor = "3", panzer = "1", rahmen = "viper", schulter0 = "vipergewehr", schulter1 = "artillerie", steuerung = "3", unten = "zweibein", zielhilfe = "1"},
+	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "hover", zielhilfe = "3"},
 	{arm0 = "schiene", arm1 = "praezision", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "artillerie", schulter1 = "artillerie", steuerung = "3", unten = "zweibein", zielhilfe = "3"}]
 static func bestwerte(w: Node) -> void: w.Bestwerte(PackedFloat64Array(PLATZ1.slice(0, GEGNER.size()).map(func(x): return x / 1.25)), PLATZ1[-1] / 1.25)      # die Grundlage rechnet Platz 1 = 1,25 x B bis Platz 10 = 4 x B

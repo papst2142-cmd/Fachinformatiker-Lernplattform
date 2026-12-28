@@ -10,6 +10,7 @@ var uhr := 0.0
 var seite := 1.0; var seite_t := 2.0
 var stoss_sperre := 0.0
 var kuehlt := false
+static var kreise := true      # aus nur fuer die Gegenprobe
 func _init(kampf: Kampf, koennen := 1.0) -> void: k = kampf; gut = koennen
 func eingabe(dt: float) -> Dictionary:
 	uhr += dt; seite_t -= dt; stoss_sperre -= dt
@@ -36,6 +37,14 @@ func eingabe(dt: float) -> Dictionary:
 				if c != b and Kampf.auf_bahn(c, p + weg * (0.8 - n)): weg = -weg
 			li = weg
 			if stoss_sperre <= 0.0 and b.dauer - b.t < 0.75: e.stoss = true; stoss_sperre = 0.4
+	# Roter Kreis eines Einschlags: hinauslaufen wie ein Mensch, sobald er ihn erkannt hat (vorher blieb der Probespieler darin stehen, MX-W23)
+	for c in k.geschosse if kreise else []:
+		if c.von == s or not c.get("ring", false) or c.t < lerpf(0.95, 0.25, gut) * c.d: continue
+		var w := p - (c.z as Vector3); w.y = 0.0
+		if w.length() < c.r + 1.5 * s.gr:
+			li = w.normalized() if w.length() > 0.5 else quer * seite
+			if Vector2((p + li * 5.0).x, (p + li * 5.0).z).length() > 31.0: li = quer * seite
+			if stoss_sperre <= 0.0: e.stoss = true; stoss_sperre = 0.4
 	e.lauf = li.limit_length(1.0)
 	var heiss := s.hitze > lerpf(97.0, 80.0, gut)
 	if heiss: kuehlt = true
