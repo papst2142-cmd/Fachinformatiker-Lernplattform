@@ -513,11 +513,15 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _reihe.Visible = _reihe.GetChildCount() > 0;
         // ohne Auswahl und bei geschlossenem Baumenue steht unten in der Mitte nichts
         _auswahlSoll = _knoepfe.Visible || _reihe.Visible || _auswahlText.Visible;
-        _auswahl.ResetSize();
         // nur „Bauen“ selbst geht weg, solange das Baumenue offen ist oder gesetzt wird; am PC steht „Feldbuch“ daneben und bleibt
         _bauKnopf.Visible = !_bauOffen && baut is null;
         _bauSoll = _bauKnopf.Visible || !_finger;
         _bauTafel.ResetSize();
+        // die Tafel steht in der Mitte und darf die Ecke mit „Bauen“ nicht beruehren: am Tablet mit grosser Schrift war sie 4 Punkte zu breit
+        var ecke = _bauTafel.GetCombinedMinimumSize().X + 16;
+        var rahmen = _auswahl.GetThemeStylebox("panel").GetMinimumSize().X;
+        _knoepfe.CustomMinimumSize = new Vector2(Mathf.Min(760 * _schrift, GetViewport().GetVisibleRect().Size.X - (2 * ecke) - rahmen), 0);
+        _auswahl.ResetSize();
     }
 
     private readonly List<(bool Reihe, string Text, Action Wenn, bool Aus, string Tipp, bool? Aktiv)> _plan = [];
