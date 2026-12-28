@@ -148,6 +148,7 @@ public sealed partial class WachtSpiel
                     if (t >= plan.Tueren.Count) { Umzingeln(t > plan.Tueren.Count); }
                     BildNeu();
                     _anzeige.Runde(_welt);
+                    LageZeigen();
                     var (a, p, sa, sp) = await Last();
                     aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{(t < plan.Tueren.Count ? $"{t}" : t == plan.Tueren.Count ? "kampf_mitte" : "kampf_saeule")};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
                     if (bilder is not null)
