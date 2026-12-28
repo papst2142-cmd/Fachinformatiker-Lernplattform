@@ -892,6 +892,8 @@ jobs:
           grep -E "^(application-label|launchable-activity):" kennung_release.txt || true
           head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
           head -n 1 kennung_release.txt | grep -q "versionCode='1016710'" || { echo "FEHLER: Versionscode in $a nicht 1016710"; exit 1; }
+          # Name in der App-Liste wie die App (Fund GU 76: bis dahin "Lernplattform Spiel" aus dem Preset des Spiels)
+          grep -q "^application-label:'Fachinformatiker Lernplattform'$" kennung_release.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           "$BT/apksigner" verify --print-certs "$a" > release_zert.txt
           zert=$(grep "SHA-256" release_zert.txt | head -n 1 | awk '{print $NF}')
           release=$(grep -v '^#' werkzeuge/release/android_fingerabdruck.txt | tr -d ' \r\n:' | tr 'A-F' 'a-f')
@@ -981,6 +983,7 @@ jobs:
             head -n 1 m3_kennung.txt
             head -n 1 m3_kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $1"; exit 1; }
             head -n 1 m3_kennung.txt | grep -q "versionCode='$2'" || { echo "FEHLER: Versionscode in $1 nicht $2"; exit 1; }
+            grep -q "^application-label:'Fachinformatiker Lernplattform'$" m3_kennung.txt || { echo "FEHLER: falscher App-Name in $1"; exit 1; }
           done
       - name: M3, KVM freigeben
         if: "!cancelled() && steps.m3alt.outcome == 'success'"

@@ -23,7 +23,11 @@ internal static class LernProgramm
             return;
         }
         Schreibend = true;
-        if (!OperatingSystem.IsAndroid())
+        // Gegenprobe der Update-Probe (c): nur zusammen mit dem Ablauf ohne Oberflaeche der CI wirkt der Schalter; er laesst den
+        // Aufruf weg und zeigt so, dass die Probe einen kaputten Update-Weg rot meldet
+        var ohneOrt = System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 }
+            && System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_GEGENPROBE_OHNE_ORT") == "1";
+        if (!OperatingSystem.IsAndroid() && !ohneOrt)
         {
             // Fund der Update-Probe alte App -> ein Programm (Meldung EE-32): ohne diesen Aufruf kennt Velopack im Godot-Programm
             // seinen Ort nicht ("No VelopackLocator has been set"), jedes Suchen nach Updates am PC endete mit diesem Fehler.

@@ -319,6 +319,16 @@ starte suchen "$AUS/feed-A-1.67.11"
 pruefe_notizen
 warte_auf 1.0.0-a.1.67.11
 pruefe_abschluss "A 1.67.11" $((1 + ZUSATZ))
+if [ "$EIN_PROGRAMM" = 1 ]; then
+  # Gegenprobe (c) (Weisung EE-W37 Punkt 2): ein kaputter Weg muss rot sein. Das eine Programm ohne VelopackApp.Run (der Fund
+  # dieser Probe, Meldung EE-32) kennt seinen Ort nicht: die Suche muss mit FEHLER enden, die Version bleiben, keine Kopie und
+  # kein Installer dazukommen. Erst danach der echte Weg auf B 0.1.0.
+  LERNPLATTFORM_UPDATE_GEGENPROBE_OHNE_ORT=1 starte suchen "$AUS/feed-B-0.1.0"
+  letzte | grep -q "^suchen: FEHLER .*VelopackLocator" || { echo "FEHLER: Gegenprobe (c) ohne Velopack-Ort nicht rot"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
+  starte version "$AUS"
+  letzte | grep -q "Version 1.0.0-a.1.67.11;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
+  echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(letzte | cut -c1-80)), Version bleibt 1.0.0-a.1.67.11"
+fi
 starte suchen "$AUS/feed-B-0.1.0"
 pruefe_notizen
 warte_auf 1.0.0-b.0.1.0

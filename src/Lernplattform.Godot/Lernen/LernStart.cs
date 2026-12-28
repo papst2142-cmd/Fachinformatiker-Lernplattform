@@ -130,6 +130,12 @@ public partial class LernStart : Control
             }
             // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
             LernVollbild.Starten();
+            // Fund GU 76 (28.12.): Fenstertitel wie die App (MainWindow.axaml), nicht der Projektname des Godot-Teils. Der Projektname
+            // bleibt unveraendert, weil Godot aus ihm den Ordner user:// bildet (Daten des Spiels nie verschieben).
+            if (!OperatingSystem.IsAndroid())
+            {
+                DisplayServer.WindowSetTitle("Fachinformatiker Lernplattform");
+            }
             // U6 (GU 69): Layoutpruefung und Messpunkte ueber alle Seiten der Seitenwahl (LernStart.Layout.cs)
             if (LayoutProbe && _args.Contains("--seiten"))
             {

@@ -5,6 +5,8 @@ Setzt im Abschnitt des genannten Presets von export_presets.cfg (nur in der Kopi
   version/name         = Anzeige "A x.y.z" aus Directory.Build.props (plus --fix-plus N fuer Update-Proben)
   version/code         = Stufe x 1 000 000 + Haupt x 10 000 + Neben x 100 + Fix (A = 1, B = 2, ab 1.0 = 3)
   package/show_in_app_library = true (Symbol in der App-Liste)
+  package/name         = "Fachinformatiker Lernplattform" (Name in der App-Liste wie die App; Fund GU 76 28.12.: bis dahin
+                         "Lernplattform Spiel" aus dem Preset des Spiels)
 Jeder alte Wert muss genau einmal im Abschnitt stehen, sonst Fehler (nie still weiter).
 
   python3 -I werkzeuge/godot/preset_programm.py <export_presets.cfg> <Directory.Build.props> <Preset-Name> [--fix-plus N]
@@ -14,6 +16,7 @@ import re
 import sys
 
 KENNUNG = "io.github.papst2142cmd.lernplattform"
+NAME = "Fachinformatiker Lernplattform"
 
 
 def version(props: str, plus: int) -> tuple[int, str]:
@@ -50,7 +53,8 @@ def main(argv: list[str]) -> int:
     ende = len(s) if ende < 0 else ende + 1
     o = s[teil:ende]
     for schluessel, neu in [("version/code", str(code)), ("version/name", f'"{anzeige}"'),
-                            ("package/unique_name", f'"{KENNUNG}"'), ("package/show_in_app_library", "true")]:
+                            ("package/unique_name", f'"{KENNUNG}"'), ("package/show_in_app_library", "true"),
+                            ("package/name", f'"{NAME}"')]:
         zeilen = re.findall(rf"^{re.escape(schluessel)}=.*$", o, re.M)
         if len(zeilen) != 1:
             raise SystemExit(f"FEHLER: {schluessel} steht {len(zeilen)} mal im Preset {preset}")
