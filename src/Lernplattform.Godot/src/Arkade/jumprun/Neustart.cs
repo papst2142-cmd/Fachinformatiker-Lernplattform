@@ -123,6 +123,12 @@ public sealed partial class Neustart : ArkadeSpiel
         };
         _anzeige.Verlassen += () =>
         {
+            if (_knopfprobe)
+            {
+                // die Probe zaehlt nur, sonst waere das Spiel nach dem ersten Mal weg (den echten Weg prueft die Endprobe des Wirts)
+                _verlassen++;
+                return;
+            }
             VersuchZaehlen();
             Beenden(_lauf.AnzahlZellen);
         };

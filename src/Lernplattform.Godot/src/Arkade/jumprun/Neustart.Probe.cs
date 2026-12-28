@@ -145,6 +145,14 @@ public sealed partial class Neustart
             var dauer = double.TryParse(Wert("--speicherprobe"), CultureInfo.InvariantCulture, out var sek) ? sek : 60;
             Callable.From(() => Speicherprobe(dauer)).CallDeferred();
         }
+        if (_knopfprobe = a.Contains("--knopfprobe"))
+        {
+            Callable.From(() => Knopfprobe(Wert("--nur") ?? "")).CallDeferred();
+        }
+        if (a.Contains("--steckprobe"))
+        {
+            Callable.From(() => Steckprobe(Wert("--steckprobe") is { } s && !s.StartsWith("--", StringComparison.Ordinal) ? s : "", Wert("--laeufe") ?? "")).CallDeferred();
+        }
         if (a.Contains("--nullprobe"))
         {
             Callable.From(NullProbe).CallDeferred();

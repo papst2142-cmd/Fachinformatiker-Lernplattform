@@ -43,6 +43,7 @@ public sealed partial class Neustart
                 var n = was();
                 var s = Summe(n);
                 n.Free();
+                GC.KeepAlive(n);
                 if (soll.TryGetValue(name, out var alt) && alt != s)
                 {
                     GD.Print($"SPEICHER FEHLER: {name} ist schon ohne Bereiniger nicht gleich");
@@ -70,6 +71,7 @@ public sealed partial class Neustart
                     var n = was();
                     var s = Summe(n);
                     n.Free();
+                    GC.KeepAlive(n);
                     netze += s.Count(c => c == ' ') + 1;
                     if (s != soll[name])
                     {

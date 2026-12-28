@@ -573,7 +573,7 @@
    ],
    "wissen": {
     "titel": "Richtantennen",
-    "text": "Eine Richtantenne bündelt Funkwellen in eine Richtung, so wie der Spiegel einer Taschenlampe das Licht. Damit reicht dieselbe Sendeleistung viel weiter, aber die Antenne muss genau auf die Gegenstelle zeigen; so verbindet man auch zwei Gebäude ohne Kabel."
+    "text": "Eine Richtantenne bündelt Funkwellen so wie der Spiegel einer Taschenlampe das Licht. Damit reicht sie viel weiter, muss aber genau auf die Gegenstelle zeigen, zum Beispiel auf dem Nachbargebäude."
    }
   },
   "4-4": {
@@ -657,7 +657,7 @@
    ],
    "wissen": {
     "titel": "Roboterarme im All",
-    "text": "An der ISS arbeitet seit 2001 ein 17 Meter langer Roboterarm, der Canadarm2. Er hat an beiden Enden eine Hand und kann damit Griff für Griff über die Station wandern; auch ankommende Frachtschiffe hat er schon eingefangen."
+    "text": "An der ISS arbeitet seit 2001 der Canadarm2, ein 17 Meter langer Roboterarm mit einer Hand an beiden Enden. Damit wandert er Griff für Griff über die Station und fängt sogar ankommende Frachtschiffe ein."
    },
    "einsatzbuch": "Dr. Nachtweih hilft uns, und die Besatzung lebt. Aber warum ruft NULL die ganze Nacht nach Ping?"
   },
@@ -671,7 +671,7 @@
    "tablets": [],
    "wissen": {
     "titel": "Der erste Weltraumspaziergang",
-    "text": "Im März 1965 verließ Alexei Leonow als erster Mensch sein Raumschiff und schwebte zwölf Minuten im All. Sein Anzug blähte sich dabei so auf, dass er Luft ablassen musste, um wieder hineinzukommen."
+    "text": "Im März 1965 schwebte Alexei Leonow als erster Mensch frei im All, zwölf Minuten lang. Sein Anzug blähte sich dabei so auf, dass er Luft ablassen musste, um wieder in sein Raumschiff zu kommen."
    }
   },
   "5-1": {
@@ -692,7 +692,7 @@
    ],
    "wissen": {
     "titel": "Binärzahlen",
-    "text": "Im Binärsystem zählt jede Stelle doppelt so viel wie die rechts daneben: 1, 2, 4, 8 und so weiter. Die Zahl 1010 ist also 8 plus 2, das ergibt zehn; mit acht Stellen, einem Byte, lassen sich die Zahlen von 0 bis 255 darstellen."
+    "text": "Im Binärsystem zählt jede Stelle doppelt so viel wie die rechts daneben, 1010 ist also 8 plus 2 und damit zehn. Acht Stellen sind ein Byte und reichen für die Zahlen von 0 bis 255."
    }
   },
   "5-2": {
@@ -734,7 +734,7 @@
    ],
    "wissen": {
     "titel": "Pakete im Netz",
-    "text": "Daten reisen im Netz in kleinen Paketen, jedes mit den Adressen von Absender und Ziel und mit Prüfsummen; kommt eines beschädigt an, wird es verworfen. Das Protokoll TCP merkt, was fehlt, schickt es noch einmal und setzt alles richtig zusammen."
+    "text": "Daten reisen im Netz in kleinen Paketen, jedes mit den Adressen von Absender und Ziel und mit Prüfsummen. Fehlt eines oder ist es beschädigt, schickt das Protokoll TCP es noch einmal und setzt alles richtig zusammen."
    }
   },
   "5-4": {
@@ -797,7 +797,7 @@
    ],
    "wissen": {
     "titel": "Endlosschleifen",
-    "text": "Eine Schleife wiederholt Befehle, bis eine Bedingung erfüllt ist. Wird sie nie erfüllt, läuft das Programm im Kreis und reagiert oft nicht mehr; manche Schleifen sollen aber endlos laufen: Ein Webserver wartet immer wieder auf die nächste Anfrage."
+    "text": "Eine Schleife wiederholt Befehle, bis eine Bedingung erfüllt ist, und wird sie nie erfüllt, hängt das Programm. Manche Schleifen laufen mit Absicht endlos, zum Beispiel wartet ein Webserver immer wieder auf die nächste Anfrage."
    }
   },
   "Finale": {

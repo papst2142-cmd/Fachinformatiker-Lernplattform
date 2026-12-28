@@ -65,6 +65,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly ArkadeBestenTafel _besten = null!;
     private readonly Label _bestenText = null!;
     private Action<int>? _reiterWahl;
+    private int _reiterOffen;
     private Action _nachwortDanach = () => { };
     private string _naechste = "";
     private Welche _welche;
@@ -353,8 +354,15 @@ internal sealed partial class Anzeige : CanvasLayer
 
     public void Tafel(Welche w)
     {
+        // nur im Buch hat „Zurück“ einen Nachbarn links (den letzten Reiter), in der Levelauswahl nicht
+        _zurueck.FocusNeighborLeft = "";
         AllesLos();
         (_welche, _tafel.Visible) = (w, w != Welche.Keine);
+        if (_seite is not null)
+        {
+            // die Bilder liegen ueber allem: was auch immer danach aufgeht, sie duerfen nicht davor stehen bleiben
+            _seite.Visible = w == Welche.Bilder;
+        }
         (_titelVorrat, _textVorrat, _vorratStand) = ([], [], default);
         _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen or Welche.Nachwort;
         _nochmal.Visible = w is Welche.Pause or Welche.Ende;
@@ -446,11 +454,12 @@ internal sealed partial class Anzeige : CanvasLayer
         _reiterWahl = nr => Buch(reihe, stand, alle, texte, nr, listen);
         _reiter.GetChild<Button>(4).Visible = listen is not null;
         reiter = reiter == 4 && listen is null ? 0 : reiter;
-        (_besten.Visible, _bestenText.Visible) = (reiter == 4, reiter == 4);
         // „Was wirklich geschah“ verraet die ganze Geschichte: den Reiter gibt es erst, wenn die Station gerettet ist (Weisung ARK-25)
         var gerettet = stand.Von(reihe.Alle[^1]).Geschafft;
         _reiter.GetChild<Button>(3).Visible = gerettet;
         reiter = reiter == 3 && !gerettet ? 0 : reiter;
+        _reiterOffen = reiter;
+        (_besten.Visible, _bestenText.Visible) = (reiter == 4, reiter == 4);
         var zeilen = new List<string>();
         switch (reiter)
         {
@@ -495,6 +504,13 @@ internal sealed partial class Anzeige : CanvasLayer
         }
         _buchText.Text = string.Join("\n\n", zeilen);
         _rolle.ScrollVertical = 0;
+        // vom letzten Reiter nach rechts auf „Zurück“ und von dort nach links zurueck: sonst kaeme man ohne Maus erst am Ende des langen Textes dorthin
+        var letzter = _reiter.GetChildren().OfType<Button>().Last(r => r.Visible);
+        foreach (var r in _reiter.GetChildren().OfType<Button>())
+        {
+            r.FocusNeighborRight = r == letzter ? r.GetPathTo(_zurueck) : "";
+        }
+        _zurueck.FocusNeighborLeft = _zurueck.GetPathTo(letzter);
         (_reiter.GetChild<Button>(reiter)).GrabFocus();
     }
 
@@ -831,23 +847,27 @@ internal sealed partial class Anzeige : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (_tafel is not null && _welche == Welche.Nachwort && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
+        if (_tafel is not null && _welche is Welche.Lesen or Welche.Buch or Welche.Nachwort or Welche.Auswahl or Welche.Bilder
+            && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
         {
-            NachwortZu();
+            // Zurueck und Pause schliessen, was man oeffnen konnte, wie der Knopf dazu; die Bilder ueberspringen sie
             GetViewport().SetInputAsHandled();
+            switch (_welche)
+            {
+                case Welche.Nachwort:
+                    NachwortZu();
+                    break;
+                case Welche.Bilder:
+                    BilderEnde();
+                    break;
+                default:
+                    EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Zurueck);
+                    break;
+            }
             return;
         }
-        if (_tafel is not null && _welche is Welche.Lesen or Welche.Buch && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
+        if (_tafel is not null && _welche is Welche.Buch or Welche.Nachwort && RolltText(e))
         {
-            // Zurueck und Pause schliessen ein Tablet und das Buch wie der Knopf
-            EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Zurueck);
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (_tafel is not null && _welche is Welche.Buch or Welche.Nachwort && (e.IsActionPressed("ui_down") || e.IsActionPressed("ui_up")))
-        {
-            // im Buch rollen Pfeile und Steuerkreuz den Text, die Reiter wechselt man nach links und rechts
-            _rolle.ScrollVertical += (int)((e.IsActionPressed("ui_down") ? 1 : -1) * 80 * _mass);
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -857,11 +877,61 @@ internal sealed partial class Anzeige : CanvasLayer
         }
         switch (e)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
+            // aus einem Finger gemachte Klicks nicht: den Finger wertet der Bildschirmknopf selbst aus, sonst ginge die Pause auf und gleich wieder zu
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, Device: not (int)InputEvent.DeviceIdEmulation } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
                 Ausloesen(ArkadeBelegung.Pause);
                 GetViewport().SetInputAsHandled();
                 break;
         }
+    }
+
+    /// <summary>Wohin Pfeil, Steuerkreuz oder Stick den Text gerade rollen (1 = runter, 0 = gar nicht), und wie lange schon.</summary>
+    private int _rollt;
+    private float _rolltSeit, _rollRest;
+
+    /// <summary>
+    /// Im Buch rollen Pfeile, Steuerkreuz und Stick den Text, die Reiter wechselt man nach links und rechts. Am Ende des Textes geht es mit
+    /// „runter“ weiter auf „Zurück“ und von dort mit „hoch“ wieder zu den Reitern, sonst waere der Knopf ohne Maus nicht zu erreichen.
+    /// </summary>
+    private bool RolltText(InputEvent e)
+    {
+        var wohin = e.IsActionPressed("ui_down", true) ? 1 : e.IsActionPressed("ui_up", true) ? -1 : 0;
+        if (wohin == 0)
+        {
+            return false;
+        }
+        if (_rollt == wohin)
+        {
+            // Wiederholung der gehaltenen Taste oder ein Zittern des Sticks: das Rollen laeuft schon (RollenWeiter)
+            return true;
+        }
+        var amEnde = _rolle.ScrollVertical >= _rolle.GetVScrollBar().MaxValue - _rolle.GetVScrollBar().Page - 1;
+        if (_welche == Welche.Buch && !e.IsEcho() && (wohin > 0 ? amEnde : GetViewport().GuiGetFocusOwner() == _zurueck))
+        {
+            return false;
+        }
+        (_rollt, _rolltSeit, _rollRest) = (wohin, 0, 0);
+        _rolle.ScrollVertical += (int)(wohin * 80 * _mass);
+        return true;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_rollt == 0)
+        {
+            return;
+        }
+        if (_welche is not (Welche.Buch or Welche.Nachwort) || !Input.IsActionPressed(_rollt > 0 ? "ui_down" : "ui_up"))
+        {
+            _rollt = 0;
+            return;
+        }
+        // kurz gedrueckt ist es ein Schritt; gehalten laeuft der Text weiter und wird nach und nach schneller (das Buch ist bis zu elf Bilder lang)
+        _rolltSeit += (float)delta;
+        var tempo = _rolltSeit < 0.35f ? 0 : Math.Min(2400, 500 + ((_rolltSeit - 0.35f) * 700)) * _mass;
+        _rollRest += tempo * (float)delta;
+        _rolle.ScrollVertical += _rollt * (int)_rollRest;
+        _rollRest -= (int)_rollRest;
     }
 
     private static void Ausloesen(string aktion) => Input.ParseInputEvent(new InputEventAction { Action = aktion, Pressed = true });

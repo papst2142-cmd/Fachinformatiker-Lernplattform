@@ -121,6 +121,11 @@ public partial class Wirt : Control
         {
             Klickprobe();
         }
+        else if (Hat("--endprobe") && !_endprobe)
+        {
+            _endprobe = true;
+            Endprobe();
+        }
     }
 
     /// <summary>
@@ -145,6 +150,64 @@ public partial class Wirt : Control
         }
         var bereich = gefangen.Count == 0 ? "" : $", von {gefangen.Aggregate((a, b) => a.Min(b)) - new Vector2(10, 10)} bis {gefangen.Aggregate((a, b) => a.Max(b)) + new Vector2(10, 10)}";
         GD.Print($"KLICKPROBE {(gefangen.Count == 0 ? "gut" : "FEHLER")}: der Startbildschirm faengt {gefangen.Count} von {alle} Punkten{bereich}");
+        ArkadeEnde.Beenden(GetTree());
+    }
+
+    private bool _endprobe;
+
+    /// <summary>
+    /// Weisung ARK-95: „Zurück zur Halle“ am Titel und danach „Noch einmal spielen“ auf dem Endbildschirm, mit Maus, Tastatur, Controller und Finger. Jedes Mal
+    /// muss das Spiel wirklich enden und wirklich neu anfangen. Die Knoepfe bekommen echte Ereignisse durch Godots Eingabe.
+    /// </summary>
+    private async void Endprobe()
+    {
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        var falsch = 0;
+        async Task Warten(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+        Button? Suchen(string text) => GetTree().Root.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == text && b.IsVisibleInTree());
+        async Task Druecken(string womit, Button b)
+        {
+            var mitte = b.GetGlobalRect().GetCenter();
+            Action<bool> was = womit switch
+            {
+                "Maus" => an => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = mitte, GlobalPosition = mitte, ButtonMask = an ? MouseButtonMask.Left : 0 }),
+                "Finger" => an => Input.ParseInputEvent(new InputEventScreenTouch { Pressed = an, Position = mitte }),
+                "Enter" => an => Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = an }),
+                "Leertaste" => an => Input.ParseInputEvent(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = an }),
+                _ => an => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = an }),
+            };
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
+            await Warten(0.1);
+            was(true);
+            await Warten(0.1);
+            was(false);
+            await Warten(0.8);
+        }
+        foreach (var womit in new[] { "Maus", "Enter", "Leertaste", "Controller A", "Finger" })
+        {
+            await Warten(1);
+            var halle = Suchen("Zurück zur Halle");
+            // den Weg des Rahmens dorthin prueft die Knopf-Probe des Spiels
+            halle?.GrabFocus();
+            if (halle is not null)
+            {
+                await Druecken(womit, halle);
+            }
+            var ende = _knopf.IsVisibleInTree() && Suchen("Zurück zur Halle") is null;
+            if (ende)
+            {
+                await Druecken(womit, _knopf);
+            }
+            var neu = ende && !_knopf.IsVisibleInTree() && Suchen("Zurück zur Halle") is not null;
+            falsch += neu ? 0 : 1;
+            GD.Print($"ENDPROBE {(neu ? "gut" : "FEHLER")}: {womit}, {(halle is null ? "kein Knopf „Zurück zur Halle“" : !ende ? "das Spiel endet nicht" : !neu ? "„Noch einmal spielen“ startet nicht" : "endet und startet neu")}");
+            if (!neu && ende)
+            {
+                // die naechste Eingabe soll trotzdem geprueft werden
+                Starten();
+            }
+        }
+        GD.Print($"ENDPROBE fertig, {falsch} FEHLER");
         ArkadeEnde.Beenden(GetTree());
     }
 
