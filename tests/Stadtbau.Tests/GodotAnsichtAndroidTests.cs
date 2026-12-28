@@ -35,6 +35,24 @@ public class GodotAnsichtAndroidTests
         Assert.DoesNotContain("lernplattform.spiel", manifest + start + java, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// EE-W40 (werkzeug android, Lauf 52351188591, Konfig-Probe ohne ONCREATE 1): NachVorn (aus OnResume) darf das Fenster erst nach
+    /// vorn holen, wenn Starten es mit seinen Angaben gestartet hat. Stand <c>_laeuft = true</c> vor dem Start, legte NachVorn das Fenster
+    /// manchmal ohne Angaben an (Systemprotokoll: erst START ohne Zusatz, dann der echte Start nur noch "delivered to top", result code=3).
+    /// </summary>
+    [Fact]
+    public void NachVorn_ErstNachDemStartMitAngaben()
+    {
+        var start = Datei("src/Stadtbau.Android/GodotAnsichtStart.cs");
+        var werkzeug = start[start.IndexOf("public static void Werkzeug(", StringComparison.Ordinal)..start.IndexOf("private static string[] Zusatz(", StringComparison.Ordinal)];
+        Assert.DoesNotContain("_laeuft = true", werkzeug);
+        var starten = start[start.IndexOf("private static async Task<int> Starten(", StringComparison.Ordinal)..];
+        var aufruf = starten.IndexOf("app.StartActivity(i);", StringComparison.Ordinal);
+        var setzen = starten.IndexOf("_laeuft = _werkzeug;", StringComparison.Ordinal);
+        Assert.True(aufruf > 0 && setzen > aufruf, "Starten setzt _laeuft erst nach StartActivity mit den Angaben");
+        Assert.Contains("if (!_laeuft)", start[start.IndexOf("public static void NachVorn(", StringComparison.Ordinal)..]);
+    }
+
     [Fact]
     public void AnsichtApp_ErbtVonDerApplicationDesWerkzeugs_WieGodotTargetsPrueft()
     {
