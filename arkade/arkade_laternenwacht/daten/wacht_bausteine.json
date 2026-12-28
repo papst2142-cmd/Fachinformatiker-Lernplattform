@@ -25,7 +25,7 @@
   "wachfeuer": {"aufrufe": 3, "dreiecke": 3000},
   "grab": {"aufrufe": 0, "dreiecke": 220},
   "sarg": {"aufrufe": 0, "dreiecke": 72},
-  "regal": {"aufrufe": 0, "dreiecke": 98},
+  "regal": {"aufrufe": 0, "dreiecke": 100},
   "altar": {"aufrufe": 0, "dreiecke": 69}
  }
 }

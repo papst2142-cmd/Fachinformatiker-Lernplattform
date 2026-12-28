@@ -59,6 +59,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-gangprobe") is { } gang) { Gangprobe(gang); }
         if (Angabe("--wacht-griffprobe") is { } griffe) { Griffprobe(griffe); }
         if (Angabe("--wacht-filmablauf") is { } ablauf) { Filmablauf(ablauf); }
+        if (Angabe("--wacht-kulissenprobe") is { } kulisse) { Kulissenprobe(kulisse); }
         if (Angabe("--wacht-standprobe") is { } stand) { Standprobe(stand); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }

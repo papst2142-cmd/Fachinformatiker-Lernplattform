@@ -135,7 +135,8 @@ public static class WachtKulisse
                 }
                 break;
             case "regal":
-                Seite(S("regal"), Vector3.Back, 0.25f, 1.6f, 0, 2.0f);
+                // steht frei im Raum: Buecher auf beiden Seiten
+                foreach (var s in new[] { 1f, -1f }) { Seite(S("regal"), Vector3.Back * s, 0.25f, 1.6f, 0, 2.0f); }
                 break;
             case "altar":
                 Oben(S("altartuch"), 1.02f, 1.7f, 1.2f);
