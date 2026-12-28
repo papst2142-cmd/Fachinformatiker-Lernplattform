@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|speicher_netze|film|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|aufrufe|speicher_wege|speicher_bild|speicher_netze|film|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -83,6 +83,8 @@ public sealed partial class AeSpielprobe : Node
         {
             SpeicherDruck();
         }
+        _wacht = new AeAufrufwacht(Lage);
+        AddChild(_wacht);
         await Bilder(3);
         while (!Sim.Wege.Bereit)
         {
@@ -140,6 +142,9 @@ public sealed partial class AeSpielprobe : Node
             case "knoepfe":
                 await KnoepfeProbe();
                 break;
+            case "aufrufe":
+                await Aufrufe();
+                break;
             case "geisterachse":
                 await Geisterachse();
                 break;
@@ -147,6 +152,8 @@ public sealed partial class AeSpielprobe : Node
                 Zeile($"FEHLER: unbekannte Spielprobe {_was}");
                 break;
         }
+        var (gut, text) = _wacht.Ergebnis();
+        Pruefen($"hoechstens {AeAufrufwacht.Grenze} Aufrufe in jedem Bild, mit Oberflaeche", gut, text, immer: true);
         Zeile($"SPIELPROBE Ende: {_fehler} Fehler");
         Engine.TimeScale = 1;
         GetTree().Quit(_fehler == 0 ? 0 : 1);

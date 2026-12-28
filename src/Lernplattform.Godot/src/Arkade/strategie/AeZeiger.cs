@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>Sichtbarer Zeiger des Controllers (Weisung ARK-86; in TP1 war er unsichtbar). Solange er da ist, ist der Mauszeiger aus.</summary>
 public sealed partial class AeZeiger : Control
 {
-    private static readonly Vector2[] Pfeil = [new(0, 0), new(0, 27), new(6.5f, 21), new(11, 31), new(16, 28.5f), new(11.5f, 19), new(20, 18.5f)];
+    private Texture2D? _bild;
 
     public AeZeiger()
     {
@@ -26,8 +26,9 @@ public sealed partial class AeZeiger : Control
 
     public override void _Draw()
     {
-        DrawColoredPolygon(Pfeil, new Color(1, 0.86f, 0.45f));
-        DrawPolyline([.. Pfeil, Pfeil[0]], new Color(0.08f, 0.06f, 0.03f), 2, true);
+        // aus dem gemeinsamen Bild der Oberflaeche (AeRahmen); die Spitze liegt im Feld bei (3, 3)
+        _bild ??= GD.Load<Texture2D>("res://arkade/arkade_aeterna_a/grafik/oberflaeche.png");
+        DrawTextureRectRegion(_bild, new Rect2(-3, -3, 64, 64), AeRahmen.Ausschnitt(AeRahmen.Feld.Zeiger));
     }
 
     public override void _ExitTree()

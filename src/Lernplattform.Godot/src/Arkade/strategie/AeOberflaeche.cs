@@ -29,17 +29,14 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private Control _rechts = null!;
     private double _meldungBis;
     private PanelContainer _meldungTafel = null!;
-    private StyleBoxFlat _meldungPlatte = null!;
+    private StyleBoxTexture _meldungPlatte = null!;
+    private AeRahmen _rahmen = null!;
 
     /// <summary>Nur fuer die Gegenprobe der Kontrast-Pruefung: Meldung ohne Platte (Stand AEA-8a).</summary>
     public bool MeldungOhnePlatte
     {
-        get => _meldungPlatte.BgColor.A == 0;
-        set
-        {
-            _meldungPlatte.BgColor = _meldungPlatte.BgColor with { A = value ? 0 : 0.82f };
-            _meldungPlatte.BorderColor = _meldungPlatte.BorderColor with { A = value ? 0 : 0.8f };
-        }
+        get => _meldungPlatte.ModulateColor.A == 0;
+        set => _meldungPlatte.ModulateColor = value ? Colors.Transparent : Colors.White;
     }
 
     /// <summary>Rahmen der Meldung auf dem Bild (leer, wenn keine Meldung steht) und ihre Schriftfarbe.</summary>
@@ -67,7 +64,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
         (_sim, _bild) = (sim, bild);
         _schrift = finger ? 1.35f : 1;
         Layer = 5;
-        var wurzel = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _rahmen = new AeRahmen(GD.Load<Texture2D>("res://arkade/arkade_aeterna_a/grafik/oberflaeche.png"));
+        var grund = _rahmen.Grund((int)(Klein * _schrift));
+        var wurzel = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = grund };
         AddChild(wurzel);
         // erst im Baum und mit Offsets: sonst blieb die Wurzel 0 breit und „mittig“ hiess „am linken Rand“ (Anzeige oben ragte links hinaus)
         wurzel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -81,19 +80,20 @@ public sealed partial class AeOberflaeche : CanvasLayer
         oben.AddChild(obenBox);
         if (finger)
         {
-            _vorrat = Text(obenBox, "", 17);
+            _vorrat = Text(obenBox, "", Klein);
         }
         obenBox.AddChild(zeile);
         if (!finger)
         {
-            _vorrat = Text(zeile, "", 17);
+            _vorrat = Text(zeile, "", Klein);
         }
-        _zeit = Text(zeile, "", 17);
+        _zeit = Text(zeile, "", Klein);
         var mutBox = new HBoxContainer();
         zeile.AddChild(mutBox);
-        Text(mutBox, "Mut", 17);
+        Text(mutBox, "Mut", Klein);
         _mut = new ProgressBar { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(120 * _schrift, 16 * _schrift), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        Balkenfarbe(_mut, new Color(0.95f, 0.75f, 0.3f));
+        _mut.AddThemeStyleboxOverride("background", _rahmen.Rahmen(AeRahmen.Feld.Balken, 0, 0));
+        _mut.AddThemeStyleboxOverride("fill", _rahmen.Rahmen(AeRahmen.Feld.Fuellung, 0, 0));
         mutBox.AddChild(_mut);
         // Meldungszeile
         // Meldungszeile auf einer dunklen Platte (Weisung AE-44 Fund 1: goldene Schrift mit duennem Umriss stand frei auf dem hellen
@@ -105,11 +105,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
         mStreifen.GrowVertical = Control.GrowDirection.End;
         (mStreifen.OffsetTop, mStreifen.OffsetBottom) = ((finger ? 88 : 60) * _schrift, (finger ? 88 : 60) * _schrift);
         _meldungTafel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(660 * _schrift, 0) };
-        _meldungPlatte = Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.82f), new Color(0.6f, 0.5f, 0.3f, 0.8f));
+        _meldungPlatte = _rahmen.Rahmen(AeRahmen.Feld.Meldung);
         _meldungTafel.AddThemeStyleboxOverride("panel", _meldungPlatte);
         mStreifen.AddChild(_meldungTafel);
         _meldung = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        Stil(_meldung, 18, Gold);
+        Stil(_meldung, Mittel, Gold);
         _meldungTafel.AddChild(_meldung);
         // links: die drei Forschenden
         var links = Tafel(wurzel, Control.LayoutPreset.CenterLeft, new Vector2(8, -120));
@@ -119,7 +119,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _auswahl = Tafel(wurzel, Control.LayoutPreset.CenterBottom, new Vector2(0, -8));
         var unten = new VBoxContainer();
         _auswahl.AddChild(unten);
-        _auswahlText = Text(unten, "", 16);
+        _auswahlText = Text(unten, "", Klein);
         _knoepfe = new HFlowContainer { CustomMinimumSize = new Vector2(760 * _schrift, 0) };
         _knoepfe.AddThemeConstantOverride("h_separation", 6);
         _knoepfe.AddThemeConstantOverride("v_separation", 6);
@@ -131,7 +131,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         unten.MoveChild(_reihe, _knoepfe.GetIndex()); // Baumenue: Gruppen oben, Gebaeude darunter
         // Knopf „Bauen“ klein in der Ecke unten rechts (Weisung AE-33 Fund 1: das offene Baumenue deckte die Bildmitte unten ab)
         _bauTafel = new PanelContainer();
-        _bauTafel.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+        _bauTafel.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
         wurzel.AddChild(_bauTafel);
         _bauTafel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         _bauTafel.GrowHorizontal = Control.GrowDirection.Begin;
@@ -148,7 +148,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
             // am Tablet gibt es keine Tasten: Pause und Uebersicht (dort auch Verlassen) brauchen Knoepfe. Oben rechts untereinander:
             // unten rechts laege die Reihe ueber der breiten Tafel des Lagers
             var rechts = new PanelContainer();
-            rechts.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+            rechts.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
             wurzel.AddChild(rechts);
             rechts.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
             rechts.GrowHorizontal = Control.GrowDirection.Begin;
@@ -164,22 +164,23 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _bauKnopf = Knopf(ecke, "Bauen", () => BauOffen = true);
         _flaechen.Add(_bauTafel);
         // Tafel am Wesen (Name und was es tut)
-        _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _wesenTafelRahmen.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.1f, 0.05f, 0.16f, 0.9f), new Color(0.7f, 0.45f, 1f)));
-        _wesenTafel = Text(_wesenTafelRahmen, "", 15);
+        // unter allen festen Tafeln, mit Rahmen und Schrift: laeuft ein Wesen dahinter, bleibt die feste Tafel lesbar
+        _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, ZIndex = AeRahmen.EbeneWesen };
+        _wesenTafelRahmen.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Wesen));
+        _wesenTafel = Text(_wesenTafelRahmen, "", Klein);
         _wesenTafel.AutowrapMode = TextServer.AutowrapMode.Off;
         wurzel.AddChild(_wesenTafelRahmen);
         // Feldbuch, Pause, Ende
         _spielTafeln = wurzel;
         _feldbuch = Gross(wurzel, out var fb);
-        Text(fb, "Feldbuch", 24).AddThemeColorOverride("font_color", Gold);
-        _feldbuchText = Text(fb, "", 15);
+        Text(fb, "Feldbuch", Titel).AddThemeColorOverride("font_color", Gold);
+        _feldbuchText = Text(fb, "", Klein);
         _feldbuchText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _feldbuchText.CustomMinimumSize = new Vector2(640 * _schrift, 0);
         Knopf(fb, "Schließen", FeldbuchZeigen);
         _pause = Gross(wurzel, out var pa);
-        Text(pa, "Pause", 26).AddThemeColorOverride("font_color", Gold);
-        var befehle = Text(pa, Uebersicht(finger), 15);
+        Text(pa, "Pause", Titel).AddThemeColorOverride("font_color", Gold);
+        var befehle = Text(pa, Uebersicht(finger), Klein);
         befehle.CustomMinimumSize = new Vector2(620 * _schrift, 0);
         befehle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         Knopf(pa, "Weiter", () => Weiter?.Invoke());
@@ -187,11 +188,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
         Knopf(pa, "Am letzten Morgen neu beginnen", () => AmMorgen?.Invoke());
         Knopf(pa, "Spiel verlassen", () => Verlassen?.Invoke());
         // die Ende-Tafel liegt nicht bei den Tafeln des Spiels: am Ende verschwinden diese, sonst liessen sich hinter ihr noch Knoepfe druecken
-        var schluss = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var schluss = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = grund };
         AddChild(schluss);
         schluss.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _ende = Gross(schluss, out var en);
-        _endeText = Text(en, "", 18);
+        _endeText = Text(en, "", Mittel);
         _endeText.CustomMinimumSize = new Vector2(560 * _schrift, 0);
         _endeText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         // Platz, Name und Zeit in eigenen Spalten: mit Leerzeichen aufgefuellt standen die Zeiten schief (die Schrift ist nicht gleich breit)
@@ -210,7 +211,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
     {
         var p = new PanelContainer();
-        p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+        p.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
         _flaechen.Add(p);
         if (ort is Control.LayoutPreset.CenterTop or Control.LayoutPreset.CenterBottom)
         {
@@ -239,7 +240,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private PanelContainer Gross(Control wurzel, out VBoxContainer innen)
     {
         var p = new PanelContainer { Visible = false };
-        p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.06f, 0.05f, 0.94f), Gold));
+        p.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Gross, 20, 16));
         // in einem Behaelter ueber das ganze Bild, der die Tafel mittig haelt: frei mit Anker „Mitte“ wuchs die Tafel nach links oben aus dem
         // Bild (Feldbuch und Ende-Tafel halb abgeschnitten, gefunden mit den Belegbildern zu Weisung AE-33)
         var mitte = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -253,14 +254,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
         return p;
     }
 
-    private static StyleBoxFlat Rahmen(Color grund, Color rand) => new()
-    {
-        BgColor = grund,
-        BorderColor = rand,
-        BorderWidthBottom = 2, BorderWidthTop = 2, BorderWidthLeft = 2, BorderWidthRight = 2,
-        CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6,
-        ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 8, ContentMarginBottom = 8,
-    };
+    // Drei Schriftgroessen, nicht mehr: jede Groesse ist ein eigenes Bild und damit ein eigener Aufruf (vorher sieben, dazu je ein Umriss)
+    private const int Klein = 16, Mittel = 18, Titel = 24;
 
     private Label Text(Control eltern, string t, int groesse)
     {
@@ -274,25 +269,18 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         l.AddThemeFontSizeOverride("font_size", (int)(groesse * _schrift));
         l.AddThemeColorOverride("font_color", farbe);
-        l.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
-        l.AddThemeConstantOverride("outline_size", 4);
+        l.ZIndex = AeRahmen.EbeneSchrift;
     }
 
     private Button Knopf(Control eltern, string t, Action wenn, bool aus = false)
     {
         // wirkt beim Druecken, nicht erst beim Loslassen: Anzeigen mit Zahlen entstehen laufend neu, dazwischen ginge der Klick sonst verloren
-        var b = new Button { Text = t, Disabled = aus, FocusMode = Control.FocusModeEnum.None, ActionMode = BaseButton.ActionModeEnum.Press };
-        b.AddThemeFontSizeOverride("font_size", (int)(15 * _schrift));
+        var b = new Button { Text = t, Disabled = aus, FocusMode = Control.FocusModeEnum.None, ActionMode = BaseButton.ActionModeEnum.Press, ZIndex = AeRahmen.EbeneSchrift };
+        _ = new AePlatte(_rahmen, b);
         b.CustomMinimumSize = new Vector2(0, 30 * _schrift);
         b.Pressed += wenn;
         eltern.AddChild(b);
         return b;
-    }
-
-    private static void Balkenfarbe(ProgressBar b, Color c)
-    {
-        b.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c, CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
-        b.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f), CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
     }
 
     /// <summary>Alle Meldungen, die gezeigt wurden (fuer die Umlaut-Probe).</summary>
@@ -468,13 +456,13 @@ public sealed partial class AeOberflaeche : CanvasLayer
             var box = new VBoxContainer();
             _helden.AddChild(box);
             var name = b switch { Beruf.Kartografin => "Kartografin", Beruf.Professor => "Professor", _ => "Techniker" };
-            var l = Text(box, p.Umgefallen ? $"{name} (umgefallen)" : $"{name}  Leben {(int)p.Leben}  Mut {(int)p.Mut}", 15);
+            var l = Text(box, p.Umgefallen ? $"{name} (umgefallen)" : $"{name}  Leben {(int)p.Leben}  Mut {(int)p.Mut}", Klein);
             if (p.Umgefallen)
             {
                 l.AddThemeColorOverride("font_color", new Color(1, 0.55f, 0.45f));
                 if (p.Rueckruf >= 0)
                 {
-                    Text(box, $"kommt in {p.Rueckruf:0} s ans Lagerfeuer", 13);
+                    Text(box, $"kommt in {p.Rueckruf:0} s ans Lagerfeuer", Klein);
                 }
                 else
                 {
@@ -793,7 +781,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             foreach (var (t, rechts) in new[] { ($"{++platz}.", true), (wer, false), (zeit, true) })
             {
-                var l = Text(_endeTabelle, t, 18);
+                var l = Text(_endeTabelle, t, Mittel);
                 l.HorizontalAlignment = rechts ? HorizontalAlignment.Right : HorizontalAlignment.Left;
                 l.SizeFlagsHorizontal = Control.SizeFlags.Fill;
                 if (wer == "Du")
