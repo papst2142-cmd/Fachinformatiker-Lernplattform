@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
 /// Pruefbilder des Spielfelds ohne Bedienung: <c>--mission wilds_1</c>, <c>--drache veyra</c> und <c>--zeit 60</c> stellen einen Spielstand des
-/// Probespielers her, <c>--nah x,z,abstand</c> ein Nahbild, <c>--bild datei.png</c> legt ein Bild ab und nennt Dreiecke und Zeichenaufrufe,
+/// Probespielers her, <c>--nah x,z,abstand</c> ein Nahbild, <c>--flug x,z,grad</c> den Blick zum Horizont, <c>--bild datei.png</c> legt ein Bild ab und nennt Dreiecke und Zeichenaufrufe,
 /// <c>--regelprobe</c> prueft die Regeln ohne Bild.
 /// </summary>
 public partial class Drachen
@@ -34,6 +34,13 @@ public partial class Drachen
         var ziel = bild.Karte.Stand(new Vector2(nah[0], nah[1]));
         kamera.Position = ziel + (new Vector3(0, Mathf.Sin(Neigung), Mathf.Cos(Neigung)) * nah[2]);
         kamera.LookAt(ziel);
+        // --flug x,z,grad: Blick wie beim selbst gesteuerten Drachen, 5 m ueber dem Boden zum Horizont (die Ferne der Kulisse)
+        if (Angabe("--flug")?.Split(',').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray() is [var x, var z, var grad])
+        {
+            kamera.Fov = 65;
+            kamera.Position = bild.Karte.Stand(new Vector2(x, z), 5);
+            kamera.Rotation = new Vector3(-0.14f, Mathf.DegToRad(grad), 0);
+        }
         if (Angabe("--ringe") is not null)
         {
             bild.Ringe([(new Vector2(nah[0], nah[1]), 5, true, new Color(0.4f, 1, 0.5f, 0.9f)), (new Vector2(nah[0] + 7, nah[1]), 2.6f, false, new Color(1, 0.8f, 0.3f))]);
