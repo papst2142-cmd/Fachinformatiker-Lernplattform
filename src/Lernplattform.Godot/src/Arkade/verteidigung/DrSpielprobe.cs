@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
 /// Proben im echten Programm (Weisungen ARK-93, AE-64, ARK-86): das Spiel laeuft wie beim Spieler, alles kommt als Eingabe-Ereignis aus einer
-/// <see cref="DrHand"/>. Aufruf nach <c>--</c>: <c>--spielprobe maus|controller|finger|knoepfe|tafeln|bilder|video [--gegenprobe]</c>, ohne Bild mit
+/// <see cref="DrHand"/>. Aufruf nach <c>--</c>: <c>--spielprobe maus|controller|finger|knoepfe|tafeln|bilder|video|nebel [--gegenprobe]</c>, ohne Bild mit
 /// <c>--headless --fixed-fps 30</c>. <c>maus</c> spielt alle Missionen und muss Platz 1 jeder Liste schaffen; <c>controller</c> und <c>finger</c>
 /// spielen Mission 1 und muessen jede Zeile der Tabelle AEB-23 benutzen; <c>knoepfe</c> drueckt jeden Knopf in jeder Lage mit allen drei
 /// Geraeten; <c>tafeln</c> prueft, dass jeder Text in seine feste Tafel passt; <c>bilder</c> legt mit <c>--ziel ordner</c> Bilder ab.
@@ -53,7 +53,7 @@ public sealed partial class DrSpielprobe : Node
     /// <summary>Zeichnen kostet ohne Grafikchip fast die ganze Zeit: nur jedes zehnte Bild wird gezeichnet und gezaehlt.</summary>
     public override void _Process(double delta)
     {
-        if (OhneBild || _was is "bilder" or "video")
+        if (OhneBild || _was is "bilder" or "video" or "nebel")
         {
             return;
         }
@@ -110,6 +110,9 @@ public sealed partial class DrSpielprobe : Node
                     break;
                 case "knoepfe":
                     await Knoepfe();
+                    break;
+                case "nebel":
+                    await Nebel();
                     break;
                 case "tafeln":
                     await Tafeln();

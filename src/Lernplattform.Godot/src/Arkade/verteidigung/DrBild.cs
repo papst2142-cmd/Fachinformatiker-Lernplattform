@@ -30,7 +30,7 @@ public sealed partial class DrBild : Node3D
         {
             Lampe(new Vector3(r.X, 2, r.Y + 0.6f), new Color(0.6f, 0.25f, 1), 4, 8);
         }
-        Himmel(this, Karte.Licht, grafik, 75);
+        DrNebel.Einrichten(Himmel(this, Karte.Licht, grafik, 75), grafik);
     }
 
     public DrKarte Karte { get; }
@@ -85,7 +85,16 @@ public sealed partial class DrBild : Node3D
     /// <summary>Haut eines Wesens mit seiner Laufbewegung; getarnte sind durchsichtig.</summary>
     public static ShaderMaterial Haut(string art, bool getarnt)
     {
-        var m = Shader(getarnt ? "getarnt" : "wesen");
+        var m = Shader(getarnt ? "getarnt" : "wesen_bild");
+        m.SetShaderParameter("bewegung", Bewegung(art));
+        m.RenderPriority = 2;   // nach dem Giftnebel (1), vor Funken, Rauch und Lebensbalken (3)
+        return m;
+    }
+
+    /// <summary>Dieselbe Bewegung fuer das Netz, das nur den Schatten wirft.</summary>
+    public static ShaderMaterial SchattenHaut(string art)
+    {
+        var m = Shader("wesen");
         m.SetShaderParameter("bewegung", Bewegung(art));
         return m;
     }
@@ -119,7 +128,7 @@ public sealed partial class DrBild : Node3D
 
     // Zahlen wie umgebung() der Spielbilder AEB-14 bis AEB-24
     /// <summary>Himmel, Nebel und Sonne aus den Angaben einer Karte.</summary>
-    public static void Himmel(Node3D wohin, Dictionary licht, ArkadeGrafik grafik, float schattenWeite)
+    public static Godot.Environment Himmel(Node3D wohin, Dictionary licht, ArkadeGrafik grafik, float schattenWeite)
     {
         Color F(string name) => Color.FromHtml((string)licht[name]);
         var himmel = new ProceduralSkyMaterial { SkyTopColor = F("himmel"), SkyHorizonColor = F("horizont"), GroundHorizonColor = F("horizont"), GroundBottomColor = F("unten"), SunAngleMax = 20 };
@@ -154,6 +163,8 @@ public sealed partial class DrBild : Node3D
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             DirectionalShadowMaxDistance = schattenWeite,
             ShadowBlur = 1.5f,
+            LightVolumetricFogEnergy = 2,   // helle Kuppen, dunklere Taeler im Giftnebel
         });
+        return e;
     }
 }

@@ -13,6 +13,6 @@ void vertex() {
 	lage = INSTANCE_CUSTOM;
 }
 // Ein Treffer hellt die eigene Farbe kurz auf; mit Weiss gemischt sah das Wesen aus wie unbemalt
-vec3 haut(vec3 farbe) {
-	return mix(farbe, vec3(0.16, 0.6, 0.08), lage.y * 0.55) * (1.0 + lage.z * 1.8) + vec3(0.03, 0.02, 0.04) * lage.z;
+vec3 haut(vec3 farbe, float gift) {
+	return mix(farbe, vec3(0.16, 0.6, 0.08), gift * 0.55) * (1.0 + lage.z * 1.8) + vec3(0.03, 0.02, 0.04) * lage.z;
 }

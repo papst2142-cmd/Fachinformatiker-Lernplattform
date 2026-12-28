@@ -7,7 +7,7 @@ config/name="Arkade Wirt"
 run/main_scene="res://Wirt.tscn"
 ; jede Zeile sofort in die Datei: bei einem Absturz bliebe sie sonst im Speicher haengen
 run/flush_stdout_on_print=true
-config/features=PackedStringArray("4.8", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.02, 0.03, 0.07, 1)
 
@@ -32,7 +32,8 @@ pointing/emulate_touch_from_mouse=false
 
 [rendering]
 
-renderer/rendering_method="mobile"
+; Weisung AE-65: am PC Forward+ (Volumennebel), an Handy und Tablet Mobile; Godot waehlt nach Plattform
+renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
 textures/default_filters/anisotropic_filtering_level=2

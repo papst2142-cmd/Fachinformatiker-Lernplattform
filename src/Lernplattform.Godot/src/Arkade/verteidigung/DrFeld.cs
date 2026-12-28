@@ -16,6 +16,7 @@ public sealed partial class DrFeld : Node3D
     private readonly DrWesenNetz[] _wesen;
     private readonly DrDrache _drache;
     private readonly DrGeschosse _geschosse;
+    private readonly DrNebel _nebel;
     private float _hoch;
     private float _landenIn;
     private float _blick;
@@ -31,10 +32,29 @@ public sealed partial class DrFeld : Node3D
             AddChild(w);
         }
         AddChild(_drache = new DrDrache(drache));
+        AddChild(_nebel = new DrNebel(sim));
         _geschosse = new DrGeschosse(sim, this, grafik);
         AddChild(_geschosse);
         _blick = Winkel(sim.DracheBlick);
     }
+
+    /// <summary>Der Giftnebel (Proben).</summary>
+    public DrNebel Nebel => _nebel;
+
+    /// <summary>Probe des Giftnebels: nur Tuerme, dazu Wesen (ohne Schatten) und Nebel nach Wahl; null = wieder alles.</summary>
+    public void NurFuerProbe(bool? wesen, bool? nebel)
+    {
+        foreach (var w in _wesen)
+        {
+            w.Visible = wesen ?? true;
+            w.OhneSchattenFuerProbe(wesen is not null);
+        }
+        _nebel.Visible = nebel ?? true;
+        _drache.Visible = _geschosse.Visible = wesen is null;
+    }
+
+    /// <summary>Gegenprobe: die Wesen zeichnen sich wie jedes andere Ding, der Nebel verschluckt sie.</summary>
+    public void OhneUmrissFuerProbe(bool ohne) => Array.ForEach(_wesen, w => w.OhneUmrissFuerProbe(ohne));
 
     public Vector3 DracheOrt => _drache.Position;
 
@@ -69,9 +89,11 @@ public sealed partial class DrFeld : Node3D
     {
         _tuerme.Zeigen(_sim.Tuerme, dauer);
         var fern = _wesen.Sum(w => w.Dreiecke(_sim.Wesen)) > WesenObergrenze;
+        _nebel.Zeigen(blick);
         foreach (var w in _wesen)
         {
             w.Zeigen(_sim, anteil, fern);
+            w.Nebel(_nebel.Orte, _nebel.Zahl);
         }
         Drache(anteil, dauer);
         _geschosse.Zeigen(anteil, dauer, blick);

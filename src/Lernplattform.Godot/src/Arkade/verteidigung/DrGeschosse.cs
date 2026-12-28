@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Geschosse, Einschlaege, Giftwolken, Kristallwand und Lebensbalken. Zusammen zwei Zeichenaufrufe: ein MultiMesh fuer alles Feste
+/// Geschosse, Einschlaege, Kristallwand und Lebensbalken (die Giftwolken zeigt <see cref="DrNebel"/>). Zusammen zwei Zeichenaufrufe: ein MultiMesh fuer alles Feste
 /// (Splitter, Pfeile, Kugeln, Bruchstuecke) und eines fuer alles Weiche. Godots Partikelknoten braeuchten je Art und Turm einen eigenen Aufruf.
 /// Alles laeuft in Spielzeit: in der Pause steht es, bei Tempo x2 ist es doppelt so schnell.
 /// </summary>
@@ -11,7 +11,7 @@ public sealed partial class DrGeschosse : Node3D
 {
     private const int FestHoechstens = 180;
     private const int WeichHoechstens = 900;
-    private const int WeichFuerEffekte = 520;   // der Rest bleibt fuer Giftwolken und Lebensbalken: sie sagen etwas ueber das Spiel aus
+    private const int WeichFuerEffekte = 520;   // der Rest bleibt fuer die Lebensbalken: sie sagen etwas ueber das Spiel aus
     private const int FestZahlen = 20;          // 12 Lage, 4 Farbe, 4 Angaben
     private const float Koerperhoehe = 0.75f;   // dort trifft ein Schuss ein Wesen
     private const float FunkenJeSekunde = 70;
@@ -66,8 +66,6 @@ public sealed partial class DrGeschosse : Node3D
 
     private static readonly Color Kristall = new(0.66f, 0.38f, 1.0f);
     private static readonly Color Gift = new(0.42f, 0.95f, 0.22f);
-    private static readonly Color Nebel = new(0.62f, 0.78f, 0.24f);        // der Giftnebel der Spielbilder (AEB-8 bis AEB-24)
-    private static readonly Color NebelDunkel = new(0.26f, 0.42f, 0.12f);
     private static readonly Color Gold = new(1.0f, 0.78f, 0.3f);
     private static readonly Color Dunkel = new(0.42f, 0.16f, 0.75f);
 
@@ -92,20 +90,30 @@ public sealed partial class DrGeschosse : Node3D
         (_sim, _feld, _sparsam) = (sim, feld, grafik == ArkadeGrafik.Niedrig);
         _fest = Neu(FestNetz(), FestHoechstens);
         _weich = Neu(new QuadMesh(), WeichHoechstens);
+        var material = WeicherStoff();
+        material.RenderPriority = 3;
+        AddChild(Knoten(_fest, DrBild.Shader("fest"), sim));
+        AddChild(Knoten(_weich, material, sim));
+    }
+
+    /// <summary>Nummer der Giftballen im Shader <c>weich</c>.</summary>
+    internal const int GiftArt = (int)Weich.Gift;
+
+    /// <summary>Stoff fuer alles Weiche, mit seinem Rauschen.</summary>
+    internal static ShaderMaterial WeicherStoff()
+    {
         var material = DrBild.Shader("weich");
         using var rausch = new FastNoiseLite { Seed = 5, Frequency = 0.045f, FractalOctaves = 3 };
         var bild = rausch.GetSeamlessImage(128, 128);
         bild.GenerateMipmaps();
         material.SetShaderParameter("rausch", ImageTexture.CreateFromImage(bild));
-        material.RenderPriority = 2;
-        AddChild(Knoten(_fest, DrBild.Shader("fest"), sim));
-        AddChild(Knoten(_weich, material, sim));
+        return material;
     }
 
     /// <summary>So viele Teile zeigt das letzte Bild (Proben).</summary>
     public (int Fest, int Weich) Anzahl => (_festZahl, _weich.VisibleInstanceCount);
 
-    private static MultiMesh Neu(Mesh netz, int platz) => new()
+    internal static MultiMesh Neu(Mesh netz, int platz) => new()
     {
         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
         UseColors = true,
@@ -116,7 +124,7 @@ public sealed partial class DrGeschosse : Node3D
     };
 
     // feste Umgrenzung: Godot rechnete sie sonst in jedem Bild aus der Lage der Teile, die hier zum Teil andere Angaben traegt
-    private static MultiMeshInstance3D Knoten(MultiMesh m, Material material, DrSim sim) => new()
+    internal static MultiMeshInstance3D Knoten(MultiMesh m, Material material, DrSim sim) => new()
     {
         Multimesh = m,
         MaterialOverride = material,
@@ -356,10 +364,6 @@ public sealed partial class DrGeschosse : Node3D
         }
         StueckeBewegen(dauer);
         TeilchenBewegen(dauer);
-        foreach (var w in _sim.Wolken)
-        {
-            Wolke(w);
-        }
         for (var i = 0; i < _bild.Count; i++)
         {
             _bild[i] = _bild[i] with { Tiefe = _bild[i].T.Ort.Dot(blick) };
@@ -376,7 +380,7 @@ public sealed partial class DrGeschosse : Node3D
         Abgeben(_fest, _festPuffer, _festZahl);
     }
 
-    private static void Abgeben(MultiMesh m, float[] puffer, int anzahl)
+    internal static void Abgeben(MultiMesh m, float[] puffer, int anzahl)
     {
         m.VisibleInstanceCount = anzahl;
         if (anzahl > 0)
@@ -462,33 +466,6 @@ public sealed partial class DrGeschosse : Node3D
             var gross = i % 2 == 0 ? 1.7f + (los * 0.6f) : 0.95f + (los * 0.4f);
             var neigung = new Vector3(aus.X * (0.12f + (los * 0.2f)), 1, aus.Y * (0.12f + (los * 0.2f)));
             FestSetzen(Fest.Wandkristall, _sim.Karte.Stand(w.Ort + (aus * (w.Radius - (i % 2 == 0 ? 0 : 0.35f))), (hoch - 1) * gross), neigung, gross, Kristall.Lerp(new Color(0.85f, 0.7f, 1), los * 0.5f), 0.55f, 1);
-        }
-    }
-
-    /// <summary>Ballen in der Kreisflaeche (Sonnenblumen-Muster), im Giftbund dichter und hoeher; sie kreisen langsam.</summary>
-    private void Wolke(DrWolke w)
-    {
-        var zahl = w.Bund ? 30 : 22;
-        var mitte = _sim.Karte.Hoehe(w.Ort);
-        var da = Mathf.Clamp(Math.Min((_sim.Zeit - w.Von) / 0.45f, (w.Bis - _sim.Zeit) / 0.7f), 0, 1);
-        for (var i = 0; i < zahl; i++)
-        {
-            var los = (i * 0.618f) % 1;
-            var r = Mathf.Sqrt((i + 0.5f) / zahl);
-            var winkel = (i * 2.4f) + ((_sim.Zeit - w.Von) * 0.25f * (1.2f - r));
-            var p = _sim.Karte.Stand(w.Ort + (new Vector2(Mathf.Cos(winkel), Mathf.Sin(winkel)) * r * w.Radius * (0.55f + (0.35f * da))));
-            // auf einer Bruecke bleibt die Wolke oben, statt am Rand ins Flussbett zu fallen
-            p.Y = Math.Max(p.Y, mitte - 0.3f);
-            var hoch = 0.35f + (((1 - (r * 0.7f)) * (0.35f + los)) * (w.Bund ? 1.5f : 0.9f));
-            WeichZeigen(new Teilchen
-            {
-                Art = Weich.Gift,
-                Ort = p + (Vector3.Up * hoch),
-                Von = w.Radius * (0.62f + (0.25f * los)) * (0.6f + (0.4f * da)),
-                Dreh = los * Mathf.Tau,
-                Los = los,
-                Farbe = new Color(Nebel.Lerp(NebelDunkel, (i % 3) * 0.45f), da * (w.Bund ? 0.68f : 0.55f)),
-            }, 0.9f);
         }
     }
 

@@ -13,10 +13,13 @@ public sealed partial class DrWesenNetz : Node3D
     private const float Verborgen = 0.35f;       // Deckung, solange kein Wachposten den Schleicher enthuellt
 
     private readonly bool _getarnt;
+    private readonly ShaderMaterial _haut;
     private readonly Mesh _voll;
     private readonly Mesh _fern;
     private readonly MultiMesh _wesen;
     private readonly MultiMesh? _schatten;
+    private readonly MultiMeshInstance3D _bildKnoten;
+    private readonly MultiMeshInstance3D? _schattenKnoten;
     private readonly int _dreieckeVoll;
     private readonly float _umlauf;              // Meter je Umlauf der Laufbewegung
     private float[] _puffer = [];
@@ -29,13 +32,13 @@ public sealed partial class DrWesenNetz : Node3D
         _fern = bild.Modell($"wesen_{art}_fern");
         _umlauf = Umlauf(art);
         _dreieckeVoll = _voll.GetFaces().Length / 3;
-        var material = DrBild.Haut(art, getarnt);
+        _haut = DrBild.Haut(art, getarnt);
         _wesen = Neu(_voll);
-        AddChild(new MultiMeshInstance3D { Multimesh = _wesen, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(_bildKnoten = new MultiMeshInstance3D { Multimesh = _wesen, MaterialOverride = _haut, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!getarnt)
         {
             _schatten = Neu(bild.Modell($"wesen_{art}_grob"));
-            AddChild(new MultiMeshInstance3D { Multimesh = _schatten, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+            AddChild(_schattenKnoten = new MultiMeshInstance3D { Multimesh = _schatten, MaterialOverride = DrBild.SchattenHaut(art), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         }
     }
 
@@ -88,6 +91,23 @@ public sealed partial class DrWesenNetz : Node3D
         if (_schatten is not null)
         {
             Setzen(_schatten, liste.Length);
+        }
+    }
+
+    /// <summary>Wo gerade Giftnebel steht: darin sind die Wesen verschleiert, aber als Umriss zu erkennen.</summary>
+    public void Nebel(Vector4[] orte, int zahl)
+    {
+        _haut.SetShaderParameter("nebel_ort", orte);
+        _haut.SetShaderParameter("nebel_zahl", zahl);
+    }
+
+    public void OhneUmrissFuerProbe(bool ohne) => _bildKnoten.MaterialOverride = ohne ? DrBild.SchattenHaut(Art) : _haut;
+
+    public void OhneSchattenFuerProbe(bool ohne)
+    {
+        if (_schattenKnoten is not null)
+        {
+            _schattenKnoten.Visible = !ohne;
         }
     }
 

@@ -4,7 +4,7 @@ using Lernplattform.GodotTeil;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Spielablauf als Video (Weisung ARK-97): <c>--write-movie datei.avi --fixed-fps 60 -- --spielprobe video --ablauf bauen|flug|rundum</c>.
+/// Spielablauf als Video (Weisung ARK-97): <c>--write-movie datei.avi --fixed-fps 60 -- --spielprobe video --ablauf bauen|flug|gift|rundum</c>.
 /// Bedient wird wie in den anderen Proben mit echten Maus-Ereignissen; der weisse Pfeil zeigt im Video, wo die Maus ist.
 /// </summary>
 public sealed partial class DrSpielprobe
@@ -49,6 +49,9 @@ public sealed partial class DrSpielprobe
                 break;
             case "flug":
                 await VideoFlug(hand);
+                break;
+            case "gift":
+                await VideoGift();
                 break;
             default:
                 await VideoRundum();

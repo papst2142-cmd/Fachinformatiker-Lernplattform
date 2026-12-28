@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "wesen.gdshaderinc"
 void fragment() {
-	ALBEDO = haut(COLOR.rgb);
+	ALBEDO = haut(COLOR.rgb, lage.y);
 	EMISSION = COLOR.rgb * UV2.x * 0.4;
 	ROUGHNESS = mix(0.88, 0.18, UV2.y);
 	SPECULAR = mix(0.35, 0.8, UV2.y);
