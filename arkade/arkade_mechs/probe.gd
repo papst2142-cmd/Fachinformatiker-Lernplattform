@@ -1197,8 +1197,8 @@ func _pegel(sek: float, tut := Callable()) -> Array:      # [Spitze dB, Mittel d
 		await get_tree().process_frame; OS.delay_msec(4)
 	var w := auf.get_recording(); auf.set_recording_active(false); AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
 	if w == null: return [-200.0, -200.0]
-	var sp := 0.0; var su := 0.0; var n := w.data.size() / 2
-	for i in n: var q := w.data.decode_s16(i * 2) / 32768.0; sp = maxf(sp, absf(q)); su += q * q
+	var sp := 0.0; var su := 0.0; var d := w.data; var n := d.size() / 2      # einmal holen: w.data kopiert bei jedem Zugriff die ganze Aufnahme
+	for i in n: var q := d.decode_s16(i * 2) / 32768.0; sp = maxf(sp, absf(q)); su += q * q
 	return [linear_to_db(maxf(sp, 1e-9)), linear_to_db(maxf(sqrt(su / maxi(n, 1)), 1e-9))]
 func p_klang() -> void:
 	m.werkstatt(); await _warte(5); await _pegel(6.0); var h: Array = await _pegel(3.0)      # Musik blendet ein, die Grundlage hebt den Pegel nach 5 s an

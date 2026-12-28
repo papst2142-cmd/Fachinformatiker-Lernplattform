@@ -8,8 +8,10 @@ D=/tmp/aus/Mechs_TP${1:?Nummer fehlt}; which xdotool >/dev/null || apt-get insta
 export WE="env -i HOME=/tmp/wh PATH=/usr/bin:/bin WINEPREFIX=/tmp/wh/p WINEDEBUG=-all WINEDLLOVERRIDES=dinput8= LD_PRELOAD=/lib/x86_64-linux-gnu/libm.so.6 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json GALLIVM_PERF=nopt"; mkdir -p /tmp/wh
 [ -d /tmp/wh/p/drive_c ] || xvfb-run -a $WE /usr/lib/wine/wine64 wineboot -i >/dev/null 2>&1; $WE /usr/lib/wine/wineserver64 -w      # warten, bis die Einrichtung fertig geschrieben ist: sonst findet der erste Start Vulkan nicht
 rm -f /tmp/wh/p_*.txt /tmp/wh/w*.png
-for q in geister,shader weg,text,abbruch klang; do
-  $WE timeout 170 /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket --mx pruefen $q > /tmp/wh/p_$q.txt 2>&1 &
+pruefe() { $WE timeout 170 /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket --mx pruefen $1 > /tmp/wh/p_$1.txt 2>&1; }
+pruefe klang      # misst echte Zeit, darum allein
+for q in geister,shader weg,text,abbruch; do
+  pruefe $q &
 done; wait
 cat /tmp/wh/p_*.txt | grep -aE "^GUT|^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 3 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
 $WE /usr/lib/wine/wineserver64 -k; $WE /usr/lib/wine/wineserver64 -w      # der Wine-Dienst von oben laeuft ohne Bildschirm, damit faende das Fenster kein Vulkan
