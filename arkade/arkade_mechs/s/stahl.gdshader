@@ -10,6 +10,9 @@ instance uniform float abnutzung = 0.0;    // 0 = wie neu, 1 = viel gekaempft
 instance uniform int muster = 0;           // 1 Rennstreifen, 2 Splitter, 3 Zacken, 4 Verlauf, 5 halb und halb, 6 Waben
 instance uniform vec4 musterfarbe : source_color = vec4(0.8,0.8,0.8,1.0);
 instance uniform vec4 huelle = vec4(0.0);  // Huellschild: Farbe und Staerke
+#ifdef BLASS
+uniform float deckkraft = 1.0;             // nur Saeulen zwischen Kamera und eigenem Mech (arena.gd), alles andere bleibt undurchsichtig
+#endif
 instance uniform vec4 huelltreffer = vec4(0.0); // Ort und Staerke des letzten Treffers
 varying flat float typ; varying vec3 ort; varying vec3 welt; varying vec3 wn;
 void vertex(){ typ = UV2.y; ort = CUSTOM0.xyz; welt=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=normalize(MODEL_NORMAL_MATRIX*NORMAL); }
@@ -75,4 +78,7 @@ void fragment(){
 			EMISSION+=huelle.rgb*huelle.a*(rd*(1.2+1.4*w)+0.10+0.26*w+hit*(1.0+2.5*w)); ALBEDO=mix(ALBEDO,huelle.rgb*0.4,0.35*huelle.a);
 		}
 	}
+#ifdef BLASS
+	ALPHA=deckkraft;
+#endif
 }

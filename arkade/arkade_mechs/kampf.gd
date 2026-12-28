@@ -180,7 +180,7 @@ func _kamera() -> void:
 	var K := _kamlage(); var w := wackel * wackel * 0.35 * (0.35 if innen else 1.0); var t := uhr * 31.0
 	K.origin += K.basis * Vector3(sin(t) * w, cos(t * 1.27) * w, 0); K.basis = K.basis * Basis(Vector3.BACK, sin(t * 0.83) * w * 0.05)
 	cam.global_transform = K; cam.fov = lerpf(cam.fov, bildwinkel() + (7.0 if spieler.stoss > 0.0 else 0.0), 0.2)
-	(spieler.sk.get_node("Netz") as MeshInstance3D).visible = not innen
+	(spieler.sk.get_node("Netz") as MeshInstance3D).visible = not innen; arena.saeulen_zeigen(K.origin, spieler.global_position, spieler.halbbreit, innen, uhr)
 	if cockpit:
 		cockpit.visible = innen and not spieler.tot
 		cockpit.transform = Transform3D(Basis.from_euler(Vector3(spieler.nick.x * 0.10, 0, -spieler.nick.y * 0.25)), Vector3(0, 0.010 * sin(spieler.ph * TAU * 2.0) * minf(spieler.v.length() / 6.0, 1.0), 0))

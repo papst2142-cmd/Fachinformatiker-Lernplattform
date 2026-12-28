@@ -1,4 +1,4 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2b (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2c (Windows)
 
 Neu gegenüber Testprogramm 1 (deine Funde und Wünsche)
 - Der Mech dreht sich nicht mehr von selbst, auch wenn der Controller aus ist oder ein anderes Gerät falsche Werte meldet.
@@ -8,6 +8,7 @@ Neu gegenüber Testprogramm 1 (deine Funde und Wünsche)
   Bei der Zwickmühle zählt der Mech, den man dort beim ersten Mal schon bezahlen kann.
 - Neue Arena: Tribüne und Tore stehen weiter hinten, hinter einer niedrigen Bande. Dadurch bleibt dein Mech auch mit dem
   Rücken an der Bande und vor einer Säule im Bild.
+- Säulen, die deinen Mech verdecken würden, werden durchsichtig. Schüsse halten sie trotzdem weiter auf.
 - Alle zehn Mechs sind spielbar, dazu zehn Gegner in der Leiter und viele neue Waffen.
 - Die Hauptwaffe jedes Mechs lässt sich frei tauschen.
 - Der Controller kann alles, was die Maus kann: rechter Stick zielt rundum, RT schießt.

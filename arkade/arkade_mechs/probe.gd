@@ -1202,6 +1202,74 @@ func _kamwand() -> Array:      # [Lagen, Lagen im Hindernis, wo]
 func p_kamwand() -> void:
 	var g := _kamwand(); sagt("Kamera nie in Bande, Tor, Saeule oder Boden", g[1] == 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
 	Kampf.wand_alt = true; g = _kamwand(); Kampf.wand_alt = false; sagt("  Gegenprobe: ohne Halt vor der Bande faellt auf", g[1] > 0, "%d von %d Lagen, %s" % [g[1], g[0], g[2]])
+# Saeule vor der Kamera (Fund MX-W24): Anteil des Bildes, den Saeulen naeher als 8 m vor der Kamera zudecken; blasse Saeulen zaehlen nach ihrer Deckkraft
+static func _zylinder(o: Vector3, d: Vector3, s: Array) -> float:      # Strahl von o in Richtung d bis Mantel oder Deckel, sonst INF
+	var x: float = o.x - s[0].x; var z: float = o.z - s[0].z; var r: float = s[1]; var h: float = s[2]
+	if o.y > h and d.y < 0.0:
+		var t := (h - o.y) / d.y; if Vector2(x + d.x * t, z + d.z * t).length() < r: return t
+	var A := d.x * d.x + d.z * d.z; var B := x * d.x + z * d.z; var D := B * B - A * (x * x + z * z - r * r); if D <= 0.0 or A < 1e-6: return INF
+	var q := (-B - sqrt(D)) / A; var y := o.y + d.y * q; return q if q > 0.0 and y > 0.0 and y < h else INF
+const NAEHER := 8.0; const DECKT := 0.03; const VOR := 0.5      # gemessen (MX-W24, 51 840 Lagen): vorher bis 6,2 % des Bildes, jetzt hoechstens 2,5 %; vor dem eigenen Mech vorher 1,0, jetzt 0,4
+# Im Schub ist das Bild 7 Grad weiter (Kampf._kamera), dann deckt eine nahe Saeule am meisten: so wird gemessen
+func _saeulendeckung(k: Kampf) -> float:
+	var K := k._kamlage(); var o := K.origin; var ty := tan(deg_to_rad(k.bildwinkel() * 0.5 + 3.5)); var p := k.spieler.global_position; var bis := Vector2(o.x - p.x, o.z - p.z).length(); var su := 0.0; var S := []
+	for s in k.arena.saeulen: if Vector2(o.x - s[0].x, o.z - s[0].z).length() - s[1] < bis: S.append([s, Arena.deckkraft(s, o, p, k.spieler.halbbreit)])
+	if S.is_empty(): return 0.0
+	for i in 32:
+		for j in 18:
+			var d := K.basis * Vector3(((i + 0.5) / 16.0 - 1.0) * ty * 16.0 / 9.0, ((j + 0.5) / 9.0 - 1.0) * ty, -1); var frei := 1.0; var lang := Vector2(d.x, d.z).length()
+			for s in S:
+				var t := _zylinder(o, d, s[0]); if t < INF and t * lang < bis and t * d.length() < NAEHER: frei *= 1.0 - s[1]
+			su += 1.0 - frei
+	return su / 576.0
+# groesste Deckkraft einer Saeule zwischen Kamera und einem Punkt des eigenen Mechs (Mitte und beide Seiten, Boden bis Kopf), 0 = nichts davor
+func _saeulevormech(k: Kampf) -> float:
+	var K := k._kamlage(); var o := K.origin; var p := k.spieler.global_position; var g := 0.0; var h := k.spieler.rumpfhoehe() * 1.35
+	for s in k.arena.saeulen:
+		var d := Arena.deckkraft(s, o, p, k.spieler.halbbreit); if d <= g: continue
+		for i in 10:
+			for x in [-0.8, 0.0, 0.8]: if _zylinder(o, p + K.basis.x * x * k.spieler.halbbreit + Vector3(0, h * (i + 0.5) / 10.0, 0) - o, s) < 1.0: g = d
+	return g
+# alle Arten rund um jede Saeule, Blick in alle Richtungen: [Anteile sortiert, schlechteste Stelle]
+func _saeulenlagen() -> Array:
+	var A := []; var wo := [0.0, ""]; var V := []; var wv := [0.0, ""]
+	for bn in NEU:
+		for nr in ([1, 3, 6] if OS.get_environment("GEGNER") == "" else [int(OS.get_environment("GEGNER"))]):
+			var k := _kampf(BAUTEN[{"scout": "scout2", "titan": "titan2", "bastion": "bastion3"}.get(bn, bn)], nr); k.phase = "kampf"
+			for s in k.arena.saeulen:
+				for ab in [0.3, 4.0, 8.0]:
+					for w in 12:
+						var o: Vector3 = s[0] + Vector3(sin(TAU * w / 12.0), 0, cos(TAU * w / 12.0)) * (s[1] + k.spieler.halbbreit + ab); if Vector2(o.x, o.z).length() > Arena.INNEN - 1.5: continue
+						for g in 12:
+							k.gier = TAU * g / 12.0; k.spieler.global_position = o; k.gegner.global_position = o + Vector3(-sin(k.gier), 0, -cos(k.gier)) * 16.0
+							for ni in [-0.35, -0.1]:
+								k.nick = ni; var a := _saeulendeckung(k); A.append(a); var v := _saeulevormech(k); V.append(v)
+								if v > wv[0]: wv = [v, "%s Gegner %d Ort %s Blick %.2f/%.2f" % [bn, nr + 1, o.snappedf(0.1), k.gier, ni]]
+								if a > wo[0]: wo = [a, "%s Gegner %d Ort %s Blick %.2f/%.2f" % [bn, nr + 1, o.snappedf(0.1), k.gier, ni]]
+			k.free()
+	A.sort(); V.sort(); return [A, wo[1], V, wv[1]]
+func p_saeulen() -> void:
+	for alt in [false, true]:
+		Arena.blass = not alt; var e := _saeulenlagen(); var A: Array = e[0]; var V: Array = e[2]; var n := A.size(); var a := A.filter(func(x): return x > DECKT).size(); var v := V.filter(func(x): return x > VOR).size(); var k := _fundlage(); var fund := _saeulevormech(k); k.free()
+		var t := "%d Lagen: naeher als 8 m ueber %.0f %% des Bildes %d, groesster Anteil %.1f %% (%s); undurchsichtig vor dem Mech %d, dichteste %.2f; Fundlage %.2f" % [n, DECKT * 100, a, A[-1] * 100, e[1], v, V[-1], fund]
+		if alt: sagt("  Gegenprobe: Stand Testprogramm 2b faellt auf", a > 0 and v > 0 and fund > VOR, t)
+		else: sagt("Keine Saeule verdeckt den eigenen Mech oder das Bild", a == 0 and v == 0 and fund > 0.0 and fund <= VOR and n > 10000, t)
+	Arena.blass = true
+# saeulenbild <ordner>: dieselben Lagen mit der Saeule wie in Testprogramm 2b (alt) und jetzt (neu)
+func saeulenbild(a: PackedStringArray) -> void:
+	for q in [["scout", BAUTEN.scout2, 6, Vector3(-12, 0, 14), 2.62, -0.1], ["phantom", BAUTEN.phantom, 1, Vector3(-12, 0, 0.8), 2.09, -0.3]]:
+		var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, q[1], q[2]); m.kampf = k; m.anzeige(k); k.set_process(false); k.phase = "kampf"; k.eingabe = func(_dt): return {lauf = Vector3.ZERO}; k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.d.feuer = 0.0; k.ki.t = 999.0; k.uhr = 5.0
+		k.spieler.global_position = q[3]; k.gier = q[4]; k.nick = q[5]; k.gegner.global_position = q[3] + Vector3(-sin(k.gier), 0, -cos(k.gier)) * 16.0 + Vector3(cos(k.gier), 0, -sin(k.gier)) * 3.0
+		var og := k.gegner.global_position; for i in 90: k.takt(1.0 / 60.0); k.spieler.global_position = q[3]; k.gegner.global_position = og; k.gier = q[4]; k.nick = q[5]; k.eff.l.clear()
+		for neu in [false, true]:
+			Arena.blass = neu
+			for i in 40: k.uhr += 1.0 / 60.0; k.bild(); k.eff.l.clear(); await get_tree().process_frame
+			await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a[1], q[0], "neu" if neu else "alt"]); print("BILD %s neu=%s deckt %.3f vor %.2f Kamera %s" % [q[0], neu, _saeulendeckung(k), _saeulevormech(k), k._kamlage().origin])
+		k.queue_free(); await get_tree().process_frame
+	get_tree().quit()
+# genau die Lage aus dem Fund: Viper gegen Sandnatter, Sekunde 4
+func _fundlage() -> Kampf:
+	var k := _kampf(BAUTEN.viper, 3); k.phase = "kampf"; k.spieler.global_position = Vector3(4.288, 0, -2.906); k.gegner.global_position = Vector3(-7.534, 0, -22.069); k.gier = 0.552; k.nick = -0.092; return k
 func p_sichtalt() -> void:
 	Kampf.kam = Kampf.KAM_ALT; Kampf.ineinander = true; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate(); Kampf.ineinander = false
 func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=zahl ...]   Kamera ausmessen

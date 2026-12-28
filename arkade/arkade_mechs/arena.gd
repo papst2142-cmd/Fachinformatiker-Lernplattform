@@ -11,7 +11,11 @@ static var kamera := KAMERA      # nur die Gegenprobe setzt den alten Wert 32,9 
 const N := 12
 var mat: Material
 var en: Environment
-var saeulen := []                # [Ort, Radius, Hoehe, Knoten]
+var saeulen := []                # [Ort, Radius, Hoehe, Knoten, Netz, blasses Material, gezeigte Deckkraft]
+const BLASS := 0.4               # so viel bleibt von einer Saeule stehen, die vor dem eigenen Mech oder direkt vor der Kamera steht
+const NAH := 6                 # bis zu diesem Abstand der Kamera von der Saeule ganz blass, 2 m weiter wieder voll (ausgemessen mit der Pruefung saeulen)
+static var blass := true         # false nur fuer die Gegenprobe (saeulen) und Bilder vorher: Saeulen immer undurchsichtig (Testprogramm 2b)
+var _warm := 3                   # die ersten Bilder zeichnen das blasse Material mit voller Deckkraft: Godot uebersetzt es dann beim Laden und nicht mitten im Kampf
 var kegel := []
 # Umgebungslicht als feste Farbe: aus dem Himmelsbild kommt es im Mobile-Renderer bei einfarbigem Hintergrund nicht an (gemessen: Wert 6 statt 0,85 = gleiches Bild)
 static func umwelt(hdr: String, e := 1.0, f := Color(0.86, 0.90, 1.0)) -> Environment:
@@ -88,7 +92,28 @@ func saeulen_setzen(orte: Array) -> void:
 		var k := Node3D.new(); add_child(k); k.position = o; var b := Bau.new(); b.fein = 0.8
 		b.dreh(Transform3D(), [[2.05, 0.0], [2.1, 0.12], [2.1, 0.8], [1.85, 1.0], [1.7, 1.15], [1.7, 4.6], [1.95, 4.8], [2.0, 5.3], [1.8, 5.5], [0.01, 5.55]], Color(0.30, 0.31, 0.34), Bau.LACK, 22)
 		b.dreh(Transform3D(), [[1.73, 2.6], [1.78, 2.65], [1.78, 3.15], [1.73, 3.2]], Color(0.75, 0.42, 0.04), Bau.LACK, 22)
-		b.rein(k, mat); saeulen.append([o, 2.0, 5.4, k])
+		b.rein(k, mat); saeulen.append([o, 2.0, 5.4, k, k.get_child(0), _blassmat(), 1.0])
+func _blassmat() -> ShaderMaterial:
+	if mat == null: return null      # Pruefungen ohne Bild
+	var s := (mat as ShaderMaterial).duplicate() as ShaderMaterial; var c := Shader.new(); c.code = "#define BLASS\n" + (mat as ShaderMaterial).shader.code; s.shader = c; return s
+# Deckkraft einer Saeule (Fund MX-W24): blass, wenn sie von der Kamera aus vor dem eigenen Mech steht oder die Kamera direkt an ihr ist.
+# Das Ziel haengt nur von der Lage ab; saeulen_zeigen blendet in 0,12 s dorthin, damit im Schub nichts aufblitzt. Schuesse und Bahnen haelt sie unveraendert auf, der Schatten bleibt.
+static func deckkraft(s: Array, kam: Vector3, mech: Vector3, breit: float) -> float:
+	if not blass: return 1.0
+	var a := Vector2(kam.x, kam.z); var m := Vector2(mech.x, mech.z); var c := Vector2(s[0].x, s[0].z); var l := a.distance_to(m); var vor := 0.0
+	if l > 0.1:
+		var ri := (m - a) / l; var x := (c - a).dot(ri); var quer := absf((c - a).cross(ri)); var rand: float = s[1] + breit * clampf(x / l, 0.0, 1.0)
+		var fuss := kam.y * (1.0 - clampf((x + s[1]) / l, 0.0, 1.0))      # so hoch laeuft der Blick zu den Fuessen ueber den hinteren Rand der Saeule
+		vor = (1.0 - smoothstep(rand, rand + 1.5, quer)) * smoothstep(-s[1], 0.0, x) * smoothstep(0.0, 1.5, l - x) * (1.0 - smoothstep(s[2], s[2] + 1.0, fuss))
+	var nah := 1.0 - smoothstep(NAH, NAH + 2, Vector2(maxf(0.0, a.distance_to(c) - s[1]), maxf(0.0, kam.y - s[2])).length())
+	return 1.0 - (1.0 - BLASS) * maxf(vor, nah)
+var _uhr := 0.0
+func saeulen_zeigen(kam: Vector3, mech: Vector3, breit: float, innen: bool, uhr: float) -> void:
+	_warm = maxi(0, _warm - 1); var dt := maxf(0.0, uhr - _uhr); _uhr = uhr
+	for s in saeulen:
+		s[6] = move_toward(s[6], 1.0 if innen else deckkraft(s, kam, mech, breit), dt * 5.0); var d: float = s[6]; var n: MeshInstance3D = s[4]; var mm: Material = mat if d > 0.995 and _warm == 0 else s[5]
+		if n.material_override != mm: n.material_override = mm
+		if mm != mat and mm: (mm as ShaderMaterial).set_shader_parameter("deckkraft", d)
 # Erste Saeule auf der Strecke: Abstand vom Anfang, sonst INF
 func saeule_auf(a: Vector3, b: Vector3, dick := 0.0) -> float:
 	var best := INF; var A := Vector2(a.x, a.z); var B := Vector2(b.x, b.z); var l2 := A.distance_to(B); var l3 := a.distance_to(b)
