@@ -36,6 +36,11 @@ public static class GodotEnde
     /// eine Leeren wie bis A 1.67.10. Mit <see cref="EndeBlocker.LadeSchalter"/> haengt Godot dann beim Beenden.</summary>
     public const string OhneRuheSchalter = "--ende-ohne-ruhe";
 
+    /// <summary>Schalter nur fuer die Gegenprobe "Bild nach dem Ende" (Weisung GU-45cq, Ursache 2 von AR-24): ohne eigenen Abbau der Szene
+    /// und ohne Warten auf ein Bild ohne Zeichnen, beendet im selben Bild wie bis A 1.67.10. Mit <see cref="EndeBlocker.ZeichenSchalter"/>
+    /// haengt Godot dann beim Beenden.</summary>
+    public const string OhneAbbauSchalter = "--ende-ohne-abbau";
+
     /// <summary>
     /// Meldung GU-93: laeuft auf jedem Weg zum Ende einmal, nachdem <see cref="Beenden"/> allen Tonspielern ihren Ton weggenommen hat und
     /// bevor es wartet, bis Godot die Toene losgelassen hat. Wer eigene Verweise auf Godot-Toene haelt (das Spiel: Generator und Wiedergabe
@@ -44,6 +49,11 @@ public static class GodotEnde
     public static event Action? VorDemEnde;
 
     private static bool _laeuft;
+    // Weisung GU-45cq: Zahl der Bilder, die Godot seit Beenden gezeichnet hat (Signal frame_pre_draw), und ob Quit schon gerufen ist
+    private static int _bilder;
+    private static bool _quitGerufen;
+    private static bool _zeichenBlocker;
+    private static int _zeichenOffen;
     // nur fuer den Lade-Blocker der Ende-Probe: gesetzt, sobald das erste Leeren durch ist
     private static readonly ManualResetEventSlim ErstesLeerenFertig = new(false);
     private static SchlangenStand? _schlange;
@@ -95,8 +105,7 @@ public static class GodotEnde
                 _halteGemeldet = true;
                 GD.Print("SCHLANGE halten ms=" + SchlangeHalten.HalteMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
-            WorkerThreadPool.AddTask(Callable.From(() => { Thread.Sleep(SchlangeHalten.HalteMs); Interlocked.Exchange(ref _halteOffen, 0); }),
-                highPriority: false, description: "GodotEnde Schlange halten");
+            HalteAuftrag();
         }
         if (!_schlange.Offen)
         {
@@ -106,6 +115,25 @@ public static class GodotEnde
                 highPriority: false, description: "GodotEnde Schlange messen");
         }
     }
+
+    /// <summary>
+    /// GU-45cq (Wackelfehler der Haltprobe, lokal 28.12.: Bilder bis 463 ms lang, Halte-Auftrag 300 ms, dazwischen war die Schlange leer):
+    /// der Halte-Auftrag stellt seinen Nachfolger selbst an, bevor er endet, bis das Ende laeuft; so bleibt die Schlange ohne Luecke belegt,
+    /// egal wie lang ein Bild dauert. Nur mit <see cref="SchlangeMessenSchalter"/>.
+    /// </summary>
+    private static void HalteAuftrag() =>
+        WorkerThreadPool.AddTask(Callable.From(() =>
+        {
+            Thread.Sleep(SchlangeHalten.HalteMs);
+            if (Volatile.Read(ref _laeuft))
+            {
+                Interlocked.Exchange(ref _halteOffen, 0);
+            }
+            else
+            {
+                HalteAuftrag();
+            }
+        }), highPriority: false, description: "GodotEnde Schlange halten");
 
     /// <summary>
     /// Haelt Zeichnen und Verarbeitung an und beendet Godot mit <paramref name="code"/> im naechsten Bild, nachdem die Schlange der
@@ -148,11 +176,19 @@ public static class GodotEnde
                 WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde Lade-Blocker wartet");
             }), highPriority: true, description: "GodotEnde Lade-Auftrag");
         }
+        if (EndeBlocker.ZeichenVerlangt(argumente))
+        {
+            // nur Ende-Probe (GU-45cq): jedes gezeichnete Bild stellt Auftraege an (siehe Gezeichnet), Speicher frei nach dem Ton (Bild)
+            _zeichenBlocker = true;
+            GD.Print("GODOTENDE zeichen_blocker");
+        }
+        // Weisung GU-45cq: jedes Bild zaehlen, das Godot nach dem X noch zeichnet; eines nach Quit wird gemeldet (Ende-Probe: nie)
+        RenderingServer.FramePreDraw += Gezeichnet;
         var ohneLeeren = Array.IndexOf(argumente, OhneLeerenSchalter) >= 0;
         if (ohneLeeren)
         {
             GD.Print($"GODOTENDE ohne_leeren code={code}");
-            baum.Quit(code);
+            QuitRufen(baum, code);
             return;
         }
         var uhr = System.Diagnostics.Stopwatch.StartNew();
@@ -172,6 +208,46 @@ public static class GodotEnde
                 return;
             }
             GD.Print($"GODOTENDE ton toene={toene.Count} offen={toene.Count(GodotObject.IsInstanceIdValid)} mischungen={ton.Mischungen} ms={uhr.ElapsedMilliseconds}");
+            if (_zeichenBlocker)
+            {
+                // nur Ende-Probe: wie ein Spiel, das in seinem letzten Bild Grafikspeicher freigegeben hat (Arkade neustart): an genau
+                // dieser Stelle in beiden Wegen, danach zeichnet Godot noch Bilder, auch mit abgeschalteter Zeichenschleife
+                RenderingServer.FreeRid(RenderingServer.Texture2DCreate(Image.CreateEmpty(4, 4, false, Image.Format.Rgba8)));
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneAbbauSchalter) >= 0)
+            {
+                // Gegenprobe: Stand bis A 1.67.10, im selben Bild leeren und beenden
+                GD.Print("GODOTENDE ohne_abbau");
+                LeerenUndBeenden();
+                return;
+            }
+            // Weisung GU-45cq (Ursache 2 von AR-24): Godot zeichnet trotz RenderLoopEnabled=false weiter, solange die Grafik frei gewordenen
+            // Speicher abraeumen muss (Main::iteration, has_pending_resources_for_processing: nach jedem free_rid so viele Bilder, wie die
+            // Grafik Bilder im Flug hat). Ein solches Bild nach dem Leeren stellt neue Pipeline-Auftraege niedrigen Vorrangs an, und Godot
+            // wartet beim Beenden ewig. Darum zuerst die Szene selbst abbauen (dann zeichnet ein solches Bild nichts mehr, das neue
+            // Pipelines braucht, und der Abbau gibt seinen Speicher noch vor dem Warten frei), .NET aufraeumen, und erst in einem Bild
+            // leeren und beenden, vor dem Godot nichts mehr gezeichnet hat.
+            var knoten = Abbauen(baum);
+            NetAufraeumen();
+            GD.Print($"GODOTENDE abbau knoten={knoten} ms={uhr.ElapsedMilliseconds}");
+            var bilderVorher = Volatile.Read(ref _bilder);
+            void Still()
+            {
+                var jetzt = Volatile.Read(ref _bilder);
+                if (jetzt != bilderVorher)
+                {
+                    // seit dem letzten Bild hat Godot gezeichnet: ein Bild weiter, bis eines ohne Zeichnen vergeht (ohne Frist, GU-41b)
+                    bilderVorher = jetzt;
+                    baum.Connect(SceneTree.SignalName.ProcessFrame, Callable.From(Still), (uint)GodotObject.ConnectFlags.OneShot);
+                    return;
+                }
+                GD.Print($"GODOTENDE still bilder={jetzt} ms={uhr.ElapsedMilliseconds}");
+                LeerenUndBeenden();
+            }
+            baum.Connect(SceneTree.SignalName.ProcessFrame, Callable.From(Still), (uint)GodotObject.ConnectFlags.OneShot);
+        }
+        void LeerenUndBeenden()
+        {
             Leeren();
             ErstesLeerenFertig.Set();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneRuheSchalter) >= 0)
@@ -185,11 +261,54 @@ public static class GodotEnde
                 GD.Print($"GODOTENDE ruhe arbeiter={arbeiter} ms={uhr.ElapsedMilliseconds}");
             }
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
-            NetAufraeumen();
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneAbbauSchalter) >= 0)
+            {
+                NetAufraeumen();
+            }
             LeckProbeFallsVerlangt();
-            baum.Quit(code);
+            QuitRufen(baum, code);
         }
         NaechstesBild();
+    }
+
+    private static void QuitRufen(SceneTree baum, int code)
+    {
+        _quitGerufen = true;
+        baum.Quit(code);
+    }
+
+    // Weisung GU-45cq: frame_pre_draw kommt im Hauptfaden vor jedem Bild, das Godot zeichnet
+    private static void Gezeichnet()
+    {
+        Interlocked.Increment(ref _bilder);
+        if (_zeichenBlocker && Interlocked.Exchange(ref _zeichenOffen, 1) == 0)
+        {
+            // nur Ende-Probe: wie die Pipeline-Auftraege, die ein gezeichnetes Bild anstellt (fest auf jedem Rechner); ein Paar zur Zeit
+            WorkerThreadPool.AddTask(Callable.From(() => Thread.Sleep(EndeBlocker.SchlafMs)), highPriority: false, description: "GodotEnde Zeichen-Blocker");
+            WorkerThreadPool.AddTask(Callable.From(() => Interlocked.Exchange(ref _zeichenOffen, 0)), highPriority: false, description: "GodotEnde Zeichen-Blocker wartet");
+        }
+        if (_quitGerufen)
+        {
+            GD.Print("GODOTENDE bild_nach_quit");
+        }
+    }
+
+    /// <summary>
+    /// Weisung GU-45cq: baut die Szene selbst ab (jeden Knoten unter der Wurzel, mit allen Kindern), wie Godot es nach Quit taete; die
+    /// Knoten bekommen dabei wie sonst ihr _ExitTree. Gibt die Zahl der abgebauten Knoten zurueck.
+    /// </summary>
+    private static int Abbauen(SceneTree baum)
+    {
+        var zahl = 0;
+        foreach (var kind in baum.Root.GetChildren())
+        {
+            if (GodotObject.IsInstanceValid(kind))
+            {
+                zahl += 1 + kind.FindChildren("*", "", true, false).Count;
+                kind.Free();
+            }
+        }
+        return zahl;
     }
 
     private static double LetzteMischung() => (Time.GetTicksUsec() / 1e6) - AudioServer.GetTimeSinceLastMix();

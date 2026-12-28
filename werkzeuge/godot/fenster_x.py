@@ -7,6 +7,12 @@
 #   fenster_x.py sichtbar     Zahl der sichtbaren Fenster
 #   fenster_x.py eingaben <pid> <anzahl>   GU-45bk 2a (Last-Probe): so viele Mausbewegungen ueber dem Fenster (XTest); jede wird in
 #                             Godot ein Eingabe-Ereignis, das .NET als weggeworfenes Godot-Ding aufraeumen muss. Rueckgabe wie schliessen.
+#   fenster_x.py altf4 <pid>  Weisung GU-45cq (Bild 2 von AR-24): Alt+F4 wie ein Mensch, aber sicher am richtigen Fenster. Braucht einen
+#                             Fenstermanager (z. B. openbox). Erst das Fenster des Prozesses nach vorn holen und warten, bis der
+#                             Fenstermanager es als aktiv meldet, dann Alt+F4 (XTest), danach pruefen, dass es noch aktiv war. Ein
+#                             Fenster, das gerade neu erscheint (anderes Spiel), holt sich sonst den Fokus, und Alt+F4 schliesst das
+#                             falsche Fenster (das Ziel "hoert" das Alt+F4 nie). Rueckgabe 0 = gesendet, 4 = nicht aktiv geworden oder
+#                             Fokus waehrend des Tastendrucks gewechselt (kein zweiter Versuch, der Lauf zaehlt dann nicht).
 import sys
 from Xlib import display, X, protocol
 
@@ -60,6 +66,37 @@ if sys.argv[1] == "eingaben":
             d.sync()
     d.sync()
     print("eingaben %d" % n)
+    sys.exit(0)
+if sys.argv[1] == "altf4":
+    import time
+    from Xlib import XK
+    from Xlib.ext import xtest
+    wurzel = d.screen().root
+    aktiv_atom = d.intern_atom("_NET_ACTIVE_WINDOW")
+
+    def aktiv():
+        a = wurzel.get_full_property(aktiv_atom, X.AnyPropertyType)
+        return a.value[0] if a and len(a.value) else 0
+    wurzel.send_event(protocol.event.ClientMessage(window=w, client_type=aktiv_atom, data=(32, [2, X.CurrentTime, 0, 0, 0])),
+                      event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+    d.flush()
+    for _ in range(200):
+        if aktiv() == w.id:
+            break
+        time.sleep(0.05)
+    else:
+        print("nicht aktiv geworden (aktiv %d, Ziel %d)" % (aktiv(), w.id))
+        sys.exit(4)
+    alt, f4 = d.keysym_to_keycode(XK.XK_Alt_L), d.keysym_to_keycode(XK.XK_F4)
+    vorher = aktiv()
+    for art, taste in ((X.KeyPress, alt), (X.KeyPress, f4), (X.KeyRelease, f4), (X.KeyRelease, alt)):
+        xtest.fake_input(d, art, taste)
+        d.sync()
+        time.sleep(0.02)
+    if vorher != w.id or aktiv() not in (w.id, 0):
+        print("Fokus gewechselt waehrend Alt+F4 (aktiv %d, Ziel %d)" % (aktiv(), w.id))
+        sys.exit(4)
+    print("altf4 gesendet")
     sys.exit(0)
 w.send_event(protocol.event.ClientMessage(window=w, client_type=proto, data=(32, [dele, X.CurrentTime, 0, 0, 0])))
 d.flush()

@@ -2,7 +2,7 @@
 # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Godot 4.8 blieb unter Vulkan beim Beenden haengen, wenn die Grafik noch
 # Auftraege in der Schlange der Hilfsarbeiter hatte (Fenster-X 10 s nach dem Start: 12 von 12). GodotEnde leert die Schlange vorher.
 #   endeprobe.sh <exportiertes Spiel> <ausgabe> [laeufe=12] [sekunden=10] [gegenproben=3] [blockerproben=3] [lastproben=0]
-#                [ladeproben=3] [fruehe Sekunden="1 2 3 5 8"]
+#                [ladeproben=3] [fruehe Sekunden="1 2 3 5 8"] [zeichenproben=3]
 # Je Lauf: Spiel wie aus der App (--austausch, Grafikweg fest Vulkan), nach <sekunden> das X des Fensters; "endet" = Prozess ist
 # hoechstens 20 s danach weg. Gruen nur, wenn alle Laeufe enden UND alle Gegenproben (Schalter --ende-ohne-leeren, Godot wie vor
 # A 1.67.7) haengen: endet eine Gegenprobe, trifft die Probe den Fall nicht mehr (falsches Gruen) und ist rot.
@@ -28,8 +28,14 @@
 # hohen Vorrangs stellt nach dem ersten Leeren den Blocker an) muessen enden, ebenso viele "ladegegenprobe" mit --ende-ohne-ruhe (Stand
 # vorher) muessen haengen. Dazu "frueh": je Sekunde der Liste ein Lauf mit X genau dann, ohne auf die volle Schlange zu warten (mitten
 # im Laden), muss enden.
+# GU-45cq (AR-24 Ursache 2) "Bild nach dem Ende": Godot zeichnet trotz abgeschalteter Zeichenschleife noch Bilder, solange die Grafik
+# frei gewordenen Speicher abraeumen muss; ein solches Bild nach dem Leeren stellt Pipeline-Auftraege an, und Godot haengt (Arkade
+# neustart kurz nach dem Start). GodotEnde baut darum die Szene selbst ab und beendet erst nach einem Bild ohne Zeichnen. Beleg fest:
+# <zeichenproben> Laeufe mit --ende-zeichen-blocker (gibt beim X Grafikspeicher frei, jedes gezeichnete Bild stellt den Blocker an)
+# muessen enden und "GODOTENDE still" zeigen; ebenso viele "zeichengegenprobe" mit --ende-ohne-abbau (Stand vorher) muessen haengen
+# und "GODOTENDE bild_nach_quit" zeigen. Kein Lauf ausser den Gegenproben darf "bild_nach_quit" zeigen.
 set -uo pipefail
-G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}; B=${6:-3}; L=${7:-0}; LP=${8:-3}; FRUEHE=${9:-1 2 3 5 8}
+G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}; B=${6:-3}; L=${7:-0}; LP=${8:-3}; FRUEHE=${9:-1 2 3 5 8}; ZP=${10:-3}
 HIER=$(cd "$(dirname "$0")" && pwd)
 rm -rf "$aus"; mkdir -p "$aus"
 python3 -I "$HIER/fenster_x.py" atome > /dev/null || { echo "FEHLER: Atome nicht angelegt (python-xlib? Xvfb?)"; exit 1; }
@@ -114,6 +120,10 @@ lauf() { # art nr schalter...
     echo "FEHLER: $art $nr spielte nicht selbst mit Vulkan ($(grep -a '^GRAFIKWEG plan=' "$d/godot.log" | head -n 1 | cut -c1-120))"; rot=1
   fi
   case "$x" in *gesendet*) ;; *) echo "FEHLER: $art $nr: X nicht gesendet ($x)"; rot=1;; esac
+  # GU-45cq: nach Quit darf Godot kein Bild mehr zeichnen (nur die Gegenproben ohne Abbau bzw. ohne Leeren duerfen es)
+  if [ "$art" != gegenprobe ] && [ "$art" != zeichengegenprobe ] && grep -aq "^GODOTENDE bild_nach_quit" "$d/godot.log"; then
+    echo "FEHLER: $art $nr: Godot zeichnete nach Quit noch ein Bild (GODOTENDE bild_nach_quit)"; rot=1
+  fi
   LETZT=$rc; LETZT_MS=$ms
   sleep 1
 }
@@ -138,6 +148,16 @@ for i in $(seq 1 "$LP"); do
   grep -aq "^GODOTENDE ruhe arbeiter=[1-9]" "$aus/ladeprobe_$i/godot.log" || { echo "FEHLER: Ladeprobe $i ohne Zeile GODOTENDE ruhe"; rot=1; }
   lauf ladegegenprobe "$i" --ende-lade-blocker --ende-ohne-ruhe
   [ "$LETZT" = HAENGT ] || { echo "FEHLER: Lade-Gegenprobe $i endete (ohne Ruhe muss Godot haengen, sonst trifft die Probe den Fall nicht)"; rot=1; }
+done
+# GU-45cq: Bild nach dem Ende
+for i in $(seq 1 "$ZP"); do
+  lauf zeichenprobe "$i" --ende-zeichen-blocker
+  [ "$LETZT" = HAENGT ] && { echo "FEHLER: Zeichenprobe $i haengt (GodotEnde muss nach einem Bild ohne Zeichnen beenden)"; rot=1; }
+  [ "$LETZT" = 139 ] && { echo "FEHLER: Zeichenprobe $i stuerzte ab (rc 139)"; rot=1; }
+  grep -aq "^GODOTENDE still bilder=[1-9]" "$aus/zeichenprobe_$i/godot.log" || { echo "FEHLER: Zeichenprobe $i ohne Zeile GODOTENDE still bilder>0 (Fall nicht getroffen)"; rot=1; }
+  lauf zeichengegenprobe "$i" --ende-zeichen-blocker --ende-ohne-abbau
+  [ "$LETZT" = HAENGT ] || { echo "FEHLER: Zeichen-Gegenprobe $i endete (ohne Abbau muss Godot haengen, sonst trifft die Probe den Fall nicht)"; rot=1; }
+  grep -aq "^GODOTENDE bild_nach_quit" "$aus/zeichengegenprobe_$i/godot.log" || { echo "FEHLER: Zeichen-Gegenprobe $i ohne GODOTENDE bild_nach_quit (Fall nicht getroffen)"; rot=1; }
 done
 S_ALT=$S; FRUEH=1
 for f in $FRUEHE; do
@@ -175,5 +195,5 @@ if [ ${#zeiten[@]} -gt 0 ]; then
   echo "ENDEPROBE Ende-Zeit nach dem X (ms, alle Laeufe sortiert): $sortiert"
 fi
 echo "ENDEPROBE Abstuerze rc 139 (SL 641): $absturz"
-[ "$rot" -eq 0 ] && echo "ENDEPROBE OK: $N von $N enden, $B von $B Blockerproben enden, $M von $M Gegenproben (mit Blocker) haengen, $LP von $LP Ladeproben enden, $LP von $LP Lade-Gegenproben haengen, frueh ($FRUEHE s) enden" || echo "FEHLER: Ende-Probe rot"
+[ "$rot" -eq 0 ] && echo "ENDEPROBE OK: $N von $N enden, $B von $B Blockerproben enden, $M von $M Gegenproben (mit Blocker) haengen, $LP von $LP Ladeproben enden, $LP von $LP Lade-Gegenproben haengen, $ZP von $ZP Zeichenproben enden, $ZP von $ZP Zeichen-Gegenproben haengen, frueh ($FRUEHE s) enden" || echo "FEHLER: Ende-Probe rot"
 exit $rot
