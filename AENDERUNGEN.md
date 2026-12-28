@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.67.11
+Fehlerbehebung: Spiel und Arkade-Spiele beenden sich beim Schließen zuverlässig.
+
+- Wer das Spiel oder ein Arkade-Spiel kurz nach dem Start schließt (Fenster-Kreuz oder Alt+F4), sah bisher manchmal ein Fenster, das stehen blieb und nicht mehr reagierte. Das Programm wartete beim Beenden auf Grafik-Arbeit, die nie fertig wurde.
+- Jetzt räumt das Programm beim Schließen die Spielwelt selbst ab, wartet, bis die Grafik nichts mehr zu tun hat, und beendet sich erst dann. Das gilt auch, wenn gerade noch geladen wird.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+
 ## A 1.67.10
 Große Umstellung: Lernplattform und Spiel sind jetzt ein einziges Programm.
 
