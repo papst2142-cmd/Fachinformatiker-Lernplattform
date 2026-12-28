@@ -23,7 +23,7 @@ public sealed partial class Meereswelt
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
-        ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
+        ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("schiffsschraube", 2), ("baggerkopf", 2),
         ("eisberg", 1), ("riss", 5), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
         // die 15 Tiere (ARK-62): so viele, wie davon gleichzeitig im Bild sein koennen (zwei Reihen Barrakudas, zwei Ketten Staatsquallen, zwei Zuege Krabben)
@@ -75,6 +75,13 @@ public sealed partial class Meereswelt
         {
             _scharen["tinte"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("tinte"), 40, mitForm: true);
             AddChild(_scharen["tinte"]);
+        }
+        if (!_scharen.ContainsKey("welle"))
+        {
+            _wellenStoff = Stoff("welle");
+            _wellenStoff.SetShaderParameter("grund", Bild("grund"));
+            _scharen["welle"] = new Schar(Netz("welle"), _wellenStoff, 1);
+            AddChild(_scharen["welle"]);
         }
         // weicher Schatten am Grund (Weisung ARK-88): ein flaches Viereck mit eigenem Stoff statt einer schwarzen Scheibe
         if (!_scharen.ContainsKey("schatten"))
@@ -273,6 +280,32 @@ public sealed partial class Meereswelt
         _scharen["frost"].Dazu(new Transform3D(drehen.Scaled(new Vector3(gross.X, lang * gross.Y, gross.Z)), ort), Colors.White);
     }
 
+    /// <summary>
+    /// Ein Zapfen, der gleich faellt, haengt an der Eisdecke (ARK-108): er reicht von ihr bis zu seiner Spitze, die bleibt genau, wo die Regeln sie haben.
+    /// Reisst er ab, zerbricht der lange Schaft auf den ersten anderthalb Metern bis auf das Stueck, das trifft.
+    /// </summary>
+    private (Vector3 Ort, Vector3 Form) ZapfenLage(Regeln r, Faller f, Vector3 ort)
+    {
+        const float Lang = 1.6f;
+        if (f.Zustand == FallZustand.Zittert)
+        {
+            _hingAmEis[f] = f.Y;
+        }
+        if (_abschnitt.Kulisse.Landschaft != "nordmeer" || !_hingAmEis.TryGetValue(f, out var anfang))
+        {
+            return (ort, Vector3.One);
+        }
+        var fest = 1f - Mathf.Clamp((anfang - f.Y) / 1.5f, 0f, 1f);
+        var lang = Lang + ((r.Eisdecke - anfang) * fest);
+        return (ort + (Vector3.Up * (lang - Lang)), new Vector3(1f + (0.5f * fest), lang / Lang, 1f + (0.5f * fest)));
+    }
+
+    /// <summary>Ort neben dem grossen Zapfen, Dicke und Laenge (mal 1,6 m).</summary>
+    private static readonly (float X, float Z, float Dick, float Lang)[] KleineZapfen = [(-0.42f, -0.9f, 1.1f, 0.95f), (0.38f, 0.45f, 1f, 0.75f), (-0.8f, 0.7f, 0.8f, 0.55f), (0.85f, -1.4f, 0.95f, 0.7f), (1.2f, -0.4f, 0.65f, 0.45f)];
+
+    /// <summary>Hoehe, auf der ein Zapfen hing, bevor er abriss.</summary>
+    private readonly Dictionary<Faller, float> _hingAmEis = [];
+
     public string EisErgebnis() => $"EISFINGER Finger-Bilder {_eisBilder} lose unter der Decke {_eisLuecken} | bis zum Grund {_eisAmGrund}";
 
     // ---------- Landschaft und Ziel ----------
@@ -285,8 +318,9 @@ public sealed partial class Meereswelt
         switch (land)
         {
             case "nordmeer":
-                // Eisdecke ueber dem ganzen Abschnitt, Stuecke zu 20 m
-                for (var x = Mathf.Floor((mitte - _halb - 22f) / 20f) * 20f; x < mitte + _halb + 22f; x += 20f)
+                // Eisdecke ueber dem ganzen Abschnitt, Stuecke zu 40 m; ganz hinten sieht man viel weiter nach links und rechts als am Kabel
+                var weit = _halb * (_kamera.Position.Z + 44f) / Mathf.Max(1f, _kamera.Position.Z);
+                for (var x = Mathf.Round((mitte - weit) / 40f) * 40f; x - 20f < mitte + weit; x += 40f)
                 {
                     _scharen["eisdecke"].Dazu(new Transform3D(Basis.Identity, new Vector3(x, oben, 0)), Colors.White);
                 }
@@ -367,7 +401,8 @@ public sealed partial class Meereswelt
             }
             else
             {
-                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Back, zittern * 2f), ort), Colors.White);
+                var (lage, form) = ZapfenLage(r, f, ort);
+                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Back, zittern * 2f) * Basis.FromScale(form), lage), Colors.White);
                 if (f.Zustand == FallZustand.Zittert)
                 {
                     // Splitter rieseln
@@ -381,6 +416,14 @@ public sealed partial class Meereswelt
             // dunkler Schatten am Grund zeigt, wo es aufschlaegt; je naeher, desto dunkler und kleiner
             var nah = Mathf.Clamp(1f - ((f.Y - boden) / 9f), 0.2f, 1f);
             _scharen["schatten"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * ((f.Container ? 1.3f : 0.55f) * (1.4f - (nah * 0.5f)))), new Vector3(f.X, boden + 0.04f, 0.4f)), new Color(1, 1, 1, nah));
+        }
+        // kleine Zapfen rings um den, der faellt: dort ist das Eis duenn; sie bleiben an der Decke, wenn er abreisst
+        foreach (var (f, _) in _hingAmEis.Where(h => _abschnitt.Kulisse.Landschaft == "nordmeer" && h.Key.Sorte == "zapfen" && Sichtbar(r, h.Key.X)))
+        {
+            foreach (var (x, z, dick, lang) in KleineZapfen)
+            {
+                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Up, f.X + x) * Basis.FromScale(new Vector3(dick, lang, dick)), new Vector3(f.X + (x * (Mathf.Sin(f.X) < 0 ? -1f : 1f)), r.Eisdecke, 0.2f + z)), Colors.White);
+            }
         }
         foreach (var f in r.Eisfinger.Where(f => f.Laenge > 0.05f && Sichtbar(r, f.X)))
         {
@@ -441,11 +484,47 @@ public sealed partial class Meereswelt
                 Licht(new Vector3(x, y, 0.3f), Koederfarbe, 1.8f + puls, 0.25f + (0.25f * puls), ohneKern: true);
             }
         }
+        WellenZeigen(r, Mitte(r));
         foreach (var s in r.Soege.Where(s => s.Laenge > 0))
         {
             SogZeigen(r, s);
         }
     }
+
+    /// <summary>
+    /// Wasseroberflaeche im Sturm (ARK-108): eine Flaeche ueber das ganze Bild statt einzelner Boegen. Der Stoff bekommt die beiden Stellen, an denen es
+    /// zieht: von, bis und wie hoch sich die Wellen dort gerade auftuermen.
+    /// </summary>
+    private void WellenZeigen(Regeln r, float mitte)
+    {
+        if (!r.Soege.Any(s => s.Welle) && !_wellenDa)
+        {
+            return;
+        }
+        _wellenDa = true;
+        var nah = r.Soege.Where(s => s.Welle && !s.Weg && s.Laenge > 0).OrderBy(s => Mathf.Max(0f, Mathf.Max(s.Meter - mitte, mitte - s.Meter - s.Laenge))).Take(2).ToList();
+        for (var i = 0; i < 2; i++)
+        {
+            var s = i < nah.Count ? nah[i] : null;
+            // sie waechst und faellt weich, auch wenn der Sog schlagartig einsetzt
+            var ziel = s is null ? 0f : s.An ? 1f : s.Warnt ? 0.45f + (0.15f * Mathf.Sin(_zeit * 6f)) : 0.15f;
+            if (s is not null)
+            {
+                _wellenHoch[s] = _wellenHoch.TryGetValue(s, out var war) ? Mathf.Lerp(war, ziel, 1f - Mathf.Exp(-6f * Mathf.Clamp(_zeit - _wellenUhr, 0f, 0.2f))) : ziel;
+            }
+            _wellenStoff.SetShaderParameter(i == 0 ? "zug_a" : "zug_b", s is null ? Vector4.Zero : new Vector4(s.Meter, s.Meter + s.Laenge, _wellenHoch[s], 0f));
+        }
+        _wellenUhr = _zeit;
+        // dieselbe Wasserfarbe wie Dunst und Fernsicht, auch wenn der Spieler das Bild heller stellt
+        _wellenStoff.SetShaderParameter("wasser", new Vector3(_wasserFarbe.R, _wasserFarbe.G, _wasserFarbe.B));
+        // das Netz rueckt in ganzen Maschen mit, die Wellen haengen am Ort in der Welt
+        _scharen["welle"].Dazu(new Transform3D(Basis.Identity, new Vector3(Mathf.Round(mitte / 4f) * 4f, r.Eisdecke, 0f)), Colors.White);
+    }
+
+    private readonly Dictionary<Sog, float> _wellenHoch = [];
+    private ShaderMaterial _wellenStoff = null!;
+    private float _wellenUhr;
+    private bool _wellenDa;
 
     private void SogZeigen(Regeln r, Sog s)
     {
@@ -455,12 +534,7 @@ public sealed partial class Meereswelt
             {
                 return;
             }
-            // die Oberflaeche hebt sich, es rauscht; zieht sie, dann wandern Schaumstriche nach oben
-            var heben = s.An ? 1.4f : s.Warnt ? 0.4f + (0.3f * Mathf.Sin(_zeit * 6f)) : 0f;
-            for (var x = Mathf.Max(s.Meter, Mitte(r) - _halb - 4f); x < Mathf.Min(s.Meter + s.Laenge, Mitte(r) + _halb + 4f); x += 8f)
-            {
-                _scharen["welle"].Dazu(new Transform3D(Basis.FromScale(new Vector3(1f, 0.6f + heben, 1f)), new Vector3(x + (Mathf.Sin(_zeit + x) * 0.4f), r.Decke + 1.6f + (heben * 0.5f), -0.5f)), Colors.White);
-            }
+            // wo es zieht, tuermt sich die Oberflaeche auf und schaeumt (WellenZeigen); hier wandern die Schaumstriche nach oben
             for (var i = 0; i < (s.An ? 24 : 0); i++)
             {
                 var t = Mathf.PosMod((_zeit * 1.2f) + (i * 0.137f), 1f);

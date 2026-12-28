@@ -17,6 +17,8 @@ public sealed partial class Meereswelt
     {
         var (tag, land) = (!a.Nacht, a.Kulisse.Landschaft);
         var s = Stoff("grund");
+        // zuletzt: was Boot, Felsen und Eisdecke schon verdecken, rechnet der Grafikchip dann nicht noch einmal
+        s.RenderPriority = 1;
         s.SetShaderParameter("grund", Bild("grund"));
         s.SetShaderParameter("ferne", Bild("ferne_" + a.Kulisse.Ferne));
         s.SetShaderParameter("asche", land == "feuergrund" ? 1f : 0f);
@@ -37,6 +39,7 @@ public sealed partial class Meereswelt
             _ when name.StartsWith("st_", StringComparison.Ordinal) => "stein",
             "container" or "wrack" or "rohr" or "geruest" or "fass" or "rumpf" or "poller" => "metall",
             "eisfels" => "eis",
+            "eisdecke" => "eisdecke",
             _ => "",
         };
         if (art.Length == 0)
@@ -50,6 +53,7 @@ public sealed partial class Meereswelt
                 "stein" => (new Vector4(0, 1, 0, 0), 3.6f, 0.8f, 0.3f),
                 "metall" => (new Vector4(0, 0, 1, 0), 5f, 0.7f, 0.25f),
                 "eis" => (new Vector4(0, 0, 0, 1), 5f, 0.9f, 0.25f),
+                "eisdecke" => (new Vector4(0, 0, 0, 1), 8f, 0.7f, 0f),
                 _ => (new Vector4(1, 0, 0, 0), 6.5f, 1.2f, 0.4f),
             };
             _oberflaechen[art] = s = Stoff("kulisse");
@@ -58,6 +62,8 @@ public sealed partial class Meereswelt
             s.SetShaderParameter("breit", breit);
             s.SetShaderParameter("kraft", kraft);
             s.SetShaderParameter("fuss", fuss);
+            // die Stuecke der Eisdecke liegen aneinander: ihr Bild laeuft durch, alle anderen Stuecke beginnen je an einer anderen Stelle
+            s.SetShaderParameter("streuen", art == "eisdecke" ? 0f : 0.37f);
         }
         return s;
     }

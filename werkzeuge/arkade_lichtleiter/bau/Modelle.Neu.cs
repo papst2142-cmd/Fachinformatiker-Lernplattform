@@ -156,7 +156,7 @@ public static partial class Modelle
         var n = new Netz();
         var ringe = new List<Vector3[]>();
         var z = new Random(21);
-        foreach (var (y, r) in new[] { (0f, 0.4f), (1.2f, 1.6f), (3f, 2.4f), (5.5f, 3f), (8f, 3.3f), (11f, 3.5f) })
+        foreach (var (y, r) in new[] { (0f, 0.4f), (1.2f, 1.6f), (3f, 2.4f), (5.5f, 3f), (8f, 3.3f), (10f, 3.7f), (11.2f, 5f), (15f, 6f) })
         {
             var ring = new Vector3[9];
             for (var i = 0; i < ring.Length; i++)
@@ -185,23 +185,22 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Brechende Sturmwelle an der Oberflaeche: weisser Kamm, 8 m breit.</summary>
+    /// <summary>
+    /// Wasseroberflaeche im Sturm von unten (ARK-108): eine ebene, feine Flaeche von vor dem Bild bis an die Fernsicht. Wellen, Farbe und Schaum
+    /// macht der Stoff <c>welle.gdshader</c>; vorn, wo man die Wellen gross sieht, sind die Dreiecke kleiner.
+    /// </summary>
     private static Netz Welle()
     {
         var n = new Netz();
-        var ringe = new List<Vector3[]>();
-        for (var k = 0; k <= 8; k++)
+        n.Ort().Mit("#ffffff");
+        float[] tiefen = [22f, 14f, 10f, 7f, 5f, 3f, 1f, -1f, -3f, -5f, -7f, -9.5f, -12f, -15f, -18f, -22f, -26f, -31f, -37f, -43.2f];
+        for (var i = 0; i + 1 < tiefen.Length; i++)
         {
-            var x = (k - 4) * 1f;
-            var hoch = Mathf.Cos(x / 4f * Mathf.Pi / 2) * 1.2f;
-            ringe.Add([new(x, -0.2f, -1.2f), new(x, hoch, -0.6f), new(x + 0.4f, hoch + 0.2f, 0.2f), new(x + 0.6f, hoch - 0.4f, 0.9f), new(x, -0.2f, 1f)]);
-        }
-        for (var k = 0; k + 1 < ringe.Count; k++)
-        {
-            for (var i = 0; i + 1 < ringe[k].Length; i++)
+            var schritt = tiefen[i] > -12f ? 2f : 4f;
+            var weit = tiefen[i] > -12f ? 48f : 84f;
+            for (var x = -weit; x < weit; x += schritt)
             {
-                n.Mit(i >= 2 ? "#f4fbff" : "#9fc8d4", i >= 2 ? 0.2f : 0);
-                n.Viereck(ringe[k][i], ringe[k + 1][i], ringe[k + 1][i + 1], ringe[k][i + 1], new Vector3(ringe[k][0].X + 0.5f, -1, 0));
+                n.Viereck(new(x, 0, tiefen[i]), new(x + schritt, 0, tiefen[i]), new(x + schritt, 0, tiefen[i + 1]), new(x, 0, tiefen[i + 1]), new Vector3(x, 20, tiefen[i]));
             }
         }
         return n;
@@ -312,7 +311,7 @@ public static partial class Modelle
         var n = new Netz();
         var z = new Random(15);
         var ringe = new List<Vector3[]>();
-        foreach (var (y, r) in new[] { (0f, 1.2f), (1.5f, 3.2f), (4f, 4.6f), (7f, 5f), (10f, 5.2f), (12.6f, 5.6f), (14f, 4.8f) })
+        foreach (var (y, r) in new[] { (0f, 1.2f), (1.5f, 3.2f), (4f, 4.6f), (7f, 5f), (10f, 5.2f), (11.6f, 5.6f), (13f, 6.8f), (18f, 7.5f) })
         {
             var ring = new Vector3[12];
             for (var i = 0; i < ring.Length; i++)
@@ -492,18 +491,59 @@ public static partial class Modelle
 
     // ---------- Kulisse ----------
 
-    /// <summary>Eisdecke ueber dem Nordmeer: 20 m breite, unregelmaessige Platte mit Schollen nach unten, Ursprung an der Unterseite.</summary>
+    /// <summary>
+    /// Eisdecke ueber dem Nordmeer von unten gesehen (ARK-108): ein Stueck von 40 m Breite, das links und rechts nahtlos an das naechste passt. Sie
+    /// reicht von vor dem Bild bis an die Fernsicht; Buckel und Presseisruecken werden nach hinten tiefer, so endet sie nie in einer geraden Kante.
+    /// Ursprung = Unterkante am Kabel: dort liegt die Decke nie hoeher, alles, was am Eis haengt, steckt darin. Duennes Eis laesst Licht durch.
+    /// </summary>
     private static Netz Eisdecke()
     {
-        var n = new Netz();
+        const float breit = 40f;
+        const int spalten = 16;
+        float[] tiefen = [22f, 14f, 9f, 6f, 3.5f, 1.5f, -0.5f, -2.5f, -5f, -7.5f, -10.5f, -13.5f, -17f, -21f, -25.5f, -30.5f, -36f, -43.2f];
         var z = new Random(31);
-        n.Mit("#d8ecf8").Ort(0, 0.6f, -6f).Kasten(20.2f, 1.2f, 30f);
-        n.Mit(EisBlau);
-        for (var i = 0; i < 16; i++)
+        var ecken = new Vector3[tiefen.Length, spalten + 1];
+        for (var i = 0; i < tiefen.Length; i++)
         {
-            n.Ort((z.NextSingle() - 0.5f) * 20f, 0.1f, -14f + (z.NextSingle() * 16f), gx: 0.8f + (z.NextSingle() * 1.6f), gy: 0.35f + (z.NextSingle() * 0.5f), gz: 1f).Kugel(1f, 0, 0.3f, i);
+            for (var k = 0; k < spalten; k++)
+            {
+                var rand = i == 0 || i == tiefen.Length - 1;
+                var x = ((k + (i % 2 * 0.5f) + ((z.NextSingle() - 0.5f) * 0.5f)) * breit / spalten) - (breit / 2);
+                var t = tiefen[i] + (rand ? 0f : (z.NextSingle() - 0.5f) * 0.4f * (tiefen[i - 1] - tiefen[i]));
+                ecken[i, k] = new Vector3(x, Hoehe(x, t) - (z.NextSingle() * 0.25f * Kraft(t)), t);
+            }
+            ecken[i, spalten] = ecken[i, 0] + new Vector3(breit, 0, 0);
         }
+        var n = new Netz();
+        n.Ort().Mit(Eis);
+        for (var i = 0; i + 1 < tiefen.Length; i++)
+        {
+            for (var k = 0; k < spalten; k++)
+            {
+                var (a, b, c, d) = (ecken[i, k], ecken[i, k + 1], ecken[i + 1, k + 1], ecken[i + 1, k]);
+                var innen = ((a + b + c + d) / 4f) + (Vector3.Up * 20f);
+                n.Viereck(a, b, c, d, innen);
+            }
+        }
+        var (duenn, dick) = (Color.FromHtml("#d6f0fb"), Color.FromHtml("#6fa9c8"));
+        n.Bunt(0, p =>
+        {
+            var dicke = Mathf.Clamp(-p.Y / (1.6f * Kraft(p.Z)), 0f, 1f);
+            return (duenn.Lerp(dick, dicke), 0.3f * (1f - dicke));
+        });
         return n;
+
+        // wie weit die Decke dort hoechstens herabreicht: vorn und am Kabel flach, damit nichts vor dem Boot haengt
+        static float Kraft(float t) => t > 0 ? 0.28f : 0.28f + (1.15f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp((-t - 2f) / 16f, 0f, 1f)));
+
+        // Presseisruecken laufen schraeg durch die Decke, dazwischen flache Buckel; nur ganze Wellen auf 40 m, sonst passt das Nachbarstueck nicht
+        static float Hoehe(float x, float t)
+        {
+            var w = Mathf.Tau * x / breit;
+            var ruecken = Mathf.Pow(1f - Mathf.Abs(Mathf.Sin(w + (t * 0.16f) + (0.7f * Mathf.Sin(2f * w)))), 3f) + (0.8f * Mathf.Pow(1f - Mathf.Abs(Mathf.Sin((1.5f * w) - (t * 0.11f) + 1f + (0.5f * Mathf.Sin(w)))), 3f));
+            var buckel = 0.25f + (0.25f * Mathf.Sin((3f * w) + (t * 0.5f)));
+            return -Kraft(t) * (buckel + ruecken);
+        }
     }
 
     private static Netz Lavastein()
