@@ -565,7 +565,9 @@ public sealed partial class Neustart
                 };
                 if (Kontext.Touch)
                 {
-                    wege.Add(("Knopf Aktion", Womit.Finger, an => Finger(_anzeige.Ort(ArkadeBelegung.Handeln), an)));
+                    // nach der Aktion ist der Knopf weg: losgelassen wird dort, wo gedrueckt wurde
+                    var gedrueckt = Vector2.Zero;
+                    wege.Add(("Knopf Aktion", Womit.Finger, an => Finger(gedrueckt = an ? _anzeige.Ort(ArkadeBelegung.Handeln) : gedrueckt, an)));
                     wege.Add(("linker Stick nach unten", Womit.Finger, an =>
                     {
                         var (mitte, r) = _anzeige.StickOrt(false);
