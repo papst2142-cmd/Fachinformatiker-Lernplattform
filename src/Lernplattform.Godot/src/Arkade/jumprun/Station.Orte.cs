@@ -132,8 +132,10 @@ internal sealed partial class Station
                 Teil("Platform_DarkPlates", x, b.Y - 0.03f, -4, breite: breit / 4);
             }
         }
-        Unter((b.Von + b.Bis) / 2);
+        // jede Stirnseite im Licht des Ortes, in dem sie steht
+        Unter(b.Von + 0.1f);
         Quader(new(b.Von, b.Y - 8, -2), new(b.Von + 0.02f, b.Y - 0.01f, 2), new("232c42"));
+        Unter(b.Bis - 0.1f);
         Quader(new(b.Bis - 0.02f, b.Y - 8, -2), new(b.Bis, b.Y - 0.01f, 2), new("232c42"));
         Schnitt(b);
         Leiste(new(b.Von, b.Y - 0.13f, 1.98f), new(b.Bis, b.Y - 0.01f, 2.06f));

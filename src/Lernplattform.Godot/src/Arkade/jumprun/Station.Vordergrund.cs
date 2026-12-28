@@ -32,7 +32,7 @@ internal sealed partial class Station
                 bool Darunter(float y) => y < b.Y - 0.1f && y > b.Y - VornFrei;
                 var ort = Unter((von + bis) / 2);
                 // im Kernraum gehoert das ganze Bild dem Kampf
-                var frei = ort.Art != "kern" && !level.Boeden.Any(u => (Nah(u.Von, u.Bis) || (u.Y < b.Y - 2 && u.Bis > von - VornSicht && u.Von < bis + VornSicht)) && Darunter(u.Y)) && !level.Platten.Any(p => Nah(p.X - (p.Breite / 2), p.X + (p.Breite / 2)) && Darunter(p.Y))
+                var frei = ort.Art != "kern" && !level.Boeden.Any(u => (Nah(u.Von, u.Bis) || (u.Y < b.Y - 1 && u.Bis > von - VornSicht && u.Von < bis + VornSicht)) && Darunter(u.Y)) && !level.Platten.Any(p => Nah(p.X - (p.Breite / 2), p.X + (p.Breite / 2)) && Darunter(p.Y))
                     && !level.Bahnen.Any(p => Nah(Math.Min(p.X, p.X + p.Dx) - (p.Breite / 2), Math.Max(p.X, p.X + p.Dx) + (p.Breite / 2)) && Darunter(Math.Min(p.Y, p.Y + p.Dy)));
                 if (frei)
                 {
