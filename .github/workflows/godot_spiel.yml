@@ -619,7 +619,8 @@ jobs:
           "$bt/aapt2" dump badging "$a" > "$RUNNER_TEMP/badging.txt"
           grep -E "^package:|application-label:|launchable-activity|sdkVersion|targetSdk" "$RUNNER_TEMP/badging.txt"
           grep -q "^package: name='io.github.papst2142cmd.lernplattform.probe'" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: falsche Kennung"; exit 1; }
-          grep -q "^launchable-activity:" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: kein Symbol in der App-Liste"; exit 1; }
+          # Meldung GU-122: Godot 4.8 setzt LAUNCHER an ein activity-alias, badging zeigt dafuer kein launchable-activity
+          bash werkzeuge/godot/apk_symbol.sh "$a"
           # Versionscode wie preset_programm.py (Stufe x 1 000 000 + Haupt x 10 000 + Neben x 100 + Fix aus Directory.Build.props)
           code=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/godot'); import preset_programm as p; print(p.version('Directory.Build.props', 0)[0])")
           grep -q "versionCode='$code'" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: versionCode ungleich $code"; exit 1; }
