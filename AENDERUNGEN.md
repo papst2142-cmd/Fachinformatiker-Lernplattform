@@ -4,7 +4,7 @@
 Große Umstellung: Lernplattform und Spiel sind jetzt ein einziges Programm.
 
 - Unter Windows, Linux und Android gibt es nur noch ein Programm: Lernen, Prüfungen und das Spiel laufen im selben Fenster. Die Seiten sehen aus wie bisher (gleiche Reihenfolge, Texte, Farben, Hell und Dunkel, schmaler Aufbau am Handy). Wo ein Baustein jetzt etwas anders aussieht, etwa ein Regler oder eine Bildlaufleiste, ist das gewollt.
-- Der Wechsel zwischen Lernen und Stadt geht schneller, weil kein zweites Programm mehr startet.
+- Der Wechsel zwischen Lernen und Stadt geht schneller, weil kein zweites Programm mehr startet. Beim Wechsel in die Stadt erscheint das Startbild sofort, ohne kurz die Lernseite zu zeigen.
 - Am Mac bleibt es bei dieser Version noch beim bisherigen Aufbau.
 - Spiel: das Spiel-Handy öffnet und schließt schneller, die runden Knöpfe und die Sticks kosten weniger Grafikleistung, Ortsschilder stimmen nach einer Zugfahrt.
 - Ein seltener Fehler beim Aufbau der Stadt (fehlende Häuser oder ein Absturz) ist an der Ursache behoben.

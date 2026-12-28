@@ -17,8 +17,11 @@
 #     sichtbar=nein" (Haupt.Leisten.cs liest WindowInsets am Geraet), "fokus" nach Benachrichtigungen und Hintergrund in Runde 1,
 #   - (GU-45cp Frage 2 a, Nico P12-863) die Ladefolge stimmt: in Runde 2 jede Sekunde ein Bild, vor "LADEFOLGE menue_gezeichnet"
 #     nur das Startbild und keine Eingabe frei (werkzeuge/godot/ladefolge.py, Beginn = Zeile "LADEFOLGE spiel_start").
+#   - (A 1.68.0, EE-W43) schon das erste gezeichnete Bild jeder Stadt das Startbild zeigt: Zeile "LADEFOLGE erstes_bild startbild=ja"
+#     je Runde (Haupt.StartbildVorab; Lauf 52392300456 Bild ladefolge_001 zeigte noch die helle Lern-Seite).
 # Gegenproben (je ein eigener Start nach der Probe, gleiche Pruefung): "--leisten-gegenprobe" (1 Runde, Fenstermodus) muss
-# "sichtbar=ja" melden; "--ladefolge-alt" (2 Runden, alter Weg bis A 1.58.3) muss in der Bildfolge rot sein.
+# "sichtbar=ja" melden; "--ladefolge-alt" (2 Runden, alter Weg bis A 1.58.3) muss in der Bildfolge rot sein, mit "--startbild-spaet"
+# (Startbild erst im zweiten Bild) muss dieselbe Gegenprobe je Runde "erstes_bild startbild=nein" melden.
 # Speicher je Runde (dumpsys meminfo) und Bilder (start.png, stadt_<r>.png, ende.png, leisten_*.png, ladefolge*/) nur als Beleg.
 #   programm_emulator.sh <apk> <paketname> <ausgabeordner> <runden>
 set -uo pipefail
@@ -158,15 +161,17 @@ weg=$(cat "$aus/weg.txt")
 adb exec-out screencap -p > "$aus/ende.png" || true
 adb logcat -d > "$aus/logcat.txt" 2>/dev/null
 echo "== Zeilen der Probe"
-grep -aE "STARTSZENE|LERNPROBE stadt|STADT im_prozess|GRAFIKWEG|BAU |LERNPROGRAMM|LADEFOLGE (spiel_start|menue_gezeichnet|zustand=fertig)|LEISTEN|STADT_FEHLER" "$aus/godot_strom.txt" | cut -c1-400
+grep -aE "STARTSZENE|LERNPROBE stadt|STADT im_prozess|GRAFIKWEG|BAU |LERNPROGRAMM|LADEFOLGE (spiel_start|erstes_bild|menue_gezeichnet|zustand=fertig)|LEISTEN|STADT_FEHLER" "$aus/godot_strom.txt" | cut -c1-400
 echo "== Ladefolge (P12-863 Punkt 2, GU-45cp Frage 2 a): Runde 2, Bilder ladefolge/ladefolge_*.png"
 python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge" "$aus/ladefolge/protokoll.txt" | tee "$aus/ladefolge/urteil.txt"
 python3 -I werkzeuge/godot/ladefolge.py --vorschau "$aus/ladefolge" > "$aus/ladefolge/vorschau.txt" || true
 echo "== Gegenprobe Systemleisten (--leisten-gegenprobe, 1 Runde)"
 lauf leisten_gegenprobe 1 ",--leisten-gegenprobe" 0 0
 grep -aE "LEISTEN" "$aus/godot_strom_leisten_gegenprobe.txt" | cut -c1-300
-echo "== Gegenprobe Ladefolge (--ladefolge-alt, 2 Runden, Bilder in Runde 2)"
-lauf ladefolge_gegenprobe 2 ",--ladefolge-alt" 2 0
+echo "== Gegenprobe Ladefolge (--ladefolge-alt und --startbild-spaet, 2 Runden, Bilder in Runde 2)"
+# A 1.68.0 (EE-W43): dieselbe Gegenprobe legt das Startbild erst im zweiten Bild an (--startbild-spaet, Weg bis A 1.68.0, wenn die
+# Stadt nach dem Logik-Schritt eines Bilds dazukam): die Zeile "LADEFOLGE erstes_bild" muss dort startbild=nein melden
+lauf ladefolge_gegenprobe 2 ",--ladefolge-alt,--startbild-spaet" 2 0
 python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge_ladefolge_gegenprobe" "$aus/ladefolge_ladefolge_gegenprobe/protokoll.txt" --gegenprobe | tee "$aus/ladefolge_ladefolge_gegenprobe/urteil.txt"
 echo "== Speicher"; cat "$aus/speicher.txt" 2>/dev/null
 echo "== Fehler (Auszug)"; grep -aE " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|Fatal signal|UnsatisfiedLink|Assertion" "$aus/logcat.txt" | head -40 | cut -c1-300
@@ -217,8 +222,19 @@ folge_ok = "ERGEBNIS: gruen" in lesen("ladefolge/urteil.txt")
 folge_gegen_ok = "GEGENPROBE: rot wie erwartet" in lesen("ladefolge_ladefolge_gegenprobe/urteil.txt")
 print(f"Ladefolge (vor dem Menue nur Startbild, keine Eingabe): {'ok' if folge_ok else 'ROT'}; "
       f"Gegenprobe alter Weg: {'ok (rot wie erwartet)' if folge_gegen_ok else 'ROT'}")
+# A 1.68.0 (EE-W43, Lauf 52392300456 Bild ladefolge_001): schon im ersten gezeichneten Bild jeder Stadt steht das Startbild
+# (Haupt.StartbildVorab); die Bildfolge oben trifft dieses eine Bild nur zufaellig, die Zeile prueft es in jeder Runde
+def erstes(text, gegen):
+    zeilen = re.findall(r"LADEFOLGE erstes_bild startbild=(ja|nein) uhr=\S+ runde=(\d+)( gegenprobe=ja)?", text)
+    return {int(r): b for b, r, g in zeilen if bool(g) == gegen}
+eb = erstes(t, False)
+erstes_ok = sorted(eb) == list(range(1, n + 1)) and all(b == "ja" for b in eb.values())
+eg = erstes(lesen("godot_strom_ladefolge_gegenprobe.txt"), True)
+erstes_gegen_ok = sorted(eg) == [1, 2] and all(b == "nein" for b in eg.values())
+print(f"Erstes Bild je Stadt mit Startbild: {dict(sorted(eb.items())) or '-'} -> {'ok' if erstes_ok else 'ROT'}; "
+      f"Gegenprobe Startbild spaet: {dict(sorted(eg.items())) or '-'} -> {'ok (nein wie erwartet)' if erstes_gegen_ok else 'ROT'}")
 ok = (runden_ok and fertig_ok and bool(bau) and set(bau) == {"release"} and update_ok
-      and leisten_ok and gegen_ok and folge_ok and folge_gegen_ok)
+      and leisten_ok and gegen_ok and folge_ok and folge_gegen_ok and erstes_ok and erstes_gegen_ok)
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY
