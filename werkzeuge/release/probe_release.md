@@ -6,6 +6,7 @@ Große Umstellung: Lernplattform und Spiel sind jetzt ein einziges Programm.
 - Spiel: das Spiel-Handy öffnet und schließt schneller, die runden Knöpfe und die Sticks kosten weniger Grafikleistung, Ortsschilder stimmen nach einer Zugfahrt.
 - Ein seltener Fehler beim Aufbau der Stadt (fehlende Häuser oder ein Absturz) ist an der Ursache behoben.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“; am Handy kommt das neue Paket mit demselben Schlüssel.
 
 ### Herunterladen
 
