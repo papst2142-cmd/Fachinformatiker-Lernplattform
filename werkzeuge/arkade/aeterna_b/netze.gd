@@ -79,8 +79,10 @@ static func _knapp(arr: Array, idx: PackedInt32Array, kanaele: int) -> Array:
 			liste.append(i)
 		i2.append(neu[i])
 	var aus := arr.duplicate()
-	for feld in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV2]:
+	for feld in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
 		var alt = arr[feld]
+		if alt == null:
+			continue
 		var f = alt.duplicate()
 		f.resize(liste.size())
 		for j in liste.size():

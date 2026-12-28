@@ -504,7 +504,7 @@ public sealed partial class DrGeschosse : Node3D
             _bild.Add((0, new Teilchen
             {
                 Art = Weich.Balken,
-                Ort = _sim.Karte.Stand(w.OrtVor.Lerp(w.Ort, anteil), 1.9f + (w.Daten.Radius * 0.6f)),
+                Ort = _sim.Karte.Stand(w.Lage(Mathf.Lerp(w.MeterVor, w.Meter, anteil)).Ort, 1.9f + (w.Daten.Radius * 0.6f)),
                 Von = 1.25f,
                 Los = leben,
                 Farbe = w.VergiftetBis > _sim.Zeit ? new Color(0.35f, 0.85f, 0.15f) : new Color(0.9f, 0.16f, 0.12f),

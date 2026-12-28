@@ -1,4 +1,4 @@
-# Die 17 Wesen der Schatten-Welt mit Einzelheiten (AE-61 Punkt 11). Masse wie bisher (Grundriss-Pruefungen),
+# 14 der 17 Wesen der Schatten-Welt (Schatten-Echse, Laeufer und Schleicher kommen mit ihrer Bewegung aus Blender: wesen.py) mit Einzelheiten (AE-61 Punkt 11). Masse wie bisher (Grundriss-Pruefungen),
 # alles in einem Netz je Wesen: kein zusaetzlicher Zeichenaufruf. Blick nach -z, Boden y = 0.
 class_name Wesen
 extends RefCounted
@@ -13,11 +13,8 @@ const STAHL := Color(0.24, 0.22, 0.46)
 static func baue(b: Bau, t: Transform3D, art: String, schritt: float) -> void:
 	b.verlauf = 0.16
 	match art:
-		"schatten": _schatten(b, t, schritt)
-		"laeufer": _laeufer(b, t, schritt)
 		"schwinge": _schwinge(b, t, schritt)
 		"schwarm": _schwarm(b, t, schritt)
-		"schleicher": _schleicher(b, t, schritt)
 		"golem": _golem(b, t, schritt)
 		"irrgeist": _irrgeist(b, t, schritt)
 		"netzweber": _netzweber(b, t, schritt)
@@ -59,56 +56,6 @@ static func _bein(b: Bau, t: Transform3D, pkt: Array, rad: Array, haut: Color, k
 	Form.keil(b, t, Vector3(f.x, 0.0, f.z - r * 0.8), Vector2(r * 3.0, r * 4.4), Vector2(r * 1.8, r * 2.4), r * 1.3, haut.darkened(0.15))
 	if kralle > 0.0:
 		Form.krallen(b, t, Vector3(f.x, r * 0.5, f.z - r * 2.6), Vector3(0, -r * 0.35, -kralle), Vector3(r * 1.1, 0, 0), r * 0.42, HORN)
-
-static func _schatten(b: Bau, t: Transform3D, schritt: float) -> void:
-	var haut := Color(0.17, 0.12, 0.27)
-	var y := 0.4
-	# Rumpf mit Brust, Bauch heller, Hals
-	Form.rohr(b, t, [Vector3(0, y + 0.1, -0.72), Vector3(0, y + 0.03, -0.4), Vector3(0, y, 0.05), Vector3(0, y + 0.02, 0.5), Vector3(0, y, 0.78)], [0.17, 0.29, 0.33, 0.27, 0.17], haut, 8)
-	Form.rohr(b, t, [Vector3(0, y - 0.13, -0.6), Vector3(0, y - 0.2, 0.0), Vector3(0, y - 0.12, 0.6)], [0.12, 0.2, 0.1], haut.lightened(0.18), 6)
-	_echsenkopf(b, t, Vector3(0, y + 0.17, -0.72), Vector3(0.2, 0.15, 0.3), haut.lightened(0.04), 0.1)
-	for s: float in [-1.0, 1.0]:
-		for vorn in [true, false]:
-			var z := -0.42 if vorn else 0.42
-			var ph := schritt + (0.0 if (vorn == (s > 0)) else PI)
-			_bein(b, t, [Vector3(0.22 * s, y + 0.04, z), Vector3(0.5 * s, y * 0.8 + 0.08 * sin(ph), z - 0.18 * cos(ph)), Vector3(0.52 * s, 0.05, z + 0.05 - 0.28 * cos(ph))], [0.12, 0.075, 0.05], haut)
-			Form.kugel(b, t, Vector3(0.27 * s, y + 0.07, z), Vector3(0.12, 0.13, 0.17), haut.lightened(0.06), Basis.IDENTITY, 3, 6)
-	var sw := [Vector3(0, y, 0.72)]
-	for i in 4:
-		sw.append(Vector3(0.18 * sin(schritt + i), y - 0.075 * (i + 1), 0.72 + 0.38 * (i + 1)))
-	Form.rohr(b, t, sw, [0.18, 0.14, 0.1, 0.06, 0.0], haut, 6)
-	# Kamm: grosse Glutstacheln mit Schuppenplatte am Fuss, bis auf den Schwanz
-	for i in 8:
-		var z2 := -0.72 + i * 0.25
-		var hh := y + 0.29 - absf(z2 + 0.05) * 0.14
-		Form.keil(b, t, Vector3(0, hh - 0.05, z2), Vector2(0.17, 0.2), Vector2(0.06, 0.08), 0.08, haut.lightened(0.14))
-		Form.dorn(b, t, Vector3(0, hh, z2), Vector3(0, 0.24 - i * 0.016, 0.14), 0.06, GLUT, 4, 2.2)
-	for s: float in [-1.0, 1.0]:
-		for i in 3:
-			Form.kasten(b, t, Vector3(0.315 * s, y + 0.06, -0.12 + i * 0.16), Vector3(0.02, 0.16, 0.035), GLUT, Form.rx(0.5) * Form.rz(0.25 * s), 2.0)
-
-static func _laeufer(b: Bau, t: Transform3D, schritt: float) -> void:
-	var haut := Color(0.21, 0.15, 0.32)
-	Form.rohr(b, t, [Vector3(0, 0.98, 0.55), Vector3(0, 1.0, 0.3), Vector3(0, 1.08, -0.05), Vector3(0, 1.17, -0.38), Vector3(0, 1.38, -0.6), Vector3(0, 1.58, -0.72)], [0.13, 0.23, 0.27, 0.2, 0.12, 0.1], haut, 7)
-	Form.rohr(b, t, [Vector3(0, 0.86, 0.3), Vector3(0, 0.9, -0.1), Vector3(0, 1.05, -0.42), Vector3(0, 1.32, -0.68)], [0.1, 0.17, 0.12, 0.05], haut.lightened(0.2), 5)
-	_echsenkopf(b, t, Vector3(0, 1.62, -0.68), Vector3(0.13, 0.12, 0.22), haut.lightened(0.04), -0.05)
-	for s: float in [-1.0, 1.0]:
-		var ph := schritt + (0.0 if s > 0 else PI)
-		Form.kugel(b, t, Vector3(0.18 * s, 0.93, 0.12), Vector3(0.13, 0.22, 0.2), haut.lightened(0.05), Basis.IDENTITY, 3, 6)
-		_bein(b, t, [Vector3(0.18 * s, 0.98, 0.1), Vector3(0.2 * s, 0.62, -0.18 + 0.15 * sin(ph)), Vector3(0.2 * s, 0.27, 0.12 + 0.1 * sin(ph)), Vector3(0.2 * s, 0.05, -0.08 + 0.22 * sin(ph))], [0.14, 0.085, 0.05, 0.045], haut, 0.11)
-		Form.rohr(b, t, [Vector3(0.15 * s, 1.16, -0.36), Vector3(0.23 * s, 0.98, -0.34), Vector3(0.2 * s, 0.9, -0.52)], [0.055, 0.04, 0.03], haut, 4)
-		Form.krallen(b, t, Vector3(0.2 * s, 0.9, -0.52), Vector3(0, -0.05, -0.1), Vector3(0.03, 0, 0), 0.016, HORN)
-		# Glutstreifen an der Flanke
-		for i in 3:
-			Form.kasten(b, t, Vector3(0.245 * s, 1.09 - i * 0.012, -0.16 + i * 0.15), Vector3(0.025, 0.17, 0.03), GLUT, Form.rx(0.55) * Form.rz(0.2 * s), 2.0)
-	var sw := [Vector3(0, 0.99, 0.5)]
-	for i in 5:
-		sw.append(Vector3(0.12 * sin(schritt + i), 1.02 + 0.045 * i, 0.5 + 0.34 * (i + 1)))
-	Form.rohr(b, t, sw, [0.14, 0.11, 0.08, 0.055, 0.03, 0.0], haut, 5)
-	# Federkamm vom Nacken bis zum Schwanz
-	for i in 7:
-		var q: Array = [[1.66, -0.6, 0.24], [1.5, -0.55, 0.26], [1.36, -0.36, 0.26], [1.34, -0.1, 0.24], [1.28, 0.14, 0.2], [1.2, 0.38, 0.17], [1.12, 0.66, 0.14]][i]
-		Form.platte(b, Form.lage(t, Vector3(0, q[0] - 0.06, q[1]), Form.ry(-PI / 2)), [Vector2(-0.05, 0), Vector2(0.06, 0), Vector2(0.16, q[2]), Vector2(0.02, q[2] * 0.6)], 0.03, GLUT, null, 1.8)
 
 static func _schwinge(b: Bau, t: Transform3D, schritt: float) -> void:
 	var haut := Color(0.21, 0.14, 0.33)
@@ -175,38 +122,6 @@ static func _schwarm(b: Bau, t: Transform3D, schritt: float) -> void:
 			b.dreieck(fm + o + tt.basis * Vector3(0.03, 0, 0), fm + o + tt.basis * Vector3(-0.02, 0, 0.03), fm + o + tt.basis * Vector3(-0.02, 0, -0.03), GLUT, 4.0)
 			Form.dorn(b, tt, Vector3(0.015 * s, 0.04, -0.14), Vector3(0.06 * s, 0.07, -0.08), 0.008, koerper.lightened(0.3), 3)
 			Form.kasten(b, tt, Vector3(0.025 * s, 0.025, -0.15), Vector3.ONE * 0.022, GLUT, Basis.IDENTITY, 6.0)
-
-static func _schleicher(b: Bau, t: Transform3D, schritt: float) -> void:
-	var haut := Color(0.55, 1.0, 0.75) if Figuren.alte_farben else Figuren.SCHLEICHER_HAUT
-	var pkt := [Vector3(0.28 * sin(schritt - 0.8), 0.1, 1.95)]
-	var rad := [0.0]
-	for i in 12:
-		pkt.append(Vector3(0.28 * sin(schritt + i * 0.66), 0.18 + (0.0 if i < 8 else (i - 7) * 0.14), 1.7 - i * 0.26))
-		rad.append(0.1 + i * 0.0145)
-	Form.rohr(b, t, pkt, rad, haut, 6)
-	# Schuppenbaender und Rueckenkamm
-	for i in range(1, 11):
-		var p: Vector3 = pkt[i]
-		var d: Vector3 = (pkt[i + 1] - pkt[i - 1]).normalized()
-		var r: float = rad[i]
-		Form.rohr(b, t, [p - d * 0.03, p + d * 0.03], [r * 1.12, r * 1.12], haut.lightened(0.22), 6)
-		Form.dorn(b, t, p + Vector3(0, r * 0.9, 0), Vector3(0, 0.13, 0.1), 0.035, GLUT, 3, 1.5)
-	var kopf := Transform3D(t.basis, t * pkt[12])
-	Form.kugel(b, kopf, Vector3(0, 0.08, -0.13), Vector3(0.18, 0.11, 0.24), haut, Basis.IDENTITY, 4, 7)
-	Form.keil(b, kopf, Vector3(0, 0.02, -0.36), Vector2(0.2, 0.2), Vector2(0.13, 0.14), 0.1, haut.lightened(0.08))
-	for s: float in [-1.0, 1.0]:
-		# Haube mit Rippen
-		var a := Vector3(0.05 * s, 0.1, 0.02)
-		var h := [Vector3(0.14 * s, 0.4, 0.08), Vector3(0.4 * s, 0.3, 0.12), Vector3(0.44 * s, 0.02, 0.18), Vector3(0.26 * s, -0.22, 0.2), Vector3(0.06 * s, -0.2, 0.1)]
-		for i in 4:
-			b.dreieck(kopf * a, kopf * h[i], kopf * h[i + 1], haut.darkened(0.12 + 0.1 * (i % 2)), 0.3)
-		for i in 3:
-			Form.rohr(b, kopf, [a, h[i + 1] * 1.02], [0.02, 0.0], haut.lightened(0.25), 3)
-		Form.dorn(b, kopf, Vector3(0.05 * s, 0.03, -0.42), Vector3(0, -0.13, 0.03), 0.018, Color(0.9, 0.86, 1.0), 3)
-	Form.rohr(b, kopf, [Vector3(0, 0.02, -0.44), Vector3(0, 0.0, -0.58)], [0.012, 0.01], GLUT, 3, 1.0)
-	for s: float in [-1.0, 1.0]:
-		Form.dorn(b, kopf, Vector3(0, 0.0, -0.58), Vector3(0.05 * s, -0.01, -0.08), 0.01, GLUT, 3, 1.0)
-	_augen(b, kopf, Vector3(0, 0.15, -0.28), 0.09, 0.04, haut)
 
 static func _golem(b: Bau, t: Transform3D, schritt: float) -> void:
 	var stein := Color(0.29, 0.27, 0.43)

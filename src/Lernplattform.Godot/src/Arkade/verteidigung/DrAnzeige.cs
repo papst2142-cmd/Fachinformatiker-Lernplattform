@@ -509,7 +509,7 @@ public sealed partial class DrAnzeige : Node
     {
         if (!_haut.TryGetValue(art, out var m))
         {
-            _haut[art] = m = DrBild.Shader(W.Wesen[art].Unsichtbar ? "getarnt" : "wesen");
+            _haut[art] = m = DrBild.Haut(art, W.Wesen[art].Unsichtbar);
         }
         return m;
     }

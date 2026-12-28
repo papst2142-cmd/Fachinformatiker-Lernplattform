@@ -297,25 +297,28 @@
   "dreiecke": 22215
  },
  "wesen_laeufer": {
-  "dreiecke": 623
+  "dreiecke": 623,
+  "umlauf": 1.6
  },
  "wesen_laeufer_fern": {
-  "dreiecke": 309
+  "dreiecke": 307
  },
  "wesen_laeufer_grob": {
-  "dreiecke": 309
+  "dreiecke": 307
  },
  "wesen_schatten": {
-  "dreiecke": 712
+  "dreiecke": 712,
+  "umlauf": 0.95
  },
  "wesen_schatten_fern": {
-  "dreiecke": 242
+  "dreiecke": 226
  },
  "wesen_schatten_grob": {
-  "dreiecke": 242
+  "dreiecke": 226
  },
  "wesen_schleicher": {
-  "dreiecke": 430
+  "dreiecke": 430,
+  "umlauf": 2.47519421191923
  },
  "wesen_schleicher_fern": {
   "dreiecke": 188

@@ -12,6 +12,7 @@ Nach Nicos eigenem Liedtext "Die Drachen".
 
 ## Selbst gebaut
 - modelle.res, karte_*.json, maske_*.png, modelle.json: aus Grundformen in GDScript gebaut (werkzeuge/arkade/aeterna_b/), gebacken mit backen.sh.
+- drache_*.glb, bewegung_*.res und die Wesen in modelle.res: in Blender selbst gebaut und bewegt (werkzeuge/arkade/aeterna_b/drache.py und wesen.py), keine fremden Vorlagen.
 - shader/: eigene Shader.
 - weltkarte.json und das Netz der Insel in modelle.res: die Insel der Missionskarte, gebaut mit weltkarte.gd (gleiche Werkzeuge).
 - symbole.png, symbole.json: selbst gezeichnet mit symbole.py, keine fremden Vorlagen.

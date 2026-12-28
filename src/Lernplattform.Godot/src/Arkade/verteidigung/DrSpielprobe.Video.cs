@@ -160,7 +160,30 @@ public sealed partial class DrSpielprobe
         foreach (var was in arten)
         {
             var drache = was == "drache";
-            await Herstellen(Lagen().First(l => l.Name == (drache ? "Sockel frei" : "Mitten im Kampf")));
+            if (drache)
+            {
+                await Herstellen(Lagen().First(l => l.Name == "Sockel frei"));
+            }
+            else
+            {
+                // der Wachposten macht den Schleicher sichtbar
+                var mission = _s.Werte.Wesen[was].Unsichtbar ? "wilds_2" : "wilds_1";
+                _s.Starten(mission, _s.Werte.Missionen[mission].Drachen[0]);
+                if (_s.Werte.Wesen[was].Unsichtbar)
+                {
+                    _s.Sim!.Bauen(8, "wache");
+                }
+                _s.Sim!.WelleRufen();
+                while (!_s.Sim.Wesen.Any(w => w.Art == was && w.Meter > 8))
+                {
+                    _s.Sim.Schritt();
+                    _s.Sim.Ereignisse.Clear();
+                    if (_s.Sim.Zeit > 60)
+                    {
+                        throw new InvalidOperationException($"{was} kommt in Welle 1 von {mission} nicht frei auf den Weg");
+                    }
+                }
+            }
             _s.Anzeige.Visible = false;
             var s = _s.Sim!;
             var weg = s.Karte.Wege[0];
@@ -175,19 +198,23 @@ public sealed partial class DrSpielprobe
             kamera.MakeCurrent();
             DrWesen? wer = null;
             var ort = Vector3.Zero;
-            var bilder = drache ? 1080 : 480;
+            var bilder = drache ? 1080 : 660;
             for (var i = 0; i < bilder; i++)
             {
                 if (!drache && wer is not { Da: true })
                 {
-                    // eines, das gerade frei auf dem Weg laeuft: weder im Felsentor noch schon am Obelisken
-                    wer = s.Wesen.Where(w => w.Art == was && w.Meter > 10).MinBy(w => w.Meter);
+                    // das vorderste, es laeuft frei und ist aus dem Felsentor heraus
+                    wer = s.Wesen.Where(w => w.Art == was).MaxBy(w => w.Meter);
                     ort = Vector3.Zero;
                 }
                 var da = drache ? _s.Feld!.DracheOrt + new Vector3(0, 1.2f, 0) : s.Karte.Stand(wer?.Ort ?? weg.Bei(12).Ort, 0.6f);
                 ort = ort == Vector3.Zero ? da : ort.Lerp(da, 0.15f);
-                var w = i / 480f * Mathf.Tau;
-                kamera.LookAtFromPosition(ort + (new Vector3(Mathf.Sin(w), 0.4f, Mathf.Cos(w)) * (drache ? 9 : 5)), ort);
+                // ein Wesen erst vier Sekunden genau von der Seite (stehen die Fuesse?), dann einmal ringsum
+                var seite = wer is null ? 0 : Mathf.Atan2(-wer.Richtung.Y, wer.Richtung.X);
+                var w = drache ? i / 480f * Mathf.Tau : seite + (Math.Max(i - 240, 0) / 420f * Mathf.Tau);
+                var auge = ort + (new Vector3(Mathf.Sin(w), drache ? 0.4f : 0.22f, Mathf.Cos(w)) * (drache ? 9 : 5));
+                auge.Y = Math.Max(auge.Y, s.Karte.Hoehe(new Vector2(auge.X, auge.Z)) + 0.7f);   // nie in einem Huegel
+                kamera.LookAtFromPosition(auge, ort);
                 if (drache && i is 150 or 420)
                 {
                     s.Schicken(weg.Bei(i == 150 ? weg.Laenge * 0.4f : weg.Laenge * 0.3f).Ort);

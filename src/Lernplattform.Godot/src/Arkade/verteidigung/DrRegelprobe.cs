@@ -70,6 +70,15 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
             }
             Pruefen($"{name}: Bestwert ist die beste Zeit des Probespielers", m.Bestwert == (int)Math.Ceiling(beste), $"Tabelle {m.Bestwert} s, Probespieler {beste:0.0} s, {wie}");
         }
+        // die Schlange hat keine Fuesse: bei ihr gleitet der ganze Koerper durch eine stehende Welle
+        foreach (var art in werte.Wesen.Keys.Where(a => a != "schleicher"))
+        {
+            var (gut, falsch) = (Rutschen(art, DrWesenNetz.Umlauf(art)), Rutschen(art, DrWesenNetz.Umlauf(art) * 1.2f));
+            Pruefen($"{art}: die Fuesse stehen beim Auftreten fest", gut < Rutscht, $"hoechstens {gut * 100:0.0} cm je Meter Weg");
+            var tief = Tiefste(art);
+            Pruefen($"{art}: nichts taucht in den Boden", tief > -0.02f, $"tiefste Stelle {tief * 100:0.0} cm");
+            Pruefen($"{art}: Gegenprobe bei falscher Schrittlaenge rutschen sie", falsch > 2 * Rutscht, $"{falsch * 100:0.0} cm je Meter Weg");
+        }
         Regeln();
         GD.Print($"REGEL Ende: {_fehler} Fehler");
         return _fehler;
@@ -127,6 +136,38 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
             }
         }
         return eng;
+    }
+
+    private const float Rutscht = 0.05f;    // Meter je Meter Weg, um die ein Fuss am Boden weiterrutschen darf
+
+    /// <summary>Wie weit die Ecken, die gerade auf dem Boden stehen, je Meter Weg ueber den Boden rutschen: gerechnet wie im Shader.</summary>
+    private static float Rutschen(string art, float umlauf)
+    {
+        var bild = DrBild.Bewegung(art).GetImage();
+        var phasen = bild.GetHeight() / 2;
+        var weit = 0f;
+        var steht = 0;
+        for (var p = 0; p < phasen; p++)
+        {
+            for (var i = 0; i < bild.GetWidth(); i++)
+            {
+                var (a, b) = (bild.GetPixel(i, p), bild.GetPixel(i, (p + 1) % phasen));
+                if (Math.Max(a.G, b.G) * DrWesenNetz.Groesse < 0.01f)
+                {
+                    steht++;
+                    // nach vorn ist -z: der Koerper rueckt je Phase um umlauf / phasen vor, der Fuss muss im Koerper ebenso weit zurueck
+                    var rutsch = new Vector2(b.R - a.R, b.B - a.B) * DrWesenNetz.Groesse;
+                    weit = Math.Max(weit, (rutsch - new Vector2(0, umlauf / phasen)).Length() * phasen / umlauf);
+                }
+            }
+        }
+        return steht > 0 ? weit : float.MaxValue;
+    }
+
+    private static float Tiefste(string art)
+    {
+        var bild = DrBild.Bewegung(art).GetImage();
+        return Enumerable.Range(0, bild.GetHeight() / 2).SelectMany(p => Enumerable.Range(0, bild.GetWidth()).Select(i => bild.GetPixel(i, p).G)).Min() * DrWesenNetz.Groesse;
     }
 
     private const float Streifen = 0.2f;   // so weit darf in einer engen Kurve eine Schwanzspitze ein anderes Wesen streifen

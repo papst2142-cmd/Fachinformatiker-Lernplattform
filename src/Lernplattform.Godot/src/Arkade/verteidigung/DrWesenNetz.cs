@@ -3,14 +3,13 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Alle Wesen einer Art als ein MultiMesh (ein Zeichenaufruf), dazu eines aus der groben Fassung nur fuer den Schatten. Die Schritte mischt der
-/// Shader. Getarnte Wesen sind durchsichtig und werfen keinen Schatten.
+/// Alle Wesen einer Art als ein MultiMesh (ein Zeichenaufruf), dazu eines aus der groben Fassung nur fuer den Schatten. Die Laufbewegung
+/// spielt der Shader ab, und zwar nach dem Weg und nicht nach der Zeit: so stehen die Fuesse beim Auftreten fest auf dem Boden. Getarnte Wesen sind durchsichtig und werfen keinen Schatten.
 /// </summary>
 public sealed partial class DrWesenNetz : Node3D
 {
     public const float Groesse = 1.3f;
     private const int Zahlen = 16;               // je Wesen: 12 fuer die Lage, 4 fuer den Shader
-    private const float SchrittLaenge = 0.55f;   // Meter je gebackener Schrittphase
     private const float Verborgen = 0.35f;       // Deckung, solange kein Wachposten den Schleicher enthuellt
 
     private readonly bool _getarnt;
@@ -19,6 +18,7 @@ public sealed partial class DrWesenNetz : Node3D
     private readonly MultiMesh _wesen;
     private readonly MultiMesh? _schatten;
     private readonly int _dreieckeVoll;
+    private readonly float _umlauf;              // Meter je Umlauf der Laufbewegung
     private float[] _puffer = [];
 
     public DrWesenNetz(DrBild bild, string art, bool getarnt)
@@ -27,8 +27,9 @@ public sealed partial class DrWesenNetz : Node3D
         Art = art;
         _voll = bild.Modell($"wesen_{art}");
         _fern = bild.Modell($"wesen_{art}_fern");
+        _umlauf = Umlauf(art);
         _dreieckeVoll = _voll.GetFaces().Length / 3;
-        var material = DrBild.Shader(getarnt ? "getarnt" : "wesen");
+        var material = DrBild.Haut(art, getarnt);
         _wesen = Neu(_voll);
         AddChild(new MultiMeshInstance3D { Multimesh = _wesen, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!getarnt)
@@ -39,6 +40,9 @@ public sealed partial class DrWesenNetz : Node3D
     }
 
     public string Art { get; }
+
+    /// <summary>Weg in Metern, den ein Wesen je Umlauf seiner Laufbewegung zuruecklegt.</summary>
+    public static float Umlauf(string art) => DrBild.Lesen("modelle.json")[$"wesen_{art}"].AsGodotDictionary()["umlauf"].AsSingle() * Groesse;
 
     private static MultiMesh Neu(Mesh netz) => new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = netz };
 
@@ -61,8 +65,8 @@ public sealed partial class DrWesenNetz : Node3D
         for (var i = 0; i < liste.Length; i++)
         {
             var w = liste[i];
-            var p = w.OrtVor.Lerp(w.Ort, anteil);
-            var r = w.Richtung;
+            var meter = Mathf.Lerp(w.MeterVor, w.Meter, anteil);
+            var (p, r) = w.Lage(meter);
             var vorn = sim.Karte.Hoehe(p + (r * 0.5f));
             var hinten = sim.Karte.Hoehe(p - (r * 0.5f));
             // am Hang neigt sich der Koerper mit
@@ -75,7 +79,7 @@ public sealed partial class DrWesenNetz : Node3D
             ReadOnlySpan<float> werte =
             [
                 b.X.X, b.Y.X, b.Z.X, o.X, b.X.Y, b.Y.Y, b.Z.Y, o.Y, b.X.Z, b.Y.Z, b.Z.Z, o.Z,
-                (w.Meter / SchrittLaenge) + w.Nr, gift, treffer, !_getarnt || w.Sichtbar ? 1 : Verborgen,
+                (meter / _umlauf) + (w.Nr * 0.382f), gift, treffer, !_getarnt || w.Sichtbar ? 1 : Verborgen,
             ];
             werte.CopyTo(_puffer.AsSpan(i * Zahlen));
         }

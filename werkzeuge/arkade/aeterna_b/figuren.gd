@@ -484,7 +484,7 @@ static var leicht := true
 static var alte_zufall := OS.get_environment("ALTE_ZUFALL") == "1"
 static var alte_farben := false   # nur Gegenprobe der Farbpruefung: Schleicher blass gruen-weiss, Irrgeist fast weiss (Stand AEB-9)
 const SCHATTEN_GLUT := Color(0.72, 0.3, 1.0)
-const GEGNER_ARTEN := ["schatten", "laeufer", "schwinge", "schwarm", "schleicher", "golem", "irrgeist", "netzweber", "brecher", "rostwaechter", "baumwandler", "panzerkaefer", "schildkroete", "krabbe", "glutkroete", "aschehirsch", "lavaschnecke"]
+const GEGNER_ARTEN := ["schwinge", "schwarm", "golem", "irrgeist", "netzweber", "brecher", "rostwaechter", "baumwandler", "panzerkaefer", "schildkroete", "krabbe", "glutkroete", "aschehirsch", "lavaschnecke"]
 
 static func gegner(b: Bau, t: Transform3D, art: String, schritt := 0.0) -> void:
 	if art not in GEGNER_ARTEN:

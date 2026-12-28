@@ -56,14 +56,21 @@ public sealed class DrWesen(string art, DrWesenArt daten, DrWeg weg, float leben
     public float GetroffenAb { get; set; } = float.NegativeInfinity;
     public Vector2 Ort { get; set; }
 
-    /// <summary>Ort vor dem letzten Schritt: das Bild zeigt den Lauf dazwischen fluessig.</summary>
-    public Vector2 OrtVor { get; set; }
+    /// <summary>Weg vor dem letzten Schritt: das Bild zeigt den Lauf dazwischen fluessig.</summary>
+    public float MeterVor { get; set; }
     public Vector2 Richtung { get; set; }
     public bool Sichtbar { get; set; } = !daten.Unsichtbar;
 
     /// <summary>Lebt und ist noch nicht am Obelisken.</summary>
     public bool Da => Leben > 0;
     public float Rest => Weg.Laenge - Meter;
+
+    /// <summary>Ort und Laufrichtung nach so vielen Metern, in der eigenen Reihe.</summary>
+    public (Vector2 Ort, Vector2 Richtung) Lage(float meter)
+    {
+        var (ort, richtung) = Weg.Bei(meter);
+        return (ort + (richtung.Orthogonal() * Quer), richtung);
+    }
 }
 
 public sealed class DrTurm(int sockel, string art, DrTurmArt daten, Vector2 ort)
@@ -364,7 +371,7 @@ public sealed class DrSim
         DracheOrtVor = DracheOrt;
         foreach (var w in Wesen)
         {
-            w.OrtVor = w.Ort;
+            w.MeterVor = w.Meter;
         }
         foreach (var g in Geschosse)
         {
@@ -410,7 +417,6 @@ public sealed class DrSim
             }
             _kommen.Dequeue();
             _wesenNr++;
-            w.OrtVor = w.Ort;
             _welleVon[w] = Welle - 1;
             Wesen.Add(w);
             if (_kommen.Count == 0 && Welle < Mission.Wellen)
@@ -424,11 +430,7 @@ public sealed class DrSim
         }
     }
 
-    private static void Stellen(DrWesen w)
-    {
-        var (ort, richtung) = w.Weg.Bei(w.Meter);
-        (w.Ort, w.Richtung) = (ort + (richtung.Orthogonal() * w.Quer), richtung);
-    }
+    private static void Stellen(DrWesen w) => (w.Ort, w.Richtung) = w.Lage(w.Meter);
 
     /// <summary>Platz zwischen zwei Wesen; unter 0 steckt eines im anderen.</summary>
     public static float Zwischenraum(DrWesen a, DrWesen b)

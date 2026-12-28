@@ -1,14 +1,12 @@
 # Backt Modelle und Karten von "Die Drachen" (Teil B): godot --headless --path <projekt> -s backen.gd -- <zielordner>
 # modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Kartenteile, Insel der Missionskarte), karte_<name>.json, maske_<name>.png und
 # modelle.json (Muendung, Drehpunkt und Dreiecke je Modell). Tuerme, Sockel und Wesen gibt es dreimal: voll, _fern und _grob (Schatten).
-# Die Drachen kommen aus Blender (drache.py).
-# Turm: CUSTOM0 = Drehpunkt x/z und ob das Teil zum Ziel mitdreht (Schuetzen, Rohr). Wesen: CUSTOM0 bis CUSTOM2 = Orte der Schritte 1 bis 3. Das Spiel-Paket enthaelt damit nur Daten, keinen GDScript-Code.
+# Die Drachen kommen fertig aus Blender (drache.py), die Wesen als .glb mit Laufbewegung (wesen.py), die hier gebacken wird.
+# Turm: CUSTOM0 = Drehpunkt x/z und ob das Teil zum Ziel mitdreht (Schuetzen, Rohr). Wesen: UV.x = Spalte in bewegung_<art>.res (je Phase eine Zeile Orte, darunter ebenso die Normalen). Das Spiel-Paket enthaelt damit nur Daten, keinen GDScript-Code.
 extends SceneTree
 
-const PHASEN := 4
+const PHASEN := 20     # Phasen eines Umlaufs der Laufbewegung
 const TUERME := ["kristall", "bogen", "kanone", "gift", "wache"]
-const WESEN := ["schatten", "laeufer", "schleicher"]
-const SCHLEICHER_DECKKRAFT := 0.45
 
 var lib := MeshLibrary.new()
 var angaben := {}
@@ -63,6 +61,58 @@ func turmdrehung(b: Bau, art: String, stufe: int) -> Array:
 		fehler += 1
 	return [aus, punkt]
 
+# wie get_bone_global_pose(), das ausserhalb des Szenenbaums immer die Ruhelage liefert
+func lage_im_koerper(skelett: Skeleton3D, k: int) -> Transform3D:
+	var eltern := skelett.get_bone_parent(k)
+	return skelett.get_bone_pose(k) if eltern < 0 else lage_im_koerper(skelett, eltern) * skelett.get_bone_pose(k)
+
+# Ein Wesen aus Blender: Netz in drei Fassungen und seine Laufbewegung als Bild. So bleibt eine ganze Horde ein Zeichenaufruf.
+func wesen(ziel: String, art: String, umlauf: float) -> void:
+	var lesen := GLTFDocument.new()
+	var st := GLTFState.new()
+	fehler += int(lesen.append_from_file("%s/wesen_%s.glb" % [ziel, art], st) != OK)
+	var szene := lesen.generate_scene(st)
+	var teil: MeshInstance3D = szene.find_children("*", "MeshInstance3D", true, false)[0]
+	var skelett: Skeleton3D = szene.find_children("*", "Skeleton3D", true, false)[0]
+	var ablauf: AnimationPlayer = szene.find_children("*", "AnimationPlayer", true, false)[0]
+	var laufen := ablauf.get_animation("laufen-loop")
+	var roh := teil.mesh.surface_get_arrays(0)
+	var orte: PackedVector3Array = roh[Mesh.ARRAY_VERTEX]
+	var normalen: PackedVector3Array = roh[Mesh.ARRAY_NORMAL]
+	var je: int = roh[Mesh.ARRAY_BONES].size() / orte.size()
+	var bild := Image.create(orte.size(), PHASEN * 2, false, Image.FORMAT_RGBAH)
+	for p in PHASEN:
+		var zeit := laufen.length * p / PHASEN
+		for spur in laufen.get_track_count():
+			var k := skelett.find_bone(laufen.track_get_path(spur).get_concatenated_subnames())
+			match laufen.track_get_type(spur):
+				Animation.TYPE_POSITION_3D: skelett.set_bone_pose_position(k, laufen.position_track_interpolate(spur, zeit))
+				Animation.TYPE_ROTATION_3D: skelett.set_bone_pose_rotation(k, laufen.rotation_track_interpolate(spur, zeit))
+		var lagen := []
+		for b in teil.skin.get_bind_count():
+			var k := skelett.find_bone(teil.skin.get_bind_name(b)) if teil.skin.get_bind_name(b) else teil.skin.get_bind_bone(b)
+			lagen.append(lage_im_koerper(skelett, k) * teil.skin.get_bind_pose(b))
+		for i in orte.size():
+			var lage: Transform3D = lagen[roh[Mesh.ARRAY_BONES][i * je]]   # jede Ecke haengt an genau einem Knochen
+			var o := lage * orte[i]
+			var n := lage.basis * normalen[i]
+			bild.set_pixel(i, p, Color(o.x, o.y, o.z))
+			bild.set_pixel(i, PHASEN + p, Color(n.x, n.y, n.z))
+	fehler += int(ResourceSaver.save(ImageTexture.create_from_image(bild), "%s/bewegung_%s.res" % [ziel, art], ResourceSaver.FLAG_COMPRESS) != OK)
+	var spalte := PackedVector2Array()
+	for i in orte.size():
+		spalte.append(Vector2(i, 0))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	for feld in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_INDEX]:
+		arr[feld] = roh[feld]
+	arr[Mesh.ARRAY_TEX_UV] = spalte
+	arr[Mesh.ARRAY_TEX_UV2] = roh[Mesh.ARRAY_TEX_UV]   # (Leuchten, Glanz)
+	var stufen := Netze.stufen(arr, 0)
+	for i in 3:
+		dazu("wesen_" + art + ["", "_fern", "_grob"][i], Netze.netz(stufen[i], 0), Netze.dreiecke(stufen[i]), {"umlauf": umlauf} if i == 0 else {})
+	szene.free()
+
 func _init() -> void:
 	var ziel: String = OS.get_cmdline_user_args()[0]
 	for art in TUERME:
@@ -78,22 +128,9 @@ func _init() -> void:
 	var still := PackedVector3Array()
 	still.resize(leer.v.size())
 	dazu_stufen("sockel", leer, [still])
-	for art in WESEN:
-		var schritte := []
-		for p in PHASEN:
-			var b := Bau.new()
-			Figuren.gegner(b, Transform3D.IDENTITY, art, TAU * p / PHASEN)
-			schritte.append(b)
-		var b: Bau = schritte[0]
-		if art == "schleicher":
-			for i in b.c.size():
-				b.c[i].a = SCHLEICHER_DECKKRAFT
-				b.u2[i] = Vector2(b.u2[i].x * 0.5 + 0.25, 1.0)
-		for p in range(1, PHASEN):
-			if schritte[p].v.size() != b.v.size():
-				print("FEHLER %s: Schritt %d hat %d Ecken statt %d" % [art, p, schritte[p].v.size(), b.v.size()])
-				fehler += 1
-		dazu_stufen("wesen_%s" % art, b, [schritte[1].v, schritte[2].v, schritte[3].v])
+	var umlauf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ziel + "/umlauf.json"))
+	for art in umlauf:
+		wesen(ziel, art, umlauf[art])
 	for name in Level.KARTEN:
 		var l := Level.new(name)
 		fehler += l.fehler

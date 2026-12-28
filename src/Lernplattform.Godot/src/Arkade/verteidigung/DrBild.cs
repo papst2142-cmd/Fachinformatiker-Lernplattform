@@ -82,6 +82,17 @@ public sealed partial class DrBild : Node3D
 
     public static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
 
+    /// <summary>Haut eines Wesens mit seiner Laufbewegung; getarnte sind durchsichtig.</summary>
+    public static ShaderMaterial Haut(string art, bool getarnt)
+    {
+        var m = Shader(getarnt ? "getarnt" : "wesen");
+        m.SetShaderParameter("bewegung", Bewegung(art));
+        return m;
+    }
+
+    /// <summary>Gebackene Laufbewegung: je Ecke eine Spalte, je Phase eine Zeile Orte, darunter ebenso die Normalen.</summary>
+    public static Texture2D Bewegung(string art) => GD.Load<Texture2D>($"{Ordner}bewegung_{art}.res");
+
     public static MeshInstance3D Netz(Mesh netz, Material material, bool schatten) => new()
     {
         Mesh = netz,
