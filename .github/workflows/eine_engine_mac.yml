@@ -1,0 +1,68 @@
+name: eine_engine_mac
+
+# Eine Engine, Weisung EE-W35 Punkt 3: eigene Mac-Probe wie M1 (Installieren, Update 0.0.1 -> 0.0.2, Deinstallieren mit eigener
+# Probe-Kennung) auf macos-15 (arm64) und macos-15-intel (x64), Velopack direkt im Godot-Programm (kein Starter). Gemessen wird,
+# ob bei einem Velopack-Schritt kurz ein Fenster erscheint (Beobachter von aussen, werkzeuge/godot/fenster_mac.swift), mit
+# Gegenprobe (normaler Start muss ein Fenster zeigen). Nur Messung: nichts kommt ins Release-Buendel, kein voller Lauf.
+# Ergebnisse stehen im Job-Log (Zeilen LAUF, SCHRITT, REIHE, FENSTERZAHL, BEFUND, FEHLER).
+on:
+  push:
+    branches: ["claude/project-thread-vzx7m1"]
+    paths: [".github/workflows/eine_engine_mac.yml", "werkzeuge/godot/velopack_probe_mac.sh", "werkzeuge/godot/fenster_mac.swift"]
+  workflow_dispatch:
+    inputs:
+      laeufe:
+        description: "Laeufe je Rechner (Streuung)"
+        default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eine-engine-mac-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  mac:
+    name: M1 Mac ${{ matrix.rid }} (Velopack Installieren, Update, Deinstallieren)
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: [{"os": "macos-15", "rid": "osx-arm64"}, {"os": "macos-15-intel", "rid": "osx-x64"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot (Mac) zwischenspeichern
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot_lager/mac_*
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-${{ runner.arch }}-v1
+      - name: Export macOS
+        run: |
+          s=$(date +%s)
+          bash werkzeuge/ci/wachhund.sh still 5 bash werkzeuge/godot/export.sh ${{ matrix.rid }} ausgabe/mac_probe/export
+          echo "Export: $(( $(date +%s) - s )) s"; ls -la ausgabe/mac_probe/export/Spiel.app/Contents/MacOS
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Velopack-Probe Mac (Installieren, Gegenprobe, Update, Deinstallieren)
+        run: bash werkzeuge/godot/velopack_probe_mac.sh ausgabe/mac_probe/export/Spiel.app "$RUNNER_TEMP/mac_probe" "${{ github.event.inputs.laeufe || '10' }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eine-engine-mac-${{ matrix.rid }}
+          path: ${{ runner.temp }}/mac_probe/*.txt
+          if-no-files-found: warn
+          retention-days: 3
