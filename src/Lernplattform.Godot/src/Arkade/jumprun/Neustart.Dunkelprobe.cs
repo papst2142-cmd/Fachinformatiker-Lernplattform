@@ -36,6 +36,9 @@ public sealed partial class Neustart
                 """,
         };
         var festes = new ShaderMaterial { Shader = maske };
+        // Pflanzenkarten sind nur dort, wo ihr Bild nicht durchsichtig ist
+        var karten = new ShaderMaterial { Shader = new() { Code = maske.Code.Replace("varying", "uniform sampler2D farbe : filter_linear_mipmap;\nvarying", StringComparison.Ordinal).Replace("fragment() {", "fragment() { if (texture(farbe, UV).a < 0.35) discard;", StringComparison.Ordinal) } };
+        karten.SetShaderParameter("farbe", Vorrat.Laden<Texture2D>(_ordner + "/grafik/kulisse/pflanzen_farbe.png"));
         var rot = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new(1, 0, 0) };
         foreach (var k in kennungen)
         {
@@ -50,7 +53,7 @@ public sealed partial class Neustart
                 g.Item1.Visible = false;
             }
             var teile = _station.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Select(t =>
-                (Teil: t, Eigen: t.MaterialOverride, Da: t.Visible, Art: t.Name.ToString() == "Weltall" || t.MaterialOverride is ShaderMaterial { Shader: var s } && !s.ResourcePath.Contains("/station.") && !s.ResourcePath.Contains("/form.") ? 0 : t.GetParent() == _station && t.Name.ToString().StartsWith('S') && t.Name != "Sperre" ? 2 : 1)).ToList();
+                (Teil: t, Eigen: t.MaterialOverride, Da: t.Visible, Art: t.Name.ToString() == "Weltall" || t.MaterialOverride is ShaderMaterial { Shader: var s } && !s.ResourcePath.Contains("/station.") && !s.ResourcePath.Contains("/form.") && !s.ResourcePath.Contains("/pflanzen.") ? 0 : t.GetParent() == _station && t.Name.ToString().StartsWith('S') && t.Name != "Sperre" ? 2 : 1)).ToList();
             var gemeldet = new HashSet<string>();
             foreach (var (x, y) in Standorte(_level))
             {
@@ -64,7 +67,7 @@ public sealed partial class Neustart
                 var an = await Aufnahme();
                 foreach (var t in teile)
                 {
-                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Art == 2 ? festes : rot, t.Da && t.Art > 0);
+                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Teil.Name == Station.Pflanzennetz ? karten : t.Art == 2 ? festes : rot, t.Da && t.Art > 0);
                 }
                 var wo = await Aufnahme();
                 foreach (var t in teile)

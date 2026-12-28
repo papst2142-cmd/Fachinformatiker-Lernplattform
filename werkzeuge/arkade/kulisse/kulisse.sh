@@ -9,6 +9,7 @@ ZIEL=$A/zellen "$BLENDER" -b -t 4 --python-exit-code 1 --python "$H/pflanzen.py"
 for i in 0 1 2 3; do NUR=schnitt_$i,wand_$i ZIEL=$A/tafeln "$BLENDER" -b -t 1 --python-exit-code 1 --python "$H/tafeln.py" & P[i]=$!; done
 for p in "${P[@]}"; do wait "$p"; done
 python3 -I "$H/atlas.py" "$A/zellen" "$Z"
+python3 -I "$H/platten.py" "$Z"
 python3 -I - "$A/tafeln" "$Z" <<'P'
 import sys
 from PIL import Image

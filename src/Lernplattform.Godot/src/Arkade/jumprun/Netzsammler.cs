@@ -11,7 +11,7 @@ internal sealed class Netzsammler
     private const float Schraeg = 0.5f;
 
     /// <summary>Weiter hinten (z) steht der Raum, davor der Weg.</summary>
-    private const float Rueckwand = -2.5f;
+    public const float Rueckwand = -2.5f;
 
     /// <summary>UV2.y traegt die Hoehe der Lampenreihe des Ortes (Shader <c>station</c>); so tief unten heisst: keine.</summary>
     public const float OhneLampe = -1000;
@@ -29,7 +29,7 @@ internal sealed class Netzsammler
     private readonly List<int> _ecken = [];
 
     /// <param name="grund">Fußboden des Ortes: die Rueckwand wird zu ihm hin dunkler, hohe glatte Teile werden es nach unten hin.</param>
-    public void Dazu(Godot.Collections.Array a, Transform3D lage, int schicht, Color ton, float lampe, float grund)
+    public void Dazu(Godot.Collections.Array a, Transform3D lage, float schicht, Color ton, float lampe, float grund)
     {
         schicht = Vorn && schicht > -5 ? Station.Vorn : schicht;
         var (v, n, uv, idx) = (a.Hole<Vector3[]>(Mesh.ArrayType.Vertex), a.Hole<Vector3[]>(Mesh.ArrayType.Normal), a.Hole<Vector2[]>(Mesh.ArrayType.TexUV), a.Hole<int[]>(Mesh.ArrayType.Index));

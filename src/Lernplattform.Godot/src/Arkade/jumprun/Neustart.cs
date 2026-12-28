@@ -1129,6 +1129,7 @@ public sealed partial class Neustart : ArkadeSpiel
             var ruettelt = p.Warnt(_lauf.Zeit) ? 0.05f * MathF.Sin(_lauf.Zeit * 80) : 0;
             _station.Pressen[i].Position = new(((p.Von + p.Bis) / 2) + ruettelt, p.Unterkante(_lauf.Zeit), 0);
         }
+        _station.Zeit = _lauf.Zeit;
         for (var i = 0; i < _level.Baender.Count; i++)
         {
             _station.Laufend[i].SetShaderParameter("weg", _lauf.Zeit * _level.Baender[i].Tempo);

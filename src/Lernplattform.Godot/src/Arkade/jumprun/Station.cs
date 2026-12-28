@@ -209,8 +209,9 @@ internal sealed partial class Station : Node3D
         _material = Shader("station");
         _material.SetShaderParameter("zufall", Rauschen());
         Lichtkegel();
+        KartenAufstellen();
         // in der dritten Welt ist es ohne Strom noch dunkler; im Kernraum muss man den Kampf sehen
-        _material.SetShaderParameter("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
+        Lichtwert("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
         _material.SetShaderParameter("farbe", Stapel(m => m.AlbedoTexture));
         _material.SetShaderParameter("normale", Stapel(m => m.NormalTexture));
         _material.SetShaderParameter("orm", Stapel(m => m.RoughnessTexture));
@@ -230,13 +231,20 @@ internal sealed partial class Station : Node3D
         set
         {
             field = value;
-            _material.SetShaderParameter("strom_x", value);
+            Lichtwert("strom_x", value);
             _kegel?.SetShaderParameter("strom_x", value);
         }
     }
 
     /// <summary>Hier (x) steht gerade die Lichtwelle nach dem Hauptschalter.</summary>
-    public float Welle { set => _material.SetShaderParameter("welle_x", value); }
+    public float Welle { set => Lichtwert("welle_x", value); }
+
+    /// <summary>Werte aus <c>licht.gdshaderinc</c>: gelten fuer die Station und ihre Pflanzen gleich.</summary>
+    private void Lichtwert(string name, float wert)
+    {
+        _material.SetShaderParameter(name, wert);
+        _laub?.SetShaderParameter(name, wert);
+    }
 
     public void Mitwandern(Vector3 kamera)
     {

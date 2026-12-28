@@ -24,9 +24,6 @@ def staude_frucht():
     for x,y,z,s,w in((0,.2,.2,1.1,10),(-.1,0,.05,1.1,120),(.15,-.1,0,1.1,240)): setz(d['anthurium_botany_01_'+random.choice('ab')],(x,y,z),s,(-15,0,w))
     ro=stoff('rot',(.62,.035,.02)); bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16); k=bpy.context.object; k.data.materials.append(ro); k.data.shade_smooth(); m=k.data; bpy.data.objects.remove(k)
     for i in range(9): x=R(-.33,.33); setz(m,(x,-.75+R(0,.1),R(.18,.75)-abs(x)*.5),.045+R(0,.02))
-def gras(v):
-    d=laden('grass_medium_01'); t=[m for k,m in d.items() if '_tall_' in k or '_mid_' in k]
-    for i in range(16): setz(random.choice(t),(R(-.42,.42),R(-.1,.2),0),(1.5,1.5,R(1.1,1.75)),(R(-8,8),R(-10,10),R(0,360)))
 def blume(gelb):
     if gelb:
         d=laden('dandelion_01'); setz(d['dandelion_01_a'],(0,0,0),(2,2,4.6),(0,0,30)); setz(d['dandelion_01_b'],(.03,.1,0),(2,2,5),(0,0,150))
@@ -61,7 +58,6 @@ def moos(v):
     for i in range(18): setz(random.choice([a for k,a in g.items() if '_tall_' in k]),(R(-.95,.95),0,1),(1,1,R(.8,1.9)),(180,R(-14,14),R(0,360)))
 zelle('farn_a',1.25,1.25,1024,1024,lambda:farn(0)); zelle('farn_b',1.25,1.25,1024,1024,lambda:farn(1))
 zelle('st_a',1.3,1.3,1024,1024,staude_pachira); zelle('st_b',1.3,1.3,1024,1024,staude_calathea); zelle('st_c',1.3,1.3,1024,1024,staude_frucht); zelle('st_d',1.3,1.3,1024,1024,staude_topf)
-zelle('gras_a',1.2,.6,1024,512,lambda:gras(0)); zelle('gras_b',1.2,.6,1024,512,lambda:gras(1))
 zelle('bl_rosa',.75,1,768,1024,lambda:blume(0)); zelle('bl_gelb',.5,1,512,1024,lambda:blume(1))
 zelle('fels_a',3.2,1.6,1024,512,lambda:fels(0)); zelle('fels_b',3.2,1.6,1024,512,lambda:fels(1))
 zelle('baum',2.4,2.8,1024,1195,baum)

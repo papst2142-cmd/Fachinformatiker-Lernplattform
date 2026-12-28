@@ -4,14 +4,14 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
 /// Alle Pflanzen und Felsen von „Neustart“, je Art genau eine Stelle: kommt spaeter ein fertiges Pflanzenpaket dazu, wird nur der Rumpf der Methode
-/// getauscht (Weisung ARK-8). Blaetter sind flache Streifen mit wenigen Dreiecken und landen wie alles Feste in den Netzen der Station.
+/// getauscht (Weisung ARK-8). Sie sind Karten mit einem gemeinsamen Bild (<see cref="Karte"/>); nur Pilze und die große Pflanze der Kuppel sind Koerper.
 /// </summary>
 internal sealed partial class Station
 {
     /// <summary>Glimmt von selbst, mit und ohne Strom (Pilze, Blueten).</summary>
     private const int Glimmen = -5;
 
-    /// <summary>Das Moos haengt vor den Rohren und Klappen des Bodenschnitts (<see cref="Schnitt"/>, vorderste Stelle 2,24).</summary>
+    /// <summary>Das Moos haengt vor den Rohren und Klappen des Bodenschnitts (<see cref="Schnitt"/>).</summary>
     private const float VornMoos = 2.28f;
 
     private static readonly Color Laub = new("37802f"), Tief = new("1f5530"), Jung = new("6a9c2c"), Holz = new("7a5a3c"), Erde = new("4a3526"), Stein = new("6f7d78"), Rosa = new("e0609a"), Pilzrot = new("c9503c");
@@ -72,31 +72,16 @@ internal sealed partial class Station
 
     private static Vector3 Strahl(float grad, float lang, float vor = 0) => new(MathF.Sin(Mathf.DegToRad(grad)) * lang, MathF.Cos(Mathf.DegToRad(grad)) * lang, vor);
 
+    /// <summary>Jede Pflanze etwas anders getoent.</summary>
+    private static Color Laubton(float x) => new Color("aae6a0").Lerp(new("e0ffd2"), Wuerfel(x, 17));
+
     /// <summary>Farn: gefiederte Wedel, die sich nach außen biegen.</summary>
     private void Farn(float x, float y, float z, float gross)
     {
-        var (hell, dunkel) = (new Blattwerk(), new Blattwerk());
-        for (var i = 0; i < 7; i++)
-        {
-            var weg = Strahl(-72 + (24 * i) + (10 * (Wuerfel(x, i) - 0.5f)), gross * (0.85f + (0.3f * Wuerfel(x, i + 20))), 0.15f * (i % 3));
-            var b = i % 2 == 0 ? hell : dunkel;
-            var (fuss, haengt) = (new Vector3(x, y, z + (0.05f * (i % 3))), gross * 0.45f * (Math.Abs(i - 3) / 3f));
-            b.Blatt(fuss, weg, 0.035f * gross, haengt, 2);
-            var quer = new Vector3(-weg.Y, weg.X, 0).Normalized();
-            for (var f = 1; f <= 12; f++)
-            {
-                var t = 0.12f + (f * 0.07f);
-                var ort = fuss + (weg * t) - new Vector3(0, haengt * t * t, 0);
-                var lang = gross * 0.24f * (1.1f - t);
-                foreach (var s in new[] { -1, 1 })
-                {
-                    var spitze = ort + (quer * s * lang) + (weg.Normalized() * lang * 0.5f);
-                    b.Dreieck(ort, ort + (weg.Normalized() * gross * 0.1f), spitze);
-                }
-            }
-        }
-        Laubwerk(x, dunkel, Tief);
-        Laubwerk(x, hell, Laub);
+        // hinten ein zweiter, groesserer Busch: so wirkt er voll und bekommt Tiefe
+        var links = Wuerfel(x, 4) < 0.5f;
+        Karte("farn_b", new(x + (gross * 0.12f), y, z - 0.25f), gross * 1.7f, gross * 1.75f, Wiegt, Laubton(x).Darkened(0.2f), links);
+        Karte("farn_a", new(x - (gross * 0.1f), y, z), gross * 1.5f, gross * 1.35f, Wiegt, Laubton(x + 1), !links);
     }
 
     /// <summary>Pilz mit rundem Hut und glimmenden Punkten.</summary>
@@ -116,80 +101,48 @@ internal sealed partial class Station
     /// <summary>Haengende Ranke mit Blaettern, von <paramref name="y"/> nach unten; <paramref name="weht"/> = schraeg im Wind.</summary>
     private void Ranke(float x, float y, float z, float lang, float weht = 0)
     {
-        var (stiel, laub) = (new Blattwerk(), new Blattwerk());
-        Vector3 P(float t) => new(x + (weht * t * t * lang) + (0.14f * MathF.Sin((t * 7) + x)), y - (t * lang), z);
-        var n = Math.Max(3, (int)(lang / 0.42f));
-        for (var i = 0; i < n; i++)
-        {
-            var (a, b, d) = (P(i / (float)n), P((i + 1f) / n), new Vector3(0.025f, 0, 0));
-            stiel.Dreieck(a - d, a + d, b + d);
-            stiel.Dreieck(a - d, b + d, b - d);
-            var s = i % 2 == 0 ? 1 : -1;
-            laub.Blatt(b, new Vector3((s * 0.34f) + (weht * 0.3f), -0.16f, 0.05f) * (0.8f + (0.5f * Wuerfel(x, i))), 0.11f, 0.05f, 2);
-        }
-        Laubwerk(x, stiel, Tief);
-        Laubwerk(x, laub, Wuerfel(x, 9) < 0.5f ? Laub : Jung);
+        const float ganz = 3.776f;
+        var (breit, links, nr) = (1.1f + (lang / ganz * 0.6f), Wuerfel(x, 8) < 0.5f, (int)(Wuerfel(x, 9) * 3));
+        Karte("ranke_" + nr, new(x + 0.16f, y, z - 0.12f), breit, lang / ganz * 0.8f, Wiegt, Laubton(x).Darkened(0.2f), !links);
+        Karte("ranke_" + (Wuerfel(x, 10) < 0.4f ? 3 : (nr + 1) % 3), new(x, y, z), breit, lang / ganz, Bluehend, Laubton(x + 1), links);
     }
 
     /// <summary>Grasbueschel.</summary>
     private void Gras(float x, float y, float z, float hoch)
     {
-        var b = new Blattwerk();
-        for (var i = 0; i < 9; i++)
+        for (var i = 0; i < 2; i++)
         {
-            b.Blatt(new(x + (0.13f * (i - 4)), y, z - 0.1f), Strahl((i - 4) * 9, hoch * (0.4f + (0.45f * Wuerfel(x, i + 30)))), 0.04f, 0.05f, 2);
+            Karte(Wuerfel(x, i) < 0.5f ? "gras_a" : "gras_b", new(x + (0.35f * i) - 0.15f, y, z - (0.1f * i)), hoch * 1.2f, hoch * (1.5f + (0.4f * i)), Wiegt, Laubton(x + i), (i & 1) == 0);
         }
-        for (var i = 0; i < 7; i++)
-        {
-            b.Blatt(new(x + (0.07f * (i - 3)), y, z), Strahl((i - 3) * 13, hoch * (0.6f + (0.5f * Wuerfel(x, i)))), 0.045f, 0.03f, 2);
-        }
-        Laubwerk(x, b, Wuerfel(x) < 0.5f ? Laub : Jung);
     }
 
     /// <summary>Staude mit breiten Blaettern, dazu Fruechte oder Blueten in <paramref name="frucht"/>.</summary>
     private void Staude(float x, float y, float z, float gross, Color? frucht = null)
     {
-        var (hell, dunkel) = (new Blattwerk(), new Blattwerk());
-        for (var i = 0; i < 11; i++)
-        {
-            var hoch = Wuerfel(x, i + 40) * gross * 0.55f;
-            (i % 3 == 0 ? hell : dunkel).Blatt(new(x + ((Wuerfel(x, i + 60) - 0.5f) * gross * 0.5f), y + hoch, z - 0.1f - (0.03f * i)), Strahl((Wuerfel(x, i + 50) - 0.5f) * 150, gross * (0.5f + (0.3f * Wuerfel(i, x))), 0.1f), gross * 0.13f, gross * 0.15f);
-        }
-        for (var i = 0; i < 9; i++)
-        {
-            var hoch = i / 9f * gross * 0.7f;
-            (i % 2 == 0 ? hell : dunkel).Blatt(new(x, y + hoch, z + (0.04f * (i % 4))), Strahl((i % 2 == 0 ? 1 : -1) * (75 - (6 * i)), gross * (0.75f - (0.045f * i)), 0.1f), gross * 0.16f, gross * 0.18f);
-        }
-        Laubwerk(x, dunkel, Tief);
-        Laubwerk(x, hell, Laub);
-        for (var i = 0; frucht is { } f && i < 4; i++)
-        {
-            Form(new SphereMesh { Radius = gross * 0.075f, Height = gross * 0.15f, RadialSegments = 7, Rings = 3 }, new(Basis.Identity, new(x + (gross * 0.75f * (Wuerfel(x, i) - 0.5f)), y + (gross * (0.25f + (0.16f * i))), z + 0.2f)), f);
-        }
+        var art = frucht is null ? Wuerfel(x, 9) switch { < 0.34f => "st_a", < 0.67f => "st_b", _ => "st_d" } : "st_c";
+        // dahinter ein dunkler Busch: die Beete sind dicht bewachsen
+        Karte(art == "st_d" ? "st_a" : "st_d", new(x + (gross * 0.3f), y, z - 0.3f), gross * 1.15f, gross * 1.2f, Wiegt, Laubton(x + 1).Darkened(0.35f), Wuerfel(x, 4) >= 0.5f);
+        Karte(art, new(x, y, z), gross * 1.1f, gross * 1.1f, Wiegt, Laubton(x), Wuerfel(x, 4) < 0.5f);
     }
 
     /// <summary>Bluete auf einem Stiel, die im Dunkeln glimmt.</summary>
     private void Blume(float x, float y, float z, float hoch, Color farbe)
     {
-        var (stiel, bluete) = (new Blattwerk(), new Blattwerk());
-        var kopf = new Vector3(x, y + hoch, z + 0.05f);
-        stiel.Blatt(new(x, y, z), new(0, hoch, 0), 0.03f, 0, 2);
-        stiel.Blatt(new(x, y + (hoch * 0.2f), z), Strahl(50, hoch * 0.5f), 0.08f, 0.05f, 2);
-        for (var i = 0; i < 6; i++)
-        {
-            bluete.Blatt(kopf, Strahl(i * 60, hoch * 0.28f, 0.03f), hoch * 0.085f, 0, 2);
-        }
-        Laubwerk(x, stiel, Laub);
-        Laubwerk(x, bluete, farbe, Glimmen);
-        Form(new SphereMesh { Radius = hoch * 0.075f, Height = hoch * 0.15f, RadialSegments = 7, Rings = 3 }, new(Basis.Identity, kopf + new Vector3(0, 0, 0.05f)), Gelb);
+        // ein Busch, darueber drei Bluetenkoepfe
+        Karte(farbe.B > farbe.G ? "bl_rosa" : "bl_gelb", new(x, y, z - 0.05f), hoch * 1.35f, hoch * 1.1f, Wiegt, Laubton(x), Wuerfel(x, 4) < 0.5f);
+        Bluete(x, y + (hoch * 0.92f), z + 0.05f, hoch * 0.26f, farbe);
+        Bluete(x - (hoch * 0.3f), y + (hoch * (0.55f + (0.15f * Wuerfel(x, 5)))), z, hoch * 0.18f, farbe);
+        Bluete(x + (hoch * 0.28f), y + (hoch * (0.5f + (0.2f * Wuerfel(x, 6)))), z, hoch * 0.19f, farbe);
     }
+
+    /// <summary>Glimmender Bluetenkopf, Mitte in (x, y).</summary>
+    private void Bluete(float x, float y, float z, float radius, Color farbe) =>
+        Karte(farbe.B > farbe.G ? "kopf_rosa" : "kopf_gelb", new(x, y - radius, z), radius * 2, radius * 2, Bluehend, Colors.White, false);
 
     /// <summary>Bemooster Fels.</summary>
     private void Fels(float x, float y, float z, float gross)
     {
-        var dreh = Basis.FromEuler(new(Wuerfel(x) * 2, Wuerfel(x, 1) * 6, Wuerfel(x, 2)));
-        Form(new SphereMesh { Radius = gross, Height = gross * 2, RadialSegments = 7, Rings = 3 }, new(dreh.Scaled(new(1.15f, 0.75f, 0.8f)), new(x, y + (gross * 0.3f), z)), Stein);
-        Form(new SphereMesh { Radius = gross * 0.72f, Height = gross * 1.44f, RadialSegments = 7, Rings = 3 }, new(dreh.Scaled(new(1.2f, 0.5f, 0.8f)), new(x - (gross * 0.1f), y + (gross * 0.72f), z)), Laub.Darkened(0.2f));
+        Karte(_vorn || Wuerfel(x, 9) < 0.5f ? "fels_a" : "fels_b", new(x, y - (gross * 0.08f), z), gross, gross, Starr, Colors.White, Wuerfel(x, 4) < 0.5f);
     }
 
     /// <summary>Wurzel: dicke, gebogene Kette von Rohrstuecken durch die angegebenen Punkte, zum Ende hin duenn.</summary>
@@ -241,15 +194,7 @@ internal sealed partial class Station
             var breit = Math.Min(0.7f + (1.7f * Wuerfel(x, 11)), b.Bis - x);
             if (Wuerfel(x, 12) < 0.55f)
             {
-                var moos = new Blattwerk();
-                var n = Math.Max(2, (int)(breit / 0.3f));
-                for (var i = 0; i < n; i++)
-                {
-                    var (l, r, tief) = (x + (i * breit / n), x + ((i + 1) * breit / n), 0.25f + (0.75f * Wuerfel(x, i + 13)));
-                    moos.Dreieck(new(l, b.Y + 0.02f, VornMoos), new(r, b.Y + 0.02f, VornMoos), new((l + r) / 2, b.Y - tief, VornMoos));
-                    moos.Dreieck(new(l - 0.1f, b.Y + 0.02f, VornMoos - 0.02f), new(r + 0.1f, b.Y + 0.02f, VornMoos - 0.02f), new(r, b.Y - (tief * 0.6f), VornMoos - 0.02f));
-                }
-                Laubwerk(x + 0.01f, moos, Wuerfel(x, 14) < 0.5f ? Tief : Laub);
+                Karte(Wuerfel(x, 14) < 0.5f ? "moos_a" : "moos_b", new(x + (breit / 2), b.Y + 0.02f, VornMoos), breit / 2, 0.8f + (0.8f * Wuerfel(x, 13)), Wiegt, Laubton(x), Wuerfel(x, 16) < 0.5f);
             }
             x += breit + 0.05f + (1.2f * Wuerfel(x, 15));
         }

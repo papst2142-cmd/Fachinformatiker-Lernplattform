@@ -122,11 +122,6 @@ internal sealed partial class Station
         {
             var o = Unter(x);
             Teil("Platform_Squares", x, b.Y, 0, breite: breit / 4);
-            for (var y = 1; y <= 4; y++)
-            {
-                // nach unten hin dunkler: der Schnitt durch den Boden tritt zurueck
-                Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breit / 4, ton: _ton.Darkened(0.12f * y));
-            }
             if (o.Art != "kran")
             {
                 Teil("Platform_DarkPlates", x, b.Y - 0.03f, -4, breite: breit / 4);
@@ -671,10 +666,6 @@ internal sealed partial class Station
     /// <summary>Senkrechte Roehre, Mitte bei <paramref name="ort"/>.</summary>
     private void Roehre(Vector3 ort, float dick, float hoch, bool deckel, Color farbe) =>
         Form(new CylinderMesh { TopRadius = dick, BottomRadius = dick, Height = hoch, RadialSegments = 24, Rings = 1, CapTop = deckel, CapBottom = deckel }, new(Basis.Identity, ort), farbe);
-
-    /// <summary>Platte des Baukastens als Flaeche nach vorn; Mitte x, Unterkante y, Vorderseite bei z.</summary>
-    private void Flaeche(float x, float y, float z, float breit, float hoch, Color ton) =>
-        Teil("ShortWall_DarkMetal2_Straight", x, y, z + 2, 90, breit / 4, hoch / 2, ton.Lightened(0.25f));
 
     /// <summary>Gedrehter Kasten: um x (nach vorn geneigt) und um z (in der Bildebene).</summary>
     private void Schraeg(Vector3 ort, Vector3 groesse, float gradX, float gradZ, Color farbe) =>

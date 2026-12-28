@@ -78,56 +78,6 @@ internal sealed partial class Station
     private void Bolzen(float x, float y, float z, float dick, Color farbe) =>
         Form(new CylinderMesh { TopRadius = dick * 0.7f, BottomRadius = dick, Height = dick, RadialSegments = 10, Rings = 1, CapBottom = false }, new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), new(x, y, z + (dick / 2))), farbe);
 
-    /// <summary>Schnitt durch den Boden: ein Traeger mit Bolzen an der Kante, darunter abwechselnd Rohre, Lueftungsgitter und Wartungsklappen.</summary>
-    private void Schnitt(Boden b)
-    {
-        foreach (var (x, breit, _) in Felder(b.Von, b.Bis))
-        {
-            Unter(x);
-            var ton = _ton.Darkened(0.5f);
-            var (l, r) = (x - (breit / 2), x + (breit / 2));
-            Quader(new(l, b.Y - 0.55f, 1.9f), new(r, b.Y - 0.14f, 2.16f), ton.Darkened(0.25f));
-            for (var i = 0; i < 4; i++)
-            {
-                Bolzen(l + ((i + 0.5f) * breit / 4), b.Y - 0.34f, 2.16f, 0.07f, ton.Darkened(0.05f));
-            }
-            Quader(new(l - 0.16f, b.Y - 8, 1.9f), new(l + 0.16f, b.Y - 0.5f, 2.2f), ton.Darkened(0.35f));
-            for (var i = 0; i < 3; i++)
-            {
-                Bolzen(l, b.Y - 0.95f - (i * 0.9f), 2.2f, 0.06f, ton);
-            }
-            switch ((int)(Wuerfel(x, 77) * 3))
-            {
-                case 0:
-                    foreach (var (tief, dick, farbe) in new[] { (1.05f, 0.17f, Rost), (1.5f, 0.12f, Hell), (1.86f, 0.12f, Gruen) })
-                    {
-                        Rohr(l + 0.16f, r - 0.16f, b.Y - tief, 2.12f, dick, farbe.Darkened(0.45f));
-                    }
-                    break;
-                case 1:
-                    Quader(new(l + 0.6f, b.Y - 2.15f, 1.98f), new(r - 0.6f, b.Y - 0.85f, 2.02f), new("0c1220"));
-                    for (var i = 0; i < 7; i++)
-                    {
-                        Schraeg(new(x, b.Y - 0.98f - (i * 0.17f), 2.08f), new(breit - 1.2f, 0.035f, 0.14f), 35, 0, ton.Darkened(0.2f));
-                    }
-                    foreach (var mitte in new[] { l + 0.55f, r - 0.55f })
-                    {
-                        Quader(new(mitte - 0.08f, b.Y - 2.2f, 1.98f), new(mitte + 0.08f, b.Y - 0.8f, 2.16f), ton.Darkened(0.3f));
-                    }
-                    break;
-                default:
-                    Quader(new(x - 0.95f, b.Y - 2.1f, 1.98f), new(x + 0.95f, b.Y - 0.85f, 2.12f), ton.Darkened(0.12f));
-                    foreach (var (dx, dy) in new[] { (-0.8f, 1f), (0.8f, 1f), (-0.8f, 1.95f), (0.8f, 1.95f) })
-                    {
-                        Bolzen(x + dx, b.Y - dy, 2.12f, 0.06f, ton.Lightened(0.15f));
-                    }
-                    Quader(new(x - 0.3f, b.Y - 1.6f, 2.12f), new(x + 0.3f, b.Y - 1.5f, 2.24f), Gelb);
-                    Leiste(new(x + 0.5f, b.Y - 1.3f, 2.12f), new(x + 0.68f, b.Y - 1.2f, 2.15f));
-                    break;
-            }
-        }
-    }
-
     /// <summary>Weiche Lichtkegel mit Staub unter den Lampen (alle acht Meter wie die Lichtflecke im Shader), alle zusammen ein Zeichenaufruf.</summary>
     private void Lichtkegel()
     {
