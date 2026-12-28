@@ -1,5 +1,5 @@
 # Backt Modelle und Karten von "Die Drachen" (Teil B): godot --headless --path <projekt> -s backen.gd -- <zielordner>
-# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Drachen, Kartenteile), karte_<name>.json, maske_<name>.png und
+# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Drachen, Kartenteile, Insel der Missionskarte), karte_<name>.json, maske_<name>.png und
 # modelle.json (Muendung, Drehpunkt und Dreiecke je Modell). Tuerme, Sockel und Wesen gibt es dreimal: voll, _fern und _grob (Schatten).
 # Turm: CUSTOM0 = Drehpunkt x/z und ob das Teil zum Ziel mitdreht (Schuetzen, Rohr). Wesen: CUSTOM0 bis CUSTOM2 = Orte der Schritte 1 bis 3. Das Spiel-Paket enthaelt damit nur Daten, keinen GDScript-Code.
 extends SceneTree
@@ -111,6 +111,10 @@ func _init() -> void:
 			dazu("karte_%s_wasser" % name, w, Netze.dreiecke(l.wasser))
 		fehler += int(l.g.maske().save_png("%s/maske_%s.png" % [ziel, name]) != OK)
 		schreiben("%s/karte_%s.json" % [ziel, name], JSON.stringify(l.angaben()))
+	var insel := Weltkarte.new()
+	dazu("weltkarte", insel.bau.netz_lod(), insel.bau.anzahl())
+	fehler += int(insel.punkte.size() != 1 + Weltkarte.FOLGE.size() * Weltkarte.MISSIONEN)
+	schreiben(ziel + "/weltkarte.json", JSON.stringify(insel.angaben()))
 	schreiben(ziel + "/modelle.json", JSON.stringify(angaben, " "))
 	fehler += int(ResourceSaver.save(lib, ziel + "/modelle.res", ResourceSaver.FLAG_COMPRESS) != OK)
 	print("GEBACKEN %d Modelle nach %s (Fehler %d)" % [lib.get_item_list().size(), ziel, fehler])

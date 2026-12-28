@@ -174,6 +174,9 @@ public sealed record DrDirekt
     /// <summary>So nah muss ein Schuss an der Mitte eines Wesens vorbeikommen (zusaetzlich zu dessen Radius).</summary>
     public required float TrefferBreite { get; init; }
     public required float AbstandHindernis { get; init; }
+
+    /// <summary>Wer selbst fliegt und zielt, trifft staerker als der Drache allein: der Lohn fuer die Muehe.</summary>
+    public required float SchadenMal { get; init; }
 }
 
 public sealed record DrMission

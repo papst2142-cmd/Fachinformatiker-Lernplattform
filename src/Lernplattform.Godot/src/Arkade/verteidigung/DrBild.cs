@@ -10,19 +10,13 @@ public sealed partial class DrBild : Node3D
     public const float TurmGroesse = 1.45f;
     private const int RingPlaetze = 4;
 
-    private readonly System.Collections.Generic.Dictionary<string, Mesh> _modelle = new(StringComparer.Ordinal);
-    private readonly ArkadeGrafik _grafik;
+    private readonly System.Collections.Generic.Dictionary<string, Mesh> _modelle;
     private readonly ShaderMaterial _boden;
 
     public DrBild(string karte, ArkadeGrafik grafik)
     {
-        _grafik = grafik;
         Karte = KarteLesen(karte);
-        var alle = GD.Load<MeshLibrary>(Ordner + "modelle.res");
-        foreach (var n in alle.GetItemList())
-        {
-            _modelle[alle.GetItemName(n)] = alle.GetItemMesh(n);
-        }
+        _modelle = Modelle();
         AddChild(Netz(_modelle[$"karte_{karte}_welt"], Shader("welt"), schatten: true));
         AddChild(Netz(_modelle[$"karte_{karte}_boden"], _boden = Boden(), schatten: false));
         if (_modelle.TryGetValue($"karte_{karte}_wasser", out var wasser))
@@ -36,7 +30,7 @@ public sealed partial class DrBild : Node3D
         {
             Lampe(new Vector3(r.X, 2, r.Y + 0.6f), new Color(0.6f, 0.25f, 1), 4, 8);
         }
-        Himmel();
+        Himmel(this, Karte.Licht, grafik, 75);
     }
 
     public DrKarte Karte { get; }
@@ -54,6 +48,13 @@ public sealed partial class DrBild : Node3D
         }
         _boden.SetShaderParameter("ring_ort", ort);
         _boden.SetShaderParameter("ring_farbe", farbe);
+    }
+
+    /// <summary>Alle gebackenen Modelle nach Namen.</summary>
+    public static System.Collections.Generic.Dictionary<string, Mesh> Modelle()
+    {
+        var alle = GD.Load<MeshLibrary>(Ordner + "modelle.res");
+        return alle.GetItemList().ToDictionary(alle.GetItemName, alle.GetItemMesh, StringComparer.Ordinal);
     }
 
     public Mesh Modell(string name) => _modelle[name];
@@ -81,7 +82,7 @@ public sealed partial class DrBild : Node3D
 
     public static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
 
-    private static MeshInstance3D Netz(Mesh netz, Material material, bool schatten) => new()
+    public static MeshInstance3D Netz(Mesh netz, Material material, bool schatten) => new()
     {
         Mesh = netz,
         MaterialOverride = material,
@@ -106,9 +107,10 @@ public sealed partial class DrBild : Node3D
         AddChild(new OmniLight3D { Position = ort, LightColor = farbe, LightEnergy = kraft, OmniRange = weite, OmniAttenuation = 1.4f });
 
     // Zahlen wie umgebung() der Spielbilder AEB-14 bis AEB-24
-    private void Himmel()
+    /// <summary>Himmel, Nebel und Sonne aus den Angaben einer Karte.</summary>
+    public static void Himmel(Node3D wohin, Dictionary licht, ArkadeGrafik grafik, float schattenWeite)
     {
-        Color F(string name) => Color.FromHtml((string)Karte.Licht[name]);
+        Color F(string name) => Color.FromHtml((string)licht[name]);
         var himmel = new ProceduralSkyMaterial { SkyTopColor = F("himmel"), SkyHorizonColor = F("horizont"), GroundHorizonColor = F("horizont"), GroundBottomColor = F("unten"), SunAngleMax = 20 };
         var e = new Godot.Environment
         {
@@ -117,29 +119,29 @@ public sealed partial class DrBild : Node3D
             AmbientLightSource = Godot.Environment.AmbientSource.Sky,
             AmbientLightEnergy = 0.55f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
-            GlowEnabled = _grafik != ArkadeGrafik.Niedrig,
+            GlowEnabled = grafik != ArkadeGrafik.Niedrig,
             GlowIntensity = 0.9f,
             GlowBloom = 0.08f,
             GlowHdrThreshold = 1.1f,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
             FogEnabled = true,
             FogLightColor = F("nebel"),
-            FogDensity = (float)Karte.Licht["dichte"],
+            FogDensity = (float)licht["dichte"],
             FogSkyAffect = 0.3f,
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.25f,
             AdjustmentContrast = 1.05f,
         };
-        AddChild(new WorldEnvironment { Environment = e });
-        var dreh = Karte.Licht["dreh"].AsFloat32Array();
-        AddChild(new DirectionalLight3D
+        wohin.AddChild(new WorldEnvironment { Environment = e });
+        var dreh = licht["dreh"].AsFloat32Array();
+        wohin.AddChild(new DirectionalLight3D
         {
             RotationDegrees = new Vector3(dreh[0], dreh[1], dreh[2]),
             LightColor = F("sonne"),
-            LightEnergy = (float)Karte.Licht["kraft"],
+            LightEnergy = (float)licht["kraft"],
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
-            DirectionalShadowMaxDistance = 75,
+            DirectionalShadowMaxDistance = schattenWeite,
             ShadowBlur = 1.5f,
         });
     }

@@ -25,6 +25,7 @@ public sealed class DrKarte
         Sockel = Punkte(d["sockel"]);
         Wege = [.. d["wege"].AsGodotArray().Select(w => new DrWeg(Punkte(w)))];
         _stege = [.. d["stege"].AsGodotArray<Dictionary>().Select(x => (Punkt(x["mitte"]), (float)x["dreh"], Punkt(x["halb"]), (float)x["oben"]))];
+        Hindernisse = [.. d["hindernisse"].AsGodotArray().Select(Zahlen).Select(z => (new Vector2(z[0], z[1]), z[2], z[3]))];
         GrasTon = Color.FromHtml((string)d["gras_ton"]);
         WegTon = Color.FromHtml((string)d["weg_ton"]);
         Licht = d["licht"].AsGodotDictionary();
@@ -54,6 +55,9 @@ public sealed class DrKarte
     public Vector2[] Sockel { get; }
 
     public DrWeg[] Wege { get; }
+
+    /// <summary>Baeume, Felsen und Klippen: Mitte, Radius und Hoehe ueber dem Boden.</summary>
+    public (Vector2 Ort, float Radius, float Hoehe)[] Hindernisse { get; }
 
     public Color GrasTon { get; }
 

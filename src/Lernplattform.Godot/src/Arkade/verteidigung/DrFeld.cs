@@ -8,7 +8,6 @@ public sealed partial class DrFeld : Node3D
     /// <summary>Darueber zeigt das Feld alle Wesen in der fernen Fassung, damit jedes Bild unter der Grenze von 80 000 Dreiecken bleibt.</summary>
     public const int WesenObergrenze = 18_000;
     public const float DracheGroesse = 0.9f;
-    private const float Flughoehe = 2.4f;
     private const float Naehe = 4.5f;   // so nah an einem Wesen setzt sich der Drache nicht: er schwebt darueber
 
     private readonly DrSim _sim;
@@ -88,7 +87,7 @@ public sealed partial class DrFeld : Node3D
         var p = _sim.DracheOrtVor.Lerp(_sim.DracheOrt, anteil);
         (_drache.Mesh, _maul) = luft ? _fliegt : _sitzt;
         _drache.Transform = new Transform3D(new Basis(Vector3.Up, _blick).Scaled(Vector3.One * DracheGroesse),
-            _sim.Karte.Stand(p, 0.05f + (_hoch * (Flughoehe + (0.12f * Mathf.Sin(_fluegel))))));
+            _sim.Karte.Stand(p, 0.05f + (_hoch * (DrSim.FlugHoehe + (0.12f * Mathf.Sin(_fluegel))))));
         _dracheMaterial.SetShaderParameter("schlag", luft ? Mathf.Sin(_fluegel) * 1.3f : 0);
     }
 }

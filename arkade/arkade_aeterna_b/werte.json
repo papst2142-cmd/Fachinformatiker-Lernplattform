@@ -170,7 +170,8 @@
  "direkt": {
   "schuss_weite": 14.0,
   "treffer_breite": 0.6,
-  "abstand_hindernis": 0.8
+  "abstand_hindernis": 0.8,
+  "schaden_mal": 1.5
  },
  "missionen": {
   "prolog": {

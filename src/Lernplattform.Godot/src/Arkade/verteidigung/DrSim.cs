@@ -121,6 +121,9 @@ public sealed class DrSim
 {
     /// <summary>Halbe Wegbreite, auf der sich die Wesen verteilen.</summary>
     private const float WegHalb = 0.7f;
+
+    /// <summary>So hoch fliegt der Drache.</summary>
+    public const float FlugHoehe = 2.4f;
     private readonly Queue<(float Um, string Art)> _kommen = new();
     private int _schritte;
     private int _wesenNr;
@@ -136,6 +139,8 @@ public sealed class DrSim
         {
             throw new ArgumentException($"{mission} passt nicht zu Karte {karte.Name} und Drache {drache}");
         }
+        // was niedriger ist als seine Flughoehe, ueberfliegt er
+        Hindernisse = [.. karte.Hindernisse.Where(h => h.Hoehe > FlugHoehe).Select(h => (h.Ort, h.Radius))];
         Tuerme = new DrTurm?[karte.Sockel.Length];
         Kristalle = Mission.Kristalle;
         Leben = werte.ObeliskLeben;
@@ -293,8 +298,11 @@ public sealed class DrSim
     /// <summary>Nur direkt: Punkt am Boden, auf den geschossen wird, solange der Angriff gehalten ist; null = kein Angriff.</summary>
     public Vector2? DirektZiel { get; set; }
 
-    /// <summary>Hindernisse der Landschaft fuer die direkte Steuerung (Mitte, Radius); Obelisk und Tuerme kommen von selbst dazu.</summary>
-    public IReadOnlyList<(Vector2 Ort, float Radius)> Hindernisse { get; set; } = [];
+    /// <summary>Nur direkt: dorthin schaut der Drache, auch wenn er seitwaerts fliegt; Null = in Flugrichtung.</summary>
+    public Vector2 DirektBlick { get; set; }
+
+    /// <summary>Hindernisse der Landschaft fuer die direkte Steuerung (Mitte, Radius) aus der Karte; Obelisk und Tuerme kommen von selbst dazu.</summary>
+    public IReadOnlyList<(Vector2 Ort, float Radius)> Hindernisse { get; }
 
     /// <summary>Schickt den Drachen in der Uebersicht zu einem Punkt; er fliegt ueber alles hinweg und kaempft dort selbst.</summary>
     public void Schicken(Vector2 ziel)
@@ -538,6 +546,10 @@ public sealed class DrSim
             {
                 DracheBlick = (z - DracheOrt).Normalized();
             }
+            else if (DirektBlick != Vector2.Zero)
+            {
+                DracheBlick = DirektBlick;
+            }
             else if (DracheFliegt)
             {
                 DracheBlick = schub.Normalized();
@@ -603,7 +615,7 @@ public sealed class DrSim
             Form = "atem",
             Element = Drache.Element,
             Tempo = Drache.Flug,
-            Schaden = Drache.Schaden,
+            Schaden = Drache.Schaden * (Direkt ? Werte.Direkt.SchadenMal : 1),
             Von = DracheOrt,
             Ort = DracheOrt,
             OrtVor = DracheOrt,
