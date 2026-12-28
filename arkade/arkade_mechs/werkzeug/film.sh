@@ -15,4 +15,4 @@ import os, sys
 for f in sorted(os.listdir(sys.argv[1])):
     if int(sys.argv[2]) <= int(f[1:7]) < int(sys.argv[3]): print(f"file '{sys.argv[1]}/{f}'\nduration 0.05")
 E2
-for q in "normal 30 1_Durchgang_normal" "lupe 20 2_Kampf_Zeitlupe"; do set -- $q; ffmpeg -y -loglevel error -f concat -safe 0 -i "$R.$1" -r $2 -c:v libx264 -crf 24 -preset veryfast -pix_fmt yuv420p -movflags +faststart "$Z/$3.mp4"; done; ls -l "$Z"
+for q in "normal 30 1_Durchgang_normal" "lupe 20 2_Kampf_Zeitlupe"; do set -- $q; ffmpeg -y -loglevel error -f concat -safe 0 -i "$R.$1" -r $2 -c:v libx264 -crf 26 -preset medium -pix_fmt yuv420p -movflags +faststart "$Z/$3.mp4"; done; ls -l "$Z"
