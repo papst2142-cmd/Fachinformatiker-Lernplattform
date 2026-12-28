@@ -37,8 +37,9 @@ public sealed partial class WachtHeld : Node3D
     /// Trage-Griff der Schwerthand (Weisung ARK-90): so weit ist die Faust nach aussen gedreht und nach vorn gekippt (Bogenmass), im Stehen
     /// haengt die Spitze tiefer als beim Laufen. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
     /// die Klinge senkrecht zum Unterarm, und dessen Schwung fuehrt die Faust vor die Brust: so kam sie in den Kopf.
+    /// Weit genug nach aussen, dass die Klinge auch im schraegen Blick der Spielkamera nur selten vor dem Kopf liegt.
     /// </summary>
-    private const float GriffAussen = 40 * MathF.PI / 180, GriffTief = 55 * MathF.PI / 180, GriffHoch = 30 * MathF.PI / 180;
+    private const float GriffAussen = 60 * MathF.PI / 180, GriffTief = 55 * MathF.PI / 180, GriffHoch = 30 * MathF.PI / 180;
 
     /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
     private const float Einblenden = 0.05f;
