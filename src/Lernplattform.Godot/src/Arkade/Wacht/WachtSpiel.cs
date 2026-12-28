@@ -50,6 +50,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Datei("daten/wacht_texte.json"))!;
         _zahlen = WachtZahlen.Lesen(Datei("daten/wacht_zahlen.json"));
         _bausteine = WachtBausteine.Lesen(Datei("daten/wacht_bausteine.json"));
+        WachtKulisse.Lesen(Datei("daten/wacht_kulisse.json"));
         _startzahl = Startzahl();
         _geschichte = WachtGeschichte.Lesen(Datei("daten/wacht_schnipsel.json"));
         _zeiten = WachtZeiten.Lesen(Datei("daten/wacht_bestwerte.json"));

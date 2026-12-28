@@ -2,15 +2,18 @@
 # Namen: k_ Klosterruine, g_ Gruft, s_ Glutschlund, d_ Dinge in allen Abschnitten.
 
 STATUE = dict(grau=.75, farbe=(.95, .90, .82), gamma=.62)
+# nur die Figur, ohne Schleppe und Bodenplatte (Masse des Modells)
+STEHEND = [((.40, 0, 0), (1, 0, 0)), ((-.21, 0, 0), (-1, 0, 0)), ((0, .34, 0), (0, 1, 0))]
+LIEGEND = [((.33, 0, 0), (1, 0, 0)), ((-.24, 0, 0), (-1, 0, 0)), ((0, .17, 0), (0, 1, 0)), ((0, 0, .07), (0, 0, -1))]
 
 def nischenstatue(name, modell, hoehe, dreh, m_r, m_i, **k):
     nische(1.0, .22, 1.12, 2.25, .55, m_r, m_i)
-    kasten((.66, .22, -.50), (1.34, .44, -.03), m_r, .03)
-    s = holen(modell, hoehe=hoehe, dreh=dreh, ort=(1.0, .40, -.26), **k); beschneiden(s, 1.0, 0, -.26, .74, .46)
+    kasten((.46, .22, -.50), (1.06, .44, -.03), m_r, .03)
+    holen(modell, hoehe=hoehe, dreh=dreh, ort=(.75, .43, -.25), schnitte=STEHEND, **k)
     aufnehmen(name, 2.0, 2.75)
 
 @stueck
-def k_nische(g): nischenstatue('k_nische', 'gothic_statue', 1.52, (0, 0, 20), rahmenstoff(), mauerstoff(), **STATUE)
+def k_nische(g): nischenstatue('k_nische', 'gothic_statue', 1.36, (-10, 0, 38), rahmenstoff(), mauerstoff(), **STATUE)
 
 @stueck
 def k_fenster(g):
@@ -68,20 +71,23 @@ def bruch(name, m, g, dazu=None):
     aufnehmen(name, 1.5, 1.25)
 
 @stueck
-def k_haufen(g): bruch('k_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.05, 1.0, .95), .06), g, lambda: (holen('fern_02', breite=.62, ort=(1.12, .02, -.30), nur=[0], farbe=(.8, .9, .7)), holen('grass_medium_02', hoehe=.40, nur=[3], ort=(.28, .0, -.16), farbe=(.8, .9, .6))))
+def k_haufen(g): bruch('k_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.75, 1.62, 1.5), .06), g, lambda: (holen('fern_02', breite=.48, ort=(.92, .02, -.12), nur=[0], farbe=(.8, .9, .7)), holen('grass_medium_02', hoehe=.40, nur=[3], ort=(.28, .0, -.16), farbe=(.8, .9, .6))))
 @stueck
-def g_haufen(g): bruch('g_haufen', stoff('bruch', GRAFIK + '/mauer.png', (.85, .95, .92), .06), g)
+def g_haufen(g): bruch('g_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.35, 1.5, 1.45), .06), g)
 @stueck
-def s_haufen(g): bruch('s_haufen', stoff('bruch', GRAFIK + '/mauer.png', (.62, .52, .47), .06), g)
+def s_haufen(g): bruch('s_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.15, .95, .86), .06), g)
+
+def buschel(g, hoch, arten):
+    for a in arten: holen('grass_medium_02', hoehe=hoch * g.uniform(.8, 1.0), nur=[a], dreh=(0, 0, g.uniform(0, 360)), ort=(.28 + g.uniform(-.05, .05), 0, -.13 + g.uniform(-.05, .05)), farbe=(1.7, 1.8, 1.1))
 
 @stueck
-def k_gras_a(g): boden(); holen('grass_medium_02', hoehe=.42, nur=[4], ort=(.35, 0, -.12), farbe=(1.0, 1.0, .75)); aufnehmen('k_gras_a', .7, .7)
+def k_gras_a(g): boden(); buschel(g, .42, (4, 3, 4, 2, 4)); aufnehmen('k_gras_a', .7, .7)
 @stueck
-def k_gras_b(g): boden(); holen('grass_medium_02', hoehe=.34, nur=[3], ort=(.35, 0, -.12), farbe=(1.0, 1.0, .75)); holen('periwinkle_plant', hoehe=.24, nur=[5], ort=(.5, 0, -.10)); aufnehmen('k_gras_b', .7, .7)
+def k_gras_b(g): boden(); buschel(g, .33, (3, 4, 3, 2)); holen('periwinkle_plant', hoehe=.24, nur=[5], ort=(.32, 0, -.10)); aufnehmen('k_gras_b', .7, .7)
 @stueck
-def k_farn(g): boden(); holen('fern_02', breite=.95, nur=[0], ort=(.5, 0, -.35), farbe=(.8, .9, .7)); aufnehmen('k_farn', 1.0, .8)
+def k_farn(g): boden(); holen('fern_02', breite=.55, nur=[0], ort=(.34, 0, -.24), farbe=(.8, .9, .7)); aufnehmen('k_farn', 1.1, .85)
 
-def ranken(breit, hoch, zahl, dick, farbe, g, dornen=False):
+def ranken(breit, hoch, zahl, dick, farbe, g, dornen=False, rand=0.0):
     """Wurzeln (Gruft) oder verbranntes Dornengestruepp (Glutschlund), das von oben ueber die Mauer waechst und sich verzweigt."""
     m = stoff('rinde', MODELLE + '/rinde.jpg', farbe, 1.6)
     def ast(u, v, t, richt, r, lang):
@@ -98,16 +104,16 @@ def ranken(breit, hoch, zahl, dick, farbe, g, dornen=False):
             for a, b, d, w in p[1::1]:
                 w0 = g.uniform(0, 6.28); l = g.uniform(.03, .07); q = [B(a - w, b, d), B(a + w, b, d), B(a, b + w, d + w), B(a + math.cos(w0) * l, b + math.sin(w0) * l, d + .03)]
                 netz('dorn', q, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], m)
-    for k in range(zahl): ast(breit / 2 + ((k + .5) / zahl - .5) * breit * .8 + g.uniform(-.06, .06), hoch, .03 + .03 * g.random(), g.uniform(-.3, .3), dick * g.uniform(.55, 1.2), hoch * g.uniform(.45, .95))
+    for k in range(zahl): ast(breit / 2 + ((k + .5) / zahl - .5) * breit * .8 + g.uniform(-.06, .06), hoch, .03 + .03 * g.random(), g.uniform(-.3, .3), dick * g.uniform(.55, 1.2), hoch * g.uniform(.45, .95) * (1 - rand * abs(2 * k / (zahl - 1) - 1)))
 
 @stueck
 def g_wurzel_a(g): ranken(1.9, 2.55, 9, .042, (1.5, 1.35, 1.0), g); aufnehmen('g_wurzel_a', 1.9, 2.55)
 @stueck
 def g_wurzel_b(g): ranken(1.15, 2.55, 6, .034, (1.5, 1.35, 1.0), g); aufnehmen('g_wurzel_b', 1.15, 2.55)
 @stueck
-def s_dorn_a(g): ranken(1.9, 2.55, 11, .026, (.42, .36, .33), g, True); aufnehmen('s_dorn_a', 1.9, 2.55)
+def s_dorn_a(g): ranken(1.9, 2.55, 11, .026, (1.15, .95, .84), g, True, .55); aufnehmen('s_dorn_a', 1.9, 2.55)
 @stueck
-def s_dorn_b(g): ranken(1.15, 2.55, 7, .024, (.42, .36, .33), g, True); aufnehmen('s_dorn_b', 1.15, 2.55)
+def s_dorn_b(g): ranken(1.15, 2.55, 7, .024, (1.15, .95, .84), g, True); aufnehmen('s_dorn_b', 1.15, 2.55)
 
 @stueck
 def g_grabnische(g):
@@ -115,12 +121,12 @@ def g_grabnische(g):
     m, w = rahmenstoff((.8, .92, .88)), mauerstoff((.8, .92, .88)); loch = deckel()
     for v0, h in ((.35, .85), (1.55, .85)):
         netz('rueck', [B(.15, v0, -.62), B(1.85, v0, -.62), B(1.85, v0 + h, -.62), B(.15, v0 + h, -.62)], [(0, 1, 2, 3)], w)
-        for u in (.15, 1.85): netz('seite', [B(u, v0, 0), B(u, v0, -.62), B(u, v0 + h, -.62), B(u, v0 + h, 0)], [(0, 1, 2, 3)], w)
-        netz('bank', [B(.15, v0, .02), B(1.85, v0, .02), B(1.85, v0, -.62), B(.15, v0, -.62)], [(0, 1, 2, 3)], m)
+        for u in (.156, 1.844): netz('seite', [B(u, v0, 0), B(u, v0, -.62), B(u, v0 + h, -.62), B(u, v0 + h, 0)], [(0, 1, 2, 3)], w)
+        netz('bank', [B(.15, v0 + .004, .10), B(1.85, v0 + .004, .10), B(1.85, v0 + .004, -.62), B(.15, v0 + .004, -.62)], [(0, 1, 2, 3)], m)
         kasten((.05, v0 - .12, -.05), (1.95, v0, .11), m, .02); kasten((.05, v0 + h, -.05), (1.95, v0 + h + .12, .09), m, .02)
         for a, b in ((.03, .15), (1.85, 1.97)): kasten((a, v0, -.05), (b, v0 + h, .07), m, .02)
-        kasten((.32, v0, -.56), (1.72, v0 + .16, -.16), m, .02)
-    for v0 in (.35, 1.55): s = holen('gothic_statue', breite=1.42, dreh=(-90, 0, 90), ort=(1.02, v0 + .06, -.36), **STATUE); beschneiden(s, 1.02, 0, -.36, 1.3, .42, v0 + .15)
+        kasten((.32, v0, -.52), (1.72, v0 + .09, -.10), m, .02)
+    for v0 in (.35, 1.55): holen('gothic_statue', breite=1.24, dreh=(-90, 0, 90), ort=(.90, v0 + .08, -.29), schnitte=LIEGEND, **STATUE)
     holen('brass_candleholders', hoehe=.30, nur=[0], ort=(1.66, .35, -.10)); holen('brass_candleholders', hoehe=.34, nur=[0], ort=(.36, 1.55, -.10))
     # Mauer mit zwei Loechern: verdeckt, was hinter ihr liegt
     for a, b, c, d in ((-5, -5, .15, 9), (1.85, -5, 9, 9), (.15, -5, 1.85, .35), (.15, 1.20, 1.85, 1.55), (.15, 2.40, 1.85, 9)): netz('wand', [B(a, b, 0), B(c, b, 0), B(c, d, 0), B(a, d, 0)], [(0, 1, 2, 3)], loch)
@@ -130,7 +136,7 @@ def g_grabnische(g):
 def g_loewe(g):
     # Loewenkopf ueber einem Becken
     m = rahmenstoff((.8, .92, .88)); nische(1.05, .95, 1.05, 1.55, .36, m, mauerstoff((.7, .85, .8)))
-    s = holen('lion_head', hoehe=.82, dreh=(-22, 0, 32), ort=(.98, 1.18, -.10), grau=.8, farbe=(1.5, 1.6, 1.5), gamma=.75); beschneiden(s, .98, 0, -.1, .8, .9, 1.27)
+    holen('lion_head', hoehe=.90, dreh=(-16, 0, 26), ort=(.88, 1.12, -.12), grau=.8, farbe=(1.5, 1.6, 1.5), gamma=.75, schnitte=[((0, 0, .046), (0, 0, -1))])
     kasten((.50, .60, -.05), (1.60, .72, .24), m, .03); kasten((.44, .70, -.05), (1.66, .98, .30), m, .05)
     netz('wasser', [B(.52, .985, .22), B(1.58, .985, .22), B(1.58, .985, 0), B(.52, .985, 0)], [(0, 1, 2, 3)], stoff('wasser', farbe=(.012, .05, .042)))
     aufnehmen('g_loewe', 2.0, 2.75)
@@ -138,7 +144,7 @@ def g_loewe(g):
 @stueck
 def s_nische(g):
     m, i = rahmenstoff((.60, .46, .40)), mauerstoff((.55, .42, .36)); nische(1.0, .22, 1.12, 2.25, .55, m, i)
-    kasten((.62, .22, -.45), (1.38, .80, -.02), m, .03); holen('bull_head', hoehe=1.05, dreh=(-24, 0, 34), ort=(1.0, .72, -.22), farbe=(2.0, 1.6, 1.45), grau=.5, gamma=.62)
+    kasten((.62, .22, -.45), (1.38, .80, -.02), m, .03); holen('bull_head', hoehe=.92, dreh=(-30, 0, 45), ort=(.78, .74, -.20), schnitte=[((0, 0, .03), (0, 0, -1))], farbe=(2.0, 1.6, 1.45), grau=.5, gamma=.62)
     glut = stoff('glut', farbe=(1.0, .20, .03), leuchtet=1.0)
     for k in range(26): u = 1.0 + g.uniform(-.52, .52); brocken((u, .25, g.uniform(-.10, .0)), (g.uniform(.02, .045),) * 3, glut if g.random() < .6 else i, g)
     aufnehmen('s_nische', 2.0, 2.75)
@@ -146,14 +152,15 @@ def s_nische(g):
 @stueck
 def s_gitter(g):
     # Fallgitter, dahinter glueht es
-    m, p = rahmenstoff((.60, .46, .40)), bogen(1.3, 2.35); u0, v0 = 1.0, .12; mauer_mit_loch(p, u0, v0); leibung(p, u0, v0, -.012, -.5, m); steinbogen(p, u0, v0, .16, .08, -.01, m)
+    m, p = rahmenstoff((.60, .46, .40)), bogen(1.3, 2.25); u0, v0 = 1.0, .22; mauer_mit_loch(p, u0, v0); leibung(p, u0, v0, -.012, -.5, m); steinbogen(p, u0, v0, .16, .08, -.01, m)
+    kasten((.2, v0 - .14, -.05), (1.8, v0, .15), m, .02)
     eisen = stoff('eisen', farbe=(.050, .040, .036))
     for x in np.arange(-.56, .6, .16): kasten((u0 + x - .022, v0, -.20), (u0 + x + .022, v0 + 2.4, -.156), eisen, .008)
     for y in np.arange(.22, 2.3, .27): kasten((u0 - .66, v0 + y - .02, -.185), (u0 + .66, v0 + y + .02, -.14), eisen, .008)
     for k in range(90):
         w = g.random(); heiss = (1.0, .10 + .35 * w * w, .02 + .05 * w); y = 0; r = g.uniform(.03, .10)
         brocken((u0 + g.uniform(-.8, .8), v0 + r * .4, g.uniform(-1.8, -.32)), (r, r * .7, r), stoff('kohle', farbe=heiss, leuchtet=.35 + .65 * w) if g.random() < .5 else mauerstoff((.18, .14, .13)), g)
-    netz('glutboden', [B(u0 - .65, v0, -.03), B(u0 + .65, v0, -.03), B(u0 + 1.5, v0, -2.4), B(u0 - 1.5, v0, -2.4)], [(0, 1, 2, 3)], stoff('glutboden', farbe=(.55, .06, .01), leuchtet=.6))
+    netz('glutboden', [B(u0 - .65, v0 - .004, -.04), B(u0 + .65, v0 - .004, -.04), B(u0 + 1.5, v0 - .004, -2.4), B(u0 - 1.5, v0 - .004, -2.4)], [(0, 1, 2, 3)], stoff('glutboden', farbe=(.55, .06, .01), leuchtet=.6))
     aufnehmen('s_gitter', 2.0, 2.75)
 
 # ---------- Dinge: gerade aufgenommene Seiten der Kaesten ----------
@@ -206,7 +213,7 @@ def d_altartuch(g):
     # Platte mit Tuch, Schwert und Buechern, von oben
     m = rahmenstoff((1, .97, .92)); kasten((0, 0, -.3), (1.7, 1.2, -.1), m, .02)
     tuch = stoff('tuch', farbe=(.20, .018, .022)); saum = stoff('saum', farbe=(.42, .27, .07))
-    n = 40; e = [B(.42 + .86 * i / n, 1.2 * j / n, -.09 + .012 * math.sin(i * .9 + .4 * math.sin(j * .3)) + .006 * math.sin(j * .7 + i)) for i in range(n + 1) for j in range(n + 1)]
+    n = 40; e = [B(.42 + .86 * i / n, 1.2 * j / n, -.07 + .012 * math.sin(i * .9 + .4 * math.sin(j * .3)) + .006 * math.sin(j * .7 + i)) for i in range(n + 1) for j in range(n + 1)]
     netz('tuch', e, [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(n) for j in range(n)], tuch, True)
-    for a in (.45, 1.21): kasten((a, 0, -.08), (a + .04, 1.2, -.062), saum, .004)
+    for a in (.45, 1.21): kasten((a, 0, -.06), (a + .04, 1.2, -.042), saum, .004)
     holen('antique_estoc', hoehe=1.05, dreh=(0, 38, 0), ort=(.85, .60, -.02), fuss=False); aufnehmen('d_altartuch', 1.7, 1.2, schraeg=False)

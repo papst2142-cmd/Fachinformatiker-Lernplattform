@@ -1,6 +1,7 @@
 shader_type spatial;
 // Die ganze Halle in einem Zeichenaufruf: Farbbilder und Oberflaechen liegen als Stapel uebereinander, UV2.x sagt je Ecke, welche Ebene gilt
-// (0 Mauer, 1 Boden, 2 Rahmenstein, 3 = einfarbig aus der Ecke, 4 = Glut in einer Grube). Eckenfarbe a = die Stelle leuchtet selbst.
+// (0 Mauer, 1 Boden, 2 Rahmenstein, 3 = einfarbig aus der Ecke, 4 = Glut in einer Grube, 5 und 6 = Kulissenbilder des
+// Abschnitts auf Stapel-Ebene 3 und 4: Umriss in der Deckung, im Richtungsbild blau = die Stelle leuchtet selbst). Eckenfarbe a = die Stelle leuchtet selbst.
 render_mode specular_schlick_ggx;
 
 uniform sampler2DArray farben : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -51,7 +52,17 @@ void fragment() {
 	NORMAL_MAP = vec3(0.5, 0.5, 1.0);
 	float glut = 0.0;
 	vec3 hitze = vec3(0.0);
-	if (ebene > 3.5) {
+	float selbst = COLOR.a;
+	if (ebene > 4.5) {
+		vec4 bild = texture(farben, vec3(UV, ebene - 2.0));
+		if (bild.a < 0.5) {
+			discard;
+		}
+		c *= lichtwert(bild.rgb, OUTPUT_IS_SRGB);
+		vec3 r = texture(richtungen, vec3(UV, ebene - 2.0)).rgb;
+		NORMAL_MAP = vec3(r.rg, 1.0);
+		selbst = max(selbst, r.b * 0.85);
+	} else if (ebene > 3.5) {
 		// Glutgrube (ARK-63 Fund 5): Platten aus erkaltender Kruste wie der Boden, in den Fugen fluessige Glut, die langsam wogt; auch die Kruste
 		// glimmt von unten, heller wo sie duenn ist (dunkle Stellen des Bodenbilds)
 		vec3 bild = lichtwert(texture(farben, vec3(UV, 1.0)).rgb, OUTPUT_IS_SRGB);
@@ -89,6 +100,6 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.35;
-	ALBEDO = ausgeben(c * (1.0 - COLOR.a), OUTPUT_IS_SRGB);
-	EMISSION = ausgeben(c * COLOR.a * 1.6 + hitze + vec3(1.6, 0.34, 0.05) * glut * (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45)), OUTPUT_IS_SRGB);
+	ALBEDO = ausgeben(c * (1.0 - selbst), OUTPUT_IS_SRGB);
+	EMISSION = ausgeben(c * selbst * 1.6 + hitze + vec3(1.6, 0.34, 0.05) * glut * (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45)), OUTPUT_IS_SRGB);
 }

@@ -247,24 +247,48 @@ public sealed partial class WachtBild : Node3D
         return b;
     }
 
-    private static Texture2DArray Stapel(string ordner, string endung)
+    /// <summary>Stein der Halle (drei Ebenen) und die zwei Kulissenbilder des Abschnitts als ein Stapel: ein Zeichenaufruf fuer alles.</summary>
+    private static Texture2DArray Stapel(string ordner, string endung, int abschnitt)
     {
         var s = new Texture2DArray();
-        s.CreateFromImages([.. new[] { "mauer", "boden", "rahmen" }.Select(n =>
+        s.CreateFromImages([.. new[] { "mauer", "boden", "rahmen", $"kulisse_{abschnitt}_a", $"kulisse_{abschnitt}_b" }.Select((n, nr) =>
         {
             var b = Entpackt(GD.Load<Texture2D>($"{ordner}{n}{endung}.png"));
-            b.Convert(Image.Format.Rgb8);
-            b.GenerateMipmaps(endung.Length > 0);
+            var kulisse = nr > 2;
+            b.Convert(endung.Length > 0 ? Image.Format.Rgb8 : Image.Format.Rgba8);
+            // im Richtungsbild der Kulisse ist blau die Glut, kein Teil der Richtung: nicht auf Laenge 1 bringen
+            b.GenerateMipmaps(endung.Length > 0 && !kulisse);
+            if (kulisse && endung.Length == 0) { DeckungHalten(b); }
             return b;
         })]);
         return s;
     }
 
+    /// <summary>
+    /// Laub und Zweige werden in den Verkleinerungsstufen immer durchsichtiger und verschwaenden an der Schwelle des Shaders (halb gedeckt): jede Stufe
+    /// bekommt so viel mehr Deckung, dass gleich viel vom Bild stehen bleibt wie in voller Groesse.
+    /// </summary>
+    private static void DeckungHalten(Image b)
+    {
+        var daten = b.GetData();
+        var (breit, stufen) = (b.GetWidth(), b.GetMipmapCount());
+        float Anteil(int von, int zahl, float mal) { var da = 0; for (var i = 0; i < zahl; i++) { if (daten[von + (i * 4) + 3] * mal >= 127.5f) { da++; } } return (float)da / zahl; }
+        var soll = Anteil(0, breit * breit, 1);
+        for (var s = 1; s <= stufen; s++)
+        {
+            var (von, zahl) = ((int)b.GetMipmapOffset(s), Math.Max(1, breit >> s) * Math.Max(1, breit >> s));
+            var (klein, gross) = (1f, 4f);
+            for (var k = 0; k < 7; k++) { var m = (klein + gross) / 2; if (Anteil(von, zahl, m) < soll) { klein = m; } else { gross = m; } }
+            for (var i = 0; i < zahl; i++) { ref var a = ref daten[von + (i * 4) + 3]; a = (byte)MathF.Min(255, a * klein); }
+        }
+        b.SetData(breit, b.GetHeight(), true, Image.Format.Rgba8, daten);
+    }
+
     private void HalleBauen(string g)
     {
         var stoff = _halle = new ShaderMaterial { Shader = GD.Load<Shader>(g + "halle.gdshader") };
-        stoff.SetShaderParameter("farben", Stapel(g, ""));
-        stoff.SetShaderParameter("richtungen", Stapel(g, "_richtung"));
+        stoff.SetShaderParameter("farben", Stapel(g, "", Abschnitt));
+        stoff.SetShaderParameter("richtungen", Stapel(g, "_richtung", Abschnitt));
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));

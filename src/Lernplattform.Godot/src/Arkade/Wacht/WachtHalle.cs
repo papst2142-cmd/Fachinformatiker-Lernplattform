@@ -8,7 +8,7 @@ using NVec = System.Numerics.Vector2;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
-/// <summary>Sammelt Flaechen einer Halle in ein einziges Netz. Ebene: 0 Mauer, 1 Boden, 2 Rahmenstein, 3 einfarbig, 4 Glut (Grube); Eckenfarbe a = wie stark die Stelle selbst leuchtet.</summary>
+/// <summary>Sammelt Flaechen einer Halle in ein einziges Netz. Ebene: 0 Mauer, 1 Boden, 2 Rahmenstein, 3 einfarbig, 4 Glut (Grube), 5 und 6 Kulissenbilder des Abschnitts (<see cref="WachtKulisse"/>); Eckenfarbe a = wie stark die Stelle selbst leuchtet.</summary>
 public sealed class WachtNetz
 {
     public const int Mauer = 0, Boden = 1, Rahmen = 2, Farbig = 3, Glut = 4;
@@ -21,10 +21,11 @@ public sealed class WachtNetz
     private readonly List<Vector2> _uv = [], _ebene = [];
     private readonly List<Color> _f = [];
 
-    public void Ecke(Vector3 p, Vector3 n, Vector2 uv, Vector3 rechts, int ebene, Color f)
+    /// <param name="hand">-1: das Bild steht gespiegelt (Westwand), dann zeigt auch seine Oberflaeche andersherum.</param>
+    public void Ecke(Vector3 p, Vector3 n, Vector2 uv, Vector3 rechts, int ebene, Color f, float hand = 1)
     {
         _p.Add(p); _n.Add(n); _uv.Add(uv); _ebene.Add(new Vector2(ebene, 0)); _f.Add(f);
-        _t.AddRange([rechts.X, rechts.Y, rechts.Z, 1f]);
+        _t.AddRange([rechts.X, rechts.Y, rechts.Z, hand]);
     }
 
     /// <summary>Dreieck mit Bild von vorn; die Seite, von der man es sieht, sagt <paramref name="n"/>.</summary>
@@ -55,6 +56,21 @@ public sealed class WachtNetz
         Viereck(a, new(b.X, a.Y, a.Z), new(b.X, b.Y, a.Z), new(a.X, b.Y, a.Z), Vector3.Forward, ebene, f);
         Viereck(new(b.X, a.Y, a.Z), new(b.X, a.Y, b.Z), b, new(b.X, b.Y, a.Z), Vector3.Right, ebene, f);
         Viereck(a, new(a.X, a.Y, b.Z), new(a.X, b.Y, b.Z), new(a.X, b.Y, a.Z), Vector3.Left, ebene, f);
+    }
+
+    /// <summary>
+    /// Kulissenbild auf ein Viereck: <paramref name="o"/> ist seine Ecke unten links, <paramref name="breit"/> und <paramref name="hoch"/> spannen es auf.
+    /// <paramref name="n"/> ist die Richtung der Ebene, in der das Bild aufgenommen ist (das Viereck darf schraeg dazu liegen).
+    /// </summary>
+    public void Bild(WachtKulisse.Stueck s, Vector3 o, Vector3 breit, Vector3 hoch, Vector3 n)
+    {
+        var rechts = breit.Normalized();
+        var hand = n.Cross(rechts).Dot(Vector3.Up + hoch) < 0 ? -1f : 1f;
+        var weiss = new Color(1, 1, 1, 0);
+        void E(float x, float y) => Ecke(o + (breit * x) + (hoch * y), n, new Vector2(s.Ort.Position.X + (s.Ort.Size.X * x), s.Ort.Position.Y + (s.Ort.Size.Y * (1 - y))), rechts, s.Ebene, weiss, hand);
+        // Vorderseiten im Uhrzeigersinn, wie in Dreieck
+        if (breit.Cross(hoch).Dot(n) > 0) { E(0, 0); E(1, 1); E(1, 0); E(0, 0); E(0, 1); E(1, 1); }
+        else { E(0, 0); E(1, 0); E(1, 1); E(0, 0); E(1, 1); E(0, 1); }
     }
 
     /// <summary>Stehendes Rohr mit Deckel.</summary>
@@ -221,23 +237,24 @@ public static class WachtHalle
             }
         }
 
-        // Mauern: zusammenhaengende Kanten als ein Stueck, Tueren darin als Bogen
+        // Mauern: zusammenhaengende Kanten als ein Stueck, Tueren darin als Bogen. Eine Bruestung, die von hinten auf einen Bogen stoesst, endet hinter dem
+        // Bild des Gangs, sonst steht ihr Kopf in der Oeffnung
         var lauf = new List<(int I, int J)>();
         foreach (var n in new[] { bild, schatten })
         {
             for (var j = 0; j < p.Tiefe; j++)
             {
                 MauerLauf(n, n == bild, Enumerable.Range(0, p.Breite).Where(i => p.Innen(i, j) && !p.Innen(i, j - 1)).ToList(), i => Tuer(i, j, WachtSeite.N),
-                    (x, lang, boegen) => (u, v, t) => new Vector3(x + u, v, (j * Z) - t), 1 + j);
+                    (x, lang, boegen) => (u, v, t) => new Vector3(x + u, v, (j * Z) - t), 1 + j, p.Abschnitt);
                 Bruestung(n, n == bild, Enumerable.Range(0, p.Breite).Where(i => p.Innen(i, j) && !p.Innen(i, j + 1)), i => Tuer(i, j, WachtSeite.S),
-                    i => (new Vector3(i * Z, 0, (j + 1) * Z), new Vector3((i + 1) * Z, 0.42f, ((j + 1) * Z) + 0.5f)));
+                    i => (new Vector3(i * Z, 0, (j + 1) * Z), new Vector3(((i + 1) * Z) - (Tuer(i + 1, j + 1, WachtSeite.W) ? Dick + 0.03f : 0), 0.42f, ((j + 1) * Z) + 0.5f)));
             }
             for (var i = 0; i < p.Breite; i++)
             {
                 MauerLauf(n, n == bild, Enumerable.Range(0, p.Tiefe).Where(j => p.Innen(i, j) && !p.Innen(i - 1, j)).ToList(), j => Tuer(i, j, WachtSeite.W),
-                    (z, lang, boegen) => (u, v, t) => new Vector3((i * Z) - t, v, z + u), 50 + i);
+                    (z, lang, boegen) => (u, v, t) => new Vector3((i * Z) - t, v, z + u), 50 + i, p.Abschnitt);
                 Bruestung(n, n == bild, Enumerable.Range(0, p.Tiefe).Where(j => p.Innen(i, j) && !p.Innen(i + 1, j)), j => Tuer(i, j, WachtSeite.O),
-                    j => (new Vector3((i + 1) * Z, 0, j * Z), new Vector3(((i + 1) * Z) + 0.5f, 0.42f, (j + 1) * Z)));
+                    j => (new Vector3((i + 1) * Z, 0, j * Z), new Vector3(((i + 1) * Z) + 0.5f, 0.42f, ((j + 1) * Z) - (Tuer(i + 1, j + 1, WachtSeite.N) ? Dick + 0.03f : 0))));
             }
             foreach (var s in r.Saeulen) { Saeule(n, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
             for (var k = 0; k < r.Dinge.Length; k++)
@@ -246,7 +263,9 @@ public static class WachtHalle
                 var zu = offen is null || offen.Contains(k);
                 if (d.Teil == "schnipsel" && !zu) { continue; }
                 // auf dem Podest steht es oben (ARK-81 L2: die Truhe dort ist der Grund, hinaufzusteigen)
-                Ding(n, d.Teil == "truhe" && !zu ? d with { Teil = "truhe_offen" } : d, teile, r.Hoehe(WachtRaum.Punkt(d.Ort)));
+                var gezeigt = d.Teil == "truhe" && !zu ? d with { Teil = "truhe_offen" } : d;
+                Ding(n, gezeigt, teile, r.Hoehe(WachtRaum.Punkt(d.Ort)));
+                if (n == bild) { WachtKulisse.Ding(n, gezeigt, r.Hoehe(WachtRaum.Punkt(d.Ort)), p.Abschnitt); }
             }
             foreach (var q in r.Feuer) { n.Teil(teile("feuerschale"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 0.9f); }
         }
@@ -272,7 +291,7 @@ public static class WachtHalle
     }
 
     /// <summary>Hohe Mauer ueber zusammenhaengende Zellen (<paramref name="zellen"/> aufsteigend); jede Tuer darin wird ein Bogen in den dunklen Gang.</summary>
-    private static void MauerLauf(WachtNetz n, bool bild, List<int> zellen, Func<int, bool> tuer, Func<float, float, WachtRaum.Bogen[], Func<float, float, float, Vector3>> ort, int zufall)
+    private static void MauerLauf(WachtNetz n, bool bild, List<int> zellen, Func<int, bool> tuer, Func<float, float, WachtRaum.Bogen[], Func<float, float, float, Vector3>> ort, int zufall, int abschnitt)
     {
         const float Z = WachtPlan.Zelle;
         var weiss = new Color(1, 1, 1, 0);
@@ -283,7 +302,7 @@ public static class WachtHalle
             var (von, lang) = (zellen[k] * Z, (zellen[e] - zellen[k] + 1) * Z);
             WachtRaum.Bogen[] boegen = [.. Enumerable.Range(zellen[k], e - k + 1).Where(tuer).Select(c => new WachtRaum.Bogen(((c - zellen[k]) * Z) + (Z / 2), 1.5f, 2.7f, 0, "gang"))];
             var o = ort(von, lang, boegen);
-            Mauer(n, lang, boegen, o, zufall, bild);
+            Mauer(n, lang, boegen, o, zufall, bild, abschnitt);
             // Pfeiler an beiden Enden, damit keine offene Mauerkante zu sehen ist
             foreach (var u in new[] { 0f, lang })
             {
@@ -761,7 +780,7 @@ public static class WachtHalle
         return ansatz + ((hoch - ansatz) * MathF.Sqrt(MathF.Max(0, 1 - MathF.Pow((a + 0.35f) / 1.35f, 2))) / MathF.Sqrt(1 - MathF.Pow(0.35f / 1.35f, 2)));
     }
 
-    private static void Mauer(WachtNetz n, float lang, WachtRaum.Bogen[] boegen, Func<float, float, float, Vector3> ort, int zufall, bool bild)
+    private static void Mauer(WachtNetz n, float lang, WachtRaum.Bogen[] boegen, Func<float, float, float, Vector3> ort, int zufall, bool bild, int abschnitt = 0)
     {
         var w = new Random(zufall);
         var hell = new Color(1, 1, 1, 0);
@@ -792,10 +811,10 @@ public static class WachtHalle
             Vorn(ha, hb, h, h);
             n.Viereck(ort(a, ha, 0), ort(b, hb, 0), ort(b, hb, Dick), ort(a, ha, Dick), (Vector3.Down + (laengs * MathF.Sign(bogen.Bei - mitte) * 0.4f)).Normalized(), WachtNetz.Rahmen, hell);
         }
-        foreach (var o in boegen) { Rahmen(n, o, ort, vorn, laengs, bild); }
+        foreach (var o in boegen) { Rahmen(n, o, ort, vorn, laengs, bild, abschnitt); }
     }
 
-    private static void Rahmen(WachtNetz n, WachtRaum.Bogen o, Func<float, float, float, Vector3> ort, Vector3 vorn, Vector3 laengs, bool bild)
+    private static void Rahmen(WachtNetz n, WachtRaum.Bogen o, Func<float, float, float, Vector3> ort, Vector3 vorn, Vector3 laengs, bool bild, int abschnitt)
     {
         const int Teile = 9;
         const float Band = 0.17f, Vor = -0.09f;
@@ -827,6 +846,14 @@ public static class WachtHalle
             var richtung = ((laengs * raus.X) + (Vector3.Up * raus.Y)).Normalized();
             n.Viereck(P(d, Vor), P(c, Vor), P(c, 0), P(d, 0), richtung, WachtNetz.Rahmen, stein);
             n.Viereck(P(a, Vor), P(b, Vor), P(b, 0), P(a, 0), -richtung, WachtNetz.Rahmen, stein);
+        }
+        if (o.Art == "gang" && !WachtKulisse.Aus)
+        {
+            // Blick in den Gewoelbegang dahinter: ein Bild (ARK-104), davor der Boden unter dem Bogen
+            var gang = WachtKulisse.Bild("gang", abschnitt);
+            n.Viereck(ort(l, o.Ab, 0), ort(r, o.Ab, 0), ort(r, o.Ab, Dick + 0.02f), ort(l, o.Ab, Dick + 0.02f), Vector3.Up, WachtNetz.Boden, stein);
+            n.Bild(gang, ort(o.Bei - (gang.Breit / 2), o.Ab, Dick + 0.02f), laengs * gang.Breit, Vector3.Up * gang.Hoch, vorn);
+            return;
         }
         // was man durch die Oeffnung sieht: Nachthimmel, dunkler Gang oder die Glut des Tors
         var (unten, hoch) = o.Art switch

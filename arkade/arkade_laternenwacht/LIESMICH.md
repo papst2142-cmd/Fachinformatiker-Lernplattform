@@ -17,7 +17,8 @@ Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau 
 ## Herkunft
 | Datei | Quelle | Lizenz |
 |---|---|---|
-| `grafik/ruine.glb`, `ton/`, `*.gdshader`, `daten/wacht_zeichen.json`, `grafik/wacht/*.png` | selbst erzeugt (`werkzeug/`) | eigene |
+| `grafik/ruine.glb`, `ton/`, `*.gdshader`, `daten/wacht_zeichen.json`, die übrigen `grafik/wacht/*.png` | selbst erzeugt (`werkzeug/`) | eigene |
+| `grafik/wacht/kulisse_*.png` | gerechnet mit `werkzeug/neu/erzeuge_kulisse.py` (Blender) und `packe_kulisse.py`: eigene Formen mit den Steinbildern des Spiels, dazu Modelle von Poly Haven (gothic_statue, lion_head, bull_head, marble_bust_01, kite_shield, antique_estoc, treasure_chest, wooden_bookshelf_worn, book_encyclopedia_set_01, brass_candleholders, fern_02, grass_medium_02, periwinkle_plant) und die Rinde bark_brown_02 | eigene, Vorlagen CC0 |
 | `grafik/bewegungen.glb` | Quaternius, Universal Animation Library (23 Bewegungen, unverändert) | CC0 |
 | `grafik/wacht/bewegungen2.glb` | Quaternius, Universal Animation Library 2 (10 Bewegungen, unverändert) | CC0 |
 | `grafik/wacht/gangarten.glb` | Quaternius, Universal Animation Library 1 und 2 (Gehen und Joggen in acht Richtungen, Umdrehen; Bilder unverändert, jede Schleife beginnt mit dem linken Fuß, `werkzeug/neu/gangarten.py`) | CC0 |
@@ -27,6 +28,11 @@ Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau 
 | `schrift/*.woff2` | Alegreya, Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica) | SIL Open Font License 1.1, `schrift/OFL.txt` |
 
 Der Held ist die Figur, die die App mitgibt.
+
+## Kulisse
+Nischen, Fenster, Gänge, Ranken, Bruchsteine, Gras und die Seiten von Truhe, Sarg, Regal und Altar sind Bilder statt Dreiecke (`WachtKulisse.cs`), je Abschnitt zwei
+Ebenen im Bildstapel der Halle, ohne eigenen Zeichenaufruf. Aufgenommen sind sie aus der Richtung der festen Spielkamera: ändert sich Neigung oder Drehung in
+`WachtBild.cs`, müssen sie neu gerechnet werden. Nie für Held und Gegner. Zum Vergleich: `--wacht-ohne-kulisse`, `--wacht-ohne-bewuchs`.
 
 ## Steuerungshinweise
 Tasten stehen nur auf der einen Tafel am Start und in der Pause, nie eingeblendet. Die Leiste unten zeigt nur Zustände und Preise.

@@ -30,6 +30,7 @@ public static class WachtBewuchs
         var anfang = n.Ecken.Count;
         var frei = Math.Clamp(Grenze - p.Kosten.Dreiecke, 0, Hoechstens);
         var art = p.Abschnitt;
+        var nischen = WachtKulisse.Nischen(p);
         var plaetze = new List<(int Reihe, Action Bauen)>();
         var w = new Random((p.Breite * 7919) + (p.Tiefe * 104729) + (p.Stufe * 31) + p.Dinge.Count);
         void Platz(Action<Random> bauen) { var same = w.Next(); plaetze.Add((w.Next(), () => bauen(new Random(same)))); }
@@ -48,9 +49,15 @@ public static class WachtBewuchs
                     continue;
                 }
                 // hohe Mauern: Norden (sieht nach +z) und Westen (sieht nach +x)
-                foreach (var (offen, eck, laengs, vorn) in new[] { (!p.Innen(i, j - 1), new Vector3(x, h, z), Vector3.Right, Vector3.Back), (!p.Innen(i - 1, j), new Vector3(x, h, z), Vector3.Back, Vector3.Right) })
+                foreach (var (offen, eck, laengs, vorn, seite) in new[] { (!p.Innen(i, j - 1), new Vector3(x, h, z), Vector3.Right, Vector3.Back, WachtSeite.N), (!p.Innen(i - 1, j), new Vector3(x, h, z), Vector3.Back, Vector3.Right, WachtSeite.W) })
                 {
                     if (!offen) { continue; }
+                    if (nischen.TryGetValue((i, j, seite), out var name))
+                    {
+                        // Nische oder Fenster statt Ranke und Haufen; steht immer, darum vor allem anderen
+                        plaetze.Add((-1, () => WachtKulisse.AnMauer(n, WachtKulisse.Bild(name), eck, laengs, vorn)));
+                        continue;
+                    }
                     if (w.NextSingle() < 0.55f) { Platz(g => Ranke(n, g, eck, laengs, vorn, 3.15f - h, art)); }
                     if (w.NextSingle() < 0.40f) { Platz(g => Haufen(n, g, eck + (laengs * (0.5f + g.NextSingle())), laengs, vorn, art)); }
                     if (w.NextSingle() < 0.65f) { Platz(g => Saum(n, g, eck, laengs, vorn, art)); }
@@ -109,17 +116,11 @@ public static class WachtBewuchs
         }
     }
 
-    /// <summary>Haufen aus herabgefallenen Mauersteinen: gross an der Mauer, nach vorn kleiner; ragt hoechstens 0,45 m in den Raum.</summary>
+    /// <summary>Haufen aus herabgefallenen Mauersteinen: ein Bild, schraeg von der Mauer zur vorderen Kante; ragt hoechstens 0,6 m in den Raum.</summary>
     private static void Haufen(WachtNetz n, Random g, Vector3 fuss, Vector3 laengs, Vector3 vorn, int art)
     {
-        for (var k = 0; k < 3; k++) { Stein(n, g, fuss + (laengs * ((k - 1) * 0.30f + (0.1f * g.NextSingle()))) + (vorn * (0.16f + (0.05f * g.NextSingle()))), new Vector3(0.17f, 0.11f, 0.13f) * (0.8f + (0.4f * g.NextSingle())), art); }
-        Stein(n, g, fuss + (laengs * (0.2f * (g.NextSingle() - 0.5f))) + (vorn * 0.14f) + new Vector3(0, 0.17f, 0), new Vector3(0.15f, 0.09f, 0.11f), art);
-        for (var k = 0; k < 8; k++)
-        {
-            var gr = 0.03f + (0.05f * g.NextSingle());
-            Stein(n, g, fuss + (laengs * (1.3f * (g.NextSingle() - 0.5f))) + (vorn * (0.25f + (0.40f * g.NextSingle()))), new Vector3(gr, gr * 0.7f, gr * 0.85f), art);
-        }
-        if (art == 0) { Halme(n, g, fuss + (laengs * 0.45f) + (vorn * 0.2f), 7, 0.30f, art); }
+        var s = WachtKulisse.Bild("haufen", art);
+        WachtKulisse.Angelehnt(n, s, fuss, laengs, vorn, 0.62f, 0.42f, 0.80f + (0.16f * g.NextSingle()));
     }
 
     private static void Saeulenfuss(WachtNetz n, Random g, Vector3 o, bool kaputt, int art)
@@ -135,7 +136,7 @@ public static class WachtBewuchs
         {
             var a = start + 1 + (k * 2.1f);
             var ort = o + (new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * 0.58f);
-            if (art == 1) { Pilze(n, g, ort); } else if (art == 0) { Halme(n, g, ort, 8, 0.34f, art); }
+            if (art == 1) { Pilze(n, g, ort); } else if (art == 0) { Gras(n, g, ort, 0.34f); }
         }
     }
 
@@ -146,7 +147,7 @@ public static class WachtBewuchs
         for (var k = 0; k < zahl; k++)
         {
             var o = eck + (laengs * (0.15f + (1.7f * (k + g.NextSingle()) / zahl))) + (vorn * (0.07f + (0.16f * g.NextSingle())));
-            if (art == 0) { Halme(n, g, o, 9, 0.22f + (0.26f * g.NextSingle()), art); }
+            if (art == 0) { Gras(n, g, o, 0.26f + (0.22f * g.NextSingle())); }
             else if (art == 1) { Pilze(n, g, o); }
             else { var gr = 0.05f + (0.08f * g.NextSingle()); Stein(n, g, o, new Vector3(gr, gr * 1.1f, gr), art); }
         }
@@ -159,30 +160,14 @@ public static class WachtBewuchs
             var gr = 0.028f + (0.035f * g.NextSingle());
             Stein(n, g, o + new Vector3(0.7f * (g.NextSingle() - 0.5f), 0, 0.7f * (g.NextSingle() - 0.5f)), new Vector3(gr, gr * 0.6f, gr * 0.85f), art);
         }
-        if (art == 0) { Halme(n, g, o, 11, 0.21f, art); Halme(n, g, o + new Vector3(0.24f, 0, -0.12f), 7, 0.15f, art); }
+        if (art == 0) { Gras(n, g, o, 0.24f); }
     }
 
-    /// <summary>Grasbueschel: gebogene Halme (je 3 Dreiecke), zur festen Spielkamera (von Suedosten oben) gedreht.</summary>
-    private static void Halme(WachtNetz n, Random g, Vector3 o, int zahl, float hoch, int art)
+    /// <summary>Grasbueschel: ein stehendes Bild, quer zur festen Spielkamera; <paramref name="hoch"/> = Hoehe der Halme.</summary>
+    private static void Gras(WachtNetz n, Random g, Vector3 o, float hoch)
     {
-        var zur = new Vector3(1, 0, 1).Normalized();
-        var quer = new Vector3(1, 0, -1).Normalized();
-        for (var k = 0; k < zahl; k++)
-        {
-            var neig = (g.NextSingle() - 0.5f) * 1.3f;
-            var fuss = o + (quer * (neig * 0.10f)) + (zur * (0.08f * (g.NextSingle() - 0.5f)));
-            var h = hoch * (0.6f + (0.6f * g.NextSingle()));
-            var hin = (quer * neig) + (zur * ((g.NextSingle() - 0.35f) * 0.5f));
-            var (m, s) = (fuss + new Vector3(0, h * 0.6f, 0) + (hin * h * 0.35f), fuss + new Vector3(0, h * 0.92f, 0) + (hin * h * 0.95f));
-            var breit = quer * (0.013f + (0.010f * g.NextSingle()));
-            var trocken = g.NextSingle();
-            var spitze = trocken < 0.3f ? L(0.68f, 0.60f, 0.32f) : L(0.36f + (0.14f * trocken), 0.56f, 0.24f);
-            var (unten, mitte) = (Mal(spitze, 0.45f), Mal(spitze, 0.85f));
-            // Licht wie ein liegendes Buendel: die Flaeche schaut nach oben zur Kamera
-            var norm = (zur + (Vector3.Up * 0.65f) + (quer * neig * 0.4f)).Normalized();
-            n.Viereck(fuss - breit, fuss + breit, m + (breit * 0.8f), m - (breit * 0.8f), norm, WachtNetz.Farbig, unten, unten, mitte, mitte);
-            n.Dreieck(m - (breit * 0.8f), m + (breit * 0.8f), s, norm, WachtNetz.Farbig, mitte, mitte, spitze);
-        }
+        var wahl = g.NextSingle();
+        WachtKulisse.Stehend(n, WachtKulisse.Bild(wahl < 0.62f ? "k_gras_a" : wahl < 0.88f ? "k_gras_b" : "k_farn"), o, hoch / 0.40f, g.NextSingle() < 0.5f);
     }
 
     /// <summary>Blasse Pilze der Gruft: Stiel (3 Seiten) und Hut (6 Seiten, zwei Ringe).</summary>
@@ -209,60 +194,13 @@ public static class WachtBewuchs
         }
     }
 
-    /// <summary>An der hohen Mauer herab: Efeu (Kloster), Wurzeln mit wenig Laub (Gruft), verbrannte Dornen, von Asche grau (Glutschlund).</summary>
+    /// <summary>An der hohen Mauer herab: Efeu (Kloster), Wurzeln (Gruft), verbrannte Dornen (Glutschlund); breit oder schmal, bis an die Mauerkrone.</summary>
     private static void Ranke(WachtNetz n, Random g, Vector3 eck, Vector3 laengs, Vector3 vorn, float hoch, int art)
     {
-        var holz = art switch { 0 => L(0.24f, 0.18f, 0.11f), 1 => L(0.50f, 0.42f, 0.30f), _ => L(0.40f, 0.33f, 0.29f) };
-        var straenge = art == 0 ? 6 : 7;
-        var mitte = 0.55f + (0.9f * g.NextSingle());
-        for (var s = 0; s < straenge; s++)
-        {
-            var u = Math.Clamp(mitte + ((s - ((straenge - 1) / 2f)) * 0.17f) + (0.08f * (g.NextSingle() - 0.5f)), 0.12f, 1.88f);
-            var v = hoch - (0.12f * g.NextSingle());
-            var lang = hoch * (art == 0 ? 0.35f + (0.55f * g.NextSingle()) : 0.25f + (0.45f * g.NextSingle()));
-            var glieder = art == 0 ? 8 : 6;
-            var dick = art switch { 0 => 0.010f, 1 => 0.034f, _ => 0.022f };
-            Vector3 O(float a, float b, float t) => eck + (laengs * a) + (Vector3.Up * b) + (vorn * t);
-            for (var k = 0; k < glieder; k++)
-            {
-                var (u1, v1) = (Math.Clamp(u + (0.16f * (g.NextSingle() - 0.5f)), 0.08f, 1.92f), v - (lang / glieder));
-                var (d0, d1) = (dick * (1 - (0.8f * k / glieder)), dick * (1 - (0.8f * (k + 1) / glieder)));
-                var ende = holz;
-                n.Viereck(O(u - d0, v, 0.03f), O(u + d0, v, 0.03f), O(u1 + d1, v1, 0.03f), O(u1 - d1, v1, 0.03f), vorn, WachtNetz.Farbig, holz, holz, ende, ende);
-                var blaetter = art switch { 0 => k < 2 ? 6 : 5 - (k / 3), _ => 0 };
-                for (var b = 0; b < blaetter; b++)
-                {
-                    var t = g.NextSingle();
-                    Blatt(n, g, O(Mathf.Lerp(u, u1, t) + (0.17f * (g.NextSingle() - 0.5f)), Mathf.Lerp(v, v1, t), 0.035f + (0.05f * g.NextSingle())), laengs, vorn, art);
-                }
-                if (art == 2)
-                {
-                    // Dorn
-                    var seite = k % 2 == 0 ? 1 : -1;
-                    n.Dreieck(O(u, v + 0.012f, 0.032f), O(u, v - 0.012f, 0.032f), O(u + (seite * 0.09f), v + 0.05f, 0.05f), vorn, WachtNetz.Farbig, holz, holz, holz);
-                }
-                (u, v) = (u1, v1);
-            }
-        }
-    }
-
-    /// <summary>Efeublatt: zwei gegeneinander geknickte Haelften (je 1 Dreieck) und eine breite Schulter (2 Dreiecke).</summary>
-    private static void Blatt(WachtNetz n, Random g, Vector3 o, Vector3 laengs, Vector3 vorn, int art)
-    {
-        var gr = 0.055f + (0.045f * g.NextSingle());
-        var w = (g.NextSingle() - 0.5f) * 1.6f;
-        var ab = (Vector3.Down * MathF.Cos(w)) + (laengs * MathF.Sin(w));
-        var quer = vorn.Cross(ab).Normalized();
-        var ton = art == 0 ? L(0.16f + (0.14f * g.NextSingle()), 0.33f + (0.14f * g.NextSingle()), 0.13f) : L(0.22f, 0.32f, 0.24f);
-        var rand = Mal(ton, 0.55f);
-        var spitze = o + (ab * gr * 1.25f) + (vorn * gr * 0.25f);
-        foreach (var s in new[] { 1f, -1f })
-        {
-            var schulter = o + (quer * (s * gr * 0.75f)) + (ab * gr * 0.25f) - (vorn * gr * 0.18f);
-            var ecke = o + (quer * (s * gr * 0.35f)) - (ab * gr * 0.28f);
-            var norm = (vorn + (quer * (s * 0.35f)) + (Vector3.Up * 0.45f)).Normalized();
-            n.Dreieck(o, schulter, spitze, norm, WachtNetz.Farbig, ton, rand, ton);
-            n.Dreieck(o, ecke, schulter, norm, WachtNetz.Farbig, ton, rand, rand);
-        }
+        var breit = g.NextSingle() < 0.55f;
+        var s = WachtKulisse.Bild(art switch { 0 => "k_efeu_", 1 => "g_wurzel_", _ => "s_dorn_" } + (breit ? "a" : "b"));
+        var mass = breit ? 1f : 0.95f + (0.10f * g.NextSingle());
+        var u = (2 - (s.Breit * mass)) * g.NextSingle();
+        n.Bild(s, eck + (laengs * u) + (Vector3.Up * (hoch - (s.Hoch * mass))) + (vorn * 0.03f), laengs * (s.Breit * mass), Vector3.Up * (s.Hoch * mass), vorn);
     }
 }

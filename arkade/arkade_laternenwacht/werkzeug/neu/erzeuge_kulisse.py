@@ -72,8 +72,9 @@ def kasten(von, bis, m, fase=0.012, dreh=None, schief=0, g=random):
     if dreh: o.rotation_euler = dreh
     S.collection.objects.link(o); return o
 
-def holen(name, hoehe=None, breite=None, dreh=(0, 0, 0), ort=(0, 0, 0), farbe=None, grau=0.0, nur=None, fuss=True, gamma=1.0):
-    """Poly-Haven-Modell: drehen, auf Hoehe/Breite bringen, mit der Mitte des Fusses an ort (u, v, t) stellen; alles matt (das Licht kommt im Spiel)."""
+def holen(name, hoehe=None, breite=None, dreh=(0, 0, 0), ort=(0, 0, 0), farbe=None, grau=0.0, nur=None, fuss=True, gamma=1.0, schnitte=()):
+    """Poly-Haven-Modell: drehen, auf Hoehe/Breite bringen, mit der Mitte des Fusses an ort (u, v, t) stellen; alles matt (das Licht kommt im Spiel).
+    schnitte: (Punkt, Richtung) in den Massen des Modells, dort faellt alles in der Richtung weg (Sockelbrett, Schleppe), bevor gedreht und gemessen wird."""
     vor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{MODELLE}/{name}/{name}.gltf')
     neu = [o for o in bpy.data.objects if o not in vor]; bpy.context.view_layer.update()
     netze = [o for o in neu if o.type == 'MESH']
@@ -84,21 +85,24 @@ def holen(name, hoehe=None, breite=None, dreh=(0, 0, 0), ort=(0, 0, 0), farbe=No
         for s in o.material_slots: matt(s.material, farbe, grau, gamma)
     for o in neu:
         if o not in netze: bpy.data.objects.remove(o)
+    if schnitte: bpy.context.view_layer.update(); wegschneiden(halt, schnitte)
     halt.rotation_euler = Euler([math.radians(x) for x in dreh]); bpy.context.view_layer.update()
     e = np.array([tuple(o.matrix_world @ v.co) for o in netze for i in range(0, len(o.data.vertices), max(1, len(o.data.vertices) // 4000)) for v in (o.data.vertices[i],)]); lo, hi = e.min(0), e.max(0)
     k = hoehe / (hi[2] - lo[2]) if hoehe else breite / (hi[0] - lo[0]) if breite else 1
     m = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] if fuss else (lo[2] + hi[2]) / 2]) * k
     halt.scale = (k,) * 3; halt.location = B(*ort) - Vector(m); return halt
 
+def wegschneiden(halt, ebenen):
+    for o in [k for k in halt.children_recursive if k.type == 'MESH']:
+        m = o.matrix_world; zu = m.inverted(); bm = bmesh.new(); bm.from_mesh(o.data)
+        for punkt, nach in ebenen:
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=zu @ Vector(punkt), plane_no=(m.to_3x3().transposed() @ Vector(nach)).normalized(), clear_outer=True)
+        bm.to_mesh(o.data); bm.free()
+
 def beschneiden(halt, u, v, t, breit, tief, ab=-9):
     """Alles weg, was weiter als breit/2 und tief/2 von der Achse (u, t) steht oder tiefer als ab (die breite Bodenplatte einer Statue)."""
     bpy.context.view_layer.update()
-    for o in [k for k in halt.children_recursive if k.type == 'MESH']:
-        m = o.matrix_world; zu = m.inverted()
-        bm = bmesh.new(); bm.from_mesh(o.data)
-        for punkt, nach in ((B(u - breit / 2, v, t), (-1, 0, 0)), (B(u + breit / 2, v, t), (1, 0, 0)), (B(u, v, t + tief / 2), (0, -1, 0)), (B(u, v, t - tief / 2), (0, 1, 0)), (B(u, ab, t), (0, 0, -1))):
-            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=zu @ punkt, plane_no=(m.to_3x3().transposed() @ Vector(nach)).normalized(), clear_outer=True)
-        bm.to_mesh(o.data); bm.free()
+    wegschneiden(halt, ((B(u - breit / 2, v, t), (-1, 0, 0)), (B(u + breit / 2, v, t), (1, 0, 0)), (B(u, v, t + tief / 2), (0, -1, 0)), (B(u, v, t - tief / 2), (0, 1, 0)), (B(u, ab, t), (0, 0, -1))))
 
 def matt(m, farbe, grau, gamma):
     if m is None or m.get('matt'): return
@@ -206,13 +210,16 @@ def brocken(o, halb, m, g):
     k.rotation_euler = (g.uniform(-.5, .5), g.uniform(-.5, .5), g.uniform(0, 6)); return k
 
 def haufen(breit, tief, hoch, m, g, zahl=60):
-    """Bruchsteine: grosse hinten an der Mauer, kleine vorn, Kiesel am Rand. t laeuft von -tief (Mauer) bis 0 (vordere Kante)."""
+    """Bruchsteine: grosse hinten an der Mauer, kleine vorn, Kiesel am Rand. t laeuft von -tief (Mauer) bis 0 (vordere Kante).
+    Von der Spielkamera aus rueckt alles hinter der Ebene t = 0 im Bild nach rechts oben: nur Steine, die dort ganz im Bild liegen."""
+    links = breit / 2 - tief * .45
     for i in range(zahl):
         k = i / zahl; r = .13 * (1 - k) ** 1.2 + .022
         u = g.gauss(0, .20 + .10 * k) * breit; t = -tief + r + abs(g.gauss(0, .30 + .25 * k)) * tief
-        if t > -r * 1.2 or abs(u) > breit / 2 - r * 1.3: continue
         berg = hoch * max(0, 1 - abs(u) / (breit * .42)) * max(0, 1 - (t + tief) / (tief * .75)); v = max(r * .55, berg * g.uniform(.25, 1))
-        brocken((breit / 2 + u, v, t), (r * g.uniform(.9, 1.3), r * g.uniform(.55, .8), r * g.uniform(.8, 1.1)), m, g)
+        im = links + u - t
+        if t > -r * 1.2 or links + u - t * .5 < r * 1.6 or im < r * 2.6 or im > breit - r * 2.6: continue
+        brocken((links + u, v, t), (r * g.uniform(.9, 1.3), r * g.uniform(.55, .8), r * g.uniform(.8, 1.1)), m, g)
 
 def boden(): netz('boden', [B(-5, 0, 5), B(5, 0, 5), B(5, 0, -5), B(-5, 0, -5)], [(0, 1, 2, 3)], deckel())
 

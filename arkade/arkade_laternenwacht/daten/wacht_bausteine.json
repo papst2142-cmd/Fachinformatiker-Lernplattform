@@ -4,7 +4,7 @@
  "teile": {
   "boden": {"aufrufe": 0, "dreiecke": 0},
   "mauer": {"aufrufe": 0, "dreiecke": 50},
-  "tuer": {"aufrufe": 0, "dreiecke": 201},
+  "tuer": {"aufrufe": 0, "dreiecke": 203},
   "podest": {"aufrufe": 0, "dreiecke": 5},
   "treppe": {"aufrufe": 0, "dreiecke": 60},
   "grube": {"aufrufe": 0, "dreiecke": 6},
@@ -14,7 +14,7 @@
   "aschling": {"aufrufe": 0, "dreiecke": 7638, "aufrufe_je_stueck": 1},
   "fresser": {"aufrufe": 0, "dreiecke": 7638, "aufrufe_je_stueck": 1},
   "boss": {"aufrufe": 2, "dreiecke": 30000, "aufrufe_je_stueck": 1},
-  "truhe": {"aufrufe": 0, "dreiecke": 65},
+  "truhe": {"aufrufe": 0, "dreiecke": 73},
   "schnipsel": {"aufrufe": 0, "dreiecke": 20},
   "stacheln": {"aufrufe": 0, "dreiecke": 235},
   "schutt": {"aufrufe": 0, "dreiecke": 445},
@@ -24,8 +24,8 @@
   "abgang": {"aufrufe": 0, "dreiecke": 2316},
   "wachfeuer": {"aufrufe": 3, "dreiecke": 3000},
   "grab": {"aufrufe": 0, "dreiecke": 220},
-  "sarg": {"aufrufe": 0, "dreiecke": 62},
-  "regal": {"aufrufe": 0, "dreiecke": 96},
-  "altar": {"aufrufe": 0, "dreiecke": 59}
+  "sarg": {"aufrufe": 0, "dreiecke": 72},
+  "regal": {"aufrufe": 0, "dreiecke": 98},
+  "altar": {"aufrufe": 0, "dreiecke": 69}
  }
 }
