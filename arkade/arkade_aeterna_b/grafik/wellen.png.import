@@ -9,8 +9,7 @@ source_file="res://arkade/arkade_aeterna_b/grafik/wellen.png"
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
 compress/normal_map=2
 mipmaps/generate=true
 process/fix_alpha_border=false

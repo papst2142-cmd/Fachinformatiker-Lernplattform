@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D stoffe : filter_linear_mipmap, repeat_enable;
 uniform float mass = 1.0;      // Groesse der Zeichnung (Insel der Missionskarte: kleiner Massstab)
-const vec4 KACHEL = vec4(0.4, 0.8, 0.42, 0.55);   // Wiederholungen je Meter
+const vec4 KACHEL = vec4(0.4, 0.8, 0.32, 0.55);   // Wiederholungen je Meter
 const vec4 TIEFE = vec4(0.09, 0.03, 0.05, 0.035); // Hoehe des Reliefs in Metern
 const vec4 KRAFT = vec4(0.9, 1.0, 1.15, 0.7);     // wie stark die Hoehen hell und dunkel zeichnen
 varying vec3 wp;
@@ -25,16 +25,18 @@ void fragment() {
 	ROUGHNESS = mix(0.88, 0.18, UV2.y);
 	SPECULAR = mix(0.35, 0.8, UV2.y);
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
-	float da = dot(stoff, vec4(1.0));
-	float kachel = dot(stoff, KACHEL) * mass;
-	float h = dot(texture(stoffe, vec2(dot(wp, quer), -dot(wp, hoch)) * kachel), stoff);
-	ALBEDO *= 1.0 + (h - 0.5) * 1.6 * dot(stoff, KRAFT);
-	// Relief aus dem Gefaelle der Hoehe am Bildpunkt; in der Ferne laeuft es aus, sonst flimmert es
-	vec3 px = dFdx(VERTEX);
-	vec3 py = dFdy(VERTEX);
-	vec3 rx = cross(py, NORMAL);
-	vec3 ry = cross(NORMAL, px);
-	float det = dot(px, rx);
-	float t = dot(stoff, TIEFE) / mass * clamp(1.6 + VERTEX.z * mass * 0.03, 0.0, 1.0);
-	if (da > 0.0) { NORMAL = normalize(abs(det) * NORMAL - sign(det) * t * (dFdx(h) * rx + dFdy(h) * ry)); }
+	if (dot(stoff, vec4(1.0)) > 0.0) {
+		float kachel = dot(stoff, KACHEL) * mass;
+		vec2 uv = vec2(dot(wp, quer), -dot(wp, hoch)) * kachel;
+		float h = dot(texture(stoffe, uv), stoff);
+		ALBEDO *= 1.0 + (h - 0.5) * 1.6 * dot(stoff, KRAFT);
+		// Relief aus dem Gefaelle der Hoehe, nur in der Naehe: weiter weg flimmert es und ist nicht zu sehen
+		float nah = clamp(1.6 + VERTEX.z * mass * 0.03, 0.0, 1.0);
+		if (nah > 0.0) {
+			const float SCHRITT = 1.5 / 1024.0;
+			vec2 steigt = vec2(dot(texture(stoffe, uv + vec2(SCHRITT, 0.0)), stoff), dot(texture(stoffe, uv - vec2(0.0, SCHRITT)), stoff)) - h;
+			steigt *= dot(stoff, TIEFE) * nah * kachel / (SCHRITT * mass);
+			NORMAL = normalize(NORMAL - mat3(VIEW_MATRIX) * (quer * steigt.x + hoch * steigt.y));
+		}
+	}
 }
