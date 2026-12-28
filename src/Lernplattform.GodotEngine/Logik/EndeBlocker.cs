@@ -20,6 +20,15 @@ public static class EndeBlocker
     /// beim Beenden, bis das erste Leeren durch ist, und stellt dann die zwei Auftraege niedrigen Vorrangs des Blockers an.</summary>
     public const string LadeSchalter = "--ende-lade-blocker";
 
+    /// <summary>Schalter nur fuer die Ende-Probe "Bild nach dem Ende" (Weisung GU-45cq): gibt beim X ein Stueck Grafikspeicher frei (Godot
+    /// zeichnet danach noch Bilder, auch mit abgeschalteter Zeichenschleife) und stellt bei jedem gezeichneten Bild die zwei Auftraege
+    /// niedrigen Vorrangs des Blockers an, wie ein Bild seine Pipeline-Auftraege.</summary>
+    public const string ZeichenSchalter = "--ende-zeichen-blocker";
+
+    /// <summary>Nur das genaue Wort <see cref="ZeichenSchalter"/> schaltet den Zeichen-Blocker ein.</summary>
+    public static bool ZeichenVerlangt(IReadOnlyList<string> benutzerArgumente) =>
+        benutzerArgumente.Any(a => string.Equals(a, ZeichenSchalter, StringComparison.Ordinal));
+
     /// <summary>Nur das genaue Wort <see cref="LadeSchalter"/> schaltet den Lade-Blocker ein.</summary>
     public static bool LadeVerlangt(IReadOnlyList<string> benutzerArgumente) =>
         benutzerArgumente.Any(a => string.Equals(a, LadeSchalter, StringComparison.Ordinal));
