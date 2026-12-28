@@ -117,7 +117,10 @@ public static class GodotEnde
         _laeuft = true;
         if (_schlange is not null)
         {
-            GD.Print("GODOTENDE " + _schlange.Ende(SchlangeJetztMs()));
+            // Meldung GU-122: ein schon gelaufener eigener Auftrag zaehlt mit seiner echten Wartezeit, nicht mit der Dauer des Bildes
+            var t = Interlocked.Read(ref _schlangeErledigtTicks);
+            double? erledigt = t >= 0 ? t * 1000.0 / System.Diagnostics.Stopwatch.Frequency : null;
+            GD.Print("GODOTENDE " + _schlange.Ende(SchlangeJetztMs(), erledigt));
         }
         var argumente = OS.GetCmdlineUserArgs();
         if (EndeBlocker.Verlangt(argumente))

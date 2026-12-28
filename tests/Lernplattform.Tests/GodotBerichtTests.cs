@@ -165,7 +165,10 @@ public class GodotBerichtTests
         }
         Assert.DoesNotContain("_debug", string.Join("\n", export.Split('\n').Where(z => z.Contains("templates/", StringComparison.Ordinal))), StringComparison.Ordinal);
         Assert.Contains("^BAU release ", lauf, StringComparison.Ordinal);
-        Assert.Contains("set(bau) == {\"release\"}", Lesen("werkzeuge", "godot", "emulator.sh"), StringComparison.Ordinal);
+        foreach (var skript in new[] { "emulator.sh", "programm_emulator.sh" })
+        {
+            Assert.Contains("set(bau) == {\"release\"}", Lesen("werkzeuge", "godot", skript), StringComparison.Ordinal);
+        }
         Assert.Contains("\"BAU \" + BauArt()", Lesen("src", "Lernplattform.Godot", "src", "Haupt.Austausch.cs"), StringComparison.Ordinal);
     }
 }

@@ -789,7 +789,7 @@ def godot_im_tor_gegenprobe():
         d[pfad] = texte[pfad].replace(alt, neu, 1)
         return d if d[pfad] != texte[pfad] else None
     faelle = [
-        ("release.yml ohne Godot-Emulator", mit(lp, "          godot_spiel / android (Emulator, App -> Godot -> App)\n", "")),
+        ("release.yml ohne Godot-Emulator", mit(lp, "          godot_spiel / android (Emulator, Runden der Godot-Programm-APK)\n", "")),
         ("neuer Job in godot_spiel.yml", mit(godot, "\n  urteil:\n", "\n  neu:\n    name: neu (Probe)\n    runs-on: ubuntu-latest\n\n  urteil:\n")),
         ("ci.yml ohne Aufruf", mit(ci, "    uses: ./.github/workflows/godot_spiel.yml\n", "")),
         ("Aufruf auch ohne-mac", mit(ci, "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll')",

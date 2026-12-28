@@ -66,6 +66,29 @@ public class GodotSchlangenStandTests
     }
 
     [Fact]
+    public void Ende_ZwischenZweiBildern_GelaufenerAuftragZaehltMitEchterWartezeit()
+    {
+        // Meldung GU-122 (Lauf 52278882682): nach "SCHLANGE leer" kam das X 62 ms nach dem Anstellen des letzten eigenen Auftrags; der
+        // war nach 3 ms gelaufen, sein Ergebnis las erst das naechste Bild. Frueher: schlange=voll wartet_ms=62 (Bilddauer), falsch.
+        var s = new SchlangenStand();
+        s.Angestellt(0);
+        Assert.Equal("SCHLANGE voll wartet_ms=300", s.Bild(300, erledigtMs: 300));
+        s.Angestellt(300);
+        Assert.Equal("SCHLANGE leer wartet_ms=4", s.Bild(600, erledigtMs: 304));
+        s.Angestellt(600);
+        Assert.Equal("schlange=leer wartet_ms=3", s.Ende(662, erledigtMs: 603));
+        Assert.Equal("schlange=voll wartet_ms=62", s.Ende(662)); // noch nicht gelaufen: wartet wirklich bis jetzt
+        // laeuft der anstehende Auftrag erst nach langem Warten, bleibt es voll
+        Assert.Equal("schlange=voll wartet_ms=70", s.Ende(680, erledigtMs: 670));
+        // Nachwirkung gilt auch fuer einen gelaufenen kurzen Auftrag direkt nach langem Warten
+        var t = new SchlangenStand();
+        t.Angestellt(0);
+        Assert.NotNull(t.Bild(130, erledigtMs: 120));
+        t.Angestellt(130);
+        Assert.Equal("schlange=voll wartet_ms=120", t.Ende(190, erledigtMs: 133));
+    }
+
+    [Fact]
     public void Grenzen_WieGemessen()
     {
         // GU-90: leere Schlange 2-7 ms, volle 112-182 ms; die Grenze liegt dazwischen und wird nie gelockert
