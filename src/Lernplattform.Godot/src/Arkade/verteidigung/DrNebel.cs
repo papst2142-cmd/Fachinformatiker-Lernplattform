@@ -65,7 +65,7 @@ public sealed partial class DrNebel : Node3D
         e.VolumetricFogDensity = 0;
         e.VolumetricFogLength = 64;
         e.VolumetricFogDetailSpread = 1;   // die Uebersicht schaut aus 18 bis 44 m: gleich fein in der ganzen Tiefe
-        e.VolumetricFogAmbientInject = 0.5f;
+        e.VolumetricFogAmbientInject = 0.15f;
         e.VolumetricFogAnisotropy = 0.4f;
         e.VolumetricFogGIInject = 0;
         e.VolumetricFogTemporalReprojectionEnabled = false;   // sonst zoege der Nebel beim Schwenken der Kamera nach
@@ -131,7 +131,7 @@ public sealed partial class DrNebel : Node3D
     private void Setzen((FogVolume Koerper, ShaderMaterial Stoff) k, DrWolke w)
     {
         var hoch = w.Bund ? 3.6f : 2.2f;
-        var breit = w.Radius * 2.8f;   // der Rand laeuft weich aus, sichtbar bleibt etwa der Umkreis der Wirkung
+        var breit = w.Radius * 2.45f;   // der Rand laeuft weich aus, sichtbar bleibt etwa der Umkreis der Wirkung
         k.Koerper.Size = new Vector3(breit, hoch + 2.6f, breit);
         k.Koerper.Position = _sim.Karte.Stand(w.Ort, (hoch / 2) + 0.6f);
         k.Stoff.SetShaderParameter("boden", _sim.Karte.Hoehe(w.Ort));

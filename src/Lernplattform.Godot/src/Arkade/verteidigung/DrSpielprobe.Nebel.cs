@@ -78,9 +78,13 @@ public sealed partial class DrSpielprobe
         kamera.MakeCurrent();
         _s.Anzeige.Visible = false;
         Zeile($"SPIELPROBE Video ab Bild {Engine.GetFramesDrawn()}");
-        for (var i = 0; i < 840; i++)
+        for (var i = 0; i < 540; i++)
         {
-            var t = Mathf.SmoothStep(0, 1, Mathf.Clamp((i - 420) / 400f, 0, 1));
+            if (s.WelleRufbar && s.Wesen.Count < 14)   // Nachschub, damit der Nebel bis zum Schluss zu tun hat
+            {
+                s.WelleRufen();
+            }
+            var t = Mathf.SmoothStep(0, 1, Mathf.Clamp((i - 120) / 380f, 0, 1));
             var hoch = Mathf.Lerp(0.788f, 0.5f, t);
             var weit = Mathf.Sqrt(1 - (hoch * hoch));
             kamera.LookAtFromPosition(ziel + (new Vector3(Mathf.Sin(t * 0.9f) * weit, hoch, Mathf.Cos(t * 0.9f) * weit) * 22), ziel);
@@ -101,7 +105,7 @@ public sealed partial class DrSpielprobe
         var kamera = new Camera3D { Fov = 40 };
         _s.AddChild(kamera);
         kamera.MakeCurrent();
-        var (a, b) = (new List<float>(), new List<float>());
+        var (a, b, verschluckt) = (new List<float>(), new List<float>(), new List<float>());
         for (var n = 0; n < int.Parse(Angabe("--mal", "4"), CultureInfo.InvariantCulture); n++)
         {
             await Weiter(n);
@@ -111,16 +115,17 @@ public sealed partial class DrSpielprobe
             var nah = n % 2 == 0;
             Pruefen($"A Wand sichtbar, Zeitpunkt {n + 1}{(nah ? " nah" : " Uebersicht")}", deckung >= WandDeckung, string.Create(CultureInfo.InvariantCulture, $"{deckung:0.00}, Grenze {WandDeckung:0.00}"));
             Pruefen($"B Wesen im Nebel erkennbar, Zeitpunkt {n + 1}", erhalt.Count > 0 && erhalt.Min() >= KontrastErhalt, $"{erhalt.Count} Wesen: {string.Join(" ", erhalt.Select(e => e.ToString("0.00", CultureInfo.InvariantCulture)))}, Grenze 0.10");
+            // Gegenprobe mit demselben Massstab: jeder Zeitpunkt, das schlechteste Wesen zaehlt
+            _s.Feld!.OhneUmrissFuerProbe(true);
+            verschluckt.AddRange((await Messen(kamera, "")).Erhalt);
+            _s.Feld.OhneUmrissFuerProbe(false);
         }
         Zeile(string.Create(CultureInfo.InvariantCulture, $"SPIELPROBE Streuung A {a.Min():0.00} bis {a.Max():0.00}, B {b.Min():0.00} bis {b.Max():0.00} ({b.Count} Wesen)"));
         _s.Feld!.Nebel.DichteFuerProbe = 0.05f;
         var licht = await Messen(kamera, "");
         Pruefen("Gegenprobe zu lichter Nebel: A ist rot", licht.Deckung < WandDeckung, licht.Deckung.ToString("0.00", CultureInfo.InvariantCulture));
         _s.Feld.Nebel.DichteFuerProbe = 1;
-        _s.Feld.OhneUmrissFuerProbe(true);
-        var ohne = await Messen(kamera, "");
-        Pruefen("Gegenprobe ohne Umriss: B ist rot", ohne.Erhalt.Count > 0 && ohne.Erhalt.Min() < KontrastErhalt, ohne.Erhalt.Min().ToString("0.00", CultureInfo.InvariantCulture));
-        _s.Feld.OhneUmrissFuerProbe(false);
+        Pruefen("Gegenprobe ohne Umriss: B ist rot", verschluckt.Count > 0 && verschluckt.Min() < KontrastErhalt, string.Join(" ", verschluckt.Select(e => e.ToString("0.00", CultureInfo.InvariantCulture))));
 
         // Laeuft bis zum naechsten Zeitpunkt mit mindestens drei Wesen in der Wand; ab dort steht das Spiel
         async Task Weiter(int n)
