@@ -1,13 +1,13 @@
 # Backt Modelle und Karten von "Die Drachen" (Teil B): godot --headless --path <projekt> -s backen.gd -- <zielordner>
-# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Drachen, Kartenteile, Insel der Missionskarte), karte_<name>.json, maske_<name>.png und
+# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Kartenteile, Insel der Missionskarte), karte_<name>.json, maske_<name>.png und
 # modelle.json (Muendung, Drehpunkt und Dreiecke je Modell). Tuerme, Sockel und Wesen gibt es dreimal: voll, _fern und _grob (Schatten).
+# Die Drachen kommen aus Blender (drache.py).
 # Turm: CUSTOM0 = Drehpunkt x/z und ob das Teil zum Ziel mitdreht (Schuetzen, Rohr). Wesen: CUSTOM0 bis CUSTOM2 = Orte der Schritte 1 bis 3. Das Spiel-Paket enthaelt damit nur Daten, keinen GDScript-Code.
 extends SceneTree
 
 const PHASEN := 4
 const TUERME := ["kristall", "bogen", "kanone", "gift", "wache"]
 const WESEN := ["schatten", "laeufer", "schleicher"]
-const DRACHEN := {"aris": [Color(0.6, 0.45, 0.95), Color(0.92, 0.85, 1.0)], "veyra": [Color(0.28, 0.62, 0.22), Color(0.7, 1.0, 0.35)]}
 const SCHLEICHER_DECKKRAFT := 0.45
 
 var lib := MeshLibrary.new()
@@ -94,11 +94,6 @@ func _init() -> void:
 				print("FEHLER %s: Schritt %d hat %d Ecken statt %d" % [art, p, schritte[p].v.size(), b.v.size()])
 				fehler += 1
 		dazu_stufen("wesen_%s" % art, b, [schritte[1].v, schritte[2].v, schritte[3].v])
-	for d in DRACHEN:
-		for haltung in ["sitzt", "fliegt"]:
-			var b := Bau.new()
-			Figuren.drache(b, Transform3D.IDENTITY, DRACHEN[d][0], DRACHEN[d][1], haltung)
-			dazu("drache_%s_%s" % [d, haltung], b.netz_lod(), b.anzahl())
 	for name in Level.KARTEN:
 		var l := Level.new(name)
 		fehler += l.fehler

@@ -12,10 +12,8 @@ public sealed partial class DrInsel : Node3D
     private static readonly Color Geschafft = new(1, 0.78f, 0.3f), Offen = new(0.35f, 1, 0.4f), Zu = new(0.42f, 0.4f, 0.4f);
 
     private readonly MultiMesh _scheiben;
-    private readonly MeshInstance3D _drache;
-    private readonly ShaderMaterial _dracheMaterial = DrBild.Shader("drache");
     private readonly System.Collections.Generic.Dictionary<string, Mesh> _modelle = DrBild.Modelle();
-    private float _zeit;
+    private DrDrache? _drache;
 
     public DrInsel(DrWerte werte, ArkadeGrafik grafik)
     {
@@ -43,7 +41,6 @@ public sealed partial class DrInsel : Node3D
             _scheiben.SetInstanceTransform(i, new Transform3D(Basis.Identity, Punkte[i].Ort));
         }
         AddChild(new MultiMeshInstance3D { Multimesh = _scheiben, MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        AddChild(_drache = new MeshInstance3D { MaterialOverride = _dracheMaterial });
         DrBild.Himmel(this, d["licht"].AsGodotDictionary(), grafik, 130);
     }
 
@@ -59,9 +56,12 @@ public sealed partial class DrInsel : Node3D
             var p = Punkte[i];
             _scheiben.SetInstanceColor(i, p.Mission.Length == 0 || !stand.Frei(p.Mission) ? Zu : stand.Sterne(p.Mission) > 0 ? Geschafft : Offen);
         }
-        _zeit += dauer;
-        _drache.Mesh = _modelle[$"drache_{drache}_fliegt"];
-        _drache.Transform = new Transform3D(new Basis(Vector3.Up, 0.8f).Scaled(Vector3.One * 0.95f), gewaehlt.Ort + new Vector3(0, 2.6f + (0.12f * Mathf.Sin(_zeit * 4)), 0));
-        _dracheMaterial.SetShaderParameter("schlag", Mathf.Sin(_zeit * 7) * 1.1f);
+        if (_drache?.Name != drache)
+        {
+            _drache?.QueueFree();
+            AddChild(_drache = new DrDrache(drache) { Name = drache });
+        }
+        _drache.Transform = new Transform3D(new Basis(Vector3.Up, 0.8f).Scaled(Vector3.One * 0.95f), gewaehlt.Ort + new Vector3(0, 2.6f, 0));
+        _drache.Zeigen(1, false, dauer);
     }
 }

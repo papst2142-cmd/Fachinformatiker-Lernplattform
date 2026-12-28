@@ -44,6 +44,21 @@ public sealed partial class DrSpielprobe
             S().WelleRufen();
             Schritte(30 * 13);
         }
+        void Kampf()
+        {
+            Neu();
+            S().SchenkenFuerProbe(3000);
+            foreach (var (sockel, art, stufe) in DrRegelprobe.Bauplan("wilds_2"))
+            {
+                _ = stufe == 1 ? S().Bauen(sockel, art) : S().Ausbauen(sockel);
+            }
+            while (S().Welle < 6)
+            {
+                S().WelleRufen();
+                Schritte(1);
+            }
+            Schritte(30 * 7);
+        }
         void Sieg(string mission)
         {
             Neu(mission);
@@ -84,6 +99,8 @@ public sealed partial class DrSpielprobe
             new("Letzte Welle", () => { Neu("prolog"); for (var i = 0; i < 6; i++) { S().WelleRufen(); while (!S().WelleRufbar && S().Welle < 6 && !S().Vorbei) { Schritte(1); } } }, () => S().Welle == 6 && !S().Vorbei),
             new("Selbst fliegen", () => { Laeuft(); _s.Ausloesen("direkt"); }, () => _s.Fliegt && !_s.Pause),
             new("Selbst fliegen, Pause", () => { Laeuft(); _s.Ausloesen("direkt"); _s.Ausloesen("pause"); }, () => _s.Steuerung.Direkt && _s.Pause),
+            new("Mitten im Kampf", Kampf, () => S().Wesen.Count > 8 && !S().Vorbei),
+            new("Selbst fliegen im Kampf", () => { Kampf(); _s.Ausloesen("direkt"); }, () => _s.Fliegt && S().Wesen.Count > 8),
             new("Menü", () => { Laeuft(); _s.Ausloesen("menue"); }, () => _s.Seite == DrSeite.Menue),
             new("Bedienung aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("bedienung"); }, () => _s.Seite == DrSeite.Bedienung && _s.Sim is not null),
             new("Chronik aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("chronik"); }, () => _s.Seite == DrSeite.Chronik && _s.Sim is not null),
@@ -176,7 +193,10 @@ public sealed partial class DrSpielprobe
         var (gedrueckt, lagen) = (0, 0);
         // --teil 0/3: nur jede dritte Lage ab der ersten, damit mehrere Laeufe sich die Arbeit teilen
         var teil = Angabe("--teil", "0/1").Split('/').Select(int.Parse).ToArray();
-        foreach (var l in Lagen().Where((_, i) => i % teil[1] == teil[0]))
+        // --nur A,B: nur Lagen, deren Name so anfaengt (ohne Leerzeichen); --liste: nur aufschreiben, welche Knoepfe es je Lage gibt
+        var nur = Angabe("--nur", "").Split(',');
+        var liste = OS.GetCmdlineUserArgs().Contains("--liste");
+        foreach (var l in Lagen().Where((l, i) => i % teil[1] == teil[0] && nur.Any(n => l.Name.Replace(" ", "").StartsWith(n, StringComparison.Ordinal))))
         {
             await Herstellen(l);
             await Umschalten(hand);
@@ -188,6 +208,12 @@ public sealed partial class DrSpielprobe
             if (maus && _s.Fliegt)
             {
                 ids = [];   // die Maus dreht die Kamera, der Zeiger ist weg: es gelten die Tasten darunter
+            }
+            if (liste)
+            {
+                var tasten = _s.FeldFrei && maus ? string.Join(" ", DrSteuerung.Tasten.Select(t => t.Knopf)) : "";
+                GD.Print($"SPIELPROBE LISTE {art} | {l.Name} | {string.Join(" ", ids.Select(i => _s.Anzeige.Knoepfe.First(k => k.Id == i).Aktiv ? i : $"({i})"))} | {tasten}");
+                continue;
             }
             foreach (var (id, kurz) in ids.Select(i => (i, false)).Concat(_s.FeldFrei && maus ? DrSteuerung.Tasten.Select(t => (t.Knopf, true)) : []))
             {

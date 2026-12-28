@@ -9,19 +9,16 @@ public sealed partial class DrFeld : Node3D
     public const int WesenObergrenze = 18_000;
     public const float DracheGroesse = 0.9f;
     private const float Naehe = 4.5f;   // so nah an einem Wesen setzt sich der Drache nicht: er schwebt darueber
+    private const float LandenNach = 0.6f;
 
     private readonly DrSim _sim;
     private readonly DrTuermeNetz _tuerme;
     private readonly DrWesenNetz[] _wesen;
-    private readonly MeshInstance3D _drache;
-    private readonly ShaderMaterial _dracheMaterial = DrBild.Shader("drache");
+    private readonly DrDrache _drache;
     private readonly DrGeschosse _geschosse;
-    private readonly (Mesh Netz, Vector3 Maul) _sitzt;
-    private readonly (Mesh Netz, Vector3 Maul) _fliegt;
-    private Vector3 _maul;
     private float _hoch;
+    private float _landenIn;
     private float _blick;
-    private float _fluegel;
 
     public DrFeld(DrBild bild, DrSim sim, string drache, ArkadeGrafik grafik)
     {
@@ -33,10 +30,7 @@ public sealed partial class DrFeld : Node3D
         {
             AddChild(w);
         }
-        _sitzt = MitMaul(bild.Modell($"drache_{drache}_sitzt"));
-        _fliegt = MitMaul(bild.Modell($"drache_{drache}_fliegt"));
-        _drache = new MeshInstance3D { MaterialOverride = _dracheMaterial };
-        AddChild(_drache);
+        AddChild(_drache = new DrDrache(drache));
         _geschosse = new DrGeschosse(sim, this, grafik);
         AddChild(_geschosse);
         _blick = Winkel(sim.DracheBlick);
@@ -45,22 +39,27 @@ public sealed partial class DrFeld : Node3D
     public Vector3 DracheOrt => _drache.Position;
 
     /// <summary>Von hier kommt der Atem des Drachen.</summary>
-    public Vector3 DracheMaul => _drache.Transform * _maul;
+    public Vector3 DracheMaul => _drache.Transform * _drache.Maul;
 
     /// <summary>Teile im letzten Bild (Proben).</summary>
     public (int Fest, int Weich) Effekte => _geschosse.Anzahl;
 
-    public void Vorfall(DrEreignis e) => _geschosse.Vorfall(e);
+    public void Vorfall(DrEreignis e)
+    {
+        if (e.Was == DrVorfall.DracheSchiesst)
+        {
+            _drache.Fauchen();
+        }
+        _geschosse.Vorfall(e);
+    }
 
     public Vector3 Muendung(int sockel) => _tuerme.Muendung(sockel);
 
-    /// <summary>Die Drachen blicken nach -Z: das Maul ist die vorderste Stelle des Netzes.</summary>
-    private static (Mesh Netz, Vector3 Maul) MitMaul(Mesh netz)
+    /// <summary>Von hier einen Schritt in diese Richtung, mit dem Gelaende hinauf oder hinab.</summary>
+    private Vector3 AmBoden(Vector2 ort, Vector3 richtung)
     {
-        var ecken = netz.GetFaces();
-        var vorn = ecken.Min(e => e.Z);
-        var maul = ecken.Where(e => e.Z < vorn + 0.12f).ToArray();
-        return (netz, maul.Aggregate(Vector3.Zero, (a, b) => a + b) / maul.Length);
+        var r = new Vector2(richtung.X, richtung.Z) * 0.8f;
+        return _sim.Karte.Stand(ort + r, 0) - _sim.Karte.Stand(ort - r, 0);
     }
 
     private static float Winkel(Vector2 blick) => Mathf.Atan2(-blick.X, -blick.Y);
@@ -80,14 +79,17 @@ public sealed partial class DrFeld : Node3D
 
     private void Drache(float anteil, float dauer)
     {
-        _hoch = Mathf.MoveToward(_hoch, _sim.DracheFliegt || _sim.Wesen.Any(w => w.Ort.DistanceTo(_sim.DracheOrt) < Naehe) ? 1 : 0, dauer * 3);
+        // er landet erst, wenn er eine Weile steht und kein Wesen mehr unter ihm laeuft: sonst setzt er sich zwischen zwei Schritten kurz hin
+        _landenIn = _sim.DracheFliegt || _sim.Wesen.Any(w => w.Ort.DistanceTo(_sim.DracheOrt) < Naehe) ? LandenNach : _landenIn - dauer;
+        _hoch = Mathf.MoveToward(_hoch, _landenIn > 0 ? 1 : 0, dauer * 2.5f);
         _blick = Mathf.RotateToward(_blick, Winkel(_sim.DracheBlick), dauer * 10);
-        var luft = _hoch > 0.05f;
-        _fluegel += dauer * 9;
-        var p = _sim.DracheOrtVor.Lerp(_sim.DracheOrt, anteil);
-        (_drache.Mesh, _maul) = luft ? _fliegt : _sitzt;
-        _drache.Transform = new Transform3D(new Basis(Vector3.Up, _blick).Scaled(Vector3.One * DracheGroesse),
-            _sim.Karte.Stand(p, 0.05f + (_hoch * (DrSim.FlugHoehe + (0.12f * Mathf.Sin(_fluegel))))));
-        _dracheMaterial.SetShaderParameter("schlag", luft ? Mathf.Sin(_fluegel) * 1.3f : 0);
+        var ort = _sim.DracheOrtVor.Lerp(_sim.DracheOrt, anteil);
+        var luft = Mathf.SmoothStep(0, 1, _hoch);
+        var lage = new Basis(Vector3.Up, _blick);
+        // sitzend steht er so schraeg wie der Boden unter seinen Fuessen, in der Luft gerade
+        var (vorn, rechts) = (AmBoden(ort, lage * Vector3.Forward), AmBoden(ort, lage * Vector3.Right));
+        var oben = rechts.Cross(vorn).Normalized().Lerp(Vector3.Up, luft).Normalized();
+        _drache.Transform = new Transform3D((new Basis(new Quaternion(Vector3.Up, oben)) * lage).Scaled(Vector3.One * DracheGroesse), _sim.Karte.Stand(ort, 0.03f + (luft * DrSim.FlugHoehe)));
+        _drache.Zeigen(_hoch, _sim.DracheFliegt, dauer);
     }
 }
