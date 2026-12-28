@@ -117,8 +117,9 @@ def s_fuss(s, vorn):
 
 
 def s_knie_zu(huefte, fuss, vorn):
-    """Ellbogen nach hinten, Knie nach vorn, beide genau ueber der Linie zum Fuss: so bleibt die Echse schmal genug, dass ein Laeufer vorbeikommt"""
-    return (fuss - huefte).cross(V((1 if vorn else -1, 0, 0)))
+    """Ellbogen nach hinten, Knie nach vorn, beide nur wenig nach aussen: so bleibt die Echse schmal genug, dass ein Laeufer vorbeikommt"""
+    bein = fuss - huefte
+    return bein.cross(V((1 if vorn else -1, 0, 0))).normalized() + V((math.copysign(0.45, fuss.x), 0, 0))
 
 
 def s_schwanz(i):
@@ -180,9 +181,9 @@ def schatten_lauf(ph):
         for vorn, wo in ((True, "vorn"), (False, "hinten")):
             name = f"{wo}_{seite}"
             p = ph + (0 if vorn == (s > 0) else math.pi)
-            vor, hoch, v = schritt(p, UMLAUF["schatten"], 0.6, 0.09)
+            vor, hoch, v = schritt(p, UMLAUF["schatten"], 0.6, 0.06)
             # erst haengen die Zehen, vor dem Auftreten zeigen sie nach oben; der Fuss hebt sich so weit mit, dass sie nicht in den Boden tauchen
-            kippen = 0 if v is None else -0.45 * math.sin(TAU * min(v * 1.2, 1))
+            kippen = 0 if v is None else -0.25 * math.sin(TAU * min(v * 1.2, 1))
             ziel = s_fuss(s, vorn) + V((0, hoch + 0.22 * abs(math.sin(kippen)), -vor))
             start = h.punkt("brust" if vorn else "becken", s_huefte(s, vorn))
             h.bein(name, name + "_unten", ziel, s_knie_zu(start, ziel, vorn))
