@@ -30,7 +30,9 @@ void vertex() {
 
 void fragment() {
 	float muster = dot(texture(bild, lage), kanal);
-	ALBEDO = COLOR.rgb * schatten * max(0.0, 1.0 + (muster - 0.5) * kraft);
+	float hell = schatten * max(0.0, 1.0 + (muster - 0.5) * kraft);
+	// die Helligkeit des Bildes gilt in Bildschirmfarben, sonst waere sie mit Vulkan schwaecher
+	ALBEDO = COLOR.rgb * (OUTPUT_IS_SRGB ? hell : pow(hell, 2.2));
 	EMISSION = COLOR.rgb * UV.x * COLOR.a;
 	ROUGHNESS = 1.0;
 }

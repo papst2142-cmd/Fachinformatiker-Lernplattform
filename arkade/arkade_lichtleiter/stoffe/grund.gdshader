@@ -60,12 +60,12 @@ void fragment() {
 		vec4 b = texture(grund, ort.xz / 7.0);
 		float flecken = texture(grund, ort.zx / 43.0).a;
 		float muster = mix(b.r, b.g, asche);
-		vec3 c = COLOR.rgb * (1.0 + (muster - 0.5) * 1.0) * (1.0 + (flecken - 0.5) * 0.45);
+		float hell = (0.5 + muster) * (1.0 + (flecken - 0.5) * 0.45);
 		if (lichtnetz > 0.0) {
 			float n = min(texture(grund, ort.xz / 9.0 + vec2(TIME * 0.021, TIME * 0.013)).b, texture(grund, ort.zx / 7.7 - vec2(TIME * 0.017, TIME * 0.022)).b);
-			c *= 1.0 + n * lichtnetz;
+			hell *= 1.0 + n * lichtnetz;
 		}
-		ALBEDO = c;
+		ALBEDO = COLOR.rgb * (OUTPUT_IS_SRGB ? hell : pow(hell, 2.2));
 		// derselbe Dunst wie bei allen anderen Stuecken (Umgebung: Tiefe 26 bis 72 m, Kurve 0,8): wer FOG setzt, muss ihn ueberall setzen.
 		// FOG nimmt Godot auf jedem Geraet als lineare Farbe, anders als ALBEDO und EMISSION
 		FOG = vec4(linear(wasser), pow(smoothstep(26.0, 72.0, length(VERTEX)), 0.8));
