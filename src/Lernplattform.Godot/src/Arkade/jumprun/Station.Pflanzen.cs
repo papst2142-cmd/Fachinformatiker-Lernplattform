@@ -112,7 +112,7 @@ internal sealed partial class Station
     {
         for (var i = 0; i < 2; i++)
         {
-            Karte(Wuerfel(x, i) < 0.5f ? "gras_a" : "gras_b", new(x + (0.35f * i) - 0.15f, y, z - (0.1f * i)), hoch * 1.2f, hoch * (1.5f + (0.4f * i)), Wiegt, Laubton(x + i), (i & 1) == 0);
+            Karte(Wuerfel(x, i) < 0.5f ? "gras_a" : "gras_b", new(x + (0.35f * i) - 0.15f, y, z - (0.1f * i)), hoch * 1.2f, hoch * (1.5f + (0.4f * i)), Wiegt, Laubton(x + i).Darkened(0.12f), (i & 1) == 0);
         }
     }
 

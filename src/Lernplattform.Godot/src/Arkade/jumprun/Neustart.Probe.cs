@@ -574,11 +574,15 @@ public sealed partial class Neustart
         if (_messen)
         {
             var v = GetViewport();
-            var (d, z) = (v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
-            if (d > _dreiecke || z > _aufrufe)
+            int Zahl(Viewport.RenderInfoType art, Viewport.RenderInfo was) => v.GetRenderInfo(art, was);
+            // die Grenzen gelten fuer das ganze Bild: Welt und Anzeige zusammen
+            var (d, welt) = (Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
+            var anzeige = Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.DrawCallsInFrame);
+            d += Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.PrimitivesInFrame);
+            if (d > _dreiecke || welt + anzeige > _aufrufe)
             {
-                (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(z, _aufrufe));
-                GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {z} (hoechstens {_dreiecke} / {_aufrufe})");
+                (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(welt + anzeige, _aufrufe));
+                GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {welt + anzeige} (Welt {welt}, Anzeige {anzeige}) (hoechstens {_dreiecke} / {_aufrufe})");
             }
         }
         if (_bilder.Length > 0 && _bildZeiten.Count > 0)
