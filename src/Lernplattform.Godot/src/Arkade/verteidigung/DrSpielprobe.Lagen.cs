@@ -12,7 +12,7 @@ public sealed partial class DrSpielprobe
     private Lage[] Lagen()
     {
         DrSim S() => _s.Sim!;
-        void Neu(string mission = "wilds_2") => _s.Starten(mission, "veyra");
+        void Neu(string mission = "wilds_2") => _s.Starten(mission, mission == "prolog" ? "aris" : "veyra");
         void Sockel(int nr)
         {
             _s.Steuerung.Schauen(S().Karte.Sockel[nr]);
@@ -157,6 +157,7 @@ public sealed partial class DrSpielprobe
         var art = Angabe("--hand", "maus");
         DrHand hand = art switch { "controller" => new DrControllerHand(_s, false), "finger" => new DrFingerHand(_s, false), _ => new DrMausHand(_s) };
         await AusStart(new DrMausHand(_s));
+        ControllerRuht();
         foreach (var m in new[] { "prolog", "wilds_1" })
         {
             _s.Stand.Geschafft(m, 2, 300);
@@ -167,11 +168,14 @@ public sealed partial class DrSpielprobe
             _s.TaubFuerProbe = id => id == "welle" && _s.Sockel >= 0;
         }
         var (gedrueckt, lagen) = (0, 0);
-        foreach (var l in Lagen())
+        // --teil 0/3: nur jede dritte Lage ab der ersten, damit mehrere Laeufe sich die Arbeit teilen
+        var teil = Angabe("--teil", "0/1").Split('/').Select(int.Parse).ToArray();
+        foreach (var l in Lagen().Where((_, i) => i % teil[1] == teil[0]))
         {
             await Herstellen(l);
             await Umschalten(hand);
             lagen++;
+            GD.Print($"SPIELPROBE Lage {l.Name}");
             // die 41 Punkte der Karte werden einmal alle gedrueckt, sonst nur die der Missionen
             var ids = _s.Anzeige.Knoepfe.Where(k => k.Id.Length > 0 && k.Id != "beenden" && (!k.Id.StartsWith("punkt:", StringComparison.Ordinal) || l.Name == "Karte, Prolog")).Select(k => k.Id).Distinct().ToList();
             var maus = hand.Art != ArkadeGeraet.Art.Finger;

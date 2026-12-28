@@ -776,7 +776,7 @@ public partial class Drachen : ArkadeSpiel
             {
                 return alle.Where(k => k.Id is "ausbauen" or "verkaufen" || k.Id.StartsWith("bau:", StringComparison.Ordinal));
             }
-            return Seite == DrSeite.Karte ? alle.Where(k => !k.Id.StartsWith("punkt:", StringComparison.Ordinal) || _insel!.Punkte[int.Parse(k.Id[6..], System.Globalization.CultureInfo.InvariantCulture)].Mission.Length > 0) : alle;
+            return Seite == DrSeite.Karte ? alle.Where(k => !k.Id.StartsWith("punkt:", StringComparison.Ordinal) || _insel!.Punkte[int.Parse(k.Id[6..], System.Globalization.CultureInfo.InvariantCulture)].Mission.Length > 0) : alle.OrderBy(k => k.Id == "schliessen" ? 1 : 0);
         }
     }
 

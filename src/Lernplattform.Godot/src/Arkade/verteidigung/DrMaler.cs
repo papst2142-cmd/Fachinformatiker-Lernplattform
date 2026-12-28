@@ -82,13 +82,14 @@ public sealed partial class DrMaler : Control
     public DrKnopf? KnopfBei(Vector2 bildpunkte)
     {
         var p = InEinheiten(bildpunkte);
+        // runde Knoepfe nehmen auch einen Finger, der knapp daneben liegt
+        bool Trifft(DrKnopf k) => k.Rund ? k.Ort.GetCenter().DistanceTo(p) <= k.Ort.Size.X * 0.58f : k.Ort.HasPoint(p);
         for (var i = Knoepfe.Count - 1; i >= 0; i--)
         {
-            var k = Knoepfe[i];
-            // runde Knoepfe nehmen auch einen Finger, der knapp daneben liegt
-            if (k.Rund ? k.Ort.GetCenter().DistanceTo(p) <= k.Ort.Size.X * 0.58f : k.Ort.HasPoint(p))
+            if (Trifft(Knoepfe[i]))
             {
-                return k;
+                // stehen runde dicht beieinander (Punkte der Karte), gilt der mit der naechsten Mitte
+                return Knoepfe[i].Rund ? Knoepfe.Where(k => k.Rund && Trifft(k)).MinBy(k => k.Ort.GetCenter().DistanceSquaredTo(p)) : Knoepfe[i];
             }
         }
         return null;

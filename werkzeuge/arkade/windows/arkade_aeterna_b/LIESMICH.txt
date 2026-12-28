@@ -1,0 +1,51 @@
+DIE DRACHEN (Aeterna Teil B) - Testprogramm 1 (Windows), der erste spielbare Ausschnitt
+
+Darum geht es
+Schatten-Wesen kommen über feste Wege und wollen zum Obelisken. Du baust Türme auf die Runen-Sockel neben den Wegen und führst
+einen Drachen über das Feld. Kommt ein Wesen beim Obelisken an, verliert er Leben. Bei 0 ist die Mission verloren.
+
+Das ist drin
+- Drei Missionen: der Prolog mit Aris und die ersten beiden Missionen der Whispering Wilds, dort mit Aris oder Veyra.
+- Die Missionskarte der ganzen Insel. Alle anderen Punkte sind schon zu sehen, kommen aber erst später.
+- Fünf Türme in je drei Stufen; du bekommst sie nach und nach.
+- Die Wesen-Chronik: Sie füllt sich mit jedem Wesen, dem du begegnest.
+- Zeit und Bestenliste je Mission und für alle Missionen zusammen, jede mit zehn ausgedachten Mitspielern. Es zählt die
+  Spielzeit: Tempo ×2 ändert sie nicht, in der Pause steht sie. Die Uhr läuft ab der ersten Welle. Schneller wirst du,
+  wenn du die nächste Welle früher rufst. Jeder erste Platz ist zu schaffen, das ist am fertigen Spiel nachgespielt.
+
+Den Drachen führen, auf zwei Arten
+- Drache anklicken, dann das Ziel anklicken. Er fliegt hin und greift von selbst an.
+- Oder jederzeit selbst der Drache sein (Taste E): Du fliegst hinter ihm, zielst und greifst selbst an. Noch einmal E, und du
+  bist zurück bei der Karte. Die Türme schießen weiter.
+
+Starten
+1. Die Zip-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
+2. Im entpackten Ordner "Spiel starten.bat" doppelklicken.
+3. Warnt Windows vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
+   Das Programm ist nur ein Test und hat deshalb keine Signatur.
+
+@STEUERUNG@
+Beim ersten Start zeigt eine kleine Tafel das Wichtigste. Die ganze Übersicht steht im Menü (Zahnrad) unter "Bedienung", jeweils
+für das Gerät, das du gerade benutzt.
+Am Tablet geht alles mit den Fingern. Hier unter Windows siehst du das nur auf einem Bildschirm, den man berühren kann.
+
+Gut zu wissen
+- In der Pause kannst du weiter bauen, ausbauen und verkaufen.
+- Verkaufen bringt die Hälfte zurück.
+- Geschaffte Missionen, Sterne, Chronik und Bestzeiten werden gespeichert, mitten in einer Mission nicht.
+- Musik gibt es noch nicht.
+- Beenden: einfach das Fenster schließen.
+
+Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
+
+Wenn das Spiel ausgeht oder hakt
+Im Ordner "protokoll" steht dann, was zuletzt geschah und wie das Programm endete. Bitte den ganzen Ordner "protokoll"
+schicken (Rechtsklick, "In ZIP-Datei komprimieren"). Es wird nichts von selbst verschickt. Darin stehen die Schritte im Spiel,
+Angaben zu Grafikkarte und Prozessor und die Einträge von Windows zu diesem Programm und zum Grafiktreiber.
+"Ersatz-Start.bat" startet dasselbe Spiel über einen anderen Weg der Grafikkarte. Bitte nur nehmen, wenn das normale Starten
+nicht geht; das Bild kann dort anders aussehen.
+
+Entfernen
+Es wird nichts installiert. Die Lernplattform und dein Lernstand werden nicht berührt. Zum Entfernen den Ordner löschen.
+Der Spielstand liegt getrennt davon unter %APPDATA%\Godot\app_userdata\Arkade Wirt (diese Zeile in die Adresszeile des
+Explorers kopieren). Wer ganz neu anfangen will, löscht dort den Ordner "arkade\arkade_aeterna_b".

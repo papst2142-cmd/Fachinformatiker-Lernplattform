@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 /// <c>--headless --fixed-fps 30</c>. <c>maus</c> spielt alle Missionen und muss Platz 1 jeder Liste schaffen; <c>controller</c> und <c>finger</c>
 /// spielen Mission 1 und muessen jede Zeile der Tabelle AEB-23 benutzen; <c>knoepfe</c> drueckt jeden Knopf in jeder Lage mit allen drei
 /// Geraeten; <c>tafeln</c> prueft, dass jeder Text in seine feste Tafel passt; <c>bilder</c> legt mit <c>--ziel ordner</c> Bilder ab.
-/// Mit Bild wird bei jedem zehnten Bild (<c>--zaehlen n</c>, 0 = nie) gezaehlt, ob die Grenze haelt. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Mit Bild wird bei jedem zehnten Bild (<c>--zaehlen n</c>) gezaehlt, ob die Grenze haelt. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// </summary>
 public sealed partial class DrSpielprobe : Node
 {
@@ -56,9 +56,10 @@ public sealed partial class DrSpielprobe : Node
         {
             return;
         }
-        var jedes = int.Parse(Angabe("--zaehlen", "10"), CultureInfo.InvariantCulture);
-        RenderingServer.RenderLoopEnabled = jedes > 0 && ++_bildNr % jedes == 0;
-        if (jedes == 0 || _bildNr % jedes != 1)
+        // nie ganz ohne Zeichnen: Godot leert seine Auftragslisten nur beim Zeichnen, die Finger-Probe blieb sonst stehen
+        var jedes = Math.Clamp(int.Parse(Angabe("--zaehlen", "10"), CultureInfo.InvariantCulture), 2, 100);
+        RenderingServer.RenderLoopEnabled = ++_bildNr % jedes == 0;
+        if (_bildNr % jedes != 1)
         {
             return;
         }
@@ -92,7 +93,7 @@ public sealed partial class DrSpielprobe : Node
             _s.FokusHaelt = false;
             _s.Steuerung.Rand = false;
             ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
-            await Bild(5);
+            await Bild(20);
             Zeile($"SPIELPROBE Start {_was}{(_gegen ? " Gegenprobe" : "")}");
             switch (_was)
             {
@@ -100,10 +101,7 @@ public sealed partial class DrSpielprobe : Node
                     await Bestzeiten(new DrMausHand(_s));
                     break;
                 case "controller":
-                    foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.LeftY, JoyAxis.RightX, JoyAxis.RightY, JoyAxis.TriggerRight })
-                    {
-                        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = 0 });   // ein echter Controller meldet sich in Ruhe
-                    }
+                    ControllerRuht();
                     await Durchspielen(new DrControllerHand(_s, _gegen));
                     break;
                 case "finger":
@@ -134,6 +132,15 @@ public sealed partial class DrSpielprobe : Node
         // in der Gegenprobe muss etwas rot geworden sein
         Zeile(_gegen ? (_fehler > 0 ? $"SPIELPROBE Gegenprobe rot wie verlangt ({_fehler} Funde)" : "FEHLER: Gegenprobe ist gruen") : $"SPIELPROBE Ende: {_fehler} Fehler");
         GetTree().Quit((_fehler > 0) == _gegen ? 0 : 1);
+    }
+
+    /// <summary>Ein echter Controller meldet sich zuerst in Ruhe; bis dahin zaehlt die Grundlage seine Sticks nicht.</summary>
+    private static void ControllerRuht()
+    {
+        foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.LeftY, JoyAxis.RightX, JoyAxis.RightY, JoyAxis.TriggerRight })
+        {
+            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = 0 });
+        }
     }
 
     private async Task Bild(int n = 1)
@@ -237,6 +244,10 @@ public sealed partial class DrSpielprobe : Node
             {
                 await hand.Kurz("welle");
             }
+            if (alles && !_s.Nutzung.Contains($"{hand.Art}: Wesen ansehen"))
+            {
+                await Ansehen(hand);
+            }
             if (!selbst && sim.Welle >= 3 && sim.Wesen.Count >= 3)
             {
                 selbst = true;
@@ -318,6 +329,16 @@ public sealed partial class DrSpielprobe : Node
         return sim.Tuerme[sockel]?.Stufe == stufe - 1;
     }
 
+    /// <summary>Zeigt auf das vorderste freie Wesen oder tippt es an.</summary>
+    private async Task Ansehen(DrHand hand)
+    {
+        var ort = _s.Sim!.Wesen.Where(w => w.Sichtbar).Select(w => _s.Steuerung.Schirm(w.Ort, 0.6f)).Where(b => Sichtbar(b) && _s.Steuerung.Unter(b) is { Wesen: not null, Drache: false, Sockel: < 0 }).Select(b => (Vector2?)b).FirstOrDefault();
+        if (ort is { } b)
+        {
+            await (hand.Art == ArkadeGeraet.Art.Finger ? hand.Druck(b) : hand.Hin(b));
+        }
+    }
+
     private async Task Fuehren(DrHand hand)
     {
         var s = _s.Sim!;
@@ -381,7 +402,6 @@ public sealed partial class DrSpielprobe : Node
         // Tempo und Pause (bauen geht in der Pause weiter)
         await hand.Kurz("tempo");
         Pruefen("Tempo x2", _s.Tempo == 2, $"{_s.Tempo}");
-        await hand.Kurz("tempo");
         await hand.Kurz("pause");
         Pruefen("Pause", _s.Pause, "");
         await hand.Kurz("pause");

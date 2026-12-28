@@ -173,7 +173,7 @@ public sealed class DrControllerHand(Drachen spiel, bool ohneStick) : DrHand(spi
         }
     }
 
-    private static Vector2 Voll(Vector2 richtung, float ausschlag) => richtung.Normalized() * Mathf.Lerp(ArkadeBelegung.Totzone + 0.02f, 1, Mathf.Clamp(ausschlag, 0, 1));
+    public static Vector2 Voll(Vector2 richtung, float ausschlag) => richtung.Normalized() * Mathf.Lerp(ArkadeBelegung.Totzone + 0.02f, 1, Mathf.Clamp(ausschlag, 0, 1));
 
     public override async Task<bool> Hin(Vector2 ort)
     {
@@ -182,10 +182,16 @@ public sealed class DrControllerHand(Drachen spiel, bool ohneStick) : DrHand(spi
         for (var i = 0; i < 90; i++)
         {
             var weg = ort - st.Zeiger;
-            if (weg.Length() < nah)
+            if (weg.Length() < nah * 2)
             {
+                // loslassen und nachsehen: der Stick wirkt noch ein Bild nach
                 Rechts(Vector2.Zero);
-                return true;
+                await Bild(2);
+                if (ort.DistanceTo(st.Zeiger) < nah)
+                {
+                    return true;
+                }
+                weg = ort - st.Zeiger;
             }
             Rechts(Voll(weg, Mathf.Sqrt(weg.Length() / Spiel.Anzeige.Mass / 45)));
             await Bild();
@@ -242,8 +248,10 @@ public sealed class DrControllerHand(Drachen spiel, bool ohneStick) : DrHand(spi
 
     public override async Task Blaettern()
     {
-        await Tippen(JoyButton.RightShoulder);
-        await Tippen(JoyButton.A);
+        Links(Vector2.Right);
+        await Bild(2);
+        Links(Vector2.Zero);
+        await Bild(2);
     }
 
     public override async Task Fliegen(Vector2 schub, float dreh, bool angriff)
@@ -392,7 +400,7 @@ public sealed class DrFingerHand(Drachen spiel, bool alsMaus) : DrHand(spiel)
         }
         Stick(1, false, new Vector2(schub.X, -schub.Y));
         // der gezogene rechte Stick greift zugleich an; geradeaus ist hoch
-        Stick(2, true, !angriff && Math.Abs(dreh) < 0.02f ? Vector2.Zero : new Vector2(Mathf.Clamp(dreh * 6, -0.95f, 0.95f), -0.3f));
+        Stick(2, true, !angriff && Math.Abs(dreh) < 0.02f ? Vector2.Zero : DrControllerHand.Voll(new Vector2(dreh, -0.02f), Mathf.Sqrt(Math.Abs(dreh) / 0.09f)));
         await Bild();
     }
 

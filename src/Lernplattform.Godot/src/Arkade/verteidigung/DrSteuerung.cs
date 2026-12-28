@@ -31,6 +31,7 @@ public sealed partial class DrSteuerung : Node
     private Vector2 _fingerStart;
     private bool _gezogen;
     private bool _mitte;
+    private int _geblaettert;
     private int _angriffFinger = -1;
     private float _zielAbstand = 34;
     private float _dreh;
@@ -184,6 +185,14 @@ public sealed partial class DrSteuerung : Node
             ZeigerFuehren(dauer);
         }
         Knoepfe();
+        // auf den Tafeln blaettert der linke Stick, je Ausschlag eine Seite
+        var stick = _spiel.FeldFrei || _geraet.Jetzt != ArkadeGeraet.Art.Controller ? Vector2.Zero : ArkadeEingabe.Richtung();
+        var seite = Math.Abs(stick.X) > 0.6f ? Math.Sign(stick.X) : Math.Abs(stick.Y) > 0.6f ? -Math.Sign(stick.Y) : 0;
+        if (seite != 0 && _geblaettert == 0)
+        {
+            _spiel.Blaettern(seite);
+        }
+        _geblaettert = seite;
         if (_spiel.Sim is null || !_spiel.FeldFrei)
         {
             return;

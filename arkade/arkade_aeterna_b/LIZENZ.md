@@ -13,3 +13,7 @@ Nach Nicos eigenem Liedtext "Die Drachen".
 ## Selbst gebaut
 - modelle.res, karte_*.json, maske_*.png, modelle.json: aus Grundformen in GDScript gebaut (werkzeuge/arkade/aeterna_b/), gebacken mit backen.sh.
 - shader/: eigene Shader.
+- weltkarte.json und das Netz der Insel in modelle.res: die Insel der Missionskarte, gebaut mit weltkarte.gd (gleiche Werkzeuge).
+- symbole.png, symbole.json: selbst gezeichnet mit symbole.py, keine fremden Vorlagen.
+- Schrift: die mitgelieferte Schrift von Godot (Open Sans, SIL Open Font License 1.1, steht in den Lizenzen von Godot).
+- Klaenge: beim Start aus Schwingungen gerechnet (DrTon.cs), keine Aufnahmen. Musik gibt es noch nicht.
