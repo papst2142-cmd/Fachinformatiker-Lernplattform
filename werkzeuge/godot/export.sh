@@ -246,4 +246,4 @@ case "$WAS" in
     fi
     ;;
 esac
-echo "Export $WAS: $((SECONDS - s)) s"; du -sh "$ZIEL"/* | head -5
+echo "Export $WAS: $((SECONDS - s)) s"; du -sh "$ZIEL"/* | sed -n 1,5p   # sed liest alles: head braeche du mit SIGPIPE ab (pipefail, Rueckgabe 141), sobald ZIEL mehr als 5 Eintraege hat

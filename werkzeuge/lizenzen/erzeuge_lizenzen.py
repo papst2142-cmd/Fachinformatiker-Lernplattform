@@ -268,8 +268,14 @@ def starter_pakete(rid, bestand):
     ziel = next((v for k, v in daten["targets"].items() if k.endswith("/" + rid)), None)
     if ziel is None:
         raise SystemExit("FEHLER: kein Ziel %s in %s" % (rid, STARTER_ASSETS))
-    pakete, fehlend = {}, []
+    pakete, fehlend, karte = {}, [], {}
     namen = [tuple(k.split("/")) for k, e in sorted(ziel.items()) if e.get("type") == "package"]
+    # native Bibliotheken der Pakete, die dotnet publish neben die Programmdatei legt (z. B. libe_sqlite3.so)
+    for k, e in ziel.items():
+        if e.get("type") == "package":
+            for gruppe in ("native", "runtimeTargets"):
+                for pfad in e.get(gruppe, {}):
+                    karte[os.path.basename(pfad)] = k.split("/")[0]
     for kennung in ("runtime.%s.microsoft.dotnet.ilcompiler" % rid, "microsoft.netcore.app.runtime.%s" % rid):
         ordner = os.path.join(NUGET, kennung)
         versionen = sorted((v for v in os.listdir(ordner) if v.startswith("10.")), key=versionsschluessel) if os.path.isdir(ordner) else []
@@ -285,14 +291,14 @@ def starter_pakete(rid, bestand):
         pakete[info["id"]] = info
     for name in fehlend:
         fehler("Paket des Starters nicht im NuGet-Ordner: " + name)
-    return pakete, fehlend
+    return pakete, fehlend, karte
 
 
 def sammeln_desktop(rid, ordner, aus, paketdateien):
     bestand = lade_bestandteile()
     if EIN_PROGRAMM:
         karte = {}
-        starter, starter_fehlend = starter_pakete(rid, bestand)
+        starter, starter_fehlend, starter_karte = starter_pakete(rid, bestand)
     else:
         karte = zuordnung_deps(ordner, rid)
     eigen = set(bestand["eigen"]["dateien"])
@@ -312,6 +318,9 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
         if EIN_PROGRAMM and name in (PROGRAMM, PROGRAMM + ".exe") and (":" in pfad or "/" not in pfad):
             # Starter (NativeAOT): eigene Programmdatei, die uebersetzten Pakete stehen als Bestandteile daneben
             dateien[pfad] = "eigen"
+            continue
+        if EIN_PROGRAMM and name in starter_karte and (":" in pfad or "/" not in pfad) and not GODOT_OBEN.search(innen):
+            dateien[pfad] = starter_karte[name]
             continue
         if SPIEL_DESKTOP.search(innen) or (EIN_PROGRAMM and GODOT_OBEN.search(innen)):
             if ARKADE_PAKET.search(pfad.rsplit(":", 1)[-1]):
