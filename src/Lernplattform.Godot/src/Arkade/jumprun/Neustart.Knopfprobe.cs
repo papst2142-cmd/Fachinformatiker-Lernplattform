@@ -389,8 +389,11 @@ public sealed partial class Neustart
             {
                 foreach (var (nr, stand, f, kennung) in new[] { (1, "ein Level", Geschafft(_reihe.Alle.Take(1)), "1-1"), (2, "zwoelf Level", teil, "1-2"), (3, "alles", voll, "1-2") })
                 {
-                    if (Mit("Auswahl") || Mit("Auswahl" + woher) || Mit($"Auswahl{woher}{nr}"))
+                    // „AuswahlTitel3b“ = nur jedes vierte Level, ab dem zweiten; die Knoepfe ohne Level gehoeren zu a
+                    var viertel = "abcd".IndexOf(teile.FirstOrDefault(t => t.Length == woher.Length + 9 && t.StartsWith($"Auswahl{woher}{nr}", StringComparison.Ordinal))?[^1] ?? 'x');
+                    if (Mit("Auswahl") || Mit("Auswahl" + woher) || Mit($"Auswahl{woher}{nr}") || viertel >= 0)
                     {
+                        string[] reihe = [.. _reihe.MitBonus];
                         await Fenster($"Auswahl aus {woher}, {stand}", async () =>
                         {
                             await Grund(f, kennung, begonnen);
@@ -399,7 +402,7 @@ public sealed partial class Neustart
                                 InsZiel();
                             }
                             _anzeige.Karte(_reihe, _fortschritt, _alle, Bestzeit);
-                        });
+                        }, nurKnopf: viertel < 0 ? null : n => Math.Max(0, Array.FindIndex(reihe, k => n == "Level " + k)) % 4 == viertel);
                     }
                 }
             }
