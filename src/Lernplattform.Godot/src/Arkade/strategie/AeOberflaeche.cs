@@ -600,6 +600,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             _bauOffen = value;
             _auswahlStand = -1;
+            if (value && _bild is not null)
+            {
+                // ein angeklicktes Haus belegte dieselbe Tafel: „Bauen“ verschwand, aber das Baumenue kam nicht (gefunden mit der Bestzeit-Probe)
+                _bild.GewaehltesGebaeude = -1;
+            }
         }
     }
 

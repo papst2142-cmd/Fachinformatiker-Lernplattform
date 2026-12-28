@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|bestzeit [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -78,7 +78,8 @@ public sealed partial class AeSpielprobe : Node
         _spiel.Steuerung.Rand = false;
         // schneller vorspulen, aber durch denselben Ablauf wie beim Spieler (_Process der Szene)
         _spiel.SchritteJeBild = 200;
-        if (Sim.Lager is { Fertig: false } lager)
+        // die Bestzeit-Probe bekommt nichts geschenkt: dort bauen die Leute auch das Zeltlager selbst
+        if (_was != "bestzeit" && Sim.Lager is { Fertig: false } lager)
         {
             lager.Fortschritt = 1;
             Sim.FertigFuerProbe(lager);
@@ -109,6 +110,9 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "speicher_bild":
                 await SpeicherBild();
+                break;
+            case "bestzeit":
+                await Bestzeit();
                 break;
             case "geisterachse":
                 await Geisterachse();
