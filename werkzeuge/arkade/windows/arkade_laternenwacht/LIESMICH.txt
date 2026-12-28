@@ -1,4 +1,4 @@
-﻿Laternenwacht - Testprogramm 6 für Windows
+﻿Laternenwacht - Testprogramm 7 für Windows
 ==========================================
 
 Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
@@ -31,6 +31,8 @@ Steuerung (alle Tasten lassen sich in der Pause unter "Tasten ändern" umlegen)
   Pause              Esc                   Start
   gehen              W A S D               linker Stick
   zielen             Maus                  rechter Stick
+Am Bildschirm zum Antippen (z. B. Windows-Tablet): links ein Stick zum Gehen, rechts
+einer zum Zielen und Zuschlagen, dazu Knöpfe für alles andere.
 Die Figur schaut immer zum Mauszeiger. Mit der Maus links auf den Boden geht sie hin,
 auf einen Gegner läuft sie hin und schlägt zu.
 
@@ -50,10 +52,16 @@ Was es gibt
   Texte "Hast du schon gewusst?".
 - Karte (Tab) zeigt die Räume, wo du bist und wo noch Gegner sind.
 
-Neu gegenüber Nummer 5
-Nummer 5 war nur eine einzelne Halle. Neu sind alle Dungeons, Räume, Karte, Truhen,
-Tasche, Rüstung, Glutsteine, Asche, Wachfeuer, die drei Bosse mit eigener Gestalt und
-Kleidung, die Schriftstücke, die Figurwahl und der Controller. Die Laterne liegt jetzt
-auf E (vorher F).
+Neu gegenüber Nummer 6
+- Klang: Jede Raumart hat ihre eigene Stimmung (Halle, Gruft, Glutschlund, Nebenraum,
+  Bosskampf, Wachfeuer). Schritte klingen nach Boden und Rüstung. Treffer haben mehr
+  Wucht: eigener Ton, kurzer Ruck, winziger Halt.
+- Controller: der rechte Stick zielt rundum, und jede Tafel lässt sich damit bedienen.
+  Ein Controller, der nur daliegt, stört nicht mehr.
+- Bestenliste mit Zeiten je Dungeon und für den ganzen Durchlauf (in der Pause).
+- Kein Weg ist mehr von einer Kiste versperrt, vom Podest kann man herunterrollen.
+- Die Figur läuft ruhiger, das Schwert streift den Körper nicht mehr.
+- Die Schriftstücke verteilen sich über einen ganzen Abschnitt.
+- Weniger Arbeit für die Grafikkarte, vor allem im Kampf mit vielen Gegnern.
 
 Löschen: einfach den entpackten Ordner löschen.
