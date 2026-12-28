@@ -249,7 +249,9 @@ func kulissefilm(a: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(a[1]); h._platz("motor"); await _warte(30)
 	var schreiben := func() -> void: if Engine.get_process_frames() % 2 == 0: get_viewport().get_texture().get_image().save_jpg("%s/b%06d.jpg" % [a[1], Engine.get_process_frames()], 0.92)
 	RenderingServer.frame_post_draw.connect(schreiben)
-	await _warte(40); h._platz("rahmen"); await _warte(70); h._platz("motor"); await _warte(70)      # Motor: eine Kartenreihe, Kamera nah; Rahmen: zwei Reihen, Kamera weit
+	await _warte(30); h.set_process(false)      # die Kamera faehrt selbst zwischen den beiden Blicken der Werkstatt (nah = weit 0, ueber zwei Kartenreihen = weit 1)
+	for i in 240: h._kamera(0.5 + 0.5 * cos(i / 240.0 * TAU)); h._haltung(1.0 / 60.0); await _warte(1)
+	h.set_process(true)
 	for i in 120: h.dreh += 3.0; await _warte(1)
 	RenderingServer.frame_post_draw.disconnect(schreiben); print("FILM fertig"); get_tree().quit()
 # werkstatt <ordner> [a|b|c|mechs:bau,...]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
