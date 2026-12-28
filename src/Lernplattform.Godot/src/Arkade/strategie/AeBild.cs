@@ -569,6 +569,10 @@ public sealed partial class AeBild : Node3D
 
     private ShaderMaterial Mat(string code)
     {
+        if (AeKulisse.Einfach)
+        {
+            code = code.Replace("shader_type spatial;", "shader_type spatial;\n#define EINFACH", StringComparison.Ordinal);
+        }
         var m = new ShaderMaterial { Shader = new Shader { Code = code } };
         _mitNebel.Add(m);
         return m;

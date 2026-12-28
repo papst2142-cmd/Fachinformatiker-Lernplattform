@@ -34,6 +34,9 @@ public sealed class AeKulisse
         }
         """;
 
+    /// <summary>Stufe niedrig: Kulisse ohne Relief-Bilder. Das halbiert die Bildzugriffe je Bildpunkt; das Relief faellt dort ohne Schatten kaum auf.</summary>
+    public static bool Einfach { get; set; }
+
     /// <summary>
     /// Laub (Schicht 11): jede Blattafel liegt im Modell fast als Punkt und wird hier zur Kamera hin aufgespannt. Fest stehende Tafeln sah man
     /// von der Seite als lange Striche in der Krone. Die ganzen Zahlen der Bildlage tragen Breite (x, je 2 cm) und Drehung (y, je 0,7);
@@ -67,9 +70,13 @@ public sealed class AeKulisse
                 if (deckung < 0.5) { discard; }
             }
             stoff_farbe = bild.rgb * 2.0;
+            #ifdef EINFACH
+            stoff_rau = 0.85;
+            #else
             vec3 neig = texture(stoffe_neigung, vec3(lage, float(schicht))).rgb;
             stoff_rau = neig.b;
             NORMAL = geneigt(NORMAL, VERTEX, lage, neig.rg * 2.0 - 1.0);
+            #endif
         }
         """;
 
@@ -90,12 +97,15 @@ public sealed class AeKulisse
         varying vec3 hoch;
         void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; farbe = COLOR.rgb; hoch = NORMAL; }
         // ein Boden dazu; hoehere Stellen des Bildes gewinnen am Uebergang (Steine ragen aus dem Gras, statt durchzuscheinen)
-        void dazu(float art, float w, vec2 uv, inout vec3 c, inout vec3 n, inout float summe) {
+        // stufe = Verkleinerung des Bildes; vorher gerechnet, denn hinter der Abfrage kennt die Grafik keine Nachbarpunkte mehr
+        void dazu(float art, float w, vec2 uv, float stufe, inout vec3 c, inout vec3 n, inout float summe) {
             if (w < 0.02) { return; }
-            vec4 b = texture(boden, vec3(uv, art));
+            vec4 b = textureLod(boden, vec3(uv, art), stufe);
             float g = w * w * exp(b.a * 5.0);
             c += b.rgb * g;
-            n += texture(boden_neigung, vec3(uv, art)).rgb * g;
+            #ifndef EINFACH
+            n += textureLod(boden_neigung, vec3(uv, art), stufe).rgb * g;
+            #endif
             summe += g;
         }
         void fragment() {
@@ -109,16 +119,22 @@ public sealed class AeKulisse
             float wald = smoothstep(0.15, 0.7, g.g) * rest;
             // grosse Flecken gegen sichtbare Wiederholung: dasselbe Bild noch einmal, stark vergroessert
             float fleck = texture(boden, vec3(welt.zx * 0.031, 1.0)).a;
+            #ifdef EINFACH
+            float fleck2 = fleck;
+            #else
             float fleck2 = texture(boden, vec3(welt.xz * 0.013 + 0.3, 2.0)).a;
+            #endif
+            vec3 wx = dFdx(welt); vec3 wy = dFdy(welt);
+            float stufe = 0.5 * log2(max(dot(wx, wx), dot(wy, wy)) + 1e-9) + log2(512.0 * 0.27) - 0.3;
             wald = clamp(wald + (fleck - 0.62) * 1.4 * rest, 0.0, rest);
             vec3 c = vec3(0.0); vec3 n = vec3(0.0); float summe = 0.0001;
             vec2 uv = welt.xz * 0.27;
-            dazu(0.0, rest - wald, uv, c, n, summe);
-            dazu(1.0, wald, uv * 0.9, c, n, summe);
+            dazu(0.0, rest - wald, uv, stufe, c, n, summe);
+            dazu(1.0, wald, uv * 0.9, stufe, c, n, summe);
             // steile Waende: das Bild laeuft den Hang hinunter weiter, statt sich zu strecken
-            dazu(2.0, fels, vec2(welt.x, welt.z - sign(hoch.z * hoch.y) * welt.y) * 0.3, c, n, summe);
-            dazu(3.0, weg, uv, c, n, summe);
-            dazu(4.0, kies, uv * 1.3, c, n, summe);
+            dazu(2.0, fels, vec2(welt.x, welt.z - sign(hoch.z * hoch.y) * welt.y) * 0.3, stufe, c, n, summe);
+            dazu(3.0, weg, uv, stufe, c, n, summe);
+            dazu(4.0, kies, uv * 1.3, stufe + 0.4, c, n, summe);
             c /= summe; n /= summe;
             c *= mix(0.78, 1.22, fleck2) * mix(vec3(1.0), mix(vec3(0.9, 1.0, 0.86), vec3(1.16, 1.05, 0.82), fleck), rest);
             c *= (1.0 - 0.5 * g.r) * (1.0 - kronen_schatten * krone * (1.0 - nacht));
@@ -131,9 +147,13 @@ public sealed class AeKulisse
                 ring = max(ring, smoothstep(0.35, 0.0, abs(d - r)) * lichter[i].w);
             }
             ALBEDO = neblig(nachts(c, nacht * (1.0 - innen)), e);
+            #ifdef EINFACH
+            ROUGHNESS = 0.9;
+            #else
             vec2 xy = n.rg * 2.0 - 1.0;
             NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(xy.x, 0.0, -xy.y, 0.0)).xyz * 0.9);
             ROUGHNESS = clamp(n.b, 0.6, 1.0);
+            #endif
             SPECULAR = 0.3;
             EMISSION = nacht * e * (vec3(1.0, 0.72, 0.38) * ring * 0.9 + vec3(0.32, 0.22, 0.12) * innen * 0.35);
         }

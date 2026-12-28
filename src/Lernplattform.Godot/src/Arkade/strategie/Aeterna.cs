@@ -66,6 +66,7 @@ public partial class Aeterna : ArkadeSpiel
             Bestwert = werte.Bestwert;
         }
         var karte = new AeKarte();
+        AeKulisse.Einfach = Kontext.Grafik == ArkadeGrafik.Niedrig; // vor dem Aufbau: danach stehen die Shader fest
         Bild = new AeBild { Name = "Bild" };
         AddChild(Bild);
         var lib = GD.Load<MeshLibrary>(Pfad + "modelle.res");
