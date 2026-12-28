@@ -68,6 +68,27 @@ static func stufen(arr: Array, kanaele: int) -> Array:
 			grob = idx
 	return [arr, _knapp(arr, fern, kanaele), _knapp(arr, grob, kanaele)]
 
+# Netz nur fuer den Schatten: allein die Seiten, die zur Sonne zeigen. Bei geschlossenen Koerpern ist das derselbe Schatten mit halb so vielen
+# Dreiecken. Leuchtendes (Risse, Kristalle) bleibt ganz, dort gibt es einzelne Flaechen. dreh = Drehung der Sonne in Grad wie im Spiel.
+static func schatten(b: Bau, dreh: Vector3) -> ArrayMesh:
+	var sonne := Basis.from_euler(dreh * PI / 180.0).z
+	var platz := {}
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	var v := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for i in b.v.size():
+		if b.n[i].dot(sonne) <= 0.0 and b.u2[i].x <= 0.0:
+			continue
+		var k := b.v[i].snappedf(0.0001)
+		if not platz.has(k):
+			platz[k] = v.size()
+			v.append(k)
+		idx.append(platz[k])
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_INDEX] = idx
+	return netz(arr, 0)
+
 # nur die Ecken behalten, die idx noch braucht
 static func _knapp(arr: Array, idx: PackedInt32Array, kanaele: int) -> Array:
 	var neu := {}

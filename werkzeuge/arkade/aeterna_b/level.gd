@@ -46,6 +46,7 @@ var g: Gelaende
 var welt := Bau.new()
 var wasser := []        # Felder eines Netzes, leer ohne Fluss
 var hindernisse := []   # [x, z, Radius, Hoehe]: Baeume, Felsen und Saeulen, denen Kamera und Drache ausweichen
+var kontakt := []       # [x, z, Radius] von allem, was auf dem Boden steht (Schatten am Fuss)
 var k: Dictionary
 var sockel := []
 var stege := []
@@ -72,10 +73,12 @@ func _init(name: String) -> void:
 			_abstand("Sockel %d und %d" % [j, i], s.distance_to(sockel[j]), 2.0 * FUSS + 0.2)
 		_abstand("Sockel %d und Obelisk" % i, s.distance_to(k.obelisk), FUSS + OBELISK_RAND + 0.2)
 		_abstand("Sockel %d und Fluss" % i, g.probe(g.flussd, s.x, s.y), FUSS + 1.9)
+		kontakt.append([s.x, s.y, FUSS])
 		print("SOCKEL %s %d %s" % [name, i, s])
 	if not g.fluesse.is_empty():
 		_wasser_und_bruecke()
 	Figuren.obelisk(welt, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * OBELISK_GROESSE), Vector3(k.obelisk.x, 0.3, k.obelisk.y)), k.farbe, 1.6)
+	kontakt.append([k.obelisk.x, k.obelisk.y, OBELISK_RAND])
 	for r in k.risse:
 		Figuren.riss(welt, Transform3D(Basis(Vector3.UP, r[1]), Vector3(r[0].x, 0, r[0].y)), 4.2, 2.6)
 	for w in g.wege:
@@ -84,7 +87,10 @@ func _init(name: String) -> void:
 		var vorher := welt.anzahl()
 		Figuren.saeule(welt, Transform3D(Basis.IDENTITY, an(r[0].x, r[0].y, -0.05)), r[1])
 		_hindernis(r[0].x, r[0].y, 0.7, vorher)
+		kontakt.append([r[0].x, r[0].y, 0.45])
 	if name == "wilds":
+		welt.stoff = Bau.MAUER
+		kontakt.append([-18.8, -1.8, 0.7])
 		welt.quader(Transform3D(Basis(Vector3(0.3, 1, 0.2).normalized(), 0.6), an(-18.8, -1.8, 0.15)), Vector3(1.6, 0.5, 0.6), Figuren.STEIN_HELL)
 	else:
 		_felsnadeln()
@@ -123,6 +129,8 @@ func _wasser_und_bruecke() -> void:
 	for lin in g.fluesse:
 		var v := PackedVector3Array()
 		var n := PackedVector3Array()
+		var uv := PackedVector2Array()
+		var weit := 0.0
 		var idx := PackedInt32Array()
 		for i in lin.size():
 			var richtung: Vector2 = lin[mini(i + 1, lin.size() - 1)] - lin[maxi(i - 1, 0)]
@@ -130,23 +138,31 @@ func _wasser_und_bruecke() -> void:
 			for s in [1.0, -1.0]:
 				v.append(Vector3(lin[i].x + q.x * s, -0.45, lin[i].y + q.y * s))
 				n.append(Vector3.UP)
+				uv.append(Vector2(WASSER_HALB * s, weit))
+			if i < lin.size() - 1:
+				weit += lin[i].distance_to(lin[i + 1])
 			if i > 0:
 				idx.append_array([i * 2 - 2, i * 2, i * 2 - 1, i * 2, i * 2 + 1, i * 2 - 1])
 		wasser.resize(Mesh.ARRAY_MAX)
 		wasser[Mesh.ARRAY_VERTEX] = v
 		wasser[Mesh.ARRAY_NORMAL] = n
+		wasser[Mesh.ARRAY_TEX_UV] = uv
 		wasser[Mesh.ARRAY_INDEX] = idx
 	var bp := Vector2(4.1, 0.95)
 	var br := Basis(Vector3.UP, atan2(3.5, 7.0))
 	stege.append({"mitte": [bp.x, bp.y], "dreh": atan2(3.5, 7.0), "halb": [2.86, 1.5], "oben": 0.18})
+	welt.stoff = Bau.HOLZ
+	welt.maserung = atan2(3.5, 7.0)
 	for i in 11:
 		welt.quader(Transform3D(br, Vector3(bp.x, 0.12, bp.y) + br * Vector3(-2.6 + i * 0.52, 0, 0)), Vector3(0.46, 0.12, 3.0), Color(0.45, 0.3, 0.17).lightened(0.05 * (i % 3)))
 	for s in [-1.0, 1.0]:
 		welt.quader(Transform3D(br, Vector3(bp.x, 0.55, bp.y) + br * Vector3(0, 0, 1.45 * s)), Vector3(5.6, 0.1, 0.1), Color(0.38, 0.25, 0.14))
 		for j in 4:
 			welt.quader(Transform3D(br, Vector3(bp.x, 0.35, bp.y) + br * Vector3(-2.4 + j * 1.6, 0, 1.45 * s)), Vector3(0.12, 0.55, 0.12), Color(0.35, 0.23, 0.13))
+	welt.maserung = 0.0
 
 func _wegsteine(lin: Array) -> void:
+	welt.stoff = Bau.FELS
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in range(0, lin.size() - 1, 6):
@@ -167,6 +183,7 @@ func _felsnadeln() -> void:
 		var vorher := welt.anzahl()
 		Figuren.fels(welt, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(2.5, 4.0), rng.randf_range(4.0, 7.0), rng.randf_range(2.5, 4.0))), an(x, z, -0.3)), Color(0.5, 0.55, 0.66), rng)
 		_hindernis(x, z, 3.5, vorher)
+		kontakt.append([x, z, 2.6])
 
 func _natur() -> void:
 	var frei: Array = [[k.obelisk, 6.5]] + k.frei
@@ -209,10 +226,12 @@ func _natur() -> void:
 			continue
 		gesetzt += 1
 		var gr: float = t.basis.x.length()
+		kontakt.append([x, z, (0.25 if art < 10 else 0.7) * gr])
 		if art < 10:
 			_hindernis(x, z, 1.5 * gr, vorher)
 		elif art >= 17:
 			_hindernis(x, z, 1.1 * gr, vorher)
+	welt.stoff = Bau.GLATT
 	for i in k.pilze:
 		var x := rng.randf_range(-30, 30)
 		var z := rng.randf_range(-18, 18)

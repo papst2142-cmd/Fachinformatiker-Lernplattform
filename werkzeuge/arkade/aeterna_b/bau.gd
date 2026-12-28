@@ -7,6 +7,13 @@ var v := PackedVector3Array()
 var n := PackedVector3Array()
 var c := PackedColorArray()
 var u2 := PackedVector2Array()
+var u1 := PackedVector2Array()
+
+# Stoff der naechsten Dreiecke fuer welt.gdshader (Zeichnung aus stoffe.png) und Richtung der Maserung auf waagrechten Flaechen.
+# Leuchtendes und Glaenzendes bleibt glatt. Tuerme und Sockel bekommen keinen Stoff (netze.gd nimmt ihn nicht mit).
+enum {GLATT, FELS, HOLZ, LAUB, MAUER}
+var stoff := GLATT
+var maserung := 0.0
 
 # Boden unter der Welt (Hoehe an x, z). Gesetzt nur fuer Welt-Bauten, nie fuer Figuren-Vorlagen.
 # Die Kamera ist immer ueber dem Boden und der Boden ist undurchsichtig: Dreiecke, die ganz im Boden
@@ -41,6 +48,7 @@ func dreieck(a: Vector3, b: Vector3, d: Vector3, f: Color, leucht := 0.0, glanz 
 	var fl := f.srgb_to_linear()
 	for p in [a, b, d]:
 		v.append(p); n.append(nn); c.append(fl); u2.append(Vector2(leucht, glanz))
+		u1.append(Vector2(stoff if leucht <= 0.0 and glanz <= 0.0 else GLATT, maserung))
 
 func viereck(a: Vector3, b: Vector3, d: Vector3, e: Vector3, f: Color, leucht := 0.0, glanz := 0.0, mitte = null) -> void:
 	dreieck(a, b, d, f, leucht, glanz, mitte)
@@ -143,6 +151,7 @@ func netz() -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_TEX_UV] = u1
 	arr[Mesh.ARRAY_TEX_UV2] = u2
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
@@ -165,4 +174,4 @@ func netz_lod() -> ArrayMesh:
 # Netz auf eine fruehere Dreieckszahl zuruecksetzen (z. B. ein Natur-Teil wieder wegnehmen, das einen Sockel beruehrt)
 func zurueck(dreiecke: int) -> void:
 	var k := dreiecke * 3
-	v.resize(k); n.resize(k); c.resize(k); u2.resize(k)
+	v.resize(k); n.resize(k); c.resize(k); u2.resize(k); u1.resize(k)

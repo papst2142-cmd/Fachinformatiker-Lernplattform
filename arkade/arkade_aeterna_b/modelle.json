@@ -1,12 +1,18 @@
 {
  "karte_prolog_boden": {
-  "dreiecke": 7200
+  "dreiecke": 3110
+ },
+ "karte_prolog_schatten": {
+  "dreiecke": 3460
  },
  "karte_prolog_welt": {
   "dreiecke": 6133
  },
  "karte_wilds_boden": {
-  "dreiecke": 7200
+  "dreiecke": 3484
+ },
+ "karte_wilds_schatten": {
+  "dreiecke": 4989
  },
  "karte_wilds_wasser": {
   "dreiecke": 304
@@ -294,7 +300,13 @@
   "dreiecke": 636
  },
  "weltkarte": {
-  "dreiecke": 22215
+  "dreiecke": 4995
+ },
+ "weltkarte_boden": {
+  "dreiecke": 5996
+ },
+ "weltkarte_schatten": {
+  "dreiecke": 3299
  },
  "wesen_laeufer": {
   "dreiecke": 623,

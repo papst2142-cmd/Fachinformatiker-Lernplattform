@@ -17,6 +17,7 @@ done
 # Skriptfehler sind rot: GDScript bricht nur die eine Funktion ab, das Backen liefe sonst gruen durch
 if grep -E "SCRIPT ERROR|Parse Error|dreiecke=0$" "$P/backen.log" || ! grep -q "Fehler 0" "$P/backen.log"; then echo "ROT: siehe $P/backen.log"; exit 1; fi
 rm "$P"/aus/wesen_*.glb "$P/aus/umlauf.json"   # nur Zwischenstand, das Spiel braucht die gebackene Fassung
+mv "$P"/aus/{insel,kueste}.png "$ZIEL/grafik/"
 cp "$P/aus/"* "$ZIEL/"
 python3 -I "$HIER/symbole.py" "$ZIEL"
 grep -E "MODELL|SOCKEL|GEBACKEN" "$P/backen.log"

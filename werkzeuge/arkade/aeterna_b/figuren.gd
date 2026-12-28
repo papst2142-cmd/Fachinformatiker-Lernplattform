@@ -127,6 +127,7 @@ static func leerer_sockel(b: Bau, t: Transform3D) -> void:
 
 # ---------------- Obelisk ----------------
 static func obelisk(b: Bau, t: Transform3D, farbe: Color, schwebe := 4.2) -> void:
+	b.stoff = Bau.MAUER
 	b.zyl(t, 3.2, 3.0, 0.35, 10, STEIN.darkened(0.2), 0.0, 0.0, true, STEIN)
 	b.zyl(tf(t, Vector3(0, 0.35, 0), Vector3.ONE), 2.4, 2.25, 0.35, 10, STEIN, 0.0, 0.0, true, STEIN_HELL)
 	b.zyl(tf(t, Vector3(0, 0.7, 0), Vector3.ONE), 1.6, 1.4, 0.3, 8, STEIN_HELL)
@@ -156,6 +157,7 @@ static func obelisk(b: Bau, t: Transform3D, farbe: Color, schwebe := 4.2) -> voi
 
 # ---------------- Schattenriss (Eingang der Echsen) ----------------
 static func riss(b: Bau, t: Transform3D, hoehe := 4.0, breite := 2.2) -> void:
+	b.stoff = Bau.FELS
 	var dunkel := Color(0.08, 0.03, 0.14)
 	var rand := Color(0.65, 0.25, 1.0)
 	var pkt := []
@@ -203,8 +205,10 @@ static func mensch(b: Bau, t: Transform3D, jacke: Color, hose: Color, haar: Colo
 
 # ---------------- Ruinen ----------------
 static func saeule(b: Bau, t: Transform3D, h := 2.0) -> void:
+	b.stoff = Bau.MAUER
 	b.zyl(t, 0.42, 0.42, 0.2, 6, STEIN)
 	b.zyl(tf(t, Vector3(0, 0.2, 0), Vector3.ONE), 0.3, 0.28, h, 6, STEIN_HELL)
+	b.stoff = Bau.LAUB
 	b.kugel(tf(t, Vector3(0, 0.2 + h * 0.6, 0), Vector3(0.33, h * 0.25, 0.33)), MOOS, 2, 6)
 
 # ---------------- Frage 1 b: Tuerme von Menschen gebaut ----------------
@@ -254,9 +258,11 @@ static func geruest(b: Bau, t: Transform3D, hoehe := 2.6) -> void:
 static func baum(b: Bau, t: Transform3D, blatt: Color, rng: RandomNumberGenerator, form := 0) -> void:
 	var stamm := Color(0.36, 0.24, 0.15)
 	var h := 1.6 + rng.randf() * 0.8
+	b.stoff = Bau.HOLZ
 	b.zyl(t, 0.2, 0.13, h, 6, stamm, 0.0, 0.0, not leicht)
 	if form == 1:
 		# Nadelbaum: drei Kegel (leicht: Boden der oberen zwei Kegel weg, er steckt im Kegel darunter)
+		b.stoff = Bau.LAUB
 		for k in 3:
 			b.zyl(tf(t, Vector3(0, h * 0.6 + k * 0.75, 0), Vector3.ONE), 1.3 - k * 0.35, 0.0, 1.3, 7, blatt.darkened(0.1 * k), 0.0, 0.0, not leicht or k == 0)
 		return
@@ -266,7 +272,9 @@ static func baum(b: Bau, t: Transform3D, blatt: Color, rng: RandomNumberGenerato
 		for k in 2:
 			var w := PI * k + rng.randf() * 1.2
 			var ast := t * Vector3(cos(w) * 0.75, h + 0.35, sin(w) * 0.75)
+			b.stoff = Bau.HOLZ
 			b.glied(t * Vector3(0, h * 0.75, 0), ast, 0.09, 0.05, stamm, 4, 0.0, false)
+			b.stoff = Bau.LAUB
 			b.kugel(Transform3D(t.basis * Basis.from_scale(Vector3(0.9, 0.72, 0.9) * (0.9 + rng.randf() * 0.3)), ast + t.basis * Vector3(0, 0.3, 0)), blatt.lerp(blatt.lightened(0.25), rng.randf()), 3, 6)
 		b.kugel(tf(t, Vector3(0, h + 1.0, 0), Vector3(1.2, 1.0, 1.2)), blatt.lightened(0.12), 3, 7)
 		# gleich viele Zufallszahlen wie die volle Form (3 Aeste): die Natur danach steht vorher wie nachher am selben Ort
@@ -283,11 +291,13 @@ static func baum(b: Bau, t: Transform3D, blatt: Color, rng: RandomNumberGenerato
 	b.kugel(tf(t, Vector3(0, h + 1.0, 0), Vector3(1.1, 0.95, 1.1)), blatt.lightened(0.12), 4, 8)
 
 static func busch(b: Bau, t: Transform3D, blatt: Color, rng: RandomNumberGenerator) -> void:
+	b.stoff = Bau.LAUB
 	for k in 3:
 		var w := TAU * k / 3.0 + rng.randf()
 		b.kugel(tf(t, Vector3(cos(w) * 0.35, 0.3, sin(w) * 0.35), Vector3(0.55, 0.45, 0.55) * (0.8 + rng.randf() * 0.4)), blatt.lerp(blatt.lightened(0.2), rng.randf()), 3, 5 if leicht else 6)
 
 static func fels(b: Bau, t: Transform3D, farbe: Color, rng: RandomNumberGenerator) -> void:
+	b.stoff = Bau.FELS
 	b.kugel(tf(t, Vector3(0, 0.25, 0), Vector3(0.8 + rng.randf() * 0.5, 0.5 + rng.randf() * 0.4, 0.7 + rng.randf() * 0.4), Basis(Vector3(rng.randf(), 1, rng.randf()).normalized(), rng.randf() * 3)), farbe, 3, 5)
 	if rng.randf() < 0.5:
 		b.kugel(tf(t, Vector3(0.6, 0.12, 0.3), Vector3(0.35, 0.25, 0.3)), farbe.darkened(0.1), 2, 5)

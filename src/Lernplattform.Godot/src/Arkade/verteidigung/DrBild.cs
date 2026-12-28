@@ -17,11 +17,12 @@ public sealed partial class DrBild : Node3D
     {
         Karte = KarteLesen(karte);
         _modelle = Modelle();
-        AddChild(Netz(_modelle[$"karte_{karte}_welt"], Shader("welt"), schatten: true));
+        AddChild(Netz(_modelle[$"karte_{karte}_welt"], Welt(), schatten: false));
+        AddChild(Schatten(_modelle[$"karte_{karte}_schatten"]));
         AddChild(Netz(_modelle[$"karte_{karte}_boden"], _boden = Boden(), schatten: false));
         if (_modelle.TryGetValue($"karte_{karte}_wasser", out var wasser))
         {
-            var m = Shader("wasser");
+            var m = Bemalt("wasser", ("wellen", "wellen.png"));
             m.SetShaderParameter("farbe", new Color(0.12f, 0.62f, 0.62f));
             AddChild(Netz(wasser, m, schatten: false));
         }
@@ -30,7 +31,7 @@ public sealed partial class DrBild : Node3D
         {
             Lampe(new Vector3(r.X, 2, r.Y + 0.6f), new Color(0.6f, 0.25f, 1), 4, 8);
         }
-        DrNebel.Einrichten(Himmel(this, Karte.Licht, grafik, 75), grafik);
+        DrNebel.Einrichten(Himmel(this, Karte.Licht, grafik, 75, Bild($"ferne_{karte}.png")), grafik);
     }
 
     public DrKarte Karte { get; }
@@ -82,6 +83,30 @@ public sealed partial class DrBild : Node3D
 
     public static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
 
+    /// <summary>Oberflaeche der festen Welt: Fels, Holz, Laub und Mauerwerk aus einem gemeinsamen Bild, darum ein Zeichenaufruf.</summary>
+    public static ShaderMaterial Welt(float mass = 1)
+    {
+        var m = Bemalt("welt", ("stoffe", "stoffe.png"));
+        m.SetShaderParameter("mass", mass);
+        return m;
+    }
+
+    /// <summary>Oberflaeche mit Bildern aus dem Ordner grafik (Name im Shader, Datei).</summary>
+    public static ShaderMaterial Bemalt(string shader, params (string Name, string Datei)[] bilder)
+    {
+        var m = Shader(shader);
+        foreach (var (name, datei) in bilder)
+        {
+            m.SetShaderParameter(name, Bild(datei));
+        }
+        return m;
+    }
+
+    /// <summary>Unsichtbares Netz, das nur den Schatten wirft (allein die Seiten zur Sonne, netze.gd).</summary>
+    public static MeshInstance3D Schatten(Mesh netz) => new() { Mesh = netz, MaterialOverride = Shader("schatten"), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly };
+
+    private static Texture2D Bild(string datei) => GD.Load<Texture2D>($"{Ordner}grafik/{datei}");
+
     /// <summary>Haut eines Wesens mit seiner Laufbewegung; getarnte sind durchsichtig.</summary>
     public static ShaderMaterial Haut(string art, bool getarnt)
     {
@@ -111,10 +136,7 @@ public sealed partial class DrBild : Node3D
 
     private ShaderMaterial Boden()
     {
-        var m = Shader("boden");
-        m.SetShaderParameter("gras", GD.Load<Texture2D>(Ordner + "grafik/Grass004.jpg"));
-        m.SetShaderParameter("weg", GD.Load<Texture2D>(Ordner + "grafik/Ground037.jpg"));
-        m.SetShaderParameter("fels", GD.Load<Texture2D>(Ordner + "grafik/Rock030.jpg"));
+        var m = Bemalt("boden", ("gras", "Grass004.jpg"), ("weg", "Ground037.jpg"), ("fels", "Rock030.jpg"), ("relief", "relief.png"), ("wiese", "wiese.png"));
         m.SetShaderParameter("maske", GD.Load<Texture2D>($"{Ordner}maske_{Karte.Name}.png"));
         m.SetShaderParameter("bereich", new Vector4(Karte.Bereich.Position.X, Karte.Bereich.Position.Y, Karte.Bereich.Size.X, Karte.Bereich.Size.Y));
         m.SetShaderParameter("gras_ton", Karte.GrasTon);
@@ -127,11 +149,18 @@ public sealed partial class DrBild : Node3D
         AddChild(new OmniLight3D { Position = ort, LightColor = farbe, LightEnergy = kraft, OmniRange = weite, OmniAttenuation = 1.4f });
 
     // Zahlen wie umgebung() der Spielbilder AEB-14 bis AEB-24
-    /// <summary>Himmel, Nebel und Sonne aus den Angaben einer Karte.</summary>
-    public static Godot.Environment Himmel(Node3D wohin, Dictionary licht, ArkadeGrafik grafik, float schattenWeite)
+    /// <summary>Himmel, Nebel und Sonne aus den Angaben einer Karte, auf Wunsch mit gemalter Ferne.</summary>
+    public static Godot.Environment Himmel(Node3D wohin, Dictionary licht, ArkadeGrafik grafik, float schattenWeite, Texture2D? ferne = null)
     {
         Color F(string name) => Color.FromHtml((string)licht[name]);
-        var himmel = new ProceduralSkyMaterial { SkyTopColor = F("himmel"), SkyHorizonColor = F("horizont"), GroundHorizonColor = F("horizont"), GroundBottomColor = F("unten"), SunAngleMax = 20 };
+        var himmel = Shader("himmel");
+        himmel.SetShaderParameter("oben", F("himmel"));
+        himmel.SetShaderParameter("horizont", F("horizont"));
+        himmel.SetShaderParameter("unten", F("unten"));
+        if (ferne is not null)
+        {
+            himmel.SetShaderParameter("ferne", ferne);
+        }
         var e = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
@@ -147,7 +176,7 @@ public sealed partial class DrBild : Node3D
             FogEnabled = true,
             FogLightColor = F("nebel"),
             FogDensity = (float)licht["dichte"],
-            FogSkyAffect = 0.3f,
+            FogSkyAffect = ferne is null ? 0.3f : 0.12f,
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.25f,
             AdjustmentContrast = 1.05f,

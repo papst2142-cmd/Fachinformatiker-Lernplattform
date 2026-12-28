@@ -23,6 +23,25 @@ func dazu(name: String, netz: ArrayMesh, dreiecke: int, mehr := {}) -> void:
 	angaben[name].merge(mehr)
 	print("MODELL %s dreiecke=%d" % [name, dreiecke])
 
+# Kanten, an denen nur ein Dreieck haengt, obwohl sie nicht am Rand der Karte liegen: dort klaffte eine Ritze
+func ritzen(netz: ArrayMesh, rand: Rect2) -> int:
+	var arr := netz.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var kanten := {}
+	for i in idx.size():
+		var a := idx[i]
+		var b := idx[i + 1 if i % 3 < 2 else i - 2]
+		var k := Vector2i(mini(a, b), maxi(a, b))
+		kanten[k] = kanten.get(k, 0) + 1
+	var n := 0
+	var innen := rand.grow(-0.01)
+	for k in kanten:
+		var m := (v[k.x] + v[k.y]) / 2.0
+		n += int(kanten[k] != 2 and innen.has_point(Vector2(m.x, m.z)) and m.y > -0.4)
+	print("GEBACKEN Boden mit %d Ritzen" % n)
+	return n
+
 # Drei Fassungen eines Modells ablegen
 func dazu_stufen(name: String, b: Bau, eigen: Array, mehr := {}) -> void:
 	var st := Netze.stufen(Netze.felder(b, eigen), eigen.size())
@@ -135,16 +154,24 @@ func _init() -> void:
 		var l := Level.new(name)
 		fehler += l.fehler
 		dazu("karte_%s_welt" % name, l.welt.netz_lod(), l.welt.anzahl())
-		var boden := l.g.netz(72, 50)
-		dazu("karte_%s_boden" % name, boden, 72 * 50 * 2)
+		var grob := Netze.schatten(l.welt, l.k.licht.dreh)
+		dazu("karte_%s_schatten" % name, grob, Netze.dreiecke(grob.surface_get_arrays(0)))
+		var boden := l.g.netz(0.17)
+		dazu("karte_%s_boden" % name, boden, Netze.dreiecke(boden.surface_get_arrays(0)))
+		fehler += ritzen(boden, Rect2(l.g.x0, l.g.z0, l.g.breite, l.g.tiefe))
 		if not l.wasser.is_empty():
 			var w := ArrayMesh.new()
 			w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l.wasser)
 			dazu("karte_%s_wasser" % name, w, Netze.dreiecke(l.wasser))
-		fehler += int(l.g.maske().save_png("%s/maske_%s.png" % [ziel, name]) != OK)
+		fehler += int(l.g.maske(l.kontakt).save_png("%s/maske_%s.png" % [ziel, name]) != OK)
 		schreiben("%s/karte_%s.json" % [ziel, name], JSON.stringify(l.angaben()))
 	var insel := Weltkarte.new()
 	dazu("weltkarte", insel.bau.netz_lod(), insel.bau.anzahl())
+	dazu("weltkarte_boden", insel.boden, Netze.dreiecke(insel.boden.surface_get_arrays(0)))
+	fehler += ritzen(insel.boden, Weltkarte.FLAECHE)
+	fehler += int(insel.bild().save_png(ziel + "/insel.png") != OK) + int(insel.kueste().save_png(ziel + "/kueste.png") != OK)
+	var insel_grob := Netze.schatten(insel.bau, Weltkarte.SONNE)
+	dazu("weltkarte_schatten", insel_grob, Netze.dreiecke(insel_grob.surface_get_arrays(0)))
 	fehler += int(insel.punkte.size() != 1 + Weltkarte.FOLGE.size() * Weltkarte.MISSIONEN)
 	print("GEBACKEN engste Punkte der Karte ", snappedf(insel.engste(), 0.01), " m")
 	fehler += int(insel.engste() < 3.2)

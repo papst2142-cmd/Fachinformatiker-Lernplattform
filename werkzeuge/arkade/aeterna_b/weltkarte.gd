@@ -1,5 +1,5 @@
 # Die Insel Aeterna fuer die Missionskarte (Spielbild AEB-6 Nr. 4, szene_karte): Gelaende, Celestia, Obelisken, Wegpunkte.
-# Ergebnis: ein Netz und die Angaben fuer das Spiel (Orte der Missionen und Gebietsnamen).
+# Ergebnis: das Netz des Gelaendes mit seinem gemalten Bild, ein Netz fuer alles darauf und die Angaben fuer das Spiel (Orte der Missionen, Gebietsnamen).
 class_name Weltkarte
 extends RefCounted
 
@@ -17,10 +17,16 @@ const GEBIETE := [
 # Reihenfolge der Geschichte nach dem Prolog in Azure (Aris' Heimat)
 const FOLGE := ["wilds", "ignis", "dunes", "azure", "frostfall", "forest", "ironcoast", "celestia"]
 const MISSIONEN := 5
+const SONNE := Vector3(-55, -30, 0)   # Grad
 const RING := 3.8
 const VULKAN := Vector2(3, 17)
 
+const FLAECHE := Rect2(-40, -27, 80, 54)
+const MEER := Rect2(-52, -39, 104, 78)   # kueste.png reicht weiter hinaus, bis nichts mehr davon zu sehen ist
+const BILD := Vector2i(1024, 691)
+
 var bau := Bau.new()
+var boden: ArrayMesh
 var rausch := FastNoiseLite.new()
 var punkte := []      # [Gebiet, Nummer ab 1, Ort]
 var namen := {}
@@ -29,6 +35,7 @@ var mitten := []     # je Gebiet die Mitte seines Rings
 func _init() -> void:
 	rausch.seed = 5
 	rausch.frequency = 0.08
+	bau.boden = func(x: float, z: float): return hoehe(Vector2(x, z))   # was im Boden steckt, faellt weg
 	missionen()
 	gelaende()
 	vulkan()
@@ -112,67 +119,50 @@ func bodenfarbe(k: int, m: Vector3, steil: float) -> Color:
 		f = {"frostfall": Color(0.95, 0.97, 1.0), "azure": Color(0.92, 0.95, 1.0), "ignis": Color(0.35, 0.12, 0.08)}[GEBIETE[k % 10][0]]
 	return f.darkened(steil * 0.5).lightened(maxf(0.0, rausch.get_noise_2d(m.x * 3.0, m.z * 3.0)) * 0.08)
 
-# Stelle auf der Kante, an der die Farbklasse wechselt
-func wechsel(a: Vector3, b: Vector3) -> Vector3:
-	var ka := klasse(a)
-	for _i in 10:
-		var m := (a + b) / 2.0
-		if klasse(m) == ka:
-			a = m
-		else:
-			b = m
-	return (a + b) / 2.0
-
-# Ein Dreieck des Gelaendes; laeuft eine Grenze hindurch, wird es genau an ihr geteilt, damit sie glatt ist und keine Treppe
-func stueck(a: Vector3, b: Vector3, c: Vector3, tiefe := 0) -> void:
-	var k := [klasse(a), klasse(b), klasse(c)]
-	if tiefe < 3 and not (k[0] == k[1] and k[1] == k[2]):
-		if k[0] != k[1] and k[1] != k[2] and k[0] != k[2]:
-			var ab := (a + b) / 2.0
-			var bc := (b + c) / 2.0
-			var ca := (c + a) / 2.0
-			for d in [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]:
-				stueck(d[0], d[1], d[2], tiefe + 1)
-			return
-		var p := [a, b, c]
-		var allein := 0 if k[1] == k[2] else (1 if k[0] == k[2] else 2)
-		var x: Vector3 = p[allein]
-		var y: Vector3 = p[(allein + 1) % 3]
-		var z: Vector3 = p[(allein + 2) % 3]
-		var xy := wechsel(x, y)
-		var xz := wechsel(x, z)
-		flach(x, xy, xz, k[allein])
-		flach(xy, y, z, k[(allein + 1) % 3])
-		flach(xy, z, xz, k[(allein + 1) % 3])
-		return
-	flach(a, b, c, k[0] if tiefe == 0 else klasse((a + b + c) / 3.0))
-
-func flach(a: Vector3, b: Vector3, c: Vector3, k: int) -> void:
-	var n := (b - a).cross(c - a)
-	if n.length() < 1e-6:
-		return
-	bau.dreieck(a, b, c, bodenfarbe(k, (a + b + c) / 3.0, 1.0 - absf(n.normalized().y)), 0.0, 0.0, Vector3(a.x, -50, a.z))
-
 func gelaende() -> void:
-	var nx := 96
-	var nz := 66
-	var pk := []
-	for j in nz + 1:
-		var reihe := []
-		for i in nx + 1:
-			var p := Vector2(-40.0 + 80.0 * i / nx, -27.0 + 54.0 * j / nz)
-			reihe.append(Vector3(p.x, hoehe(p), p.y))
-		pk.append(reihe)
-	for j in nz:
-		for i in nx:
-			var a: Vector3 = pk[j][i]
-			var b: Vector3 = pk[j][i + 1]
-			var c: Vector3 = pk[j + 1][i]
-			var d: Vector3 = pk[j + 1][i + 1]
-			if maxf(maxf(a.y, b.y), maxf(c.y, d.y)) < -0.5:
-				continue   # liegt ganz unter dem Meer
-			stueck(a, b, c)
-			stueck(b, d, c)
+	var f := Feinnetz.new(FLAECHE, func(x: float, z: float): return hoehe(Vector2(x, z)), func(p: Vector2): return 1.0 if land(p) > -0.05 else 0.1)
+	f.unter = -0.5   # liegt ganz unter dem Meer
+	boden = f.netz(0.13)
+
+# Das Gelaende von oben gemalt: Farben der Gebiete mit weicher Grenze, Fels an steilen Stellen. A = Fels statt Laub (insel.gdshader)
+func bild() -> Image:
+	return _malen(FLAECHE, BILD, func(p: Vector2) -> Color:
+		var o := Vector3(p.x, hoehe(p), p.y)
+		var gefaelle := Vector2(hoehe(p + Vector2(0.3, 0)) - hoehe(p - Vector2(0.3, 0)), hoehe(p + Vector2(0, 0.3)) - hoehe(p - Vector2(0, 0.3))).length() / 0.6
+		var k := klasse(o)
+		var steil := smoothstep(0.7, 1.5, gefaelle)
+		var f := bodenfarbe(k, o, 0.0)
+		var gebiet_hier: String = GEBIETE[k % 10][0] if k != STRAND else ""
+		if k < 10 and k != STRAND and gebiet_hier != "ignis":
+			f = f.lerp(Color(0.5, 0.48, 0.46).lerp(f, 0.3), steil)
+		f = f.darkened(0.12 * clampf(gefaelle - 0.3, 0.0, 1.0))
+		# Flecken wie auf den Karten der Missionen: Wiesen, Duenen und Schnee sind nie einfarbig
+		var fleck := rausch.get_noise_2d(p.x * 4.0, p.y * 4.0) * 0.22 + rausch.get_noise_2d(p.x * 14.0 + 90.0, p.y * 14.0) * 0.16
+		f = f.lightened(fleck) if fleck > 0.0 else f.darkened(-fleck * 1.6)
+		f.a = maxf(steil, 1.0 if k >= 10 or gebiet_hier in ["ignis", "ironcoast", "frostfall"] else 0.6 if gebiet_hier in ["dunes", ""] else 0.25)
+		return f)
+
+# Naehe zur Kueste im Meer: 1 am Strand, 0 weit draussen (meer.gdshader)
+func kueste() -> Image:
+	return _malen(MEER, BILD / 4, func(p: Vector2) -> Color:
+		var d := 1.0 - smoothstep(0.0, 0.2, -land(p))
+		return Color(d, d, d))
+
+# farbe(Ort) fuer jeden Bildpunkt, zeilenweise auf allen Kernen
+func _malen(wo: Rect2, gr: Vector2i, farbe: Callable) -> Image:
+	var zeilen := []
+	zeilen.resize(gr.y)
+	var zeile := func(j: int) -> void:
+		var d := PackedByteArray()
+		d.resize(gr.x * 4)
+		for i in gr.x:
+			d.encode_u32(i * 4, (farbe.call(wo.position + wo.size * (Vector2(i, j) + Vector2(0.5, 0.5)) / Vector2(gr)) as Color).to_abgr32())
+		zeilen[j] = d
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(zeile, gr.y))
+	var alle := PackedByteArray()
+	for z in zeilen:
+		alle.append_array(z)
+	return Image.create_from_data(gr.x, gr.y, false, Image.FORMAT_RGBA8, alle)
 
 func vulkan() -> void:
 	var krater := Vector3(VULKAN.x, hoehe(VULKAN) - 0.3, VULKAN.y)
@@ -187,6 +177,7 @@ func vulkan() -> void:
 			vor = o
 
 func natur() -> void:
+	bau.stoff = Bau.LAUB
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	for k in 900:
@@ -207,7 +198,9 @@ func natur() -> void:
 					bau.zyl(an(p, -0.05), 0.45, 0.0, 1.0, 5, Color(0.3, 0.5, 0.2))
 			"ironcoast":
 				if rng.randf() < 0.15:
+					bau.stoff = Bau.FELS
 					bau.quader(Transform3D(Basis(Vector3.UP, rng.randf() * 3), an(p, 0.25).origin), Vector3(0.5, 0.6, 1.2), Color(0.55, 0.35, 0.25))
+					bau.stoff = Bau.LAUB
 
 # Kein Baum auf oder dicht an einem Sockel oder Obelisken
 func frei(p: Vector2) -> bool:
@@ -220,6 +213,7 @@ func frei(p: Vector2) -> bool:
 	return true
 
 func celestia() -> void:
+	bau.stoff = Bau.MAUER
 	var c := an(Vector2(-1, 0)).origin
 	bau.zyl(Transform3D(Basis.IDENTITY, c), 3.2, 3.0, 0.4, 12, Color(0.9, 0.88, 0.8))
 	for k in 9:
@@ -233,6 +227,7 @@ func celestia() -> void:
 
 # Steinsockel der Missionen und die gepunkteten Wege dazwischen; das Spiel legt die farbigen Scheiben darauf
 func missionen() -> void:
+	bau.stoff = Bau.MAUER
 	for i in GEBIETE.size():
 		mitten.append(mitte(i))
 	punkte.append(["prolog", 1, Vector2(-13.5, -9.0)])
@@ -250,7 +245,10 @@ func missionen() -> void:
 			var teile := int(vor.distance_to(o) / 0.9)
 			for k in range(2, teile - 1):
 				var q := vor.lerp(o, float(k) / teile)
-				bau.zyl(an(Vector2(q.x, q.z), 0.1), 0.16, 0.16, 0.08, 5, Color(0.4, 0.37, 0.35))
+				var platte := []
+				for e in 6:
+					platte.append(an(Vector2(q.x, q.z) - Vector2.from_angle(-e * TAU / 6) * 0.17, 0.16).origin)
+				bau.faecher(platte, Color(0.4, 0.37, 0.35))
 		vor = o
 
 # Kleinster Abstand zweier Punkte in Metern, so wie die Kamera der Karte sie sieht (DrSteuerung.KarteEinpassen)
@@ -263,7 +261,7 @@ func engste() -> float:
 	return eng
 
 func angaben() -> Dictionary:
-	var aus := {"punkte": [], "namen": {}, "licht": {"himmel": "#598cd9", "horizont": "#bfd9eb", "unten": "#1a3359", "sonne": "#fff2d9", "dreh": [-55, -30, 0], "kraft": 1.05, "nebel": "#bfd9f2", "dichte": 0.0004}}
+	var aus := {"punkte": [], "namen": {}, "licht": {"himmel": "#598cd9", "horizont": "#bfd9eb", "unten": "#1a3359", "sonne": "#fff2d9", "dreh": [SONNE.x, SONNE.y, SONNE.z], "kraft": 1.05, "nebel": "#bfd9f2", "dichte": 0.0004}}
 	for p in punkte:
 		aus["punkte"].append([p[0], p[1], snappedf(p[2].x, 0.01), snappedf(p[2].y, 0.01), snappedf(p[2].z, 0.01)])
 	for n in namen:

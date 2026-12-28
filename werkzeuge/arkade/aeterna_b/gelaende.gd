@@ -122,38 +122,31 @@ func hoehe(x: float, z: float) -> float:
 		hn = lerpf(fluss_tiefe, hn, smoothstep(1.0, 3.6, df))
 	return hn
 
-func netz(nx := 90, nz := 63) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var e := 0.25
-	for j in nz + 1:
-		for i in nx + 1:
-			var x := x0 + breite * i / nx
-			var z := z0 + tiefe * j / nz
-			var y := hoehe(x, z)
-			var nrm := Vector3(hoehe(x - e, z) - hoehe(x + e, z), 2.0 * e, hoehe(x, z - e) - hoehe(x, z + e)).normalized()
-			st.set_normal(nrm)
-			st.add_vertex(Vector3(x, y, z))
-	for j in nz:
-		for i in nx:
-			var a := j * (nx + 1) + i
-			var b := a + 1
-			var c := a + nx + 1
-			var d := c + 1
-			st.add_index(a); st.add_index(b); st.add_index(c)
-			st.add_index(b); st.add_index(d); st.add_index(c)
-	return st.commit()
+func netz(fehler: float) -> ArrayMesh:
+	# Haenge am Kartenrand sind nur von weitem zu sehen: dort zaehlt der Fehler weniger
+	return Feinnetz.new(Rect2(x0, z0, breite, tiefe), hoehe, func(p: Vector2): return 1.0 if spiel_rand.has_point(p) else 0.35).netz(fehler)
 
-func maske() -> Image:
+# kontakt = [Mitte x, z, Radius] von allem, was auf dem Boden steht: dunkler Saum am Fuss (A), sonst scheint es zu schweben
+func maske(kontakt: Array) -> Image:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for z in h:
 		for x in w:
 			var i := z * w + x
 			var r := 1.0 - smoothstep(weg_breite - 0.15, weg_breite + 0.45, wegd[i])
 			var ufer := (1.0 - smoothstep(1.4, 2.6, flussd[i])) * 0.55
-			var g := (1.0 - smoothstep(0.8, 2.2, flussd[i])) * 0.6
+			var ort := Vector2(x0 + (x + 0.5) / px, z0 + (z + 0.5) / px)
+			var gefaelle := Vector2(hoehe(ort.x + 0.25, ort.y) - hoehe(ort.x - 0.25, ort.y), hoehe(ort.x, ort.y + 0.25) - hoehe(ort.x, ort.y - 0.25)) / 0.5
+			var g := maxf((1.0 - smoothstep(0.8, 2.2, flussd[i])) * 0.6, 1.0 - smoothstep(0.62, 0.82, 1.0 / sqrt(1.0 + gefaelle.length_squared())))
 			var bb := 1.0 - smoothstep(0.5, 1.6, glutd[i]) if not glutd.is_empty() else 0.0
 			img.set_pixel(x, z, Color(maxf(r, ufer), g, bb, 1.0))
+	for k in kontakt:
+		var weit: float = k[2] + 0.9
+		for z in range(maxi(int((k[1] - weit - z0) * px), 0), mini(int((k[1] + weit - z0) * px) + 1, h)):
+			for x in range(maxi(int((k[0] - weit - x0) * px), 0), mini(int((k[0] + weit - x0) * px) + 1, w)):
+				var d := Vector2(x0 + (x + 0.5) / px - k[0], z0 + (z + 0.5) / px - k[1]).length()
+				var f := img.get_pixel(x, z)
+				f.a = minf(f.a, lerpf(0.45, 1.0, smoothstep(k[2] * 0.7, weit, d)))
+				img.set_pixel(x, z, f)
 	return img
 
 # Punkt auf dem Weg: Lage und Richtung bei Anteil t (0..1)

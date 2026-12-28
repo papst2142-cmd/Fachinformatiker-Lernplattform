@@ -1,16 +1,23 @@
+// Fluss: Wellen und Schaum aus wellen.png, zwei Lagen verschieden schnell mit der Stroemung. UV = quer und laengs in Metern (level.gd).
+// Das Ufer liegt rund 1,85 m neben der Mitte (gelaende.gd), dort liegt der Schaum.
 shader_type spatial;
-render_mode cull_disabled, depth_draw_always, blend_mix;
+render_mode depth_draw_always, blend_mix;
 uniform vec3 farbe : source_color = vec3(0.10, 0.45, 0.55);
-uniform vec3 tief : source_color = vec3(0.03, 0.18, 0.28);
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+uniform vec3 tief : source_color = vec3(0.02, 0.22, 0.36);
+uniform sampler2D wellen : filter_linear_mipmap, repeat_enable;
 void fragment() {
-	float w = sin(wp.x * 2.3 + wp.z * 1.1) * 0.5 + sin(wp.x * -1.3 + wp.z * 3.1) * 0.5;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(0.06 * w, 0.0, 0.06 * cos(wp.z * 2.0 + wp.x), 0.0)).xyz);
+	vec3 a = texture(wellen, UV * 0.16 + vec2(0.0, -TIME * 0.07)).rgb;
+	vec3 b = texture(wellen, UV.yx * vec2(0.11, 0.27) + vec2(-TIME * 0.035, TIME * 0.02)).rgb;
+	vec2 n = a.xy + b.yx - 1.0;
+	float mitte = 1.0 - smoothstep(0.9, 2.1, abs(UV.x));
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x * 0.35, 0.0, n.y * 0.35, 0.0)).xyz);
+	float netz = a.z * b.z;
+	float ufer = smoothstep(0.75, 1.0, 1.0 - mitte + (a.z + b.z) * 0.3 - 0.25);
+	float schaum = clamp(netz * 0.45 + ufer * 0.55, 0.0, 1.0);
 	float rand = pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0);
-	ALBEDO = mix(tief, farbe, 0.5 + 0.3 * w);
-	ALPHA = 0.78 + 0.2 * rand;
-	ROUGHNESS = 0.05;
-	SPECULAR = 0.9;
-	EMISSION = farbe * 0.12;
+	ALBEDO = mix(mix(farbe, tief, mitte * 0.75 + n.x * 0.5), vec3(0.9, 0.98, 1.0), schaum);
+	ALPHA = clamp(0.72 + 0.16 * mitte + 0.2 * rand + schaum * 0.3, 0.0, 1.0);
+	ROUGHNESS = mix(0.08, 0.7, schaum);
+	SPECULAR = 0.8;
+	EMISSION = farbe * 0.1;
 }

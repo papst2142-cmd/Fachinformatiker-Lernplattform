@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 /// <summary>
 /// Pruefbilder des Spielfelds ohne Bedienung: <c>--mission wilds_1</c>, <c>--drache veyra</c> und <c>--zeit 60</c> stellen einen Spielstand des
 /// Probespielers her, <c>--nah x,z,abstand</c> ein Nahbild, <c>--flug x,z,grad</c> den Blick zum Horizont, <c>--bild datei.png</c> legt ein Bild ab und nennt Dreiecke und Zeichenaufrufe,
-/// <c>--regelprobe</c> prueft die Regeln ohne Bild.
+/// <c>--mission insel</c> zeigt die Missionskarte ohne Tafel (<c>--nah</c> auch dort), <c>--regelprobe</c> prueft die Regeln ohne Bild.
 /// </summary>
 public partial class Drachen
 {
@@ -20,6 +20,16 @@ public partial class Drachen
 
     private void Pruefbild(DrWerte werte, string mission)
     {
+        if (mission == "insel")
+        {
+            AddChild(new DrInsel(werte, Kontext.Grafik));
+            var o = (Angabe("--nah") ?? "0,3,78").Split(',').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            var oben = new Camera3D { Fov = 40 };
+            AddChild(oben);
+            oben.LookAtFromPosition(new Vector3(o[0], 0, o[1]) + (new Vector3(0, 0.82f, 0.572f) * o[2]), new Vector3(o[0], 0, o[1]));
+            _ = Aufnehmen(Angabe("--bild")!);
+            return;
+        }
         var bild = new DrBild(werte.Missionen[mission].Karte, Kontext.Grafik);
         AddChild(bild);
         var drache = Angabe("--drache") ?? werte.Missionen[mission].Drachen[0];

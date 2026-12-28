@@ -26,9 +26,12 @@ public sealed partial class DrInsel : Node3D
             return new DrPunkt(gebiet, nr, new Vector3((float)p[2], (float)p[3], (float)p[4]), werte.Missionen.ContainsKey(kennung) ? kennung : "");
         })];
         Namen = d["namen"].AsGodotDictionary<string, float[]>().ToDictionary(n => n.Key, n => new Vector3(n.Value[0], n.Value[1], n.Value[2]));
-        AddChild(DrBild.Netz(_modelle["weltkarte"], DrBild.Shader("welt"), schatten: true));
-        AddChild(DrBild.Netz(new PlaneMesh { Size = new Vector2(500, 400) }, new StandardMaterial3D { AlbedoColor = new Color(0.04f, 0.2f, 0.46f), Roughness = 0.7f, MetallicSpecular = 0.7f }, schatten: false));
-        GetChild<Node3D>(1).Position = new Vector3(0, -0.15f, 0);
+        AddChild(DrBild.Netz(_modelle["weltkarte"], DrBild.Welt(2.2f), schatten: false));
+        AddChild(DrBild.Schatten(_modelle["weltkarte_schatten"]));
+        AddChild(DrBild.Netz(_modelle["weltkarte_boden"], DrBild.Bemalt("insel", ("bild", "insel.png"), ("stoffe", "stoffe.png")), schatten: true));
+        var meer = DrBild.Netz(new PlaneMesh { Size = new Vector2(500, 400) }, DrBild.Bemalt("meer", ("wellen", "wellen.png"), ("kueste", "kueste.png")), schatten: false);
+        meer.Position = new Vector3(0, -0.15f, 0);
+        AddChild(meer);
         _scheiben = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
