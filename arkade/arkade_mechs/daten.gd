@@ -308,6 +308,20 @@ static func frei(lager: Dictionary, bau: Dictionary, platz: String, k: String) -
 		if p != platz and GRUPPE[p] == GRUPPE[platz] and bau[p] == k and fest(bau.rahmen, p) != k: belegt += 1
 	return lager.get(GRUPPE[platz] + ":" + k, 0) > belegt
 
+# Was ein Bauplan ueber den Startmech hinaus kostet: [Kronen, Stahl, Kupfer]; Startteile und die Hauptwaffen des Rahmens sind dabei
+static func kosten(bau: Dictionary) -> Array:
+	var o := [0, 0, 0]
+	for p in PLAETZE:
+		if bau[p] == START.bau[p] or (p != "rahmen" and fest(bau.rahmen, p) == bau[p]): continue
+		var t := teil(p, bau[p]); o[0] += t.k; o[1] += t.s; o[2] += t.get("c", 0)
+	return o
+# So viel hat man hoechstens verdient, wenn man zum ersten Mal vor diesem Gegner steht: Startgeld und jeder Gegner davor einmal besiegt, heiler Rumpf, keine Abschaltung, zwei Teile abgetrennt
+static func kasse(nr: int) -> Array:
+	var o := [START.kronen, START.stahl, START.kupfer]
+	for i in nr: o[0] += roundi(GEGNER[i].preis * 1.4) + 200; o[1] += GEGNER[i].stahl; o[2] += GEGNER[i].kupfer
+	return o
+static func leistbar(bau: Dictionary, nr: int) -> bool:
+	var k := kosten(bau); var g := kasse(nr); return k[0] <= g[0] and k[1] <= g[1] and k[2] <= g[2]
 # Bestenliste (MX-W22), alles im echten Spiel gemessen (probe bestbau, kreuz, pruefen liste):
 # GRENZE = kuerzeste Zeit, die ein fehlerfreier Probespieler mit dem schnellsten Bauplan (BESTBAU) braucht. PLATZ1 = derselbe Bauplan mit einem sehr guten Menschen,
 # mindestens 1,25 x GRENZE. Letzter Wert = ganze Leiter mit selbst verdientem Geld und allen Fehlversuchen. Aendern sich Werte der Mechs, wird "pruefen liste" rot.

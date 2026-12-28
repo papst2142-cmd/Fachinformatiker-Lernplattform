@@ -141,7 +141,7 @@ var eng_an := 0.0      # 0 bis 1: Gegner ganz nah oder Wand im Ruecken
 func bildwinkel() -> float: return 70.0 if innen else 60.0 + kam.fov_nah * eng_an
 # Weg von a in Richtung r, bis die Kamera an der Bande steht (Kreis Arena.KAMERA)
 static func _bis_bande(a: Vector3, r: Vector3) -> float:
-	var A := r.x * r.x + r.z * r.z; var B := a.x * r.x + a.z * r.z; var C := a.x * a.x + a.z * a.z - Arena.KAMERA * Arena.KAMERA
+	var A := r.x * r.x + r.z * r.z; var B := a.x * r.x + a.z * r.z; var C := a.x * a.x + a.z * a.z - Arena.kamera * Arena.kamera
 	return INF if A < 0.0001 else (-B + sqrt(maxf(0.0, B * B - A * C))) / A
 func _kamlage() -> Transform3D:
 	var B := Basis.from_euler(Vector3(nick, gier, 0)); var p := spieler.global_position
@@ -155,13 +155,14 @@ func _kamlage() -> Transform3D:
 	var links := angle_difference(gier, atan2(-q.x, -q.z)); var neben := 0.0 if gegner.tot else smoothstep(0.0, 0.25, links) * (1.0 - smoothstep(0.55, 0.9, links))      # Gegner links vom Fadenkreuz stuende hinter dem eigenen Mech: Kamera weiter nach rechts
 	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah * gross + kam.hoch_eng * klein * _eng(eng_ab), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah + kam.weit_eng * klein * _eng(eng_ab); var zur := -(B * Vector3(0, 0, -1))
 	var l := Vector2(dreh.x, dreh.z).length()
-	var rand := Arena.KAMERA if not wand_alt else Arena.R - 0.8
+	var rand := Arena.kamera if not wand_alt else Arena.AUSSEN - 0.8
 	if l > rand: dreh.x *= rand / l; dreh.z *= rand / l
-	var fuss := p + Vector3(0, 1.0, 0); var hin := dreh + zur * weit      # Saeule darf auch die Beine nicht verdecken, nicht nur die Blicklinie
-	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = minf(frei, weit * arena.saeule_auf(fuss, hin, 0.3) / fuss.distance_to(hin)); if not wand_alt: frei = minf(frei, _bis_bande(dreh, zur))
+	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3))      # nur die Blicklinie: rueckte die Kamera auch fuer verdeckte Beine heran, war vor einer Saeule der ganze eigene Mech aus dem Bild (MX-W23)
+	if not wand_alt: frei = minf(frei, _bis_bande(dreh, zur))
 	frei = maxf(frei, 1.2)
 	var o := dreh + zur * frei + Vector3(0, (weit - frei) * kam.steig, 0); var a := Vector2(o.x, o.z).length(); eng_an = maxf(0.0 if gegner.tot else smoothstep(12.0, 6.0, q.length()), clampf(1.0 - frei / weit, 0.0, 1.0))
-	if a > Arena.KAMERA and not wand_alt: o.x *= Arena.KAMERA / a; o.z *= Arena.KAMERA / a      # mindestens 1,2 m Abstand schoeben die Kamera sonst in die Bande (Fund F1)
+	if a > Arena.kamera and not wand_alt: o.x *= Arena.kamera / a; o.z *= Arena.kamera / a      # mindestens 1,2 m Abstand schoeben die Kamera sonst in die Bande (Fund F1)
+	if not wand_alt: o.y = maxf(o.y, (Arena.HOCH + 0.8) * smoothstep(Arena.R - 5.0, Arena.R - 1.0, a))      # ueber der Bande bleibt sie ueber deren Kante
 	return Transform3D(B, o)
 func _zielen() -> void:
 	var K := _kamlage(); var o := K.origin; var ri := -K.basis.z; var lang := Arena.ende(o, ri)
@@ -426,7 +427,7 @@ func _geschosse(dt: float, dg: float) -> void:
 		if not weg and g.art != "moerser" and not feind.tot:
 			var t := feind.strahl(a, b, 0.05)
 			if not t.is_empty(): _wirkt(feind, t[0], g.s, g.sa, t[1], g.v.normalized(), g.von, g.art, g.her, false); weg = true
-		if not weg and (b.y <= 0.02 or Vector2(b.x, b.z).length() > Arena.R - 0.4 or arena.saeule_auf(a, b) < a.distance_to(b) or (g.art == "moerser" and g.t >= g.d)):
+		if not weg and (b.y <= 0.02 or Arena.an_wand(a, b) or arena.saeule_auf(a, b) < a.distance_to(b) or (g.art == "moerser" and g.t >= g.d)):
 			weg = true
 			if g.art == "moerser": _spreng(g, b)
 			elif g.art == "raketen": eff.knall(b, 1.2)

@@ -2,9 +2,12 @@
 extends Node3D
 # Namen der Skripte (aus dem Paket geladen, deshalb ohne class_name)
 const Bau = preload("res://arkade/arkade_mechs/bau.gd")
-const R := 34.0
+const R := 34.0                  # Bande: niedrig, Kamera und hohe Schuesse gehen darueber
+const HOCH := 1.9                # Hoehe der Bande
+const AUSSEN := 44.0             # Aussenwand mit Toren und Raengen, dahinter der Umgang als Platz fuer die Kamera (Nico 28.12., MX-W23)
 const INNEN := 32.6              # so weit kommt ein Mech
-const KAMERA := 32.9             # so weit kommt die Kamera: vor den Torpfeilern (innere Kante bei 33,2)
+const KAMERA := AUSSEN - 1.1     # so weit kommt die Kamera: vor den Torpfeilern (innere Kante 0,8 m vor der Aussenwand)
+static var kamera := KAMERA      # nur die Gegenprobe setzt den alten Wert 32,9 (Testprogramm 2)
 const N := 12
 var mat: Material
 var en: Environment
@@ -49,31 +52,35 @@ func bauen(m: Material, ort: int) -> void:
 	for z in [-1.0, 1.0]: spot(self, Vector3(0, 22, 0), Vector3(0, 7, 45 * z), Color(1.0, 0.75, 0.55), 16, 70, 66, false)
 	for i in N:
 		if i % 3 == 1:
-			var w2 := TAU * i / N; var B := Basis(Vector3.UP, w2); kegel.append([B * Vector3(0, 28, -R - 15), B * Vector3(0, 0, -R * 0.45), 9.0, Color(0.055, 0.065, 0.09)])
+			var w2 := TAU * i / N; var B := Basis(Vector3.UP, w2); kegel.append([B * Vector3(0, 28, -AUSSEN - 15), B * Vector3(0, 0, -R * 0.45), 9.0, Color(0.055, 0.065, 0.09)])
 
 func _feld(b: Bau, i: int, schrott: bool, pv: PackedVector3Array, pu: PackedVector2Array, pn: PackedVector3Array) -> void:
-	var w := TAU * i / N; var t := Transform3D(Basis(Vector3.UP, w), Vector3.ZERO); var br := 2 * R * tan(PI / N); var um := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	var w := TAU * i / N; var t := Transform3D(Basis(Vector3.UP, w), Vector3.ZERO); var br := 2 * AUSSEN * tan(PI / N); var um := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	var I := func(x: float, y: float, z: float, rx := 0.0) -> Transform3D: return t * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(rx)), Vector3(x, y, z))
+	# Bande: niedrig, davor laeuft der Kampf, dahinter der Umgang; vor den Toren ein rotes Schiebestueck
+	var bb := 2 * R * tan(PI / N); var tor := i % 6 == 0
+	b.kasten(I.call(0, 0.9, -R - 0.35), Vector3(bb, 1.8, 0.7), Color(0.30, 0.05, 0.04) if tor else (Color(0.16, 0.17, 0.19) if not schrott else Color(0.24, 0.16, 0.12)))
+	b.kasten(I.call(0, 0.6, -R + 0.1), Vector3(bb * 0.98, 1.1, 0.4), Color.WHITE, Bau.STREIFEN); b.kasten(I.call(0, 1.84, -R - 0.35), Vector3(bb * 1.02, 0.12, 0.9), Color(0.35, 0.36, 0.38), Bau.METALL)
 	if i % 6 != 0:
-		b.kasten(I.call(0, 2.4, -R - 0.6), Vector3(br, 4.8, 1.2), Color(0.16, 0.17, 0.19) if not schrott else Color(0.24, 0.16, 0.12)); b.kasten(I.call(0, 0.6, -R + 0.1), Vector3(br * 0.98, 1.1, 0.4), Color.WHITE, Bau.STREIFEN)
-		b.kasten(I.call(0, 3.2, -R + 0.05), Vector3(br * 0.62, 1.5, 0.12), Color(0.9, 0.22, 0.06) if i % 2 == 0 else Color(0.95, 0.62, 0.14), Bau.GLAS, 0.01, 0.55)
-		b.bild(I.call(0, 3.2, -R + 0.13) * um, Vector2(1.5, 1.5), 4 if i % 2 == 0 else 5); b.bild(I.call(3.0, 3.2, -R + 0.13) * um, Vector2(1.4, 1.4), 7); b.bild(I.call(-3.0, 3.2, -R + 0.13) * um, Vector2(1.4, 1.4), 7)
+		b.kasten(I.call(0, 2.4, -AUSSEN - 0.6), Vector3(br, 4.8, 1.2), Color(0.16, 0.17, 0.19) if not schrott else Color(0.24, 0.16, 0.12))
+		b.kasten(I.call(0, 3.2, -AUSSEN + 0.05), Vector3(br * 0.62, 1.5, 0.12), Color(0.9, 0.22, 0.06) if i % 2 == 0 else Color(0.95, 0.62, 0.14), Bau.GLAS, 0.01, 0.55)
+		b.bild(I.call(0, 3.2, -AUSSEN + 0.13) * um, Vector2(1.5, 1.5), 4 if i % 2 == 0 else 5); b.bild(I.call(3.0, 3.2, -AUSSEN + 0.13) * um, Vector2(1.4, 1.4), 7); b.bild(I.call(-3.0, 3.2, -AUSSEN + 0.13) * um, Vector2(1.4, 1.4), 7)
 	else:   # Tor
-		b.kasten(I.call(0, 5.5, -R - 1.5), Vector3(br, 11, 0.6), Color(0.05, 0.05, 0.06), Bau.METALL)
-		for x in [-1, 1]: b.kasten(I.call(x * (br * 0.5 - 1.4), 6.2, -R - 0.4), Vector3(2.8, 12.4, 2.4), Color(0.22, 0.23, 0.25)); b.kasten(I.call(x * (br * 0.5 - 2.9), 5.4, -R + 0.6), Vector3(0.25, 9.6, 0.25), Color(1.0, 0.35, 0.10), Bau.GLAS, 0.01, 4.0)
-		b.kasten(I.call(0, 11.6, -R - 0.3), Vector3(br, 2.4, 2.8), Color(0.30, 0.05, 0.04)); b.bild(I.call(0, 11.6, -R + 1.14) * um, Vector2(2.2, 2.2), 4)
-		for q in 5: b.kasten(I.call(0, 1.0 + q * 2.0, -R - 1.1), Vector3(br - 5.6, 1.7, 0.3), Color(0.24, 0.21, 0.19))
-	b.kasten(I.call(0, 5.0, -R - 0.6), Vector3(br * 1.04, 0.35, 1.7), Color(0.35, 0.36, 0.38), Bau.METALL)
+		b.kasten(I.call(0, 5.5, -AUSSEN - 1.5), Vector3(br, 11, 0.6), Color(0.05, 0.05, 0.06), Bau.METALL)
+		for x in [-1, 1]: b.kasten(I.call(x * (br * 0.5 - 1.4), 6.2, -AUSSEN - 0.4), Vector3(2.8, 12.4, 2.4), Color(0.22, 0.23, 0.25)); b.kasten(I.call(x * (br * 0.5 - 2.9), 5.4, -AUSSEN + 0.6), Vector3(0.25, 9.6, 0.25), Color(1.0, 0.35, 0.10), Bau.GLAS, 0.01, 4.0)
+		b.kasten(I.call(0, 11.6, -AUSSEN - 0.3), Vector3(br, 2.4, 2.8), Color(0.30, 0.05, 0.04)); b.bild(I.call(0, 11.6, -AUSSEN + 1.14) * um, Vector2(2.2, 2.2), 4)
+		for q in 5: b.kasten(I.call(0, 1.0 + q * 2.0, -AUSSEN - 1.1), Vector3(br - 5.6, 1.7, 0.3), Color(0.24, 0.21, 0.19))
+	b.kasten(I.call(0, 5.0, -AUSSEN - 0.6), Vector3(br * 1.04, 0.35, 1.7), Color(0.35, 0.36, 0.38), Bau.METALL)
 	for q in 6:  # Raenge
-		var z := -R - 2.6 - q * 2.3; var y := 5.4 + q * 1.75; var brq := -2 * z * tan(PI / N)
+		var z := -AUSSEN - 2.6 - q * 2.3; var y := 5.4 + q * 1.75; var brq := -2 * z * tan(PI / N)
 		if i % 6 == 0 and q < 4: continue
 		b.kasten(I.call(0, y - 0.62, z + 0.35), Vector3(brq, 1.9, 1.9), Color(0.12, 0.12, 0.14), Bau.GUMMI)
 		var A := I.call(0, y - 0.05, z + 0.3) as Transform3D; var hb := brq * 0.5; var u0 := fmod(i * 0.37 + q * 0.23, 1.0); var uv := brq / 12.5; var zo := 0.5 * (q % 2)
 		var P := [A * Vector3(-hb, 1.75, 0), A * Vector3(hb, 1.75, 0), A * Vector3(hb, 0, 0), A * Vector3(-hb, 0, 0)]; var U := [Vector2(u0, zo), Vector2(u0 + uv, zo), Vector2(u0 + uv, zo + 0.5), Vector2(u0, zo + 0.5)]
 		for k in [0, 1, 2, 0, 2, 3]: pv.append(P[k]); pu.append(U[k]); pn.append(t.basis * Vector3(0, 0.3, 1).normalized())
 	if i % 3 == 1:   # Lichtmast
-		b.kasten(I.call(0, 14, -R - 17), Vector3(1.0, 28, 1.0), Color(0.2, 0.21, 0.23)); b.kasten(I.call(0, 27, -R - 16.2, 20), Vector3(7.5, 3.4, 0.6), Color(0.1, 0.1, 0.11), Bau.METALL)
-		for q in 8: b.rohr(I.call((q % 4 - 1.5) * 1.7, 27 + (0.8 if q > 3 else -0.8), -R - 15.8, 110), 0.6, 0.6, 0.2, Color(0.85, 0.93, 1.0), Bau.GLAS, 8, 9.0)
+		b.kasten(I.call(0, 14, -AUSSEN - 17), Vector3(1.0, 28, 1.0), Color(0.2, 0.21, 0.23)); b.kasten(I.call(0, 27, -AUSSEN - 16.2, 20), Vector3(7.5, 3.4, 0.6), Color(0.1, 0.1, 0.11), Bau.METALL)
+		for q in 8: b.rohr(I.call((q % 4 - 1.5) * 1.7, 27 + (0.8 if q > 3 else -0.8), -AUSSEN - 15.8, 110), 0.6, 0.6, 0.2, Color(0.85, 0.93, 1.0), Bau.GLAS, 8, 9.0)
 
 # Deckung: dicke Saeulen, halten Schuesse und Bahnen auf
 func saeulen_setzen(orte: Array) -> void:
@@ -91,12 +98,17 @@ func saeule_auf(a: Vector3, b: Vector3, dick := 0.0) -> float:
 		if q >= 0.0 and A.distance_to(Vector2(s[0].x, s[0].z)) > s[1] + dick:
 			if a.y + (b.y - a.y) * q < s[2]: best = minf(best, q * l3)
 	return best
-# Strecke bis zur Bande oder zum Boden
+# Strecke bis zur Bande, zur Aussenwand oder zum Boden
 static func ende(a: Vector3, d: Vector3) -> float:
 	var t := 400.0
 	if d.y < -0.0001: t = minf(t, -a.y / d.y)
-	var A := d.x * d.x + d.z * d.z; var B := 2.0 * (a.x * d.x + a.z * d.z); var C := a.x * a.x + a.z * a.z - (R - 0.4) * (R - 0.4); var D := B * B - 4.0 * A * C
-	if A > 1e-6 and D > 0.0:
+	var A := d.x * d.x + d.z * d.z; var B := 2.0 * (a.x * d.x + a.z * d.z); var l2 := a.x * a.x + a.z * a.z
+	if A < 1e-6: return t
+	for w in [[R - 0.4, HOCH], [AUSSEN - 0.4, 12.0]]:      # erst die niedrige Bande, dann die Aussenwand
+		var D: float = B * B - 4.0 * A * (l2 - w[0] * w[0]); if D <= 0.0: continue
 		var q := (-B + sqrt(D)) / (2.0 * A)
-		if q > 0.0 and a.y + d.y * q < 12.0: t = minf(t, q)
+		if q > 0.0 and a.y + d.y * q < w[1]: t = minf(t, q)
 	return t
+# Geschoss auf dem Weg von a nach b an Bande oder Aussenwand?
+static func an_wand(a: Vector3, b: Vector3) -> bool:
+	var l := Vector2(b.x, b.z).length(); return l > AUSSEN - 0.4 or (l > R - 0.4 and Vector2(a.x, a.z).length() <= R - 0.4 and b.y < HOCH)
