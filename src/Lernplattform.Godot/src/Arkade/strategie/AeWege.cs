@@ -201,7 +201,8 @@ public sealed class AeWege : IDisposable
         foreach (var k in _kacheln.Where(k => k.Veraltet))
         {
             var gross = k.Feld.Grow(Rand + 1);
-            var quelle = new NavigationMeshSourceGeometryData3D();
+            // using haelt die Quelle bis nach dem Backen fest: Godots Anbindung tut das fuer uebergebene Objekte nicht (wie NetzFelder)
+            using var quelle = new NavigationMeshSourceGeometryData3D();
             quelle.AddFaces(k.Gelaende, Transform3D.Identity);
             if (_bruecke is not null)
             {

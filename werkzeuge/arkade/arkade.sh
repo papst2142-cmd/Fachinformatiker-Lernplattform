@@ -27,6 +27,9 @@ vorbereiten() {
   mkdir -p "$p/src/Logik" "$p/arkade"
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
   cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
+  # NetzFelder (EE-W35 Punkt 4): einziger Weg fuer Netz-Felder an Godot, wie in der App
+  mkdir -p "$p/src/GodotEngine"
+  cp "$WURZEL/src/Lernplattform.GodotEngine/NetzFelder.cs" "$p/src/GodotEngine/"
   cp -r "$WURZEL/arkade/$KENNUNG" "$p/arkade/"
   # Figur der Stadt (Mann) unveraendert fuer den Wirt; paket.py laesst alles ausserhalb von arkade/<kennung> weg
   local q=$WURZEL/src/Lernplattform.Godot

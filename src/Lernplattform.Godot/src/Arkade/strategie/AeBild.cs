@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
@@ -595,10 +596,10 @@ public sealed partial class AeBild : Node3D
             return a;
         }
         var arr = m.SurfaceGetArrays(0);
-        var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var n = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
-        var c = arr[(int)Mesh.ArrayType.Color].AsColorArray();
-        var u2 = arr[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+        var v = arr.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+        var n = arr.Hole<Vector3[]>(Mesh.ArrayType.Normal);
+        var c = arr.Hole<Color[]>(Mesh.ArrayType.Color);
+        var u2 = arr.Hole<Vector2[]>(Mesh.ArrayType.TexUV2);
         var h = Math.Max(0.5f, v.Max(p => p.Y));
         a = (v, n, c, u2, h);
         _arrays[name] = a;
@@ -632,13 +633,13 @@ public sealed partial class AeBild : Node3D
             }
             var arr = new Godot.Collections.Array();
             arr.Resize((int)Mesh.ArrayType.Max);
-            arr[(int)Mesh.ArrayType.Vertex] = V.ToArray();
-            arr[(int)Mesh.ArrayType.Normal] = N.ToArray();
-            arr[(int)Mesh.ArrayType.Color] = C.ToArray();
-            arr[(int)Mesh.ArrayType.TexUV] = U.ToArray();
-            arr[(int)Mesh.ArrayType.TexUV2] = U2.ToArray();
+            arr.Eintragen(Mesh.ArrayType.Vertex, V.ToArray());
+            arr.Eintragen(Mesh.ArrayType.Normal, N.ToArray());
+            arr.Eintragen(Mesh.ArrayType.Color, C.ToArray());
+            arr.Eintragen(Mesh.ArrayType.TexUV, U.ToArray());
+            arr.Eintragen(Mesh.ArrayType.TexUV2, U2.ToArray());
             var m = new ArrayMesh();
-            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, arr);
             return m;
         }
     }

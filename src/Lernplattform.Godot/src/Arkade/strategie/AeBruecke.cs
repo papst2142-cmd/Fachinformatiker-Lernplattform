@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
@@ -72,11 +73,11 @@ public static class AeBruecke
         }
         // gleiche Ablage wie die gebackenen Modelle (Farbe, Leuchten in UV2)
         var arr = netz.SurfaceGetArrays(0);
-        var n = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
-        arr[(int)Mesh.ArrayType.TexUV2] = new Vector2[n];
-        arr[(int)Mesh.ArrayType.Index] = default;
+        var n = arr.Hole<Vector3[]>(Mesh.ArrayType.Vertex).Length;
+        arr.Eintragen(Mesh.ArrayType.TexUV2, new Vector2[n]);
+        arr.Eintragen(Mesh.ArrayType.Index, default);
         var m2 = new ArrayMesh();
-        m2.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        NetzFelder.Flaeche(m2, Mesh.PrimitiveType.Triangles, arr);
         return m2;
     }
 

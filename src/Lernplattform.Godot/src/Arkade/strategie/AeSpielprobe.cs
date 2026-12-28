@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|speicher_netze|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -67,8 +67,22 @@ public sealed partial class AeSpielprobe : Node
         }
     }
 
+    /// <summary>Raeumt ohne Pause auf: was C# nicht festhaelt, waehrend Godot es liest, faellt sofort auf statt einmal in vielen Laeufen.</summary>
+    private static void SpeicherDruck() => new System.Threading.Thread(() =>
+    {
+        while (true)
+        {
+            GC.Collect(0);
+            GC.WaitForPendingFinalizers();
+        }
+    }) { IsBackground = true, Name = "GC-Druck" }.Start();
+
     private async Task Ablauf1()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--speicherdruck"))
+        {
+            SpeicherDruck();
+        }
         await Bilder(3);
         while (!Sim.Wege.Bereit)
         {
@@ -110,6 +124,9 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "speicher_bild":
                 await SpeicherBild();
+                break;
+            case "speicher_netze":
+                await SpeicherNetze();
                 break;
             case "bestzeit":
                 await Bestzeit();
@@ -1224,6 +1241,44 @@ public sealed partial class AeSpielprobe : Node
             }
         }
         Pruefen("Bilder holen unter Last", n > 50, $"{n} Bilder", immer: true);
+    }
+
+    /// <summary>
+    /// Baut die Netze der Gebaeude und Kacheln des Wegnetzes 60 s lang immer neu, waehrend ein eigener Strang ohne Pause aufraeumt
+    /// (Absturz im Bestzeit-Lauf vom 28.12.2026; Ursache wie Meldung EE-30: Felder an AddSurfaceFromArrays wurden nicht festgehalten).
+    /// </summary>
+    private async Task SpeicherNetze()
+    {
+        _spiel.Pausiert = true;
+        foreach (var (art, ort) in Neue.Where(n => float.IsFinite(n.Ort.X)))
+        {
+            var g = Sim.Bauplan(art, AeKarte.Lager + ort, 0, pruefen: false)!;
+            g.Fortschritt = 1;
+            Sim.FertigFuerProbe(g);
+        }
+        var br = Sim.Bauplan(GebArt.Bruecke, Vector3.Zero, 0, pruefen: false)!;
+        GetViewport().Disable3D = true;
+        if (!OS.GetCmdlineUserArgs().Contains("--speicherdruck"))
+        {
+            SpeicherDruck();
+        }
+        var n = 0;
+        var t0 = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - t0 < 60000)
+        {
+            // die Bruecke waechst dabei immer wieder: ihr Netz entsteht auf einem eigenen Weg
+            br.Fortschritt = 0.1f + (n % 9 * 0.1f);
+            Sim.GebaeudeGeaendert = true;
+            Sim.Wege.Kreis($"belastung{n % 20}", AeKarte.Lager + new Vector3(n % 13, 0, n % 7), 1.5f);
+            Sim.Wege.Backen();
+            _spiel.Bild.Zeichnen(n * 0.1);
+            n++;
+            if (n % 20 == 0)
+            {
+                await Bilder(1);
+            }
+        }
+        Pruefen("Netze bauen unter Speicherdruck", n > 100, $"{n} mal alle Gebaeude", immer: true);
     }
 
     private async Task Dauer(ulong ms)
