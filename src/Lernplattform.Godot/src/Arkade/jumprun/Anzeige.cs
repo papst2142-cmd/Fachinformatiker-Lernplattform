@@ -878,7 +878,7 @@ internal sealed partial class Anzeige : CanvasLayer
         switch (e)
         {
             // aus einem Finger gemachte Klicks nicht: den Finger wertet der Bildschirmknopf selbst aus, sonst ginge die Pause auf und gleich wieder zu
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, Device: not (int)InputEvent.DeviceIdEmulation } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, Device: not (int)InputEvent.DeviceIdEmulation } b when Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
                 Ausloesen(ArkadeBelegung.Pause);
                 GetViewport().SetInputAsHandled();
                 break;
