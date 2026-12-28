@@ -14,11 +14,17 @@ static func thema() -> Theme:
 	for k in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: t.set_color(k, "Button", C)
 	t.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.35)); t.set_stylebox("panel", "PanelContainer", tafel()); return t
 static func text(ci: CanvasItem, p: Vector2, s: String, g: int, f := C, dick := 2, br := -1.0, ausr := HORIZONTAL_ALIGNMENT_LEFT, umriss := 0) -> void:
-	var fo: Font = [f1, f1, f2, f3][dick]
+	var fo: Font = [f1, f1, f2, f3][dick]; var fl = ci.get("fl")
+	if fl != null: fl.text(fo, p, s, ausr, br, g, f, umriss, Color(0, 0, 0, 0.75 * f.a)); return      # Anzeige mit Flaeche: Schrift kommt gesammelt ueber alle Formen
 	if umriss > 0: ci.draw_string_outline(fo, p, s, ausr, br, g, umriss, Color(0, 0, 0, 0.75 * f.a))
 	ci.draw_string(fo, p, s, ausr, br, g, f)
 static func breite(s: String, g: int, dick := 2) -> float: return ([f1, f1, f2, f3][dick] as Font).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
 static func balken(ci: CanvasItem, r: Rect2, u: float, f: Color) -> void:
+	var fl = ci.get("fl")
+	if fl != null:
+		fl.flaeche(r, int(r.size.y * 0.5), Color(1, 1, 1, 0.14))
+		if u > 0.005: fl.flaeche(Rect2(r.position, Vector2(maxf(r.size.x * minf(u, 1.0), r.size.y), r.size.y)), int(r.size.y * 0.5), f)
+		return
 	var s := StyleBoxFlat.new(); s.set_corner_radius_all(int(r.size.y * 0.5)); s.bg_color = Color(1, 1, 1, 0.14); ci.draw_style_box(s, r)
 	if u > 0.005: var q := StyleBoxFlat.new(); q.set_corner_radius_all(int(r.size.y * 0.5)); q.bg_color = f; ci.draw_style_box(q, Rect2(r.position, Vector2(maxf(r.size.x * minf(u, 1.0), r.size.y), r.size.y)))
 static func zeit(t: float) -> String: return "%d:%04.1f" % [int(t) / 60, fmod(t, 60.0)]

@@ -17,21 +17,21 @@ const Stil = preload("res://arkade/arkade_mechs/stil.gd")
 const Trefferform = preload("res://arkade/arkade_mechs/trefferform.gd")
 var m: Node
 func start(a: PackedStringArray) -> void: call(a[0], a)
-# Dreiecke und Aufrufe: hoechster Wert ueber mehrere Bilder, sichtbar und Schatten getrennt gezaehlt
+# Dreiecke und Aufrufe: hoechster Wert ueber mehrere Bilder, sichtbar, Schatten und Anzeige (2D, ARK-107: zaehlt zur Grenze 32) getrennt gezaehlt
 var hoch := {summe = 0, aufrufe = 0}
 func zaehlen(n := 6) -> Array:
-	var v := get_viewport(); var g := [0, 0, 0, 0]
+	var v := get_viewport(); var g := [0, 0, 0, 0, 0, 0]
 	for i in n:
 		if m.kampf and m.kampf.eingabe.is_valid(): m.kampf.eff.l.clear(); m.kampf.takt(1.0 / 60.0)      # stehende Lichter zeichnen ihren Schatten sonst nicht neu
 		if m.kampf: m.kampf.bild()
 		await get_tree().process_frame
-		for q in 4: g[q] = maxi(g[q], v.get_render_info(q / 2, 1 + q % 2))
-	hoch.summe = maxi(hoch.summe, g[0] + g[2]); hoch.aufrufe = maxi(hoch.aufrufe, g[1] + g[3]); return g
+		for q in 6: g[q] = maxi(g[q], v.get_render_info(q / 2, 1 + q % 2))
+	hoch.summe = maxi(hoch.summe, g[0] + g[2] + g[4]); hoch.aufrufe = maxi(hoch.aufrufe, g[1] + g[3] + g[5]); return g
 func bild(pfad: String) -> void:
 	var g: Array = await zaehlen()
 	if m.kampf: m.kampf.bild()
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(pfad); print("BILD %s sichtbar %d/%d Schatten %d/%d zusammen %d/%d" % [pfad.get_file(), g[0], g[1], g[2], g[3], g[0] + g[2], g[1] + g[3]])
+	get_viewport().get_texture().get_image().save_png(pfad); print("BILD %s sichtbar %d/%d Schatten %d/%d Anzeige %d/%d zusammen %d/%d" % [pfad.get_file(), g[0], g[1], g[2], g[3], g[4], g[5], g[0] + g[2] + g[4], g[1] + g[3] + g[5]])
 const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"}
 # kampf <gegner> <unterteil oder Bau[:teil=wert]> <ordner> <sekunden,...> [innen]   spielt mit dem Bot und macht Bilder
 func kampf(a: PackedStringArray) -> void:
