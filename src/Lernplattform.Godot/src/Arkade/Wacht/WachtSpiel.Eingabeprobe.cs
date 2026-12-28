@@ -233,6 +233,7 @@ public sealed partial class WachtSpiel
         })
         {
             if (knopf is JoyButton.RightShoulder or JoyButton.LeftShoulder or JoyButton.X) { await Gegnerbuehne(Vector2.Zero); }
+            if (knopf is JoyButton.X) { await Verwunden(); }
             var geht = false;
             Knopfdruck(knopf, true);
             for (var i = 0; i < 12; i++) { await Bilderlang(1); geht |= tut(); }
@@ -256,7 +257,7 @@ public sealed partial class WachtSpiel
         Pausetafel();
         await Bilderlang(3);
         // in der Pause zur Bestenliste, dort zu einem anderen Dungeon, zurueck, weiter
-        await Tippen(JoyButton.DpadDown);
+        for (var i = 0; i < 9 && (GetViewport().GuiGetFocusOwner() as Button)?.Text != T("bestenliste"); i++) { await Tippen(JoyButton.DpadDown); }
         await Tippen(JoyButton.A);
         var bei = (GetViewport().GuiGetFocusOwner() as Button)?.Text;
         Erreichbar("Bestenliste");
@@ -357,6 +358,7 @@ public sealed partial class WachtSpiel
         {
             if (name == "Karte zu") { await Foto("4_karte"); }
             else { await Gegnerbuehne(Vector2.Zero); }
+            if (aufgabe == ArkadeBelegung.Laterne) { await Verwunden(); }
             var ort = _fingerKnoepfe.First(k => k.Aufgabe == aufgabe).Mitte;
             var geht = false;
             Beruehren(0, ort, true);
@@ -429,6 +431,13 @@ public sealed partial class WachtSpiel
         Achse(JoyAxis.LeftX, 0);
         Achse(JoyAxis.RightX, 0);
         ProbeFertig();
+    }
+
+    /// <summary>Mit vollem Leben tut die Laterne nichts: vorher ein Treffer.</summary>
+    private async Task Verwunden()
+    {
+        _welt.SchadenFuerProbe = 30;
+        for (var i = 0; i < 60 && _welt.Leben == _welt.LebenVoll; i++) { await Bilderlang(1); }
     }
 
     /// <summary>
