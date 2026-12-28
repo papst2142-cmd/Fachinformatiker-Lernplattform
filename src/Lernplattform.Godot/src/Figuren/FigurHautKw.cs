@@ -262,7 +262,7 @@ public static class FigurHautKw
             var vneu = (Vector3[])vv.Clone();
             foreach (var (v, f) in einz) { vneu[v] -= nn[v].Normalized() * Einzug * f; }
             foreach (var (v, z) in zug) { vneu[v] -= nn[v].Normalized() * z; }
-            ar.Setze(Mesh.ArrayType.Vertex, vneu);
+            ar.Eintragen(Mesh.ArrayType.Vertex, vneu);
             var li = new List<int>();
             for (var t = 0; t + 2 < h.Idx.Length; t += 3)
             {

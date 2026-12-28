@@ -121,13 +121,13 @@ public sealed partial class Meereswelt
         {
             werte[i].X = 1f;
         }
-        f.Setze(Mesh.ArrayType.TexUV, werte);
+        f.Eintragen(Mesh.ArrayType.TexUV, werte);
         var farben = f.Hole<Color[]>(Mesh.ArrayType.Color);
         for (var i = 0; i < farben.Length; i++)
         {
             farben[i] = farben[i].Lerp(Colors.White, 0.35f);
         }
-        f.Setze(Mesh.ArrayType.Color, farben);
+        f.Eintragen(Mesh.ArrayType.Color, farben);
         var neu = new ArrayMesh();
         NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, f);
         return neu;

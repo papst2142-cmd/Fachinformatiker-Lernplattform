@@ -125,7 +125,7 @@ public partial class Haupt
         {
             lage[i] -= anfang;
         }
-        arrays.Setze(Mesh.ArrayType.Vertex, lage);
+        arrays.Eintragen(Mesh.ArrayType.Vertex, lage);
         _nachwaermFlaeche = new ArrayMesh();
         NetzFelder.Flaeche(_nachwaermFlaeche, b.M.SurfaceGetPrimitiveType(b.F), arrays, b.M.SurfaceGetFormat(b.F));
 

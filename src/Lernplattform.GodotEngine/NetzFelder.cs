@@ -45,7 +45,7 @@ public static class NetzFelder
         return ergebnis;
     }
 
-    /// <summary>Liest ein Feld als eigenen Wert (zum Weitergeben an <see cref="Setze"/>, das ihn danach freigibt).</summary>
+    /// <summary>Liest ein Feld als eigenen Wert (zum Weitergeben an <see cref="Eintragen"/>, das ihn danach freigibt).</summary>
     public static Variant Wert(this Felder felder, Mesh.ArrayType was)
     {
         var wert = felder[(int)was];
@@ -63,7 +63,7 @@ public static class NetzFelder
     }
 
     /// <summary>Setzt ein Feld; Godot kopiert den Wert, der eigene wird danach sofort freigegeben.</summary>
-    public static void Setze(this Felder felder, Mesh.ArrayType was, Variant wert)
+    public static void Eintragen(this Felder felder, Mesh.ArrayType was, Variant wert)
     {
         using (wert)
         {

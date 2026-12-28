@@ -270,9 +270,9 @@ public partial class StadtBild
         }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays.Setze(Mesh.ArrayType.Vertex, lage);
-        arrays.Setze(Mesh.ArrayType.Normal, normale);
-        arrays.Setze(Mesh.ArrayType.Custom0, farbe);
+        arrays.Eintragen(Mesh.ArrayType.Vertex, lage);
+        arrays.Eintragen(Mesh.ArrayType.Normal, normale);
+        arrays.Eintragen(Mesh.ArrayType.Custom0, farbe);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         // GP-16: Dreiecke, die nur Baum-Code brauchen, bilden eine eigene Flaeche (wie "Kacheln teilen" des Spiels); jede Flaeche
@@ -280,7 +280,7 @@ public partial class StadtBild
         var (gruppen, teile) = TeileFuer(n);
         foreach (var g in gruppen)
         {
-            arrays.Setze(Mesh.ArrayType.Index, g);
+            arrays.Eintragen(Mesh.ArrayType.Index, g);
             NetzFelder.Flaeche(mesh, Mesh.PrimitiveType.Triangles, arrays, format);
         }
         _flaechenTeile[nr] = teile;

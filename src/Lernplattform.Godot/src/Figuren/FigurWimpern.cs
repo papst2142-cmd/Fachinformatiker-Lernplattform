@@ -84,13 +84,13 @@ public static class FigurWimpern
         var format = alt is ArrayMesh am ? am.SurfaceGetFormat(0) : 0;
         var mat = alt.SurfaceGetMaterial(0);
         var b = (Godot.Collections.Array)ar.Duplicate();
-        b.Setze(Mesh.ArrayType.Index, brauen.ToArray());
+        b.Eintragen(Mesh.ArrayType.Index, brauen.ToArray());
         NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, b, format);
         neu.SurfaceSetMaterial(0, mat);
         if (wimpern.Count > 0)
         {
             var w = (Godot.Collections.Array)ar.Duplicate();
-            w.Setze(Mesh.ArrayType.Index, wimpern.ToArray());
+            w.Eintragen(Mesh.ArrayType.Index, wimpern.ToArray());
             NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, w, format);
             neu.SurfaceSetMaterial(1, Material(mat));
         }

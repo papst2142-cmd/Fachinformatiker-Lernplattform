@@ -145,14 +145,14 @@ public static class FigurZusammen
         }
         var neu = new Godot.Collections.Array();
         neu.Resize((int)Mesh.ArrayType.Max);
-        neu.Setze(Mesh.ArrayType.Vertex, ecken.ToArray());
-        neu.Setze(Mesh.ArrayType.Normal, normalen.ToArray());
-        neu.Setze(Mesh.ArrayType.TexUV, uvs.ToArray());
-        neu.Setze(Mesh.ArrayType.Color, farben.ToArray());
-        neu.Setze(Mesh.ArrayType.Custom0, kacheln.ToArray());
-        neu.Setze(Mesh.ArrayType.Bones, knochen.ToArray());
-        neu.Setze(Mesh.ArrayType.Weights, gewichte.ToArray());
-        neu.Setze(Mesh.ArrayType.Index, indizes.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Vertex, ecken.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Normal, normalen.ToArray());
+        neu.Eintragen(Mesh.ArrayType.TexUV, uvs.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Color, farben.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Custom0, kacheln.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Bones, knochen.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Weights, gewichte.ToArray());
+        neu.Eintragen(Mesh.ArrayType.Index, indizes.ToArray());
         var netz = new ArrayMesh();
         var format = Mesh.ArrayFormat.FlagUse8BoneWeights | (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, neu, format);

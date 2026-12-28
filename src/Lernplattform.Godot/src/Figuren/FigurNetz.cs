@@ -181,7 +181,7 @@ public static class FigurNetz
                 _ => throw new InvalidOperationException($"Flaechen-Daten {k}: {ar[k].VariantType}"),
             };
         }
-        ar.Setze(Mesh.ArrayType.Index, idx.Select(i => neuNr[i]).ToArray());
+        ar.Eintragen(Mesh.ArrayType.Index, idx.Select(i => neuNr[i]).ToArray());
     }
 
     /// <summary>Loch = Randschleife mit hoechstens so vielen Ecken und so grosser Ausdehnung (P12-873 Fund 1: Peasant-Hose
