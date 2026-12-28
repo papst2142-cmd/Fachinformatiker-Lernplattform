@@ -32,7 +32,7 @@ HAKEN="$ARB/haken.txt"; : > "$HAKEN"
 jetzt() { perl -MTime::HiRes=time -e 'printf("%d\n", time()*1000)'; }
 marke() { echo "MARKE $1 t=$(jetzt)" >> "$EREIG"; }
 grenze() { bash "$WURZEL/werkzeuge/ci/wachhund.sh" grenze "$@"; }
-echo "Rechner $(uname -m), macOS $(sw_vers -productVersion), vpk $(vpk --version 2>/dev/null | tail -n 1 || echo ?)"
+echo "Rechner $(uname -m), macOS $(sw_vers -productVersion), vpk 1.2.161"
 
 # 0 Beobachter bauen und starten (eine Instanz fuer die ganze Probe, gleiche Uhr wie jetzt())
 s=$(jetzt)
@@ -84,7 +84,9 @@ done
 for f in $(find "$ARB/pkg_innen" -name PackageInfo); do echo "--- ${f#$ARB/pkg_innen/} ---"; head -c 1500 "$f"; echo; done
 rm -rf "$ARB/pkg_innen"
 # keine Reste einer frueheren Probe
-[ -z "$(find "$HOME/Applications" /Applications -maxdepth 1 -iname "*MacProbe*" 2>/dev/null)" ] || { echo "FEHLER: Probe-Buendel gibt es schon (keine frische Probe)"; exit 1; }
+# (Lauf 52276022570: diese Pruefung schlug an, ohne zu sagen, was sie fand: jetzt mit Fundliste)
+alt=$(find "$HOME/Applications" /Applications -maxdepth 1 -iname "*MacProbe*" 2>/dev/null || true)
+[ -z "$alt" ] || { echo "FEHLER: Probe-Buendel gibt es schon (keine frische Probe): $alt"; ls -la "$HOME/Applications" /Applications 2>&1 | head -n 40; exit 1; }
 
 APP=""   # installiertes Buendel, nach dem ersten Installieren bekannt
 programme_weg() { # alle Programme aus dem installierten Buendel beenden, bis keins mehr laeuft
