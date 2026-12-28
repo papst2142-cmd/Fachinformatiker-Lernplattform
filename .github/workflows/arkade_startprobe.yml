@@ -1,0 +1,43 @@
+name: arkade_startprobe
+
+# Weisung ARK-106: prueft die gemeinsame Startdatei der Arkade-Testprogramme auf einem echten Windows (kleiner Lauf, kein voller Lauf).
+on:
+  push:
+    branches: ["claude/project-thread-5aywz1"]
+    paths: ["werkzeuge/arkade/windows/alle/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  startprobe:
+    name: arkade (Windows, Startdatei)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fruehere Startdatei holen
+        shell: bash
+        run: git fetch -q --depth 1 origin main && git show "FETCH_HEAD:werkzeuge/arkade/windows/alle/Spiel starten.bat" | sed 's/\r*$/\r/' > "$RUNNER_TEMP/alt.bat"
+      - name: Tongeraet einrichten (der Rechner hat keines)
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+          $z = "$env:RUNNER_TEMP\kabel"
+          Invoke-WebRequest -UseBasicParsing https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile "$z.zip"
+          Expand-Archive "$z.zip" $z
+          $c = (Get-AuthenticodeSignature "$z\vbaudio_cable64_win7.cat").SignerCertificate
+          $s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPublisher', 'LocalMachine'
+          $s.Open('ReadWrite'); $s.Add($c); $s.Close()
+          Start-Service Audiosrv
+          Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
+          Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-List Name, Status
+      - name: Startdatei pruefen
+        shell: powershell
+        run: |
+          $neu = (Resolve-Path "werkzeuge/arkade/windows/alle/Spiel starten.bat").Path
+          & werkzeuge/arkade/windows_probe/startprobe.ps1 -Neu $neu -Alt "$env:RUNNER_TEMP\alt.bat" -Geraet
+          exit $LASTEXITCODE
