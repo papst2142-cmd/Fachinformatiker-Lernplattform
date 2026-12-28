@@ -104,11 +104,18 @@ public sealed partial class WachtTafel
     private static string FundTitel(WachtFund f, Func<string, string> t)
     {
         var platz = t("platz_" + f.Platz.ToString().ToLowerInvariant());
-        return f.Gewicht is { } g ? $"{platz} ({t("gewicht_" + g.ToString().ToLowerInvariant())})" : platz;
+        var name = f.Abschnitt == 0 ? platz : string.Format(CultureInfo.InvariantCulture, t("fund_abschnitt_" + (f.Abschnitt + 1)), platz);
+        return f.Gewicht is { } g ? $"{name} ({t("gewicht_" + g.ToString().ToLowerInvariant())})" : name;
     }
+
+    /// <summary>Zeile der Gabe (ab der Gruft), leer bei Funden aus dem Kloster.</summary>
+    private static string FundGabe(WachtFund f, Func<string, string> t) => f.Gabe == WachtGabe.Keine ? "" : string.Format(CultureInfo.InvariantCulture, t("gabe_" + f.Gabe.ToString().ToLowerInvariant()), f.GabeWert);
 
     private static string FundWert(WachtFund f, Func<string, string> t) =>
         string.Format(CultureInfo.InvariantCulture, t(f.Ruestung ? "wert_schutz" : "wert_" + f.Platz.ToString().ToLowerInvariant()), f.Staerke);
+
+    /// <summary>Sechs Kaestchen am Wachfeuer sind so breit wie die Reihe der Zaehler darueber.</summary>
+    private const float FeuerKaestchen = 68;
 
     private static string Bildname(WachtPlatz p) => p switch { WachtPlatz.Waffe => "schwert", WachtPlatz.Laterne => "laterne", _ => p.ToString().ToLowerInvariant() };
 
@@ -168,7 +175,7 @@ public sealed partial class WachtTafel
                 WachtPlatz.Waffe => [F("info_schaden", grund.Schaden + b.MehrSchaden, Klammer(b.SchadenAnteile, grund.Schaden))],
                 WachtPlatz.Laterne => [F("info_heilung", grund.Heilt + b.MehrHeilung, Klammer(b.HeilungAnteile, grund.Heilt))],
                 WachtPlatz.Ring => [F("info_leben", grund.Leben + b.MehrLeben, Klammer(b.LebenAnteile, grund.Leben))],
-                _ => [F("last", t("gewicht_" + b.Last.ToString().ToLowerInvariant()), b.Gewicht, (int)MathF.Round(b.Tempo * 100), b.Schutz, (int)MathF.Round(MathF.Min(0.6f, b.Schutz * 0.04f) * 100))],
+                _ => [F("last", t("gewicht_" + b.Last.ToString().ToLowerInvariant()), b.Gewicht, (int)MathF.Round(b.Tempo * 100), b.Schutz, (int)MathF.Round(b.Abgehalten * 100))],
             };
 
             // links: die Figur mit ihren Plaetzen
@@ -182,6 +189,7 @@ public sealed partial class WachtTafel
                 {
                     var zeilen = new List<string> { FundWert(f, t) };
                     if (f.Gewicht is { } g) { zeilen.Add(F("info_gewicht", t("gewicht_" + g.ToString().ToLowerInvariant()), (int)g)); }
+                    zeilen.Add(FundGabe(f, t));
                     zeilen.AddRange(Gesamt(p));
                     // Ablegen braucht ein freies Fach: bei voller Tasche steht der Grund da statt einer Handlung, die nichts tut
                     var frei = b.Fach.Contains(null) || WieMeldung23;
@@ -249,6 +257,7 @@ public sealed partial class WachtTafel
                 {
                     var zeilen = new List<string> { FundWert(f, t) };
                     if (f.Gewicht is { } g) { zeilen.Add(F("info_gewicht", t("gewicht_" + g.ToString().ToLowerInvariant()), (int)g)); }
+                    zeilen.Add(FundGabe(f, t));
                     if (b.Getragen.TryGetValue(f.Platz, out var an)) { zeilen.Add(F("info_getragen", FundWert(an, t))); }
                     raster.AddChild(Kaestchen(alle, "fach_" + i, _zeichen.Bild(Bildname(f.Platz), _f), $"+{f.Staerke}", new Wert(FundTitel(f, t), [.. zeilen], t("anlegen"), F("zu_asche", f.Asche)), Zeigen,
                         () => Tun(() => b.Anlegen(fach)), () => Tun(() => b.ZuAsche(fach) > 0)));
@@ -277,17 +286,17 @@ public sealed partial class WachtTafel
                 {
                     var stufe = b.Staerkung.Stufe(art);
                     var name = t("staerke_" + art.ToString().ToLowerInvariant());
-                    var voll = stufe >= WachtBesitz.HoechsteStaerkung;
+                    var voll = stufe >= b.HoechsteStaerkung;
                     var preis = WachtBesitz.Preis(stufe);
-                    var je = art switch { WachtStaerkung.Art.Klinge => F("wert_waffe", WachtBesitz.KlingeJeStufe), WachtStaerkung.Art.Leben => F("wert_ring", WachtBesitz.LebenJeStufe), _ => F("wert_laterne", WachtBesitz.LaterneJeStufe) };
-                    string[] zeilen = voll ? [F("staerke_voll", name, stufe)] : [F("staerke_stufe", stufe, WachtBesitz.HoechsteStaerkung), F("staerke_je", je), F("staerke_preis", preis, b.Asche)];
+                    var je = F(art switch { WachtStaerkung.Art.Klinge => "wert_waffe", WachtStaerkung.Art.Leben => "wert_ring", _ => "wert_laterne" }, WachtBesitz.JeStufe(art, stufe + 1));
+                    string[] zeilen = voll ? [F("staerke_voll", name, stufe), b.HoechsteStaerkung < WachtBesitz.Staerkungen[^1] ? t("staerke_tiefer") : ""] : [F("staerke_stufe", stufe, b.HoechsteStaerkung), F("staerke_je", je), F("staerke_preis", preis, b.Asche)];
                     feuer.AddChild(Kaestchen(alle, "staerke_" + art, _zeichen.Bild(bild, _f), F("stufe_kurz", stufe), new Wert(F("staerke_titel", name), zeilen, !voll && b.Asche >= preis ? F("staerken_tun", preis) : ""), Zeigen,
-                        () => Tun(() => b.Staerken(art, true)), null));
+                        () => Tun(() => b.Staerken(art, true)), null, FeuerKaestchen));
                 }
-                foreach (var s in new[] { WachtStein.Klein, WachtStein.Mittel })
+                foreach (var s in Enum.GetValues<WachtStein>().Where(s => s < b.GroessterStein))
                 {
                     feuer.AddChild(Kaestchen(alle, "verschmelzen_" + s, _zeichen.Bild(Steinbild(s + 1), _f), "3→1", new Wert(F("verschmelzen", S(s), S(s + 1)), [F("verschmelzen_info", b.Steine(s))], b.Steine(s) >= WachtBesitz.ZumVerschmelzen ? t("verschmelzen_tun") : ""), Zeigen,
-                        () => Tun(() => b.Verschmelzen(s, true)), null));
+                        () => Tun(() => b.Verschmelzen(s, true)), null, FeuerKaestchen));
                 }
                 mitte.AddChild(feuer);
             }

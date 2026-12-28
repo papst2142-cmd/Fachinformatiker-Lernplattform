@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 using Lernplattform.GodotSpiel.Figuren;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
@@ -16,6 +17,8 @@ public static class WachtFigur
         // ohne Kapuze braucht das Haar seine ganze Form (Haar statt Haar_kapuze), deshalb rohesHaar fuer die Waechterin
         var f = frau ? FigurModell.Bauen("frau", "ranger", "lang", false, fern: false, rohesHaar: true) : FigurModell.Bauen("mann", "ranger", "kurz", false, fern: false);
         f.Wurzel.Scale = Vector3.One * f.Skala;
+        // vor allem anderen: auch die Kapuze teilt ihr Netz mit anderen Figuren
+        RpgHalten.Alles(f.Wurzel);
         if (frau)
         {
             foreach (var kapuze in f.Kleidung.Where(n => n.Name.ToString().Contains("_Hood", StringComparison.Ordinal)).ToList())
@@ -32,7 +35,7 @@ public static class WachtFigur
             {
                 if (netz.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && m.ResourceName.Contains("Hair", StringComparison.Ordinal))
                 {
-                    var neu = (StandardMaterial3D)m.Duplicate();
+                    var neu = RpgHalten.Fest((StandardMaterial3D)m.Duplicate());
                     neu.AlbedoColor = farbe;
                     netz.SetSurfaceOverrideMaterial(i, neu);
                 }

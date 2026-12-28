@@ -118,7 +118,8 @@ public sealed class ArkadeWachtTests
         var w = Welt([11, 10], [10, 11.2f], [9, 9.5f]);
         var e = Lauf(w, 0.6f, i => new(Zeiger: new Vector2(12, 10), Seelenhieb: i == 0));
         Assert.Equal(2, w.Seelenvorrat);
-        Assert.Equal(3, e.Count(x => x.Art == WachtArt.Zerfallen));
+        // drei auf einmal getroffen; keiner faellt mehr vom ersten Hieb (Nico 28.12.: nicht alles mit einem Schlag)
+        Assert.Equal((3, 0), (e.Count(x => x.Art == WachtArt.Treffer), e.Count(x => x.Art == WachtArt.Zerfallen)));
         e = Lauf(w, 0.1f, i => new(Zeiger: new Vector2(12, 10), Eisenhaut: i == 0));
         Assert.Contains(e, x => x.Art == WachtArt.ZuWenigSeelen);
         Assert.Equal((2, 0f), (w.Seelenvorrat, w.Eisen));

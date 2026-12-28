@@ -44,7 +44,7 @@ public static class RpgFelder
         using var a = new Godot.Collections.Array();
         a.Resize((int)Mesh.ArrayType.Max);
         foreach (var (was, wert) in felder) { using (wert) { a[(int)was] = wert; } }
-        var m = new ArrayMesh();
+        var m = RpgHalten.Fest(new ArrayMesh());
         // auch die beiden leeren Angaben selbst halten: laesst man sie weg, legt Godots C#-Schicht sie im Aufruf an, und niemand haelt sie fest
         var keineFormen = new Godot.Collections.Array<Godot.Collections.Array>();
         using var keineFernformen = new Godot.Collections.Dictionary();

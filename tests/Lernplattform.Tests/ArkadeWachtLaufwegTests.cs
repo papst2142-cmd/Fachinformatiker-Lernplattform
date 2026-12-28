@@ -140,6 +140,52 @@ public sealed class ArkadeWachtLaufwegTests
         Assert.True(geprueft >= 20, geprueft.ToString());
     }
 
+    /// <summary>
+    /// Nico, 28.12.: an der Treppe steckte der Held fest und kam nicht mehr los. Ueber viele Raeume mit Podest: an jeder Stelle rund um Podest und Treppe in
+    /// jede Richtung rollen oder gehen, danach muss er in mindestens drei der acht Richtungen wieder vom Fleck kommen.
+    /// </summary>
+    [Fact]
+    public void PodestUndTreppe_NirgendsFest()
+    {
+        var (geprueft, fest) = (0, new List<string>());
+        foreach (var p in Enumerable.Range(1, 600).Select(s => WachtGenerator.Raum(s, WachtRaumArt.Haupt, 5, [WachtSeite.S, WachtSeite.N], Bausteine)).Where(x => x.Hoch.Count > 0).Take(30))
+        {
+            var r = WachtRaum.AusPlan(p, 0);
+            var (i0, i1, j0, j1) = (p.Hoch.Min(h => h.I), p.Hoch.Max(h => h.I) + 1, p.Hoch.Min(h => h.J), p.Hoch.Max(h => h.J) + 1);
+            for (var x = (i0 * WachtPlan.Zelle) - 0.6f; x <= (i1 * WachtPlan.Zelle) + 0.6f; x += 0.3f)
+            {
+                for (var y = (j0 * WachtPlan.Zelle) - 0.6f; y <= (j1 * WachtPlan.Zelle) + 0.6f; y += 0.3f)
+                {
+                    var von = new System.Numerics.Vector2(x, y);
+                    if (!r.Frei(von, Zahlen.Held.Radius)) { continue; }
+                    for (var k = 0; k < 16; k++)
+                    {
+                        var w = new WachtWelt(Zahlen, r, new Gerade(), 1, ohneGegner: true);
+                        w.Hinstellen(von);
+                        var hin = Richtung(k / 16f);
+                        w.Schritt(new WachtEingabe(Gehen: hin, Ausweichen: k % 2 == 0));
+                        for (var t = 0; t < 45; t++) { w.Schritt(new WachtEingabe(Gehen: hin)); }
+                        var ort = w.Ort;
+                        geprueft++;
+                        var los = 0;
+                        for (var q = 0; q < 8 && los < 3; q++)
+                        {
+                            // genau dorthin, ohne ihn dabei zurechtzuruecken
+                            w.HinstellenFuerProbe(ort);
+                            for (var t = 0; t < 12; t++) { w.Schritt(new WachtEingabe(Gehen: Richtung(q / 8f))); }
+                            if (System.Numerics.Vector2.Distance(w.Ort, ort) > 0.2f) { los++; }
+                        }
+                        if (los < 3) { fest.Add($"{p.Signatur} Treppe {p.Treppe[0]}: von {von} nach {hin} {(k % 2 == 0 ? "gerollt" : "gegangen")}, steht {ort} Hoehe {r.Hoehe(ort):0.00}, nur {los} Richtungen"); }
+                    }
+                }
+            }
+        }
+        Assert.True(geprueft > 20000, geprueft.ToString());
+        Assert.True(fest.Count == 0, $"{fest.Count} von {geprueft} fest:\n" + string.Join("\n", fest.Take(12)));
+    }
+
+    private static System.Numerics.Vector2 Richtung(float anteil) => new(MathF.Cos(anteil * MathF.Tau), MathF.Sin(anteil * MathF.Tau));
+
     private sealed class Gerade : IWachtWege
     {
         public IReadOnlyList<System.Numerics.Vector2> Weg(System.Numerics.Vector2 von, System.Numerics.Vector2 nach) => [nach];

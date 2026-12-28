@@ -19,16 +19,17 @@ public static class RpgStoffe
         var gruppen = new Dictionary<(string, string), Sammlung>();
         foreach (var n in netze)
         {
-            var bindung = Bindung(n.Skin);
-            for (var i = 0; i < n.Mesh.GetSurfaceCount(); i++)
+            var (netz, haut) = (n.Mesh, n.Skin);
+            var bindung = Bindung(haut);
+            for (var i = 0; i < netz.GetSurfaceCount(); i++)
             {
                 var stoff = n.GetActiveMaterial(i);
                 var einfach = stoff is StandardMaterial3D s && Einfach(s) ? s : null;
                 var art = einfach is not null ? $"Stapel {einfach.AlbedoTexture.GetWidth()} {einfach.AlbedoTexture.GetHeight()}"
                     : stoff is StandardMaterial3D x ? $"{x.AlbedoTexture?.GetRid()} {x.AlbedoColor} {x.Transparency} {x.CullMode} {x.NormalTexture?.GetRid()} {x.RoughnessTexture?.GetRid()} {x.Roughness} {x.VertexColorUseAsAlbedo}"
                     : stoff.GetRid().ToString();
-                if (!gruppen.TryGetValue((art, bindung), out var g)) { gruppen[(art, bindung)] = g = new Sammlung(stoff, n.Skin, einfach is not null); }
-                using var felder = n.Mesh.SurfaceGetArrays(i);
+                if (!gruppen.TryGetValue((art, bindung), out var g)) { gruppen[(art, bindung)] = g = new Sammlung(stoff, haut, einfach is not null); }
+                using var felder = netz.SurfaceGetArrays(i);
                 g.Dazu(felder, einfach);
             }
         }
@@ -109,9 +110,9 @@ public static class RpgStoffe
                     if (!b.HasMipmaps()) { b.GenerateMipmaps(); }
                 }
             }
-            var stapelbild = new Texture2DArray();
+            var stapelbild = RpgHalten.Fest(new Texture2DArray());
             if (stapelbild.CreateFromImages([.. bilder]) != Error.Ok) { throw new InvalidOperationException("Kleidungsbilder lassen sich nicht stapeln"); }
-            var s = new ShaderMaterial { Shader = kleidung };
+            var s = RpgHalten.Fest(new ShaderMaterial { Shader = kleidung });
             s.SetShaderParameter("bilder", stapelbild);
             return s;
         }

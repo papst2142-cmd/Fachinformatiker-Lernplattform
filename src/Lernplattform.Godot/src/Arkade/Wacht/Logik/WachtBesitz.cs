@@ -1,7 +1,9 @@
 namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>Glutstein: nur als Zaehler, nie in einem Fach (Nico 25.12. 07:56, ARK-16).</summary>
-public enum WachtStein { Klein, Mittel, Gross }
+public enum WachtStein { Klein, Mittel, Gross,
+    /// <summary>Erst ab der Gruft: aus drei grossen am Wachfeuer oder vom Boss.</summary>
+    Strahlend }
 
 /// <summary>Wo ein Fund getragen wird: vier Plaetze der Ruestung, dazu Waffe, Laterne und Ring (Plan AR-9).</summary>
 public enum WachtPlatz { Kopf, Brust, Haende, Beine, Waffe, Laterne, Ring }
@@ -10,12 +12,46 @@ public enum WachtPlatz { Kopf, Brust, Haende, Beine, Waffe, Laterne, Ring }
 public enum WachtGewicht { Leicht = 1, Mittel = 2, Schwer = 3 }
 
 /// <summary>
+/// Gaben der Fundstuecke aus Gruft und Glutschlund (Nico 28.12.2026: nach dem ersten Abschnitt muss es neue Dinge geben). Jede Art Fund hat ihre eigene.
+/// </summary>
+public enum WachtGabe
+{
+    Keine,
+    /// <summary>Klinge: jeder Schlag trifft auch einen zweiten Gegner davor, mit so viel Prozent des Schadens.</summary>
+    Rundschlag,
+    /// <summary>Laterne: jeder so vielte Besiegte laesst zwei Seelen zurueck.</summary>
+    Seelenruf,
+    /// <summary>Ring: jeder Besiegte heilt so viel Prozent des vollen Lebens.</summary>
+    Lebensglut,
+    /// <summary>Leichte Ruestung: so viel Prozent kuerzere Pause zwischen zwei Rollen.</summary>
+    Flink,
+    /// <summary>Mittlere Ruestung: Eisenhaut haelt so viele Sekunden laenger.</summary>
+    Standhaft,
+    /// <summary>Schwere Ruestung: wer trifft, bekommt so viel Prozent des eigenen Schlags zurueck.</summary>
+    Dornen,
+}
+
+/// <summary>
 /// Ein Fundstueck aus Truhe oder Boss. <c>Staerke</c>: Waffe = mehr Schaden, Laterne = mehr Heilung, Ring = mehr Leben, Ruestung = Schutz.
 /// <c>Asche</c>: was es beim Zerfallen gibt. <c>Gewicht</c> nur bei Ruestung. <c>Waffe</c>: Waffenart aus <c>wacht_zahlen.json</c> (leer = Schwert).
+/// <c>Abschnitt</c>: wo es herkommt (0 Kloster, 1 Gruft, 2 Glutschlund); ab der Gruft traegt es eine <see cref="WachtGabe"/>.
 /// </summary>
-public sealed record WachtFund(WachtPlatz Platz, int Staerke, int Asche, WachtGewicht? Gewicht = null, string? Waffe = null)
+public sealed record WachtFund(WachtPlatz Platz, int Staerke, int Asche, WachtGewicht? Gewicht = null, string? Waffe = null, int Abschnitt = 0)
 {
     public bool Ruestung => Platz <= WachtPlatz.Beine;
+
+    public WachtGabe Gabe => Abschnitt == 0 ? WachtGabe.Keine : Platz switch
+    {
+        WachtPlatz.Waffe => WachtGabe.Rundschlag, WachtPlatz.Laterne => WachtGabe.Seelenruf, WachtPlatz.Ring => WachtGabe.Lebensglut,
+        _ => Gewicht switch { WachtGewicht.Leicht => WachtGabe.Flink, WachtGewicht.Mittel => WachtGabe.Standhaft, _ => WachtGabe.Dornen },
+    };
+
+    /// <summary>Wie stark die Gabe ist (Prozent, Sekunden oder jeder so vielte), im Glutschlund staerker als in der Gruft.</summary>
+    public int GabeWert => (Gabe, Abschnitt) switch
+    {
+        (WachtGabe.Rundschlag, 1) => 50, (WachtGabe.Rundschlag, _) => 80, (WachtGabe.Seelenruf, 1) => 4, (WachtGabe.Seelenruf, _) => 3, (WachtGabe.Lebensglut, 1) => 2, (WachtGabe.Lebensglut, _) => 3,
+        (WachtGabe.Flink, 1) => 8, (WachtGabe.Flink, _) => 12, (WachtGabe.Standhaft, 1) => 1, (WachtGabe.Standhaft, _) => 2, (WachtGabe.Dornen, 1) => 15, (WachtGabe.Dornen, _) => 25, _ => 0,
+    };
 }
 
 /// <summary>
@@ -31,21 +67,37 @@ public sealed record WachtFund(WachtPlatz Platz, int Staerke, int Asche, WachtGe
 /// </summary>
 public sealed class WachtBesitz
 {
-    public const int Faecher = 8, Fassungen = 2, HoechsteStaerkung = 10;
+    public const int Faecher = 8, Fassungen = 2;
+
+    /// <summary>Bis zu welcher Stufe man sich in Kloster, Gruft und Glutschlund staerken kann; jeder Abschnitt oeffnet fuenf neue, staerkere.</summary>
+    public static readonly int[] Staerkungen = [10, 15, 20];
+
+    /// <summary>Tiefster Abschnitt dieses Laufs (0 bis 2): er bestimmt, wie weit man sich staerken und verschmelzen kann.</summary>
+    public int Abschnitt { get; private set; }
+
+    public void Betreten(int abschnitt) => Abschnitt = Math.Max(Abschnitt, Math.Clamp(abschnitt, 0, 2));
+
+    public int HoechsteStaerkung => Staerkungen[Abschnitt];
 
     /// <summary>Was ein Stein in der Fassung bringt: im Schwert Schaden, in der Laterne Heilung.</summary>
-    public static int SchwertStein(WachtStein s) => s switch { WachtStein.Klein => 2, WachtStein.Mittel => 4, _ => 7 };
+    public static int SchwertStein(WachtStein s) => s switch { WachtStein.Klein => 2, WachtStein.Mittel => 4, WachtStein.Gross => 7, _ => 15 };
 
-    public static int LaternenStein(WachtStein s) => s switch { WachtStein.Klein => 5, WachtStein.Mittel => 10, _ => 16 };
+    public static int LaternenStein(WachtStein s) => s switch { WachtStein.Klein => 5, WachtStein.Mittel => 10, WachtStein.Gross => 16, _ => 34 };
 
-    /// <summary>Je Stufe am Wachfeuer: Klinge +2 Schaden, Leben +10, Laterne +5 Heilung.</summary>
-    public const int KlingeJeStufe = 2, LebenJeStufe = 10, LaterneJeStufe = 5;
+    /// <summary>Was die Stufe <paramref name="stufe"/> (ab 1) am Wachfeuer bringt: Schaden, Leben oder Heilung; die Stufen aus Gruft und Glutschlund bringen mehr.</summary>
+    public static int JeStufe(WachtStaerkung.Art was, int stufe)
+    {
+        var a = stufe <= Staerkungen[0] ? 0 : stufe <= Staerkungen[1] ? 1 : 2;
+        return was switch { WachtStaerkung.Art.Klinge => new[] { 2, 4, 7 }[a], WachtStaerkung.Art.Leben => new[] { 10, 20, 35 }[a], _ => new[] { 5, 10, 16 }[a] };
+    }
+
+    private int Feuer(WachtStaerkung.Art was) => Enumerable.Range(1, Staerkung.Stufe(was)).Sum(s => JeStufe(was, s));
 
     /// <summary>Drei gleiche Steine werden am Wachfeuer ein groesserer.</summary>
     public const int ZumVerschmelzen = 3;
 
     private readonly WachtFund?[] _faecher = new WachtFund?[Faecher];
-    private readonly int[] _steine = new int[3];
+    private readonly int[] _steine = new int[Enum.GetValues<WachtStein>().Length];
     private readonly Dictionary<WachtPlatz, WachtFund> _getragen = [];
 
     public WachtStein?[] SchwertFassung { get; } = new WachtStein?[Fassungen];
@@ -58,12 +110,31 @@ public sealed class WachtBesitz
 
     public int Steine(WachtStein s) => _steine[(int)s];
 
-    /// <summary>Staerkungen vom Wachfeuer (0 bis <see cref="HoechsteStaerkung"/>).</summary>
+    /// <summary>Staerkungen vom Wachfeuer (0 bis 20).</summary>
     public WachtStaerkung Staerkung { get; private set; } = new(0, 0, 0);
 
     public WachtBesitz(WachtStaerkung? staerkung = null)
     {
         if (staerkung is { } s) { Staerkung = s; }
+    }
+
+    public WachtBesitzstand Merken() => new([.. _faecher], [.. _getragen.Values], [.. _steine], [.. SchwertFassung], [.. LaternenFassung], Asche, Staerkung, Abschnitt);
+
+    /// <summary>
+    /// Aus einem Spielstand. <paramref name="dauerhaft"/> sind die Staerkungen, die ueber jeden Lauf hinaus bleiben: hat man seit dem Stand weitere
+    /// gekauft, gelten sie auch hier, und ihre Asche ist bezahlt (sonst bekaeme man sie zweimal).
+    /// </summary>
+    public static WachtBesitz Aus(WachtBesitzstand s, WachtStaerkung dauerhaft)
+    {
+        var b = new WachtBesitz(s.Staerkung.Hoechste(dauerhaft)) { Abschnitt = Math.Clamp(s.Abschnitt, 0, 2) };
+        s.Fach.CopyTo(b._faecher, 0);
+        foreach (var f in s.Getragen) { b._getragen[f.Platz] = f; }
+        s.Steine.AsSpan(0, Math.Min(s.Steine.Length, b._steine.Length)).CopyTo(b._steine);
+        s.Schwert.CopyTo(b.SchwertFassung, 0);
+        s.Laterne.CopyTo(b.LaternenFassung, 0);
+        var bezahlt = Enum.GetValues<WachtStaerkung.Art>().Sum(a => Enumerable.Range(s.Staerkung.Stufe(a), b.Staerkung.Stufe(a) - s.Staerkung.Stufe(a)).Sum(Preis));
+        b.Asche = Math.Max(0, s.Asche - bezahlt);
+        return b;
     }
 
     // ---------- was die Werte im Kampf aendert ----------
@@ -75,11 +146,11 @@ public sealed class WachtBesitz
     public int MehrLeben => LebenAnteile.Summe;
 
     /// <summary>Woraus sich der Mehrschaden zusammensetzt (eine Rechnung fuer Leiste und Wertefeld, Weisung ARK-36 Fund 1).</summary>
-    public WachtAnteile SchadenAnteile => new(FundWert(WachtPlatz.Waffe), SchwertFassung.Sum(s => s is { } x ? SchwertStein(x) : 0), Staerkung.Klinge * KlingeJeStufe);
+    public WachtAnteile SchadenAnteile => new(FundWert(WachtPlatz.Waffe), SchwertFassung.Sum(s => s is { } x ? SchwertStein(x) : 0), Feuer(WachtStaerkung.Art.Klinge));
 
-    public WachtAnteile HeilungAnteile => new(FundWert(WachtPlatz.Laterne), LaternenFassung.Sum(s => s is { } x ? LaternenStein(x) : 0), Staerkung.Laterne * LaterneJeStufe);
+    public WachtAnteile HeilungAnteile => new(FundWert(WachtPlatz.Laterne), LaternenFassung.Sum(s => s is { } x ? LaternenStein(x) : 0), Feuer(WachtStaerkung.Art.Laterne));
 
-    public WachtAnteile LebenAnteile => new(FundWert(WachtPlatz.Ring), 0, Staerkung.Leben * LebenJeStufe);
+    public WachtAnteile LebenAnteile => new(FundWert(WachtPlatz.Ring), 0, Feuer(WachtStaerkung.Art.Leben));
 
     /// <summary>Art der getragenen Waffe (Schluessel unter <c>waffen</c> in <c>wacht_zahlen.json</c>).</summary>
     public string Waffenart => Getragen.TryGetValue(WachtPlatz.Waffe, out var f) && f.Waffe is { } art ? art : WachtZahlen.Grundwaffe;
@@ -100,10 +171,19 @@ public sealed class WachtBesitz
     /// <summary>Wie schnell der Held geht und ausweicht: leicht 10 % schneller, mittel normal, schwer 12 % langsamer.</summary>
     public float Tempo => Last switch { WachtGewicht.Leicht => 1.10f, WachtGewicht.Mittel => 1.0f, _ => 0.88f };
 
-    /// <summary>Schutz = Summe der Ruestungsteile; jeder Punkt nimmt 4 % vom Schaden, hoechstens 60 %.</summary>
+    /// <summary>Summe der getragenen Gaben dieser Art (bei Klinge, Laterne und Ring gibt es nur eine).</summary>
+    public int Gabe(WachtGabe g) => Getragen.Values.Where(f => f.Gabe == g).Sum(f => f.GabeWert);
+
+    /// <summary>Schutz = Summe der Ruestungsteile.</summary>
     public int Schutz => Getragen.Values.Where(f => f.Ruestung).Sum(f => f.Staerke);
 
-    public int Abwehren(int schaden) => schaden <= 0 ? 0 : Math.Max(1, (int)MathF.Ceiling(schaden * (1 - MathF.Min(0.6f, Schutz * 0.04f))));
+    /// <summary>
+    /// Anteil des Schadens, den die Ruestung abhaelt: 9 Schutz ein Drittel, 20 die Haelfte. Bis Testprogramm 8 waren es 4 % je Punkt und hoechstens 60; die
+    /// waren mit 15 Punkten erreicht, danach half keine bessere Ruestung mehr.
+    /// </summary>
+    public float Abgehalten => Schutz / (Schutz + 20f);
+
+    public int Abwehren(int schaden) => schaden <= 0 ? 0 : Math.Max(1, (int)MathF.Ceiling(schaden * (1 - Abgehalten)));
 
     // ---------- Fundstuecke ----------
 
@@ -171,8 +251,8 @@ public sealed class WachtBesitz
 
     // ---------- Wachfeuer ----------
 
-    /// <summary>Was die naechste Stufe kostet: 40 Asche fuer Stufe 1, dann je Stufe 40 mehr.</summary>
-    public static int Preis(int stufe) => 40 * (stufe + 1);
+    /// <summary>Was die naechste Stufe kostet: 40 Asche fuer Stufe 1, dann je Stufe 40 mehr, in der Gruft je 60 und im Glutschlund je 90.</summary>
+    public static int Preis(int stufe) => (40 * Math.Min(stufe + 1, 10)) + (60 * Math.Clamp(stufe - 9, 0, 5)) + (90 * Math.Max(stufe - 14, 0));
 
     public bool Staerken(WachtStaerkung.Art was, bool amFeuer)
     {
@@ -183,10 +263,13 @@ public sealed class WachtBesitz
         return true;
     }
 
-    /// <summary>Drei gleiche Steine werden ein groesserer (nur am Wachfeuer; grosse bleiben gross).</summary>
+    /// <summary>Der groesste Stein, der im Abschnitt entsteht: im Kloster ein grosser, ab der Gruft ein strahlender.</summary>
+    public WachtStein GroessterStein => Abschnitt == 0 ? WachtStein.Gross : WachtStein.Strahlend;
+
+    /// <summary>Drei gleiche Steine werden ein groesserer (nur am Wachfeuer, bis <see cref="GroessterStein"/>).</summary>
     public bool Verschmelzen(WachtStein s, bool amFeuer)
     {
-        if (!amFeuer || s == WachtStein.Gross || _steine[(int)s] < ZumVerschmelzen) { return false; }
+        if (!amFeuer || s >= GroessterStein || _steine[(int)s] < ZumVerschmelzen) { return false; }
         _steine[(int)s] -= ZumVerschmelzen;
         _steine[(int)s + 1]++;
         return true;
@@ -202,6 +285,8 @@ public sealed record WachtStaerkung(int Klinge, int Leben, int Laterne)
 
     public WachtStaerkung Mehr(Art a) => a switch { Art.Klinge => this with { Klinge = Klinge + 1 }, Art.Leben => this with { Leben = Leben + 1 }, _ => this with { Laterne = Laterne + 1 } };
 
+    public WachtStaerkung Hoechste(WachtStaerkung b) => new(Math.Max(Klinge, b.Klinge), Math.Max(Leben, b.Leben), Math.Max(Laterne, b.Laterne));
+
     public string Schreiben() => System.Text.Json.JsonSerializer.Serialize(new[] { Klinge, Leben, Laterne });
 
     /// <summary>Kaputte oder fehlende Datei = keine Staerkung, nie mehr als die hoechste Stufe.</summary>
@@ -211,7 +296,7 @@ public sealed record WachtStaerkung(int Klinge, int Leben, int Laterne)
         {
             if (json is { Length: > 0 } && System.Text.Json.JsonSerializer.Deserialize<int[]>(json) is [var k, var l, var t])
             {
-                static int B(int x) => Math.Clamp(x, 0, WachtBesitz.HoechsteStaerkung);
+                static int B(int x) => Math.Clamp(x, 0, WachtBesitz.Staerkungen[^1]);
                 return new(B(k), B(l), B(t));
             }
         }
@@ -238,19 +323,22 @@ public static class WachtBeute
         return new(z.Zahl(10, 25) + stufe, stein, z.Chance(0.75) ? Fund(z, stufe) : null);
     }
 
-    public static Teil Boss(WachtZufall z, int stufe) => new(60 + (stufe * 4), WachtStein.Gross, Fund(z, stufe + 5));
+    public static Teil Boss(WachtZufall z, int stufe) => new(60 + (stufe * 4), WachtPlan.AbschnittAus(stufe) == 0 ? WachtStein.Gross : WachtStein.Strahlend, Fund(z, stufe + 1));
 
     public static WachtFund Fund(WachtZufall z, int stufe)
     {
         var platz = (WachtPlatz)z.Zahl(0, 6);
-        var rang = 1 + (stufe / 6);
+        // je Abschnitt ein neuer Rang, darin langsam ansteigend: ein Stueck aus der Gruft ist immer besser als das beste aus dem Kloster. Der Boss gibt schon eins von weiter unten
+        var abschnitt = WachtPlan.AbschnittAus(stufe);
+        var tief = Math.Clamp(stufe - (abschnitt * 10) - 1, 0, 9);
         var asche = 8 + (stufe * 2);
         if (platz <= WachtPlatz.Beine)
         {
             var g = (WachtGewicht)z.Zahl(1, 3);
-            return new(platz, ((int)g) + (stufe / 10), asche, g);
+            return new(platz, ((int)g) + (abschnitt * 3) + (tief / 5), asche, g, null, abschnitt);
         }
-        return new(platz, platz switch { WachtPlatz.Waffe => 2 * rang, WachtPlatz.Laterne => 4 * rang, _ => 8 * rang }, asche);
+        return new(platz, platz switch { WachtPlatz.Waffe => new[] { 2, 8, 20 }[abschnitt] + (tief / 3 * (abschnitt + 1)), WachtPlatz.Laterne => new[] { 4, 16, 36 }[abschnitt] + (tief / 3 * 3 * (abschnitt + 1)),
+            _ => new[] { 8, 40, 100 }[abschnitt] + (tief / 3 * 8 * (abschnitt + 1)) }, asche, null, null, abschnitt);
     }
 }
 

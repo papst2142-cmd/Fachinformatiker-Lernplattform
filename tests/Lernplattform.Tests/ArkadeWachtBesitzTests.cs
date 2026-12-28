@@ -62,16 +62,16 @@ public sealed class ArkadeWachtBesitzTests
         Assert.True(b.Staerken(WachtStaerkung.Art.Leben, amFeuer: true));
         Assert.True(b.Staerken(WachtStaerkung.Art.Leben, amFeuer: true));
         Assert.False(b.Staerken(WachtStaerkung.Art.Klinge, amFeuer: true));
-        Assert.Equal((0, 2 * WachtBesitz.LebenJeStufe), (b.Asche, b.MehrLeben));
+        Assert.Equal((0, 2 * WachtBesitz.JeStufe(WachtStaerkung.Art.Leben, 1)), (b.Asche, b.MehrLeben));
         // dauerhaft: gespeichert und in einem neuen Lauf wieder da, kaputte Datei = keine Staerkung, nie ueber die hoechste Stufe
         var wieder = new WachtBesitz(WachtStaerkung.Lesen(b.Staerkung.Schreiben()));
         Assert.Equal(b.Staerkung, wieder.Staerkung);
         Assert.Equal(new WachtStaerkung(0, 0, 0), WachtStaerkung.Lesen("{kaputt"));
-        Assert.Equal(new WachtStaerkung(10, 0, 10), WachtStaerkung.Lesen("[99,-3,10]"));
+        Assert.Equal(new WachtStaerkung(20, 0, 10), WachtStaerkung.Lesen("[99,-3,10]"));
         var w = new WachtWelt(Zahlen, Raum(), new Gerade(), 1, ohneGegner: true, besitz: wieder);
         Assert.Equal(Zahlen.Held.Leben + 20, w.Leben);        // ARK-37 Nr. 2 (Nico): nach dem Tod faengt ein neuer Lauf mit leerer Tasche, ohne Steine und Asche an, nur die Staerkungen bleiben
         var spiel = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtSpiel.cs"));
-        Assert.Contains("_besitz = new WachtBesitz(_besitz.Staerkung);", spiel, StringComparison.Ordinal);
+        Assert.Contains("_besitz = new WachtBesitz(_besitz.Staerkung.Hoechste(_dauerhaft));", spiel, StringComparison.Ordinal);
         var neu = new WachtBesitz(wieder.Staerkung);
         Assert.Equal((0, 0, 0, 0), (neu.Asche, neu.Fach.Count(f => f is not null), neu.Steine(WachtStein.Klein) + neu.Steine(WachtStein.Mittel) + neu.Steine(WachtStein.Gross), neu.Getragen.Count));
         Assert.Equal(b.Staerkung, neu.Staerkung);
@@ -324,7 +324,7 @@ public sealed class ArkadeWachtBesitzTests
         b.AscheDazu(100);
         Assert.True(b.Staerken(WachtStaerkung.Art.Klinge, amFeuer: true));
         Assert.Equal(["teil_grund", "teil_fund", "teil_steine", "teil_feuer"], b.SchadenAnteile.Teile(10).Select(t => t.Schluessel));
-        Assert.Equal(Klinge.Staerke + WachtBesitz.SchwertStein(WachtStein.Mittel) + WachtBesitz.KlingeJeStufe, b.MehrSchaden);
+        Assert.Equal(Klinge.Staerke + WachtBesitz.SchwertStein(WachtStein.Mittel) + WachtBesitz.JeStufe(WachtStaerkung.Art.Klinge, 1), b.MehrSchaden);
 
         // leer: nur der Grund
         Assert.Equal([("teil_grund", 3)], new WachtBesitz().HeilungAnteile.Teile(3));

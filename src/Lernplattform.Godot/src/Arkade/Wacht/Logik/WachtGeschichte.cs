@@ -18,6 +18,13 @@ public sealed class WachtGeschichte(IReadOnlyList<WachtGeschichte.Schnipsel> all
 
     public IReadOnlyCollection<string> Gelesen => _gelesen;
 
+    /// <summary>Aus einem Spielstand: welche Texte dieser Lauf schon hatte (unbekannte fallen weg).</summary>
+    public void Setzen(IEnumerable<string> gelesen)
+    {
+        _gelesen.Clear();
+        _gelesen.UnionWith(gelesen.Where(g => alle.Any(s => s.Id == g)));
+    }
+
     public static WachtGeschichte Lesen(string json)
     {
         var d = WachtJson.Lesen<Datei>(json);

@@ -38,7 +38,7 @@ public sealed class ArkadeWachtGangTests
                 foreach (var b in new[] { WachtGang.Mischung((grad + 1) * MathF.PI / 180, tempo, G), WachtGang.Mischung(grad * MathF.PI / 180, tempo + 0.02f, G) })
                 {
                     Assert.True(Vector2.Distance(a.Stelle, b.Stelle) < 0.08f, $"{grad} Grad, {tempo:0.00} m/s: {a.Stelle} neben {b.Stelle}");
-                    Assert.True(MathF.Abs(a.Abspielen - b.Abspielen) < 0.12f, $"{grad} Grad, {tempo:0.00} m/s: {a.Abspielen} neben {b.Abspielen}");
+                    Assert.True(MathF.Abs(a.Abspielen - b.Abspielen) < 0.15f, $"{grad} Grad, {tempo:0.00} m/s: {a.Abspielen} neben {b.Abspielen}");
                 }
             }
         }

@@ -250,7 +250,7 @@ public sealed partial class WachtSpiel
         _tafel.Tasche(_besitz, true, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { }, Spielen);
         await Bilderlang(3);
         Erreichbar("Tasche am Wachfeuer");
-        _tafel.Ende(T("gefallen"), "", (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
+        GefallenTafel();
         await Bilderlang(3);
         Erreichbar("Gefallen");
         Pausetafel();

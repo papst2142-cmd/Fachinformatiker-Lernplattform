@@ -21,6 +21,7 @@ public sealed partial class WachtHeld : Node3D
         RechteHand = "parameters/hand/blend_amount", Gang = "parameters/gang/blend_amount", Anfang = "parameters/lauf_anfang/seek_request", DrehStart = "parameters/dreh_einmal/request", DrehTempo = "parameters/dreh_tempo/scale", ObenStart = "parameters/oben_einmal/request", ObenTempo = "parameters/oben_tempo/scale", GanzStart = "parameters/ganz_einmal/request", GanzTempo = "parameters/ganz_tempo/scale";
 
     private AnimationTree _baum = null!;
+    private AnimationNodeOneShot _ganzEinmal = null!;
     private AnimationNodeAnimation _oben = null!, _ganz = null!, _dreh = null!;
     private RpgBewegungen _bewegungen = null!;
     private Skeleton3D _skelett = null!;
@@ -197,7 +198,7 @@ public sealed partial class WachtHeld : Node3D
 
     private Quaternion[] ArmAus(string bewegung, float anteil)
     {
-        var a = _bewegungen.Alle.GetAnimation(_bewegungen.Da(bewegung));
+        var a = _bewegungen.Bewegung(bewegung);
         var zeit = a.Length * anteil;
         return [(Schulter(bewegung, _rechterArm[0], zeit) * Drehung(a, _rechterArm[0], zeit)).Normalized(), Drehung(a, _rechterArm[1], zeit), Drehung(a, _rechterArm[2], zeit)];
     }
@@ -211,7 +212,7 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>Drehung alles dessen, woran <paramref name="arm"/> haengt, im Raum des Skeletts.</summary>
     private Quaternion Schulter(string bewegung, int arm, double zeit)
     {
-        var a = _bewegungen.Alle.GetAnimation(_bewegungen.Da(bewegung));
+        var a = _bewegungen.Bewegung(bewegung);
         var ganz = Quaternion.Identity;
         for (var k = _skelett.GetBoneParent(arm); k >= 0; k = _skelett.GetBoneParent(k)) { ganz = Drehung(a, k, zeit) * ganz; }
         return ganz.Normalized();
@@ -292,6 +293,7 @@ public sealed partial class WachtHeld : Node3D
     {
         var h = new WachtHeld { _bewegungen = bewegungen, Name = "Held", Scale = Vector3.One * Groesse };
         h.AddChild(figur);
+        RpgHalten.Alles(figur);
         var sk = h._skelett = figur.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
         sk.Name = RpgBewegungen.SkelettName;
         var netze = figur.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(n => n.Visible && n.Skin is not null && n.GetParent() == sk).ToList();
@@ -300,11 +302,11 @@ public sealed partial class WachtHeld : Node3D
         // Schwert (Quaternius, im Original 5,5 m lang): Klinge zur Daumenseite, Schneide in Schlagrichtung
         var hand = new BoneAttachment3D { BoneName = "hand_r" };
         sk.AddChild(hand);
-        hand.AddChild(h._schwert = new MeshInstance3D { Mesh = schwert, MaterialOverride = new ShaderMaterial { Shader = stein }, Transform = new Transform3D(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f)) });
+        hand.AddChild(h._schwert = new MeshInstance3D { Mesh = schwert, MaterialOverride = RpgHalten.Fest(new ShaderMaterial { Shader = stein }), Transform = new Transform3D(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f)) });
         h._faust = new RpgFaust(sk);
         h._laternenlage = new RpgLaternenlage(sk);
         h.AddChild(h.Laterne = new Node3D());
-        h.Laterne.AddChild(new MeshInstance3D { Mesh = laterne, MaterialOverride = new ShaderMaterial { Shader = stein }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        h.Laterne.AddChild(new MeshInstance3D { Mesh = laterne, MaterialOverride = RpgHalten.Fest(new ShaderMaterial { Shader = stein }), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         h._ruecken = [.. new[] { "spine_01", "spine_02", "spine_03" }.Select(n => sk.FindBone(n))];
         h._nacken = [.. new[] { "neck_01", "Head" }.Select(n => sk.FindBone(n))];
         h._linkerArm = [.. new[] { "upperarm_l", "lowerarm_l", "hand_l" }.Select(n => sk.FindBone(n))];
@@ -345,7 +347,7 @@ public sealed partial class WachtHeld : Node3D
         var hand = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "hand_r") && n != "hand_r");
         // getroffen: der Schwertarm bleibt in seiner Haltung (die Bewegung risse die Klinge durch den Kopf, ARK-81 L3)
         var oben = Gefiltert(new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.15f }, n => Unter(n, "spine_02") && (WieTestprogramm6 || !Unter(n, "clavicle_r")));
-        var ganz = new AnimationNodeOneShot { FadeInTime = Einblenden, FadeOutTime = 0.2f };
+        var ganz = _ganzEinmal = new AnimationNodeOneShot { FadeInTime = Einblenden, FadeOutTime = 0.2f };
         var b = new AnimationNodeBlendTree();
         foreach (var (name, knoten) in new (string, AnimationNode)[]
         {
@@ -399,7 +401,7 @@ public sealed partial class WachtHeld : Node3D
 
     public void Fallen()
     {
-        ((AnimationNodeOneShot)((AnimationNodeBlendTree)_baum.TreeRoot).GetNode("ganz_einmal")).FadeOutTime = 0;
+        _ganzEinmal.FadeOutTime = 0;
         Ganz("Death01", 1.9f, 99);
     }
 
@@ -622,6 +624,7 @@ public sealed partial class WachtAschling : Node3D
     private static readonly StringName UTreffer = "treffer", UGluehen = "gluehen", UZerfall = "zerfall";
 
     private AnimationTree _baum = null!;
+    private AnimationNodeBlendSpace1D _laufNetz = null!;
     private AnimationNodeAnimation _einmal = null!;
     private RpgBewegungen _bewegungen = null!;
     private AnimationLibrary _bibliothek = null!;
@@ -655,9 +658,10 @@ public sealed partial class WachtAschling : Node3D
 
     public static WachtAschling Bauen(PackedScene koerper, RpgBewegungen bewegungen, Material haut, int nr)
     {
-        var a = new WachtAschling { Name = "Aschling", Scale = Vector3.One * (Groesse * (0.95f + (0.025f * (nr % 5)))), _bewegungen = bewegungen, _haut = (ShaderMaterial)haut.Duplicate() };
+        var a = new WachtAschling { Name = "Aschling", Scale = Vector3.One * (Groesse * (0.95f + (0.025f * (nr % 5)))), _bewegungen = bewegungen, _haut = RpgHalten.Fest((ShaderMaterial)haut.Duplicate()) };
         var figur = koerper.Instantiate<Node3D>();
         a.AddChild(figur);
+        RpgHalten.Alles(figur);
         var sk = figur.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
         sk.Name = RpgBewegungen.SkelettName;
         a._skelett = sk;
@@ -670,7 +674,7 @@ public sealed partial class WachtAschling : Node3D
         a._bibliothek = AlteGelenkeFuerProbe ? bewegungen.Alle : GelenkeStrecken(sk, a._netz, bewegungen);
 
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + bewegungen.Da(name) };
-        var lauf = new AnimationNodeBlendSpace1D { MinSpace = 0, MaxSpace = 1 };
+        var lauf = a._laufNetz = new AnimationNodeBlendSpace1D { MinSpace = 0, MaxSpace = 1 };
         lauf.AddBlendPoint(A("Zombie_Idle"), 0, -1, "steht");
         lauf.AddBlendPoint(A("Jog_Fwd"), 1, -1, "laeuft");
         var b = new AnimationNodeBlendTree();
@@ -735,7 +739,7 @@ public sealed partial class WachtAschling : Node3D
         }
         if (_gestreckteHaut is null)
         {
-            var haut = (Skin)netz.Skin.Duplicate();
+            var haut = RpgHalten.Fest((Skin)netz.Skin.Duplicate());
             for (var i = 0; i < haut.GetBindCount(); i++)
             {
                 var b = haut.GetBindBone(i);
@@ -808,7 +812,7 @@ public sealed partial class WachtAschling : Node3D
         // Bosse gehen schwer im Schritt der Aschlinge statt zu joggen: beim Joggen schlagen Waden und Fersen so weit aus, dass weder Kutte noch Gewand
         // noch Umhang folgen (ARK-56 Fund 1, Kleidprobe). Das Tempo in Metern bleibt, nur die Bewegung ist eine andere
         {
-            var lauf = (AnimationNodeBlendSpace1D)((AnimationNodeBlendTree)_baum.TreeRoot).GetNode("lauf");
+            var lauf = _laufNetz;
             ((AnimationNodeAnimation)lauf.GetBlendPointNode(1)).Animation = "rpg/" + _bewegungen.Da(Gang);
             _gangTempo = GangTempo;
         }
@@ -866,7 +870,7 @@ public sealed partial class WachtAschling : Node3D
         var neu = new AnimationLibrary();
         foreach (var name in quelle.GetAnimationList())
         {
-            var a = (Animation)quelle.GetAnimation(name).Duplicate();
+            var a = RpgHalten.Fest((Animation)quelle.GetAnimation(name).Duplicate());
             for (var i = 0; i < a.GetTrackCount(); i++)
             {
                 if (a.TrackGetType(i) != Animation.TrackType.Rotation3D || !dreh.TryGetValue(a.TrackGetPath(i).ToString().Split(':')[^1], out var d)) { continue; }
@@ -962,6 +966,20 @@ public sealed partial class WachtAschling : Node3D
         if (bewegung.Length > 0) { Einmal(bewegung, MathF.Max(0.3f, dauer)); }
     }
 
+    /// <summary>
+    /// Fresser und Hetzer erkennt man von weitem an Groesse und Glut: der Fresser ist ein grosser, verkohlter Klotz mit dunkelroter Glut, der Hetzer
+    /// klein und fast weiss gluehend.
+    /// </summary>
+    public void AlsSorte(WachtSorte sorte, float groesse)
+    {
+        if (sorte == WachtSorte.Aschling) { return; }
+        Scale *= groesse;
+        var (glut, hell, breit) = sorte == WachtSorte.Fresser ? (new Color(0.85f, 0.03f, 0.01f), 0.55f, 1.18f) : (new Color(1f, 0.62f, 0.16f), 1.5f, 0.88f);
+        Scale = new Vector3(Scale.X * breit, Scale.Y, Scale.Z * breit);
+        _haut.SetShaderParameter("glutfarbe", new Vector3(glut.R, glut.G, glut.B));
+        _haut.SetShaderParameter("hell", hell);
+    }
+
     public void Zerfallen()
     {
         Zerfall = 0;
@@ -984,9 +1002,9 @@ public sealed partial class WachtAschling : Node3D
         var tempo = g.Lauf.Length();
         _lauf = Mathf.Lerp(_lauf, tempo > 0.3f ? 1 : 0, 1 - MathF.Exp(-10f * zeit));
         _baum.Set(Lauf, _lauf);
-        _baum.Set(Tempo, tempo > 0.3f ? tempo / (5f * Groesse * _gangTempo) : 1f);
+        _baum.Set(Tempo, tempo > 0.3f ? tempo / (5f * Groesse * g.Werte.Groesse * _gangTempo) : 1f);
         // Kratzen: die Krallen treffen in der Bewegungsdatei nach 0,62 Sekunden, hier am Ende des Ausholens
-        if (g.Tun != _tun && g.Tun == AschlingTun.HoltAus) { Einmal("Zombie_Scratch", _bewegungen.Laenge("Zombie_Scratch") * z.Aschling.HoltAus / 0.62f); }
+        if (g.Tun != _tun && g.Tun == AschlingTun.HoltAus) { Einmal("Zombie_Scratch", _bewegungen.Laenge("Zombie_Scratch") * z.Aschling.HoltAus * g.Werte.HoltAus / 0.62f); }
         _tun = g.Tun;
         _baum.Advance(zeit);
         // ein Boss glueht beim Ausholen auf, erschoepft verglimmt er fast

@@ -99,7 +99,8 @@ public sealed partial record WachtRaum
     /// </summary>
     public int? TuerDahinter(Vector2 von, Vector2 ziel)
     {
-        if (Plan is null) { return null; }
+        // im winkligen Raum liegt der andere Fluegel oft auch "hinter" einer Tuer, dort meint man die Stelle selbst
+        if (Plan is null || Plan.Innen((int)MathF.Floor(ziel.X / WachtPlan.Zelle), (int)MathF.Floor(ziel.Y / WachtPlan.Zelle))) { return null; }
         for (var t = 0; t < Plan.Tueren.Count; t++)
         {
             var (mitte, hinaus) = Schwelle(Plan.Tueren[t]);
@@ -109,6 +110,13 @@ public sealed partial record WachtRaum
             if (MathF.Abs((ab.X * hinaus.Y) - (ab.Y * hinaus.X)) <= TuerHalb) { return t; }
         }
         return null;
+    }
+
+    /// <summary>Einen Schritt im Raum, gleich hinter der Tuer: dort kommt der Held herein.</summary>
+    public static Vector2 HinterDerTuer(WachtTuer t)
+    {
+        var (di, dj) = WachtGenerator.Schritt(t.Seite);
+        return Mitte(t.I, t.J) - (new Vector2(di, dj) * 0.9f);
     }
 
     /// <summary>Hoehe des Bodens an einem Punkt: Podest oben, auf der Treppe halb.</summary>
@@ -133,6 +141,7 @@ public sealed partial record WachtRaum
         const float Z = WachtPlan.Zelle;
         var kaesten = new List<float[]>();
         var kanten = new List<float[]>();
+        const float Wange = 0.12f;
         void Kasten(float x0, float y0, float x1, float y1) => kaesten.Add([x0, y0, x1, y1]);
         void Kante(float x0, float y0, float x1, float y1) { Kasten(x0, y0, x1, y1); kanten.Add(kaesten[^1]); }
         for (var i = 0; i < p.Breite; i++)
@@ -141,6 +150,12 @@ public sealed partial record WachtRaum
             {
                 if (!p.Boden[i, j] || p.Grube.Contains((i, j)) || p.Innenwand.Contains((i, j))) { Kasten(i * Z, j * Z, (i + 1) * Z, (j + 1) * Z); continue; }
                 if (!p.Hoch.Contains((i, j))) { continue; }
+                // neben der unteren Haelfte der Treppe steht das Podest als Wange: seitlich hinein ginge es eine halbe Podesthoehe auf einmal
+                if (p.Treppe.Contains((i, j)))
+                {
+                    if (p.Hoch.Contains((i - 1, j))) { Kante((i * Z) - Wange, (j + 0.5f) * Z, i * Z, (j + 1) * Z); }
+                    if (p.Hoch.Contains((i + 1, j))) { Kante((i + 1) * Z, (j + 0.5f) * Z, ((i + 1) * Z) + Wange, (j + 1) * Z); }
+                }
                 // Kante des Podests: hinauf nur ueber die Treppe (Suedkante der Treppenzelle bleibt offen)
                 const float Rand = 0.12f;
                 if (p.Innen(i, j - 1) && !p.Hoch.Contains((i, j - 1))) { Kante(i * Z, j * Z, (i + 1) * Z, (j * Z) + Rand); }
@@ -166,8 +181,7 @@ public sealed partial record WachtRaum
             Plan = p,
         };
         var t = p.Tueren[eingang];
-        var (di, dj) = WachtGenerator.Schritt(t.Seite);
-        var start = Mitte(t.I, t.J) - (new Vector2(di, dj) * 0.9f);
+        var start = HinterDerTuer(t);
         WachtDing? Ein(string art) => p.Dinge.FirstOrDefault(x => x.Art == art);
         r = r.MitKreisen() with
         {

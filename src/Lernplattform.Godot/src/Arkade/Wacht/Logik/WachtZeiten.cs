@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>
-/// Weisung ARK-39 (Nico: Zeit je Level und ganzer Durchlauf, Bestenliste): ein Dungeon ist ein Level, alle dreissig hintereinander ohne zu fallen sind
-/// der Durchlauf. Listen und Uhr kommen aus der Arkade-Grundlage (<see cref="ArkadeBestenstand"/>), hier stehen nur die belegten Bestwerte
+/// Weisung ARK-39 (Nico: Zeit je Level und ganzer Durchlauf, Bestenliste): ein Dungeon ist ein Level, alle dreissig hintereinander sind der
+/// Durchlauf; wer faellt und denselben Dungeon noch einmal versucht, nimmt die Zeit mit (Nico 28.12.: dort weitermachen, wo man war). Listen und Uhr kommen aus der Arkade-Grundlage (<see cref="ArkadeBestenstand"/>), hier stehen nur die belegten Bestwerte
 /// (<c>daten/wacht_bestwerte.json</c>, gespielt vom <see cref="WachtDurchspieler"/>: alles besiegt, alle Truhen und Tafeln) und wann was zaehlt.
 /// </summary>
 public sealed record WachtZeiten(IReadOnlyDictionary<string, double> Dungeons)
@@ -25,6 +25,9 @@ public sealed record WachtZeiten(IReadOnlyDictionary<string, double> Dungeons)
 
     /// <summary>Neuer Lauf: immer ab Dungeon 1, ein angefangener Durchlauf ist damit vorbei (die Raeume sind andere).</summary>
     public ArkadeBestenstand LaufBeginnt(ArkadeBestenstand s) => s with { Uhr = (s.Uhr with { Naechster = -1, Durchlauf = 0 }).Anfangen(Reihe[0], Reihe) };
+
+    /// <summary>Ein einzeln gewaehlter Dungeon: der angefangene Durchlauf ist vorbei, ausser man faengt mit dem ersten wieder von vorn an.</summary>
+    public ArkadeBestenstand Gewaehlt(ArkadeBestenstand s, string schluessel) => schluessel == Reihe[0] ? LaufBeginnt(s) : s with { Uhr = s.Uhr with { Naechster = -1, Durchlauf = 0 } };
 
     /// <summary>Gefallen oder verlassen: die Zeit zaehlt als Fehlversuch dieses Dungeons.</summary>
     public ArkadeBestenstand Gefallen(ArkadeBestenstand s, int abschnitt, int nummer, double sekunden) => s with { Uhr = s.Uhr.Zaehlen(Schluessel(abschnitt, nummer), sekunden, Reihe) };

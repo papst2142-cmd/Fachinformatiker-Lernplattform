@@ -21,6 +21,7 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
     public double? Dungeon(int abschnitt, int nummer)
     {
         var d = WachtGenerator.Dungeon(startzahl, abschnitt, nummer, bausteine);
+        Knapp = 1;
         var besucht = new HashSet<int>();
         var erledigt = new Dictionary<int, HashSet<int>>();
         var geraeumt = new HashSet<int>();
@@ -38,6 +39,7 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
             {
                 w.Schritt(Eingabe(w, _besitz, d, raumNr, besucht));
                 takte++;
+                Knapp = Math.Min(Knapp, (float)w.Leben / w.LebenVoll);
                 if (!w.Lebt) { Woran = $"gefallen in {abschnitt + 1}/{nummer} Raum {raumNr}"; return null; }
                 if (++imRaum > 60 * 240 || takte > 60 * 1200) { Woran = $"kommt nicht weiter in {abschnitt + 1}/{nummer} Raum {raumNr} bei {w.Ort}, Gegner {w.Gegner.Count}, offen {w.Offen.Count}, tut {w.Tun}, Ziel {w.Gehziel}, nach {takte / 60} s, besucht {string.Join(",", besucht)}, {d.Raeume[raumNr].Signatur}" + Karte(w, raum); return null; }
                 foreach (var x in w.Ereignisse)
@@ -76,6 +78,9 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
 
     public string Woran { get; private set; } = "";
 
+    /// <summary>Der kleinste Anteil Leben im letzten Dungeon: wie knapp es war.</summary>
+    public float Knapp { get; private set; }
+
     private static void Anlegen(WachtBesitz besitz, bool amFeuer)
     {
         for (var f = 0; f < WachtBesitz.Faecher; f++)
@@ -84,7 +89,13 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
             if (!besitz.Getragen.TryGetValue(neu.Platz, out var alt) || neu.Staerke > alt.Staerke) { besitz.Anlegen(f); }
             besitz.ZuAsche(f);
         }
-        foreach (var s in new[] { WachtStein.Gross, WachtStein.Mittel, WachtStein.Klein }) { while (besitz.Einsetzen(s, true) || besitz.Einsetzen(s, false)) { } }
+        if (amFeuer)
+        {
+            // alle Steine heraus, je drei verschmelzen, die besten wieder hinein
+            for (var p = 0; p < WachtBesitz.Fassungen; p++) { besitz.Herausnehmen(true, p, true); besitz.Herausnehmen(false, p, true); }
+            foreach (var s in Enum.GetValues<WachtStein>()) { while (besitz.Verschmelzen(s, true)) { } }
+        }
+        foreach (var s in Enum.GetValues<WachtStein>().Reverse()) { while (besitz.Einsetzen(s, true) || besitz.Einsetzen(s, false)) { } }
         if (!amFeuer) { return; }
         while (besitz.Staerken(WachtStaerkung.Art.Leben, true) | besitz.Staerken(WachtStaerkung.Art.Klinge, true) | besitz.Staerken(WachtStaerkung.Art.Laterne, true)) { }
     }
@@ -206,7 +217,7 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
                 if (w.Gefahren.Any(g => g.Schaden > 0 && Droht(g, p))) { continue; }
                 var eng = w.Gegner.Count(g => Vector2.Distance(g.Ort, p) < 1.7f);
                 // nicht aus Versehen durch eine Tuer: im anderen Raum finge der Kampf von vorn an
-                var tuer = Enumerable.Range(0, w.Raum.Plan!.Tueren.Count).Any(t => Vector2.Distance(w.Raum.TuerOrt(t), p) < 1.4f) ? 6 : 0;
+                var tuer = Enumerable.Range(0, w.Raum.Plan!.Tueren.Count).Any(t => Vector2.Distance(w.Raum.TuerOrt(t), p) < 1.4f) ? 60 : 0;
                 var kosten = s + (eng * 2) + tuer;
                 if (kosten < wert) { (beste, wert) = (r, kosten); }
                 break;

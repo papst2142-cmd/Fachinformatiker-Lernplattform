@@ -26,7 +26,7 @@ public sealed partial class WachtSpiel
 
     private sealed record Menue(string Name, Action Auf, Func<int, string, Func<bool>?> Soll, bool Zurueck);
 
-    private List<Button> Tafelknoepfe() => [.. _tafel.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree())];
+    private List<Button> Tafelknoepfe() => [.. _tafel.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree() && !b.Disabled)];
 
     private bool Steht(string text) => _tafel.Visible && _tafel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == text);
 
@@ -198,7 +198,8 @@ public sealed partial class WachtSpiel
                 (i, text) => i < 2 ? () => Tafelknoepfe() is { Count: 3 } k && k[i].ButtonPressed && !k[1 - i].ButtonPressed : text == T("weiter") ? () => Titel("tafel")() && _frau == frau : null, false);
         }
         yield return new("Starttafel", () => { Frisch(false); Starttafel(); }, (_, text) => text == T("los") ? Spiel : null, false);
-        yield return new("Pause", () => { Frisch(); Pause(); }, (_, text) => text == T("weiter") ? Spiel : text == T("bestenliste") ? Titel("bestenliste")
+        yield return new("Pause", () => { Frisch(); Pause(); }, (_, text) => text == T("weiter") ? Spiel : text == T("bestenliste") ? Titel("bestenliste") : text == T("waehlen") ? Titel("waehlen")
+            : text == T("befreien") ? () => Spiel() && _raum.Plan!.Tueren.Any(t => WachtRaum.HinterDerTuer(t)is var p && (p - _welt.Ort).Length() < 0.4f)
             : text == T("tasten") && _mit != "finger" ? () => Titel("tasten")() && Steht(T("tasten_fuss")) : text == T("neu") ? Neulauf() : text == T("verlassen") ? Ende() : null, true);
         string[] listen = [ArkadeBestenstand.DurchlaufSchluessel, .. Enumerable.Range(0, 30).Select(i => WachtZeiten.Schluessel(i / 10, (i % 10) + 1))];
         yield return new("Bestenliste", () => { Frisch(); Pause(); Bestentafel(); }, (i, text) => text == T("zurueck") ? Titel("pause") : i < listen.Length ? () => Steht(Dungeonname(listen[i])) : null, true);
@@ -208,7 +209,13 @@ public sealed partial class WachtSpiel
             yield return new("Tasten aendern", () => { Frisch(); _belegung.Zuruecksetzen(); _belegung.Belegen(ArkadeBelegung.Karte, "P"); Belegen(); Pause(); Tastentafel(); },
                 (i, text) => i < zeilen.Length ? text == T(zeilen[i].Text) ? () => Steht(T("taste_druecken")) : null : text == T("zurueck") ? Titel("pause") : text == T("vorgabe") ? () => _belegung.Womit(ArkadeBelegung.Karte) == "Tab" : null, true);
         }
-        yield return new("Gefallen", () => { Frisch(); (_ende, _nachEnde) = (true, 3); }, (_, text) => text == T("noch_einmal") ? Neulauf() : text == T("verlassen") ? Ende() : null, false);
+        var anfang = new WachtLaufstand(_startzahl, 0, 1, -1, 0, [], [], [], [], 0, 100, 4, 0, new WachtBesitz().Merken(), []);
+        void Drei() => _stand = WachtSpielstand.Leer.Mit(anfang, true).Mit(anfang with { Nummer = 2 }, true).Mit(anfang with { Abschnitt = 1, Besucht = [0, 1], Raum = 1 }, true);
+        yield return new("Weiterspielen", () => { Frisch(false); Drei(); Weitertafel(); }, (_, text) => text == T("weiterspielen") ? () => Titel("tafel")() && (_dungeon.Abschnitt, _raumNr) == (1, 1)
+            : text == T("waehlen") ? Titel("waehlen") : text == T("neu") ? () => Tafelknoepfe() is [{ } los] && los.Text == T("los") : null, false);
+        yield return new("Dungeon waehlen", () => { Frisch(); Drei(); Pause(); Dungeonwahl(Pausetafel); }, (i, text) => text == T("zurueck") ? Titel("pause")
+            : i < 3 ? () => Spiel() && (_dungeon.Abschnitt, _dungeon.Nummer) == new[] { (0, 1), (0, 2), (1, 1) }[i] : null, true);
+        yield return new("Gefallen", () => { Frisch(); (_ende, _nachEnde) = (true, 3); }, (_, text) => text == T("neu") ? Neulauf() : text == T("verlassen") ? Ende() : null, false);
         void Zeit() => _geschafft = (T("sieg"), "", Liste(ArkadeBestenstand.DurchlaufSchluessel), 0);
         yield return new("Dungeon geschafft", () => { Frisch(); Zeit(); GeschafftTafel(); }, (_, text) => text == T("weiter") ? Spiel : null, true);
         yield return new("Sieg", () => { Frisch(); Zeit(); Sieg(); }, (_, text) => text == T("noch_einmal") ? Neulauf() : text == T("verlassen") ? Ende() : null, false);
@@ -276,7 +283,7 @@ public sealed partial class WachtSpiel
             b.AscheDazu(asche);
             return b;
         }
-        const int H = WachtBesitz.HoechsteStaerkung;
+        var H = WachtBesitz.Staerkungen[0];
         return
         [
             ("leer", () => Mit(0, false, 0, false, 0)), ("volle Faecher", () => Mit(8, false, 0, false, 0)), ("volle Faecher, alles getragen", () => Mit(8, true, 0, false, 0)),

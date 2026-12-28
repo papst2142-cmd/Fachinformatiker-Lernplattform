@@ -6,7 +6,8 @@ namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>Alle Zahlen der Laternenwacht (<c>daten/wacht_zahlen.json</c>); eine fehlende Angabe ist ein Fehler, keine Null.</summary>
 public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, Dictionary<string, WachtZahlen.WaffeWerte> Waffen, WachtZahlen.HiebWerte Seelenhieb, WachtZahlen.EisenWerte Eisenhaut,
-    WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen, Dictionary<string, WachtZahlen.BossWerte> Bosse)
+    WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen, Dictionary<string, WachtZahlen.BossWerte> Bosse,
+    WachtZahlen.Anstieg[] Abschnitte, Dictionary<string, WachtZahlen.ArtWerte> Arten)
 {
     public sealed record HeldWerte(int Leben, float Tempo, float Radius, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
 
@@ -48,6 +49,22 @@ public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, Dictionary<string, 
     /// Gegnern weg (Weisung ARK-46 Fund 2 und 3). <c>Radius</c> ist sein Koerper fuer Treffer und Held.</param>
     public sealed record BossWerte(float Leben, float Radius, float Platz, float Tempo, float Pause, float Eile, Dictionary<string, AngriffWerte> Angriffe);
     public sealed record AngriffWerte(float Warnung, float Radius, float Schaden, float Breite = 0, float Tempo = 0, int Zahl = 0, float Weite = 0, float Dauer = 0);
+    /// <summary>
+    /// Wie viel mal das Leben und den Schaden aus <see cref="AschlingWerte"/> die Gegner eines Abschnitts haben, im ersten und im zehnten Dungeon, dazwischen
+    /// gleichmaessig ansteigend (Nico 28.12.2026: nach dem ersten Abschnitt fiel jeder mit einem Schlag).
+    /// </summary>
+    public sealed record Anstieg(float[] Leben, float[] Schaden)
+    {
+        public float LebenBei(int dungeon) => Leben[0] + ((Leben[1] - Leben[0]) * (dungeon - 1) / 9f);
+
+        public float SchadenBei(int dungeon) => Schaden[0] + ((Schaden[1] - Schaden[0]) * (dungeon - 1) / 9f);
+    }
+
+    public Anstieg Fuer(int stufe) => Abschnitte[WachtPlan.AbschnittAus(stufe)];
+
+    /// <summary>Ein Gegner, der anders ist als der Aschling: jede Zahl mal so viel. <c>Standfest</c> = Schlaege bringen ihn nicht ins Taumeln.</summary>
+    public sealed record ArtWerte(float Leben, float Schaden, float Tempo, float HoltAus, float Groesse, bool Standfest);
+
     public sealed record AschlingWerte(int Leben, float Tempo, float Radius, int Schaden, float HoltAus, float Erholt, float Reichweite, float Sieht, float Taumelt, float Stoss);
 
     public static WachtZahlen Lesen(string json) => WachtJson.Lesen<WachtZahlen>(json);

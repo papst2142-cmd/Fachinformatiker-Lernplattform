@@ -70,7 +70,7 @@ public sealed partial class WachtBild : Node3D
         (_welt, _figur) = (welt, figur);
         var g = ordner + "grafik/";
         var ruine = GD.Load<PackedScene>(g + "ruine.glb").Instantiate();
-        foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = n.Mesh; }
+        foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = RpgHalten.Fest(n.Mesh); }
         ruine.Free();
         _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(g + "bewegungen.glb"), GD.Load<PackedScene>(g + "wacht/bewegungen2.glb"), GD.Load<PackedScene>(g + "wacht/gangarten.glb"));
         // in jedem Raum dieselben: nur einmal bauen
@@ -186,6 +186,7 @@ public sealed partial class WachtBild : Node3D
     public void Runde(WachtWelt welt)
     {
         _welt = welt;
+        RpgHalten.Aufraeumen();
         foreach (var a in _figuren.Values.Concat(_zerfallend)) { a.QueueFree(); }
         _figuren.Clear(); _zerfallend.Clear(); _vorher.Clear(); _ringe.Clear();
         (_tot, _schlagAlter, _aufflammen, _blitz, _wackeln, _stoss, Markiert) = (0, 99, 0, 0, 0, Vector3.Zero, 0);
@@ -201,6 +202,7 @@ public sealed partial class WachtBild : Node3D
         var f = _figuren[a.Nr] = WachtAschling.Bauen(_koerper, _bewegungen, _haut, a.Nr);
         // der Boss des Abschnitts: ein grosser Aschling mit eigener Glut und seinem Kennzeichen
         if (a.Boss) { f.AlsBoss(a.Art, _schmuckStoff ??= Schmuckstoff()); }
+        else { f.AlsSorte(a.Sorte, a.Werte.Groesse); }
         AddChild(f);
         return f;
     }
@@ -673,7 +675,8 @@ public sealed partial class WachtBild : Node3D
             _fall += 9.81f * zeit;
             _heldHoehe = MathF.Max(unten, _heldHoehe - (_fall * zeit));
         }
-        else { (_heldHoehe, _fall) = (unten, 0); }
+        // hinauf mit hoechstens anderthalb Podesthoehen je halbe Sekunde: seitlich auf die Treppe ist es ein Schritt, kein Sprung
+        else { (_heldHoehe, _fall) = (zeit > 0 ? MathF.Min(unten, _heldHoehe + (3 * WachtRaum.Podest * zeit)) : unten, 0); }
         held.Y = _heldHoehe;
         KameraFuehren(held, zeit, echt ?? zeit);
         var blick = _welt.Blick;
@@ -685,7 +688,7 @@ public sealed partial class WachtBild : Node3D
         for (var i = _zerfallend.Count - 1; i >= 0; i--) { if (_zerfallend[i].ZerfallWeiter(zeit)) { _zerfallend[i].QueueFree(); _zerfallend.RemoveAt(i); } }
 
         // Boden zuerst: Schatten, dann Ringe
-        void Fleck(Vector3 o, float a) => Stueck(o with { Y = 0.02f }, 1.25f, new Color(0.01f, 0.01f, 0.015f, a), 0);
+        void Fleck(Vector3 o, float a) => Stueck(o with { Y = o.Y + 0.02f }, 1.25f, new Color(0.01f, 0.01f, 0.015f, a), 0);
         var dunkel = _flecken ? 0.62f : 0.28f;
         Fleck(held, dunkel);
         foreach (var f in _figuren.Values) { Fleck(f.Position, dunkel); }

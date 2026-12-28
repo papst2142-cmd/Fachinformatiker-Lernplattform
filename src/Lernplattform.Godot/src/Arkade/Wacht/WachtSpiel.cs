@@ -70,7 +70,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         // (--wacht-truheprobe-alt ist die Gegenprobe ohne diese Knoepfe: dort muss die Truheprobe mit dem Controller anschlagen)
         if (!Hat("--wacht-truheprobe-alt")) { foreach (var (aufgabe, knopf) in WachtSteuerung.Knoepfe) { ArkadeEingabe.Knopf(aufgabe, knopf); } }
         _frau = Lesen("figur.txt")?.Trim() == "frau";
-        _besitz = new WachtBesitz(WachtStaerkung.Lesen(Lesen("staerke.json")));
+        _dauerhaft = WachtStaerkung.Lesen(Lesen("staerke.json"));
+        _besitz = new WachtBesitz(_dauerhaft);
+        _stand = StandErlaubt ? WachtSpielstand.Lesen(Lesen("stand.json")) : WachtSpielstand.Leer;
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch));
         AddChild(_ton = new WachtTon());
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik, _zahlen);
@@ -203,7 +205,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
                 Speichern("figur.txt", _frau ? "frau" : "mann");
                 _bild.Runde(_welt);
             }
-            Starttafel();
+            if (_stand.Jetzt is null && _stand.Anfaenge.Count == 0) { Starttafel(); } else { Weitertafel(); }
         });
     }
 
@@ -245,7 +247,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private void RaumBetreten(int nr, int eingang)
     {
-        _raumNr = nr;
+        (_raumNr, _eingang) = (nr, eingang);
         _besucht.Add(nr);
         _wege?.Dispose();
         _raum = WachtRaum.AusPlan(_dungeon.Raeume[nr], eingang);
@@ -257,7 +259,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         if (_welt.Gegner.Count == 0) { _geraeumt.Add(_raumNr); }
         _uebrig[_raumNr] = _welt.Gegner.Count;
-        var mit = _welt.Stand;
+        var (mit, neuerDungeon) = (_welt.Stand, false);
         if (tuer == _dungeon.Raeume[_raumNr].Tueren.Count)
         {
             // Treppe hinab: naechster Dungeon, nach Dungeon 10 (Boss) der naechste Abschnitt, nach dem dritten Boss ist die Wacht vollbracht
@@ -265,6 +267,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             var (a, n) = _dungeon.Nummer == 10 ? (_dungeon.Abschnitt + 1, 1) : (_dungeon.Abschnitt, _dungeon.Nummer + 1);
             if (a > 2) { Sieg(); return; }
             DungeonBeginnen(a, n);
+            neuerDungeon = true;
         }
         else
         {
@@ -279,6 +282,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         LageZeigen();
         _klickOrt = null;
         (_tipps, _haelt) = (default, false);
+        StandMerken(neuerDungeon);
         if (_geschafft is not null) { GeschafftTafel(); }
     }
 
@@ -368,6 +372,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _ton.Leise(true);
         var g = _geschafft!.Value;
         _geschafft = null;
+        StandVorbei();
         _tafel.Geschafft(g.Titel, g.Zeile, g.Liste, g.Platz, (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
     }
 
@@ -375,6 +380,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         SanftAnfangen();
         Spielen();
+        if (!_begonnen) { _begonnen = true; StandMerken(true); }
     }
 
     private void Spielen()
@@ -392,11 +398,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _laeuft = false;
         _ton.Leise(true);
         _zeiger.Ueber(false);
+        StandMerken(false);
         Pausetafel();
     }
 
     private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), () => Zeilen(), Fuss, () =>
-        [(T("weiter"), Spielen), (T("bestenliste"), Bestentafel), .. Finger ? [] : new (string, Action)[] { (T("tasten"), Tastentafel) }, (T("neu"), Neu), (T("verlassen"), Verlassen)]);
+        [(T("weiter"), Spielen), (T("befreien"), Befreien), (T("waehlen"), () => Dungeonwahl(Pausetafel)), (T("bestenliste"), Bestentafel), .. Finger ? [] : new (string, Action)[] { (T("tasten"), Tastentafel) }, (T("neu"), Neu), (T("verlassen"), Verlassen)]);
 
     private void Neu()
     {
@@ -404,23 +411,25 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         LaufBeginnt();
         _startzahl++;
         // neuer Lauf: leere Tasche, aber die Staerkungen vom Wachfeuer bleiben (dauerhaft, Nico 25.12. 07:56)
-        _besitz = new WachtBesitz(_besitz.Staerkung);
+        _besitz = new WachtBesitz(_besitz.Staerkung.Hoechste(_dauerhaft));
         _geschichte.Neu();
         DungeonBeginnen(0, 1);
         _welt = NeueWelt();
-        (_rest, _nachEnde, _ende, _vorbei) = (0, 0, false, false);
+        (_rest, _nachEnde, _ende, _vorbei, _begonnen) = (0, 0, false, false, true);
         BildNeu();
         _anzeige.Runde(_welt);
         LageZeigen();
+        StandMerken(true);
         Spielen();
     }
 
     private async void Verlassen()
     {
+        // der Lauf bleibt gespeichert, mit seiner Zeit; nur ohne Stand zaehlt sie wie bisher als Versuch
+        if (!StandMerken(false)) { VersuchZaehlen(); }
         (_laeuft, _vorbei) = (false, !WachtTafel.WieMeldung23);
         // waehrend der Ton ausklingt, tut die Tafel nichts mehr
         GetViewport().GuiDisableInput = _vorbei;
-        VersuchZaehlen();
         await _ton.Verstummen();
         if (_stattEnde is { } statt) { statt(); return; }
         Beenden(_welt.Besiegt);
@@ -454,7 +463,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     public override void _Notification(int was)
     {
         if (_welt is null) { return; }
-        if (was == NotificationWMCloseRequest) { _laeuft = false; _ton.SofortVerstummen(); }
+        if (was == NotificationWMCloseRequest) { StandMerken(false); _laeuft = false; _ton.SofortVerstummen(); }
         else if (was == NotificationApplicationFocusOut || was == NotificationApplicationPaused) { if (!OhnePause) { Pause(); } }
         else if (was == NotificationWMGoBackRequest) { if (_laeuft) { Pause(); } else if (!_ende && !_vorbei && _welt.Uhr > 0) { Spielen(); } }
     }
@@ -520,7 +529,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
                 _laeuft = false;
                 _ton.Leise(true);
                 VersuchZaehlen();
-                _tafel.Ende(T("gefallen"), string.Format(CultureInfo.InvariantCulture, T("besiegt"), _welt.Besiegt), (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
+                GefallenTafel();
             }
         }
         if (!_laeuft) { return; }
@@ -579,7 +588,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         (_laeuft, _inTasche) = (false, true);
         _ton.Leise(true);
         _zeiger.Ueber(false);
-        _tafel.Tasche(_besitz, amFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
+        _tafel.Tasche(_besitz, amFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { Speichern("staerke.json", (_dauerhaft = _dauerhaft.Hoechste(_besitz.Staerkung)).Schreiben()); _anzeige.Runde(_welt); }, Spielen);
     }
 
     /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; ist hier noch keiner dran, ist er verwittert und gibt ein wenig Asche.</summary>

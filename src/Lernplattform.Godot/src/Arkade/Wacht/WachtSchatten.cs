@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
@@ -27,11 +28,14 @@ public sealed partial class WachtSchatten : MultiMeshInstance3D
     private static ArrayMesh? _koerper;
     private int _n;
 
-    public static WachtSchatten Bauen(uint ebenen, Aabb raum) => new()
+    /// <summary>Als Feld gehalten und nie ueber <c>Multimesh</c> geholt (ARK-103, siehe <see cref="Rpg.RpgHalten"/>): vorher war es in jedem Bild zigmal ein neuer Griff.</summary>
+    private MultiMesh _koerperliste = null!;
+
+    public static WachtSchatten Bauen(uint ebenen, Aabb raum)
     {
-        Name = "Figurenschatten", Layers = ebenen, CustomAabb = raum, CastShadow = ShadowCastingSetting.ShadowsOnly,
-        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = _koerper ??= Koerper(), InstanceCount = Hoechstens, VisibleInstanceCount = 0 },
-    };
+        var liste = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = _koerper ??= Koerper(), InstanceCount = Hoechstens, VisibleInstanceCount = 0 };
+        return new() { Name = "Figurenschatten", Layers = ebenen, CustomAabb = raum, CastShadow = ShadowCastingSetting.ShadowsOnly, Multimesh = liste, _koerperliste = liste };
+    }
 
     /// <summary>Sechskantsaeule laengs y von -1 bis 1 mit Halbmesser 1, an beiden Enden abgerundet.</summary>
     private static ArrayMesh Koerper()
@@ -55,7 +59,7 @@ public sealed partial class WachtSchatten : MultiMeshInstance3D
         }
         var oben = (ringe.Length - 1) * Seiten;
         for (var i = 1; i < Seiten - 1; i++) { Dreieck(0, i + 1, i); Dreieck(oben, oben + i, oben + i + 1); }
-        return netz.Commit();
+        return RpgHalten.Fest(netz.Commit());
     }
 
     /// <summary>
@@ -131,8 +135,8 @@ public sealed partial class WachtSchatten : MultiMeshInstance3D
 
     public void Dazu(Transform3D lage)
     {
-        if (_n < Hoechstens) { Multimesh.SetInstanceTransform(_n++, lage); }
+        if (_n < Hoechstens) { _koerperliste.SetInstanceTransform(_n++, lage); }
     }
 
-    public void Ende() => Multimesh.VisibleInstanceCount = _n;
+    public void Ende() => _koerperliste.VisibleInstanceCount = _n;
 }

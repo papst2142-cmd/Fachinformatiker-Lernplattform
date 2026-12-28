@@ -48,6 +48,7 @@ public sealed class ArkadeWachtDurchlaufTests
             var neu = WachtZeiten.Reihe.Select((k, i) => (k, B: Math.Max(belegt.Von(k), Math.Ceiling(Langsamster(i) / erster)))).Append((ArkadeBestenstand.DurchlaufSchluessel, belegt.Durchlauf));
             File.WriteAllText(Ziel, "{\n" + string.Join(",\n", neu.Select(p => $" \"{p.Item1}\": {p.Item2.ToString(CultureInfo.InvariantCulture)}")) + "\n}\n");
             File.WriteAllLines(Ziel + ".csv", Enumerable.Range(0, Laeufe).Where(l => fehler[l] is null).Select(l => string.Join(";", Enumerable.Range(0, 30).Select(i => zeiten[l, i].ToString("0.0", CultureInfo.InvariantCulture)))));
+            File.WriteAllLines(Ziel + ".fehler", fehler.Where(f => f is not null));
             return;
         }
         for (var i = 0; i < 30; i++)

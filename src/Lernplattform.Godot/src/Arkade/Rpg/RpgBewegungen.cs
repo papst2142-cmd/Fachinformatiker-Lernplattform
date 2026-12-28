@@ -30,6 +30,11 @@ public sealed class RpgBewegungen : IDisposable
     /// </summary>
     private readonly List<Animation> _originale = [];
 
+    /// <summary>Die eigenen Fassungen in <see cref="Alle"/>, aus demselben Grund gehalten: ihre Laenge braucht das Spiel bei jedem Schlag.</summary>
+    private readonly Dictionary<string, Animation> _eigene = [];
+
+    public Animation Bewegung(string name) => _eigene[Da(name)];
+
     /// <param name="weitere">Weitere Dateien mit demselben Skelett; traegt eine den Namen einer frueheren Bewegung, gilt die spaetere.</param>
     public RpgBewegungen(PackedScene datei, params PackedScene[] weitere)
     {
@@ -37,7 +42,7 @@ public sealed class RpgBewegungen : IDisposable
         Dazu(_quelle);
         foreach (var w in weitere) { var mehr = w.Instantiate<Node3D>(); Dazu(mehr); mehr.Free(); }
         var skelett = NeuesSkelett();
-        foreach (var name in NurOben) { HuefteEinrechnen(Alle.GetAnimation(name), skelett); }
+        foreach (var name in NurOben) { HuefteEinrechnen(_eigene[name], skelett); }
         skelett.Free();
     }
 
@@ -48,7 +53,7 @@ public sealed class RpgBewegungen : IDisposable
         {
             var original = spieler.GetAnimation(name);
             _originale.Add(original);
-            var a = (Animation)original.Duplicate();
+            var a = RpgHalten.Fest((Animation)original.Duplicate());
             for (var i = a.GetTrackCount() - 1; i >= 0; i--)
             {
                 var knochen = a.TrackGetPath(i).ToString().Split('/', ':')[^1];
@@ -69,6 +74,7 @@ public sealed class RpgBewegungen : IDisposable
             if (Array.Exists(Schleifen, s => name.ToString().StartsWith(s, StringComparison.Ordinal))) { a.LoopMode = Animation.LoopModeEnum.Linear; }
             if (Alle.HasAnimation(name)) { Alle.RemoveAnimation(name); }
             Alle.AddAnimation(name, a);
+            _eigene[name.ToString()] = a;
         }
     }
 
@@ -112,7 +118,7 @@ public sealed class RpgBewegungen : IDisposable
         _gestrecktNach = faktor;
         foreach (var name in Alle.GetAnimationList())
         {
-            var a = (Animation)Alle.GetAnimation(name).Duplicate();
+            var a = RpgHalten.Fest((Animation)_eigene[name.ToString()].Duplicate());
             for (var i = 0; i < a.GetTrackCount(); i++)
             {
                 if (a.TrackGetType(i) != Animation.TrackType.Position3D) { continue; }
@@ -126,7 +132,7 @@ public sealed class RpgBewegungen : IDisposable
 
     public void Dispose() => _quelle.Free();
 
-    public float Laenge(string name) => (float)Alle.GetAnimation(Da(name)).Length;
+    public float Laenge(string name) => (float)Bewegung(name).Length;
 
     /// <summary>Name im Baum; eine fehlende Bewegung faellt so sofort auf statt als starre Figur.</summary>
     public string Da(string name) => Alle.HasAnimation(name) ? name : throw new InvalidOperationException("Bewegung fehlt im Paket: " + name);

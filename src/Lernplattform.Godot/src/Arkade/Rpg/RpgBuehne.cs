@@ -262,13 +262,14 @@ public sealed partial class RpgBuehne : Node3D
     internal static ArrayMesh InEinem(PackedScene datei)
     {
         var szene = datei.Instantiate<Node3D>();
+        RpgHalten.Alles(szene);
         var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
         foreach (var m in szene.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
         {
-            using var netz = m.Mesh;
+            var netz = m.Mesh;
             for (var i = 0; i < netz.GetSurfaceCount(); i++)
             {
-                using var stoff = netz.SurfaceGetMaterial(i);
+                var stoff = netz.SurfaceGetMaterial(i);
                 var farbe = stoff is StandardMaterial3D s ? s.AlbedoColor : Colors.White;
                 using var a = netz.SurfaceGetArrays(i);
                 var (ecken, richtungen) = (RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Normal, v => v.AsVector3Array()));

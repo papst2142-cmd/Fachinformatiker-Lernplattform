@@ -56,6 +56,33 @@ public sealed class ArkadeWachtBossTests
         return (alle, treffer, gefahr);
     }
 
+    /// <summary>Wer mitten im Kampf hinausgeht, findet den Boss so verwundet wieder, wie er war; und eine Rolle an der Tuer fuehrt im Kampf nicht hinaus.</summary>
+    [Fact]
+    public void Kampfpause_BossBleibtVerwundet_RolleFuehrtNichtHinaus()
+    {
+        var (w, boss) = Kampf(0);
+        boss.Leben /= 2;
+        var soll = boss.Leben;
+        var d = WachtGenerator.Dungeon(5, 0, 10, Bausteine);
+        var nebenan = new WachtWelt(Zahlen, WachtRaum.AusPlan(d.Raeume[0], 0), new Gerade(), 7, true, w.Stand, d.Schwierigkeit);
+        var wieder = new WachtWelt(Zahlen, w.Raum, new Gerade(), 7, false, nebenan.Stand, d.Schwierigkeit);
+        Assert.Equal(soll, wieder.Gegner.Single(g => g.Boss).Leben);
+        (w, boss) = Kampf(0);
+        // erst nah beim Boss, bis er wach ist
+        for (var i = 0; i < 60 && boss.Tun == AschlingTun.Wartet; i++) { w.Schritt(default); }
+        var t = w.Raum.Plan!.Tueren[0];
+        var hinaus = Vector2.Normalize(w.Raum.TuerOrt(0) - WachtRaum.HinterDerTuer(t));
+        w.HinstellenFuerProbe(WachtRaum.HinterDerTuer(t) - (hinaus * 1.6f));
+        for (var i = 0; i < 20; i++) { w.Schritt(default); }
+        Assert.NotEqual(AschlingTun.Wartet, boss.Tun);
+        w.Schritt(new WachtEingabe(Gehen: hinaus, Ausweichen: true));
+        while (w.Tun == HeldTun.Weicht) { Assert.DoesNotContain(w.Ereignisse, e => e.Art == WachtArt.Tuer); w.Schritt(new WachtEingabe(Gehen: hinaus)); }
+        // zu Fuss geht es weiter hinaus
+        var draussen = false;
+        for (var i = 0; i < 60 && !draussen; i++) { w.Schritt(new WachtEingabe(Gehen: hinaus)); draussen = w.Ereignisse.Any(e => e.Art == WachtArt.Tuer); }
+        Assert.True(draussen);
+    }
+
     [Theory]
     [InlineData(0, WachtBossArt.Gloeckner, "Der Glöckner")]
     [InlineData(1, WachtBossArt.Donnerfuerst, "Der Donnerfürst")]

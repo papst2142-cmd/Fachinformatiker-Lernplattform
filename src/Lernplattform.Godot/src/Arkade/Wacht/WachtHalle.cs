@@ -188,8 +188,12 @@ public static class WachtHalle
                     for (var k = 0; k < 4; k++)
                     {
                         var (za, zb, y) = (z1 - (k * Z / 4), z1 - ((k + 1) * Z / 4), WachtRaum.Podest * (k + 1) / 4);
-                        foreach (var n in new[] { bild, schatten }) { n.Quader(new Vector3(x0 + 0.1f, 0, zb), new Vector3(x1 - 0.1f, y, za), WachtNetz.Rahmen, weiss); }
+                        foreach (var n in new[] { bild, schatten }) { n.Quader(new Vector3(x0, 0, zb), new Vector3(x1, y, za), WachtNetz.Rahmen, weiss); }
                     }
+                    // Wangen: wo das Podest neben der Treppe weitergeht, schliesst seine Seite die Luecke ueber den Stufen
+                    var oben = WachtRaum.Podest;
+                    if (p.Hoch.Contains((i - 1, j))) { bild.Viereck(new(x0, 0, z0), new(x0, 0, z1), new(x0, oben, z1), new(x0, oben, z0), Vector3.Right, WachtNetz.Rahmen, weiss); }
+                    if (p.Hoch.Contains((i + 1, j))) { bild.Viereck(new(x1, 0, z0), new(x1, 0, z1), new(x1, oben, z1), new(x1, oben, z0), Vector3.Left, WachtNetz.Rahmen, weiss); }
                     continue;
                 }
                 if (p.Dinge.Any(d => d.Art == "abgang" && d.I == i && d.J == j))

@@ -145,7 +145,7 @@ public sealed partial class WachtTafel : Control
         }
         foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" }) { k.AddThemeColorOverride(n, gold ? Tinte : n == "font_color" ? Matt : Gold); }
         // die Maus waehlt mit aus, sonst leuchten zwei Eintraege zugleich
-        k.MouseEntered += () => k.GrabFocus();
+        k.MouseEntered += () => { if (!k.Disabled) { k.GrabFocus(); } };
         k.Pressed += tun;
         Erster ??= k;
         return k;
@@ -373,6 +373,63 @@ public sealed partial class WachtTafel : Control
             }
             w.FocusNeighborTop = w.GetPathTo(figuren[gewaehlt]);
             v.AddChild(Fuss(fuss, 18));
+        };
+        _neu();
+    }
+
+    /// <summary>Kleine Tafel mit untereinander stehenden Knoepfen (Weiterspielen, Dungeon waehlen, Neu beginnen).</summary>
+    public void Liste(string titel, string text, params (string Text, Action Tun)[] knoepfe)
+    {
+        _neu = () =>
+        {
+            var v = Rahmen(0);
+            Titel(v, titel);
+            var t = Text(text, _schrift.Text, 28, Gold);
+            t.HorizontalAlignment = HorizontalAlignment.Center;
+            v.AddChild(t);
+            for (var i = 0; i < knoepfe.Length; i++)
+            {
+                var k = Knopf(knoepfe[i].Text, knoepfe[i].Tun, i == 0);
+                (k.Alignment, k.CustomMinimumSize) = (HorizontalAlignment.Center, new Vector2(G(460), 0));
+                v.AddChild(k);
+            }
+            Erster?.GrabFocus();
+        };
+        _neu();
+    }
+
+    /// <summary>Die dreissig Dungeons in drei Reihen; noch nicht erreichte sind dunkel und lassen sich nicht waehlen.</summary>
+    public void Dungeonwahl(string titel, string text, IReadOnlyList<(string Abschnitt, IReadOnlyList<string> Schluessel)> dungeons, Func<string, bool> erreicht, Action<string> waehlen, string zurueck, Action tun)
+    {
+        _neu = () =>
+        {
+            var v = Rahmen(0);
+            Titel(v, titel);
+            var t = Text(text, _schrift.Text, 24, Matt);
+            (t.HorizontalAlignment, t.AutowrapMode, t.CustomMinimumSize) = (HorizontalAlignment.Center, TextServer.AutowrapMode.WordSmart, new Vector2(G(820), 0));
+            v.AddChild(t);
+            foreach (var (abschnitt, schluessel) in dungeons)
+            {
+                v.AddChild(Text(abschnitt, _schrift.Titel, 28, schluessel.Any(erreicht) ? Knochen : Matt));
+                var h = Abstand(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, "separation", G(12));
+                for (var i = 0; i < schluessel.Count; i++)
+                {
+                    var wahl = schluessel[i];
+                    var da = erreicht(wahl);
+                    var k = Knopf((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), () => waehlen(wahl), false);
+                    (k.Alignment, k.CustomMinimumSize, k.Disabled) = (HorizontalAlignment.Center, new Vector2(G(72), G(60)), !da);
+                    k.AddThemeColorOverride("font_disabled_color", new Color(Matt, 0.35f));
+                    k.AddThemeStyleboxOverride("disabled", Kasten(new Color(0, 0, 0, 0), Messing, 0, 0, 6));
+                    if (da) { k.AddThemeStyleboxOverride("focus", Kasten(new Color(0, 0, 0, 0), Gold, 2, 0, 6)); }
+                    else { k.FocusMode = FocusModeEnum.None; if (Erster == k) { Erster = null; } }
+                    h.AddChild(k);
+                }
+                v.AddChild(h);
+            }
+            var z = Knopf(zurueck, tun, true);
+            z.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            v.AddChild(z);
+            Erster?.GrabFocus();
         };
         _neu();
     }

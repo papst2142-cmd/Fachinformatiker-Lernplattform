@@ -408,7 +408,7 @@ public static class WachtBossGestalt
             var innen = new Vector3[_ecken.Count / 3];
             for (var d = 0; d < teil.Length; d++) { (teil[d], innen[d]) = (_ecken[d * 3].Teil, _ecken[d * 3].Innen); }
             var huellen = _huellen.ToDictionary(h => h.Key, h => (h.Value.Name, _sk is null ? [] : h.Value.Deckt.Select(_sk.FindBone).ToHashSet(), h.Value.Ohne));
-            return new Kleidung { Netz = st.Commit(), Ecken = [.. _ecken.Select(x => x.P)], Knochen = knochen, Gewicht = gewicht, Teil = teil, Innen = innen, Huellen = huellen };
+            return new Kleidung { Netz = RpgHalten.Fest(st.Commit()), Ecken = [.. _ecken.Select(x => x.P)], Knochen = knochen, Gewicht = gewicht, Teil = teil, Innen = innen, Huellen = huellen };
         }
 
         private (int[] Knochen, float[] Gewicht) Rockgewicht(Vector3 p, (float Huefte, float Saum, float Bein) r)

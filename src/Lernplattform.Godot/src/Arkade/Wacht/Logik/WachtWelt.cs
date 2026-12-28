@@ -43,6 +43,9 @@ public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, 
 /// <summary>Was in einem Takt geschah, fuer Bild, Ton und Anzeige.</summary>
 public readonly record struct WachtEreignis(WachtArt Art, Vector2 Ort, int Nr = 0, int Wert = 0);
 
+/// <summary>Fresser (ab der Gruft): gross, langsam, haelt viel aus und taumelt nicht. Hetzer (Glutschlund): klein, schnell, schlaegt sofort zu.</summary>
+public enum WachtSorte { Aschling, Fresser, Hetzer }
+
 public sealed class Aschling
 {
     public required int Nr { get; init; }
@@ -58,6 +61,12 @@ public sealed class Aschling
     /// <summary>Volles Leben (waechst mit der Schwierigkeit), Schaden je Treffer, und ob es der Boss des Abschnitts ist.</summary>
     public int Voll { get; init; }
     public int Schaden { get; init; }
+    public WachtSorte Sorte { get; init; }
+
+    /// <summary>Tempo, Ausholen und Groesse gegen den Aschling; standfest = taumelt nicht.</summary>
+    public WachtZahlen.ArtWerte Werte { get; init; } = Gewoehnlich;
+
+    internal static readonly WachtZahlen.ArtWerte Gewoehnlich = new(1, 1, 1, 1, 1, false);
     public bool Boss => Art != WachtBossArt.Keiner;
 
     /// <summary>Welcher Boss (Keiner = ein Aschling).</summary>
@@ -177,9 +186,15 @@ public sealed partial class WachtWelt
     public Vector2? Gehziel => _gehZiel;
 
     /// <summary>Was der Held von Raum zu Raum mitnimmt.</summary>
-    public readonly record struct Mitnahme(int Leben, int Seelen, int Besiegt);
+    public readonly record struct Mitnahme(int Leben, int Seelen, int Besiegt, int BossLeben = 0);
 
-    public Mitnahme Stand => new(Leben, Seelenvorrat, Besiegt);
+    public Mitnahme Stand => new(Leben, Seelenvorrat, Besiegt, _gegner.Find(g => g.Boss)?.Leben ?? _bossLeben);
+
+    /// <summary>
+    /// Leben des Bosses, wenn der Held mitten im Kampf hinausging (0 = noch nicht angefangen oder besiegt): er wartet so verwundet, wie er war, statt mit
+    /// vollem Leben von vorn (Fund des Durchspielers).
+    /// </summary>
+    private int _bossLeben;
 
     /// <param name="mit">Leben, Seelen und Besiegte aus dem vorigen Raum (null = neuer Lauf).</param>
     /// <param name="stufe">Schwierigkeit 1 bis 30 (Abschnitt * 10 + Dungeon): Gegner halten mehr aus und treffen haerter.</param>
@@ -188,6 +203,7 @@ public sealed partial class WachtWelt
     public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null, int stufe = 1, WachtBesitz? besitz = null, IReadOnlySet<int>? erledigt = null)
     {
         Besitz = besitz ?? new WachtBesitz();
+        Besitz.Betreten(WachtPlan.AbschnittAus(stufe));
         _beute = WachtZufall.Aus(startzahl, stufe, 4441);
         for (var k = 0; k < raum.Dinge.Length; k++)
         {
@@ -198,15 +214,20 @@ public sealed partial class WachtWelt
         (Z, Raum, _wege, _wuerfel, _startzahlBeute) = (zahlen, raum, wege, new Random(startzahl), startzahl);
         Ort = WachtRaum.Punkt(raum.Start);
         (Leben, Seelenvorrat) = (LebenVoll, zahlen.Held.SeelenStart);
-        if (mit is { } m) { (Leben, Seelenvorrat, Besiegt) = (m.Leben, m.Seelen, m.Besiegt); }
+        if (mit is { } m) { (Leben, Seelenvorrat, Besiegt) = (m.Leben, m.Seelen, m.Besiegt); _bossLeben = m.BossLeben; }
         _scharf = new bool[(raum.Plan?.Tueren.Count ?? 0) + (raum.Abgang is null ? 0 : 1)];
         Friedlich = ohneGegner;
         for (var g = 0; g < raum.Gruppen.Length && !ohneGegner; g++)
         {
-            foreach (var p in raum.Gruppen[g]) { Neu(WachtRaum.Punkt(p), g, AschlingTun.Wartet); }
+            foreach (var p in raum.Gruppen[g]) { Neu(WachtRaum.Punkt(p), g, AschlingTun.Wartet, sorte: SorteAn(WachtRaum.Punkt(p))); }
         }
         // der Boss steht dort, wo seine ganze Gestalt Platz hat
-        if (raum.Boss is { } boss && !ohneGegner) { var art = BossFuer(Stufe); Neu(raum.FreierPlatz(WachtRaum.Punkt(boss), BossWerte(art).Platz), 999, AschlingTun.Wartet, art); }
+        if (raum.Boss is { } boss && !ohneGegner)
+        {
+            var art = BossFuer(Stufe);
+            var b = Neu(raum.FreierPlatz(WachtRaum.Punkt(boss), BossWerte(art).Platz), 999, AschlingTun.Wartet, art);
+            if (_bossLeben > 0) { (b.Leben, _bossLeben) = (Math.Min(b.Voll, _bossLeben), 0); }
+        }
     }
 
     public int Stufe { get; }
@@ -217,16 +238,28 @@ public sealed partial class WachtWelt
     /// <summary>Nur zum Pruefen: keine Gegner, auch kein Nachschub.</summary>
     public bool Friedlich { get; }
 
-    private Aschling Neu(Vector2 ort, int gruppe, AschlingTun tun, WachtBossArt art = WachtBossArt.Keiner)
+    /// <summary>Wer hier steht: der Bauplan nennt Fresser schon ab Dungeon 4, ab der Gruft sehen sie anders aus und kaempfen anders; im Glutschlund ist jeder vierte andere ein Hetzer.</summary>
+    private WachtSorte SorteAn(Vector2 p)
+    {
+        var (i, j) = ((int)(p.X / WachtPlan.Zelle), (int)(p.Y / WachtPlan.Zelle));
+        var abschnitt = WachtPlan.AbschnittAus(Stufe);
+        if (abschnitt == 0) { return WachtSorte.Aschling; }
+        if (Raum.Plan?.Dinge.Any(d => d.Art == "fresser" && d.I == i && d.J == j) == true) { return WachtSorte.Fresser; }
+        return abschnitt == 2 && ((i * 5) + (j * 3)) % 4 == 0 ? WachtSorte.Hetzer : WachtSorte.Aschling;
+    }
+
+    private Aschling Neu(Vector2 ort, int gruppe, AschlingTun tun, WachtBossArt art = WachtBossArt.Keiner, WachtSorte sorte = WachtSorte.Aschling)
     {
         var w = _wuerfel.NextSingle() * MathF.Tau;
         var b = art == WachtBossArt.Keiner ? null : BossWerte(art);
         // der Boss: so viel mehr Leben wie in wacht_zahlen.json; sein Schaden ist der eines Aschlings derselben Stufe, jeder Angriff nimmt ihn mal so viel
-        var leben = (int)MathF.Round(Z.Aschling.Leben * (1 + (0.06f * (Stufe - 1))) * (b?.Leben ?? 1));
-        var schaden = (int)MathF.Round(Z.Aschling.Schaden * (1 + (0.04f * (Stufe - 1))));
+        var s = sorte == WachtSorte.Aschling ? Aschling.Gewoehnlich : Z.Arten[sorte.ToString().ToLowerInvariant()];
+        var (anstieg, dungeon) = (Z.Fuer(Stufe), ((Stufe - 1) % 10) + 1);
+        var leben = (int)MathF.Round(Z.Aschling.Leben * anstieg.LebenBei(dungeon) * s.Leben * (b?.Leben ?? 1));
+        var schaden = (int)MathF.Round(Z.Aschling.Schaden * anstieg.SchadenBei(dungeon) * s.Schaden);
         var a = new Aschling
         {
-            Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = leben, Voll = leben, Schaden = schaden, Art = art, Radius = b?.Radius ?? Z.Aschling.Radius, Platz = b?.Platz ?? Z.Aschling.Radius, Tun = tun,
+            Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = leben, Voll = leben, Schaden = schaden, Art = art, Sorte = sorte, Werte = s, Radius = b?.Radius ?? (Z.Aschling.Radius * s.Groesse), Platz = b?.Platz ?? Z.Aschling.Radius, Tun = tun,
             Blick = new(MathF.Sin(w), MathF.Cos(w)), Zeit = _wuerfel.NextSingle(), Bereit = b?.Pause ?? 0,
         };
         _gegner.Add(a);
@@ -248,6 +281,19 @@ public sealed partial class WachtWelt
 
     /// <summary>Stellt den Held an eine Stelle (nur Proben und Tests, z. B. oben an die Podestkante fuer ARK-81 L2).</summary>
     public void Hinstellen(Vector2 ort) => Ort = Raum.Herausschieben(ort, Z.Held.Radius);
+
+    /// <summary>
+    /// „Befreien“ aus der Pause (Nico 28.12.): der Held steht wieder gleich hinter einer Tuer dieses Raums. Genommen wird die, von der die Gegner am
+    /// weitesten weg sind; danach ist er einen Augenblick geschuetzt.
+    /// </summary>
+    public void Befreien()
+    {
+        Vector2[] plaetze = Raum.Plan is { } p ? [.. p.Tueren.Select(t => WachtRaum.HinterDerTuer(t))] : [WachtRaum.Punkt(Raum.Start)];
+        var frei = plaetze.Where(x => Raum.Frei(x, Z.Held.Radius)).DefaultIfEmpty(Raum.FreierPlatz(WachtRaum.Punkt(Raum.Start), Z.Held.Radius));
+        Ort = frei.MaxBy(x => _gegner.Count == 0 ? -Vector2.DistanceSquared(x, Ort) : _gegner.Min(g => Vector2.DistanceSquared(x, g.Ort)));
+        (_gehZiel, _ziel, _landung, _schutz, _hiebWunsch) = (null, 0, null, MathF.Max(_schutz, 1), 0);
+        Werden(HeldTun.Steht);
+    }
 
     public void Schritt(in WachtEingabe e)
     {
@@ -332,6 +378,8 @@ public sealed partial class WachtWelt
     private bool WillHinaus(int t)
     {
         if (_ziel != 0 || Tun is not (HeldTun.Geht or HeldTun.Weicht)) { return false; }
+        // wer dem Boss ausweicht, will nicht fliehen: rollte er dabei durch die Tuer, stuende der Boss danach mit vollem Leben da (Fund des Durchspielers)
+        if (Tun == HeldTun.Weicht && _gegner.Any(g => g.Boss && g.Tun != AschlingTun.Wartet)) { return false; }
         if (t == Raum.Plan!.Tueren.Count) { return true; }
         // mit einem Ziel im Raum laeuft er an der Tuer vorbei, nur ein Klick auf die Tuer fuehrt hinaus
         if (_gehZiel is { } z) { return Vector2.Distance(z, Raum.TuerOrt(t)) < TuerScharf; }
@@ -378,8 +426,16 @@ public sealed partial class WachtWelt
         {
             case HeldTun.Weicht:
                 // vom Podest aus rollt er ueber die Kante hinab (ARK-81 L2); unten halten die Kanten wie bisher
-                Ort = Schieben(_vonOben && Raum.OhneKanten is { } frei ? frei : Raum, Ort, Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
-                if (Zeit >= Z.Held.AusweichDauer) { Werden(HeldTun.Steht); }
+                var schritt = Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt;
+                if (_landung is null)
+                {
+                    Ort = Schieben(_vonOben && Raum.OhneKanten is { } frei ? frei : Raum, Ort, Ort + (_ausweichRichtung * schritt), Z.Held.Radius);
+                    if (Zeit < Z.Held.AusweichDauer) { break; }
+                    _landung = Landung();
+                }
+                // endet die Rolle auf der Kante, rollt er noch ganz hinueber: halb darauf hielte ihn die Kante von beiden Seiten fest (Nico 28.12.)
+                Ort = Vector2.Distance(Ort, _landung.Value) <= schritt ? _landung.Value : Ort + (Vector2.Normalize(_landung.Value - Ort) * schritt);
+                if (Ort == _landung) { Werden(HeldTun.Steht); }
                 break;
             case HeldTun.Schlaegt:
                 if (!_getroffenHat && Zeit >= Waffe.TrifftNach) { _getroffenHat = true; Treffen(); }
@@ -472,7 +528,7 @@ public sealed partial class WachtWelt
             Leben += heilt;
             Melden(WachtArt.Geheilt, Ort, 0, heilt);
         }
-        if (e.Eisenhaut && Bezahlen(Z.Eisenhaut.Seelen)) { Eisen = Z.Eisenhaut.Dauer; Melden(WachtArt.Eisenhaut, Ort); }
+        if (e.Eisenhaut && Bezahlen(Z.Eisenhaut.Seelen)) { Eisen = Z.Eisenhaut.Dauer + Besitz.Gabe(WachtGabe.Standhaft); Melden(WachtArt.Eisenhaut, Ort); }
     }
 
     private bool Hieben()
@@ -546,11 +602,27 @@ public sealed partial class WachtWelt
     {
         var hin = e.Gehen.LengthSquared() > 0.01f ? e.Gehen : e.Zeiger is { } z && Vector2.Distance(z, Ort) > 0.12f ? z - Ort : Blick;
         _ausweichRichtung = Blick = Vector2.Normalize(hin);
-        _ausweichPause = Z.Held.AusweichPause;
+        _ausweichPause = Z.Held.AusweichPause * (1 - (Besitz.Gabe(WachtGabe.Flink) / 100f));
         (_gehZiel, _ziel) = (null, 0);
-        _vonOben = Raum.Hoehe(Ort) >= WachtRaum.Podest;
+        (_vonOben, _landung) = (Raum.Hoehe(Ort) >= WachtRaum.Podest, null);
         Werden(HeldTun.Weicht);
         Melden(WachtArt.Ausgewichen, Ort);
+    }
+
+    /// <summary>Wo die Rolle endet: hier, oder die naechste Stelle vor oder hinter ihm, an der er mit seiner ganzen Breite frei steht.</summary>
+    private Vector2? _landung;
+
+    private Vector2 Landung()
+    {
+        var r = Z.Held.Radius;
+        if (Raum.Frei(Ort, r - 1.5e-3f) || Raum.OhneKanten is not { } frei) { return Ort; }
+        bool Geht(Vector2 p) => Raum.Frei(p, r) && frei.FreieLinie(Ort, p, r - 0.015f);
+        for (var weit = 0.03f; weit < 1; weit += 0.03f)
+        {
+            if (Ort + (_ausweichRichtung * weit) is var vor && Geht(vor)) { return vor; }
+            if (Ort - (_ausweichRichtung * weit) is var zurueck && Geht(zurueck)) { return zurueck; }
+        }
+        return Raum.FreierPlatz(Ort, r, Geht);
     }
 
     private void Schlagen(Vector2 richtung)
@@ -569,8 +641,17 @@ public sealed partial class WachtWelt
         if (Waffe.Geschoss is { } s) { Schiessen(s); return; }
         var halb = MathF.Cos(Waffe.Winkel * MathF.PI / 180);
         bool Davor(Aschling g) => !g.Unverwundbar && (g.Ort - Ort) is var ab && ab.Length() <= Waffe.Reichweite + g.Radius + 0.35f && (ab.Length() < 0.2f || Vector2.Dot(Vector2.Normalize(ab), _schlagRichtung) >= halb);
-        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Waffe.Schaden + Besitz.MehrSchaden, Z.Aschling.Stoss); }
+        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g)
+        {
+            var schaden = Waffe.Schaden + Besitz.MehrSchaden;
+            // Rundschlag: die Klinge geht weiter und trifft den naechsten daneben
+            var zweiter = Besitz.Gabe(WachtGabe.Rundschlag) > 0 ? _gegner.Where(n => n != g && Davor(n)).MinBy(n => Vector2.DistanceSquared(n.Ort, Ort + (_schlagRichtung * 0.8f))) : null;
+            Verletzen(g, schaden, Z.Aschling.Stoss);
+            if (zweiter is not null) { Verletzen(zweiter, Anteil(schaden, WachtGabe.Rundschlag), Z.Aschling.Stoss * 0.6f); }
+        }
     }
+
+    private int Anteil(int schaden, WachtGabe gabe) => (int)MathF.Ceiling(schaden * Besitz.Gabe(gabe) / 100f);
 
     private void Rundumhieb()
     {
@@ -586,7 +667,7 @@ public sealed partial class WachtWelt
         var weg = g.Ort - Ort;
         g.Stoss = (weg.Length() < 0.01f ? Blick : Vector2.Normalize(weg)) * (g.Boss ? stoss * 0.1f : stoss);
         // ein Boss taumelt nicht, sonst liesse er sich durch Schlagen festhalten
-        if (!g.Boss) { (g.Tun, g.Zeit) = (AschlingTun.Taumelt, 0); }
+        if (!g.Boss && !g.Werte.Standfest) { (g.Tun, g.Zeit) = (AschlingTun.Taumelt, 0); }
         Melden(WachtArt.Treffer, g.Ort, g.Nr, schaden);
         Wecken(g.Gruppe);
         if (g.Leben > 0) { return; }
@@ -595,8 +676,10 @@ public sealed partial class WachtWelt
         if (_ziel == g.Nr) { _ziel = 0; }
         Besiegt++;
         _seelen.Add(new Seele { Nr = _naechsteNr++, Ort = Raum.Herausschieben(g.Ort + (Vector2.Normalize(g.Stoss) * 0.5f), 0.3f) });
+        if (Besitz.Gabe(WachtGabe.Seelenruf) is > 0 and var jeder && Besiegt % jeder == 0) { _seelen.Add(new Seele { Nr = _naechsteNr++, Ort = Raum.Herausschieben(g.Ort - (Vector2.Normalize(g.Stoss) * 0.3f), 0.3f) }); }
+        if (Lebt) { Leben = Math.Min(LebenVoll, Leben + (LebenVoll * Besitz.Gabe(WachtGabe.Lebensglut) / 100)); }
         Melden(WachtArt.Zerfallen, g.Ort, g.Nr);
-        var beute = g.Boss ? WachtBeute.Boss(_beute, Stufe) : WachtBeute.Aschling(_beute, Stufe, false);
+        var beute = g.Boss ? WachtBeute.Boss(_beute, Stufe) : WachtBeute.Aschling(_beute, Stufe, g.Sorte == WachtSorte.Fresser);
         Besitz.AscheDazu(beute.Asche);
         if (beute.Stein is { } stein) { Besitz.SteinDazu(stein); }
         // das Fundstueck des Bosses: in die Tasche, sonst zu Asche (es darf nie still verloren gehen)
@@ -624,7 +707,7 @@ public sealed partial class WachtWelt
         }
         var hin = Ort - g.Ort;
         var weit = hin.Length();
-        var nah = a.Reichweite + Z.Held.Radius + a.Radius;
+        var nah = (a.Reichweite * g.Werte.Groesse) + Z.Held.Radius + g.Radius;
         if (g.Boss && g.Tun != AschlingTun.Wartet) { BossSchritt(g, hin, weit); g.Lauf = (g.Ort - frueher) / Takt; return; }
         switch (g.Tun)
         {
@@ -638,7 +721,7 @@ public sealed partial class WachtWelt
                 break;
             case AschlingTun.HoltAus:
                 g.Blick = Drehen(g.Blick, hin, 3);
-                if (g.Zeit < a.HoltAus) { break; }
+                if (g.Zeit < a.HoltAus * g.Werte.HoltAus) { break; }
                 if (Lebt && weit <= nah + 0.25f && Vector2.Dot(g.Blick, Vector2.Normalize(hin)) > 0.5f) { HeldVerletzen(g.Schaden, g.Nr); }
                 (g.Tun, g.Zeit) = (AschlingTun.Erholt, 0);
                 break;
@@ -684,7 +767,7 @@ public sealed partial class WachtWelt
             }
         }
         g.Blick = Drehen(g.Blick, hin, 9);
-        g.Ort = Schieben(Raum, g.Ort, g.Ort + (hin * ((tempo > 0 ? tempo : Z.Aschling.Tempo) * Takt)), r);
+        g.Ort = Schieben(Raum, g.Ort, g.Ort + (hin * ((tempo > 0 ? tempo : Z.Aschling.Tempo * g.Werte.Tempo) * Takt)), r);
     }
 
     private static Vector2 Drehen(Vector2 blick, Vector2 hin, float tempo)
@@ -703,6 +786,7 @@ public sealed partial class WachtWelt
         Leben = Math.Max(0, Leben - schaden);
         _schutz = Z.Held.SchutzNachTreffer;
         Melden(WachtArt.HeldGetroffen, Ort, von, schaden);
+        if (Finden(von) is { Unverwundbar: false } wer && Besitz.Gabe(WachtGabe.Dornen) > 0) { Verletzen(wer, Anteil(Waffe.Schaden + Besitz.MehrSchaden, WachtGabe.Dornen), 0.5f); }
         if (Leben > 0) { return; }
         (_gehZiel, _ziel, Lauf) = (null, 0, Vector2.Zero);
         Werden(HeldTun.Faellt);

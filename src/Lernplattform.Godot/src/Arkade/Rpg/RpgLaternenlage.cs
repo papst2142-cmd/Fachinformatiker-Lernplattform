@@ -132,10 +132,11 @@ public sealed class RpgLaternenlage
         }).ToArray();
         foreach (var n in sk.GetChildren().OfType<MeshInstance3D>().Where(n => n.Skin is not null))
         {
-            var bind = Enumerable.Range(0, n.Skin.GetBindCount()).Select(i => (Knochen: n.Skin.GetBindName(i) is var name && !name.IsEmpty ? sk.FindBone(name) : n.Skin.GetBindBone(i), Lage: n.Skin.GetBindPose(i))).ToArray();
-            for (var f = 0; f < n.Mesh.GetSurfaceCount(); f++)
+            var (netz, haut) = (n.Mesh, n.Skin);
+            var bind = Enumerable.Range(0, haut.GetBindCount()).Select(i => (Knochen: haut.GetBindName(i) is var name && !name.IsEmpty ? sk.FindBone(name) : haut.GetBindBone(i), Lage: haut.GetBindPose(i))).ToArray();
+            for (var f = 0; f < netz.GetSurfaceCount(); f++)
             {
-                using var a = n.Mesh.SurfaceGetArrays(f);
+                using var a = netz.SurfaceGetArrays(f);
                 var (ecken, knochen, gewichte) = (RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Bones, v => v.AsInt32Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Weights, v => v.AsFloat32Array()));
                 var je = knochen.Length / ecken.Length;
                 for (var i = 0; i < ecken.Length; i++)
