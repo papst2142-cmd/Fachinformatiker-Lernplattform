@@ -114,6 +114,32 @@ public sealed partial class WachtSpiel
                 await Bilderlang(4);
                 await Zaehlen("Tasche " + name);
             }
+            // echte neue Fenstergroesse bei offener Tasche, Bild fuer Bild: jede Flaeche darf in jedem Bild nur einmal gezeichnet werden (Halle hoechstens wie vorher allein,
+            // Tafel hoechstens wie in Ruhe), sonst laege beim Neuaufbau die alte Tafel noch unter der neuen
+            Kampf(false, false, false, false);
+            await Zaehlen("Halle vor neuer Groesse");
+            var halle = GanzesBild().Welt;
+            _laeuft = true;
+            Tasche(true);
+            await Bilderlang(8);
+            var ruhe = GanzesBild();
+            var fenster = GetWindow();
+            var gross = fenster.Size;
+            foreach (var g in new[] { gross * 3 / 4, gross })
+            {
+                fenster.Size = g;
+                var (hoechst, mitHalle, doppelt) = (0, 0, 0);
+                for (var b = 0; b < 40; b++)
+                {
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    var z = GanzesBild();
+                    hoechst = Math.Max(hoechst, z.Welt + z.Flaeche);
+                    if (z.Welt > 0) { mitHalle++; }
+                    if (z.Welt > halle || z.Flaeche > ruhe.Flaeche + 1) { doppelt++; }
+                    if (z.Welt > 0 || z.Flaeche != ruhe.Flaeche) { _probeAus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_mit};neue Groesse {g.X}x{g.Y} Bild {b};{z.Welt};{z.Flaeche};{z.Welt + z.Flaeche};{z.Dreiecke};{z.FlaecheDreiecke};0")); }
+                }
+                Belegt(string.Create(CultureInfo.InvariantCulture, $"neue Groesse {g.X}x{g.Y} mit offener Tasche: hoechstens {hoechst} Aufrufe, Halle allein {halle}, Tafel in Ruhe {ruhe.Flaeche}, {mitHalle} Bilder mit Halle, {doppelt} mit doppelter Flaeche"), hoechst <= 32 && mitHalle > 0 && doppelt == 0);
+            }
         }
         catch (Exception e) { Belegt("Abbruch: " + e, false); }
         ProbeFertig();
