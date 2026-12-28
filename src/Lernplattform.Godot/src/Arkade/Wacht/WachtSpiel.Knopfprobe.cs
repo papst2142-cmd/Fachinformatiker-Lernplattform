@@ -14,7 +14,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 /// jeder Tafel, jedes Kaestchen der Tasche in zwanzig Fuellungen und jede Handlung im Spiel, nur mit echten Eingaben an Godot. Geprueft wird, dass genau
 /// das geschieht, was dasteht: ein Knopf ohne Eintrag in der Erwartung, eine angebotene Handlung ohne Wirkung und eine Wirkung ohne Angebot sind
 /// Fehler. Vor jedem Tafelknopf wechselt das Geraet, damit auch der erste Druck nach dem Wechsel zaehlt. <c>--wacht-knopfprobe-alt</c> ist die
-/// Gegenprobe mit den Tafeln bis Meldung AR-23.
+/// Gegenprobe mit den Tafeln bis Meldung AR-23, <c>--wacht-knopfbild ordner</c> hebt ein Bild der vollen Tasche auf.
 /// </summary>
 public sealed partial class WachtSpiel
 {
@@ -308,7 +308,8 @@ public sealed partial class WachtSpiel
         await Bilderlang(3);
         if (_mit == "controller") { Erreichbar("Tasche " + name); }
         await Vorher();
-        foreach (var kasten in _tafel.Alle.Keys.ToArray())
+        // zuerst das Fach, das beim Oeffnen schon gewaehlt ist: auch nach dem Geraetewechsel muss es seine Handlungen zeigen
+        foreach (var kasten in _tafel.Alle.Keys.OrderBy(k => k != "fach_0").ToArray())
         {
             foreach (var zweite in new[] { false, true })
             {
@@ -317,6 +318,11 @@ public sealed partial class WachtSpiel
                 var zwilling = bauen();
                 if (Regel(zwilling, kasten, zweite, feuer) is not { } geht) { Gilt(hier + ": unbekanntes Kaestchen", false); continue; }
                 await Hin(_tafel.Alle[kasten]);
+                if (Angabe("--wacht-knopfbild") is { } bild && kasten == "platz_Waffe" && !zweite && name == "volle Faecher, alles getragen" && !feuer)
+                {
+                    await Bilderlang(3);
+                    GetViewport().GetTexture().GetImage().SavePng($"{bild}/tasche_voll_{_mit}.png");
+                }
                 Gilt($"{hier}: gewaehlt ist {_tafel.Fokus}, oder das Waehlen allein hat schon etwas getan", _tafel.Fokus == kasten && Abdruck(_besitz) == Abdruck(bauen()));
                 Gilt($"{hier}: angeboten {(zweite ? _tafel.Angebot.Rechts : _tafel.Angebot.Links)}, moeglich {geht}", (zweite ? _tafel.Angebot.Rechts : _tafel.Angebot.Links) == geht);
                 zahl++;

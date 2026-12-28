@@ -115,8 +115,8 @@ public sealed class ArkadeWachtSteuerungTests
     public void StarttafelPauseUndLeiste_AusDerEinenListe()
     {
         var spiel = Quelle("WachtSpiel.cs");
-        Assert.Contains("_tafel.Start(T(\"tafel\"), Zeilen(),", spiel, StringComparison.Ordinal);
-        Assert.Contains("_tafel.Pause(T(\"pause\"), T(\"steuerung\"), Zeilen(),", spiel, StringComparison.Ordinal);
+        Assert.Contains("_tafel.Start(T(\"tafel\"), () => Zeilen(),", spiel, StringComparison.Ordinal);
+        Assert.Contains("_tafel.Pause(T(\"pause\"), T(\"steuerung\"), () => Zeilen(),", spiel, StringComparison.Ordinal);
         Assert.Contains("WachtSteuerung.Leiste[feld]", spiel, StringComparison.Ordinal);
         Assert.DoesNotContain("Kurz()", spiel, StringComparison.Ordinal);
         Assert.DoesNotContain("Lang()", spiel, StringComparison.Ordinal);
