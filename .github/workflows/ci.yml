@@ -110,7 +110,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.67.10 -> A 1.67.11 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.68.0 -> A 1.68.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -156,12 +156,12 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.67.10, A 1.67.11 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.0, A 1.68.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.10 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.0 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
-          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.67.10 ->
-          #   ein Programm A 1.67.11 -> ein Programm B 0.1.0 (pakete_und_update.sh); der Mac bleibt bei der alten App
+          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.0 ->
+          #   ein Programm A 1.68.1 -> ein Programm B 0.1.0 (pakete_und_update.sh); der Mac bleibt bei der alten App
           LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
@@ -173,16 +173,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.67.10
-          path: pakete/feed-A-1.67.10/
+          name: paket-${{ matrix.rid }}-A-1.68.0
+          path: pakete/feed-A-1.68.0/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.67.11
-          path: pakete/feed-A-1.67.11/
+          name: updateprobe-${{ matrix.rid }}-A-1.68.1
+          path: pakete/feed-A-1.68.1/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.67.10-tar
+          name: appimage-linux-x64-A-1.68.0-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): win-x64 und linux-x64 bauen wie release.yml das EINE
@@ -212,7 +212,7 @@ jobs:
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.67.10.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.0.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -891,7 +891,7 @@ jobs:
           head -n 1 kennung_release.txt
           grep -E "^(application-label|launchable-activity):" kennung_release.txt || true
           head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
-          head -n 1 kennung_release.txt | grep -q "versionCode='1016710'" || { echo "FEHLER: Versionscode in $a nicht 1016710"; exit 1; }
+          head -n 1 kennung_release.txt | grep -q "versionCode='1016800'" || { echo "FEHLER: Versionscode in $a nicht 1016800"; exit 1; }
           # Name in der App-Liste wie die App (Fund GU 76: bis dahin "Lernplattform Spiel" aus dem Preset des Spiels)
           grep -q "^application-label:'Fachinformatiker Lernplattform'$" kennung_release.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           "$BT/apksigner" verify --print-certs "$a" > release_zert.txt
@@ -967,9 +967,10 @@ jobs:
         if: "!cancelled() && steps.m3export.outcome == 'success'"
         run: |
           set -euo pipefail
-          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' Directory.Build.props | head -n 1)
-          basis=${v%.*}; fix=${v##*.}
-          dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$basis.$((fix - 1)) \
+          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion A 1.67.10 (Code 1016710). Frueher "Fix - 1": bei Fix 0 ergab das
+          # die ungueltige Version 1.68.-1. Der Versionssprung zieht ALT und die Codes unten mit.
+          ALT=1.67.10
+          dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$ALT \
             -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
             || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
@@ -977,7 +978,7 @@ jobs:
             --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
           "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
           # Versionscodes fest wie bisher (Versionssprung zieht sie mit): heutige App n-1, Godot-APK n, Update-APK n+1, n+2
-          for p in "ausgabe/m3/app_alt.apk 1016709" "ausgabe/m3/godot_0.apk 1016710" "ausgabe/m3/godot_1.apk 1016711" "ausgabe/m3/godot_2.apk 1016712"; do
+          for p in "ausgabe/m3/app_alt.apk 1016710" "ausgabe/m3/godot_0.apk 1016800" "ausgabe/m3/godot_1.apk 1016801" "ausgabe/m3/godot_2.apk 1016802"; do
             set -- $p
             "$BT/aapt2" dump badging "$1" > m3_kennung.txt
             head -n 1 m3_kennung.txt

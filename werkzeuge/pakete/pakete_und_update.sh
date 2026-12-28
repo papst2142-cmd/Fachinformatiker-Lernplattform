@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Phase 0, Spike D: baut die Pakete fuer ein System und prueft das Update.
-#   A 1.67.10 (Paketversion 1.0.0-a.1.67.10) -> A 1.67.11 -> B 0.1.0, danach muss
-#   ein Rueckschritt auf A 1.67.11 abgelehnt werden. Die Datenordner-Probe aus
+#   A 1.68.0 (Paketversion 1.0.0-a.1.68.0) -> A 1.68.1 -> B 0.1.0, danach muss
+#   ein Rueckschritt auf A 1.68.1 abgelehnt werden. Die Datenordner-Probe aus
 #   der ersten Version muss nach jedem Update unveraendert da sein.
 #   Phase 5 W3 (Weisung P5-8): jedes Update laeuft wie der Knopf "Jetzt aktualisieren"
 #   (Laden mit Pruefsumme, Kopie sicherungen/vor_update_*.db, Merker); nach jedem
@@ -109,14 +109,14 @@ baue() { # Stufe Version [programm]
   echo "gebaut: $stufe $version = $paket"
 }
 
-baue A 1.67.10
+baue A 1.68.0
 if [ "$EIN_PROGRAMM" = 1 ]; then
-  baue A 1.67.11 programm
+  baue A 1.68.1 programm
   baue B 0.1.0 programm
   git -C "$WURZEL" diff --quiet -- Directory.Build.props || { echo "FEHLER: Directory.Build.props nach den Exporten veraendert"; exit 1; }
-  echo "Update-Probe $RID: alte App A 1.67.10 -> ein Programm A 1.67.11 -> ein Programm B 0.1.0"
+  echo "Update-Probe $RID: alte App A 1.68.0 -> ein Programm A 1.68.1 -> ein Programm B 0.1.0"
 else
-  baue A 1.67.11
+  baue A 1.68.1
   baue B 0.1.0
 fi
 ls -la "$AUS"/feed-*
@@ -126,8 +126,8 @@ ls -la "$AUS"/feed-*
 case "$RID" in
   linux-*)
     mkdir -p "$AUS/appimage"
-    tar -C "$AUS/feed-A-1.67.10" -czf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.67.10-AppImage.tar.gz" "$ID.AppImage"
-    tar -tvzf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.67.10-AppImage.tar.gz"
+    tar -C "$AUS/feed-A-1.68.0" -czf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.0-AppImage.tar.gz" "$ID.AppImage"
+    tar -tvzf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.0-AppImage.tar.gz"
     ;;
 esac
 
@@ -138,7 +138,7 @@ export LERNPLATTFORM_UPDATE_BERICHT="$AUS/update_bericht.txt"
 rm -rf "$LERNPLATTFORM_DATEN" "$LERNPLATTFORM_UPDATE_BERICHT"
 case "$RID" in
   win-*)
-    "$AUS/feed-A-1.67.10/$ID-win-Setup.exe" --silent
+    "$AUS/feed-A-1.68.0/$ID-win-Setup.exe" --silent
     APP="$(cygpath -u "$LOCALAPPDATA")/$ID/current/$EXE"
     ;;
   linux-*)
@@ -146,15 +146,15 @@ case "$RID" in
     # neueres Paket beim naechsten Start selbst ein; fuer eine saubere Probe leeren.
     rm -rf /var/tmp/velopack/Fachinformatiker-Lernplattform
     mkdir -p "$AUS/installiert"
-    cp "$AUS/feed-A-1.67.10/$ID.AppImage" "$AUS/installiert/"
+    cp "$AUS/feed-A-1.68.0/$ID.AppImage" "$AUS/installiert/"
     APP="$AUS/installiert/$ID.AppImage"
     ;;
   osx-*)
     # Startprobe (Weisung P11-27): die fertige .pkg ohne Administrator in den Benutzerordner installieren,
     # wie es das Paket erlaubt (enable_currentUserHome) und wie es bei Nico landet (Sammelliste 201)
     if [ "${CI:-}" != "true" ]; then echo "FEHLER: die Mac-Probe installiert nach ~/Applications und laeuft nur in der CI (CI=true)"; exit 1; fi
-    PKGS=("$AUS/feed-A-1.67.10"/*.pkg)
-    if [ "${#PKGS[@]}" -ne 1 ] || [ ! -f "${PKGS[0]}" ]; then echo "FEHLER: nicht genau ein .pkg in feed-A-1.67.10"; exit 1; fi
+    PKGS=("$AUS/feed-A-1.68.0"/*.pkg)
+    if [ "${#PKGS[@]}" -ne 1 ] || [ ! -f "${PKGS[0]}" ]; then echo "FEHLER: nicht genau ein .pkg in feed-A-1.68.0"; exit 1; fi
     BUNDLE="$HOME/Applications/Fachinformatiker Lernplattform.app"
     if [ -e "$BUNDLE" ]; then echo "FEHLER: $BUNDLE besteht schon (keine frische Probe)"; exit 1; fi
     if ! installer -pkg "${PKGS[0]}" -target CurrentUserHomeDirectory; then
@@ -252,8 +252,8 @@ pruefe_notizen() { # Weisung P8-53: das angebotene Paket hat Notizen, das Update
 }
 
 starte bericht "$AUS"
-grep -q "bericht: Version 1.0.0-a.1.67.10;" "$LERNPLATTFORM_UPDATE_BERICHT"
-case "$RID" in osx-*) echo "Mac-Startprobe $RID: installierte App gestartet, Version 1.0.0-a.1.67.10, Datenordner-Probe angelegt" ;; esac
+grep -q "bericht: Version 1.0.0-a.1.68.0;" "$LERNPLATTFORM_UPDATE_BERICHT"
+case "$RID" in osx-*) echo "Mac-Startprobe $RID: installierte App gestartet, Version 1.0.0-a.1.68.0, Datenordner-Probe angelegt" ;; esac
 letzte | grep -qx "bericht: Abschluss keiner; Kopien vor dem Update: 0"
 # Patch A 0.39.0 (Sammelliste 203, Probe (b)): Bundle, das der Benutzer nicht aendern darf (wie eine Installation
 # "fuer alle Benutzer" in /Applications, Dateien gehoeren root). Gegenprobe: der alte stille Weg muss scheitern
@@ -285,16 +285,16 @@ case "$RID" in
     echo "--- Probe (b) Gegenprobe: alter stiller Weg bei nicht beschreibbarem Bundle ---"
     ab="$(zeilen)"
     export LERNPLATTFORM_UPDATE_GEGENPROBE_STILL=1
-    starte suchen "$AUS/feed-A-1.67.11"
+    starte suchen "$AUS/feed-A-1.68.1"
     unset LERNPLATTFORM_UPDATE_GEGENPROBE_STILL
     warte_log "Not allowed to ask for elevated permissions" "$ab"
     aufraeumen
     starte version "$AUS"
-    tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version 1.0.0-a.1.67.10;" || { echo "FEHLER: Gegenprobe (b) hat doch aktualisiert"; exit 1; }
-    echo "Gegenprobe (b): still gescheitert wie bei Nico (Version bleibt 1.0.0-a.1.67.10)"
+    tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version 1.0.0-a.1.68.0;" || { echo "FEHLER: Gegenprobe (b) hat doch aktualisiert"; exit 1; }
+    echo "Gegenprobe (b): still gescheitert wie bei Nico (Version bleibt 1.0.0-a.1.68.0)"
     echo "--- Probe (b): mit Fix fragt der Updater nach dem Passwort ---"
     ab="$(zeilen)"
-    starte suchen "$AUS/feed-A-1.67.11"
+    starte suchen "$AUS/feed-A-1.68.1"
     warte_log "will attempt to elevate permissions" "$ab"
     # diese Zeile schreibt der Updater auch auf dem stillen Weg; entscheidend ist, dass danach kein "Not allowed" folgt
     sleep 8
@@ -315,10 +315,10 @@ case "$RID" in
     ZUSATZ=2
     ;;
 esac
-starte suchen "$AUS/feed-A-1.67.11"
+starte suchen "$AUS/feed-A-1.68.1"
 pruefe_notizen
-warte_auf 1.0.0-a.1.67.11
-pruefe_abschluss "A 1.67.11" $((1 + ZUSATZ))
+warte_auf 1.0.0-a.1.68.1
+pruefe_abschluss "A 1.68.1" $((1 + ZUSATZ))
 if [ "$EIN_PROGRAMM" = 1 ]; then
   # Gegenprobe (c) (Weisung EE-W37 Punkt 2): ein kaputter Weg muss rot sein. Das eine Programm ohne VelopackApp.Run (der Fund
   # dieser Probe, Meldung EE-32) kennt seinen Ort nicht: die Suche muss mit FEHLER enden, die Version bleiben, keine Kopie und
@@ -327,17 +327,17 @@ if [ "$EIN_PROGRAMM" = 1 ]; then
   rot_c="$(letzte)"
   echo "$rot_c" | grep -q "^suchen: FEHLER .*VelopackLocator" || { echo "FEHLER: Gegenprobe (c) ohne Velopack-Ort nicht rot"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
   starte version "$AUS"
-  letzte | grep -q "Version 1.0.0-a.1.67.11;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
-  echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(echo "$rot_c" | cut -c1-90)), Version bleibt 1.0.0-a.1.67.11"
+  letzte | grep -q "Version 1.0.0-a.1.68.1;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
+  echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(echo "$rot_c" | cut -c1-90)), Version bleibt 1.0.0-a.1.68.1"
 fi
 starte suchen "$AUS/feed-B-0.1.0"
 pruefe_notizen
 warte_auf 1.0.0-b.0.1.0
 pruefe_abschluss "B 0.1.0" $((2 + ZUSATZ))
-starte suchen "$AUS/feed-A-1.67.11"
+starte suchen "$AUS/feed-A-1.68.1"
 grep -q "suchen: kein neueres Paket" "$LERNPLATTFORM_UPDATE_BERICHT"
 # Probe stammt immer noch aus der ersten Version
-test "$(grep -c "Probe: angelegt von 1.0.0-a.1.67.10" "$LERNPLATTFORM_UPDATE_BERICHT")" -eq "$(grep -c "Probe:" "$LERNPLATTFORM_UPDATE_BERICHT")"
+test "$(grep -c "Probe: angelegt von 1.0.0-a.1.68.0" "$LERNPLATTFORM_UPDATE_BERICHT")" -eq "$(grep -c "Probe:" "$LERNPLATTFORM_UPDATE_BERICHT")"
 # update.log im Datenordner: beide Kopien und beide Starts des Updaters stehen drin
 test "$(grep -c "| Programm | Installer wird gestartet: Velopack" "$LERNPLATTFORM_DATEN/update.log")" -eq $((2 + ZUSATZ))
 # T5 (Phase 6, Sammelliste 46): nur zaehlen, keine Wiederholung (sie wuerde eine Sperre verdecken,
@@ -394,7 +394,7 @@ case "$RID" in
     # als root uebergeht der Befehl die Auswahl der Distribution (voller Lauf 479: auch das bearbeitete Paket landete
     # in /Applications); der grafische Installer zeigt nur die erlaubten Orte. Gegenprobe: unbearbeitetes Paket.
     echo "--- Probe (a): erlaubte Installationsorte (installer -dominfo) ---"
-    orig="$(installer -dominfo -pkg "$AUS/pkg-original-A-1.67.10.pkg" 2>&1 || true)"
+    orig="$(installer -dominfo -pkg "$AUS/pkg-original-A-1.68.0.pkg" 2>&1 || true)"
     bearb="$(installer -dominfo -pkg "${PKGS[0]}" 2>&1 || true)"
     echo "unbearbeitetes Paket: $(echo $orig)"
     echo "bearbeitetes Paket:   $(echo $bearb)"
