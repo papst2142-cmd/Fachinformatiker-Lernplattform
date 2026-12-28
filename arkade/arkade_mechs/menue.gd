@@ -34,6 +34,11 @@ func start(los: Callable) -> void:
 	v.add_child(label("Schweiß, Stahl und Mechs", 54, Stil.C, 3))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 18); v.add_child(h); var nl := label("Dein Name", 28, Stil.M); h.add_child(nl); var e := LineEdit.new(); e.text = stand.d.name; e.max_length = 16; e.custom_minimum_size = Vector2(420, 58); e.add_theme_font_size_override("font_size", 30); e.select_all_on_focus = true
 	e.add_theme_stylebox_override("normal", Stil.tafel(14, Color(0.10, 0.13, 0.17, 1), Color(1, 1, 1, 0.3))); e.add_theme_stylebox_override("focus", Stil.tafel(14, Color(0, 0, 0, 0), Stil.O, 3)); h.add_child(e); e.name = "Name"
+	e.gui_input.connect(func(x: InputEvent):      # A oeffnet das Feld (am Tablet mit Tastatur) und schliesst es wieder; Godot tut das nur bei Enter und Maus
+		if x is InputEventJoypadButton and x.is_action_pressed("ui_accept"):
+			if e.is_editing(): e.unedit()
+			else: e.edit()
+			e.accept_event())
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 46); g.add_theme_constant_override("v_separation", 5); v.add_child(g)
 	for z in TASTEN:
 		for i in ([0, 1, 2] if not finger else [0, 3, 2]): g.add_child(label(z[i], 24, Stil.O if z[0] == "" else (Stil.C if i == 0 else Stil.M), 3 if z[0] == "" else 2))

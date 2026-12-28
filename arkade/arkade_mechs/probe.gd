@@ -172,7 +172,7 @@ func p_liste2() -> void: _liste(range(5, 10))
 func _liste(welche: Array) -> void:
 	var unter := []; var hart := []; var alt := []; var tafel := []
 	for n in welche:
-		var bau: Dictionary = Daten.BESTBAU[n].duplicate(); var w: Array = Array(m.wirt.Werte(n)); var g := _mittel(bau, n, 1.0, 4); var me := _mittel(Daten.TYPBAU.get(n, bau), n, MENSCH, 4)
+		var bau: Dictionary = Daten.BESTBAU[n].duplicate(); var w: Array = Array(m.wirt.Werte(n)); var g := _mittel(bau, n, 1.0, 4); var me := _mittel(Daten.TYPBAU[n], n, MENSCH, 8)
 		if w[0] < g: unter.append(n)
 		if me > w[0] * 1.05: hart.append(n)
 		if absf(g - Daten.GRENZE[n]) > Daten.GRENZE[n] * 0.10: alt.append([n, snappedf(g, 0.1), Daten.GRENZE[n]])
@@ -187,6 +187,30 @@ func _liste_nico() -> void:
 	var me := _mittel(Daten.BESTBAU[0].duplicate(), 0, MENSCH, 4); sagt("  Gegenprobe: Platz 1 aus Testprogramm 1d (0:05.5) ist nicht zu schaffen", me > 5.5 * 1.05, "%.1f s" % me)
 	var g := _mittel(Daten.BESTBAU[1].duplicate(), 2, 1.0, 2); sagt("  Gegenprobe: ein anderer Gegner passt nicht zum Messwert", absf(g - Daten.GRENZE[1]) > Daten.GRENZE[1] * 0.10, "%.1f statt %.1f" % [g, Daten.GRENZE[1]])
 	var L: Array = Array(m.wirt.Werte(Daten.GEGNER.size())); sagt("Ganze Leiter nicht schneller als alle Untergrenzen zusammen", L[0] > Daten.GRENZE.reduce(func(x, y): return x + y), "Liste %.0f bis %.0f s" % [L[0], L[9]])
+# Platz 1 im echten Ablauf (Nico 28.12.2026: "es soll immer erreichbar sein", MX-W25): Kampf ueber main.kaempfen mit Einmarsch, Anlauf, Nachladen und Eintrag in die Bestenliste.
+# Es spielt der Probespieler mit dem Koennen eines sehr guten Menschen und einem Mech, den man dort beim ersten Mal bezahlen kann. [Lauf-Nummer oder 0, Zeit, Platz, alle Zeiten]
+func _echt(nr: int, bau: Dictionary, laeufe: int, koennen: float) -> Array:
+	var alle := []
+	for lauf in laeufe:
+		m.stand.d.bau = bau.duplicate(); seed(700 + lauf); m.kaempfen(nr)
+		for i in 5: await get_tree().process_frame
+		var k: Kampf = m.kampf; var bot := Bot.new(k, koennen); bot.uhr = lauf * 1.7; k.eingabe = bot.eingabe; var i := 0
+		while m.kampf_offen and i < 60 * 300: i += 1; await get_tree().process_frame
+		k.set_process(false)
+		alle.append(snappedf(k.zeit, 0.1) if k.gegner.tot else -1.0); var e: Dictionary = m.wirt.Eigen(nr)
+		if e.platz == 1: return [lauf + 1, snappedf(e.best, 0.1), 1, alle]
+	return [0, 0.0, 0, alle]
+func p_platz1() -> void:
+	var fehlt := []; var teuer := []; var tafel := []
+	for n in Daten.GEGNER.size():
+		if OS.has_environment("GEGNER") and not str(n) in OS.get_environment("GEGNER").split(","): continue
+		var b: Dictionary = Daten.TYPBAU[n]; var w: float = m.wirt.Werte(n)[0]; if not (Daten.gueltig(b) and Daten.leistbar(b, n)): teuer.append(n)
+		var e: Array = await _echt(n, b, 6, MENSCH); if e[0] == 0: fehlt.append(n)
+		tafel.append("%s: Platz 1 %.1f, erreicht %.1f in Lauf %d (%s), Mech %s %s von %s" % [Daten.GEGNER[n].name, w, e[1], e[0], e[3], b.rahmen, Daten.kosten(b), Daten.kasse(n)])
+	sagt("Platz 1 im echten Ablauf erreicht", fehlt.is_empty() and not tafel.is_empty(), "; ".join(tafel)); sagt("Mechs dafuer sind dort beim ersten Mal bezahlbar", teuer.is_empty(), str(teuer))
+func p_platz1alt() -> void:      # Gegenprobe: die Liste aus Testprogramm 2b mit demselben Mech
+	m.wirt.Bestwerte(PackedFloat64Array([18.4, 37.5, 25.3, 34.6, 31.3, 35.9, 30.4, 36.4, 23.4, 61.5].map(func(x): return x / 1.25)), 512.0)
+	var e: Array = await _echt(0, Daten.TYPBAU[0], 6, MENSCH); sagt("  Gegenprobe: Platz 1 beim Blechkopf aus Testprogramm 2b (0:18.4) ist mit diesem Mech nicht zu schaffen", e[0] == 0, str(e[3])); Daten.bestwerte(m.wirt)
 # kreuz <gegner,...> <datei>   jeder Bauplan der Datei (JSON-Liste) gegen jeden Gegner: schnellster mit fehlerfreiem Spieler, dazu die Zeit eines sehr guten Menschen (MX-W22)
 func kreuz(a: PackedStringArray) -> void:
 	var L: Array = JSON.parse_string(FileAccess.get_file_as_string(a[2])).filter(func(b): return Daten.gueltig(b))
@@ -504,6 +528,24 @@ func _leiter(kauf: String, gut: float) -> void:
 			vers += 1; k.free()
 		meist = maxi(meist, vers); zeiten.append(roundi(ges)); if nr < Daten.GEGNER.size(): zeiten.append(-1)
 	sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe, Versuche je Gegner %s" % [zeiten, meist, je])
+# kandidat <gegner> <kaempfe> <datei>   Bauplaene (JSON-Liste) mit frischem Zufall nachmessen: sehr guter Mensch, Siege und Zeiten (MX-W25)
+func kandidat(a: PackedStringArray) -> void:
+	for b in JSON.parse_string(FileAccess.get_file_as_string(a[3])):
+		var z := []
+		for i in int(a[2]): z.append(snappedf(_dauer(b, int(a[1]), MENSCH, 10 + i), 0.1))
+		print("KREUZ ", JSON.stringify({nr = int(a[1]), siege = z.filter(func(x): return x < 999.0).size(), zeiten = z, bau = b}))
+	get_tree().quit()
+# leiterlauf <bastion|titan> <koennen> <erster Zufall> <laeufe>   ganze Leiter vom Start mit selbst verdientem Geld, jeder Fehlversuch zaehlt mit (MX-W25)
+func leiterlauf(a: PackedStringArray) -> void:
+	for lauf in range(int(a[3]), int(a[3]) + int(a[4])):
+		var s := Stand.new("user://leiterlauf_%d.json" % OS.get_process_id()); s.neu(); var nr := 0; var vers := 0; var ges := 0.0; var je := []; je.resize(Daten.GEGNER.size()); je.fill(0)
+		while nr < Daten.GEGNER.size() and vers < 60:
+			_einkaufen(s, nr, a[1]); seed(5000 + lauf * 101 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, float(a[2])); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
+			while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+			s.eintragen(k.ergebnis()); ges += k.zeit; je[nr] += 1; if k.gegner.tot: nr += 1
+			vers += 1; k.free()
+		print("LEITER ", JSON.stringify({kauf = a[1], koennen = float(a[2]), lauf = lauf, geschafft = nr, zeit = snappedf(ges, 0.1), kaempfe = vers, je = je}))
+	get_tree().quit()
 func _nichtstun() -> void:
 	var k2 := _kampf(BAUTEN.scout, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
@@ -1463,7 +1505,7 @@ func p_zielstick() -> void:
 	for q in [-1.0, 1.0]:
 		_achse(JOY_AXIS_RIGHT_Y, q); await _warte(120); _achse(JOY_AXIS_RIGHT_Y, 0.0); var mit := k.nick; await _warte(2); m.maus = Vector2(0, 4000.0 * q); await _warte(2); sagt("Controller: Blick ganz nach %s so weit wie mit der Maus" % ("oben" if q < 0.0 else "unten"), is_equal_approx(mit, k.nick), "%.2f und %.2f" % [mit, k.nick])
 # Einmal durchs ganze Spiel ohne Maus: Starttafel, Werkstatt, Teil einbauen, Mech drehen, Gegner, Kampf, Pause (ARK-86a); mit --touch per Finger, sonst mit dem Controller
-func _hin(b: Control) -> bool:      # kuerzester Weg mit dem Steuerkreuz zum Knopf suchen, dann wirklich druecken, am Ende A
+func _hin(b: Control, a := true) -> bool:      # kuerzester Weg mit dem Steuerkreuz zum Knopf suchen, dann wirklich druecken, am Ende A
 	var kreuz := {SIDE_RIGHT: JOY_BUTTON_DPAD_RIGHT, SIDE_LEFT: JOY_BUTTON_DPAD_LEFT, SIDE_BOTTOM: JOY_BUTTON_DPAD_DOWN, SIDE_TOP: JOY_BUTTON_DPAD_UP}
 	var druck := func(t: int) -> void: _pad(t, true); await _warte(2); _pad(t, false); await _warte(2)
 	if get_viewport().gui_get_focus_owner() == null: await druck.call(JOY_BUTTON_DPAD_DOWN)
@@ -1478,7 +1520,8 @@ func _hin(b: Control) -> bool:      # kuerzester Weg mit dem Steuerkreuz zum Kno
 	if not weg.has(b): return false
 	for t in weg[b]: await druck.call(t)
 	if get_viewport().gui_get_focus_owner() != b: return false
-	await druck.call(JOY_BUTTON_A); await _warte(2); return true
+	if a: await druck.call(JOY_BUTTON_A); await _warte(2)
+	return true
 func _pad(t: int, an: bool) -> void: var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = t; e.pressed = an; Input.parse_input_event(e)
 func _nimm(text: String) -> bool:
 	for b in get_tree().root.find_children("*", "BaseButton", true, false):
@@ -1486,6 +1529,22 @@ func _nimm(text: String) -> bool:
 			if not m.wirt.Finger(): return await _hin(b)
 			return await _finger_auf(b)
 	return false
+func film(a: PackedStringArray) -> void: var f = load("res://arkade/arkade_mechs/film.gd").new(self); add_child(f); await f.drehen(a)
+# Jeder Knopf in jedem Zustand (MX-W26), siehe knopfprobe.gd
+func _knopfsagt(was: String, tut: Callable) -> void:
+	var k = load("res://arkade/arkade_mechs/knopfprobe.gd").new(self); add_child(k); await k.beginnen(); await tut.call(k); var n := 0
+	for q in k.gedrueckt.values(): n += q
+	sagt("%s, %s: jeder Knopf in jedem Zustand" % [was, k.geraet], k.fehler.is_empty() and n > 0, "%d Drucke %s%s%s" % [n, k.gedrueckt, " Teile " + str(k.klassen) if not k.klassen.is_empty() else "", "" if k.fehler.is_empty() else "\n    " + "\n    ".join(k.fehler.slice(0, 12)) + "\n    zusammen %d" % k.fehler.size()])
+func p_knopfwerkstatt() -> void: var pl: Array = Array(OS.get_environment("PLATZ").split(",")) if OS.has_environment("PLATZ") else Daten.PLAETZE; var bau := OS.get_environment("BAU"); await _knopfsagt("Werkstatt %s, %s" % [bau if bau else "Startmech", "alle Plaetze" if pl.size() == Daten.PLAETZE.size() else ",".join(pl)], func(k): await k.werkstatt(pl, bau))
+func p_knopfarena() -> void: await _knopfsagt("Arena-Tafel und Bestenliste", func(k): await k.arena())
+func p_knopfkaempfe() -> void: await _knopfsagt("Kaempfen und Pause bei jedem Gegner", func(k): await k.kaempfe())
+func p_knopftafeln() -> void: await _knopfsagt("Starttafel, Pause, Ergebnis", func(k): await k.starttafel(); await k.pause(false); await k.pause(true); await k.ergebnis())
+func p_knopfkampf() -> void: await _knopfsagt("Kampf", func(k): await k.kampf())
+func p_knopfende() -> void: await _knopfsagt("", func(k): await k.beenden(OS.has_environment("IMKAMPF")))
+func knopfende(k: Node) -> void: sagt("Spiel beenden %s, %s" % ["im Kampf" if OS.has_environment("IMKAMPF") else "in der Werkstatt", k.geraet], m._endet and k.fehler.is_empty(), str(k.fehler)); print("PRUEFUNG knopfende: %d Fehler" % rot); get_tree().quit(1 if rot else 0)
+func p_knopfgegen() -> void:
+	var k = load("res://arkade/arkade_mechs/knopfprobe.gd").new(self); add_child(k); await k.beginnen()
+	for q in await k.gegenprobe(): sagt("  Gegenprobe %s: %s faellt auf" % [k.geraet, q[0]], q[1], q[2])
 func _dahinter(tafel: Control) -> int:      # von der Auswahl aus erreichbare Knoepfe, die nicht zur Tafel gehoeren
 	var f := get_viewport().gui_get_focus_owner(); var da := {f: 1}; var offen: Array = [f]; var n := 0
 	while not offen.is_empty():

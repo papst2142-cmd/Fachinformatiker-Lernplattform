@@ -160,7 +160,8 @@ func _knopf(t: String, g := 24, gold := false) -> Button:
 	b.mouse_entered.connect(func(): if not b.disabled: klang.spiel("klick", -20.0)); return b
 func _flaeche() -> void:
 	var cl := CanvasLayer.new(); add_child(cl); oben = Control.new(); oben.theme = Stil.thema(); oben.set_anchors_preset(Control.PRESET_FULL_RECT); cl.add_child(oben); oben.gui_input.connect(_maus)
-	var l := PanelContainer.new(); l.position = Vector2(28, 24); l.custom_minimum_size = Vector2(326, 0); oben.add_child(l); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); l.add_child(v); v.add_child(_label("Werkstatt", 36, Stil.C, 3))
+	var l := PanelContainer.new(); l.position = Vector2(28, 24); l.custom_minimum_size = Vector2(326, 0); oben.add_child(l); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); l.add_child(v); var kopf := HBoxContainer.new(); v.add_child(kopf); var titel := _label("Werkstatt", 36, Stil.C, 3); titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL; kopf.add_child(titel)
+	var ps := _knopf("Pause", 21); ps.name = "Pause"; ps.custom_minimum_size = Vector2(92, 50); ps.pressed.connect(func(): klang.spiel("klick", -8.0); pause.emit()); kopf.add_child(ps)      # sonst kaeme man mit dem Finger nicht an Lautstaerke und Beenden
 	for p in Daten.PLAETZE:
 		var b := _knopf("", 24); b.custom_minimum_size = Vector2(290, 66); b.pressed.connect(func(): klang.spiel("klick", -8.0); _platz(p)); v.add_child(b); knoepfe[p] = b
 		var a := _label(Daten.PLATZNAME[p], 19, Stil.M); a.position = Vector2(18, 7); b.add_child(a); var n := _label("", 25, Stil.C, 3); n.position = Vector2(18, 28); n.name = "Teil"; b.add_child(n)
@@ -185,9 +186,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		for r in ["ui_up", "ui_down", "ui_left", "ui_right"]:
 			if e.is_action_pressed(r): (arena_tafel.find_next_valid_focus() if arena_tafel else knoepfe[platz]).grab_focus(); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed(get_parent().aktion("pause")) or e.is_action_pressed("ui_cancel"):
-		if arena_tafel: _arena_zu()
-		else: pause.emit()
-		get_viewport().set_input_as_handled()
+		zurueck(); get_viewport().set_input_as_handled()
+func zurueck() -> void:
+	if arena_tafel: _arena_zu()
+	else: pause.emit()
 func auffrischen() -> void:
 	for p in knoepfe:
 		(knoepfe[p].get_node("Teil") as Label).text = Daten.teil(p, stand.d.bau[p]).n

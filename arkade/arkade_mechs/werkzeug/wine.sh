@@ -13,7 +13,11 @@ pruefe klang      # misst echte Zeit, darum allein
 for q in geister,shader weg,text,abbruch; do
   pruefe $q &
 done; wait
-cat /tmp/wh/p_*.txt | grep -aE "^GUT|^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 3 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
+# Jeden Knopf im fertigen Export druecken (MX-W26): Maus, Controller, Finger, Controller am Tablet; hoechstens so viele nebeneinander wie Rechenkerne
+knopf() { t=""; g=$1; [ $g = finger ] && t=--touch; [ $g = tablet ] && { t=--touch; g=controller; }; timeout 170 $WE GERAET=$g ${3:+PLATZ=$3} /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket $t --mx pruefen $2 > "/tmp/wh/p_knopf_$1_${2%%,*}_${3%%,*}.txt" 2>&1; }; export -f knopf
+for g in maus controller finger tablet; do echo "$g knopftafeln,knopfkampf"; echo "$g knopfarena,knopfkaempfe"; echo "$g knopfwerkstatt rahmen,unten,motor,steuerung,zielhilfe"; echo "$g knopfwerkstatt arm0,arm1,schulter0,schulter1,modul,panzer"; done > /tmp/wh/knopf.txt; echo "maus knopfgegen" >> /tmp/wh/knopf.txt
+xargs -P $(nproc) -L1 bash -c 'knopf $0 $1 $2' < /tmp/wh/knopf.txt
+cat /tmp/wh/p_*.txt | grep -aE "^GUT|^    |^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 20 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
 $WE /usr/lib/wine/wineserver64 -k; $WE /usr/lib/wine/wineserver64 -w      # der Wine-Dienst von oben laeuft ohne Bildschirm, damit faende das Fenster kein Vulkan
 cat > /tmp/wh/s.sh <<'S'
 start(){ $WE DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY /usr/lib/wine/wine64 ArkadeWirt.exe --resolution 1280x720 --position 0,0 --log-file "Z:\\tmp\\wh\\spiel_$1.log" -- --paket paket > /tmp/wh/aus_$1.log 2>&1 & p=$!; for i in $(seq 60); do sleep 1; xdotool search --onlyvisible --name . >/dev/null 2>&1 && break; done; echo "Fenster nach $i s"; sleep ${VOR:-15}; }

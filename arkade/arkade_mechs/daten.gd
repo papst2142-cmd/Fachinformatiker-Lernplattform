@@ -323,13 +323,23 @@ static func kasse(nr: int) -> Array:
 static func leistbar(bau: Dictionary, nr: int) -> bool:
 	var k := kosten(bau); var g := kasse(nr); return k[0] <= g[0] and k[1] <= g[1] and k[2] <= g[2]
 # Bestenliste (MX-W22), alles im echten Spiel gemessen (probe bestbau, kreuz, pruefen liste):
-# GRENZE = kuerzeste Zeit, die ein fehlerfreier Probespieler mit dem schnellsten Bauplan (BESTBAU) braucht. PLATZ1 = derselbe Bauplan mit einem sehr guten Menschen,
-# mindestens 1,25 x GRENZE. Letzter Wert = ganze Leiter mit selbst verdientem Geld und allen Fehlversuchen. Aendern sich Werte der Mechs, wird "pruefen liste" rot.
+# GRENZE = kuerzeste Zeit, die ein fehlerfreier Probespieler mit dem schnellsten Bauplan ueberhaupt (BESTBAU) braucht. Aendern sich Werte der Mechs, wird "pruefen liste" rot.
 const GRENZE := [4.2, 8.6, 20.2, 9.9, 17.6, 25.3, 14.5, 29.1, 18.7, 49.2]
-# Zwickmuehle (Nico, 28.12.2026, MX-W23): Platz 1 = sehr guter Mensch mit einem ueblichen Mech, den man dort zum ersten Mal bezahlen kann (TYPBAU: bestes Viertel von 60 zufaelligen Bauplaenen, probe typbau).
-# Mit einem spaeteren, staerkeren Mech ist man dort also schneller als Platz 1
-const PLATZ1 := [18.4, 37.5, 25.3, 34.6, 31.3, 35.9, 30.4, 36.4, 23.4, 61.5, 640.0]
-const TYPBAU := {1: {arm0 = "", arm1 = "zwilling", modul = "kuehler", motor = "1", panzer = "0", rahmen = "bastion", schulter0 = "kasten9", schulter1 = "moerser", steuerung = "1", unten = "zweibein", zielhilfe = "1"}}
+# PLATZ1 (Nico 28.12.2026, MX-W23 und MX-W25: "Ueberall nach dem Mech", "es soll immer erreichbar sein"): sehr guter Mensch mit einem ueblichen Mech, den man vor diesem Gegner beim ersten Mal
+# bezahlen kann = bestes Viertel aller Siege von 60 bis 150 zufaelligen Bauplaenen (probe typbau). Letzter Wert = ganze Leiter mit selbst verdientem Geld und allen Fehlversuchen, bestes Viertel von
+# 24 Laeufen (probe leiterlauf). TYPBAU = je Arena ein solcher Mech, mit dem Platz 1 im echten Ablauf erreicht wird (pruefen platz1). Mit einem spaeteren, staerkeren Mech ist man schneller als Platz 1.
+const PLATZ1 := [61.6, 37.5, 63.5, 46.6, 49.8, 74.3, 40.4, 67.1, 47.6, 68.8, 717.1]
+const TYPBAU := [
+	{arm0 = "", arm1 = "kanone", modul = "", motor = "1", panzer = "0", rahmen = "scout", schulter0 = "doppel", schulter1 = "", steuerung = "1", unten = "vierbein", zielhilfe = "1"},
+	{arm0 = "", arm1 = "zwilling", modul = "kuehler", motor = "1", panzer = "0", rahmen = "bastion", schulter0 = "kasten9", schulter1 = "moerser", steuerung = "1", unten = "zweibein", zielhilfe = "1"},
+	{arm0 = "", arm1 = "sturm", modul = "platten", motor = "1", panzer = "0", rahmen = "specter", schulter0 = "artillerie", schulter1 = "", steuerung = "3", unten = "zweibein", zielhilfe = "1"},
+	{arm0 = "faust", arm1 = "schiene", modul = "kuehler", motor = "2", panzer = "2", rahmen = "scout", schulter0 = "", schulter1 = "doppel", steuerung = "1", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "schiene", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "0", rahmen = "crusher", schulter0 = "artillerie", schulter1 = "raketen", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "plasma", arm1 = "spritze", modul = "kuehler", motor = "4", panzer = "4", rahmen = "aegis", schulter0 = "doppel", schulter1 = "artillerie", steuerung = "3", unten = "vierbein", zielhilfe = "3"},
+	{arm0 = "klinge", arm1 = "schild", modul = "duese", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "doppel", schulter1 = "doppel", steuerung = "3", unten = "ketten", zielhilfe = "2"},
+	{arm0 = "rotation", arm1 = "sturm", modul = "duese", motor = "3", panzer = "2", rahmen = "atlas", schulter0 = "raketen", schulter1 = "artillerie", steuerung = "3", unten = "ketten", zielhilfe = "2"},
+	{arm0 = "emp", arm1 = "kanone", modul = "kuehler", motor = "4", panzer = "4", rahmen = "bastion", schulter0 = "kasten9", schulter1 = "doppel", steuerung = "3", unten = "zweibein", zielhilfe = "3"},
+	{arm0 = "klinge", arm1 = "sturm", modul = "kuehler", motor = "2", panzer = "4", rahmen = "bastion", schulter0 = "moerser", schulter1 = "doppel", steuerung = "3", unten = "ketten", zielhilfe = "3"}]
 const BESTBAU := [
 	{arm0 = "praezision", arm1 = "schwer", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "raketen", schulter1 = "raketen", steuerung = "3", unten = "ketten", zielhilfe = "3"},
 	{arm0 = "faust", arm1 = "faust", modul = "kuehler", motor = "4", panzer = "4", rahmen = "titan", schulter0 = "doppel", schulter1 = "artillerie", steuerung = "3", unten = "zweibein", zielhilfe = "3"},

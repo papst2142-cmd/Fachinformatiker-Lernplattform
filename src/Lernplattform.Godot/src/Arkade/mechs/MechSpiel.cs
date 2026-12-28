@@ -239,7 +239,8 @@ public sealed partial class MechSpiel : ArkadeSpiel
     public Dictionary Eigen(int nr)
     {
         var l = _besten.Liste(Schluessel(nr), _bestwerte[nr], ArkadeWertung.Zeit);
-        return new Dictionary { ["best"] = l.EigenerBestwert, ["platz"] = l.EigenerBestwert > 0 ? l.PlatzFuer(l.EigenerBestwert) : 0 };
+        var vor = l.Eintraege.Count(e => e.Wert < l.EigenerBestwert);      // PlatzFuer gilt fuer neue Zeiten: die eigene steht schon in der Liste und zaehlte sich selbst mit (Platz 1 hiess dann 2)
+        return new Dictionary { ["best"] = l.EigenerBestwert, ["platz"] = l.EigenerBestwert > 0 && vor < ArkadeBestenliste.Plaetze ? vor + 1 : 0 };
     }
 
     /// <summary>Werte der Liste eines Kampfes (fuer Proben): Sekunden der zehn Plaetze.</summary>

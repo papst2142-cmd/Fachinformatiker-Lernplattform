@@ -1,11 +1,12 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2c (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2d (Windows)
 
 Neu gegenüber Testprogramm 1 (deine Funde und Wünsche)
 - Der Mech dreht sich nicht mehr von selbst, auch wenn der Controller aus ist oder ein anderes Gerät falsche Werte meldet.
 - Die Lichtstrahlen in der Halle haben keinen schwarzen Strich mehr und blenden nicht.
 - Ein leerer Waffenplatz am Arm schwebt nicht mehr, die Halterung sitzt fest.
-- Bestenliste neu: Die Plätze sind aus echten Kämpfen berechnet. Platz 1 ist schwer, aber zu schaffen.
-  Bei der Zwickmühle zählt der Mech, den man dort beim ersten Mal schon bezahlen kann.
+- Bestenliste neu: Alle Plätze sind in echten Kämpfen gemessen, mit Mechs, die man vor der jeweiligen Arena beim ersten Mal
+  schon bezahlen kann. Platz 1 ist schwer, aber in jeder Arena zu schaffen.
+- In der Werkstatt gibt es oben links einen Knopf "Pause" (Lautstärke, Maus und Stick, Spiel beenden).
 - Neue Arena: Tribüne und Tore stehen weiter hinten, hinter einer niedrigen Bande. Dadurch bleibt dein Mech auch mit dem
   Rücken an der Bande und vor einer Säule im Bild.
 - Säulen, die deinen Mech verdecken würden, werden durchsichtig. Schüsse halten sie trotzdem weiter auf.

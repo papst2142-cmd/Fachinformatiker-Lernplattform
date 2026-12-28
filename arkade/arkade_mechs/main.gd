@@ -69,6 +69,9 @@ var _schon := {}
 func _process(_dt: float) -> void: _schon.clear(); _bildschirm()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and kampf and not menue and kampf.phase != "ende" and stand and not probe(): pausieren()
+	elif w == NOTIFICATION_WM_GO_BACK_REQUEST and not menue and hangar: hangar.zurueck()      # Zurueck-Geste am Tablet: wie Esc
+	elif w == NOTIFICATION_WM_GO_BACK_REQUEST and menue and menue.name == "Pause": weiter()
+	elif w == NOTIFICATION_WM_GO_BACK_REQUEST and not menue and kampf and kampf.phase != "ende": pausieren()
 	elif w == NOTIFICATION_WM_CLOSE_REQUEST and stand and not probe(): stand.sichern()      # schliessen macht die Grundlage (GodotEnde)
 # Spiel verlassen (Pause): sichern, Klaenge aus, dann meldet die Grundlage das Ende (die App nimmt das Spiel heraus, GodotEnde beendet sauber)
 var _endet := false
@@ -78,7 +81,8 @@ func beenden() -> void:
 	if stand and not probe(): stand.sichern()
 	klang.aus(); get_tree().paused = false; _maus(false); wirt.Ende(0)
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed(aktion("pause")) and not e.is_echo():
+	if e.is_action_pressed("ui_cancel") and menue and menue.name == "Pause" and not e.is_echo(): weiter(); get_viewport().set_input_as_handled()      # B geht auch hier einen Schritt zurueck
+	elif e.is_action_pressed(aktion("pause")) and not e.is_echo():
 		if menue and menue.name == "Pause": weiter()
 		elif kampf and not menue and kampf.phase != "ende": pausieren()
 		else: return
