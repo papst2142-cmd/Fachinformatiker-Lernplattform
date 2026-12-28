@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
@@ -8,6 +9,9 @@ public sealed partial class Schar : MultiMeshInstance3D
     /// <summary>So viele Stuecke haben gerade Platz.</summary>
     private int _platz;
     private int _zahl;
+    /// <summary>Gehoert diese Schar zu einer <see cref="Gemeinsam">gemeinsamen</see>, landen ihre Stuecke dort und sie selbst zeichnet nichts.</summary>
+    private Schar? _gemeinsam;
+    private int _nummer;
 
     public Schar(Mesh netz, Material stoff, int platz, bool mitForm = false)
     {
@@ -19,11 +23,48 @@ public sealed partial class Schar : MultiMeshInstance3D
         Visible = false;
     }
 
+    /// <summary>
+    /// Mehrere kleine Modelle mit demselben Stoff in EINEM Zeichenaufruf: ein Netz enthaelt alle, UV2.x sagt je Ecke, zu welchem Modell sie gehoert, und das
+    /// Stueck sagt mit INSTANCE_CUSTOM.x, welches es zeigt; der Stoff (Angabe <c>gemeinsam</c>) laesst die anderen verschwinden. Jedes Stueck rechnet die Ecken
+    /// aller Modelle mit, darum nur fuer kleine Netze. Zurueck kommt je Modell eine Schar, die genauso gefuellt wird wie jede andere.
+    /// </summary>
+    public static Schar[] Gemeinsam(Mesh[] netze, ShaderMaterial stoff, int platz)
+    {
+        stoff.SetShaderParameter("gemeinsam", true);
+        var alle = new SurfaceTool();
+        alle.Begin(Mesh.PrimitiveType.Triangles);
+        for (var n = 0; n < netze.Length; n++)
+        {
+            using var teil = new MeshDataTool();
+            teil.CreateFromSurface((ArrayMesh)netze[n], 0);
+            for (var f = 0; f < teil.GetFaceCount(); f++)
+            {
+                for (var e = 0; e < 3; e++)
+                {
+                    var ecke = teil.GetFaceVertex(f, e);
+                    alle.SetNormal(teil.GetVertexNormal(ecke));
+                    alle.SetColor(teil.GetVertexColor(ecke));
+                    alle.SetUV(teil.GetVertexUV(ecke));
+                    alle.SetUV2(new Vector2(n, 0));
+                    alle.AddVertex(teil.GetVertex(ecke));
+                }
+            }
+        }
+        alle.Index();
+        var sammel = new Schar(alle.Commit(), stoff, platz, mitForm: true);
+        return [sammel, .. netze.Select((netz, n) => new Schar(netz, stoff, 0) { _gemeinsam = sammel, _nummer = n })];
+    }
+
     public void Leeren() => _zahl = 0;
 
     /// <summary><paramref name="form"/> kommt im Stoff als INSTANCE_CUSTOM an (nur mit <c>mitForm</c>).</summary>
     public void Dazu(Transform3D ort, Color farbe, Color form = default)
     {
+        if (_gemeinsam is not null)
+        {
+            _gemeinsam.Dazu(ort, farbe, new Color(_nummer, 0, 0, 0));
+            return;
+        }
         if (_zahl == _platz)
         {
             Wachsen();

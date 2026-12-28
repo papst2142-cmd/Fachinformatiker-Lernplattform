@@ -24,6 +24,8 @@ public sealed partial class Meereswelt : Node3D
     private readonly ShaderMaterial _grundStoff;
     /// <summary>Wie <see cref="_stoff"/>, aber bei Nacht nie ganz dunkel: Boot, Stoerer, Bruch und Kisten muessen immer zu erkennen sein.</summary>
     private readonly ShaderMaterial _spielStoff;
+    /// <summary>Wie <see cref="_spielStoff"/>, fuer Modelle, die sich einen Zeichenaufruf teilen.</summary>
+    private readonly ShaderMaterial _gemeinsamStoff;
 
     /// <summary>Eigene Kopie des Spielstoffs fuer den Greifarm: nur dort ist <c>arm_laenge</c> gesetzt (Klaue behaelt ihre Groesse, ARK-48 Punkt 3).</summary>
     private readonly ShaderMaterial _armStoff;
@@ -77,6 +79,7 @@ public sealed partial class Meereswelt : Node3D
         _stoff = Stoff("stoff");
         _spielStoff = Stoff("stoff");
         _armStoff = (ShaderMaterial)_spielStoff.Duplicate();
+        _gemeinsamStoff = (ShaderMaterial)_spielStoff.Duplicate();
         var kabelStoff = Stoff("kabel");
         if (abschnitt.Nacht)
         {
@@ -153,10 +156,11 @@ public sealed partial class Meereswelt : Node3D
         {
             AddChild(_scheinwerfer);
         }
+        GemeinsameScharen();
         foreach (var (name, zahl) in new[]
         {
             // Spielfiguren und Kabelteile, danach Kulisse
-            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("verstaerker", 1),
             ("leuchtqualle", 8), ("ventil", 5), ("bohrer", 4), ("knaeuel", 1), ("greifer", 6), ("klaue", 3),
             ("fels", 70), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 420),
             ("kristall", 110), ("rohr", 14), ("geruest", 8), ("schlot", 10),

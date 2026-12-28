@@ -59,6 +59,27 @@ public sealed partial class Meereswelt
     /// <summary>Wie dicht die Tinte der Krake gerade ist (0 bis 1) und wann zuletzt gerechnet.</summary>
     private float _tinte, _tintenUhr;
 
+    /// <summary>Kleine Modelle mit gleichem Stoff teilen sich je einen Zeichenaufruf; das Netz jeder Gruppe bleibt klein (<see cref="Schar.Gemeinsam"/>).</summary>
+    private void GemeinsameScharen()
+    {
+        Gemeinsam("kleinteile", _gemeinsamStoff, 100, "muffe", "funke");
+        Gemeinsam("kabelteile", _gemeinsamStoff, 20, "bruch", "ring", "kiste");
+        Gemeinsam("waechterteile", _gemeinsamStoff, 12, "w_glied", "w_kern", "riss");
+        if (_abschnitt.Kulisse.Landschaft == "stadt")
+        {
+            Gemeinsam("stadtteile", (ShaderMaterial)KulissenStoff("st_tor").Duplicate(), 60, "st_trommel", "st_treppe", "st_tor", "st_haus");
+        }
+    }
+
+    private void Gemeinsam(string gruppe, ShaderMaterial stoff, int platz, params string[] namen)
+    {
+        var scharen = Schar.Gemeinsam([.. namen.Select(Netz)], stoff, platz);
+        foreach (var (name, schar) in namen.Prepend(gruppe).Zip(scharen))
+        {
+            AddChild(_scharen[name] = schar);
+        }
+    }
+
     private void NeueScharen()
     {
         foreach (var (name, zahl) in NeueFiguren.Concat(NeueKulisse))

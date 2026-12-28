@@ -14,6 +14,9 @@ uniform float fuss = 0.35;
 // wie stark der Ort des Stuecks das Bild verschiebt, damit nicht alle gleich aussehen (0 = es laeuft ueber aneinanderliegende Stuecke durch)
 uniform float streuen = 0.37;
 
+// mehrere Modelle in einem Netz (Schar.Gemeinsam): jedes Stueck zeigt nur das Modell, dessen Nummer es traegt
+uniform bool gemeinsam = false;
+
 varying vec2 lage;
 varying float schatten;
 
@@ -25,6 +28,9 @@ void vertex() {
 	float hoch = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - ort.y;
 	schatten = 1.0 - fuss * (1.0 - smoothstep(0.0, 1.3, hoch));
 	VERTEX.x += sin(TIME * 1.1 + ort.x * 0.7 + ort.z + VERTEX.y * 1.1) * UV.y * 0.22;
+	if (gemeinsam && UV2.x != INSTANCE_CUSTOM.x) {
+		VERTEX = vec3(0.0);
+	}
 	if (!OUTPUT_IS_SRGB) {
 		COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
 	}
