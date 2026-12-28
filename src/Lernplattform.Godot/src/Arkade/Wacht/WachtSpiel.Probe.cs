@@ -37,6 +37,7 @@ public sealed partial class WachtSpiel
     {
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
         if (Angabe("--wacht-netzprobe") is { } netze) { Netzprobe(netze); }
+        if (Angabe("--wacht-speicherprobe") is { } speicher) { Speicherprobe(speicher); }
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
         if (Angabe("--wacht-truheprobe") is { } truhe) { Truheprobe(truhe); }

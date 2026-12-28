@@ -213,9 +213,7 @@ public sealed partial class RpgBuehne : Node3D
             var leuchtet = licht.Contains(teil);
             var wirft = !leuchtet && teil != "gras" && !teil.StartsWith("platte", StringComparison.Ordinal);
             var glatt = teil.StartsWith("mauer", StringComparison.Ordinal) ? Quader(_teile[teil].GetAabb(), teil == "mauer_fenster") : null;
-            var a = _teile[teil].SurfaceGetArrays(0);
-            var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
-            var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
+            var (p, n, f, folge) = RpgFelder.Bauteil(_teile[teil]);
             foreach (var (t, farbe) in l)
             {
                 foreach (var i in folge) { raum.P.Add(t * p[i]); raum.N.Add((t.Basis * n[i]).Normalized()); raum.F.Add(new Color(f[i] * farbe, leuchtet ? 0f : 1f)); }
@@ -267,12 +265,14 @@ public sealed partial class RpgBuehne : Node3D
         var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
         foreach (var m in szene.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
         {
-            for (var i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+            using var netz = m.Mesh;
+            for (var i = 0; i < netz.GetSurfaceCount(); i++)
             {
-                var farbe = m.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D s ? s.AlbedoColor : Colors.White;
-                var a = m.Mesh.SurfaceGetArrays(i);
-                var (ecken, richtungen) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal]);
-                foreach (var k in (int[])a[(int)Mesh.ArrayType.Index]) { p.Add(m.Transform * ecken[k]); n.Add((m.Transform.Basis * richtungen[k]).Normalized()); f.Add(farbe); }
+                using var stoff = netz.SurfaceGetMaterial(i);
+                var farbe = stoff is StandardMaterial3D s ? s.AlbedoColor : Colors.White;
+                using var a = netz.SurfaceGetArrays(i);
+                var (ecken, richtungen) = (RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Normal, v => v.AsVector3Array()));
+                foreach (var k in RpgFelder.Folge(a, ecken.Length)) { p.Add(m.Transform * ecken[k]); n.Add((m.Transform.Basis * richtungen[k]).Normalized()); f.Add(farbe); }
             }
         }
         szene.Free();
@@ -285,25 +285,14 @@ public sealed partial class RpgBuehne : Node3D
         var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
         foreach (var (m, deckung) in new[] { (fest, 1f), (licht, 0f) })
         {
-            var a = m.SurfaceGetArrays(0);
-            var (ecken, richtungen, farben) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
-            var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, ecken.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
+            var (ecken, richtungen, farben, folge) = RpgFelder.Bauteil(m);
             foreach (var i in folge) { p.Add(ecken[i]); n.Add(richtungen[i]); f.Add(new Color(farben[i], deckung)); }
         }
         return Netz(p, n, f);
     }
 
-    private static ArrayMesh Netz(List<Vector3> p, List<Vector3> n, List<Color> f)
-    {
-        var ar = new Godot.Collections.Array();
-        ar.Resize((int)Mesh.ArrayType.Max);
-        ar[(int)Mesh.ArrayType.Vertex] = p.ToArray();
-        ar[(int)Mesh.ArrayType.Normal] = n.ToArray();
-        ar[(int)Mesh.ArrayType.Color] = f.ToArray();
-        var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar);
-        return netz;
-    }
+    private static ArrayMesh Netz(List<Vector3> p, List<Vector3> n, List<Color> f) =>
+        RpgFelder.Netz((Mesh.ArrayType.Vertex, p.ToArray()), (Mesh.ArrayType.Normal, n.ToArray()), (Mesh.ArrayType.Color, f.ToArray()));
 
     /// <summary>Mehrere Formen in einem Netz, die Nummer steht in UV.x (stuecke.gdshader zeigt je Stueck nur eine).</summary>
     private static ArrayMesh Formen(params Mesh[] formen)
@@ -311,20 +300,12 @@ public sealed partial class RpgBuehne : Node3D
         var (p, f, nummer) = (new List<Vector3>(), new List<Color>(), new List<Vector2>());
         for (var k = 0; k < formen.Length; k++)
         {
-            var a = formen[k].SurfaceGetArrays(0);
-            var ecken = (Vector3[])a[(int)Mesh.ArrayType.Vertex];
-            var farben = a[(int)Mesh.ArrayType.Color].VariantType == Variant.Type.Nil ? null : (Color[])a[(int)Mesh.ArrayType.Color];
-            var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, ecken.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
-            foreach (var i in folge) { p.Add(ecken[i]); f.Add(farben?[i] ?? Colors.White); nummer.Add(new Vector2(k, 0)); }
+            using var a = formen[k].SurfaceGetArrays(0);
+            var ecken = RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array());
+            var farben = RpgFelder.Wenn(a, Mesh.ArrayType.Color, v => v.AsColorArray());
+            foreach (var i in RpgFelder.Folge(a, ecken.Length)) { p.Add(ecken[i]); f.Add(farben?[i] ?? Colors.White); nummer.Add(new Vector2(k, 0)); }
         }
-        var ar = new Godot.Collections.Array();
-        ar.Resize((int)Mesh.ArrayType.Max);
-        ar[(int)Mesh.ArrayType.Vertex] = p.ToArray();
-        ar[(int)Mesh.ArrayType.Color] = f.ToArray();
-        ar[(int)Mesh.ArrayType.TexUV] = nummer.ToArray();
-        var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar);
-        return netz;
+        return RpgFelder.Netz((Mesh.ArrayType.Vertex, p.ToArray()), (Mesh.ArrayType.Color, f.ToArray()), (Mesh.ArrayType.TexUV, nummer.ToArray()));
     }
 
     private void Feuer(Vector3 ort)

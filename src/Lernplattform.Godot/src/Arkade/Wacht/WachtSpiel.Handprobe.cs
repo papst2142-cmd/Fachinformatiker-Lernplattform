@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 using Lernplattform.GodotTeil.Arkade.Wacht;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
@@ -78,7 +79,8 @@ public sealed partial class WachtSpiel
     {
         var f = art is { } a ? _bild.BossFigur(a) : _bild.AschlingFigur();
         var (sk, netz) = f.ProbeTeile;
-        return new HandTeile(f, sk, WachtBossGestalt.Koerper.Lesen(netz, sk), ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0)[(int)Mesh.ArrayType.Index].AsInt32Array());
+        using var felder = ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0);
+        return new HandTeile(f, sk, WachtBossGestalt.Koerper.Lesen(netz, sk), RpgFelder.Lesen(felder, Mesh.ArrayType.Index, v => v.AsInt32Array()));
     }
 
     /// <summary>Haende und Fuesse eines Koerpers: Teile (je Knochen die Ecken, an denen er am staerksten zieht), Kanten, Ruhelaengen.</summary>

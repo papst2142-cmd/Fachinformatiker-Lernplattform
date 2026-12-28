@@ -34,12 +34,12 @@ public sealed partial class WachtHeld : Node3D
     private float _huefte, _treffer, _ganzRest, _verdreht, _arm = 1;
 
     /// <summary>
-    /// Trage-Griff der Schwerthand (Weisung ARK-90): so weit ist die Faust nach aussen gedreht und nach vorn gekippt (Bogenmass), im Stehen
-    /// und Gehen haengt die Spitze tiefer als beim Laufen. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
+    /// Trage-Griff der Schwerthand (Weisung ARK-90): so weit ist die Faust nach aussen gedreht (x) und nach vorn gekippt (y, Grad). Im Stehen
+    /// und Gehen haengt die Spitze tiefer als beim Laufen, beim Gehen weiter aussen, damit sie das Schwungbein frei laesst. Ein fester Griff, kein Nachfuehren: der Arm schwingt genau wie in der Bewegung von Quaternius. Vorher stand
     /// die Klinge senkrecht zum Unterarm, und dessen Schwung fuehrt die Faust vor die Brust: so kam sie in den Kopf.
     /// Weit genug nach aussen, dass die Klinge auch im schraegen Blick der Spielkamera nur selten vor dem Kopf liegt.
     /// </summary>
-    private const float GriffAussen = 60 * MathF.PI / 180, GriffTief = 55 * MathF.PI / 180, GriffHoch = 30 * MathF.PI / 180;
+    private static readonly Vector2 GriffSteht = new(60, 55), GriffGeht = new(80, 40), GriffLaeuft = new(60, 30);
 
     /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
     private const float Einblenden = 0.05f;
@@ -93,8 +93,9 @@ public sealed partial class WachtHeld : Node3D
         if (_fuehrung < 1) { KlingeVorbei(_linkerArm, ArmLuft); }
         if (_fuehrung <= 0) { return; }
         // im Handknochen zeigt y zu den Fingern, z zum Daumen (dort sitzt die Klinge), x zum Handruecken
-        var laeuft = Math.Clamp((_lauf.Length() - Gehstelle) / (1 - Gehstelle), 0, 1);
-        var griff = new Quaternion(Vector3.Up, GriffAussen) * new Quaternion(Vector3.Right, -Mathf.Lerp(GriffTief, GriffHoch, laeuft));
+        var tempo = _lauf.Length();
+        var g = tempo < Gehstelle ? GriffSteht.Lerp(GriffGeht, tempo / Gehstelle) : GriffGeht.Lerp(GriffLaeuft, MathF.Min(1, (tempo - Gehstelle) / (1 - Gehstelle)));
+        var griff = new Quaternion(Vector3.Up, Mathf.DegToRad(g.X)) * new Quaternion(Vector3.Right, -Mathf.DegToRad(g.Y));
         _skelett.SetBonePoseRotation(_handRechts, (_skelett.GetBonePoseRotation(_handRechts) * Quaternion.Identity.Slerp(griff, _fuehrung)).Normalized());
         if (_quer <= 0) { return; }
         var hand = _skelett.GetBoneGlobalPose(_handRechts);

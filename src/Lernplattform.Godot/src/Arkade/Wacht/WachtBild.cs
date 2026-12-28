@@ -35,6 +35,7 @@ public sealed partial class WachtBild : Node3D
     private readonly Random _wuerfel = new(5);
     private WachtWelt _welt = null!;
     private RpgBewegungen _bewegungen = null!;
+    private static Mesh? _schwertNetz, _laternenNetz;
     private Mesh _schwert = null!, _laterne = null!;
     private PackedScene _koerper = null!;
     private ShaderMaterial _haut = null!, _halle = null!;
@@ -72,8 +73,9 @@ public sealed partial class WachtBild : Node3D
         foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = n.Mesh; }
         ruine.Free();
         _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(g + "bewegungen.glb"), GD.Load<PackedScene>(g + "wacht/bewegungen2.glb"));
-        _laterne = RpgBuehne.MitLicht(_teile["laterne"], _teile["laterne_licht"]);
-        _schwert = RpgBuehne.InEinem(GD.Load<PackedScene>(g + "schwert.fbx"));
+        // in jedem Raum dieselben: nur einmal bauen
+        _laterne = _laternenNetz ??= RpgBuehne.MitLicht(_teile["laterne"], _teile["laterne_licht"]);
+        _schwert = _schwertNetz ??= RpgBuehne.InEinem(GD.Load<PackedScene>(g + "schwert.fbx"));
         _koerper = GD.Load<PackedScene>(g + "wacht/aschling.glb");
         _haut = new ShaderMaterial { Shader = GD.Load<Shader>(g + "wacht/aschling.gdshader") };
         _haut.SetShaderParameter("bild", MitStufen(GD.Load<Texture2D>(g + "wacht/aschling.png")));

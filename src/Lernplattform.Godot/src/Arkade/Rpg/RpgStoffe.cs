@@ -28,7 +28,8 @@ public static class RpgStoffe
                     : stoff is StandardMaterial3D x ? $"{x.AlbedoTexture?.GetRid()} {x.AlbedoColor} {x.Transparency} {x.CullMode} {x.NormalTexture?.GetRid()} {x.RoughnessTexture?.GetRid()} {x.Roughness} {x.VertexColorUseAsAlbedo}"
                     : stoff.GetRid().ToString();
                 if (!gruppen.TryGetValue((art, bindung), out var g)) { gruppen[(art, bindung)] = g = new Sammlung(stoff, n.Skin, einfach is not null); }
-                g.Dazu(n.Mesh.SurfaceGetArrays(i), einfach);
+                using var felder = n.Mesh.SurfaceGetArrays(i);
+                g.Dazu(felder, einfach);
             }
         }
         return [.. gruppen.Values.Select(g => (g.Bauen(kleidung), g.Klein))];
@@ -56,19 +57,19 @@ public static class RpgStoffe
 
         public void Dazu(Godot.Collections.Array a, StandardMaterial3D? einfach)
         {
-            bool Hat(Mesh.ArrayType art) => a[(int)art].VariantType != Variant.Type.Nil;
-            var (ab, ecken) = (_ecken.Count, (Vector3[])a[(int)Mesh.ArrayType.Vertex]);
+            var ab = _ecken.Count;
+            var ecken = RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array());
             _ecken.AddRange(ecken);
-            _richtungen.AddRange((Vector3[])a[(int)Mesh.ArrayType.Normal]);
-            _bild.AddRange(Hat(Mesh.ArrayType.TexUV) ? (Vector2[])a[(int)Mesh.ArrayType.TexUV] : new Vector2[ecken.Length]);
+            _richtungen.AddRange(RpgFelder.Lesen(a, Mesh.ArrayType.Normal, v => v.AsVector3Array()));
+            _bild.AddRange(RpgFelder.Wenn(a, Mesh.ArrayType.TexUV, v => v.AsVector2Array()) ?? new Vector2[ecken.Length]);
             // ohne eigene Eckenfarbe zaehlt der Stoff unveraendert, das ist Weiss
-            _farben.AddRange(Hat(Mesh.ArrayType.Color) && einfach is not { VertexColorUseAsAlbedo: false } ? (Color[])a[(int)Mesh.ArrayType.Color] : Enumerable.Repeat(Colors.White, ecken.Length));
-            _tangenten.AddRange(Hat(Mesh.ArrayType.Tangent) ? (float[])a[(int)Mesh.ArrayType.Tangent] : Enumerable.Range(0, ecken.Length).SelectMany(_ => new[] { 1f, 0f, 0f, 1f }));
-            var (knochen, gewichte) = ((int[])a[(int)Mesh.ArrayType.Bones], (float[])a[(int)Mesh.ArrayType.Weights]);
+            _farben.AddRange((einfach is { VertexColorUseAsAlbedo: false } ? null : RpgFelder.Wenn(a, Mesh.ArrayType.Color, v => v.AsColorArray())) ?? Enumerable.Repeat(Colors.White, ecken.Length));
+            _tangenten.AddRange(RpgFelder.Wenn(a, Mesh.ArrayType.Tangent, v => v.AsFloat32Array()) ?? Enumerable.Range(0, ecken.Length).SelectMany(_ => new[] { 1f, 0f, 0f, 1f }));
+            var (knochen, gewichte) = (RpgFelder.Lesen(a, Mesh.ArrayType.Bones, v => v.AsInt32Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Weights, v => v.AsFloat32Array()));
             if (knochen.Length != ecken.Length * 4) { throw new InvalidOperationException("Figur mit " + (knochen.Length / ecken.Length) + " Knochen je Ecke"); }
             _knochen.AddRange(knochen);
             _gewichte.AddRange(gewichte);
-            _folge.AddRange((Hat(Mesh.ArrayType.Index) ? (int[])a[(int)Mesh.ArrayType.Index] : Enumerable.Range(0, ecken.Length)).Select(i => i + ab));
+            _folge.AddRange(RpgFelder.Folge(a, ecken.Length).Select(i => i + ab));
             if (einfach is null) { return; }
             var ebene = _bilder.FindIndex(b => b.GetRid() == einfach.AlbedoTexture.GetRid());
             if (ebene < 0) { ebene = _bilder.Count; _bilder.Add(einfach.AlbedoTexture); }
@@ -79,25 +80,19 @@ public static class RpgStoffe
 
         public MeshInstance3D Bauen(Shader kleidung)
         {
-            var a = new Godot.Collections.Array();
-            a.Resize((int)Mesh.ArrayType.Max);
-            a[(int)Mesh.ArrayType.Vertex] = _ecken.ToArray();
-            a[(int)Mesh.ArrayType.Normal] = _richtungen.ToArray();
-            a[(int)Mesh.ArrayType.Tangent] = _tangenten.ToArray();
-            a[(int)Mesh.ArrayType.Color] = _farben.ToArray();
-            a[(int)Mesh.ArrayType.TexUV] = _bild.ToArray();
-            a[(int)Mesh.ArrayType.Bones] = _knochen.ToArray();
-            a[(int)Mesh.ArrayType.Weights] = _gewichte.ToArray();
-            a[(int)Mesh.ArrayType.Index] = _folge.ToArray();
+            List<(Mesh.ArrayType, Variant)> felder =
+            [
+                (Mesh.ArrayType.Vertex, _ecken.ToArray()), (Mesh.ArrayType.Normal, _richtungen.ToArray()), (Mesh.ArrayType.Tangent, _tangenten.ToArray()), (Mesh.ArrayType.Color, _farben.ToArray()),
+                (Mesh.ArrayType.TexUV, _bild.ToArray()), (Mesh.ArrayType.Bones, _knochen.ToArray()), (Mesh.ArrayType.Weights, _gewichte.ToArray()), (Mesh.ArrayType.Index, _folge.ToArray()),
+            ];
             var format = default(Mesh.ArrayFormat);
             if (stapel)
             {
-                a[(int)Mesh.ArrayType.TexUV2] = _ebene.ToArray();
-                a[(int)Mesh.ArrayType.Custom0] = _stofffarbe.ToArray();
+                felder.Add((Mesh.ArrayType.TexUV2, _ebene.ToArray()));
+                felder.Add((Mesh.ArrayType.Custom0, _stofffarbe.ToArray()));
                 format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
             }
-            var m = new ArrayMesh();
-            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, null, null, format);
+            var m = RpgFelder.Netz(format, [.. felder]);
             return new MeshInstance3D { Mesh = m, MaterialOverride = stapel ? Stapel(kleidung) : stoff, Skin = haut, Skeleton = new NodePath(".."), CastShadow = Klein ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On };
         }
 

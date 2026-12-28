@@ -88,11 +88,7 @@ public static class RpgKoerper
         public void Fest(string knochen, Mesh netz, Transform3D lage)
         {
             var k = Knochen(knochen);
-            var ar = netz.SurfaceGetArrays(0);
-            var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-            var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
-            var f = (Color[])ar[(int)Mesh.ArrayType.Color];
-            var idx = ar[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])ar[(int)Mesh.ArrayType.Index];
+            var (p, n, f, idx) = RpgFelder.Bauteil(netz);
             foreach (var i in idx)
             {
                 _p.Add(lage * p[i]); _n.Add((lage.Basis * n[i]).Normalized()); _f.Add(new Color(f[i], 0f));
@@ -101,19 +97,8 @@ public static class RpgKoerper
             }
         }
 
-        public ArrayMesh Fertig()
-        {
-            var ar = new Godot.Collections.Array();
-            ar.Resize((int)Mesh.ArrayType.Max);
-            ar[(int)Mesh.ArrayType.Vertex] = _p.ToArray();
-            ar[(int)Mesh.ArrayType.Normal] = _n.ToArray();
-            ar[(int)Mesh.ArrayType.Color] = _f.ToArray();
-            ar[(int)Mesh.ArrayType.Bones] = _b.ToArray();
-            ar[(int)Mesh.ArrayType.Weights] = _g.ToArray();
-            var m = new ArrayMesh();
-            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar);
-            return m;
-        }
+        public ArrayMesh Fertig() => RpgFelder.Netz((Mesh.ArrayType.Vertex, _p.ToArray()), (Mesh.ArrayType.Normal, _n.ToArray()), (Mesh.ArrayType.Color, _f.ToArray()),
+            (Mesh.ArrayType.Bones, _b.ToArray()), (Mesh.ArrayType.Weights, _g.ToArray()));
     }
 
     /// <summary>Griff des Schwerts (Quaternius, unveraendert, dort 5,5 m lang) in der rechten Hand: Klinge zur Daumenseite, Schneide in Schlagrichtung.</summary>

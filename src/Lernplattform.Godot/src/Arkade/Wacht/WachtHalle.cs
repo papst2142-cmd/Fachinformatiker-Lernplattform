@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 using Lernplattform.GodotTeil.Arkade.Wacht;
 using NVec = System.Numerics.Vector2;
 
@@ -76,7 +77,7 @@ public sealed class WachtNetz
     /// <summary>Fertiges Bauteil (Farbe in den Ecken) dazulegen.</summary>
     public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0, Color? stein = null, Color? farbe = null)
     {
-        var (p, n, f, folge) = WachtFelder.Bauteil(netz);
+        var (p, n, f, folge) = RpgFelder.Bauteil(netz);
         foreach (var i in folge)
         {
             var c = f[i].SrgbToLinear() * hell;
@@ -108,7 +109,8 @@ public sealed class WachtNetz
     {
         // leer (ein Raum ohne Saeulen): Godot lehnt eine Flaeche ohne Ecken ab
         if (_p.Count == 0) { return new ArrayMesh(); }
-        return WachtFelder.Netz(_p.ToArray(), _n.ToArray(), _t.ToArray(), _f.ToArray(), _uv.ToArray(), _ebene.ToArray());
+        return RpgFelder.Netz((Mesh.ArrayType.Vertex, _p.ToArray()), (Mesh.ArrayType.Normal, _n.ToArray()), (Mesh.ArrayType.Tangent, _t.ToArray()),
+            (Mesh.ArrayType.Color, _f.ToArray()), (Mesh.ArrayType.TexUV, _uv.ToArray()), (Mesh.ArrayType.TexUV2, _ebene.ToArray()));
     }
 }
 

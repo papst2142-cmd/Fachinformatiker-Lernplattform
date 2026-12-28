@@ -135,8 +135,8 @@ public sealed class RpgLaternenlage
             var bind = Enumerable.Range(0, n.Skin.GetBindCount()).Select(i => (Knochen: n.Skin.GetBindName(i) is var name && !name.IsEmpty ? sk.FindBone(name) : n.Skin.GetBindBone(i), Lage: n.Skin.GetBindPose(i))).ToArray();
             for (var f = 0; f < n.Mesh.GetSurfaceCount(); f++)
             {
-                var a = n.Mesh.SurfaceGetArrays(f);
-                var (ecken, knochen, gewichte) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (int[])a[(int)Mesh.ArrayType.Bones], (float[])a[(int)Mesh.ArrayType.Weights]);
+                using var a = n.Mesh.SurfaceGetArrays(f);
+                var (ecken, knochen, gewichte) = (RpgFelder.Lesen(a, Mesh.ArrayType.Vertex, v => v.AsVector3Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Bones, v => v.AsInt32Array()), RpgFelder.Lesen(a, Mesh.ArrayType.Weights, v => v.AsFloat32Array()));
                 var je = knochen.Length / ecken.Length;
                 for (var i = 0; i < ecken.Length; i++)
                 {

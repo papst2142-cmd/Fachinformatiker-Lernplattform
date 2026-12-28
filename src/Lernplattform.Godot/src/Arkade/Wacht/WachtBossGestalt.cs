@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 using Lernplattform.GodotTeil.Arkade.Wacht;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
@@ -78,9 +79,9 @@ public static class WachtBossGestalt
         public static Koerper Lesen(MeshInstance3D netz, Skeleton3D sk)
         {
             using var arrays = ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0);
-            var ecken = WachtFelder.Lesen(arrays, Mesh.ArrayType.Vertex, v => v.AsVector3Array());
-            var knochen = WachtFelder.Lesen(arrays, Mesh.ArrayType.Bones, v => v.AsInt32Array());
-            var gewicht = WachtFelder.Lesen(arrays, Mesh.ArrayType.Weights, v => v.AsFloat32Array());
+            var ecken = RpgFelder.Lesen(arrays, Mesh.ArrayType.Vertex, v => v.AsVector3Array());
+            var knochen = RpgFelder.Lesen(arrays, Mesh.ArrayType.Bones, v => v.AsInt32Array());
+            var gewicht = RpgFelder.Lesen(arrays, Mesh.ArrayType.Weights, v => v.AsFloat32Array());
             var je = knochen.Length / ecken.Length;
             var skin = netz.Skin;
             var bind = new Transform3D[sk.GetBoneCount()];
@@ -96,7 +97,7 @@ public static class WachtBossGestalt
             var ruhe = new Transform3D[sk.GetBoneCount()];
             for (var i = 0; i < ruhe.Length; i++) { ruhe[i] = sk.GetBoneGlobalRest(i); }
             var kd = new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Ruhe = [] };
-            var index = WachtFelder.Lesen(arrays, Mesh.ArrayType.Index, v => v.VariantType == Variant.Type.Nil ? null : v.AsInt32Array()) ?? [.. Enumerable.Range(0, ecken.Length)];
+            var index = RpgFelder.Lesen(arrays, Mesh.ArrayType.Index, v => v.VariantType == Variant.Type.Nil ? null : v.AsInt32Array()) ?? [.. Enumerable.Range(0, ecken.Length)];
             return new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Dreiecke = index, Ruhe = [.. Enumerable.Range(0, ecken.Length).Select(i => kd.Bei(i, ruhe))] };
         }
     }
