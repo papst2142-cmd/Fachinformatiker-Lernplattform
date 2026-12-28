@@ -11907,7 +11907,7 @@ Copyright laut Paket: Copyright 2014-2024 SourceGear, LLC
 [SQLitePCLRaw_Apache-2.0.txt: gleicher Text wie bei SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw_Apache-2.0.txt]
 
 ##############################################################################
-Texturen Poly Haven und ambientCG (Stand 02.12.2026), Lizenz CC0-1.0
+Texturen Poly Haven im Spiel Lichtleiter (Stand 28.12.2026), Lizenz CC0-1.0
 
 --- Texturen_PolyHaven_CC0.txt ---
 Quelle: https://polyhaven.com/license (abgerufen 02.12.2026)
@@ -12008,6 +12008,33 @@ Concrete Floor Worn 001 (ph_concrete_floor_worn_001)
   Urheber: Dimitrios Savva, Rico Cilliers
   Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: aa485933c0385d4b5f31d66b93aa1b34c8865afe66b149ae9366b86255ff9596
   SHA-256 Quellbild im Repo Normal-Map (OpenGL): 383943ecabbf473915ed1c34c8994a4a99bd510c3a4db7ab3b65a90a101340a9
+
+Texturen von Poly Haven im Arkade-Spiel Lichtleiter (Paket arkade_lichtleiter, bilder/stoffe.png), abgerufen 28.12.2026:
+
+Rock Pitted Mossy
+  Seite: https://polyhaven.com/a/rock_pitted_mossy
+  Urheber: Dimitrios Savva, Rico Cilliers
+  SHA-256 Original 1K Farbe: afc60b7dee7c161c12a9fb3fffee2c118f1fe47aa1f1e21e4670180bbf29de3c
+
+Rock Face 03
+  Seite: https://polyhaven.com/a/rock_face_03
+  Urheber: Dario Barresi, Rico Cilliers
+  SHA-256 Original 1K Farbe: ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d
+
+Worn Rock Natural 01
+  Seite: https://polyhaven.com/a/worn_rock_natural_01
+  Urheber: Rob Tuytel, Dimitrios Savva
+  SHA-256 Original 1K Farbe: ef6c74732c61974c5df7f0f7185e7d6a97308198bf10aec7a0e95e953a617d9e
+
+Rust Coarse 01
+  Seite: https://polyhaven.com/a/rust_coarse_01
+  Urheber: Dimitrios Savva, Rico Cilliers
+  SHA-256 Original 1K Farbe: 369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4
+
+##############################################################################
+Texturen Poly Haven und ambientCG (Stand 02.12.2026), Lizenz CC0-1.0
+
+[Texturen_PolyHaven_CC0.txt: gleicher Text wie bei Texturen Poly Haven im Spiel Lichtleiter, Texturen_PolyHaven_CC0.txt]
 
 --- Texturen_ambientCG_CC0.txt ---
 Quelle: https://ambientcg.com (Seite jeder Textur, abgerufen 02.12.2026)
