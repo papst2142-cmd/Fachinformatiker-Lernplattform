@@ -48,6 +48,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-fingerprobe") is { } finger) { Fingerprobe(finger); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
         if (Angabe("--wacht-laufprobe") is { } laufen) { Laufprobe(laufen); }
+        if (Angabe("--wacht-spielprobe") is { } spiel) { Spielprobe(spiel); }
         if (Angabe("--wacht-klangprobe") is { } klang) { Klangprobe(klang); }
         if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }

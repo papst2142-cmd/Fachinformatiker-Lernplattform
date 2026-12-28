@@ -45,6 +45,9 @@ public sealed partial class WachtSpiel
             new("lauf_springt", 360, i => Geh(i / 24 * 137, 0), 0),
             new("tempo_wechselt", 480, i => Geh(0, 40 * MathF.Sin(i * 0.02f), i / 40 % 3 * 0.35f + 0.3f), 0),
             new("schlag_dreht_lauf", 420, i => Geh(i / 50 * 90, i * 2.3f) with { Schlag = i % 50 > 30 }, 0),
+            new("schlag_nach_rolle", 776, i => Geh(0, i * 3.1f) with { Ausweichen = i % 97 == 10, Schlag = i % 97 is > 12 and < 60 }, 0),
+            new("schlag_jede_phase", 795, i => Geh(i / 159 * 70, 0) with { Schlag = i % 53 < 10 }, 0),
+            new("hieb_nach_rolle", 150, i => Geh(0, 0) with { Ausweichen = i == 30, Seelenhieb = i is > 40 and < 70 }, 0),
             new("rolle_seitlich", 300, i => Geh(i / 75 * 90, 0) with { Ausweichen = i % 75 == 40 }, 0),
         };
         foreach (var ab in new[] { 0, 30, -30, 55, -55, 90, -90, 135, -135, 180 }) { f.Add(new($"lauf_blick_{ab}", 260, _ => Geh(0, ab), Gerade: true)); }

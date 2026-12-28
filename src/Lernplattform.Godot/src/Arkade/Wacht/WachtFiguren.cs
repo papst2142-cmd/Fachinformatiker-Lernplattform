@@ -40,6 +40,9 @@ public sealed partial class WachtHeld : Node3D
     /// </summary>
     private const float GriffAussen = 40 * MathF.PI / 180, GriffTief = 55 * MathF.PI / 180, GriffHoch = 30 * MathF.PI / 180;
 
+    /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
+    private const float Einblenden = 0.05f;
+
     /// <summary>Stelle des Gehens zwischen Stehen (0) und Joggen (1) in der Mischung.</summary>
     private const float Gehstelle = 0.4f;
 
@@ -79,9 +82,12 @@ public sealed partial class WachtHeld : Node3D
     /// </summary>
     private void KlingeFuehren(float zeit)
     {
-        _fuehrung = Mathf.MoveToward(_fuehrung, _ganzRest > 0 && !_rollt ? 0 : 1, zeit * 10);
+        // ein Schlag blendet in 0,05 s ein, genauso schnell muss die Hand den Trage-Griff loslassen: sonst fuehrt der Schlag die Klinge noch im falschen
+        // Griff, und direkt aus der Rolle heraus ging sie so ein Bild lang durch den Kopf (Fund der Spielprobe, ARK-90)
+        var schlaegt = _ganzRest > 0 && !_rollt;
+        _fuehrung = Mathf.MoveToward(_fuehrung, schlaegt ? 0 : 1, zeit * (schlaegt ? 1 / Einblenden : 10));
         // aus der Rolle heraus dreht die Klinge erst mit dem Aufrichten wieder nach vorn, sonst streift sie das noch gebeugte Knie
-        _quer = _rollt && _ganzRest > 0 ? 1 : Mathf.MoveToward(_quer, 0, zeit * 5);
+        _quer = _rollt && _ganzRest > 0 ? 1 : Mathf.MoveToward(_quer, 0, zeit * (schlaegt ? 1 / Einblenden : 5));
         if (WieTestprogramm6) { return; }
         if (_fuehrung < 1) { KlingeVorbei(_linkerArm, ArmLuft); }
         if (_fuehrung <= 0) { return; }
@@ -180,6 +186,16 @@ public sealed partial class WachtHeld : Node3D
         return (X(_kopf), X(_brust), X(_skelett.FindBone("pelvis")), Mathf.RadToDeg(Richtung(_kopf, _kopfVorn)), Mathf.RadToDeg(Richtung(_brust, _brustVorn)), Mathf.RadToDeg(GlobalRotation.Y));
     }
 
+    /// <summary>Nur zum Messen: Kopf und Brust quer zu einer Richtung am Boden, gemessen neben der Stelle des Helden (Meter).</summary>
+    public (float Kopf, float Brust) Seitlich(Vector3 quer)
+    {
+        float X(int k) => ((_skelett.GlobalTransform * _skelett.GetBoneGlobalPose(k).Origin) - GlobalPosition).Dot(quer.Normalized());
+        return (X(_kopf), X(_brust));
+    }
+
+    /// <summary>Nur zum Messen: wird nach jedem gezeichneten Bild mit Blick, Ort und Zeit dieses Bildes gerufen.</summary>
+    public Action<System.Numerics.Vector2, Vector3, float>? Gezeigt { get; set; }
+
     public static WachtHeld Bauen(Node3D figur, RpgBewegungen bewegungen, Mesh schwert, Mesh laterne, Shader stein, Shader kleidung)
     {
         var h = new WachtHeld { _bewegungen = bewegungen, Name = "Held", Scale = Vector3.One * Groesse };
@@ -234,7 +250,7 @@ public sealed partial class WachtHeld : Node3D
         var hand = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "hand_r") && n != "hand_r");
         // getroffen: der Schwertarm bleibt in seiner Haltung (die Bewegung risse die Klinge durch den Kopf, ARK-81 L3)
         var oben = Gefiltert(new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.15f }, n => Unter(n, "spine_02") && (WieTestprogramm6 || !Unter(n, "clavicle_r")));
-        var ganz = new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.2f };
+        var ganz = new AnimationNodeOneShot { FadeInTime = Einblenden, FadeOutTime = 0.2f };
         var b = new AnimationNodeBlendTree();
         foreach (var (name, knoten) in new (string, AnimationNode)[]
         {
@@ -382,6 +398,7 @@ public sealed partial class WachtHeld : Node3D
         Laterne.Transform = _laternenlage.Haengen(griff, achse, lage, zeit, MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.03f);
         _treffer = Mathf.MoveToward(_treffer, 0, zeit * 5);
         (_blitz.LightEnergy, _blitz.Visible) = (_treffer * 8, _treffer > 0);
+        Gezeigt?.Invoke(hin, ort, zeit);
     }
 
     /// <summary>Knochen nacheinander um die Hochachse drehen, zusammen um <paramref name="winkel"/>.</summary>

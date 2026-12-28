@@ -249,6 +249,7 @@ public static class WachtHalle
             bild.Teil(teile("kerzen"), o);
             bild.Teil(teile("kerzen_licht"), o, 1, 1);
         }
+        WachtBewuchs.Dazu(bild, r);
         return (bild.Fertig(), schatten.Fertig());
     }
 
