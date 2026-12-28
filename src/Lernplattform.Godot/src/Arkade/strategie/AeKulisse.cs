@@ -34,7 +34,25 @@ public sealed class AeKulisse
         }
         """;
 
-    public const string StoffVertex = "lage = CUSTOM0.xy; schicht = int(round(COLOR.a * 32.0));";
+    /// <summary>
+    /// Laub (Schicht 11): jede Blattafel liegt im Modell fast als Punkt und wird hier zur Kamera hin aufgespannt. Fest stehende Tafeln sah man
+    /// von der Seite als lange Striche in der Krone. Die ganzen Zahlen der Bildlage tragen Breite (x, je 2 cm) und Drehung (y, je 0,7);
+    /// Kerne der Kronen haben dort 0 und bleiben, wie sie sind (kulisse_blender.py, „bueschel“).
+    /// </summary>
+    public const string StoffVertex = """
+        lage = CUSTOM0.xy; schicht = int(round(COLOR.a * 32.0));
+        if (schicht == 11) {
+            float breite = floor(lage.x) * 0.02;
+            float dreh = floor(lage.y) * 0.7;
+            lage = fract(lage);
+            vec2 ecke = (lage - 0.5) * breite;
+            ecke = vec2(ecke.x * cos(dreh) - ecke.y * sin(dreh), ecke.x * sin(dreh) + ecke.y * cos(dreh));
+            vec3 zur_kamera = INV_VIEW_MATRIX[0].xyz * ecke.x + INV_VIEW_MATRIX[1].xyz * ecke.y;
+            mat3 m = mat3(MODEL_MATRIX);
+            // zurueck in die Achsen des Modells; Baeume sind nur gleichmaessig vergroessert, die Tafel waechst mit
+            VERTEX += transpose(m) * zur_kamera / length(m[0]);
+        }
+        """;
 
     public const string StoffFragment = """
         vec3 stoff_farbe = vec3(1.0);
@@ -46,11 +64,6 @@ public sealed class AeKulisse
                 vec2 dx = dFdx(lage) * 512.0; vec2 dy = dFdy(lage) * 512.0;
                 float stufe = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
                 float deckung = bild.a * (1.0 + stufe * 0.25);
-                if (schicht == 11) {
-                    // Laubtafeln, die man fast von der Kante sieht, verschwinden: sonst stehen sie als Striche in der Krone
-                    vec3 eben = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-                    deckung *= smoothstep(0.12, 0.42, abs(dot(eben, normalize(VERTEX))));
-                }
                 if (deckung < 0.5) { discard; }
             }
             stoff_farbe = bild.rgb * 2.0;

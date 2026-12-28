@@ -22,12 +22,11 @@ Nach Nicos eigenem Liedtext "Pfade von Aeterna".
 | grafik/stoff_*.png, Lage 6 Schindeln | Poly Haven, "roof_slates_02" (https://polyhaven.com/a/roof_slates_02) | CC0 1.0 |
 | grafik/stoff_*.png, Lage 7 Stroh | Poly Haven, "thatch_roof_angled" (https://polyhaven.com/a/thatch_roof_angled) | CC0 1.0 |
 | grafik/stoff_*.png, Lage 11 Laub | ambientCG, "LeafSet024" (https://ambientcg.com/a/LeafSet024) | CC0 1.0 |
-| grafik/stoff_*.png, Lage 12 Nadelzweige | ambientCG, "LeafSet019" (https://ambientcg.com/a/LeafSet019) | CC0 1.0 |
 
 Zusammengesetzt mit werkzeuge/arkade/aeterna/bilder/kulisse.py. Die drei Dateien *_diff_1k.jpg nutzt das Spiel nicht mehr.
 
 ## Selbst gebaut
-- grafik/stoff_*.png, Lagen 10 Hirnholz, 13 Gras, 14 Blumen sowie grafik/wasser_normal.png: selbst gezeichnet bzw. berechnet (kulisse.py).
+- grafik/stoff_*.png, Lagen 10 Hirnholz, 12 Nadelzweig, 13 Gras, 14 Blumen sowie grafik/wasser_normal.png: selbst gezeichnet bzw. berechnet (kulisse.py).
 - Baeume, Buesche, Felsen, Stumpf, Gras und Blumen: in Blender gebaut (werkzeuge/arkade/aeterna/kulisse_blender.py, Ergebnis kulisse.glb).
 - modelle.res (Leute, Gebaeude, Bruecke, Obelisk, die sechs Wesen): aus Grundformen in GDScript gebaut
   (werkzeuge/arkade/aeterna/: bau.gd und figuren.gd aus Teil B "Die Drachen", modelle_a.gd von Teil A), gebacken mit backen.sh.

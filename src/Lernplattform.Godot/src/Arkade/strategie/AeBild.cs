@@ -109,7 +109,9 @@ public sealed partial class AeBild : Node3D
 
     // Gras und Blumen schrumpfen zur Ferne hin weg
     private static readonly string GrasShader = Bau(AeKulisse.StoffTeil + "void vertex() { " + GebVertex +
-        $" VERTEX *= smoothstep({AeKulisse.Weit}.0, {AeKulisse.Weit - 16}.0, distance(welt, CAMERA_POSITION_WORLD)); }}", GebFragment(""));
+        $" VERTEX *= smoothstep({AeKulisse.Weit}.0, {AeKulisse.Weit - 16}.0, distance(welt, CAMERA_POSITION_WORLD)); }}",
+        // im Lichtkreis derselbe warme Grundton wie im Gelaende, sonst stehen die Halme nachts schwarz auf hellem Boden
+        GebFragment("") + " EMISSION += nacht * e * licht_innen(welt) * vec3(0.10, 0.075, 0.035);");
 
     private static readonly string GeistShader = """
         shader_type spatial;

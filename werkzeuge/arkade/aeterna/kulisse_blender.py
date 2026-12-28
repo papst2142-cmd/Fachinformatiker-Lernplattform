@@ -81,7 +81,8 @@ def ton(c, f):
 
 
 def bueschel(b, mitte, richtung, breite, rng, farbe, krone, hell, schicht=LAUB):
-    """Eine Bildtafel mit Laub, schraeg zur Oberflaeche; die Normalen zeigen von der Kronenmitte weg, so wirkt die Krone rund."""
+    """Eine Bildtafel mit Laub. Im Modell fast ein Punkt; das Spiel spannt sie zur Kamera hin auf (AeKulisse.StoffVertex).
+    Breite und Drehung stehen als ganze Zahlen in der Bildlage. Die Normalen zeigen von der Kronenmitte weg, so wirkt die Krone rund."""
     d = Vector(richtung).normalized()
     q = d.cross(Vector((0, 1, 0)) if abs(d.y) < 0.95 else Vector((1, 0, 0))).normalized()
     h = q.cross(d)
@@ -90,7 +91,9 @@ def bueschel(b, mitte, richtung, breite, rng, farbe, krone, hell, schicht=LAUB):
     e = [mitte + q * (sx * g) + h * (sy * g) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     n = [(p - krone) + Vector((0, 0.35, 0)) for p in e]
     f = [ton(farbe, hell * (0.8 + 0.2 * max(-1, min(1, (p - krone).y)))) for p in e]
-    b.flaeche(e, [(0, 0), (1, 0), (1, 1), (0, 1)], f, n, schicht)
+    k, w = round(breite / 0.02), rng.randrange(9)
+    e = [mitte + (p - mitte) * 0.02 for p in e]
+    b.flaeche(e, [(k + u, w + v) for u, v in ((0.004, 0.004), (0.996, 0.004), (0.996, 0.996), (0.004, 0.996))], f, n, schicht)
 
 
 def kern(b, m, r, farbe, krone, schicht=LAUB):
@@ -110,7 +113,7 @@ def kippen(d, rng):
 
 def laubbaum():
     b, rng = Netz(), random.Random(5)
-    rinde, blatt = (0.40, 0.30, 0.21), (0.27, 0.43, 0.13)
+    rinde, blatt = (0.40, 0.30, 0.21), (0.20, 0.36, 0.12)
     ast(b, (0, -0.15, 0), (0.05, 1.5, 0), 0.23, 0.14, 7, rinde)
     ast(b, (0.03, 1.0, 0), (0.65, 1.95, 0.2), 0.09, 0.05, 4, rinde, breit=0.5)
     ast(b, (0.03, 1.15, 0), (-0.5, 2.0, -0.3), 0.08, 0.05, 4, rinde, breit=0.5)
@@ -255,6 +258,6 @@ grau = (0.52, 0.52, 0.48)
 fels("fels", 3, ((-0.917, -0.574, -0.840), (1.833, 1.647, 1.680)), grau, 70)
 fels("fels_ufer", 11, ((-1.206, -0.612, -0.993), (2.412, 1.874, 1.986)), (0.47, 0.48, 0.44), 64)
 halme("gras", GRAS, 0.85, 0.5, (0.235, 0.33, 0.115), 3, 0.08)
-halme("blumen", BLUMEN, 0.7, 0.55, (0.38, 0.42, 0.24), 2, 0.4)
+halme("blumen", BLUMEN, 0.7, 0.5, (0.36, 0.38, 0.30), 2, 0.75)
 bpy.ops.export_scene.gltf(filepath=sys.argv[sys.argv.index("--") + 1], export_format="GLB", export_yup=True, export_vertex_color="ACTIVE",
                           export_all_vertex_colors=False, export_materials="EXPORT", export_animations=False)

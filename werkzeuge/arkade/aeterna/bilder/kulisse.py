@@ -171,20 +171,35 @@ def ast_laub(rng):
 
 
 def ast_nadel(rng):
-    """Nadelzweig (LeafSet019): Stiel links in der Mitte, Spitze rechts, mit Seitenzweigen."""
+    """Fichtenzweig, selbst gemalt: Stiel links in der Mitte, Spitze rechts, Seitenzweige mit einzelnen Nadeln. Innen dunkel, Triebspitzen hell."""
     B = 2 * G
     bild, neig = Image.new("RGBA", (B, B), (0, 0, 0, 0)), Image.new("RGB", (B, B), (128, 128, 255))
-    l = blaetter("LeafSet019", [(0, 0, 1024, 320), (0, 320, 1024, 660), (0, 660, 1024, 1024)])
-    # die Vorlage zeigt mit der Spitze nach links, darum 180 Grad
-    for k in range(7):
-        x = 0.16 + 0.1 * k
-        lang = B * (0.52 - 0.045 * k)
+    z, zn = ImageDraw.Draw(bild), ImageDraw.Draw(neig)
+
+    def zweig(x, y, w, lang, hell):
+        n = int(lang / 7)
+        for lage in range(2):  # erst die dunklen Nadeln unten, dann die hellen oben
+            for i in range(n):
+                q = i / n
+                px, py = x + np.cos(w) * lang * q, y - np.sin(w) * lang * q
+                for s in (-1, 1):
+                    ab = w + s * np.radians(rng.uniform(30, 62) * (1 - 0.35 * q)) * (1 if lage == 0 else 0.6)
+                    nl = B * rng.uniform(0.045, 0.062) * (1 - 0.45 * q)
+                    ex, ey = px + np.cos(ab) * nl, py - np.sin(ab) * nl
+                    f = hell * (0.55 if lage == 0 else 0.95) * (0.8 + 0.4 * q) * rng.uniform(0.85, 1.15)
+                    dx, dy = np.sin(ab) * 5.5, np.cos(ab) * 5.5
+                    m = ((px + ex) / 2, (py + ey) / 2)
+                    r = [(px, py), (m[0] + dx, m[1] + dy), (ex, ey), (m[0] - dx, m[1] - dy)]
+                    z.polygon(r, fill=tuple(int(min(255, v * f)) for v in (112, 150, 92)) + (255,))
+                    zn.polygon(r, fill=(int(128 + 50 * np.cos(ab)), int(128 + 50 * np.sin(ab)), 235))
+            if lage == 0:
+                z.line([(x, y), (x + np.cos(w) * lang * 0.9, y - np.sin(w) * lang * 0.9)], fill=(84, 62, 44, 255), width=9)
+
+    for k in range(9):
+        t = k / 8
         for s in (-1, 1):
-            w = s * (52 - 3 * k)
-            p = (B * x + np.cos(np.radians(w)) * lang * 0.42, B / 2 - np.sin(np.radians(w)) * lang * 0.42)
-            einsetzen(bild, neig, *l[(k + (s > 0)) % 2 + 1], p, lang, 180 + w, 0.72 + 0.05 * k + rng.uniform(-0.05, 0.05))
-    einsetzen(bild, neig, *l[1], (B * 0.7, B / 2), B * 0.56, 180, 1.12)
-    einsetzen(bild, neig, *l[2], (B * 0.3, B / 2), B * 0.56, 180, 0.95)
+            zweig(B * (0.04 + 0.72 * t), B / 2, s * np.radians(58 - 14 * t), B * (0.50 - 0.27 * t), 0.72 + 0.4 * t + rng.uniform(-0.06, 0.06))
+    zweig(B * 0.01, B / 2, 0.0, B * 0.93, 1.05)
     return bild, neig
 
 
@@ -194,32 +209,33 @@ def halme(rng, blumen):
     bild, neig = Image.new("RGBA", (B, B), (0, 0, 0, 0)), Image.new("RGB", (B, B), (128, 128, 255))
     z, zn = ImageDraw.Draw(bild), ImageDraw.Draw(neig)
     koepfe = []
-    n = 60 if blumen else 95
+    n = 34 if blumen else 95
     for k in range(n):
         t = k / n
         x0 = B * (0.5 + rng.normal(0, 0.1))
         bieg = rng.normal(0, 0.2) + (x0 / B - 0.5) * 1.3
-        h = B * rng.uniform(0.45, 0.93) * (0.72 if blumen else 1) * (1 - 0.45 * min(1, abs(bieg)))
+        h = B * rng.uniform(0.45, 0.93) * (0.6 if blumen else 1) * (1 - 0.45 * min(1, abs(bieg)))
         br = B * rng.uniform(0.007, 0.013)
         m = [(x0 + bieg * B * 0.55 * q ** 1.8, B - h * q) for q in np.linspace(0, 1, 9)]
         ton = rng.uniform(0.75, 1.15) * (0.7 + 0.4 * t)
         for i in range(8):
             q0, q1 = i / 8, (i + 1) / 8
             f = ton * (0.45 + 0.7 * q0)
-            c = tuple(int(min(255, v * f)) for v in (118 + 40 * q0, 150, 62))
+            c = tuple(int(min(255, v * f)) for v in ((70, 96, 40) if blumen else (118 + 40 * q0, 150, 62)))
             b0, b1 = br * (1 - q0 ** 2), br * (1 - q1 ** 2)
             p = [(m[i][0] - b0, m[i][1]), (m[i][0] + b0, m[i][1]), (m[i + 1][0] + b1, m[i + 1][1]), (m[i + 1][0] - b1, m[i + 1][1])]
             z.polygon(p, fill=c + (255,))
             zn.polygon(p, fill=(int(128 + 60 * np.clip(bieg * 2, -1, 1)), 140, 235))
-        if blumen and k % 6 == 0:
-            koepfe.append((x0 + bieg * B * 0.3, B - h * 1.08, x0, k))
+        if blumen and k % 4 == 0:
+            koepfe.append((B * (0.14 + 0.72 * ((k // 4 * 5) % 9) / 8), B * rng.uniform(0.1, 0.42), x0, k))
     for x, y, x0, k in koepfe:
-        z.line([(x0, B), (x, y)], fill=(92, 120, 52, 255), width=8)
-        r = B * rng.uniform(0.034, 0.046)
+        z.line([(x0, B), (x, y)], fill=(70, 96, 40, 255), width=7)
+        r = B * rng.uniform(0.042, 0.056)
+        blatt = ((250, 246, 238), (250, 206, 60), (176, 132, 226))[k // 4 % 3]
         for j in range(9):
             w = j / 9 * 2 * np.pi + k
-            z.ellipse([x + np.cos(w) * r - r * 0.55, y + np.sin(w) * r * 0.8 - r * 0.5, x + np.cos(w) * r + r * 0.55, y + np.sin(w) * r * 0.8 + r * 0.5], fill=(246, 242, 232, 255))
-        z.ellipse([x - r * 0.6, y - r * 0.5, x + r * 0.6, y + r * 0.5], fill=(236, 186, 44, 255))
+            z.ellipse([x + np.cos(w) * r - r * 0.55, y + np.sin(w) * r * 0.8 - r * 0.5, x + np.cos(w) * r + r * 0.55, y + np.sin(w) * r * 0.8 + r * 0.5], fill=blatt + (255,))
+        z.ellipse([x - r * 0.6, y - r * 0.5, x + r * 0.6, y + r * 0.5], fill=(196, 120, 30, 255))
     return bild, neig
 
 
