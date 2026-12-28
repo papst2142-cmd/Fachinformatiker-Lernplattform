@@ -121,6 +121,9 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
             return new WachtEingabe(Zeiger: nah.Ort, Gegner: nah.Nr, Klick: w.Ziel != nah.Nr, Halten: true, Laterne: heilt, Seelenhieb: viele >= 2 && w.Seelenvorrat >= 5,
                 Eisenhaut: nah.Boss && w.Eisen <= 0 && w.Seelenvorrat >= 9);
         }
+        // 2b. der Boss ist in der Luft (dann trifft ihn nichts): im Raum bleiben und abwarten, nie zur Tuer, sonst beginnt der Kampf von vorn
+        // (Fund AR-25: Startzahl 16 ging mitten im Kampf hinaus, der Boss hatte beim Wiederkommen sein volles Leben)
+        if (w.Gegner.Any(g => g.Boss)) { return new WachtEingabe(Zeiger: w.Ort, Klick: w.Gehziel is not null, Laterne: heilt); }
         // 3. Truhen und Tafeln, dann das Wachfeuer, dann die naechste Tuer
         var raum = d.Raeume[raumNr];
         Vector2? ziel = null;
@@ -251,6 +254,22 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
             return beste;
         }
 
+        /// <summary>Wie <see cref="Nah"/>, aber nur Felder, die die letzte Suche vom Ziel aus erreicht hat (<c>_von</c> gesetzt).</summary>
+        private int NahVerbunden(Vector2 p)
+        {
+            var (x, y) = ((int)(p.X / F), (int)(p.Y / F));
+            var (beste, weit) = (-1, float.MaxValue);
+            foreach (var (dx, dy) in Umkreis)
+            {
+                var (a, b) = (x + dx, y + dy);
+                if (a < 0 || b < 0 || a >= _b || b >= _t || _von[(b * _b) + a] < 0) { continue; }
+                var d = Vector2.DistanceSquared(P((b * _b) + a), p);
+                if (d < weit && !_raum.FreieLinie(p, P((b * _b) + a), _r - 0.02f)) { d += 100; }
+                if (d < weit) { (beste, weit) = ((b * _b) + a, d); }
+            }
+            return beste;
+        }
+
         public IReadOnlyList<Vector2> Weg(Vector2 von, Vector2 nach)
         {
             var (s, z) = (Nah(von), Nah(nach));
@@ -269,7 +288,10 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
                     q.Enqueue(n);
                 }
             }
-            if (_von[s] < 0) { return []; }
+            // steht er in einem Spalt, dessen Felder fuer sich liegen (rechnerisch frei, aber schmaler als der Weg-Abstand), beginnt der Weg am naechsten
+            // Feld, das zum Ziel fuehrt, wie Godots Navigation den Anfang auf die naechste Stelle ihres Netzes legt (Fund AR-25: Startzahl 33, Boss 2/10)
+            if (_von[s] < 0) { s = NahVerbunden(von); }
+            if (s < 0) { return []; }
             var roh = new List<Vector2>();
             for (var c = s; c != z; c = _von[c]) { roh.Add(P(c)); }
             // liegt das Ziel jenseits einer Kante, endet der Weg davor (wie Godots Navigation)

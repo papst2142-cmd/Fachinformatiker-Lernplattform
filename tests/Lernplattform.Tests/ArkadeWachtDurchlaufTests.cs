@@ -14,7 +14,10 @@ public sealed class ArkadeWachtDurchlaufTests
 {
     /// <summary>Ganze Durchlaeufe je Test; wer neue Bestwerte schreibt (LERNPLATTFORM_WACHT_BESTWERTE = Zieldatei), wuerfelt 40.</summary>
     private static readonly string? Ziel = Environment.GetEnvironmentVariable("LERNPLATTFORM_WACHT_BESTWERTE");
-    private static readonly int Laeufe = Ziel is { Length: > 0 } ? 40 : 8;
+    private static readonly int Laeufe = Ziel is { Length: > 0 } ? 40 : 10;
+
+    /// <summary>Startzahl je Lauf: im Test 1 bis 8 und dazu 16 und 33, an denen der Probespieler im Boss von Abschnitt 2 haengen blieb (Fund AR-25).</summary>
+    private static int Startzahl(int lauf) => Ziel is { Length: > 0 } || lauf < 8 ? lauf + 1 : lauf == 8 ? 16 : 33;
 
     private static string Datei(string name) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht", "daten", name));
 
@@ -25,10 +28,10 @@ public sealed class ArkadeWachtDurchlaufTests
         var (zeiten, fehler) = (new double[Laeufe, 30], new string[Laeufe]);
         Parallel.For(0, Laeufe, new ParallelOptions { MaxDegreeOfParallelism = 4 }, l =>
         {
-            var s = new WachtDurchspieler(zahlen, bausteine, l + 1);
+            var s = new WachtDurchspieler(zahlen, bausteine, Startzahl(l));
             for (var i = 0; i < 30; i++)
             {
-                if (s.Dungeon(i / 10, (i % 10) + 1) is not { } t) { fehler[l] = $"Startzahl {l + 1}: {s.Woran}"; return; }
+                if (s.Dungeon(i / 10, (i % 10) + 1) is not { } t) { fehler[l] = $"Startzahl {Startzahl(l)}: {s.Woran}"; return; }
                 zeiten[l, i] = t;
             }
         });
