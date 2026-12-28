@@ -70,11 +70,25 @@ internal sealed partial class Station
         "samenspeicher" => (new("c8d8e8"), 6),
         "leitwarte" => (new("3a4258"), 0),
         "rechenkern" => (new("8c98b0"), 4),
+        "a_arm" => (new("a8b0c4"), 0),
+        "a_solar" => (new("9fb4d8"), 0),
+        "a_antenne" => (new("b4b8c4"), 0),
+        "a_kapsel" => (new("b9c4d6"), 0),
+        "a_bahn" => (new("b0a890"), 0),
+        "a_meteor" => (new("a09aa8"), 0),
+        "a_schleuse" or "a_spazier" => (new("bac6da"), 0),
+        "k_bits" => (new("56689a"), 0),
+        "k_kopie" => (new("7a62a4"), 0),
+        "k_strom" => (new("4a7a9c"), 0),
+        "k_mauer" => (new("9a6250"), 0),
+        "k_kopf" => (new("8a9ab8"), 0),
+        "k_schleife" => (new("a89a80"), 0),
+        "k_start" => (new("d2b795"), 3.6f),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
     /// <summary>So weit steht die Kamera weg: in großen Raeumen weiter, damit man sie sieht.</summary>
-    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" or "kapseln" => 30.5f, _ => 27 };
+    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" or "kapseln" => 30.5f, var art when Aussen(art) => 30.5f, _ => 27 };
 
     private Ort OrtBei(float x) => _orte.FirstOrDefault(o => x < o.Bis) ?? _orte[^1];
 
@@ -128,6 +142,11 @@ internal sealed partial class Station
     /// <summary>Rahmen zwischen zwei Orten: Pfosten und Sturz hinter dem Weg, damit man durch eine Tuer in den naechsten Raum kommt.</summary>
     private void Durchgang(Ort links, Ort rechts)
     {
+        if (Aussen(links.Art) && Aussen(rechts.Art))
+        {
+            // draussen gibt es keine Tueren
+            return;
+        }
         var x = rechts.Von;
         Unter(x + 0.1f);
         var unten = Math.Min(links.Boden, rechts.Boden) - 1;
@@ -233,6 +252,12 @@ internal sealed partial class Station
                 break;
             case "aufzugschacht" or "kabelschacht" or "sortieranlage" or "wurzelgrund" or "bewaesserung" or "samenspeicher" or "leitwarte" or "rechenkern":
                 NeuerOrt(o, von, bis);
+                break;
+            case ['a', '_', ..]:
+                AussenOrt(o, von, bis);
+                break;
+            case ['k', '_', ..]:
+                GedankenOrt(o, von, bis);
                 break;
         }
         if (o.Decke > 0)

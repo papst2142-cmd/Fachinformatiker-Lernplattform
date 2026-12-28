@@ -9,6 +9,14 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// </summary>
 internal sealed partial class Figur : Node3D
 {
+    /// <summary>Alles, was das Bild ueber die Figur wissen muss; so kann auch die Sicherungskopie gezeichnet werden, von der die Regeln nur die Spur kennen.</summary>
+    internal readonly record struct Haltung(float Vx, float Vy, int Blick, bool AmBoden, bool Rutscht, bool Stampft, bool Haftet, bool Kopfueber, float Hoehe, int WaffeNr, float SeitSchuss, float Zielhoehe, bool Sichtbar)
+    {
+        public static Haltung Von(Lauf l) => new(l.Vx, l.Vy, l.Blick, l.AmBoden, l.Rutscht, l.Stampft, l.Haftet, l.Kopfueber, l.Hoehe, l.WaffeNr, l.SeitSchuss, l.Zielhoehe(), l.Schutz <= 0 || l.Geschafft || Mathf.PosMod(l.Schutz * 10, 1) > 0.35f);
+
+        public static Haltung Von(Spur s, float hoehe) => new(s.Vx, s.Vy, s.Blick, s.AmBoden, s.Rutscht, false, false, false, hoehe, -1, 100, 0, true);
+    }
+
     private readonly Skeleton3D? _skelett;
     private readonly AnimationPlayer _spieler = new() { CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
     private readonly List<(int Knochen, Quaternion Gerade, Quaternion Hoch)> _ziel = [];
@@ -157,14 +165,23 @@ internal sealed partial class Figur : Node3D
         return t < 0 ? _skelett.GetBoneRest(knochen).Basis.GetRotationQuaternion() : a.RotationTrackInterpolate(t, 0);
     }
 
-    public void Zeigen(Lauf l, Vector3 ort, float dt, bool schiesst)
+    /// <summary>0 = steht auf dem Boden, 1 = kopfueber an der Decke; dazwischen dreht sie sich um ihre Mitte.</summary>
+    public float Gewendet { get; private set; }
+
+    public void Zeigen(Lauf lauf, Vector3 ort, float dt, bool schiesst) => Zeigen(Haltung.Von(lauf), ort, dt, schiesst);
+
+    /// <param name="l">Was die Figur (oder ihre Kopie) gerade tut.</param>
+    /// <param name="ort">Mitte der Unterkante ihres Umrisses, wie die Regeln ihn kennen; kopfueber ist das der Kopf.</param>
+    public void Zeigen(in Haltung l, Vector3 ort, float dt, bool schiesst)
     {
-        Position = ort;
         // wer schießt, steht schon richtig herum: sonst kaeme der Schuss aus dem Ruecken
         _drehung = l.SeitSchuss < Lauf.Dt ? l.Blick : Mathf.MoveToward(_drehung, l.Blick, dt * 14);
         // ein wenig zur Kamera gedreht, damit man Gesicht und Waffe sieht
-        Rotation = new(0, (_drehung * Mathf.Pi / 2) - (0.18f * _drehung), 0);
-        Visible = l.Schutz <= 0 || l.Geschafft || Mathf.PosMod(l.Schutz * 10, 1) > 0.35f;
+        Gewendet = Mathf.MoveToward(Gewendet, l.Kopfueber ? 1 : 0, dt * 5);
+        var wenden = Basis.FromEuler(new(Gewendet * Mathf.Pi, 0, 0));
+        var mitte = new Vector3(0, l.Hoehe / 2, 0);
+        Transform = new(wenden * Basis.FromEuler(new(0, (_drehung * Mathf.Pi / 2) - (0.18f * _drehung), 0)), ort + mitte - (wenden * mitte));
+        Visible = l.Sichtbar;
         if (_skelett is null)
         {
             return;
@@ -185,7 +202,7 @@ internal sealed partial class Figur : Node3D
         }
         else if (!l.AmBoden)
         {
-            Spielen(l.Vy > 2 ? "NinjaJump_Start" : "NinjaJump_Idle", 0.12, 1.4f);
+            Spielen((l.Kopfueber ? -l.Vy : l.Vy) > 2 ? "NinjaJump_Start" : "NinjaJump_Idle", 0.12, 1.4f);
         }
         else if (tempo > 0.6f)
         {
@@ -213,7 +230,7 @@ internal sealed partial class Figur : Node3D
             _zielt = 1;
         }
         // beim Schuss zeigt der Lauf sofort dorthin, wohin geschossen wird
-        var winkel = l.Zielhoehe();
+        var winkel = l.Kopfueber ? -l.Zielhoehe : l.Zielhoehe;
         _hoehe = l.SeitSchuss < Lauf.Dt ? winkel : Mathf.MoveToward(_hoehe, winkel, dt * 16);
         if (_zielt > 0)
         {
@@ -251,7 +268,7 @@ internal sealed partial class Figur : Node3D
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
-        _griff.Transform = new Transform3D(Transform.Basis.Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
+        _griff.Transform = new Transform3D((wenden.Inverse() * Transform.Basis).Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {
             // wer nicht zielt (rutschen, stampfen), traegt die Waffe in der Hand, sonst schwebte sie ueber der liegenden Figur

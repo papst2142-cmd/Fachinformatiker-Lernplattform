@@ -40,7 +40,7 @@ internal sealed partial class Station : Node3D
         _grafik = grafik;
         _weltall = Shader("weltall");
         _weltall.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/weltall.webp"));
-        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
+        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45), Visible = !level.Orte.Any(o => Gedanken(o.Art)) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
         (_boeden, _bewuchs) = (level.Boeden, level.Bewuchs);
@@ -77,6 +77,11 @@ internal sealed partial class Station : Node3D
                 }
                 continue;
             }
+            if (p.Art is "solar" or "dach")
+            {
+                Vordach(p, level);
+                continue;
+            }
             var kern = Unter(p.X).Art == "kern";
             var hinten = kern ? KernHinten : -1.3f;
             Quader(new(p.X - h, p.Y - 0.28f, hinten), new(p.X + h, p.Y, 1.3f), new("55658c"));
@@ -94,6 +99,11 @@ internal sealed partial class Station : Node3D
                 Roehre(new(p.X, (fuss + p.Y - 0.5f) / 2, SaeuleTief), SaeuleDick, p.Y - 0.5f - fuss, false, new("2a3450"));
                 Roehre(new(p.X, fuss + 0.12f, SaeuleTief), SaeuleDick + 0.1f, 0.24f, true, new("55658c"));
                 continue;
+            }
+            if (level.Gegner.Any(g => g.Art == "haftlaeufer" && Math.Abs(g.Y - p.Y) < 0.01f && g.Von >= p.X - h - 0.1f && g.Bis <= p.X + h + 0.1f))
+            {
+                // Magnetschiene, an der die Haftlaeufer kopfueber gehen: ihre Unterkante ist die der Regeln
+                Quader(new(p.X - h + 0.1f, p.Y - Umriss.PlatteUnten, -0.7f), new(p.X + h - 0.1f, p.Y - 0.5f, 0.75f), Gelb.Darkened(0.15f));
             }
             // Traeger nach hinten: eine Platte haengt nicht in der Luft
             foreach (var s in new[] { -1, 1 })
@@ -157,7 +167,7 @@ internal sealed partial class Station : Node3D
             {
                 Fuehrung(b);
             }
-            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : b.Art == "rohr" ? Formen.Rohr(b.Breite) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
+            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : b.Art == "rohr" ? Formen.Rohr(b.Breite) : b.Art == "wagen" ? Formen.Wagen(b.Breite) : b.Art == "paket" ? Formen.Paket(b.Breite, b.Zerfaellt > 0 ? Paketrot : b.Y > OrtBei(b.X).Boden + 3 ? Magenta : Cyan) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
             AddChild(n);
             return (Node3D)n;
         })];
@@ -166,6 +176,7 @@ internal sealed partial class Station : Node3D
         {
             Sperren[i] = Sperre(level.Sperren[i]);
         }
+        Bodenplatten(level);
         Dinge = new Node3D?[level.Dinge.Count];
         foreach (var d in level.Dinge.Where(d => d.Art == "schalter"))
         {
@@ -181,6 +192,11 @@ internal sealed partial class Station : Node3D
         }
         foreach (var l in level.Luefter)
         {
+            if (l.Art == "funk")
+            {
+                Funksender(l);
+                continue;
+            }
             var f = Einzeln("station/Prop_Fan_Small", l.X, l.Y, 0, 0, 1.7f);
             Spielen(f, "Fan_Idle");
             Luefter.Add(f);
@@ -252,9 +268,18 @@ internal sealed partial class Station : Node3D
     private MeshInstance3D? Sperre(Sperre s)
     {
         var (b, h, mitte) = (s.Bis - s.Von, s.Oben - s.Unten, (s.Von + s.Bis) / 2);
+        if (s.Art == "decke")
+        {
+            Kopfdecke(s);
+            return null;
+        }
+        if (s.Art == "feuer")
+        {
+            return Feuertor(s);
+        }
         if (s.Art != "balken")
         {
-            var netz = s.Art is "tor" or "schott" ? Formen.Tor(b, h, s.Art == "tor") : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
+            var netz = s.Art is "tor" or "schott" ? Formen.Tor(b, h, s.Art == "tor") : s.Art == "schleuse" ? Formen.Schleusentor(b, h) : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
             var teil = new MeshInstance3D { Name = "Sperre", Mesh = netz, MaterialOverride = Shader("form"), Position = new(mitte, s.Unten, 0) };
             AddChild(teil);
             return teil;
@@ -292,6 +317,13 @@ internal sealed partial class Station : Node3D
                 return Einzeln("station/Prop_AccessPoint", d.X, d.Y, -1.05f, 0, 1.5f);
             case "ping" or "truhe":
                 return Einzeln("station/Prop_Chest", d.X, d.Y, -0.5f, 0, d.Art == "ping" ? 1 : 1.15f);
+            case "blume":
+                // die Bluete im Blumenkuebel, vor dem Farn
+                Unter(d.X);
+                Roehre(new(d.X, d.Y + 0.35f, -1.7f), 0.36f, 0.7f, true, Rost);
+                Farn(d.X, d.Y + 0.6f, -1.75f, 1);
+                Blume(d.X + 0.1f, d.Y + 0.6f, -1.45f, 1.7f, Rosa);
+                return null;
             // Tablets zeichnet Neustart als je eine Gruppe (Plan JR-16)
             case "waffe":
                 return Einzeln("roboter/" + _waffen[d.Nr], d.X, d.Y + 0.7f, 0, 180, d.Nr == 0 ? 2.2f : 1.7f);
