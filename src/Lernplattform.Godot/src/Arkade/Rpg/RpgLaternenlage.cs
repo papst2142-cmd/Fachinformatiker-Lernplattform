@@ -29,6 +29,9 @@ public sealed class RpgLaternenlage
     private readonly List<Huelle> _huellen = [];
     private float _pendel;
 
+    /// <summary>Wie weit sie gerade zur Seite ausweicht (Grad); nur zum Messen.</summary>
+    public float Pendel => Mathf.RadToDeg(_pendel);
+
     public RpgLaternenlage(Skeleton3D sk)
     {
         _skelett = sk;

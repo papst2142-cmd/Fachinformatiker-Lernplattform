@@ -45,6 +45,16 @@ public sealed class RpgBewegungen : IDisposable
                 if (knochen is "root" or "Armature" || a.TrackGetType(i) == Animation.TrackType.Scale3D) { a.RemoveTrack(i); continue; }
                 a.TrackSetPath(i, SkelettName + ":" + knochen);
             }
+            // Godot laesst beim Einlesen Drehungen weg, die der Ruhelage dieser Datei gleichen; eine Figur mit eigener Ruhelage stuende dort sonst anders als
+            // in der Bewegung (Ruecken, ARK-90)
+            foreach (var k in ((Node3D)quelle.FindChild("root", true, false)).FindChildren("*", "Node3D", true, false).OfType<Node3D>())
+            {
+                NodePath weg = SkelettName + ":" + k.Name;
+                if (a.FindTrack(weg, Animation.TrackType.Rotation3D) >= 0) { continue; }
+                var neu = a.AddTrack(Animation.TrackType.Rotation3D);
+                a.TrackSetPath(neu, weg);
+                a.RotationTrackInsertKey(neu, 0, k.Quaternion);
+            }
             // Godot nimmt beim Einlesen das "_Loop" aus dem Namen
             if (Array.Exists(Schleifen, s => name.ToString().StartsWith(s, StringComparison.Ordinal))) { a.LoopMode = Animation.LoopModeEnum.Linear; }
             Alle.AddAnimation(name, a);
@@ -72,28 +82,6 @@ public sealed class RpgBewegungen : IDisposable
         oben = a.AddTrack(Animation.TrackType.Rotation3D);
         a.TrackSetPath(oben, SkelettName + ":spine_02");
         foreach (var (t, q) in werte) { a.RotationTrackInsertKey(oben, t, q); }
-    }
-
-    /// <summary>
-    /// Eine ruhigere Fassung einer Schleife (Weisung ARK-81 L3): die Drehungen von <paramref name="knochen"/> behalten ihre mittlere Haltung, schwingen aber
-    /// nur mit <paramref name="anteil"/> ihrer Weite. Beine, Huefte und Takt bleiben. Rueckgabe: Name der neuen Bewegung, einmal gebaut.
-    /// </summary>
-    public string Ruhig(string name, IReadOnlyCollection<string> knochen, float anteil)
-    {
-        var neu = name + "_ruhig";
-        if (Alle.HasAnimation(neu)) { return neu; }
-        var a = (Animation)Alle.GetAnimation(Da(name)).Duplicate();
-        for (var i = 0; i < a.GetTrackCount(); i++)
-        {
-            if (a.TrackGetType(i) != Animation.TrackType.Rotation3D || !knochen.Contains(a.TrackGetPath(i).ToString().Split(':')[^1])) { continue; }
-            var werte = Enumerable.Range(0, a.TrackGetKeyCount(i)).Select(k => (Quaternion)a.TrackGetKeyValue(i, k)).ToArray();
-            // Mittel naher Drehungen: gleiches Vorzeichen, addieren, normieren
-            var summe = werte.Aggregate(new Vector4(), (m, q) => (q.Dot(werte[0]) < 0 ? -1 : 1) * new Vector4(q.X, q.Y, q.Z, q.W) + m).Normalized();
-            var mitte = new Quaternion(summe.X, summe.Y, summe.Z, summe.W).Normalized();
-            for (var k = 0; k < werte.Length; k++) { a.TrackSetKeyValue(i, k, mitte.Slerp(werte[k], anteil)); }
-        }
-        Alle.AddAnimation(neu, a);
-        return neu;
     }
 
     private AnimationLibrary? _gestreckt;
