@@ -51,7 +51,7 @@ public static class WachtKulisse
     /// <summary>Bild, das es nur in einem Abschnitt gibt (k_ Kloster, g_ Gruft, s_ Glutschlund).</summary>
     public static Stueck Bild(string name) => Alle[(name, "kgs".IndexOf(name[0]))];
 
-    /// <summary>Bild, das es je Abschnitt gibt: Gang und Haufen.</summary>
+    /// <summary>Bild, das es je Abschnitt gibt: Gang, Haufen an der Mauer und Schutt mitten im Raum.</summary>
     public static Stueck Bild(string art, int abschnitt) => Alle[("kgs"[abschnitt] + "_" + art, abschnitt)];
 
     /// <summary>
@@ -101,6 +101,20 @@ public static class WachtKulisse
         n.Bild(s, links + (Vector3.Up * 0.004f), laengs * (s.Breit * mass), hoch * (s.Hoch * mass), vorn);
     }
 
+    /// <summary>
+    /// Haufen mitten im Raum: quer zur Kamera aufgenommen, gelegt auf eine flache Schraege von seiner vorderen Kante zum hinteren Rand. Wer darin steht,
+    /// verschwindet nur bis zum Knoechel, wer davor steht, verdeckt ihn.
+    /// </summary>
+    private static void Liegend(WachtNetz n, Stueck s, Vector3 o, float mass, bool gespiegelt)
+    {
+        const float Tief = 0.92f, Berg = 0.28f;
+        var vorn = new Vector3(1, 0, 1).Normalized();
+        var laengs = new Vector3(1, 0, -1).Normalized() * (gespiegelt ? -1 : 1);
+        var weg = Tief / Berg / (MathF.Cos(Neigung) + (Tief / Berg * MathF.Sin(Neigung)));
+        var hoch = (Vector3.Up * (1 - (weg * MathF.Sin(Neigung)))) - (vorn * (weg * MathF.Cos(Neigung)));
+        n.Bild(s, o - (laengs * (s.Breit / 2 * mass)) + (vorn * (Tief / 2 * mass)) + (Vector3.Up * 0.004f), laengs * (s.Breit * mass), hoch * (s.Hoch * mass), vorn);
+    }
+
     /// <summary>Stehendes Bild (Gras, Farn) mit dem Fuss der Pflanze bei <paramref name="o"/>, wahlweise gespiegelt wie an der Westwand.</summary>
     public static void Stehend(WachtNetz n, Stueck s, Vector3 o, float mass, bool gespiegelt)
     {
@@ -109,7 +123,7 @@ public static class WachtKulisse
         n.Bild(s, o - (laengs * (0.28f * mass)) + (vorn * (0.13f * mass)), laengs * (s.Breit * mass), Vector3.Up * (s.Hoch * mass), vorn);
     }
 
-    /// <summary>Bilder auf den Seiten von Sarg, Regal, Altar und Truhe; der Kasten darunter bleibt (Schatten, Kanten).</summary>
+    /// <summary>Bilder auf den Seiten von Sarg, Grab, Regal, Altar und Truhe, dazu der Schutt; der Kasten darunter bleibt (Schatten, Kanten).</summary>
     public static void Ding(WachtNetz n, WachtRaum.Ding d, float hoehe, int abschnitt)
     {
         if (Aus) { return; }
@@ -145,6 +159,16 @@ public static class WachtKulisse
                     Seite(S("altarseite"), Vector3.Back * s, 0.5f, 1.5f, 0, 0.9f);
                     Seite(S("altarseite").Teil(0.03f, 0.655f, 0, 1), Vector3.Right * s, 0.75f, 1.0f, 0, 0.9f);
                 }
+                break;
+            case "grab_a":
+                // Platte vor dem Stein, dann die Vorderseite des Steins in seiner schiefen Lage
+                var grab = new Transform3D(dreh, o);
+                n.Bild(S("grabplatte").Teil(0.03f, 0.97f, 0.03f, 0.97f), grab * new Vector3(-0.435f, WachtHalle.GrabPlatte + 0.004f, 0.675f), dreh * Vector3.Right * 0.87f, dreh * Vector3.Forward * 0.9f, Vector3.Up);
+                var stein = WachtHalle.Grabstein(grab);
+                n.Bild(S("grabstein"), stein * new Vector3(-WachtHalle.SteinHalb, 0, WachtHalle.SteinDick + 0.004f), stein.Basis * Vector3.Right * (WachtHalle.SteinHalb * 2), stein.Basis * Vector3.Up * (WachtHalle.SteinGerade + WachtHalle.SteinHalb), stein.Basis * Vector3.Back);
+                break;
+            case "schutt":
+                Liegend(n, Bild("schutt", abschnitt), o, 1.05f, ((int)(d.Ort[0] + (d.Ort[1] * 3)) & 2) == 0);
                 break;
             case "truhe":
                 Oben(S("truhe_oben").Teil(0.05f, 0.95f, 0.05f, 0.95f), 0.55f, 0.88f, 0.60f);

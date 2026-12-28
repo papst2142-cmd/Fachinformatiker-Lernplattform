@@ -290,6 +290,49 @@ public static class WachtHalle
         return (bild.Fertig(), schatten.Fertig());
     }
 
+    /// <summary>Lage des Grabsteins auf seiner Platte: leicht nach hinten und zur Seite gesunken, wie es alte Steine tun.</summary>
+    public static Transform3D Grabstein(Transform3D grab) => grab * new Transform3D(new Basis(Vector3.Back, 0.03f) * new Basis(Vector3.Right, -0.05f), new Vector3(0, GrabPlatte, -0.36f));
+
+    /// <summary>Masse des Grabs: Hoehe der Platte, halbe Breite des Steins, Hoehe bis zum Bogen, halbe Dicke (Bild d_grabstein in kulisse_stuecke.py).</summary>
+    public const float GrabPlatte = 0.16f, SteinHalb = 0.36f, SteinGerade = 0.765f, SteinDick = 0.12f;
+
+    /// <summary>Grab aus Rahmenstein: Platte mit gebrochener Kante, darauf der Stein mit rundem Kopf. Vorderseite und Platte bekommen ihr Bild von <see cref="WachtKulisse.Ding"/>.</summary>
+    private static void Grab(WachtNetz n, Transform3D lage)
+    {
+        var (weiss, matt, rueck) = (new Color(1, 1, 1, 0), new Color(0.75f, 0.75f, 0.75f, 0), new Color(1.5f, 1.5f, 1.5f, 0));
+        void V(Transform3D l, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 r, Color f) => n.Viereck(l * a, l * b, l * c, l * d, (l.Basis * r).Normalized(), WachtNetz.Rahmen, f);
+        const float K = 0.03f, Y = GrabPlatte;
+        Vector3[] unten = [new(-0.465f, 0, 0.705f), new(0.465f, 0, 0.705f), new(0.465f, 0, -0.505f), new(-0.465f, 0, -0.505f)];
+        Vector3[] oben = [new(-0.465f + K, Y, 0.705f - K), new(0.465f - K, Y, 0.705f - K), new(0.465f - K, Y, -0.505f + K), new(-0.465f + K, Y, -0.505f + K)];
+        V(lage, oben[0], oben[1], oben[2], oben[3], Vector3.Up, weiss);
+        for (var i = 0; i < 4; i++)
+        {
+            var (a, b) = (unten[i], unten[(i + 1) % 4]);
+            var aus = (b - a).Cross(Vector3.Down).Normalized() * -1;
+            if (aus.Dot(a + b - new Vector3(0, 0, 0.2f)) < 0) { aus = -aus; }
+            var auf = Vector3.Up * (Y - K);
+            V(lage, a, b, b + auf, a + auf, aus, matt);
+            V(lage, a + auf, b + auf, oben[(i + 1) % 4], oben[i], aus + Vector3.Up, weiss);
+        }
+        const int Teile = 8;
+        var stein = Grabstein(lage);
+        var um = new List<Vector2> { new(-SteinHalb, 0) };
+        for (var i = 0; i <= Teile; i++) { var w = MathF.PI * (1 - ((float)i / Teile)); um.Add(new Vector2(MathF.Cos(w) * SteinHalb, SteinGerade + (MathF.Sin(w) * SteinHalb))); }
+        um.Add(new Vector2(SteinHalb, 0));
+        Vector3 P(int i, float t) => stein * new Vector3(um[i].X, um[i].Y, t);
+        var vorn = (stein.Basis * Vector3.Back).Normalized();
+        for (var i = 1; i + 1 < um.Count; i++)
+        {
+            n.Dreieck(P(0, SteinDick), P(i, SteinDick), P(i + 1, SteinDick), vorn, WachtNetz.Rahmen, weiss, weiss, weiss);
+            n.Dreieck(P(0, -SteinDick), P(i, -SteinDick), P(i + 1, -SteinDick), -vorn, WachtNetz.Rahmen, rueck, rueck, rueck);
+        }
+        for (var i = 0; i + 1 < um.Count; i++)
+        {
+            var d = um[i + 1] - um[i];
+            V(stein, new(um[i].X, um[i].Y, SteinDick), new(um[i + 1].X, um[i + 1].Y, SteinDick), new(um[i + 1].X, um[i + 1].Y, -SteinDick), new(um[i].X, um[i].Y, -SteinDick), new Vector3(-d.Y, d.X, 0), weiss);
+        }
+    }
+
     /// <summary>Hohe Mauer ueber zusammenhaengende Zellen (<paramref name="zellen"/> aufsteigend); jede Tuer darin wird ein Bogen in den dunklen Gang.</summary>
     private static void MauerLauf(WachtNetz n, bool bild, List<int> zellen, Func<int, bool> tuer, Func<float, float, WachtRaum.Bogen[], Func<float, float, float, Vector3>> ort, int zufall, int abschnitt)
     {
@@ -353,6 +396,12 @@ public static class WachtHalle
                 Kasten(new(-0.42f, 0, -0.28f), new(0.42f, 0.42f, 0.28f), new Color("6b4424"));
                 Kasten(new(-0.36f, 0.30f, -0.22f), new(0.36f, 0.43f, 0.22f), new Color("1c120a"));
                 Kasten(new(-0.44f, 0.42f, -0.40f), new(0.44f, 0.98f, -0.28f), new Color("7a5230"));
+                break;
+            case "grab_a" when !WachtKulisse.Aus:
+                Grab(n, lage);
+                break;
+            case "schutt" when !WachtKulisse.Aus:
+                // das Bild legt WachtKulisse; ein Koerper fuer den Schatten laege ueber dem Bild und machte es selbst dunkel
                 break;
             case "wachfeuer":
                 // Wachfeuer: den Steinring zeichnet das Modell aus Poly Haven (WachtBild, CC0), hier Asche, runde Scheite mit Rinde und gluehende

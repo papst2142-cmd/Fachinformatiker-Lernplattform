@@ -123,9 +123,11 @@ def matt(m, farbe, grau, gamma):
 
 # ---------- Aufnahme ----------
 
-def aufnehmen(name, breit, hoch, schraeg=True, tiefenschwarz=None, fein=FEIN, oben=False):
-    """Rechteck u 0..breit, v 0..hoch in der Ebene t = 0. Schreibt <name>.npz: farbe (Lichtwerte), deckung, richtung (u, v, t), glut."""
+def aufnehmen(name, breit, hoch, schraeg=True, tiefenschwarz=None, fein=FEIN, frei=False):
+    """Rechteck u 0..breit, v 0..hoch in der Ebene t = 0. Schreibt <name>.npz: farbe (Lichtwerte), deckung, richtung (u, v, t), glut.
+    frei: ein Stueck mitten im Raum; seine Ebene steht quer zur Kamera (u = im Bild nach rechts), sonst laegen Nord- und Westwand schraeg dazu."""
     zur, rechts, auf = (ZUR, RECHTS, HOCH) if schraeg else (np.array([0, 0, 1.]), np.array([1., 0, 0]), np.array([0, 1., 0]))
+    if frei: zur, rechts, auf = np.array([0, math.sin(NEIGUNG), math.cos(NEIGUNG)]), np.array([1., 0, 0]), np.array([0, math.cos(NEIGUNG), -math.sin(NEIGUNG)])
     bw = lambda a: Vector((a[0], -a[2], a[1]))
     mitte = np.array([breit / 2, hoch / 2, 0])
     ecken = [np.array([u, v, 0.]) - mitte for u in (0, breit) for v in (0, hoch)]
@@ -205,8 +207,8 @@ def nische(u0, v0, breit, hoch, tief, m_rahmen, m_innen, dick=.15, vor=.08):
     steinbogen(p, u0, v0, dick, vor, -.01, m_rahmen)
     kasten((u0 - breit / 2 - dick - .06, v0 - .14, -.05), (u0 + breit / 2 + dick + .06, v0, vor + .07), m_rahmen, .02)
 
-def brocken(o, halb, m, g):
-    k = kasten(tuple(a - b for a, b in zip(o, halb)), tuple(a + b for a, b in zip(o, halb)), m, .02, schief=.28, g=g)
+def brocken(o, halb, m, g, fase=.02):
+    k = kasten(tuple(a - b for a, b in zip(o, halb)), tuple(a + b for a, b in zip(o, halb)), m, fase, schief=.28, g=g)
     k.rotation_euler = (g.uniform(-.5, .5), g.uniform(-.5, .5), g.uniform(0, 6)); return k
 
 def haufen(breit, tief, hoch, m, g, zahl=60):

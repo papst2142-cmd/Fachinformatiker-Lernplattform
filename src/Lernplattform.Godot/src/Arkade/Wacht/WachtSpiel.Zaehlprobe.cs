@@ -10,8 +10,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
 /// <summary>
 /// Zaehlprobe <c>--wacht-zaehlprobe datei --wacht-knopfgeraet maus|controller|finger</c>: was das GANZE Bild kostet, also die Halle mit allen Figuren und
-/// Schatten und dazu Leiste, Ortstafel, Karte, Zahlen, Tafeln, Zeiger und Bildschirmknoepfe. Die <see cref="Raumprobe"/> zaehlte bis Meldung AR-28 nur die
-/// Halle. Mit <c>--wacht-zaehlbilder ordner</c> je Zeile ein Bild.
+/// Schatten und dazu Leiste, Ortstafel, Karte, Zahlen, Tafeln, Zeiger und Bildschirmknoepfe. Dieselbe Zaehlung in jedem Raum macht die
+/// <see cref="Raumprobe"/>. Mit <c>--wacht-zaehlbilder ordner</c> je Zeile ein Bild.
 /// </summary>
 public sealed partial class WachtSpiel
 {
@@ -30,6 +30,20 @@ public sealed partial class WachtSpiel
             flach += Info(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.PrimitivesInFrame);
         }
         return (welt, flaeche, dreiecke, flach);
+    }
+
+    /// <summary>Die Anzeige ueber dem Kampf mit allem, was gleichzeitig zu sehen sein kann.</summary>
+    private void Anzeigen(bool titel, bool zahlen, bool karte, bool balken)
+    {
+        for (var i = 0; i < (titel ? 0 : 5); i++) { _anzeige.Zeigen(1); }
+        if (titel) { _anzeige.Titel(); _anzeige.Zeigen(0.8f); }
+        if (zahlen) { foreach (var g in _welt.Gegner) { _anzeige.Ereignis(new WachtEreignis(WachtArt.Treffer, g.Ort, 12)); } }
+        _anzeige.Karte = karte;
+        _laeuft = false;
+        (_sticks.An, _knoepfe.An) = (Finger, Finger);
+        _anzeige.KarteMitte = Finger;
+        _anzeige.Gegner = balken && _welt.Gegner.Count > 0 ? _welt.Gegner[0].Nr : 0;
+        _anzeige.QueueRedraw();
     }
 
     private async void Zaehlprobe(string datei, string? bilder)
@@ -69,15 +83,7 @@ public sealed partial class WachtSpiel
                 BildNeu();
                 _anzeige.Runde(_welt);
                 LageZeigen();
-                for (var i = 0; i < (titel ? 0 : 5); i++) { _anzeige.Zeigen(1); }
-                if (titel) { _anzeige.Titel(); _anzeige.Zeigen(0.8f); }
-                if (zahlen) { foreach (var g in _welt.Gegner) { _anzeige.Ereignis(new WachtEreignis(WachtArt.Treffer, g.Ort, 12)); } }
-                _anzeige.Karte = karte;
-                _laeuft = false;
-                (_sticks.An, _knoepfe.An) = (Finger, Finger);
-                _anzeige.KarteMitte = Finger;
-                _anzeige.Gegner = balken ? _welt.Gegner[0].Nr : 0;
-                _anzeige.QueueRedraw();
+                Anzeigen(titel, zahlen, karte, balken);
             }
             async Task Lage(string name, bool titel, bool zahlen, bool karte, bool balken)
             {

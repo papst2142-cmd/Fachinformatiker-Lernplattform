@@ -122,12 +122,13 @@ public sealed partial class WachtSpiel
     /// Raumprobe (Nicos Grenze 125 000 / 32, Weisung ARK-77): geht durch alle Raeume einiger Dungeons, betritt jeden durch jede Tuer, und schreibt je Lage die
     /// vorhergesagten Kosten der Bausteine neben die gemessenen (sichtbar + Schatten, hoechster Wert ueber 12 Bilder). Mit
     /// <c>--wacht-raumbilder ordner</c> je Lage ein Bild. Nach den Tueren kommen zwei Kaempfe: alle Gegner des Raums dicht um den Helden, einmal in der Mitte und
-    /// einmal neben einer Saeule (dort zeichnet das Licht der Laterne die meisten Schatten). Danach beendet sich das Spiel.
+    /// einmal neben einer Saeule (dort zeichnet das Licht der Laterne die meisten Schatten). Die Spalten ganz_ zaehlen das ganze Bild mit Leiste, Karte, Titel,
+    /// Zahlen und Bildschirmknoepfen (<c>--touch</c>), tafel die Halle samt offener Tasche wie gleich nach einer neuen Fenstergroesse. Danach beendet sich das Spiel.
     /// </summary>
     private async void Raumprobe(string datei, string? bilder)
     {
         using var aus = new StreamWriter(datei) { AutoFlush = true };
-        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
+        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner;ganz_welt;ganz_flaeche;ganz;ganz_dreiecke;tafel");
         _tafel.Schliessen();
         // die Bilder der Figurwahl gibt es im Spiel nur, solange die Wahl offen ist
         foreach (var v in _vorschau) { v.Bild.QueueFree(); }
@@ -159,8 +160,25 @@ public sealed partial class WachtSpiel
                     BildNeu();
                     _anzeige.Runde(_welt);
                     LageZeigen();
-                    var (a, p, sa, sp) = await Last();
-                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{(t < plan.Tueren.Count ? $"{t}" : t == plan.Tueren.Count ? "kampf_mitte" : "kampf_saeule")};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
+                    for (var q = 0; q < _dungeon.Raeume.Count; q++) { _besucht.Add(q); }
+                    if (bilder is null) { Anzeigen(true, true, true, true); }
+                    _zaehlt = true;
+                    var (a, p, sa, sp, ganz) = await Last();
+                    _zaehlt = false;
+                    // neue Fenstergroesse bei offener Tasche: Halle und Tafel einige Bilder lang zusammen
+                    var tafel = 0;
+                    if (t >= plan.Tueren.Count && bilder is null)
+                    {
+                        _laeuft = true;
+                        Tasche(true);
+                        _hallenbilder = 100;
+                        var (_, _, _, _, z) = await Last();
+                        tafel = z.Welt + z.Flaeche;
+                        _hallenbilder = 0;
+                        _tafel.Schliessen();
+                        (_inTasche, _laeuft) = (false, false);
+                    }
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{(t < plan.Tueren.Count ? $"{t}" : t == plan.Tueren.Count ? "kampf_mitte" : "kampf_saeule")};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count};{ganz.Welt};{ganz.Flaeche};{ganz.Welt + ganz.Flaeche};{ganz.Dreiecke};{tafel}"));
                     if (bilder is not null)
                     {
                         GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}_{t}.png");
@@ -193,9 +211,10 @@ public sealed partial class WachtSpiel
 
     /// <summary>Hoechste Last (sichtbar + Schatten, dazu der Schatten allein) ueber 4 Bilder nach 3 Bildern Anlauf. Die Figuren bewegen sich dabei: steht alles still, zeichnet Godot den
     /// Schatten der Laterne nicht neu, und er fehlte in der Zaehlung (so war es bis Testprogramm 6).</summary>
-    private async System.Threading.Tasks.Task<(int Aufrufe, int Dreiecke, int SchattenAufrufe, int SchattenDreiecke)> Last()
+    private async System.Threading.Tasks.Task<(int Aufrufe, int Dreiecke, int SchattenAufrufe, int SchattenDreiecke, (int Welt, int Flaeche, int Dreiecke) Ganz)> Last()
     {
         var (a, p, sa, sp) = (0, 0, 0, 0);
+        var ganz = (Welt: 0, Flaeche: 0, Dreiecke: 0);
         for (var b = 0; b < 7; b++)
         {
             _bild.Zeigen(1, WachtWelt.Takt);
@@ -205,8 +224,10 @@ public sealed partial class WachtSpiel
             int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was) + (was == Viewport.RenderInfo.DrawCallsInFrame ? _bild.LaternenAufrufe : 0);
             int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
             (a, p, sa, sp) = (Math.Max(a, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(p, L(Viewport.RenderInfo.PrimitivesInFrame)), Math.Max(sa, S(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(sp, S(Viewport.RenderInfo.PrimitivesInFrame)));
+            var z = GanzesBild();
+            ganz = (Math.Max(ganz.Welt, z.Welt), Math.Max(ganz.Flaeche, z.Flaeche), Math.Max(ganz.Dreiecke, z.Dreiecke));
         }
-        return (a, p, sa, sp);
+        return (a, p, sa, sp, ganz);
     }
 
     /// <summary>

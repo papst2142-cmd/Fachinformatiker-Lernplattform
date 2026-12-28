@@ -84,13 +84,11 @@ public static class WachtBewuchs
 
     private static Color Mal(Color c, float hell) => new(c.R * hell, c.G * hell, c.B * hell, c.A);
 
-    private static Color Steinfarbe(int art) => art switch { 0 => L(0.56f, 0.50f, 0.44f), 1 => L(0.42f, 0.47f, 0.45f), _ => L(0.46f, 0.40f, 0.37f) };
-
-    /// <summary>Kantiger Stein: verschobener Wuerfel ohne Unterseite (10 Dreiecke); unten dunkler, damit er am Boden haftet.</summary>
-    private static void Stein(WachtNetz n, Random g, Vector3 o, Vector3 halb, int art)
+    /// <summary>Kantiger Stein: verschobener Wuerfel ohne Unterseite (10 Dreiecke) aus dem Stein der Halle; unten dunkler, damit er am Boden haftet.</summary>
+    private static void Stein(WachtNetz n, Random g, Vector3 o, Vector3 halb)
     {
         var dreh = new Basis(new Vector3((g.NextSingle() - 0.5f) * 0.5f, 1, (g.NextSingle() - 0.5f) * 0.5f).Normalized(), g.NextSingle() * MathF.Tau);
-        var ton = Mal(Steinfarbe(art), 0.75f + (0.5f * g.NextSingle()));
+        var ton = Mal(new Color(1, 1, 1, 0), 0.9f + (0.5f * g.NextSingle()));
         var fuss = Mal(ton, 0.30f);
         var e = new Vector3[8];
         for (var k = 0; k < 8; k++)
@@ -109,7 +107,7 @@ public static class WachtBewuchs
                 var norm = (e[b] - e[a]).Cross(e[c] - e[a]).Normalized();
                 if (norm.Dot(((e[a] + e[b] + e[c]) / 3) - mitte) < 0) { norm = -norm; }
                 Color F(int k) => (k & 2) == 0 ? fuss : ton;
-                n.Dreieck(e[a], e[b], e[c], norm, WachtNetz.Farbig, F(a), F(b), F(c));
+                n.Dreieck(e[a], e[b], e[c], norm, WachtNetz.Rahmen, F(a), F(b), F(c));
             }
             D(s[0], s[1], s[2]);
             D(s[0], s[2], s[3]);
@@ -130,7 +128,7 @@ public static class WachtBewuchs
         {
             var a = start + (k * 2.4f);
             var gr = kaputt && k < 5 ? 0.11f + (0.05f * g.NextSingle()) : 0.03f + (0.04f * g.NextSingle());
-            Stein(n, g, o + (new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * (0.60f + (0.20f * g.NextSingle()))), new Vector3(gr, gr * 0.75f, gr * 0.85f), art);
+            Stein(n, g, o + (new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * (0.60f + (0.20f * g.NextSingle()))), new Vector3(gr, gr * 0.75f, gr * 0.85f));
         }
         for (var k = 0; k < 3; k++)
         {
@@ -149,7 +147,7 @@ public static class WachtBewuchs
             var o = eck + (laengs * (0.15f + (1.7f * (k + g.NextSingle()) / zahl))) + (vorn * (0.07f + (0.16f * g.NextSingle())));
             if (art == 0) { Gras(n, g, o, 0.26f + (0.22f * g.NextSingle())); }
             else if (art == 1) { Pilze(n, g, o); }
-            else { var gr = 0.05f + (0.08f * g.NextSingle()); Stein(n, g, o, new Vector3(gr, gr * 1.1f, gr), art); }
+            else { var gr = 0.05f + (0.08f * g.NextSingle()); Stein(n, g, o, new Vector3(gr, gr * 1.1f, gr)); }
         }
     }
 
@@ -158,7 +156,7 @@ public static class WachtBewuchs
         for (var k = 0; k < 5; k++)
         {
             var gr = 0.028f + (0.035f * g.NextSingle());
-            Stein(n, g, o + new Vector3(0.7f * (g.NextSingle() - 0.5f), 0, 0.7f * (g.NextSingle() - 0.5f)), new Vector3(gr, gr * 0.6f, gr * 0.85f), art);
+            Stein(n, g, o + new Vector3(0.7f * (g.NextSingle() - 0.5f), 0, 0.7f * (g.NextSingle() - 0.5f)), new Vector3(gr, gr * 0.6f, gr * 0.85f));
         }
         if (art == 0) { Gras(n, g, o, 0.24f); }
     }

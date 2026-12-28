@@ -82,7 +82,7 @@ public sealed partial class WachtSpiel
                 if (!p.Innen(i - 1, j)) { alle.Add(WachtRaum.Mitte(i, j) + new NVec(1.2f, 0)); }
             }
         }
-        alle.AddRange(p.Dinge.Where(d => d.Art is "sarg" or "regal" or "altar" or "truhe").Select(d => WachtRaum.Mitte(d.I, d.J) + new NVec(1.1f, 1.1f)));
+        alle.AddRange(p.Dinge.Where(d => d.Art is "sarg" or "regal" or "altar" or "truhe" or "grab" or "schutt").Select(d => WachtRaum.Mitte(d.I, d.J) + new NVec(1.1f, 1.1f)));
         var aus = new List<NVec>();
         var ort = _welt.Ort;
         var frei = alle.Select(q => _raum.FreierPlatz(q, 0.45f)).ToList();

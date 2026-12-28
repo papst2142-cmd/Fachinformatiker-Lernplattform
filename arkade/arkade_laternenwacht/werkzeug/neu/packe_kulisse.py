@@ -5,11 +5,11 @@ import sys, json, numpy as np
 from PIL import Image
 from kulisse_bild import stueck, srgb
 QUELLE, GRAFIK, DATEN = sys.argv[1:4]; N, RAND = 1024, 6
-DINGE = ['d_regal', 'd_sargdeckel', 'd_altartuch', 'd_altarseite', 'd_sargseite', 'd_truhe_vorn', 'd_truhe_oben', 'd_truhe_seite']
+DINGE = ['d_regal', 'd_sargdeckel', 'd_altartuch', 'd_altarseite', 'd_sargseite', 'd_truhe_vorn', 'd_truhe_oben', 'd_truhe_seite', 'd_grabstein', 'd_grabplatte']
 EBENEN = {
-    '0_a': ['k_nische', 'k_fenster', 'k_gang', 'k_haufen'], '0_b': ['k_efeu_a', 'k_efeu_b', 'k_gras_a', 'k_gras_b', 'k_farn'] + DINGE,
-    '1_a': ['g_grabnische', 'g_loewe', 'g_gang', 'g_haufen'], '1_b': ['g_wurzel_a', 'g_wurzel_b'] + DINGE,
-    '2_a': ['s_nische', 's_gitter', 's_gang', 's_haufen'], '2_b': ['s_dorn_a', 's_dorn_b'] + DINGE,
+    '0_a': ['k_nische', 'k_fenster', 'k_gang', 'k_haufen', 'k_schutt'], '0_b': ['k_efeu_a', 'k_efeu_b', 'k_gras_a', 'k_gras_b', 'k_farn'] + DINGE,
+    '1_a': ['g_grabnische', 'g_loewe', 'g_gang', 'g_haufen', 'g_schutt'], '1_b': ['g_wurzel_a', 'g_wurzel_b'] + DINGE,
+    '2_a': ['s_nische', 's_gitter', 's_gang', 's_haufen', 's_schutt'], '2_b': ['s_dorn_a', 's_dorn_b'] + DINGE,
 }
 GEWICHT = {'d_': .80}
 

@@ -77,6 +77,25 @@ def g_haufen(g): bruch('g_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.35, 
 @stueck
 def s_haufen(g): bruch('s_haufen', stoff('bruch', GRAFIK + '/mauer.png', (1.15, .95, .86), .06), g)
 
+def schutt(name, m, g, stein, dazu=None):
+    # freier Haufen mitten im Raum (0,95 m breit, 0,9 m tief, 0,4 m hoch); vordere Kante bei t = 0, gelegt von WachtKulisse.Liegend
+    boden()
+    for i in range(130):
+        k = i / 130; r = .085 * (1 - k) ** 1.1 + .014; w, weit = g.uniform(0, 2 * math.pi), abs(g.gauss(0, .13 + .19 * k)); weit = min(weit, .45 - r)
+        berg = .26 * max(0, 1 - weit / .30); brocken((.5 + weit * math.cos(w), max(r * .5, berg * g.uniform(.45, 1)), -.46 + weit * .95 * math.sin(w)), (r * g.uniform(.9, 1.3), r * g.uniform(.55, .8), r * g.uniform(.8, 1.1)), m, g, .006)
+    # einige gewachsene Steine dazwischen, damit es nicht nur Quader sind
+    for k in range(7):
+        w = k * 2.4 + g.random(); holen('rock_moss_set_01', breite=g.uniform(.10, .17), nur=[k % 4], dreh=(g.uniform(-25, 25), 0, g.uniform(0, 360)), ort=(.5 + .27 * math.cos(w), .03, -.46 + .27 * math.sin(w)), grau=.75, farbe=stein)
+    if dazu: dazu()
+    aufnehmen(name, 1.0, 1.05, frei=True)
+
+@stueck
+def k_schutt(g): schutt('k_schutt', stoff('bruch', GRAFIK + '/mauer.png', (2.7, 2.5, 2.35), .06), g, (1.9, 1.75, 1.6), lambda: (holen('grass_medium_02', hoehe=.26, nur=[3], ort=(.17, 0, -.30), farbe=(.8, .9, .6)), holen('fern_02', breite=.34, ort=(.80, .02, -.50), nur=[0], farbe=(.8, .9, .7))))
+@stueck
+def g_schutt(g): schutt('g_schutt', stoff('bruch', GRAFIK + '/mauer.png', (2.0, 2.3, 2.2), .06), g, (1.2, 1.4, 1.32))
+@stueck
+def s_schutt(g): schutt('s_schutt', stoff('bruch', GRAFIK + '/mauer.png', (3.0, 2.4, 2.1), .06), g, (1.7, 1.35, 1.2))
+
 def buschel(g, hoch, arten):
     for a in arten: holen('grass_medium_02', hoehe=hoch * g.uniform(.8, 1.0), nur=[a], dreh=(0, 0, g.uniform(0, 360)), ort=(.28 + g.uniform(-.05, .05), 0, -.13 + g.uniform(-.05, .05)), farbe=(1.7, 1.8, 1.1))
 
@@ -217,3 +236,33 @@ def d_altartuch(g):
     netz('tuch', e, [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(n) for j in range(n)], tuch, True)
     for a in (.45, 1.21): kasten((a, 0, -.06), (a + .04, 1.2, -.042), saum, .004)
     holen('antique_estoc', hoehe=1.05, dreh=(0, 38, 0), ort=(.85, .60, -.02), fuss=False); aufnehmen('d_altartuch', 1.7, 1.2, schraeg=False)
+
+@stueck
+def d_grabstein(g):
+    # Vorderseite des Grabsteins ueber der Platte; Umriss wie WachtHalle.Grab (halb .36, Bogen ab .765)
+    m, tief = rahmenstoff((1.15, 1.12, 1.08)), rahmenstoff((.78, .75, .72)); a, h = .36, .765
+    um = [(-a, 0)] + [(a * math.cos(w), h + a * math.sin(w)) for w in np.linspace(math.pi, 0, 25)] + [(a, 0)]
+    netz('grund', [B(a + x, y, -.05) for x, y in um], [tuple(range(len(um)))], tief)
+    innen = rand_nach_aussen(um, -.075); steinbogen(innen, a, 0, .075, -.002, -.06, m, .20)
+    kasten((0, 0, -.06), (2 * a, .13, .0), m, .015)
+    # betende Figur in einer kleinen Nische, wie auf den Saergen
+    holen('gothic_statue', hoehe=.60, ort=(a, .435, -.035), schnitte=STEHEND, **STATUE); kasten((a - .15, .415, -.06), (a + .15, .445, .012), m, .008)
+    for s in (-1, 1): kasten((a + s * .205 - .018, .445, -.06), (a + s * .205 + .018, .80, -.018), m, .012)
+    # eingehauene Zeilen, von der Zeit angefressen
+    kasten((.10, .165, -.055), (2 * a - .10, .425, -.030), m, .008); schrift = stoff('schrift', farbe=(.030, .026, .022))
+    for v in (.375, .325, .275, .225):
+        u = .135
+        while u < 2 * a - .15:
+            b = g.uniform(.012, .034)
+            if g.random() < .84: kasten((u, v, -.032), (min(u + b, 2 * a - .13), v + g.choice((.020, .026)), -.0285), schrift, 0)
+            u += b + g.choice((.009, .009, .024))
+    aufnehmen('d_grabstein', 2 * a, h + a, schraeg=False)
+
+@stueck
+def d_grabplatte(g):
+    # Platte vor dem Stein von oben: Rand, vertieftes Feld, Schild und Schwert des Toten
+    m, tief = rahmenstoff((.82, .80, .78)), rahmenstoff((.56, .54, .52)); s = .93
+    kasten((0, 0, -.2), (s, s, -.05), tief, 0)
+    for a, b in (((0, 0), (s, .085)), ((0, s - .085), (s, s)), ((0, .087), (.085, s - .087)), ((s - .085, .087), (s, s - .087))): kasten((*a, -.1), (*b, 0), m, .014)
+    holen('kite_shield', hoehe=.66, ort=(s / 2, .13, .03), grau=.7, farbe=(.36, .32, .28), gamma=.35); holen('antique_estoc', hoehe=.74, dreh=(0, 38, 0), ort=(s / 2, s / 2, .16), fuss=False)
+    aufnehmen('d_grabplatte', s, s, schraeg=False)
