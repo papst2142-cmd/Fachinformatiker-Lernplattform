@@ -210,12 +210,27 @@ public sealed partial class DrSpielprobe : Node
         Pruefen("Starttafel fuehrt zur Missionskarte", _s.Seite == DrSeite.Karte, $"{_s.Seite}");
     }
 
+    private int _geflogen;
+
     /// <summary>Mission 1 mit allen Handgriffen der Tabelle; der Prolog davor ist als geschafft vermerkt.</summary>
     private async Task Durchspielen(DrHand hand)
     {
         await AusStart(hand);
         if (_fehler > 0)
         {
+            return;
+        }
+        // --nur wilds_2: nur diese Mission ganz spielen, in jeder Welle eine Strecke selbst fliegen (dann stehen am Tablet Sticks und Knoepfe im Bild)
+        var nur = Angabe("--nur", "");
+        if (nur.Length > 0)
+        {
+            foreach (var davor in _s.Stand.Reihe.TakeWhile(m => m != nur))
+            {
+                _s.Stand.Geschafft(davor, 3, 900);
+            }
+            await Mission(hand, nur, Schnell[nur].Drache, Schnell[nur].RufenBei, alles: false, jedeWelle: true);
+            Pruefen($"{hand.Art} schafft {nur}", _s.Ergebnis is not null, $"{_s.Sim?.Phase} Leben {_s.Sim?.Leben} Zeit {_s.Sim?.Zeit:0}");
+            Pruefen("In jeder Welle ab der zweiten selbst geflogen", _geflogen >= _s.Sim!.Welle - 1, $"{_geflogen} von {_s.Sim.Welle} Wellen");
             return;
         }
         _s.Stand.Geschafft("prolog", 3, 200);
@@ -232,7 +247,7 @@ public sealed partial class DrSpielprobe : Node
         Pruefen("Kein anderes Geraet war beteiligt", fremd.Count == 0, string.Join(", ", fremd));
     }
 
-    private async Task Mission(DrHand hand, string mission, string drache, int bei, bool alles)
+    private async Task Mission(DrHand hand, string mission, string drache, int bei, bool alles, bool jedeWelle = false)
     {
         if (_s.Seite == DrSeite.Ende)
         {
@@ -260,6 +275,7 @@ public sealed partial class DrSpielprobe : Node
         var naechster = 0;
         var gefuehrt = -1f;
         var selbst = !alles;
+        var zuletzt = 1;
         while (_s.FeldFrei && !sim.Vorbei && sim.Zeit < 900)
         {
             var vorher = sim.Zeit;
@@ -274,6 +290,12 @@ public sealed partial class DrSpielprobe : Node
             if (alles && !_s.Nutzung.Contains($"{hand.Art}: Wesen ansehen"))
             {
                 await Ansehen(hand);
+            }
+            if (jedeWelle && sim.Welle > zuletzt && sim.Wesen.Count >= 3)
+            {
+                zuletzt = sim.Welle;
+                _geflogen++;
+                await Selbst(hand, ruf: false);   // der Drachenruf laedt noch nicht in jeder Welle wieder
             }
             if (!selbst && sim.Welle >= 3 && sim.Wesen.Count >= 3)
             {
@@ -440,7 +462,7 @@ public sealed partial class DrSpielprobe : Node
     }
 
     /// <summary>Selbst der Drache sein: umschalten, zu den Wesen fliegen, zielen, angreifen, rufen, zurueck.</summary>
-    private async Task Selbst(DrHand hand)
+    private async Task Selbst(DrHand hand, bool ruf = true)
     {
         var s = _s.Sim!;
         await hand.Kurz("direkt");
@@ -475,7 +497,11 @@ public sealed partial class DrSpielprobe : Node
             }
         }
         await hand.Los();
+        if (s.Vorbei)
+        {
+            return;
+        }
         await hand.Kurz("direkt");
-        Pruefen("Direkte Steuerung aus, Drachenruf unterwegs benutzt", !_s.Steuerung.Direkt && !s.Direkt && gerufen, $"gerufen {gerufen}");
+        Pruefen(ruf ? "Direkte Steuerung aus, Drachenruf unterwegs benutzt" : "Direkte Steuerung aus", !_s.Steuerung.Direkt && !s.Direkt && (gerufen || !ruf), $"gerufen {gerufen}");
     }
 }
