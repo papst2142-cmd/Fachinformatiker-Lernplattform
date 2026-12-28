@@ -200,13 +200,13 @@
   }
  ],
  "kulisse": {
+  "ferne": "graben",
   "zufall": 223,
   "wasser": "#03070e",
   "sand": "#2c3038",
   "dichte": {
-   "fels": 44,
-   "saeule": 34,
-   "klippe": 70
+   "fels": 44
+   
   },
   "landschaft": "abgrund",
   "ziel": "kabelrolle",

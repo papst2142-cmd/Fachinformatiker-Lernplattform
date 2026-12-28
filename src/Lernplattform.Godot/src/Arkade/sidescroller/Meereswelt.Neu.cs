@@ -38,7 +38,7 @@ public sealed partial class Meereswelt
     /// <summary>Kulisse der neuen Landschaften: bei Nacht so dunkel wie Fels und Klippen.</summary>
     private static readonly (string Name, int Zahl)[] NeueKulisse =
     [
-        ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
+        ("eisfels", 70), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
         ("rumpf", 2), ("furche", 40),
         ("st_saeule", 50), ("st_stumpf", 30), ("st_trommel", 36), ("st_tempel", 6), ("st_aquaedukt", 40), ("st_haus", 20), ("st_amphore", 40), ("st_statue", 10), ("st_koralle", 90), ("st_treppe", 6),
         ("st_pflaster", 60), ("st_tor", 3),
@@ -65,7 +65,7 @@ public sealed partial class Meereswelt
         {
             if (!_scharen.ContainsKey(name))
             {
-                _scharen[name] = new Schar(Netz(NetzVon(name)), NeueKulisse.Any(k => k.Name == name) ? _stoff : _spielStoff, zahl);
+                _scharen[name] = new Schar(Netz(NetzVon(name)), NeueKulisse.Any(k => k.Name == name) ? KulissenStoff(name) : _spielStoff, zahl);
                 AddChild(_scharen[name]);
                 _neueNamen.Add(name);
             }
@@ -101,7 +101,6 @@ public sealed partial class Meereswelt
         "st_amphore" => (-1.3f - (w * 6f), 0.75f + (z.NextSingle() * 0.45f)),
         "st_koralle" => (w < 0.15f ? 3f + (z.NextSingle() * 1.2f) : -1.6f - (w * 12f), w < 0.15f ? 0.6f + (z.NextSingle() * 0.3f) : 0.8f + (z.NextSingle() * 1.1f)),
         "st_pflaster" => (-1.6f - (w * 5f), 1f),
-        "eisberg_fern" => (-24f - (w * 14f), 0.8f + (z.NextSingle() * 0.7f)),
         "reifen" or "poller" => (-1.8f - (w * 6f), 0.9f + (z.NextSingle() * 0.3f)),
         _ => null,
     };

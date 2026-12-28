@@ -50,7 +50,8 @@
     { "meter": 293, "art": "bruch", "verdeckt": true }
   ],
   "kulisse": {
-    "zufall": 77, "wasser": "#040d1c", "sand": "#7f8ea0", "dichte": {"fels": 38, "saeule": 12, "tang": 16, "gras": 10},
+    "ferne": "graben",
+    "zufall": 77, "wasser": "#040d1c", "sand": "#7f8ea0", "dichte": {"fels": 38, "tang": 28, "gras": 10},
     "stuecke": [
       { "modell": "rohr", "meter": 22, "tiefe": -5.247665529666325, "drehung": -9.776223130113946, "kippen": 1.20747578431883, "hoehe": -0.2, "farbe": "#8a99a6" },
       { "modell": "rohr", "meter": 64, "tiefe": -4.744872573335085, "drehung": 1.0046961205872975, "kippen": -1.0744886646993157, "hoehe": -0.2, "farbe": "#8a99a6" },

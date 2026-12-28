@@ -208,14 +208,14 @@
   }
  ],
  "kulisse": {
+  "ferne": "feuer",
   "zufall": 217,
   "wasser": "#1e0e10",
   "sand": "#3e3a3c",
   "dichte": {
    "lavastein": 34,
    "fels": 22,
-   "roehrenwurm": 28,
-   "klippe": 22
+   "roehrenwurm": 28
   },
   "landschaft": "feuergrund",
   "ziel": "messsonde",

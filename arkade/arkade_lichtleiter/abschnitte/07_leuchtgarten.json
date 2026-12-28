@@ -64,6 +64,7 @@
     { "meter": 298, "art": "bruch" }
   ],
   "kulisse": {
-    "zufall": 66, "wasser": "#2a1a5c", "sand": "#8f86c4", "dichte": {"fels": 44, "saeule": 34, "tang": 26, "kristall": 120}
+    "ferne": "tiefe",
+    "zufall": 66, "wasser": "#2a1a5c", "sand": "#8f86c4", "dichte": {"fels": 44, "tang": 60, "kristall": 120}
   }
 }

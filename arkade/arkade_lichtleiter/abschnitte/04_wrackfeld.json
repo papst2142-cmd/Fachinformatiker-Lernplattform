@@ -58,6 +58,7 @@
     { "meter": 302, "art": "bruch" }
   ],
   "kulisse": {
+    "ferne": "wrack",
     "zufall": 33, "wasser": "#0a2c3c", "sand": "#cdbf98",
     "dichte": { "fels": 40, "tang": 34, "gras": 40, "fass": 9 },
     "stuecke": [

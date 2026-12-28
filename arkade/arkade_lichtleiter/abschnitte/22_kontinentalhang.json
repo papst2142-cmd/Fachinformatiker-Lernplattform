@@ -240,14 +240,13 @@
   }
  ],
  "kulisse": {
+  "ferne": "tiefe",
   "zufall": 221,
   "wasser": "#1c4f86",
   "sand": "#5a6478",
   "dichte": {
    "fels": 34,
-   "saeule": 18,
-   "kristall": 26,
-   "klippe": 40
+   "kristall": 26
   },
   "landschaft": "abgrund",
   "ziel": "messgestell",

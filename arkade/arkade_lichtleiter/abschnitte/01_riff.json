@@ -50,8 +50,9 @@
     { "meter": 303, "art": "bruch" }
   ],
   "kulisse": {
+    "ferne": "riff",
     "zufall": 7,
-    "dichte": { "fels": 48, "saeule": 17, "tang": 62, "gras": 58, "fass": 5 },
+    "dichte": { "fels": 48, "tang": 79, "gras": 58, "fass": 5 },
     "stuecke": [
       { "modell": "container", "meter": 3, "tiefe": -7, "drehung": 6, "farbe": "#2b4f8c" },
       { "modell": "container", "meter": 34, "tiefe": -5.5, "drehung": -8, "farbe": "#7d3033" },

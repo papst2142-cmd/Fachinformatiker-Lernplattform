@@ -20,6 +20,8 @@ public sealed partial class Meereswelt : Node3D
 
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _stoff;
+    /// <summary>Boden und Fernsicht (Weisung ARK-104).</summary>
+    private readonly ShaderMaterial _grundStoff;
     /// <summary>Wie <see cref="_stoff"/>, aber bei Nacht nie ganz dunkel: Boot, Stoerer, Bruch und Kisten muessen immer zu erkennen sein.</summary>
     private readonly ShaderMaterial _spielStoff;
 
@@ -84,7 +86,8 @@ public sealed partial class Meereswelt : Node3D
             }
         }
         (_kabelStoff, _niedrig) = (kabelStoff, grafik == ArkadeGrafik.Niedrig);
-        _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff);
+        _grundStoff = GrundStoff(abschnitt);
+        _kabel = new Kabelnetz(abschnitt, kabelStoff, _grundStoff);
         Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, GD.Load<Shader>(Ordner + "stoffe/schild.gdshader"), Wasser.Darkened(0.35f));
         foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
         {
@@ -155,11 +158,11 @@ public sealed partial class Meereswelt : Node3D
             // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
             ("leuchtqualle", 8), ("ventil", 5), ("bohrer", 4), ("knaeuel", 1), ("greifer", 6), ("klaue", 3),
-            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 420),
-            ("kristall", 110), ("rohr", 14), ("geruest", 8), ("klippe", 60), ("schlot", 10),
+            ("fels", 70), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 420),
+            ("kristall", 110), ("rohr", 14), ("geruest", 8), ("schlot", 10),
         })
         {
-            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" or "wrack" or "rohr" or "geruest" or "klippe" ? _stoff : _spielStoff, zahl);
+            _scharen[name] = new Schar(Netz(name), name is "fels" or "gras" or "fass" or "container" or "wrack" or "rohr" or "geruest" ? KulissenStoff(name) : _spielStoff, zahl);
             AddChild(_scharen[name]);
         }
         for (var i = 1; i <= 3; i++)
@@ -202,7 +205,6 @@ public sealed partial class Meereswelt : Node3D
                     "tang" => -2.2f - (w * 15f),
                     "fels" => -3.5f - (w * w * 26f),
                     "fass" => -1.8f - (w * 4f),
-                    "klippe" => -9f - (w * 26f),
                     _ => -5f - (w * 24f),
                 };
                 if (name is "gras" or "kristall" or "st_koralle" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
@@ -217,11 +219,9 @@ public sealed partial class Meereswelt : Node3D
                 var gross = neu?.Gross ?? name switch
                 {
                     "fels" => 0.7f + (z.NextSingle() * 1.5f) + (w * w * 1.6f),
-                    "saeule" => 0.8f + (z.NextSingle() * 1.1f),
                     "tang" => 0.65f + (z.NextSingle() * 0.75f),
                     "gras" => 0.6f + (z.NextSingle() * 0.8f),
                     "kristall" => 0.55f + (z.NextSingle() * 0.9f),
-                    "klippe" => (0.75f + (z.NextSingle() * 0.75f)) * (Mathf.Abs(x - letzte) < 24f || x < letzte ? 0.42f : 1f),
                     _ => 1f,
                 };
                 var farbe = name switch
@@ -229,7 +229,7 @@ public sealed partial class Meereswelt : Node3D
                     "gras" or "st_koralle" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
                     "kristall" => Color.FromHtml(Leuchtfarben[z.Next(Leuchtfarben.Length)]),
                     "fass" => Color.FromHtml("#c06a3c"),
-                    "eisfels" or "eisberg_fern" or "lavastein" or "roehrenwurm" or "reifen" or "poller" => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.2f),
+                    "eisfels" or "lavastein" or "roehrenwurm" or "reifen" or "poller" => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.2f),
                     _ => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.35f),
                 };
                 var dreh = new Basis(Vector3.Up, z.NextSingle() * Mathf.Tau);

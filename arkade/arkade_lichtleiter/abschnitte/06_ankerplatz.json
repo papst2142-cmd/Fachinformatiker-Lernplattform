@@ -39,8 +39,9 @@
     { "meter": 302, "art": "bruch" }
   ],
   "kulisse": {
+    "ferne": "wrack",
     "zufall": 55, "wasser": "#0f4f68", "sand": "#c9c08e",
-    "dichte": {"fels": 46, "saeule": 24, "tang": 80, "gras": 46},
+    "dichte": {"fels": 46, "tang": 104, "gras": 46},
     "stuecke": [
       { "modell": "anker", "meter": 8, "tiefe": -9.5, "drehung": 40, "kippen": -68, "hoehe": 1.2, "farbe": "#8f8f84" },
       { "modell": "anker", "meter": 47, "tiefe": -13, "drehung": 200, "kippen": -74, "hoehe": 1.2, "farbe": "#8f8f84" },

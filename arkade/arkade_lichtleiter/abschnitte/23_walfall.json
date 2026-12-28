@@ -216,12 +216,12 @@
   }
  ],
  "kulisse": {
+  "ferne": "tiefe",
   "zufall": 222,
   "wasser": "#082a2c",
   "sand": "#7c766a",
   "dichte": {
    "fels": 30,
-   "klippe": 12,
    "kristall": 8,
    "gras": 12
   },

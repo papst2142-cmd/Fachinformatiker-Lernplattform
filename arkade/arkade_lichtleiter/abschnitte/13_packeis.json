@@ -220,13 +220,13 @@
   }
  ],
  "kulisse": {
+  "ferne": "eis",
   "zufall": 212,
   "wasser": "#2f86a8",
   "sand": "#c8d4dc",
   "dichte": {
    "eisfels": 34,
    "fels": 20,
-   "eisberg_fern": 7,
    "gras": 6
   },
   "landschaft": "nordmeer",

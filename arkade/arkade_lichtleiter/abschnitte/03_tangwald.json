@@ -54,8 +54,9 @@
     { "meter": 303, "art": "bruch", "verdeckt": true }
   ],
   "kulisse": {
+    "ferne": "tang",
     "zufall": 21, "wasser": "#1b8272", "sand": "#b9c890",
-    "dichte": { "fels": 44, "saeule": 20, "tang": 235, "gras": 46, "fass": 7 },
+    "dichte": { "fels": 44, "tang": 235, "gras": 46, "fass": 7 },
     "stuecke": [
       { "modell": "container", "meter": 12, "tiefe": -8, "drehung": 10, "farbe": "#3c6b57" },
       { "modell": "container", "meter": 152, "tiefe": -9, "drehung": -7, "farbe": "#7d3033" },

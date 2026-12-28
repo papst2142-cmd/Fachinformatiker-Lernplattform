@@ -284,14 +284,14 @@
   }
  ],
  "kulisse": {
+  "ferne": "feuer",
   "zufall": 218,
   "wasser": "#1e0e10",
   "sand": "#3e3a3c",
   "dichte": {
    "lavastein": 34,
    "fels": 22,
-   "roehrenwurm": 28,
-   "klippe": 22
+   "roehrenwurm": 28
   },
   "landschaft": "feuergrund",
   "ziel": "kabelbruecke",

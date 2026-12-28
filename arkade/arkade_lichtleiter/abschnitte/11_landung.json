@@ -42,7 +42,8 @@
     { "meter": 302, "art": "bruch" }
   ],
   "kulisse": {
-    "zufall": 110, "wasser": "#12385a", "sand": "#93a3ae", "dichte": {"fels": 44, "saeule": 22, "tang": 30, "gras": 12},
+    "ferne": "technik",
+    "zufall": 110, "wasser": "#12385a", "sand": "#93a3ae", "dichte": {"fels": 44, "tang": 52, "gras": 12},
     "stuecke": [
       { "modell": "geruest", "meter": 20, "tiefe": -11.339908472118218, "drehung": 11.235395524034296, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
       { "modell": "geruest", "meter": 58, "tiefe": -11.393619363589698, "drehung": -3.2286327932619407, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },

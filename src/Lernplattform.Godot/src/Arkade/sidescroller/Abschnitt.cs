@@ -402,6 +402,8 @@ public sealed record Kulissenplan
     public string Ziel { get; init; } = "verstaerker";
     /// <summary>Landschaft (Bild und Ton): <c>kueste</c> (1 bis 10), <c>nordmeer</c>, <c>feuergrund</c>, <c>abgrund</c>, <c>hafen</c>, <c>stadt</c>.</summary>
     public string Landschaft { get; init; } = "kueste";
+    /// <summary>Bild der Fernsicht: <c>bilder/ferne_&lt;name&gt;.png</c> (Weisung ARK-104).</summary>
+    public string Ferne { get; init; } = "riff";
     public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }

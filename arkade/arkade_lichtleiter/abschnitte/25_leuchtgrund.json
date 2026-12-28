@@ -342,14 +342,14 @@
   }
  ],
  "kulisse": {
+  "ferne": "tiefe",
   "zufall": 224,
   "wasser": "#1c0a34",
   "sand": "#4a3c5c",
   "dichte": {
    "fels": 18,
    "kristall": 95,
-   "gras": 40,
-   "klippe": 10
+   "gras": 40
   },
   "landschaft": "abgrund",
   "ziel": "beobachtung",
