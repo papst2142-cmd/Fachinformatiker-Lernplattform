@@ -44,6 +44,9 @@ public sealed partial class AeBild : Node3D
         uniform vec4 bereich;
         varying vec3 welt;
         float erkundet(vec3 w) { return texture(nebel, vec2((w.x - bereich.x) * bereich.z, (w.z - bereich.y) * bereich.w)).r; }
+        // Mondlicht ist fast nur blau, gruene Pflanzen haben kaum Blau: Wald und Wiese waeren draussen schwarz. Nachts darum wie fuer das Auge
+        // blasser und heller (anteil = Nacht, im Lichtkreis 0)
+        vec3 nachts(vec3 c, float anteil) { return mix(c, dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 2.2, 0.85), anteil * 0.8); }
         vec3 neblig(vec3 c, float e) { return mix(vec3(0.045, 0.06, 0.055), c, 0.18 + (0.82 * e)); }
         """;
 
@@ -94,7 +97,9 @@ public sealed partial class AeBild : Node3D
         """;
 
     private static string GebFragment(string zuerst) => zuerst + " if (!FRONT_FACING) { NORMAL = -NORMAL; } " + AeKulisse.StoffFragment + """
-        ALBEDO = neblig(COLOR.rgb * stoff_farbe, e);
+        vec3 grundton = COLOR.rgb * stoff_farbe;
+        if (schicht >= 11 && schicht < 32) { float draussen = nacht * (1.0 - licht_innen(welt)); grundton = nachts(grundton, draussen) * (1.0 + 0.7 * draussen); }
+        ALBEDO = neblig(grundton, e);
         ROUGHNESS = schicht > 0 && schicht < 32 ? stoff_rau : 0.75 - UV2.y * 0.5;
         SPECULAR = schicht >= 11 && schicht < 32 ? 0.15 : 0.4;
         EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;

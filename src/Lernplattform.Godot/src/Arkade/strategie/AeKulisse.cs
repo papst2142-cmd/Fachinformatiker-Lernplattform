@@ -130,7 +130,7 @@ public sealed class AeKulisse
                 innen = max(innen, smoothstep(r, r - 2.0, d) * lichter[i].w);
                 ring = max(ring, smoothstep(0.35, 0.0, abs(d - r)) * lichter[i].w);
             }
-            ALBEDO = neblig(c, e);
+            ALBEDO = neblig(nachts(c, nacht * (1.0 - innen)), e);
             vec2 xy = n.rg * 2.0 - 1.0;
             NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(xy.x, 0.0, -xy.y, 0.0)).xyz * 0.9);
             ROUGHNESS = clamp(n.b, 0.6, 1.0);
