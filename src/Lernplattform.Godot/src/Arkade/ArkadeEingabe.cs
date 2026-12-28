@@ -100,6 +100,9 @@ public static class ArkadeEingabe
         }
     }
 
+    /// <summary>Die geltenden Namen (die Gegenprobe nimmt sie kurz weg und setzt sie wieder).</summary>
+    public static IReadOnlyDictionary<string, string> FingerNamenJetzt => _fingerNamen;
+
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
     public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
 

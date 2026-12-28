@@ -991,6 +991,16 @@ public sealed partial class AeProben : Node
         alle.AddRange(Enum.GetValues<GebArt>().Select(AeOberflaeche.GebName));
         alle.AddRange(Enum.GetValues<WesenArt>().SelectMany(a => new[] { AeOberflaeche.WesenName(a), AeOberflaeche.WesenInfo(a, true), AeOberflaeche.WesenInfo(a, false) }));
         alle.AddRange(Enum.GetValues<Beruf>().Select(AeSim.Name));
+        // jedes Zeichen der Starttafel auf jedem Geraet: nie eine Kennung aus dem Programm (Fund 28.12.: am Tablet stand „arkade_laterne“)
+        List<string> Kennungen() => [.. Enum.GetValues<ArkadeGeraet.Art>().SelectMany(g => Aeterna.StartZeilen(g == ArkadeGeraet.Art.Finger).SelectMany(z => z.Aufgaben)
+            .SelectMany(a => ArkadeEingabe.Zeichen(a, g))).Select(z => z.Text).Where(t => t.Contains('_') || t.Length == 0).Distinct()];
+        var kennungen = Kennungen();
+        Zeile(kennungen.Count == 0 ? "PROBE Starttafel: Tasten und Knoepfe auf allen Geraeten mit Namen gruen" : $"FEHLER: Starttafel zeigt Kennungen: {string.Join(", ", kennungen)}");
+        var namen = ArkadeEingabe.FingerNamenJetzt;
+        ArkadeEingabe.FingerNamen(new Dictionary<string, string>());
+        var ohne = Kennungen();
+        ArkadeEingabe.FingerNamen(namen);
+        Zeile(ohne.Count > 0 ? $"PROBE Gegenprobe Starttafel: ohne Fingernamen rot ({string.Join(", ", ohne)}), wie verlangt" : "FEHLER: Gegenprobe Starttafel bleibt gruen");
         var funde = UmlautFunde(alle);
         Zeile(funde.Count == 0 ? $"PROBE Umlaute: {alle.Count} Spieltexte (Anzeigen, Knoepfe, Meldungen, Feldbuch, Starttafel, Ende, Namen) ohne ae/oe/ue/ss als Ersatz gruen"
             : $"FEHLER: Umlaute: Ersatz in {string.Join(", ", funde)}");

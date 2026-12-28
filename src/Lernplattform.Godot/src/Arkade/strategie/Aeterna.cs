@@ -50,6 +50,15 @@ public partial class Aeterna : ArkadeSpiel
         // hier stehen sie, damit die Starttafel die echte Belegung zeigt: Maussymbol statt Taste F)
         ArkadeEingabe.MausTaste(ArkadeBelegung.Handeln, MouseButton.Left);
         ArkadeEingabe.MausTaste(ArkadeBelegung.Laterne, MouseButton.Right);
+        // am Tablet heissen die Zeichen der Starttafel wie die Knoepfe auf dem Bildschirm (ohne sie standen dort Kennungen wie arkade_laterne)
+        ArkadeEingabe.FingerNamen(new Dictionary<string, string>
+        {
+            [ArkadeBelegung.Handeln] = "Tippen",
+            [ArkadeBelegung.Laterne] = "Tippen",
+            [ArkadeBelegung.Kraefte] = "Bauen",
+            [ArkadeBelegung.Springen] = "Pause",
+            [ArkadeBelegung.Pause] = "Übersicht",
+        });
         var werte = AeWerte.Laden(FileAccess.FileExists(Pfad + "werte.json") ? FileAccess.GetFileAsString(Pfad + "werte.json") : null);
         // Bestwert B steht in werte.json (nur .json kommt ins Paket, eine .txt fehlte dort)
         if (werte.Bestwert > 0)
@@ -191,8 +200,8 @@ public partial class Aeterna : ArkadeSpiel
     public static IReadOnlyList<ArkadeSchild.Zeile> StartZeilen(bool touch) =>
     [
         new("Führe die Expedition zum Obelisken", [], "Lager bauen, sammeln, Brücke bauen, nachts ins Licht"),
-        new("Wählen", [ArkadeBelegung.Handeln], touch ? "tippen, lange halten und ziehen für mehrere" : "ziehen für mehrere"),
-        new("Befehl", [ArkadeBelegung.Laterne], touch ? "danach tippen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
+        new("Wählen", [ArkadeBelegung.Handeln], touch ? "lange halten und ziehen für mehrere" : "ziehen für mehrere"),
+        new("Befehl", [ArkadeBelegung.Laterne], touch ? "nach dem Wählen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
         new("Baumenü", [ArkadeBelegung.Kraefte]),
         new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
         new("Übersicht", [ArkadeBelegung.Pause]),
