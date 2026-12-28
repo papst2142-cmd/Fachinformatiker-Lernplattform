@@ -35,18 +35,20 @@ public sealed partial class WachtHeld : Node3D
 
     /// <summary>
     /// Trage-Griff der Schwerthand (Weisungen ARK-90 und ARK-94): so weit ist die Faust nach aussen gedreht (x) und nach vorn gekippt (y, Grad). Mit dem
-    /// haengenden Arm aus <see cref="SchwertarmTragen"/> zeigt die Klinge neben dem Bein schraeg nach vorn unten. Ein fester Griff, kein Nachfuehren.
+    /// haengenden Arm aus <see cref="SchwertarmTragen"/> zeigt die Klinge neben dem Bein schraeg nach vorn unten. Schwingt der Arm nach vorn, gibt das
+    /// Handgelenk um 17 Grad nach: mit einem festen Griff stand die Klinge dann fast waagerecht wie eine Lanze (21 statt mindestens 30 Grad, ARK-95).
     /// </summary>
-    private static readonly Vector2 GriffSteht = new(60, 55), GriffTraegt = new(10, 76);
+    private static readonly Vector2 GriffSteht = new(60, 55), GriffVorn = new(10, 95), GriffHinten = new(10, 78);
 
     /// <summary>Griffe der Meldung AR-23 beim Gehen und Laufen, nur fuer die Gegenprobe <see cref="WieMeldung23"/>.</summary>
     private static readonly Vector2 AltGeht = new(80, 40), AltLaeuft = new(60, 30);
 
     /// <summary>
-    /// Schwertarm beim Gehen und Laufen: Anteil des Armschwungs von Walk, wie weit der Oberarm absteht (Grad), und bei welcher Spreizung der
+    /// Schwertarm beim Gehen und Laufen: Mitte des Schwungs zwischen vorderster (0) und hinterster (1) Haltung von Walk und wie weit er
+    /// davon ausschlaegt, wie weit der Oberarm absteht (Grad), und bei welcher Spreizung der
     /// Schenkel (Grad) der Schwung voll ist, beim Gehen und beim Joggen.
     /// </summary>
-    private const float Armschwung = 0.65f, ArmAb = 17, SpreizGehen = 48, SpreizJoggen = 100;
+    private const float Schwungmitte = 0.62f, Armschwung = 0.3f, ArmAb = 17, SpreizGehen = 48, SpreizJoggen = 100;
 
     /// <summary>So schnell loest eine ganze Bewegung (Schlag, Hieb, Rolle) das Laufen ab (Sekunden).</summary>
     private const float Einblenden = 0.05f;
@@ -107,7 +109,7 @@ public sealed partial class WachtHeld : Node3D
         if (_fuehrung <= 0) { return; }
         // im Handknochen zeigt y zu den Fingern, z zum Daumen (dort sitzt die Klinge), x zum Handruecken
         var tempo = _lauf.Length();
-        var g = GriffSteht.Lerp(WieMeldung23 ? AltGeht : GriffTraegt, MathF.Min(1, tempo / Gehstelle));
+        var g = GriffSteht.Lerp(WieMeldung23 ? AltGeht : GriffVorn.Lerp(GriffHinten, _hinten), WieMeldung23 ? MathF.Min(1, tempo / Gehstelle) : _geht);
         if (WieMeldung23 && tempo > Gehstelle) { g = AltGeht.Lerp(AltLaeuft, MathF.Min(1, (tempo - Gehstelle) / (1 - Gehstelle))); }
         var griff = new Quaternion(Vector3.Up, Mathf.DegToRad(g.X)) * new Quaternion(Vector3.Right, -Mathf.DegToRad(g.Y));
         _skelett.SetBonePoseRotation(_handRechts, (_skelett.GetBonePoseRotation(_handRechts) * Quaternion.Identity.Slerp(griff, _fuehrung)).Normalized());
@@ -145,12 +147,12 @@ public sealed partial class WachtHeld : Node3D
     /// </summary>
     private void SchwertarmTragen()
     {
-        var anteil = MathF.Min(_arm, _fuehrung) * MathF.Min(1, _lauf.Length() / Gehstelle);
+        var anteil = MathF.Min(_arm, _fuehrung) * _geht;
         if (anteil <= 0) { return; }
         float Vor(int oben, int unten) => _skelett.GetBoneGlobalPose(unten).Origin - _skelett.GetBoneGlobalPose(oben).Origin is var r ? MathF.Atan2(r.Z, -r.Y) : 0;
         var spreiz = Mathf.RadToDeg(Vor(_linkesBein[0], _linkesBein[1]) - Vor(_rechtesBein[0], _rechtesBein[1]));
         var voll = Mathf.Lerp(SpreizGehen, SpreizJoggen, Math.Clamp((_lauf.Length() - Gehstelle) / (1 - Gehstelle), 0, 1));
-        var hinten = 0.5f - (0.5f * Armschwung * Math.Clamp(spreiz / voll, -1, 1));
+        var hinten = _hinten = Schwungmitte - (Armschwung * Math.Clamp(spreiz / voll, -1, 1));
         for (var i = 0; i < 3; i++)
         {
             var ziel = _armVorn[i].Slerp(_armHinten[i], hinten);
@@ -162,6 +164,18 @@ public sealed partial class WachtHeld : Node3D
             _skelett.SetBonePoseRotation(_rechterArm[i], _skelett.GetBonePoseRotation(_rechterArm[i]).Slerp(ziel.Normalized(), anteil).Normalized());
         }
     }
+
+    /// <summary>Wie weit der Schwertarm gerade hinten ist: 0 = vorderste, 1 = hinterste Haltung von Walk.</summary>
+    private float _hinten = Schwungmitte;
+
+    /// <summary>
+    /// Traegt er wie im Gehen (1) oder wie im Stehen (0)? Beim ploetzlichen Umdrehen geht die Mischung der Laufrichtungen kurz durch null; ohne den Nachlauf
+    /// <see cref="Anhalten"/> schwang die Klinge dabei jedes Mal zur Seite in die Haltung des Stehens und zurueck (90 statt hoechstens 88 cm, ARK-94).
+    /// </summary>
+    private float _geht;
+
+    /// <summary>So lange braucht er beim Anhalten, bis er das Schwert wieder wie im Stehen haelt (Sekunden).</summary>
+    private const float Anhalten = 0.3f;
 
     private int[] _rechterArm = [], _linkesBein = [];
 
@@ -233,12 +247,12 @@ public sealed partial class WachtHeld : Node3D
     /// Nur zum Messen (ARK-94), in Metern: wie hoch die Klinge ueber der Schulter des Schwertarms liegt (minus = darunter), wie weit sie seitlich ueber diese
     /// Schulter hinausragt, wie hoch die Spitze ueber dem Boden ist, und die Laenge der Klinge.
     /// </summary>
-    public (float UeberSchulter, float Seitlich, float Boden, float Laenge) Klingenlage()
+    public (float UeberSchulter, float Seitlich, float Boden, float Laenge, float Hinab) Klingenlage()
     {
         var (von, bis) = Klinge()[0];
         var schulter = _skelett.GetBoneGlobalPose(_rechterArm[0]).Origin;
         // rechts am Koerper ist im Skelett -x
-        return ((MathF.Max(von.Y, bis.Y) - schulter.Y) * Scale.X, (schulter.X - MathF.Min(von.X, bis.X)) * Scale.X, MathF.Min(von.Y, bis.Y) * Scale.X, von.DistanceTo(bis) * Scale.X);
+        return ((MathF.Max(von.Y, bis.Y) - schulter.Y) * Scale.X, (schulter.X - MathF.Min(von.X, bis.X)) * Scale.X, MathF.Min(von.Y, bis.Y) * Scale.X, von.DistanceTo(bis) * Scale.X, Mathf.RadToDeg(MathF.Asin((von.Y - bis.Y) / von.DistanceTo(bis))));
     }
 
     /// <summary>
@@ -460,6 +474,8 @@ public sealed partial class WachtHeld : Node3D
         if (!WieTestprogramm6)
         {
             LaternenarmHalten();
+            var gehen = MathF.Min(1, _lauf.Length() / Gehstelle);
+            _geht = MathF.Max(gehen, Mathf.MoveToward(_geht, gehen, zeit / Anhalten));
             if (!WieMeldung23) { SchwertarmTragen(); }
         }
         KlingeFuehren(zeit);
