@@ -90,6 +90,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         ebene.AddChild(_tafel = new WachtTafel { Finger = () => Finger, Controller = () => Controller });
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
+        Geraet.Gewechselt += _tafel.GeraetGewechselt;
         // die Karte weicht jeder offenen Tafel (ARK-46 Fund 6): beim Oeffnen und Schliessen zeichnet sich die Anzeige neu, auch in der Pause
         _anzeige.TafelOffen = () => _tafel.Visible;
         _tafel.VisibilityChanged += _anzeige.QueueRedraw;
@@ -206,7 +207,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         });
     }
 
-    private void Starttafel() => _tafel.Start(T("tafel"), Zeilen(), Fuss(), T("los"), Los);
+    private void Starttafel() => _tafel.Start(T("tafel"), () => Zeilen(), Fuss, T("los"), Los);
 
     private void Tastentafel()
     {
@@ -358,9 +359,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private void LageZeigen() => _anzeige.Lage = new WachtLage(_dungeon, _raumNr, _besucht, _uebrig);
 
+    /// <summary>Der Lauf ist zu Ende (Sieg oder Verlassen): Escape und Controller B fuehren nicht mehr in die alte Welt zurueck.</summary>
+    private bool _vorbei;
+
     private void Sieg()
     {
-        _laeuft = false;
+        (_laeuft, _vorbei) = (false, !WachtTafel.WieMeldung23);
         _ton.Leise(true);
         var g = _geschafft!.Value;
         _geschafft = null;
@@ -391,7 +395,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         Pausetafel();
     }
 
-    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(),
+    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), () => Zeilen(), Fuss, () =>
         [(T("weiter"), Spielen), (T("bestenliste"), Bestentafel), .. Finger ? [] : new (string, Action)[] { (T("tasten"), Tastentafel) }, (T("neu"), Neu), (T("verlassen"), Verlassen)]);
 
     private void Neu()
@@ -404,7 +408,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _geschichte.Neu();
         DungeonBeginnen(0, 1);
         _welt = NeueWelt();
-        (_rest, _nachEnde, _ende) = (0, 0, false);
+        (_rest, _nachEnde, _ende, _vorbei) = (0, 0, false, false);
         BildNeu();
         _anzeige.Runde(_welt);
         LageZeigen();
@@ -413,9 +417,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private async void Verlassen()
     {
-        _laeuft = false;
+        (_laeuft, _vorbei) = (false, !WachtTafel.WieMeldung23);
+        // waehrend der Ton ausklingt, tut die Tafel nichts mehr
+        GetViewport().GuiDisableInput = _vorbei;
         VersuchZaehlen();
         await _ton.Verstummen();
+        if (_stattEnde is { } statt) { statt(); return; }
         Beenden(_welt.Besiegt);
     }
 
@@ -425,7 +432,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (e.IsActionReleased(ArkadeBelegung.Schiessen)) { _haelt = false; }
         if (!_laeuft)
         {
-            if (_welt.Uhr > 0 && !_ende && (e.IsActionPressed(ArkadeBelegung.Pause) || e.IsActionPressed(ArkadeBelegung.Zurueck) || (_inTasche && e.IsActionPressed(ArkadeBelegung.Ausruestung)))) { Spielen(); GetViewport().SetInputAsHandled(); }
+            if (_welt.Uhr > 0 && !_ende && !_vorbei && (e.IsActionPressed(ArkadeBelegung.Pause) || e.IsActionPressed(ArkadeBelegung.Zurueck) || (_inTasche && e.IsActionPressed(ArkadeBelegung.Ausruestung)))) { Spielen(); GetViewport().SetInputAsHandled(); }
             return;
         }
         if (e.IsActionPressed(ArkadeBelegung.Pause)) { Pause(); GetViewport().SetInputAsHandled(); return; }
@@ -449,7 +456,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_welt is null) { return; }
         if (was == NotificationWMCloseRequest) { _laeuft = false; _ton.SofortVerstummen(); }
         else if (was == NotificationApplicationFocusOut || was == NotificationApplicationPaused) { if (!OhnePause) { Pause(); } }
-        else if (was == NotificationWMGoBackRequest) { if (_laeuft) { Pause(); } else if (!_ende && _welt.Uhr > 0) { Spielen(); } }
+        else if (was == NotificationWMGoBackRequest) { if (_laeuft) { Pause(); } else if (!_ende && !_vorbei && _welt.Uhr > 0) { Spielen(); } }
     }
 
     /// <summary>Bildschirmrichtung (x nach rechts, y nach oben) in der Halle; die Kamera schaut um 45 Grad gedreht.</summary>
@@ -553,13 +560,15 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private bool _inTasche;
 
     /// <summary>Tasche oeffnen (das Spiel haelt an); am Wachfeuer mit Staerken, Verschmelzen und Herausnehmen.</summary>
-    private void Tasche()
+    private void Tasche() => Tasche(_welt.AmFeuer);
+
+    private void Tasche(bool amFeuer)
     {
         if (!_laeuft || _ende) { return; }
         (_laeuft, _inTasche) = (false, true);
         _ton.Leise(true);
         _zeiger.Ueber(false);
-        _tafel.Tasche(_besitz, _welt.AmFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
+        _tafel.Tasche(_besitz, amFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
     }
 
     /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; ist hier noch keiner dran, ist er verwittert und gibt ein wenig Asche.</summary>
@@ -579,6 +588,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         GetTree().Root.SizeChanged -= Masse;
+        GetViewport().GuiDisableInput = false;
         ArkadeEingabe.Aufraeumen();
         Input.EmulateMouseFromTouch = _mausAusFinger;
         _wege.Dispose();

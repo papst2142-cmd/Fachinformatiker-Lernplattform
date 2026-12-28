@@ -79,6 +79,7 @@
  "faecher": "Fächer",
  "anlegen": "Anlegen",
  "ablegen": "Ablegen",
+ "ablegen_voll": "Zum Ablegen ist kein Fach frei.",
  "zu_asche": "Zu Asche (+{0})",
  "platz_kopf": "Kopf",
  "platz_brust": "Brust",

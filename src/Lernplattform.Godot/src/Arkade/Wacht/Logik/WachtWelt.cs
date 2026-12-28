@@ -236,6 +236,9 @@ public sealed partial class WachtWelt
     /// <summary>Nur zum Pruefen: ein Gegner, der an dieser Stelle wartet.</summary>
     internal Aschling GegnerFuerProbe(Vector2 ort) => Neu(ort, 0, AschlingTun.Wartet);
 
+    /// <summary>Nur zum Pruefen: so viel Schaden bekommt der Held im naechsten Schritt.</summary>
+    internal int SchadenFuerProbe { get; set; }
+
     public Aschling? Finden(int nr) => nr == 0 ? null : _gegner.Find(g => g.Nr == nr);
 
     private void Melden(WachtArt art, Vector2 ort, int nr = 0, int wert = 0) => _ereignisse.Add(new(art, ort, nr, wert));
@@ -252,6 +255,7 @@ public sealed partial class WachtWelt
         _ausweichPause -= Takt;
         _schutz -= Takt;
         Eisen = MathF.Max(0, Eisen - Takt);
+        if (SchadenFuerProbe > 0) { HeldVerletzen(SchadenFuerProbe, 0); SchadenFuerProbe = 0; }
         if (Lebt) { HeldSchritt(e); }
         GeschosseSchritt();
         foreach (var g in _gegner.ToList()) { GegnerSchritt(g); }

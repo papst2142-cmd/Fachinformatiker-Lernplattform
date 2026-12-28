@@ -39,6 +39,12 @@ public sealed partial class WachtTafel
     /// <summary>Mitte eines Kaestchens der offenen Tasche im Fenster, null = gibt es nicht.</summary>
     public Vector2? Mitte(string schluessel) => _kaestchen.TryGetValue(schluessel, out var k) && k.IsInsideTree() ? k.GetGlobalRect().GetCenter() : null;
 
+    /// <summary>Alle Kaestchen der offenen Tasche mit ihrem Schluessel (fuer die Knopfprobe).</summary>
+    public IReadOnlyDictionary<string, Button> Alle => _kaestchen;
+
+    /// <summary>Welche Handlungen (links, rechts) rechts gerade angeboten werden; die Knopfprobe prueft, dass genau diese etwas tun.</summary>
+    public (bool Links, bool Rechts) Angebot { get; private set; }
+
     /// <summary>Welches Kaestchen gerade gewaehlt ist (Maus darueber oder Controller).</summary>
     public string Fokus => _fokus;
 
@@ -128,6 +134,7 @@ public sealed partial class WachtTafel
             var info = Abstand(new VBoxContainer { CustomMinimumSize = new Vector2(G(330), G(300)) }, "separation", G(8));
             void Zeigen(Wert w)
             {
+                Angebot = (w.Links.Length > 0, w.Rechts.Length > 0);
                 foreach (var c in info.GetChildren()) { info.RemoveChild(c); c.QueueFree(); }
                 var kopf = Text(w.Titel, _schrift.Titel, 26, Knochen);
                 (kopf.AutowrapMode, kopf.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(330), 0));
@@ -176,7 +183,10 @@ public sealed partial class WachtTafel
                     var zeilen = new List<string> { FundWert(f, t) };
                     if (f.Gewicht is { } g) { zeilen.Add(F("info_gewicht", t("gewicht_" + g.ToString().ToLowerInvariant()), (int)g)); }
                     zeilen.AddRange(Gesamt(p));
-                    k = Kaestchen(alle, "platz_" + p, _zeichen.Bild(Bildname(p), _f), $"+{f.Staerke}", new Wert(FundTitel(f, t), [.. zeilen], t("ablegen")), Zeigen, () => Tun(() => b.Ablegen(p)), null, hell: true);
+                    // Ablegen braucht ein freies Fach: bei voller Tasche steht der Grund da statt einer Handlung, die nichts tut
+                    var frei = b.Fach.Contains(null) || WieMeldung23;
+                    if (!frei) { zeilen.Add(t("ablegen_voll")); }
+                    k = Kaestchen(alle, "platz_" + p, _zeichen.Bild(Bildname(p), _f), $"+{f.Staerke}", new Wert(FundTitel(f, t), [.. zeilen], frei ? t("ablegen") : ""), Zeigen, () => Tun(() => b.Ablegen(p)), null, hell: true);
                 }
                 else
                 {
@@ -252,9 +262,11 @@ public sealed partial class WachtTafel
             foreach (var s in Enum.GetValues<WachtStein>())
             {
                 var n = b.Steine(s);
+                var (schwertFrei, laterneFrei) = (n > 0 && b.SchwertFassung.Contains(null), n > 0 && b.LaternenFassung.Contains(null));
                 zaehler.AddChild(Kaestchen(alle, "stein_" + s, _zeichen.Bild(Steinbild(s), _f), n.ToString(CultureInfo.InvariantCulture),
-                    new Wert(F("stein_titel", S(s)), [F("stein_info", WachtBesitz.SchwertStein(s), WachtBesitz.LaternenStein(s))], n > 0 && b.SchwertFassung.Contains(null) ? t("in_schwert") : "", n > 0 && b.LaternenFassung.Contains(null) ? t("in_laterne") : ""), Zeigen,
-                    () => Tun(() => b.Einsetzen(s, true)), () => Tun(() => b.Einsetzen(s, false))));
+                    new Wert(F("stein_titel", S(s)), [F("stein_info", WachtBesitz.SchwertStein(s), WachtBesitz.LaternenStein(s))], schwertFrei ? t("in_schwert") : "", laterneFrei ? t("in_laterne") : ""), Zeigen,
+                    // was gerade nicht geht, ist keine Handlung: dann schliesst Y die Tasche wie auf jedem anderen Kaestchen ohne zweite Handlung
+                    schwertFrei || WieMeldung23 ? () => Tun(() => b.Einsetzen(s, true)) : null, laterneFrei || WieMeldung23 ? () => Tun(() => b.Einsetzen(s, false)) : null));
             }
             mitte.AddChild(zaehler);
             if (amFeuer)

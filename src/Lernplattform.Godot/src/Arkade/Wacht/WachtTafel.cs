@@ -48,6 +48,29 @@ public sealed partial class WachtTafel : Control
         if (Visible) { _neu?.Invoke(); }
     }
 
+    /// <summary>Nur fuer die Gegenprobe der Knopfprobe: Tafeln und Tasche wie bis Meldung AR-23.</summary>
+    public static bool WieMeldung23 { get; set; }
+
+    private bool _veraltet;
+
+    /// <summary>
+    /// Der Spieler nimmt ein anderes Geraet: die offene Tafel zeigt dessen Zeichen und Knoepfe (der Finger braucht seine Handlungen in der Tasche).
+    /// Neu gebaut wird erst, wenn nichts mehr gedrueckt ist, sonst verschwaende der Knopf unter dem Finger, bevor er loslaesst.
+    /// </summary>
+    public void GeraetGewechselt() => _veraltet = !WieMeldung23;
+
+    public override void _Process(double delta)
+    {
+        if (!_veraltet || _wartet is not null || Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsActionPressed("ui_accept")) { return; }
+        _veraltet = false;
+        if (!Visible || _neu is null) { return; }
+        // die Auswahl bleibt, wo sie war
+        List<Button> Alle() => [.. FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.FocusMode == FocusModeEnum.All)];
+        var (nr, text) = GetViewport().GuiGetFocusOwner() is Button war ? (Alle().IndexOf(war), war.Text) : (-1, "");
+        _neu();
+        if (nr >= 0 && Alle() is var neu && (nr < neu.Count && neu[nr].Text == text ? neu[nr] : neu.Find(b => b.Text == text)) is { } k) { k.GrabFocus(); }
+    }
+
     public void Schliessen()
     {
         Leeren();
@@ -214,14 +237,14 @@ public sealed partial class WachtTafel : Control
         v.AddChild(t);
     }
 
-    public void Start(string titel, IReadOnlyList<Zeile> zeilen, string fuss, string los, Action tun)
+    public void Start(string titel, Func<IReadOnlyList<Zeile>> zeilen, Func<string> fuss, string los, Action tun)
     {
         _neu = () =>
         {
             var v = Rahmen(110);
             Titel(v, titel);
-            v.AddChild(Steuerung(zeilen, 27, true));
-            v.AddChild(Fuss(fuss, 19));
+            v.AddChild(Steuerung(zeilen(), 27, true));
+            v.AddChild(Fuss(fuss(), 19));
             var k = Knopf(los, tun, true);
             k.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             k.CustomMinimumSize = new Vector2(G(260), 0);
@@ -231,7 +254,7 @@ public sealed partial class WachtTafel : Control
         _neu();
     }
 
-    public void Pause(string titel, string steuerung, IReadOnlyList<Zeile> zeilen, string fuss, params (string Text, Action Tun)[] knoepfe)
+    public void Pause(string titel, string steuerung, Func<IReadOnlyList<Zeile>> zeilen, Func<string> fuss, Func<(string Text, Action Tun)[]> knoepfe)
     {
         _neu = () =>
         {
@@ -240,15 +263,15 @@ public sealed partial class WachtTafel : Control
             var h = Abstand(new HBoxContainer(), "separation", G(48));
             v.AddChild(h);
             var links = Abstand(new VBoxContainer(), "separation", G(16));
-            foreach (var (text, tun) in knoepfe) { links.AddChild(Knopf(text, tun, false)); }
+            foreach (var (text, tun) in knoepfe()) { links.AddChild(Knopf(text, tun, false)); }
             h.AddChild(links);
             h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
             var rechts = Abstand(new VBoxContainer(), "separation", G(12));
             rechts.AddChild(Text(steuerung, _schrift.Titel, 32, Knochen));
-            var g = Steuerung(zeilen, 23, true);
+            var g = Steuerung(zeilen(), 23, true);
             g.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             rechts.AddChild(g);
-            var f = Fuss(fuss, 17);
+            var f = Fuss(fuss(), 17);
             f.HorizontalAlignment = HorizontalAlignment.Left;
             rechts.AddChild(f);
             h.AddChild(rechts);
@@ -284,7 +307,7 @@ public sealed partial class WachtTafel : Control
         _neu();
     }
 
-    /// <summary>Waehrend auf eine neue Taste gewartet wird, nimmt die Tafel den naechsten Druck selbst (Escape bricht ab).</summary>
+    /// <summary>Waehrend auf eine neue Taste gewartet wird, nimmt die Tafel den naechsten Druck selbst (Escape und jeder Knopf des Controllers brechen ab).</summary>
     public override void _Input(InputEvent e)
     {
         if (_wartet is null || !e.IsPressed() || e.IsEcho() || e is InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation }) { return; }
@@ -292,6 +315,8 @@ public sealed partial class WachtTafel : Control
         {
             InputEventKey k when (k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode) is var c && c != Key.Escape => OS.GetKeycodeString(c),
             InputEventKey => "",
+            // der Controller hat hier keine Taste zu vergeben: ohne Abbrechen haenge er in der Zeile fest
+            InputEventJoypadButton when !WieMeldung23 => "",
             InputEventMouseButton { ButtonIndex: MouseButton.Left } => "Maus links",
             InputEventMouseButton { ButtonIndex: MouseButton.Right } => "Maus rechts",
             InputEventMouseButton { ButtonIndex: MouseButton.Middle } => "Maus Mitte",

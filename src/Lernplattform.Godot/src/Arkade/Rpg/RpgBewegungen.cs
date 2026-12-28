@@ -38,7 +38,10 @@ public sealed class RpgBewegungen : IDisposable
         var spieler = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         foreach (var name in spieler.GetAnimationList())
         {
-            var a = (Animation)spieler.GetAnimation(name).Duplicate();
+            // sofort loslassen: raeumte .NET den Griff auf die gemeinsame Bewegung erst irgendwann auf, traefe das ein spaeteres Instantiate derselben
+            // Datei ("Handle is not initialized" beim Raumwechsel)
+            using var original = spieler.GetAnimation(name);
+            var a = (Animation)original.Duplicate();
             for (var i = a.GetTrackCount() - 1; i >= 0; i--)
             {
                 var knochen = a.TrackGetPath(i).ToString().Split('/', ':')[^1];

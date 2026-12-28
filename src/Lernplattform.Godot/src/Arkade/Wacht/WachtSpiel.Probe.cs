@@ -48,6 +48,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-geisterprobe") is { } geist) { Geisterprobe(geist); }
         if (Angabe("--wacht-controllerprobe") is { } pad) { Controllerprobe(pad); }
         if (Angabe("--wacht-fingerprobe") is { } finger) { Fingerprobe(finger); }
+        if (Angabe("--wacht-knopfprobe") is { } knopf) { Knopfprobe(knopf); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
         if (Angabe("--wacht-laufprobe") is { } laufen) { Laufprobe(laufen); }
         if (Angabe("--wacht-spielprobe") is { } spiel) { Spielprobe(spiel); }
