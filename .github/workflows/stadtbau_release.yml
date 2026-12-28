@@ -94,6 +94,7 @@ jobs:
           tests (windows-latest, Layout 100)
           tests (windows-latest, Layout 150)
           tests (windows-latest, Lernteil)
+          godot (Layoutpruefung und Messpunkte Lernseiten)
           werkzeug (android, APK und Update-Probe)
           werkzeug (pakete win-x64)
           werkzeug (release, Entwurf zusammenstellen)

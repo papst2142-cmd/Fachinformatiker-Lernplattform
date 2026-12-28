@@ -78,7 +78,7 @@ jobs:
           python -I werkzeuge/release/release.py version | tee kennzahlen.txt
           echo "tag=$(grep -m1 '^TAG=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
           echo "anzeige=$(grep -m1 '^ANZEIGE=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
-      - name: Voller CI-Lauf 38/38 (ohne Werkzeug-Jobs, mit den 19 Jobs godot_spiel) auf diesem Commit oder mit gleichem Tree
+      - name: Voller CI-Lauf 39/39 (ohne Werkzeug-Jobs, mit den 19 Jobs godot_spiel und der Godot-Layoutprobe) auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,6 +101,7 @@ jobs:
           tests (windows-latest, Layout 100)
           tests (windows-latest, Layout 150)
           tests (windows-latest, Lernteil)
+          godot (Layoutpruefung und Messpunkte Lernseiten)
           godot_spiel / android (Emulator, App -> Godot -> App)
           godot_spiel / android (Lernplattform-APK mit Godot-Teil)
           godot_spiel / bilderprobe (Linux, Hinweis gegen letztes vA)
@@ -181,14 +182,21 @@ jobs:
           dotnet tool install -g vpk --version 1.2.161
           if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get install -y -q squashfs-tools; fi
       # BEFRISTET bis 1.0 (Weisung P11-29): Schluessel fuer "Bericht senden" nur beim Bau, maskiert, nie in einer Ausgabe
+      # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): win-x64 und linux-x64 sind das EINE Programm (Starter ohne
+      #   Fenster + Godot-Export, wie der Job pakete in ci.yml); der Mac baut wie bisher, bis die Mac-Probe (EE-W35 Punkt 3)
+      #   entschieden ist (baue_release.sh faellt dort selbst zurueck und sagt das)
       - name: Release-Dateien bauen
         shell: bash
         env:
           PYTHON: python
           FEHLERBERICHT_TOKEN: ${{ secrets.FEHLERBERICHT_TOKEN }}
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
           if [ -z "$FEHLERBERICHT_TOKEN" ]; then echo "FEHLER: Geheimnis FEHLERBERICHT_TOKEN fehlt"; exit 1; fi
           bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          case "${{ matrix.rid }}" in
+            win-x64|linux-x64) test ! -e release/arbeit-${{ matrix.rid }}/pub/Avalonia.Base.dll || { echo "FEHLER: Avalonia im Paket"; exit 1; } ;;
+          esac
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -213,8 +221,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Android-Workload
-        run: dotnet workload install android --version 10.0.404
+      # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): die Lernplattform auf Android ist die EINE Godot-APK
+      #   (baue_release.sh android mit LERNPLATTFORM_EIN_PROGRAMM=1, wie der Job android in ci.yml); Godot und die Vorlagen holt
+      #   export.sh selbst (Pruefsummen fest), der Gradle-Bau braucht Java 17. Fingerabdruck-Pruefung T3 unveraendert.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Schluesseldatei aus dem Geheimnis
         env:
           SCHLUESSEL_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -226,6 +239,7 @@ jobs:
         env:
           PYTHON: python
           LERNPLATTFORM_RELEASE_STRENG: "1"
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
           LERNPLATTFORM_SCHLUESSEL_DATEI: ${{ runner.temp }}/release.keystore
           LERNPLATTFORM_SCHLUESSEL_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           LERNPLATTFORM_SCHLUESSEL_PASSWORT: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -234,6 +248,14 @@ jobs:
         run: |
           if [ -z "$FEHLERBERICHT_TOKEN" ]; then echo "FEHLER: Geheimnis FEHLERBERICHT_TOKEN fehlt"; exit 1; fi
           bash werkzeuge/release/baue_release.sh android release
+          # Teile, ohne die die Godot-APK nicht laeuft, und nur arm64-v8a (wie ci.yml Job android)
+          a=$(ls release/release-android/*-android-arm64.apk)
+          unzip -l "$a" | awk '{print $4}' > "$RUNNER_TEMP/apk_inhalt.txt"
+          if grep -E "^lib/" "$RUNNER_TEMP/apk_inhalt.txt" | grep -v "^lib/arm64-v8a/"; then echo "FEHLER: andere ABI als arm64-v8a"; exit 1; fi
+          for t in lib/arm64-v8a/libminiaudio.so lib/arm64-v8a/libgodot_android.so lib/arm64-v8a/libe_sqlite3.so; do
+            grep -qx "$t" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: $a ohne $t"; exit 1; }
+          done
+          bash werkzeuge/godot/plugin_pruefen.sh "$a"
       - name: Schluesseldatei loeschen
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"

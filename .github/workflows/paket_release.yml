@@ -110,6 +110,7 @@ jobs:
           tests (windows-latest, Layout 100)
           tests (windows-latest, Layout 150)
           tests (windows-latest, Lernteil)
+          godot (Layoutpruefung und Messpunkte Lernseiten)
           godot_spiel / android (Emulator, App -> Godot -> App)
           godot_spiel / android (Lernplattform-APK mit Godot-Teil)
           godot_spiel / bilderprobe (Linux, Hinweis gegen letztes vA)
