@@ -140,6 +140,11 @@ public sealed partial class Neustart
         {
             Callable.From(Muendungsprobe).CallDeferred();
         }
+        if (a.Contains("--speicherprobe"))
+        {
+            var dauer = double.TryParse(Wert("--speicherprobe"), CultureInfo.InvariantCulture, out var sek) ? sek : 60;
+            Callable.From(() => Speicherprobe(dauer)).CallDeferred();
+        }
         if (a.Contains("--nullprobe"))
         {
             Callable.From(NullProbe).CallDeferred();
