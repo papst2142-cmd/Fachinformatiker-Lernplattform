@@ -20,7 +20,8 @@ public class AblageTests
         var app = Ablage.Rechnen(null, windows: false, linux: false, appOrdner: null, Ordner(Files));
         // Godot-Programm: HOME leer, .NET rechnet /data; Godot meldet getFilesDir() an
         var godot = Ablage.Rechnen(null, windows: false, linux: false, appOrdner: Files, Ordner("/data"));
-        Assert.Equal(Files + "/Fachinformatiker-Lernplattform", app);
+        // Trenner wie das System, auf dem der Test laeuft (auf Android immer "/"; Fund voller Lauf 52306839792: Windows trennt mit Backslash)
+        Assert.Equal(Path.Combine(Files, "Fachinformatiker-Lernplattform"), app);
         Assert.Equal(app, godot);
     }
 
@@ -28,7 +29,7 @@ public class AblageTests
     public void Android_GodotOhneAppOrdner_IstDerFalscheOrdnerAusMessungM2()
     {
         // Gegenprobe zum Fund: ohne Anmeldung landet das Godot-Programm in /data (Lauf eine_engine_u1 Nr. 2)
-        Assert.Equal("/data/Fachinformatiker-Lernplattform", Ablage.Rechnen(null, false, false, null, Ordner("/data")));
+        Assert.Equal(Path.Combine("/data", "Fachinformatiker-Lernplattform"), Ablage.Rechnen(null, false, false, null, Ordner("/data")));
     }
 
     [Fact]
