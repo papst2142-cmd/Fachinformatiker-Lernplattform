@@ -357,7 +357,7 @@ public sealed partial class WachtTafel : Control
                 k.MouseEntered += () => k.GrabFocus();
                 k.Pressed += () => { gewaehlt = nr; _neu?.Invoke(); };
                 h.AddChild(k);
-                if (i == gewaehlt) { Callable.From(() => { if (IsInstanceValid(k) && k.IsInsideTree()) { k.GrabFocus(); } }).CallDeferred(); }
+                if (i == gewaehlt) { Callable.From(() => { if (IsInstanceValid(k) && k.IsInsideTree() && GetViewport().GuiGetFocusOwner() is null) { k.GrabFocus(); } }).CallDeferred(); }
             }
             var w = Knopf(weiter, () => tun(gewaehlt), true);
             w.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;

@@ -151,6 +151,19 @@ public sealed partial class WachtSpiel
             Gilt($"{m.Name}: „{text}“ (Knopf {i}) tut nicht, was dasteht", soll());
             zahl++;
         }
+        // die Auswahl wandert schon mit dem ersten Druck nach einem Geraetewechsel und bleibt dort
+        foreach (var (seite, k, d) in _mit is "tastatur" or "controller" ? new[] { (Side.Left, Key.Left, JoyButton.DpadLeft), (Side.Right, Key.Right, JoyButton.DpadRight), (Side.Top, Key.Up, JoyButton.DpadUp), (Side.Bottom, Key.Down, JoyButton.DpadDown) } : [])
+        {
+            m.Auf();
+            await Bilderlang(2);
+            await Vorher();
+            await Bilderlang(2);
+            var hin = GetViewport().GuiGetFocusOwner()?.FindValidFocusNeighbor(seite) is Button b ? Tafelknoepfe().IndexOf(b) : -1;
+            if (hin < 0) { continue; }
+            await (_mit == "tastatur" ? Taste(k) : Padknopf(d));
+            Gilt($"{m.Name}: der erste Druck nach {seite} kommt nicht beim Nachbarn an", GetViewport().GuiGetFocusOwner() is Button jetzt && Tafelknoepfe().IndexOf(jetzt) == hin);
+            zahl++;
+        }
         foreach (var (name, tun, raus) in Auswege())
         {
             m.Auf();

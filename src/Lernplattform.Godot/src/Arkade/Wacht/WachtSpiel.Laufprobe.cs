@@ -149,27 +149,28 @@ public sealed partial class WachtSpiel
 
     /// <summary>
     /// Trage-Regel (ARK-94): beim Gehen und Laufen liegt die Klinge nie hoeher als die Schulter und ragt nie weiter als ihre eigene Laenge seitlich darueber
-    /// hinaus; nie beruehrt sie den Boden. Gezaehlt ab 0,35 s nach dem letzten Schlag, Hieb oder der letzten Rolle:
+    /// hinaus; nie beruehrt sie den Boden. Gezaehlt ab 0,25 s nach dem letzten Schlag, Hieb oder der letzten Rolle:
     /// so lange dauert es, bis der Rest des Schlags ausgeblendet und der Arm wieder unten ist.
     /// </summary>
     private sealed class Traegt
     {
         private int _bilder, _hoch, _weit, _boden;
+        private float _nach;
         private float _ruhe = 1, _hoechste = float.MinValue, _weiteste = float.MinValue, _tiefste = float.MaxValue;
 
         public void Dazu(HeldTun tun, (float UeberSchulter, float Seitlich, float Boden, float Laenge) k, float zeit)
         {
             _ruhe = tun is HeldTun.Geht or HeldTun.Steht ? _ruhe + zeit : 0;
-            if (tun != HeldTun.Geht || _ruhe < 0.35f) { return; }
+            if (tun != HeldTun.Geht || _ruhe < 0.25f) { return; }
             _bilder++;
-            _hoch += k.UeberSchulter > 0 ? 1 : 0;
+            if (k.UeberSchulter > 0) { _hoch++; _nach = MathF.Max(_nach, _ruhe); }
             _weit += k.Seitlich > k.Laenge ? 1 : 0;
             _boden += k.Boden < 0 ? 1 : 0;
             (_hoechste, _weiteste, _tiefste) = (MathF.Max(_hoechste, k.UeberSchulter), MathF.Max(_weiteste, k.Seitlich), MathF.Min(_tiefste, k.Boden));
         }
 
         public override string ToString() => _bilder == 0 ? "traegt 0" : string.Create(CultureInfo.InvariantCulture,
-            $"traegt {_bilder};zu_hoch {_hoch};zu_weit {_weit};im_boden {_boden};ueber_schulter_cm {_hoechste * 100:0};seitlich_cm {_weiteste * 100:0};boden_cm {_tiefste * 100:0}");
+            $"traegt {_bilder};zu_hoch {_hoch};zu_weit {_weit};im_boden {_boden};ueber_schulter_cm {_hoechste * 100:0};seitlich_cm {_weiteste * 100:0};boden_cm {_tiefste * 100:0}{(_hoch > 0 ? string.Create(CultureInfo.InvariantCulture, $";zu_hoch_bis {_nach:0.00} s Ruhe (1,00 = Beginn des Abschnitts)") : "")}");
     }
 
     /// <summary>Schneidet die Klinge den gezeichneten Koerper? Alle Netze am Skelett, jede Ecke wie im Bild gerechnet, ohne den Schwertarm selbst.</summary>
