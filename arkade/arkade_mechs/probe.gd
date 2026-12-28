@@ -33,7 +33,7 @@ func bild(pfad: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(pfad); print("BILD %s sichtbar %d/%d Schatten %d/%d Anzeige %d/%d zusammen %d/%d" % [pfad.get_file(), g[0], g[1], g[2], g[3], g[4], g[5], g[0] + g[2] + g[4], g[1] + g[3] + g[5]])
 const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"}
-# kampf <gegner> <unterteil oder Bau[:teil=wert]> <ordner> <sekunden,...> [innen]   spielt mit dem Bot und macht Bilder
+# kampf <gegner> <unterteil oder Bau[:teil=wert]> <ordner> <sekunden,...> [innen] [pause]   spielt mit dem Bot und macht Bilder
 func kampf(a: PackedStringArray) -> void:
 	var bn := a[2].split(":")[0]; var b: Dictionary = GUT.duplicate() if bn not in BAUTEN else BAUTEN[bn].duplicate(); b.unten = bn if bn not in BAUTEN else b.unten; seed(7)
 	for q in a[2].split(":").slice(1): b[q.split("=")[0]] = q.split("=")[1]      # Bau mit Aenderungen: titan2:arm1=praezision
@@ -46,6 +46,7 @@ func kampf(a: PackedStringArray) -> void:
 		while t < float(s): k.eingabe = bot.eingabe; k.takt(1.0 / 60.0); t += 1.0 / 60.0; k.eff.l.clear()
 		for i in 4: k.bild(); await get_tree().process_frame
 		await bild("%s/k%s_%s_%s.png" % [a[3], a[1], a[2], s]); n += 1
+	if a.has("pause"): m.pausieren(); await bild("%s/k%s_%s_pause.png" % [a[3], a[1], a[2]])      # Pausentafel ueber dem Kampf (ARK-107: zaehlt mit)
 	for q in Mech.vorrat: print("MECH ", Mech.vorrat[q].dreiecke, " fein ", Mech.vorrat[q].fein, " Schatten ", Mech.vorrat[q].schatten.surface_get_array_len(0) / 3, " ", q.left(70))
 	get_tree().quit()
 const BAUTEN := {
@@ -1014,7 +1015,7 @@ func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
 	for w in [["scout", "bastion", "titan"], ["viper", "specter", "atlas"], ["spider", "crusher"], ["phantom", "aegis"], ["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
 	Daten.rahmenwahl = alt
-	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
+	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120); var doppelt: String = Daten.GEGNER[0].text + " " + Daten.GEGNER[0].text; sagt("  Gegenprobe: zu langer Gegnertext faellt auf", _zeilen(Stil.f1, doppelt, 460, 22) > 3, "%d Zeilen" % _zeilen(Stil.f1, doppelt, 460, 22))
 	# Gesperrte Teile (MX-W17): die Werkstatt nennt den Grund in zwei Zeilen der festen Tafel, ein Rahmenwechsel baut das Teil aus
 	var st := Stand.new("user://pruefung_s.json"); st.neu(); var fehlt := []; var lang := []; var raus := []
 	for g in ["arm"]:
@@ -1037,7 +1038,7 @@ func _texte() -> Array:
 			var t: Dictionary = al[k]
 			if Stil.breite(Hangar.kartenname(t, g1, br), g1, 3) > br - 8: f.append("Karte " + t.n)
 			if Stil.breite("%s Kronen" % Stil.geld(t.k), g2) > br - 8: f.append("Preis " + t.n)
-			if Stil.f1.get_multiline_string_size(t.t, HORIZONTAL_ALIGNMENT_LEFT, 346, 21).y > 2.05 * Stil.f1.get_height(21): f.append("Beschreibung " + t.n)
+			if _zeilen(Stil.f1, t.t, 346, 21) > 2: f.append("Beschreibung " + t.n)
 			if Stil.breite((Daten.PLATZNAME[p] + " " if t.n.begins_with("Stufe") else "") + t.n, 32, 3) > 346: f.append("Titel " + t.n)
 	for g in ["arm", "schulter"]:      # Waffenkarten im Kampf (Fund F3): Kurzname neben Munition oder Schildstand
 		for k in Daten.TEILE[g]:
@@ -1045,8 +1046,10 @@ func _texte() -> Array:
 			var platz := 146.0 - (Stil.breite("100 %", 25, 3) if g == "arm" and Daten.ist_schild(k) else (Stil.breite("9", 25, 3) if t.has("munition") else 0.0)) - (6.0 if t.has("munition") or (g == "arm" and Daten.ist_schild(k)) else 0.0)
 			if Stil.breite(t.get("kurz", t.n), 21) > platz: f.append("Waffenkarte %s %d > %d" % [t.get("kurz", t.n), Stil.breite(t.get("kurz", t.n), 21), platz])
 	for d in Daten.GEGNER:
-		if Stil.f1.get_multiline_string_size(d.text, HORIZONTAL_ALIGNMENT_LEFT, 460, 22).y > 3.05 * Stil.f1.get_height(22): f.append("Gegner " + d.name)
+		if _zeilen(Stil.f1, d.text, 460, 22) > 3: f.append("Gegner " + d.name)      # Zeilen gezaehlt: MSDF-Schrift rundet die Zeilenhoehe anders (ARK-107)
 	return f
+static func _zeilen(fo: Font, t: String, br: float, g: int) -> int:      # wie viele Zeilen der Text bei dieser Breite braucht
+	var p := TextParagraph.new(); p.add_string(t, fo, g); p.width = br; return p.get_line_count()
 # 14 Der eigene Mech verdeckt den Gegner nicht. Strahlen von der Kamera durch das Bild gegen die echten Netze beider Mechs, nur was im Bild liegt.
 # Wert: sichtbarer Anteil der Gegnerflaeche. Verdeckt eine Saeule den Gegner, zaehlt der Strahl nicht (das ist Deckung). Dazu: wie viel vom Bild der eigene Mech fuellt.
 class Schau:

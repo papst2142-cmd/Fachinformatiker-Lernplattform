@@ -8,18 +8,19 @@ const FEDER := 1.0        # Breite der weichen Kante in Bildpunkten (wie anti_al
 const ECKE := 8           # Stuecke je abgerundeter Ecke (wie corner_detail von StyleBoxFlat)
 var ci: CanvasItem
 var tr := Transform2D()   # aktuelle Lage (wie draw_set_transform)
+var farbe := Color.WHITE  # wird mit jeder Farbe malgenommen (modulate der Knoepfe und Tafeln)
 var p := PackedVector2Array()
 var c := PackedColorArray()
 var bilder := []          # [Bild, Ziel, Quelle, Farbe, Lage]
 var texte := []           # [Schrift, Ort, Text, Ausrichtung, Breite, Groesse, Farbe, Umriss, Lage]
 
 func _init(item: CanvasItem) -> void: ci = item
-func anfang() -> void: p.clear(); c.clear(); bilder.clear(); texte.clear(); tr = Transform2D()
+func anfang() -> void: p.clear(); c.clear(); bilder.clear(); texte.clear(); tr = Transform2D(); farbe = Color.WHITE
 func lage(t: Transform2D) -> void: tr = t
 
 # --- Grundformen (Punkte in Anzeige-Massen, Lage wird angewandt)
 func _dreieck(a: Vector2, b: Vector2, d: Vector2, fa: Color, fb: Color, fd: Color) -> void:
-	p.append(tr * a); p.append(tr * b); p.append(tr * d); c.append(fa); c.append(fb); c.append(fd)
+	p.append(tr * a); p.append(tr * b); p.append(tr * d); c.append(fa * farbe); c.append(fb * farbe); c.append(fd * farbe)
 func _viereck(a: Vector2, b: Vector2, d: Vector2, e: Vector2, fa: Color, fb: Color, fd: Color, fe: Color) -> void:
 	_dreieck(a, b, d, fa, fb, fd); _dreieck(a, d, e, fa, fd, fe)
 static func _klar(f: Color) -> Color: return Color(f.r, f.g, f.b, 0.0)
@@ -48,7 +49,8 @@ func flaeche(r: Rect2, rad: float, f: Color, weich := true) -> void:
 	var innen := rund(r, rad, -h); _faecher(innen, r.get_center(), f)
 	if weich: _band(innen, rund(r, rad, h), f, _klar(f), true)
 # StyleBoxFlat nachgebaut: Grund, Rand, weiche Aussenkante
-func tafel(s: StyleBoxFlat, r: Rect2) -> void:
+func tafel(st: StyleBox, r: Rect2) -> void:
+	var s: StyleBoxFlat = st.echt if st.get("echt") != null else st      # Kasten (kasten.gd) oder StyleBoxFlat
 	var rad := float(s.corner_radius_top_left); var bw := float(s.border_width_top); var h := FEDER * 0.5 if s.anti_aliasing else 0.0
 	var aussen := rund(r, rad, -h)
 	if bw > 0.0 and s.border_color.a > 0.0:
@@ -85,8 +87,11 @@ func linienzug(pk: PackedVector2Array, f: Color, breite: float, weich := true) -
 	for i in pk.size() - 1: linie(pk[i], pk[i + 1], f, breite, weich, breite * 0.25)
 
 # --- Bilder und Schrift werden gesammelt und nach den Formen ausgegeben
-func bild(t: Texture2D, ziel: Rect2, f := Color.WHITE, quelle := Rect2()) -> void: bilder.append([t, ziel, quelle, f, tr])
-func text(fo: Font, o: Vector2, s: String, ausr: int, br: float, g: int, f: Color, umriss: int, uf: Color) -> void: texte.append([fo, o, s, ausr, br, g, f, umriss, uf, tr])
+func bild(t: Texture2D, ziel: Rect2, f := Color.WHITE, quelle := Rect2()) -> void: bilder.append([t, ziel, quelle, f * farbe, tr])
+func text(fo: Font, o: Vector2, s: String, ausr: int, br: float, g: int, f: Color, umriss: int, uf: Color) -> void: texte.append([fo, o, s, ausr, br, g, f * farbe, umriss, uf * farbe, tr])
+# mehrzeilige Schrift (wie draw_multiline_string)
+var mehr := []
+func mehrzeilig(fo: Font, o: Vector2, s: String, br: float, g: int, n: int, f: Color) -> void: mehr.append([fo, o, s, br, g, n, f * farbe, tr])
 
 func ende() -> void:
 	if p.size() > 0:
@@ -102,6 +107,8 @@ func ende() -> void:
 	for t in texte: if t[0] not in fonts: fonts.append(t[0])
 	for fo in fonts:
 		for t in texte: if t[0] == fo and t[7] > 0: ci.draw_set_transform_matrix(t[9]); ci.draw_string_outline(t[0], t[1], t[2], t[3], t[4], t[5], t[7], t[8])
+	for t in mehr: if t[0] not in fonts: fonts.append(t[0])
 	for fo in fonts:
 		for t in texte: if t[0] == fo: ci.draw_set_transform_matrix(t[9]); ci.draw_string(t[0], t[1], t[2], t[3], t[4], t[5], t[6])
-	ci.draw_set_transform_matrix(Transform2D()); anfang()
+		for t in mehr: if t[0] == fo: ci.draw_set_transform_matrix(t[7]); ci.draw_multiline_string(t[0], t[1], t[2], HORIZONTAL_ALIGNMENT_LEFT, t[3], t[4], t[5], t[6])
+	ci.draw_set_transform_matrix(Transform2D()); mehr.clear(); anfang()

@@ -11,6 +11,8 @@ const Klang = preload("res://arkade/arkade_mechs/klang.gd")
 const Mech = preload("res://arkade/arkade_mechs/mech.gd")
 const Stand = preload("res://arkade/arkade_mechs/stand.gd")
 const Stil = preload("res://arkade/arkade_mechs/stil.gd")
+const Maler = preload("res://arkade/arkade_mechs/maler.gd")
+const Teilbild = preload("res://arkade/arkade_mechs/teilbild.gd")
 signal kampf(nr: int)
 signal pause
 const ROT := Kampf.ROT; const CREME := Kampf.CREME; const SENF := Color(0.62, 0.36, 0.04)
@@ -27,6 +29,7 @@ var dreh := 28.0      # schraeg von vorn, damit Gesicht und Armwaffen zu sehen s
 var ziehen := false
 var blitz := 0.0
 var oben: Control
+var maler: Maler      # zeichnet Tafeln, Knoepfe und Karten der Werkstatt in einem Netz (ARK-107)
 var knoepfe := {}
 var karten: GridContainer
 var rechts: Control
@@ -159,15 +162,15 @@ func _knopf(t: String, g := 24, gold := false) -> Button:
 		for q in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(q, Color(0.08, 0.06, 0.03))
 	b.mouse_entered.connect(func(): if not b.disabled: klang.spiel("klick", -20.0)); return b
 func _flaeche() -> void:
-	var cl := CanvasLayer.new(); add_child(cl); oben = Control.new(); oben.theme = Stil.thema(); oben.set_anchors_preset(Control.PRESET_FULL_RECT); cl.add_child(oben); oben.gui_input.connect(_maus)
+	var cl := CanvasLayer.new(); add_child(cl); oben = Control.new(); oben.theme = Stil.thema(); oben.set_anchors_preset(Control.PRESET_FULL_RECT); cl.add_child(oben); maler = Maler.new(oben, 0); oben.gui_input.connect(_maus)
 	var l := PanelContainer.new(); l.position = Vector2(28, 24); l.custom_minimum_size = Vector2(326, 0); oben.add_child(l); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); l.add_child(v); var kopf := HBoxContainer.new(); v.add_child(kopf); var titel := _label("Werkstatt", 36, Stil.C, 3); titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL; kopf.add_child(titel)
 	var ps := _knopf("Pause", 21); ps.name = "Pause"; ps.custom_minimum_size = Vector2(92, 50); ps.pressed.connect(func(): klang.spiel("klick", -8.0); pause.emit()); kopf.add_child(ps)      # sonst kaeme man mit dem Finger nicht an Lautstaerke und Beenden
 	for p in Daten.PLAETZE:
 		var b := _knopf("", 24); b.custom_minimum_size = Vector2(290, 66); b.pressed.connect(func(): klang.spiel("klick", -8.0); _platz(p)); v.add_child(b); knoepfe[p] = b
 		var a := _label(Daten.PLATZNAME[p], 19, Stil.M); a.position = Vector2(18, 7); b.add_child(a); var n := _label("", 25, Stil.C, 3); n.position = Vector2(18, 28); n.name = "Teil"; b.add_child(n)
-	rechts = Control.new(); rechts.set_anchors_preset(Control.PRESET_TOP_RIGHT); rechts.position = Vector2(-420, 112); rechts.custom_minimum_size = Vector2(392, 720); rechts.size = Vector2(392, 720); rechts.mouse_filter = Control.MOUSE_FILTER_STOP; rechts.draw.connect(_rechts_malen); oben.add_child(rechts)
+	rechts = Control.new(); rechts.set_anchors_preset(Control.PRESET_TOP_RIGHT); rechts.position = Vector2(-420, 112); rechts.custom_minimum_size = Vector2(392, 720); rechts.size = Vector2(392, 720); rechts.mouse_filter = Control.MOUSE_FILTER_STOP; maler.malen(rechts, _rechts_malen); oben.add_child(rechts)
 	einbau = _knopf("Einbauen", 29, true); einbau.position = Vector2(24, 628); einbau.size = Vector2(344, 66); einbau.pressed.connect(_einbauen); rechts.add_child(einbau)
-	var geld := Control.new(); geld.set_anchors_preset(Control.PRESET_TOP_RIGHT); geld.position = Vector2(-640, 24); geld.size = Vector2(612, 70); geld.name = "Geld"; geld.draw.connect(_geld_malen.bind(geld)); geld.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(geld)
+	var geld := Control.new(); geld.set_anchors_preset(Control.PRESET_TOP_RIGHT); geld.position = Vector2(-640, 24); geld.size = Vector2(612, 70); geld.name = "Geld"; maler.malen(geld, _geld_malen); geld.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(geld)
 	karten = GridContainer.new(); karten.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); karten.add_theme_constant_override("h_separation", 12); karten.add_theme_constant_override("v_separation", 10); karten.grow_horizontal = Control.GROW_DIRECTION_BOTH; karten.grow_vertical = Control.GROW_DIRECTION_BEGIN; karten.position = Vector2(-32, -24); karten.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(karten)
 	var z := _knopf("Zur Arena", 36, true); z.name = "Arena"; z.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); z.position = Vector2(-420, -124); z.size = Vector2(392, 96); z.pressed.connect(func(): klang.spiel("klick", -4.0); _arena_auf()); oben.add_child(z)
 	wissentafel = PanelContainer.new(); wissentafel.position = Vector2(382, 24); wissentafel.custom_minimum_size = Vector2(560, 0); wissentafel.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(wissentafel); var w := VBoxContainer.new(); w.mouse_filter = Control.MOUSE_FILTER_IGNORE; wissentafel.add_child(w); w.add_child(_label("Hast du schon gewusst?", 24, Stil.O, 3)); wissen = _label("", 22, Stil.C, 1); wissen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; wissen.custom_minimum_size = Vector2(524, wissenshoehe()); w.add_child(wissen)
@@ -198,7 +201,7 @@ func auffrischen() -> void:
 # Bilder festhalten: ein nur kurz geladenes Bild ist beim Zeichnen schon wieder weg
 var bilder := {}
 func bildvon(f: String) -> Texture2D:
-	if not bilder.has(f): bilder[f] = load(f)
+	if not bilder.has(f): bilder[f] = Teilbild.bild(f)      # Teilbilder aus dem gemeinsamen Atlas
 	return bilder[f]
 func bildname(p: String, k: String) -> String:
 	if k == "": return ""
@@ -213,29 +216,29 @@ func _platz(p: String, fokus := true) -> void:
 	for c in karten.get_children(): karten.remove_child(c); c.queue_free()
 	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p], stand.d.bau.rahmen, p); var br := kartenbreite(alle.size()); karten.columns = spalten(alle.size())
 	for k in alle:
-		var b := _knopf(""); b.custom_minimum_size = Vector2(br, 178); b.name = "k_" + (k if k != "" else "leer"); b.pressed.connect(func(): klang.spiel("klick", -8.0); _waehlen(k)); b.draw.connect(_karte_malen.bind(b, k)); karten.add_child(b)
+		var b := _knopf(""); b.custom_minimum_size = Vector2(br, 178); b.name = "k_" + (k if k != "" else "leer"); b.pressed.connect(func(): klang.spiel("klick", -8.0); _waehlen(k)); maler.malen(b, _karte_malen.bind(k)); karten.add_child(b)
 	_waehlen(wahl); auffrischen()
 	if fokus and knoepfe[p].is_inside_tree() and Input.get_connected_joypads().size() > 0: knoepfe[p].grab_focus()
-func _karte_malen(b: Button, k: String) -> void:
+func _karte_malen(fl: Object, b: Button, k: String) -> void:
 	var t := Daten.teil(platz, k); var W := b.size.x; var f := bildname(platz, k); var g1 := 25 if W > 170 else 19; var g2 := 21 if W > 170 else 18; var hat := Daten.frei(stand.d.lager, stand.d.bau, platz, k); var ist: bool = stand.d.bau[platz] == k
-	if k == wahl: b.draw_style_box(Stil.tafel(16, Color(0.30, 0.20, 0.08, 0.55), Stil.O, 3), Rect2(Vector2.ZERO, b.size))
+	if k == wahl: fl.tafel(Stil.tafel(16, Color(0.30, 0.20, 0.08, 0.55), Stil.O, 3), Rect2(Vector2.ZERO, b.size))
 	if f != "":
 		var x := bildvon(f); var h := 74.0; var w := h * x.get_width() / x.get_height()
-		b.draw_texture_rect(x, Rect2(W * 0.5 - w * 0.5, 8, w, h), false, Color.WHITE if hat or ist else Color(0.75, 0.75, 0.75))
-	Stil.text(b, Vector2(4, 106), kartenname(t, g1, W), g1, Stil.C, 3, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		fl.bild(x, Rect2(W * 0.5 - w * 0.5, 8, w, h), Color.WHITE if hat or ist else Color(0.75, 0.75, 0.75))
+	Stil.text(fl, Vector2(4, 106), kartenname(t, g1, W), g1, Stil.C, 3, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
 	if t.has("werte"):
 		for i in 3:
-			Stil.text(b, Vector2(18, 128 + i * 19), ["Tempo", "Panzer", "Verbrauch"][i], 18, Stil.M)
-			for q in 5: b.draw_rect(Rect2(110 + q * 28, 119 + i * 19, 24, 7), ([Stil.G, Stil.C, Stil.B][i] if q < t.werte[i] else Color(1, 1, 1, 0.15)))
+			Stil.text(fl, Vector2(18, 128 + i * 19), ["Tempo", "Panzer", "Verbrauch"][i], 18, Stil.M)
+			for q in 5: fl.rechteck(Rect2(110 + q * 28, 119 + i * 19, 24, 7), ([Stil.G, Stil.C, Stil.B][i] if q < t.werte[i] else Color(1, 1, 1, 0.15)))
 	else:
 		var u := ""
 		if t.has("e"): u = "Energie %d" % t.e if t.e > 0 else ""
 		elif t.has("liefert"): u = "liefert %d" % t.liefert
 		elif t.has("raum"): u = "Motor bis Stufe %d" % t.raum
 		elif t.has("stufe"): u = "+%d %% Panzer" % (t.stufe * 8) if t.stufe > 0 else ""
-		Stil.text(b, Vector2(4, 133), u, g2, Stil.B, 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
-		var pr := "eingebaut" if ist else ("im Lager" if hat else "%s Kronen" % Stil.geld(t.k)); Stil.text(b, Vector2(4, 161), pr, g2, Stil.G if ist else (Stil.C if hat else Stil.O), 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
-		if t.has("sa"): b.draw_circle(Vector2(W - 14, 14), 6, Daten.ARTEN[t.sa].f)
+		Stil.text(fl, Vector2(4, 133), u, g2, Stil.B, 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		var pr := "eingebaut" if ist else ("im Lager" if hat else "%s Kronen" % Stil.geld(t.k)); Stil.text(fl, Vector2(4, 161), pr, g2, Stil.G if ist else (Stil.C if hat else Stil.O), 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		if t.has("sa"): fl.kreis(Vector2(W - 14, 14), 6, Daten.ARTEN[t.sa].f)
 func _probebau() -> Dictionary: return stand.plan(platz, wahl)
 func _waehlen(k: String) -> void:
 	wahl = k; zeigen(_probebau())
@@ -246,42 +249,46 @@ func _waehlen(k: String) -> void:
 	rechts.queue_redraw()
 func _einbauen() -> void:
 	if stand.einbauen(platz, wahl): klang.spiel("einbau", 0.0); blitz = 1.0; auffrischen(); _waehlen(wahl)
-func _geld_malen(c: Control) -> void:
-	c.draw_style_box(Stil.tafel(20), Rect2(Vector2.ZERO, c.size)); var x := 26.0
+func _geld_malen(fl: Object, c: Control) -> void:
+	fl.tafel(Stil.tafel(20), Rect2(Vector2.ZERO, c.size)); var x := 26.0
 	for q in [["Kronen", stand.d.kronen], ["Stahl", stand.d.stahl], ["Kupfer", stand.d.kupfer]]:
-		Stil.text(c, Vector2(x, 45), q[0], 27); Stil.text(c, Vector2(x + Stil.breite(q[0], 27) + 10, 45), Stil.geld(int(q[1])), 28, Stil.O, 3); x += 212
-func _rechts_malen() -> void:
-	var c := rechts; c.draw_style_box(Stil.tafel(), Rect2(Vector2.ZERO, c.size)); var t := Daten.teil(platz, wahl); var alt := Daten.werte(stand.d.bau); var neu := Daten.werte(_probebau()); var f := bildname(platz, wahl)
-	if f != "": var x := bildvon(f); var h := 104.0; var w := h * x.get_width() / x.get_height(); c.draw_texture_rect(x, Rect2(196 - w * 0.5, 14, w, h), false)
-	if t.has("sa"): c.draw_circle(Vector2(34, 36), 8, Daten.ARTEN[t.sa].f); Stil.text(c, Vector2(50, 43), Daten.ARTEN[t.sa].n, 21, Daten.ARTEN[t.sa].f)
-	Stil.text(c, Vector2(24, 150), (Daten.PLATZNAME[platz] + " " if t.n.begins_with("Stufe") else "") + (t.n if t.n != "leer" else "Platz frei lassen"), 32, Stil.C, 3)
-	c.draw_multiline_string(Stil.f1, Vector2(24, 178), t.t, HORIZONTAL_ALIGNMENT_LEFT, 346, 21, 2, Stil.M)
+		Stil.text(fl, Vector2(x, 45), q[0], 27); Stil.text(fl, Vector2(x + Stil.breite(q[0], 27) + 10, 45), Stil.geld(int(q[1])), 28, Stil.O, 3); x += 212
+func _rechts_malen(fl: Object, c: Control) -> void:
+	fl.tafel(Stil.tafel(), Rect2(Vector2.ZERO, c.size)); var t := Daten.teil(platz, wahl); var alt := Daten.werte(stand.d.bau); var neu := Daten.werte(_probebau()); var f := bildname(platz, wahl)
+	if f != "": var x := bildvon(f); var h := 104.0; var w := h * x.get_width() / x.get_height(); fl.bild(x, Rect2(196 - w * 0.5, 14, w, h))
+	if t.has("sa"): fl.kreis(Vector2(34, 36), 8, Daten.ARTEN[t.sa].f); Stil.text(fl, Vector2(50, 43), Daten.ARTEN[t.sa].n, 21, Daten.ARTEN[t.sa].f)
+	Stil.text(fl, Vector2(24, 150), (Daten.PLATZNAME[platz] + " " if t.n.begins_with("Stufe") else "") + (t.n if t.n != "leer" else "Platz frei lassen"), 32, Stil.C, 3)
+	fl.mehrzeilig(Stil.f1, Vector2(24, 178), t.t, 346, 21, 2, Stil.M)
 	# Energie: was der Motor liefert, was die Teile brauchen
-	var y := 222.0; var zu: bool = neu.rest < 0; c.draw_style_box(Stil.tafel(14, Color(0.10, 0.20, 0.30, 0.75) if not zu else Color(0.35, 0.08, 0.05, 0.8), Color(0.35, 0.65, 0.9, 0.5) if not zu else Stil.R), Rect2(24, y, 344, 118))
-	Stil.text(c, Vector2(40, y + 32), "Energie", 25, Stil.C, 3); Stil.text(c, Vector2(170, y + 32), "%d von %d" % [neu.verbrauch, neu.liefert], 25, Stil.C if not zu else Stil.R, 3, 182, HORIZONTAL_ALIGNMENT_RIGHT)
-	var br := 312.0 / maxf(neu.liefert, neu.verbrauch); var x := 40.0; c.draw_rect(Rect2(40, y + 46, 312, 16), Color(1, 1, 1, 0.13)); var i := 0
-	for q in [neu.e_unten, neu.e_waffen, neu.e_module]: c.draw_rect(Rect2(x, y + 46, maxf(q * br - 2.0, 0.0), 16), [Color("4b9fe0"), Color("58c1ff"), Color("a5dcff")][i]); x += q * br; i += 1
-	if zu: c.draw_rect(Rect2(40 + neu.liefert * br, y + 46, (neu.verbrauch - neu.liefert) * br, 16), Stil.R)
-	Stil.text(c, Vector2(40, y + 96), "Unterteil %d" % neu.e_unten, 19, Stil.M); Stil.text(c, Vector2(146, y + 96), "Waffen %d" % neu.e_waffen, 19, Stil.M); Stil.text(c, Vector2(236, y + 96), "Module %d" % neu.e_module, 19, Stil.M)
+	var y := 222.0; var zu: bool = neu.rest < 0; fl.tafel(Stil.tafel(14, Color(0.10, 0.20, 0.30, 0.75) if not zu else Color(0.35, 0.08, 0.05, 0.8), Color(0.35, 0.65, 0.9, 0.5) if not zu else Stil.R), Rect2(24, y, 344, 118))
+	Stil.text(fl, Vector2(40, y + 32), "Energie", 25, Stil.C, 3); Stil.text(fl, Vector2(170, y + 32), "%d von %d" % [neu.verbrauch, neu.liefert], 25, Stil.C if not zu else Stil.R, 3, 182, HORIZONTAL_ALIGNMENT_RIGHT)
+	var br := 312.0 / maxf(neu.liefert, neu.verbrauch); var x := 40.0; fl.rechteck(Rect2(40, y + 46, 312, 16), Color(1, 1, 1, 0.13)); var i := 0
+	for q in [neu.e_unten, neu.e_waffen, neu.e_module]: fl.rechteck(Rect2(x, y + 46, maxf(q * br - 2.0, 0.0), 16), [Color("4b9fe0"), Color("58c1ff"), Color("a5dcff")][i]); x += q * br; i += 1
+	if zu: fl.rechteck(Rect2(40 + neu.liefert * br, y + 46, (neu.verbrauch - neu.liefert) * br, 16), Stil.R)
+	Stil.text(fl, Vector2(40, y + 96), "Unterteil %d" % neu.e_unten, 19, Stil.M); Stil.text(fl, Vector2(146, y + 96), "Waffen %d" % neu.e_waffen, 19, Stil.M); Stil.text(fl, Vector2(236, y + 96), "Module %d" % neu.e_module, 19, Stil.M)
 	y = 372.0
 	for q in [["Feuerkraft", "feuerkraft", 150.0, "%d", 1.0, false], ["Panzerung", "panzerung", 2100.0, "%d", 1.0, false], ["Tempo", "tempo", 16.0, "%d km/h", 3.6, false], ["Hitze", "hitze", 100.0, "%d %%", 1.0, true]]:
-		var a: float = alt[q[1]]; var n: float = neu[q[1]]; Stil.text(c, Vector2(24, y), q[0], 23); Stil.text(c, Vector2(200, y), q[3] % roundi(n * q[4]), 23, Stil.C, 3, 168, HORIZONTAL_ALIGNMENT_RIGHT)
-		Stil.balken(c, Rect2(24, y + 10, 344, 11), minf(a, n) / q[2], Stil.C)
-		if absf(a - n) > 0.01: var besser: bool = (n > a) != q[5]; c.draw_rect(Rect2(24 + 344 * minf(minf(a, n) / q[2], 1.0), y + 10, 344 * absf(clampf(a / q[2], 0, 1) - clampf(n / q[2], 0, 1)), 11), Stil.G if besser else Stil.R)
+		var a: float = alt[q[1]]; var n: float = neu[q[1]]; Stil.text(fl, Vector2(24, y), q[0], 23); Stil.text(fl, Vector2(200, y), q[3] % roundi(n * q[4]), 23, Stil.C, 3, 168, HORIZONTAL_ALIGNMENT_RIGHT)
+		Stil.balken(fl, Rect2(24, y + 10, 344, 11), minf(a, n) / q[2], Stil.C)
+		if absf(a - n) > 0.01: var besser: bool = (n > a) != q[5]; fl.rechteck(Rect2(24 + 344 * minf(minf(a, n) / q[2], 1.0), y + 10, 344 * absf(clampf(a / q[2], 0, 1) - clampf(n / q[2], 0, 1)), 11), Stil.G if besser else Stil.R)
 		y += 50.0
 	var hin := stand.hindernis(platz, wahl)
-	if hin != "": c.draw_multiline_string(Stil.f2, Vector2(24, 586), hin, HORIZONTAL_ALIGNMENT_LEFT, 346, 22, 2, Stil.R)
+	if hin != "": fl.mehrzeilig(Stil.f2, Vector2(24, 586), hin, 346, 22, 2, Stil.R)
 	elif not Daten.frei(stand.d.lager, stand.d.bau, platz, wahl):
-		Stil.text(c, Vector2(24, 594), "%s Kronen" % Stil.geld(t.k), 25, Stil.O, 3); var r := []
+		Stil.text(fl, Vector2(24, 594), "%s Kronen" % Stil.geld(t.k), 25, Stil.O, 3); var r := []
 		if t.s > 0: r.append("%d Stahl" % t.s)
 		if t.get("c", 0) > 0: r.append("%d Kupfer" % t.c)
-		Stil.text(c, Vector2(180, 594), "   ".join(r), 25, Stil.O, 3, 188, HORIZONTAL_ALIGNMENT_RIGHT)
+		Stil.text(fl, Vector2(180, 594), "   ".join(r), 25, Stil.O, 3, 188, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # =============================================================== Arena-Auswahl und Bestenliste
-const TAFELHOEHE := 844.0      # Gegnerwahl und Bestenliste gleich gross
+const TAFELHOEHE := 852.0      # Gegnerwahl und Bestenliste gleich gross; 852 = hoechste Bestenliste mit MSDF-Schrift (ARK-107), vorher 844
 # Die Werkstatt-Tafeln treten zurueck, solange Gegnerwahl oder Bestenliste offen ist (sonst liegt Schrift auf Schrift)
 func _werkstatt_sichtbar(an: bool) -> void:
-	for c in oben.get_children(): (c as Control).modulate.a = 1.0 if an else 0.0; c.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if an else Control.FOCUS_BEHAVIOR_DISABLED      # nur unsichtbar genuegt nicht: die Auswahl liefe sonst hinter die Tafel
+	for c in oben.get_children():      # ausgeblendet statt durchsichtig: Durchsichtiges kostet trotzdem Zeichenaufrufe (ARK-107)
+		if c == arena_tafel: continue
+		if not an and not c.has_meta("war_sichtbar"): c.set_meta("war_sichtbar", c.visible); c.visible = false
+		elif an and c.has_meta("war_sichtbar"): c.visible = c.get_meta("war_sichtbar"); c.remove_meta("war_sichtbar")
+		c.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if an else Control.FOCUS_BEHAVIOR_DISABLED
 func auswahl(an: bool) -> void: oben.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if an else Control.FOCUS_BEHAVIOR_DISABLED
 func _arena_zu() -> void:
 	if arena_tafel: arena_tafel.queue_free(); arena_tafel = null
@@ -290,7 +297,7 @@ func _arena_zu() -> void:
 func _arena_auf(bestenliste := false) -> void:
 	if arena_tafel: arena_tafel.queue_free()
 	zeigen(stand.d.bau); wahl = stand.d.bau[platz]; _waehlen(wahl)
-	arena_tafel = ColorRect.new(); (arena_tafel as ColorRect).color = Color(0.01, 0.015, 0.02, 0.72); arena_tafel.set_anchors_preset(Control.PRESET_FULL_RECT); _werkstatt_sichtbar(false); oben.add_child(arena_tafel)
+	arena_tafel = ColorRect.new(); (arena_tafel as ColorRect).color = Color(0.01, 0.015, 0.02, 0.72); arena_tafel.set_anchors_preset(Control.PRESET_FULL_RECT); _werkstatt_sichtbar(false); oben.add_child(arena_tafel); Maler.new(arena_tafel, 10)
 	var mi := CenterContainer.new(); mi.set_anchors_preset(Control.PRESET_FULL_RECT); arena_tafel.add_child(mi); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 20); mi.add_child(v)
 	var kopf := HBoxContainer.new(); v.add_child(kopf); var u := _label("Bestenliste" if bestenliste else "Wähle deinen Gegner", 46, Stil.C, 3); u.size_flags_horizontal = Control.SIZE_EXPAND_FILL; kopf.add_child(u)
 	var um := _knopf("Gegner" if bestenliste else "Bestenliste", 26); um.custom_minimum_size = Vector2(210, 60); um.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_auf(not bestenliste)); kopf.add_child(um); var zu := _knopf("Zurück", 26); zu.custom_minimum_size = Vector2(160, 60); zu.pressed.connect(func(): klang.spiel("klick", -8.0); _arena_zu()); kopf.add_child(zu)

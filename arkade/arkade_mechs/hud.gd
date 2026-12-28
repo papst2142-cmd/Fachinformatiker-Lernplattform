@@ -7,6 +7,7 @@ const Kampf = preload("res://arkade/arkade_mechs/kampf.gd")
 const Mech = preload("res://arkade/arkade_mechs/mech.gd")
 const Stil = preload("res://arkade/arkade_mechs/stil.gd")
 const Flaeche = preload("res://arkade/arkade_mechs/flaeche.gd")
+const Teilbild = preload("res://arkade/arkade_mechs/teilbild.gd")
 var k: Kampf
 var fl: Flaeche      # alle Formen in einem Netz, dann Bilder, dann Schrift (ARK-107: wenige Zeichenaufrufe)
 var bilder := {}
@@ -15,7 +16,7 @@ var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07
 func _init(kampf: Kampf) -> void:
 	k = kampf; fl = Flaeche.new(self); mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
 	for g in ["arm", "schulter"]:
-		for n in Daten.TEILE[g]: if n != "" and not Daten.TEILE[g][n].get("bald", false): bilder[n] = load("res://arkade/arkade_mechs/tex/teil_%s.png" % n)
+		for n in Daten.TEILE[g]: if n != "" and not Daten.TEILE[g][n].get("bald", false): bilder[n] = Teilbild.bild("res://arkade/arkade_mechs/tex/teil_%s.png" % n)
 # Knoepfe auf dem Bildschirm: [Aufgabe, Text, Mitte, Halbmesser, als Ereignis]; nur, was der Mech auch hat
 func tasten() -> Array:
 	var W := size.x; var H := size.y; var b: Dictionary = k.spieler.bau; var o := [["pause", "II", Vector2(W - 62, 66), 40.0, true], ["sicht", "Sicht", Vector2(W - 62, 168), 44.0, false]]

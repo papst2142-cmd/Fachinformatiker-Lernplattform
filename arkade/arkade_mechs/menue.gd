@@ -6,13 +6,14 @@ const Kampf = preload("res://arkade/arkade_mechs/kampf.gd")
 const Klang = preload("res://arkade/arkade_mechs/klang.gd")
 const Stand = preload("res://arkade/arkade_mechs/stand.gd")
 const Stil = preload("res://arkade/arkade_mechs/stil.gd")
+const Maler = preload("res://arkade/arkade_mechs/maler.gd")
 var klang: Klang
 var stand: Stand
 var grund: ColorRect
 var v: VBoxContainer
 func _init(k: Klang, s: Stand, breit := 760.0, dunkel := 0.62) -> void:
 	klang = k; stand = s; layer = 20; process_mode = Node.PROCESS_MODE_ALWAYS
-	grund = ColorRect.new(); grund.color = Color(0.01, 0.015, 0.02, dunkel); grund.set_anchors_preset(Control.PRESET_FULL_RECT); grund.theme = Stil.thema(); add_child(grund)
+	grund = ColorRect.new(); grund.color = Color(0.01, 0.015, 0.02, dunkel); grund.set_anchors_preset(Control.PRESET_FULL_RECT); grund.theme = Stil.thema(); add_child(grund); Maler.new(grund, 0)      # Tafel und Knoepfe in einem Netz (ARK-107)
 	var m := CenterContainer.new(); m.set_anchors_preset(Control.PRESET_FULL_RECT); grund.add_child(m)
 	var p := PanelContainer.new(); var t := Stil.tafel(26, Color(0.065, 0.085, 0.115, 0.96)); t.set_content_margin_all(34); p.add_theme_stylebox_override("panel", t); p.custom_minimum_size = Vector2(breit, 0); m.add_child(p)
 	v = VBoxContainer.new(); v.add_theme_constant_override("separation", 14); p.add_child(v)
