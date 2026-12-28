@@ -30,6 +30,8 @@ public partial class Wirt : Control
     public override void _Ready()
     {
         _angaben = OS.GetCmdlineUserArgs();
+        // der Endbildschirm gehoert dem Wirt: das Spiel raeumt seine Belegung beim Beenden weg, dann waere A am Controller ohne Wirkung
+        InputMap.ActionAddEvent("ui_accept", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Protokoll("FEHLER ohne Fang: " + e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) => Protokoll("FEHLER in Aufgabe: " + e.Exception);
         _paket = Wert("--paket") ?? PaketDaneben();
