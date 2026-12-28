@@ -21,7 +21,7 @@ public sealed partial class Neustart
     private MultiMesh Stapel(Mesh netz, int anzahl, string shader)
     {
         var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = netz, InstanceCount = anzahl, VisibleInstanceCount = 0 };
-        _welt.AddChild(new MultiMeshInstance3D { Multimesh = m, MaterialOverride = _station.Shader(shader), CustomAabb = Ueberall, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        _welt.AddChild(new Stapelbild { Multimesh = m, MaterialOverride = _station.Shader(shader), CustomAabb = Ueberall, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         return m;
     }
 
@@ -51,7 +51,7 @@ public sealed partial class Neustart
         }
         if (_level.Kopie > 0)
         {
-            _kopie = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik);
+            _kopie = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik, true);
             _welt.AddChild(_kopie);
             var rot = _station.Shader("kopie");
             foreach (var m in _kopie.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())

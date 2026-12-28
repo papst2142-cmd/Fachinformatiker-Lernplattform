@@ -414,16 +414,16 @@ public sealed partial class Neustart : ArkadeSpiel
 
         Welt4Bauen(grafik);
         _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new(2, 2) }, InstanceCount = 256 };
-        _welt.AddChild(new MultiMeshInstance3D { Multimesh = _schein, MaterialOverride = _station.Shader("schein"), CustomAabb = Ueberall });
+        _welt.AddChild(new Stapelbild { Multimesh = _schein, MaterialOverride = _station.Shader("schein"), CustomAabb = Ueberall });
         _brocken = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Formen.Brocken(), InstanceCount = 48, VisibleInstanceCount = 0 };
-        _welt.AddChild(new MultiMeshInstance3D { Multimesh = _brocken, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+        _welt.AddChild(new Stapelbild { Multimesh = _brocken, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
         _zellen = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Formen.Zelle(), InstanceCount = _level.Zellen.Sum(z => z.Anzahl) };
-        _welt.AddChild(new MultiMeshInstance3D { Multimesh = _zellen, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+        _welt.AddChild(new Stapelbild { Multimesh = _zellen, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
         // je Art eine Gruppe: hoechstens zwei Zeichenaufrufe, wie viele Tablets auch im Bild sind
         foreach (var wissen in new[] { false, true })
         {
             var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Formen.Tablet(wissen), InstanceCount = Math.Max(1, _level.Dinge.Count(d => d.Art == (wissen ? "wissen" : "karte"))), VisibleInstanceCount = 0 };
-            _welt.AddChild(new MultiMeshInstance3D { Multimesh = m, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+            _welt.AddChild(new Stapelbild { Multimesh = m, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
             (wissen ? ref _wissen : ref _tablets) = m;
         }
     }

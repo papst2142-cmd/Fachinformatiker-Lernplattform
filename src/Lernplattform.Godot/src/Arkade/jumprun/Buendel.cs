@@ -13,18 +13,21 @@ internal static class Buendel
 {
     private static readonly Dictionary<string, (ArrayMesh Netz, Skin? Haut)> Fertig = new(StringComparer.Ordinal);
 
+    private static readonly StandardMaterial3D Ueberzug = new();
+
     private sealed record Teil(MeshInstance3D Knoten, int Nr, StandardMaterial3D Stoff);
 
     /// <summary>Die drei Bilder eines Stoffs in der Reihenfolge der Schichtnummern: Farbe, Normalen, Rauheit und Metall.</summary>
     private static Texture2D?[] Bilder(StandardMaterial3D s) => [s.AlbedoTexture, s.NormalEnabled ? s.NormalTexture : null, s.RoughnessTexture];
 
     /// <param name="shader">Der Shader <c>buendel</c> des Spiels.</param>
-    public static void Machen(Node wurzel, Shader shader)
+    /// <param name="ueberzug">Der Koerper bekommt danach ueberall denselben Stoff (rote Kopie): dann kommen alle Flaechen in ein Netz.</param>
+    public static void Machen(Node wurzel, Shader shader, bool ueberzug = false)
     {
         foreach (var skelett in wurzel.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>())
         {
-            var knoten = skelett.GetChildren().OfType<MeshInstance3D>().Where(m => m is { Visible: true, Skin: not null } && Teile(m).Count > 0).ToList();
-            foreach (var teile in Gruppen(knoten.Select(Teile)).Where(g => g.Count > 1))
+            var knoten = skelett.GetChildren().OfType<MeshInstance3D>().Where(m => m is { Visible: true, Skin: not null } && Teile(m, ueberzug).Count > 0).ToList();
+            foreach (var teile in Gruppen(knoten.Select(m => Teile(m, ueberzug))).Where(g => g.Count > 1))
             {
                 var (netz, haut) = Netz(skelett, teile, shader);
                 var erster = teile[0].Knoten;
@@ -41,7 +44,7 @@ internal static class Buendel
         // starre Teile bewegen sich jedes fuer sich: dort kommen nur die Flaechen eines Knotens zusammen
         foreach (var m in wurzel.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Skin is null))
         {
-            var gruppen = Gruppen([Teile(m)]).ToList();
+            var gruppen = Gruppen([Teile(m, false)]).ToList();
             if (gruppen is [{ Count: > 1 } alle])
             {
                 (m.Mesh, _) = Netz(null, alle, shader);
@@ -50,11 +53,15 @@ internal static class Buendel
     }
 
     /// <summary>Alle Flaechen eines Knotens, leer, wenn eine davon nicht in ein Buendel darf.</summary>
-    private static List<Teil> Teile(MeshInstance3D m)
+    private static List<Teil> Teile(MeshInstance3D m, bool ueberzug)
     {
         if (m.Mesh is not ArrayMesh netz || netz.GetBlendShapeCount() > 0 || m.MaterialOverride is not null)
         {
             return [];
+        }
+        if (ueberzug)
+        {
+            return [.. Enumerable.Range(0, netz.GetSurfaceCount()).Select(i => new Teil(m, i, Ueberzug))];
         }
         var teile = Enumerable.Range(0, netz.GetSurfaceCount()).Select(i => (Nr: i, Stoff: m.GetActiveMaterial(i) as StandardMaterial3D)).ToList();
         return teile.All(t => t.Stoff is not null && Einfach(t.Stoff)) ? [.. teile.Select(t => new Teil(m, t.Nr, t.Stoff!))] : [];

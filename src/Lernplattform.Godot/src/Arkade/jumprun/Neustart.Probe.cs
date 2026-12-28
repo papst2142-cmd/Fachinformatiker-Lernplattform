@@ -29,7 +29,7 @@ public sealed partial class Neustart
     private float[] _nah = [];
     private float? _zielGrad;
     private int _bildNr, _waffeNr = -1;
-    private int _dreiecke, _aufrufe;
+    private readonly int[] _hoechstSpiel = [0, 0], _hoechstTafel = [0, 0];
 
     private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _geisterprobe || _zielprobe.Length > 0;
 
@@ -579,10 +579,12 @@ public sealed partial class Neustart
             var (d, welt) = (Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
             var anzeige = Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.DrawCallsInFrame);
             d += Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.PrimitivesInFrame);
-            if (d > _dreiecke || welt + anzeige > _aufrufe)
+            // im Spiel und mit offener Tafel getrennt, sonst verdeckt die groessere Zahl die andere
+            var hoechst = _anzeige.InTafel || _anzeige.InPause ? _hoechstTafel : _hoechstSpiel;
+            if (d > hoechst[0] || welt + anzeige > hoechst[1])
             {
-                (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(welt + anzeige, _aufrufe));
-                GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {welt + anzeige} (Welt {welt}, Anzeige {anzeige}) (hoechstens {_dreiecke} / {_aufrufe})");
+                (hoechst[0], hoechst[1]) = (Math.Max(d, hoechst[0]), Math.Max(welt + anzeige, hoechst[1]));
+                GD.Print($"MESSUNG {(hoechst == _hoechstTafel ? "Tafel " : "")}x {_lauf.X:0} Dreiecke {d} Aufrufe {welt + anzeige} (Welt {welt}, Anzeige {anzeige}) (hoechstens {hoechst[0]} / {hoechst[1]})");
                 GD.Print($"  Welt: {Sichtbares(v)}");
             }
         }

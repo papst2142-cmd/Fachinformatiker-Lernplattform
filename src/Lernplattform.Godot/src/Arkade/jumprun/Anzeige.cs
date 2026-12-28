@@ -117,10 +117,6 @@ internal sealed partial class Anzeige : CanvasLayer
         AddChild(_bild);
         AddChild(_knoepfe = new ArkadeTouchKnoepfe(Knoepfe));
         _spruchTafel = Tafelrahmen();
-        // ihren Grund malt die Zeichnung zusammen mit Leiste und Herzen in einem Zug (ARK-110)
-        var ohne = new StyleBoxEmpty();
-        ohne.SetContentMarginAll(TafelRand);
-        _spruchTafel.AddThemeStyleboxOverride("panel", ohne);
         var zeilen = new VBoxContainer();
         _spruchTafel.AddChild(zeilen);
         _wer = new Label();
@@ -982,10 +978,6 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
             _f.Tafel(Haupt.Leiste, 10, Leistengrund);
-            if (Haupt._spruchTafel.Visible)
-            {
-                _f.Tafel(Haupt._spruchTafel.GetRect(), 12, Tafelgrund, Tuerkis, 2);
-            }
             if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo && new Rect2(default, Size).HasPoint(wo))
             {
                 // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus, nur kurz: er zeigt hin und zieht keinen Strich durchs Bild

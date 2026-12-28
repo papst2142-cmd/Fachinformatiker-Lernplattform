@@ -45,7 +45,8 @@ internal sealed partial class Figur : Node3D
     {
     }
 
-    public Figur(Node3D? koerper, IReadOnlyList<Waffe> waffen, string grafik)
+    /// <param name="ueberzug">Der ganze Koerper bekommt danach einen einzigen Stoff.</param>
+    public Figur(Node3D? koerper, IReadOnlyList<Waffe> waffen, string grafik, bool ueberzug = false)
     {
         if (koerper is null)
         {
@@ -54,7 +55,7 @@ internal sealed partial class Figur : Node3D
             return;
         }
         AddChild(koerper);
-        Buendel.Machen(koerper, Vorrat.Laden<Shader>($"{grafik}/buendel.gdshader"));
+        Buendel.Machen(koerper, Vorrat.Laden<Shader>($"{grafik}/buendel.gdshader"), ueberzug);
         _skelett = koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
         var quelle = Vorrat.Laden<PackedScene>($"{grafik}/bewegungen.glb").Instantiate<Node3D>();
         var alt = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
