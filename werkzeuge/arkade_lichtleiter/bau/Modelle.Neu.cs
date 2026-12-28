@@ -45,7 +45,6 @@ public static partial class Modelle
         yield return ("auge", Auge());
         // ---------- Kulisse ----------
         yield return ("eisfels", new Netz().Mit(EisBlau).Ort(gx: 1f, gy: 0.8f, gz: 0.9f).Kugel(1f, 1, 0.24f, 11));
-        yield return ("eisberg_fern", EisbergFern());
         yield return ("eisdecke", Eisdecke());
         yield return ("lavastein", Lavastein());
         yield return ("roehrenwurm", Roehrenwurm());
@@ -492,15 +491,6 @@ public static partial class Modelle
     }
 
     // ---------- Kulisse ----------
-
-    /// <summary>Eisberg in der Ferne, 12 m hoch, nur als Umriss im Dunst.</summary>
-    private static Netz EisbergFern()
-    {
-        var n = new Netz();
-        n.Mit(EisTief).Ort(0, 0, 0, gx: 1f, gy: 1f, gz: 0.6f).Saeule(7, 5.5f, 2.2f, 12f);
-        n.Mit(EisBlau).Ort(1, 8, 2, gx: 2f, gy: 3.2f, gz: 0.6f).Kugel(1f, 0, 0.25f, 4);
-        return n;
-    }
 
     /// <summary>Eisdecke ueber dem Nordmeer: 20 m breite, unregelmaessige Platte mit Schollen nach unten, Ursprung an der Unterseite.</summary>
     private static Netz Eisdecke()
