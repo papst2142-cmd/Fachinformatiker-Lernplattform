@@ -47,4 +47,40 @@ public class GodotEndeBlockerTests
         Assert.Contains("GC.Collect();", code, StringComparison.Ordinal);
         Assert.Contains("GC.WaitForPendingFinalizers();", code, StringComparison.Ordinal);
     }
+    [Fact]
+    public void LadeBlocker_NurMitGenauemSchalter()
+    {
+        Assert.False(EndeBlocker.LadeVerlangt([]));
+        Assert.False(EndeBlocker.LadeVerlangt(["--ende-blocker", "--ende-lade-blocker=1", "--ENDE-LADE-BLOCKER", "ende-lade-blocker"]));
+        Assert.True(EndeBlocker.LadeVerlangt(["--austausch", "/tmp/x", "--ende-lade-blocker"]));
+        Assert.False(EndeBlocker.Verlangt(["--ende-lade-blocker"]));
+    }
+
+    /// <summary>Weisung GU-45cp (AR-24): Leeren, dann Ruhe-Schranke ueber alle Hilfsarbeiter, dann noch einmal Leeren, erst danach Quit;
+    /// ohne Zeitlimit (kein Wait mit Frist) und nur mit dem Gegenschalter ohne Schranke.</summary>
+    [Fact]
+    public void GodotEnde_LeerenRuheLeeren_VorQuit_OhneFrist()
+    {
+        var ordner = new DirectoryInfo(AppContext.BaseDirectory);
+        while (ordner is not null && !File.Exists(Path.Combine(ordner.FullName, "Directory.Build.props")))
+        {
+            ordner = ordner.Parent;
+        }
+        var code = File.ReadAllText(Path.Combine(ordner!.FullName, "src/Lernplattform.GodotEngine/GodotEnde.cs"));
+        var bild = code.IndexOf("void Bild()", StringComparison.Ordinal);
+        var erstes = code.IndexOf("Leeren();", bild, StringComparison.Ordinal);
+        var signal = code.IndexOf("ErstesLeerenFertig.Set();", erstes, StringComparison.Ordinal);
+        Assert.True(signal > erstes, "Lade-Blocker wartet auf das erste Leeren");
+        var ohne = code.IndexOf("OhneRuheSchalter) >= 0", erstes, StringComparison.Ordinal);
+        var ruhe = code.IndexOf("var arbeiter = Ruhe();", erstes, StringComparison.Ordinal);
+        var zweites = code.IndexOf("Leeren();", ruhe, StringComparison.Ordinal);
+        var quit = code.IndexOf("baum.Quit(code);", zweites, StringComparison.Ordinal);
+        Assert.True(bild > 0 && erstes > bild && ohne > erstes && ruhe > ohne && zweites > ruhe && quit > zweites, "Reihenfolge Leeren, Ruhe, Leeren, Quit");
+        var methode = code[code.IndexOf("private static int Ruhe()", StringComparison.Ordinal)..code.IndexOf("private static int ArbeiterZahl()", StringComparison.Ordinal)];
+        Assert.Contains("highPriority: true", methode);
+        Assert.Contains("alle.Wait();", methode);
+        Assert.DoesNotContain("TimeSpan", methode);
+        Assert.DoesNotMatch(@"Wait\(\s*\d", methode);
+        Assert.Contains("OhneRuheSchalter = \"--ende-ohne-ruhe\"", code);
+    }
 }

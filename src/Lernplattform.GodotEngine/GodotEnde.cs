@@ -32,6 +32,10 @@ public static class GodotEnde
     /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
     public const string SchlangeMessenSchalter = "--schlange-messen";
 
+    /// <summary>Schalter nur fuer die Gegenprobe "Schliessen waehrend des Ladens" (Weisung GU-45cp, AR-24): ohne Ruhe-Schranke, nur das
+    /// eine Leeren wie bis A 1.67.10. Mit <see cref="EndeBlocker.LadeSchalter"/> haengt Godot dann beim Beenden.</summary>
+    public const string OhneRuheSchalter = "--ende-ohne-ruhe";
+
     /// <summary>
     /// Meldung GU-93: laeuft auf jedem Weg zum Ende einmal, nachdem <see cref="Beenden"/> allen Tonspielern ihren Ton weggenommen hat und
     /// bevor es wartet, bis Godot die Toene losgelassen hat. Wer eigene Verweise auf Godot-Toene haelt (das Spiel: Generator und Wiedergabe
@@ -40,6 +44,8 @@ public static class GodotEnde
     public static event Action? VorDemEnde;
 
     private static bool _laeuft;
+    // nur fuer den Lade-Blocker der Ende-Probe: gesetzt, sobald das erste Leeren durch ist
+    private static readonly ManualResetEventSlim ErstesLeerenFertig = new(false);
     private static SchlangenStand? _schlange;
     private static readonly System.Diagnostics.Stopwatch SchlangeUhr = new();
     private static long _schlangeErledigtTicks = -1;
@@ -130,6 +136,18 @@ public static class GodotEnde
             WorkerThreadPool.AddTask(Callable.From(() => Thread.Sleep(EndeBlocker.SchlafMs)), highPriority: false, description: "GodotEnde Blocker");
             WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde Blocker wartet");
         }
+        if (EndeBlocker.LadeVerlangt(argumente))
+        {
+            // nur Ende-Probe (GU-45cp): wie ein Laden kurz nach dem Start; ein laufender Auftrag hohen Vorrangs stellt erst NACH dem
+            // ersten Leeren neue Auftraege niedrigen Vorrangs an (so die Pipeline-Auftraege der Grafik), fest auf jedem Rechner
+            GD.Print("GODOTENDE lade_blocker");
+            WorkerThreadPool.AddTask(Callable.From(() =>
+            {
+                ErstesLeerenFertig.Wait();
+                WorkerThreadPool.AddTask(Callable.From(() => Thread.Sleep(EndeBlocker.SchlafMs)), highPriority: false, description: "GodotEnde Lade-Blocker");
+                WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde Lade-Blocker wartet");
+            }), highPriority: true, description: "GodotEnde Lade-Auftrag");
+        }
         var ohneLeeren = Array.IndexOf(argumente, OhneLeerenSchalter) >= 0;
         if (ohneLeeren)
         {
@@ -155,6 +173,17 @@ public static class GodotEnde
             }
             GD.Print($"GODOTENDE ton toene={toene.Count} offen={toene.Count(GodotObject.IsInstanceIdValid)} mischungen={ton.Mischungen} ms={uhr.ElapsedMilliseconds}");
             Leeren();
+            ErstesLeerenFertig.Set();
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneRuheSchalter) >= 0)
+            {
+                GD.Print("GODOTENDE ohne_ruhe");
+            }
+            else
+            {
+                var arbeiter = Ruhe();
+                Leeren();
+                GD.Print($"GODOTENDE ruhe arbeiter={arbeiter} ms={uhr.ElapsedMilliseconds}");
+            }
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
             NetAufraeumen();
             LeckProbeFallsVerlangt();
@@ -227,6 +256,42 @@ public static class GodotEnde
             _leckProbe = new Node { Name = "GodotEndeLeckProbe" };
             GD.Print("GODOTENDE leck_probe");
         }
+    }
+
+    /// <summary>
+    /// Weisung GU-45cp (AR-24, Haenger beim Schliessen kurz nach dem Start): das Leeren allein reicht nicht, wenn ein Auftrag noch LAEUFT,
+    /// der danach neue Auftraege niedrigen Vorrangs anstellt (beim Laden: Pipeline-Auftraege, die das Speichern des Pipeline-Vorrats
+    /// anstellen). Diese kommen nach dem Leeren in die Schlange, und Godot wartet beim Beenden ewig (Godot-Fehler, siehe oben).
+    /// Darum eine Schranke: je Hilfsarbeiter ein Auftrag hohen Vorrangs, jeder wartet, bis alle laufen. Laufen alle gleichzeitig, hat jeder
+    /// Hilfsarbeiter seinen frueheren Auftrag beendet; was diese noch angestellt haben, steht in der Schlange und wird vom zweiten Leeren
+    /// abgewartet. Kein Zeitlimit, kein Wiederholen (GU-41b). Gibt die Zahl der Hilfsarbeiter zurueck.
+    /// </summary>
+    private static int Ruhe()
+    {
+        var n = ArbeiterZahl();
+        if (n <= 0)
+        {
+            return 0;
+        }
+        using var alle = new CountdownEvent(n);
+        var ids = new long[n];
+        for (var i = 0; i < n; i++)
+        {
+            ids[i] = WorkerThreadPool.AddTask(Callable.From(() => { alle.Signal(); alle.Wait(); }), highPriority: true, description: "GodotEnde Ruhe");
+        }
+        foreach (var id in ids)
+        {
+            WorkerThreadPool.WaitForTaskCompletion(id);
+        }
+        return n;
+    }
+
+    /// <summary>So viele Hilfsarbeiter legt Godot an: Einstellung <c>threading/worker_pool/max_threads</c>, bei -1 die Zahl der Prozessoren
+    /// (Godot 4.8 <c>WorkerThreadPool::init</c>, <c>OS::get_default_thread_pool_size</c>).</summary>
+    private static int ArbeiterZahl()
+    {
+        var wert = ProjectSettings.GetSetting("threading/worker_pool/max_threads", -1).AsInt32();
+        return wert < 0 ? OS.GetProcessorCount() : wert;
     }
 
     private static void Leeren()
