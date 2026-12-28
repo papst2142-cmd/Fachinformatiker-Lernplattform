@@ -106,6 +106,8 @@ public sealed partial class Neustart : ArkadeSpiel
         _platz1 = Bestwerte.Lesen(Text("platz1.json"));
         _besten = !Probe || _gespeichert ? ArkadeBestenTafel.Laden(Kontext) : new();
         _kennung = _probeLevel.Length > 0 ? _probeLevel : _fortschritt.Weiter(_reihe);
+        // auch die eigene Startszene bleibt fuer „Noch einmal spielen“ festgehalten
+        _ = Vorrat.Laden<PackedScene>(SceneFilePath);
         _klang = new Klang($"{_ordner}/ton", Kontext.Ton, Kontext.Musik);
         AddChild(_klang);
         Aufbauen();
@@ -194,7 +196,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void BilderZeigen(bool anfang, Action danach)
     {
         _klang.Musik(anfang ? "4" : "5");
-        _anzeige.Bilder([.. (anfang ? _woerter.Anfang : _woerter.Schluss).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
+        _anzeige.Bilder(BilderVorlegen(anfang), () =>
         {
             if (anfang)
             {
@@ -203,6 +205,9 @@ public sealed partial class Neustart : ArkadeSpiel
             danach();
         });
     }
+
+    private List<(Texture2D, string)> BilderVorlegen(bool anfang) =>
+        [.. (anfang ? _woerter.Anfang : _woerter.Schluss).Select((satz, i) => (Vorrat.Laden<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))];
 
     /// <summary>Jede Welt hat ihre eigene Musik, Bonuslevel und Bilder die ruhige „4“, der Schluss „5“.</summary>
     private string Musikwelt => _level.Stimmung == "erinnerung" ? "4" : _kennung[0] switch { >= '1' and <= '3' and var welt => welt.ToString(), '4' => "6", '5' => "7", _ => "3" };
@@ -394,9 +399,9 @@ public sealed partial class Neustart : ArkadeSpiel
         _welt.AddChild(_figur);
 
         // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf
-        var nachtweih = GD.Load<PackedScene>($"{grafik}/nachtweih.glb").Instantiate();
+        var nachtweih = Vorrat.Laden<PackedScene>($"{grafik}/nachtweih.glb").Instantiate();
         _holoFarbe = _station.Shader("hologramm");
-        _holoFarbe.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/nachtweih.png"));
+        _holoFarbe.SetShaderParameter("bild", Vorrat.Laden<Texture2D>($"{grafik}/nachtweih.png"));
         _holo = new MeshInstance3D { Mesh = nachtweih.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First().Mesh, MaterialOverride = _holoFarbe, Rotation = new(0, Umriss.HoloDrehung, 0), Scale = Vector3.One * Umriss.HoloGroesse, Visible = false };
         nachtweih.Free();
         _welt.AddChild(_holo);

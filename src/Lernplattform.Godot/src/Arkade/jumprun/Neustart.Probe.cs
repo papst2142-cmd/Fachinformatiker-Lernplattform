@@ -145,6 +145,10 @@ public sealed partial class Neustart
             var dauer = double.TryParse(Wert("--speicherprobe"), CultureInfo.InvariantCulture, out var sek) ? sek : 60;
             Callable.From(() => Speicherprobe(dauer)).CallDeferred();
         }
+        if (a.Contains("--handleprobe"))
+        {
+            Callable.From(Handleprobe).CallDeferred();
+        }
         if (_knopfprobe = a.Contains("--knopfprobe"))
         {
             Callable.From(() => Knopfprobe(Wert("--nur") ?? "", a.Contains("--sichtbar"))).CallDeferred();

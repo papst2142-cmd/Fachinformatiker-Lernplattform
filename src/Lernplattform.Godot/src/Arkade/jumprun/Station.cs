@@ -43,7 +43,7 @@ internal sealed partial class Station : Node3D
         _blumen = [.. level.Dinge.Where(d => d.Art == "blume").Select(d => d.X)];
         _grafik = grafik;
         _weltall = Shader("weltall");
-        _weltall.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/weltall.webp"));
+        _weltall.SetShaderParameter("bild", Vorrat.Laden<Texture2D>($"{grafik}/weltall.webp"));
         AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45), Visible = !level.Orte.Any(o => Gedanken(o.Art)) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
@@ -244,12 +244,12 @@ internal sealed partial class Station : Node3D
         _weltall.SetShaderParameter("weg", kamera.X * 0.12f);
     }
 
-    public ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{_grafik}/{name}.gdshader") };
+    public ShaderMaterial Shader(string name) => new() { Shader = Vorrat.Laden<Shader>($"{_grafik}/{name}.gdshader") };
 
     /// <summary>Ein beweglicher Gegenstand (eigener Knoten).</summary>
     public Node3D Einzeln(string datei, float x, float y, float z, float grad, float skala = 1)
     {
-        var n = GD.Load<PackedScene>($"{_grafik}/{datei}.gltf").Instantiate<Node3D>();
+        var n = Vorrat.Laden<PackedScene>($"{_grafik}/{datei}.gltf").Instantiate<Node3D>();
         n.Position = new(x, y, z);
         n.RotationDegrees = new(0, grad, 0);
         n.Scale = Vector3.One * skala;
@@ -345,7 +345,7 @@ internal sealed partial class Station : Node3D
         if (!_teile.TryGetValue(name, out var netze))
         {
             netze = [];
-            var n = GD.Load<PackedScene>($"{_grafik}/station/{name}.gltf").Instantiate<Node3D>();
+            var n = Vorrat.Laden<PackedScene>($"{_grafik}/station/{name}.gltf").Instantiate<Node3D>();
             Sammeln(n, Transform3D.Identity, netze);
             n.Free();
             _teile[name] = netze;

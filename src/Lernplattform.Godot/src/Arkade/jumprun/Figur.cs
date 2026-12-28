@@ -55,7 +55,7 @@ internal sealed partial class Figur : Node3D
         }
         AddChild(koerper);
         _skelett = koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
-        var quelle = GD.Load<PackedScene>($"{grafik}/bewegungen.glb").Instantiate<Node3D>();
+        var quelle = Vorrat.Laden<PackedScene>($"{grafik}/bewegungen.glb").Instantiate<Node3D>();
         var alt = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         var neu = new AnimationLibrary();
         foreach (var name in alt.GetAnimationList())
@@ -87,7 +87,7 @@ internal sealed partial class Figur : Node3D
         AddChild(_griff);
         foreach (var w in waffen)
         {
-            var n = GD.Load<PackedScene>($"{grafik}/roboter/{w.Modell}.gltf").Instantiate<Node3D>();
+            var n = Vorrat.Laden<PackedScene>($"{grafik}/roboter/{w.Modell}.gltf").Instantiate<Node3D>();
             // im Modell zeigt der Lauf nach -X, hier nach vorn (+Z)
             n.Transform = new(Basis.FromEuler(new(0, Mathf.Pi / 2, 0)).Scaled(Vector3.One * w.Groesse), Vector3.Zero);
             n.Visible = false;
