@@ -12,16 +12,35 @@ public sealed partial class Neustart
     private static (int, int) Zelle(float x, float y) => ((int)MathF.Floor(x * 8), (int)MathF.Floor(y * 8));
 
     /// <summary>Jede Stelle (Felder von 12,5 cm), an der ein Teil der Figur in einem der gespeicherten Laeufe des Levels war; die Fuesse zaehlen erst ab 15 cm Hoehe.</summary>
-    private HashSet<(int, int)> Gewesen(Level l, string kennung, string laeufe)
+    /// <param name="vorn">Der Vordergrund in Stuecken von 1 m (<see cref="VornPunkte"/>): kein Punkt davon darf von der Kamera aus vor der Figur stehen.</param>
+    private HashSet<(int, int)> Gewesen(Level l, string kennung, string laeufe, Station station, Dictionary<int, List<Vector3>> vorn, SortedDictionary<int, int> verdeckt)
     {
         var war = new HashSet<(int, int)>();
         foreach (var datei in laeufe.Length == 0 ? [] : Directory.GetFiles(laeufe, kennung + "_*.txt"))
         {
             var (folge, schiessen) = Griffe.Gespeichert(File.ReadAllText(datei));
             var lauf = new Lauf(l, _werte);
+            var (kameraY, abstand, voraus) = (lauf.Y, station.Abstand(lauf.X), 0f);
             for (var i = 0; i < folge.Length * Griffe.Schritte && !lauf.Geschafft; i++)
             {
                 lauf.Schritt(Griffe.Lesen(lauf, folge[i / Griffe.Schritte] - '0', i % Griffe.Schritte, schiessen));
+                // dieselbe Kamera wie im Spiel (Neustart.Zeichnen)
+                var boden = lauf.BodenUnter(lauf.X, lauf.Y);
+                kameraY = Mathf.Lerp(kameraY, boden < -50 ? kameraY : Math.Max(boden, lauf.Y - 3.4f), 1 - MathF.Exp(-Lauf.Dt * 5));
+                voraus = Mathf.Lerp(voraus, Math.Clamp(lauf.Vx * 0.22f, -1.4f, 1.4f), 1 - MathF.Exp(-Lauf.Dt * 2));
+                abstand = Mathf.Lerp(abstand, station.Abstand(lauf.X), 1 - MathF.Exp(-Lauf.Dt * 1.6f));
+                var auge = new Vector3(lauf.X + voraus, kameraY + (abstand * 0.125f) + 1.6f, abstand);
+                for (var m = (int)MathF.Floor(lauf.X) - 3; i % 3 == 0 && m <= lauf.X + 3; m++)
+                {
+                    foreach (var v in vorn.GetValueOrDefault(m) ?? [])
+                    {
+                        var p = auge + ((v - auge) * auge.Z / (auge.Z - v.Z));
+                        if (Math.Abs(p.X - lauf.X) < Lauf.Halb && p.Y > lauf.Y + 0.05f && p.Y < lauf.Y + lauf.Hoehe)
+                        {
+                            verdeckt[m] = verdeckt.GetValueOrDefault(m) + 1;
+                        }
+                    }
+                }
                 for (var x = -Lauf.Halb; x <= Lauf.Halb + 0.01f; x += 0.1f)
                 {
                     for (var y = 0.15f; y <= lauf.Hoehe; y += 0.1f)
@@ -33,6 +52,36 @@ public sealed partial class Neustart
             GD.Print($"STECKPROBE Lauf {Path.GetFileName(datei)}: {(lauf.Geschafft ? "im Ziel" : FormattableString.Invariant($"endet bei x {lauf.X:0}"))}");
         }
         return war;
+    }
+
+    /// <summary>Punkte auf allen Dreiecken des Vordergrunds, hoechstens 15 cm auseinander, nach ganzen Metern geordnet.</summary>
+    private static Dictionary<int, List<Vector3>> VornPunkte(Station station)
+    {
+        var punkte = new Dictionary<int, List<Vector3>>();
+        foreach (var m in station.GetChildren().OfType<MeshInstance3D>().Where(m => m.Name.ToString().StartsWith('S') && m.Mesh is ArrayMesh))
+        {
+            var a = m.Mesh.SurfaceGetArrays(0);
+            var (v, art, idx) = (a.Hole<Vector3[]>(Mesh.ArrayType.Vertex), a.Hole<Vector2[]>(Mesh.ArrayType.TexUV2), a.Hole<int[]>(Mesh.ArrayType.Index));
+            for (var i = 0; i + 2 < idx.Length; i += 3)
+            {
+                if (art[idx[i]].X > Station.Vorn + 0.5f)
+                {
+                    continue;
+                }
+                var (p, q, r) = (v[idx[i]], v[idx[i + 1]], v[idx[i + 2]]);
+                var n = Math.Max(1, (int)MathF.Ceiling(Math.Max((q - p).Length(), Math.Max((r - p).Length(), (r - q).Length())) / 0.15f));
+                for (var s = 0; s <= n; s++)
+                {
+                    for (var t = 0; t <= n - s; t++)
+                    {
+                        var ort = p + ((q - p) * s / n) + ((r - p) * t / n);
+                        var nr = (int)MathF.Floor(ort.X);
+                        (punkte.TryGetValue(nr, out var liste) ? liste : punkte[nr] = []).Add(ort);
+                    }
+                }
+            }
+        }
+        return punkte;
     }
 
     /// <param name="laeufe">Ordner mit gespeicherten Laeufen (<c>--laeufe</c>, z. B. die der Tests), "" = keine.</param>
@@ -52,11 +101,17 @@ public sealed partial class Neustart
                 .Concat(l.Daempfe.Select(d => new Rect2(d.X - 0.8f, d.Y - 0.8f, 1.6f, 1.6f)))
                 .Concat(l.Knoepfe.Select(d => new Rect2(d.X - 1, d.Y - 0.8f, 2, 1.6f))).ToList();
             // wo jemand hinkommt: mit gespeicherten Laeufen genau dort, wo die Figur in ihnen war, sonst bis Sprunghoehe ueber allem, worauf man steht
-            var war = Gewesen(l, k, laeufe);
+            var (vorn, verdeckt) = (VornPunkte(station), new SortedDictionary<int, int>());
+            var war = Gewesen(l, k, laeufe, station, vorn, verdeckt);
+            foreach (var (m, n) in verdeckt)
+            {
+                funde++;
+                GD.Print($"STECKPROBE FEHLER {k}: Vordergrund bei x {m} verdeckt die Figur ({n} Punkte)");
+            }
             var stehen = Umriss.Feste(l).Where(f => f.Was is not "Decke").Select(f => new Rect2(f.L - 2.5f, f.O, f.R - f.L + 5, 3.6f)).ToList();
             var (links, rechts) = (l.Orte.Count > 0 ? l.Orte[0].Von : l.Boeden.Min(b => b.Von), l.Orte.Count > 0 ? l.Orte[^1].Bis : l.Boeden.Max(b => b.Bis));
             var bloecke = l.Bits.Select((b, i) => (i, Kasten: new Aabb(new(b.X - (b.Breite / 2) + 0.03f, b.Y - Umriss.BitDick + 0.03f, blockTief.Position.Z + 0.03f), new(b.Breite - 0.06f, Umriss.BitDick - 0.06f, blockTief.Size.Z - 0.06f)))).ToList();
-            var orte = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            var orte = new SortedDictionary<string, (int Zahl, Aabb Kasten)>(StringComparer.Ordinal);
             foreach (var m in station.GetChildren().OfType<MeshInstance3D>().Where(m => m.Name.ToString().StartsWith('S') && m.Mesh is ArrayMesh))
             {
                 var a = m.Mesh.SurfaceGetArrays(0);
@@ -70,7 +125,7 @@ public sealed partial class Neustart
                     {
                         funde++;
                         var name = FormattableString.Invariant($"{was} bei x {MathF.Round(ort.X):0} y {MathF.Round(ort.Y):0}");
-                        orte[name] = orte.GetValueOrDefault(name) + 1;
+                        orte[name] = orte.TryGetValue(name, out var alt) ? (alt.Zahl + 1, alt.Kasten.Merge(kasten)) : (1, kasten);
                     }
                     foreach (var (nr, b) in bloecke.Where(b => b.Kasten.Intersects(kasten)))
                     {
@@ -96,9 +151,9 @@ public sealed partial class Neustart
                     Vector3 Geklemmt(Aabb b) => kasten.GetCenter().Clamp(b.Position, b.End);
                 }
             }
-            foreach (var (was, n) in orte)
+            foreach (var (was, (n, k0)) in orte)
             {
-                GD.Print($"STECKPROBE FEHLER {k}: {was}, {n} Dreiecke");
+                GD.Print($"STECKPROBE FEHLER {k}: {was}, {n} Dreiecke, zusammen von {k0.Position.Snapped(0.01f)} bis {k0.End.Snapped(0.01f)}");
             }
             station.Free();
             GC.KeepAlive(station);

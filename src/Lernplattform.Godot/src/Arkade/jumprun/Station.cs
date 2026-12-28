@@ -72,7 +72,7 @@ internal sealed partial class Station : Node3D
             {
                 // im Nebelhaus tragen Pilze: flacher Hut genau in der Hoehe, auf der man steht, damit er nicht taeuscht
                 var hier = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Select(b => b.Y).DefaultIfEmpty(p.Y - 8).Max();
-                Roehre(new(p.X, (hier + p.Y - 0.5f) / 2, -0.6f), 0.36f, p.Y - 0.5f - hier, false, new("d9cdb4"));
+                Roehre(new(p.X, (hier + p.Y - 0.5f) / 2, -0.75f), 0.36f, p.Y - 0.5f - hier, false, new("d9cdb4"));
                 Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 0.25f, Height = 0.5f, RadialSegments = 18, Rings = 1, CapBottom = false, CapTop = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.5f, 0)), new("b9a98c"));
                 Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 1.02f, Height = 0.26f, RadialSegments = 18, Rings = 1, CapBottom = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.13f, 0)), Pilzrot);
                 for (var i = -2; i <= 2; i++)
@@ -101,7 +101,7 @@ internal sealed partial class Station : Node3D
                 // hinter ihr bewegt sich NULL: sie steht vorn auf einer Saeule statt an Traegern nach hinten
                 var fuss = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Max(b => b.Y);
                 Roehre(new(p.X, (fuss + p.Y - 0.5f) / 2, SaeuleTief), SaeuleDick, p.Y - 0.5f - fuss, false, new("2a3450"));
-                Roehre(new(p.X, fuss + 0.12f, SaeuleTief), SaeuleDick + 0.1f, 0.24f, true, new("55658c"));
+                Quader(new(p.X - 0.24f, fuss, SaeuleTief - SaeuleDick), new(p.X + 0.24f, fuss + 0.24f, SaeuleTief + SaeuleDick), new("55658c"));
                 continue;
             }
             if (level.Gegner.Any(g => g.Art == "haftlaeufer" && Math.Abs(g.Y - p.Y) < 0.01f && g.Von >= p.X - h - 0.1f && g.Bis <= p.X + h + 0.1f))
@@ -205,6 +205,7 @@ internal sealed partial class Station : Node3D
             Spielen(f, "Fan_Idle");
             Luefter.Add(f);
         }
+        Vordergrund(level);
         _material = Shader("station");
         _material.SetShaderParameter("zufall", Rauschen());
         Lichtkegel();
@@ -221,7 +222,7 @@ internal sealed partial class Station : Node3D
 
     /// <summary>Bis hierhin (x) brennt Licht.</summary>
     /// <summary>So weit nach hinten reichen Plattformen im Kernraum (sonst 1,3 m), und dort steht ihre Saeule: dahinter ist Platz fuer NULL.</summary>
-    public const float KernHinten = -0.55f, SaeuleTief = -0.3f, SaeuleDick = 0.16f;
+    public const float KernHinten = -0.55f, SaeuleTief = -0.43f, SaeuleDick = 0.12f;
 
     public float Strom
     {
@@ -397,7 +398,9 @@ internal sealed partial class Station : Node3D
     private Netzsammler Stelle(float x)
     {
         var nr = (int)MathF.Floor(x / Stueck);
-        return _stuecke.TryGetValue(nr, out var s) ? s : _stuecke[nr] = new();
+        var s = _stuecke.TryGetValue(nr, out var da) ? da : _stuecke[nr] = new();
+        s.Vorn = _vorn;
+        return s;
     }
 
     private void Leiste(Vector3 a, Vector3 b) => Kasten(-2, Colors.White, a, b);

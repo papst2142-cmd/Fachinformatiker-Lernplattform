@@ -16,6 +16,9 @@ internal sealed class Netzsammler
     /// <summary>UV2.y traegt die Hoehe der Lampenreihe des Ortes (Shader <c>station</c>); so tief unten heisst: keine.</summary>
     public const float OhneLampe = -1000;
 
+    /// <summary>Alles, was jetzt dazukommt, wird Vordergrund (<see cref="Station.Vorn"/>), ausser es leuchtet.</summary>
+    public bool Vorn;
+
     private readonly List<Vector3> _orte = [], _normalen = [];
     private readonly List<float> _tangenten = [];
     private readonly List<Vector2> _uv = [], _uv2 = [];
@@ -25,6 +28,7 @@ internal sealed class Netzsammler
     /// <param name="grund">Fußboden des Ortes: die Rueckwand wird zu ihm hin dunkler, hohe glatte Teile werden es nach unten hin.</param>
     public void Dazu(Godot.Collections.Array a, Transform3D lage, int schicht, Color ton, float lampe, float grund)
     {
+        schicht = Vorn && schicht > -5 ? Station.Vorn : schicht;
         var (v, n, uv, idx) = (a.Hole<Vector3[]>(Mesh.ArrayType.Vertex), a.Hole<Vector3[]>(Mesh.ArrayType.Normal), a.Hole<Vector2[]>(Mesh.ArrayType.TexUV), a.Hole<int[]>(Mesh.ArrayType.Index));
         var t = a.Art(Mesh.ArrayType.Tangent) == Variant.Type.PackedFloat32Array ? a.Hole<float[]>(Mesh.ArrayType.Tangent) : [];
         var normal = lage.Basis.Inverse().Transposed();

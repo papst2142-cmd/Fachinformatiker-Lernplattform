@@ -288,7 +288,8 @@ internal sealed partial class Station
             {
                 Flaeche(x, y + (i * 2), 1.9f, breit, 2, _ton.Darkened(0.3f + (0.15f * i)));
             }
-            Quader(new(x - 0.25f, y - 0.35f, -5), new(x + 0.25f, y, 1.7f), Stahl.Darkened(0.2f));
+            // hinter der Spielebene: beim Springen kaeme der Kopf sonst in den Traeger
+            Quader(new(x - 0.25f, y - 0.35f, -5), new(x + 0.25f, y, -0.9f), Stahl.Darkened(0.2f));
         }
         Quader(new(von, y, -6.5f), new(bis, y + 0.05f, 1.9f), Stahl.Darkened(0.5f));
         Quader(new(von, y, 1.88f), new(bis, y + 0.22f, 2), Stahl);

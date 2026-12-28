@@ -192,6 +192,10 @@ internal sealed partial class Station
                 // Boden: schwache Fugen, damit man ihn sieht
                 for (var x = von; x < bis; x += 1.2f)
                 {
+                    if (!Grund(x, y))
+                    {
+                        continue;
+                    }
                     Kasten(-5, new Color("1a2232"), new(x, y + 0.005f, -2.5f), new(x + 0.03f, y + 0.015f, 1.9f));
                 }
                 break;
@@ -213,6 +217,11 @@ internal sealed partial class Station
                 Kasten(-5, new Color("2a5a9a"), new(von, y - 0.02f, -2.2f), new(bis, y + 0.01f, -1.7f));
                 for (var x = von; x < bis; x += 0.6f)
                 {
+                    // ueber einem Loch keine Fuge: man faellt hindurch
+                    if (!Grund(x, y))
+                    {
+                        continue;
+                    }
                     Quader(new(x, y - 0.015f, -2.25f), new(x + 0.03f, y + 0.012f, 1.9f), Dunkel);
                 }
                 Rohr(von, bis, y + 6.5f, -4, 0.35f, Kaelte);
@@ -247,6 +256,9 @@ internal sealed partial class Station
         }
         Schraeg(new(k.X + (k.Breit / 2), k.Y + (k.Hoch / 2), 0.55f), new(MathF.Sqrt((k.Breit * k.Breit) + (k.Hoch * k.Hoch)), 0.1f, 0.03f), 0, Mathf.RadToDeg(MathF.Atan2(k.Hoch, k.Breit)), new Color("2a2016"));
     }
+
+    /// <summary>Liegt hier ein Boden des Weges in dieser Hoehe?</summary>
+    private bool Grund(float x, float y) => _boeden.Any(b => x >= b.Von && x <= b.Bis && Math.Abs(b.Y - y) < 0.1f);
 
     private void Schrank(Kisten k)
     {

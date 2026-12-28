@@ -1,4 +1,5 @@
-// Die ganze feste Station mit einem Material: UV2.x = Schicht der Texturen (-1 glatte Farbe, -2 Leuchtkante, -3 Lampe, -4 Notlicht, -5 glimmt),
+// Die ganze feste Station mit einem Material: UV2.x = Schicht der Texturen (-1 glatte Farbe, -2 Leuchtkante, -3 Lampe, -4 Notlicht, -5 glimmt,
+// -6 frei im All: immer in der Sonne, -7 Vordergrund: Umriss im Gegenlicht),
 // UV2.y = Hoehe der Lampenreihe an diesem Ort, COLOR = Toenung, Alpha = Klarheit der Luft (1 = kein Nebel).
 // Hell bis zur Lichtgrenze (strom_x), dahinter dunkel mit rotem Notlicht unter den Lampen; an der Grenze laeuft ein tuerkiser Schein mit.
 // welle_x: Lichtwelle, die nach dem Hauptschalter durch die Station zuruecklaeuft.
@@ -12,6 +13,7 @@ uniform float dunkel = 0.1;
 uniform sampler2D zufall : repeat_enable, filter_linear;
 varying vec3 ort_w;
 varying flat float liegt;
+varying float oben;
 // weiches Rauschen aus einer Textur mit 64 x 64 Zufallszahlen
 float rau(vec2 p) {
 	vec2 f = fract(p);
@@ -21,6 +23,7 @@ varying flat vec2 art;
 void vertex() {
 	ort_w = VERTEX;
 	liegt = step(0.6, NORMAL.y);
+	oben = NORMAL.y;
 	art = UV2;
 }
 void fragment() {
@@ -28,7 +31,15 @@ void fragment() {
 	float welle = exp(-abs(ort_w.x - welle_x) * 0.35);
 	vec3 ton = COLOR.rgb * COLOR.rgb;
 	float nebel = (1.0 - COLOR.a) * (1.0 - smoothstep(-11.0, -2.2, ort_w.z));
-	if (art.x < -4.5) {
+	if (art.x < -6.5) {
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = mix(vec3(0.004, 0.006, 0.012), ton * 0.16 + 0.012, smoothstep(0.2, 1.0, oben)) * mix(0.4, 1.0, licht);
+	} else if (art.x < -5.5) {
+		ALBEDO = ton * (0.8 + 0.3 * rau(ort_w.xy * 3.0));
+		ROUGHNESS = 0.95;
+		SPECULAR = 0.1;
+	} else if (art.x < -4.5) {
 		ALBEDO = ton * 0.3;
 		EMISSION = ton * mix(0.9, 0.6, licht);
 	} else if (art.x < -1.5) {

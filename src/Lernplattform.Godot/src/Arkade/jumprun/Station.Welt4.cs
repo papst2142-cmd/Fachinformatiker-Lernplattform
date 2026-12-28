@@ -101,7 +101,8 @@ internal sealed partial class Station
         foreach (var (x, _, nr) in Felder(von, bis, 8.5f))
         {
             var r = 1.7f + (Wuerfel(x) * 1.5f);
-            Schuessel(new(x, y + 0.5f, -6.4f), 2.4f + (Wuerfel(x, 2) * 2.4f), r, -28 - (nr % 3 * 8), nr % 2 == 0 ? 30 : -34, Huelle);
+            // weit genug hinten, dass Rand und Streben nie so aussehen, als steckte die Figur darin
+            Schuessel(new(x, y + 0.5f, -10.5f), 3.9f + (Wuerfel(x, 2) * 2.4f), r * 1.15f, -28 - (nr % 3 * 8), nr % 2 == 0 ? 30 : -34, Huelle.Darkened(0.25f));
             Stab(new(x + 4.1f, y, -8), new(x + 4.1f, y + 10.5f, -8), 0.1f, Stahl);
             for (var i = 0; i < 6; i++)
             {
@@ -146,7 +147,9 @@ internal sealed partial class Station
         }
         for (var x = von; x < bis; x += 0.9f)
         {
-            Quader(new(x, y - 1.05f, -1.3f), new(x + 0.3f, y - 0.9f, 1.3f), Rost.Darkened(0.35f));
+            // unter jeder Schiene eine kurze Schwelle: wer vom Wagen faellt, faellt zwischen den Schienen hindurch
+            Quader(new(x, y - 1.05f, -1.3f), new(x + 0.3f, y - 0.9f, -0.5f), Rost.Darkened(0.35f));
+            Quader(new(x, y - 1.05f, 0.5f), new(x + 0.3f, y - 0.9f, 1.3f), Rost.Darkened(0.35f));
         }
         Traeger(von, bis, y - 2.4f, 1.1f, 1.35f, Rost);
     }
@@ -382,6 +385,9 @@ internal sealed partial class Station
         Form(new SphereMesh { Radius = g * 0.32f, Height = g * 0.64f, RadialSegments = 10, Rings = 5 }, new(Basis.Identity, k + new Vector3(g * 1.8f, g * 0.85f, 0.06f)), haut);
     }
 
+    /// <summary>Schicht im Shader <c>station</c>: haengt nicht am Strom der Station.</summary>
+    private const int Sonne = -6;
+
     private void Brocken(Vector3 m, float r, float dreh)
     {
         // Gestein: Kugel mit Beulen, flache Flaechen
@@ -402,10 +408,17 @@ internal sealed partial class Station
                 {
                     continue;
                 }
-                bl.Dreieck(P(i, j), P(i + 1, j), P(i + 1, j + 1));
-                bl.Dreieck(P(i, j), P(i + 1, j + 1), P(i, j + 1));
+                Flach(P(i, j), P(i + 1, j), P(i + 1, j + 1));
+                Flach(P(i, j), P(i + 1, j + 1), P(i, j + 1));
             }
         }
-        Laubwerk(m.X, bl, new("4a3c38"));
+        // frei im All: die Sonne scheint darauf, mit und ohne Strom in der Station
+        Laubwerk(m.X, bl, new("8a7468"), Sonne);
+
+        void Flach(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var normale = (c - a).Cross(b - a).Normalized();
+            bl.Dreieck(a, b, c, normale.Z < 0 ? -normale : normale);
+        }
     }
 }

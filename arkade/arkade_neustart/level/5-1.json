@@ -3,8 +3,8 @@
  "orte": [
   {"art": "reaktorgang", "von": -10, "bis": 18, "boden": 0, "decke": 8},
   {"art": "k_bits", "von": 18, "bis": 86, "boden": 0, "decke": 0},
-  {"art": "k_strom", "von": 86, "bis": 112, "boden": 0, "decke": 0},
-  {"art": "k_bits", "von": 112, "bis": 164, "boden": 0, "decke": 0},
+  {"art": "k_strom", "von": 86, "bis": 110.7, "boden": 0, "decke": 0},
+  {"art": "k_bits", "von": 110.7, "bis": 164, "boden": 0, "decke": 0},
   {"art": "kanzel", "von": 164, "bis": 206, "boden": 0, "decke": 0}
  ],
  "boeden": [
