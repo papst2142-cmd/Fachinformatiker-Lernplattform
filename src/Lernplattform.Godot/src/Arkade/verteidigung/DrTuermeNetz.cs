@@ -107,6 +107,10 @@ public sealed partial class DrTuermeNetz : Node3D
         _schatten.Mesh = Zusammen([.. stand.Select(n => Lesen(n + "_grob"))]);
     }
 
+    // fehlende Angaben legt die Godot-Anbindung bei jedem Aufruf als leere Felder an, die niemand festhaelt: einmal anlegen und behalten
+    private static readonly Godot.Collections.Array<Godot.Collections.Array> KeineFormen = [];
+    private static readonly Godot.Collections.Dictionary KeineFernstufen = [];
+
     private ArrayMesh Zusammen(Teil[] teile)
     {
         var ecken = teile.Sum(t => t.Ort.Length);
@@ -147,7 +151,7 @@ public sealed partial class DrTuermeNetz : Node3D
         alle[(int)Mesh.ArrayType.Custom0] = f;
         alle[(int)Mesh.ArrayType.Index] = g;
         var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, alle, flags: Format);
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, alle, KeineFormen, KeineFernstufen, Format);
         GC.KeepAlive(alle);
         return netz;
     }
