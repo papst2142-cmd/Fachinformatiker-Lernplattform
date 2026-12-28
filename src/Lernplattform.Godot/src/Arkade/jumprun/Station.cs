@@ -30,6 +30,9 @@ internal sealed partial class Station : Node3D
     public List<ShaderMaterial> Laufend { get; } = [];
     private readonly IReadOnlyList<string> _waffen = [];
 
+    /// <summary>Wo die Dinge „blume“ stehen; sie bringen ihren Kuebel selbst mit.</summary>
+    private readonly IReadOnlyList<float> _blumen = [];
+
     public Station()
     {
     }
@@ -37,6 +40,7 @@ internal sealed partial class Station : Node3D
     public Station(Level level, IReadOnlyList<string> waffen, string grafik)
     {
         _waffen = waffen;
+        _blumen = [.. level.Dinge.Where(d => d.Art == "blume").Select(d => d.X)];
         _grafik = grafik;
         _weltall = Shader("weltall");
         _weltall.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/weltall.webp"));

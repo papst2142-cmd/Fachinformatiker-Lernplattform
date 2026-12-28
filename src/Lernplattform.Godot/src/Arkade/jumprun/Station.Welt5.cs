@@ -183,9 +183,12 @@ internal sealed partial class Station
             Scheibe(u + new Vector3(0, 0, 0.09f), 0.62f, 0.04f, Weiss);
             Schraeg(u + new Vector3(0, 0.22f, 0.13f), new(0.06f, 0.44f, 0.03f), 0, 0, Dunkel);
             Schraeg(u + new Vector3(0.16f, 0, 0.13f), new(0.34f, 0.07f, 0.03f), 0, 0, Rot);
-            // Blumenkuebel: nur einer hat eine Bluete (Ding „blume“), das ist der richtige Weg
-            Roehre(new(x + 3.4f, y + 0.35f, -4.3f), 0.36f, 0.7f, true, Rost);
-            Farn(x + 3.4f, y + 0.6f, -4.2f, 1.3f);
+            // Blumenkuebel: nur einer hat eine Bluete (Ding „blume“), das ist der richtige Weg; er steht an der Stelle des gewoehnlichen, nicht davor
+            if (!_blumen.Any(b => Math.Abs(b - x - 3.4f) < 2))
+            {
+                Roehre(new(x + 3.4f, y + 0.35f, -4.3f), 0.36f, 0.7f, true, Rost);
+                Farn(x + 3.4f, y + 0.6f, -4.2f, 1.3f);
+            }
         }
         Quader(new(von, y + 6.6f, -5.3f), new(bis, y + 6.9f, -4.6f), Holz);
         Quader(new(von, y + 0.0f, -5.3f), new(bis, y + 0.3f, -5.1f), Holz);
