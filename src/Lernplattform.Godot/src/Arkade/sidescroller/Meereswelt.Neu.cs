@@ -512,15 +512,29 @@ public sealed partial class Meereswelt
             {
                 _wellenHoch[s] = _wellenHoch.TryGetValue(s, out var war) ? Mathf.Lerp(war, ziel, 1f - Mathf.Exp(-6f * Mathf.Clamp(_zeit - _wellenUhr, 0f, 0.2f))) : ziel;
             }
-            _wellenStoff.SetShaderParameter(i == 0 ? "zug_a" : "zug_b", s is null ? Vector4.Zero : new Vector4(s.Meter, s.Meter + s.Laenge, _wellenHoch[s], 0f));
+            _wellenZug[i] = s is null ? Vector4.Zero : new Vector4(s.Meter, s.Meter + s.Laenge, _wellenHoch[s], 0f);
+            _wellenStoff.SetShaderParameter(i == 0 ? "zug_a" : "zug_b", _wellenZug[i]);
         }
         _wellenUhr = _zeit;
+        _wellenStoff.SetShaderParameter("zeit", _zeit);
         // dieselbe Wasserfarbe wie Dunst und Fernsicht, auch wenn der Spieler das Bild heller stellt
         _wellenStoff.SetShaderParameter("wasser", new Vector3(_wasserFarbe.R, _wasserFarbe.G, _wasserFarbe.B));
         // das Netz rueckt in ganzen Maschen mit, die Wellen haengen am Ort in der Welt
         _scharen["welle"].Dazu(new Transform3D(Basis.Identity, new Vector3(Mathf.Round(mitte / 4f) * 4f, r.Eisdecke, 0f)), Colors.White);
     }
 
+    /// <summary>Hoehe der gezeichneten Wasseroberflaeche an einer Stelle: dieselbe Rechnung wie in <c>welle.gdshader</c>, damit schwimmt, was darauf treibt.</summary>
+    private float WellenHoehe(Regeln r, float x, float z)
+    {
+        var zug = Mathf.Max(Bereich(_wellenZug[0]), Bereich(_wellenZug[1]));
+        var h = Welle(0.23f, 0.11f, 1.1f, 0.34f) + Welle(0.41f, -0.29f, 1.6f, 0.2f) + Welle(-0.13f, 0.37f, 1.3f, 0.22f) + Welle(0.71f, 0.17f, 2.1f, 0.1f) + Welle(0.59f, 0.53f, 2.4f, 0.08f);
+        return r.Eisdecke + (h * (0.75f + (1.1f * zug)));
+
+        float Welle(float kx, float kz, float tempo, float hoch) => Mathf.Sin((x * kx) + (z * kz) + (_zeit * tempo)) * hoch;
+        float Bereich(Vector4 b) => b.Z * Mathf.SmoothStep(b.X - 5f, b.X + 3f, x) * (1f - Mathf.SmoothStep(b.Y - 3f, b.Y + 5f, x));
+    }
+
+    private readonly Vector4[] _wellenZug = new Vector4[2];
     private readonly Dictionary<Sog, float> _wellenHoch = [];
     private ShaderMaterial _wellenStoff = null!;
     private float _wellenUhr;

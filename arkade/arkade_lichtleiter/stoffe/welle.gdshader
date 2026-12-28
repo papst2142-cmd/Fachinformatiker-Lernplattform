@@ -5,6 +5,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 
 uniform sampler2D grund : filter_linear_mipmap, repeat_enable;
 uniform vec3 wasser = vec3(0.1, 0.5, 0.65);
+// Uhr der Meereswelt: sie rechnet dieselben Wellen (WellenHoehe), damit Treibgut darauf schwimmt
+uniform float zeit = 0.0;
 uniform vec4 zug_a = vec4(0.0);
 uniform vec4 zug_b = vec4(0.0);
 
@@ -27,7 +29,7 @@ float bereich(vec4 z, float x) {
 
 // Hoehe und Neigung (x, z) einer Welle: Richtung mal Wellenzahl, Tempo, Hoehe
 vec3 welle(vec2 p, vec2 k, float tempo, float hoch) {
-	float w = dot(p, k) + TIME * tempo;
+	float w = dot(p, k) + zeit * tempo;
 	return vec3(sin(w), cos(w) * k) * hoch;
 }
 
@@ -45,7 +47,7 @@ void vertex() {
 
 void fragment() {
 	// kleine Wellen nur im Bild: zwei Lagen desselben Musters gegeneinander
-	vec2 klein = vec2(texture(grund, lage / 13.0 + vec2(TIME * 0.03, TIME * 0.011)).b, texture(grund, lage.yx / 9.0 - vec2(TIME * 0.021, TIME * 0.027)).b);
+	vec2 klein = vec2(texture(grund, lage / 13.0 + vec2(zeit * 0.03, zeit * 0.011)).b, texture(grund, lage.yx / 9.0 - vec2(zeit * 0.021, zeit * 0.027)).b);
 	float glanz = klein.x + klein.y;
 	// von unten: die Haenge zum Licht hin sind hell, die anderen spiegeln das dunkle Wasser
 	float hell = clamp(0.42 + neigung.y * 1.1 - neigung.z * 0.9 + neigung.x * 0.25 + (glanz - 0.6) * 0.35, 0.0, 1.0);

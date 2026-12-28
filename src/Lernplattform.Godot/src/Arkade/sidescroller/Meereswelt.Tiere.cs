@@ -75,7 +75,7 @@ public sealed partial class Meereswelt
                 case "spuckfisch": SpuckZeigen(r, t); break;
                 case "schleimaal": SchleimaalZeigen(r, t); break;
                 case "staatsqualle": StaatsZeigen(r, t); break;
-                case "muell": Tier("g_muell", t.X, t.Y, t.Haengt ? 0.9f : 0.6f, t.Haengt ? _zeit * 1.5f : 0.14f, t.Haengt ? MuellGross * 0.65f : MuellGross); break;
+                case "muell": MuellZeigen(r, t); break;
                 case "kormoran": KormoranZeigen(r, t); break;
                 case "wollkrabbe": WollZeigen(r, t); break;
                 case "krebs": KrebsZeigen(r, t); break;
@@ -114,6 +114,30 @@ public sealed partial class Meereswelt
         {
             Warnlicht(kx - 0.35f, ky + 0.12f, 0.8f, t.Uhr, 0.12f);
         }
+    }
+
+    /// <summary>
+    /// Muell: treibt im Wasser oder haengt in der Schraube. Losgemacht steigt er auf; gibt es ueber dem Abschnitt eine Wasseroberflaeche (Sturm, Krake),
+    /// dann legt er sich dort auf die Seite und schwimmt mit den Wellen weiter, bis er hinten aus dem Bild ist (ARK-108).
+    /// </summary>
+    private void MuellZeigen(Regeln r, Tier t)
+    {
+        if (t.Haengt && t.Zustand != TierZustand.Weg)
+        {
+            Tier("g_muell", t.X, t.Y, 0.9f, _zeit * 1.5f, MuellGross * 0.65f);
+            return;
+        }
+        const float Tiefe = 0.6f, Liegt = 1.25f, TiefImWasser = 1.15f;
+        var (y, dreh) = (t.Y, 0.14f);
+        if (t.Zustand == TierZustand.Weg && _wellenDa)
+        {
+            var schwimmt = WellenHoehe(r, t.X, Tiefe) - TiefImWasser;
+            y = Mathf.Min(t.Y, schwimmt);
+            // auf den letzten Metern legt er sich um, oben schaukelt er mit der Welle
+            var oben = Mathf.SmoothStep(-2.5f, 0.5f, t.Y - schwimmt);
+            dreh += oben * (Liegt + (0.6f * (WellenHoehe(r, t.X + 0.8f, Tiefe) - WellenHoehe(r, t.X - 0.8f, Tiefe))));
+        }
+        Tier("g_muell", t.X, y, Tiefe, dreh, MuellGross);
     }
 
     /// <summary>Kugelfisch: klein und harmlos, nahe am Boot blaeht er sich auf (Stacheln stehen).</summary>
