@@ -29,7 +29,7 @@ const KARTEN := {
 		"saat": 7, "huegel": 1.6, "rand": 6.0, "obelisk": Vector2(17, -4), "farbe": Color(0.2, 1.0, 0.35),
 		"wege": [
 			[Vector2(-44, 7), Vector2(-31, 6.5), Vector2(-23, 3.2), Vector2(-16, 9), Vector2(-8, 10.5), Vector2(-2, 4), Vector2(5, 0.5), Vector2(11, -3), Vector2(14.2, -3.6)],
-			[Vector2(-11, -34), Vector2(-10, -19.5), Vector2(-6.4, -13), Vector2(-10, -6.5), Vector2(-7.4, -0.8), Vector2(-3.8, 2.2), Vector2(-0.2, 3.1)]],
+			[Vector2(-11, -34), Vector2(-10, -19.5), Vector2(-8, -13), Vector2(-9.6, -6.5), Vector2(-7.4, -0.8), Vector2(-3.8, 2.2), Vector2(-0.2, 3.1)]],
 		"fluss": [Vector2(5, -36), Vector2(6, -16), Vector2(1.5, -6), Vector2(4.5, 2), Vector2(9, 12), Vector2(7, 36)],
 		"risse": [[Vector2(-31.5, 6.6), PI / 2], [Vector2(-10.1, -19.6), 0.0]],
 		"sockel": [Vector2(-24.5, 5.5), Vector2(-18.5, 5.2), Vector2(-12.5, 12.6), Vector2(-6.5, 7.0), Vector2(-7.5, -15.2), Vector2(-15.5, -8.5),

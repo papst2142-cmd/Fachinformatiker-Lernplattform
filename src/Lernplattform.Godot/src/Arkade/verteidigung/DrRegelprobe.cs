@@ -42,8 +42,8 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
         {
             Tabellen(name, m);
             var (mit, ohneReihen) = (Zwischenraum(name, false), Zwischenraum(name, true));
-            Pruefen($"{name}: kein Wesen laeuft durch ein anderes", mit > -Streifen, $"engste Stelle {mit:0.00} m");
-            Pruefen($"{name}: Gegenprobe ohne Reihen stecken sie ineinander", ohneReihen < 2 * -Streifen, $"{ohneReihen:0.00} m");
+            Pruefen($"{name}: kein Wesen laeuft durch ein anderes", mit > 0, $"engste Stelle {mit:0.00} m");
+            Pruefen($"{name}: Gegenprobe ohne Reihen stecken sie ineinander", ohneReihen < -0.4f, $"{ohneReihen:0.00} m");
             var beste = float.MaxValue;
             var wie = "";
             foreach (var d in m.Drachen)
@@ -183,8 +183,6 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
         var bild = DrBild.Bewegung(art).GetImage();
         return Enumerable.Range(0, bild.GetHeight() / 2).SelectMany(p => Enumerable.Range(0, bild.GetWidth()).Select(i => bild.GetPixel(i, p)));
     }
-
-    private const float Streifen = 0.2f;   // so weit darf in einer engen Kurve eine Schwanzspitze ein anderes Wesen streifen
 
     private DrSim Spielen(string mission, string drache, Plan plan, float bis = 1200)
     {
