@@ -32,7 +32,7 @@ HAKEN="$ARB/haken.txt"; : > "$HAKEN"
 jetzt() { perl -MTime::HiRes=time -e 'printf("%d\n", time()*1000)'; }
 marke() { echo "MARKE $1 t=$(jetzt)" >> "$EREIG"; }
 grenze() { bash "$WURZEL/werkzeuge/ci/wachhund.sh" grenze "$@"; }
-echo "Rechner $(uname -m), macOS $(sw_vers -productVersion), vpk 1.2.161"
+echo "Rechner $(uname -m), bash $BASH_VERSION, macOS $(sw_vers -productVersion), vpk 1.2.161"
 
 # 0 Beobachter bauen und starten (eine Instanz fuer die ganze Probe, gleiche Uhr wie jetzt())
 s=$(jetzt)
@@ -55,7 +55,9 @@ fenster_von() { grep -E "^FENSTER an .* pid=$1 " "$EREIG" | head -n 1 || true; }
 ABSTURZ_SEIT="$ARB/absturz_seit"; touch "$ABSTURZ_SEIT"
 absturz_bericht() {
   local f
-  for f in $(find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -type f -newer "$ABSTURZ_SEIT" \( -iname "*Lernplattform*" -o -iname "*Fachinformatiker*" -o -iname "*Godot*" \) 2>/dev/null | head -n 2); do
+  echo "  Absturzberichte seit der letzten Pruefung: $(find "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 1 -type f -newer "$ABSTURZ_SEIT" 2>/dev/null | wc -l | tr -d ' ')"
+  find "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 1 -type f -newer "$ABSTURZ_SEIT" \( -iname "*Lernplattform*" -o -iname "*Fachinformatiker*" -o -iname "*Godot*" \) 2>/dev/null | head -n 2 > "$ARB/absturz_liste.txt" || true
+  while IFS= read -r f; do
     echo "--- Absturzbericht $(basename "$f") ---"
     python3 -I - "$f" <<'PY' || head -c 3000 "$f"
 import json, sys
@@ -75,23 +77,32 @@ for th in b.get("threads", []):
             name = bilder[i].get("name", "?") if 0 <= i < len(bilder) else "?"
             print("  rahmen", name, r.get("symbol", "?"), r.get("imageOffset", ""))
 PY
-  done
+  done < "$ARB/absturz_liste.txt"
   touch "$ABSTURZ_SEIT"
 }
-vorprobe() { # $1 Name, $2 Programm: startet das Programm kurz (bis Fenster oder 12 s) und meldet Fenster, Rueckgabe, Haken
-  local pid f="" lebt=ja rc=0
-  LERNPLATTFORM_HAKEN_PROBE="$HAKEN" LERNPLATTFORM_HAKEN_VELOPACK=1 "$2" > "$ARB/vorprobe_$1.log" 2>&1 &
+# Lauf 52279662342 (macos-15-intel): auch der unveraenderte Export endet ohne Argumente nach dem Godot-Kopf mit Abort trap 6,
+# vor dem Haken (haken=0): Vulkan (MoltenVK) startet auf dem Intel-Mac der CI nicht. Die App kennt das (Startweg, mac_probe.sh):
+# sie startet den Godot-Teil dort mit "--rendering-method gl_compatibility". Darum bekommen auf x86_64 alle eigenen Starts dieser
+# Probe von Anfang an dieses Engine-Argument (kein Neustart nach Absturz); die Vorprobe "export" ohne es haelt den Grund fest.
+# Starts von Velopack/System (postinstall: open) bekommen es nicht: sie werden gemessen, wie sie sind.
+ZUSATZ=()
+[ "$(uname -m)" != x86_64 ] || ZUSATZ=(--rendering-method gl_compatibility)
+if [ ${#ZUSATZ[@]} = 0 ]; then echo "ZUSATZ fuer eigene Starts: keiner"; else echo "ZUSATZ fuer eigene Starts: ${ZUSATZ[*]}"; fi
+vorprobe() { # $1 Name, $2 Programm, Rest Argumente: startet das Programm kurz (bis Fenster oder 12 s), meldet Fenster, Rueckgabe, Haken
+  local pid f="" lebt=ja rc=0 name=$1 prog=$2; shift 2
+  LERNPLATTFORM_HAKEN_PROBE="$HAKEN" LERNPLATTFORM_HAKEN_VELOPACK=1 "$prog" "$@" > "$ARB/vorprobe_$name.log" 2>&1 &
   pid=$!
-  echo "EIGEN lauf=0 phase=vorprobe_$1 pid=$pid" >> "$EREIG"
+  echo "EIGEN lauf=0 phase=vorprobe_$name pid=$pid" >> "$EREIG"
   for _ in $(seq 1 120); do f=$(fenster_von "$pid"); [ -z "$f" ] || break; kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   kill -0 "$pid" 2>/dev/null || lebt=nein
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || rc=$?
-  echo "VORPROBE $1 fenster=$([ -n "$f" ] && echo ja || echo nein) lief_noch=$lebt rc=$rc haken=$(grep -c "^HAKEN" "$HAKEN" || true)"
-  if [ -z "$f" ]; then tail -n 15 "$ARB/vorprobe_$1.log" | cut -c1-200 | sed 's/^/  | /'; sleep 3; absturz_bericht; fi
+  echo "VORPROBE $name args=[$*] fenster=$([ -n "$f" ] && echo ja || echo nein) lief_noch=$lebt rc=$rc haken_gesamt=$(grep -c "^HAKEN" "$HAKEN" || true)"
+  if [ -z "$f" ]; then tail -n 15 "$ARB/vorprobe_$name.log" | cut -c1-200 | sed 's/^/  | /'; sleep 3; absturz_bericht; fi
 }
 # Vorprobe 1: der Export unveraendert (wie godot_spiel / mac_probe.sh, dort laeuft er)
 vorprobe export "$(find "$EXPORT/Contents/MacOS" -maxdepth 1 -type f | head -n 1)"
+[ ${#ZUSATZ[@]} = 0 ] || vorprobe export_zusatz "$(find "$EXPORT/Contents/MacOS" -maxdepth 1 -type f | head -n 1)" "${ZUSATZ[@]}"
 
 # 1 zwei Fassungen aus demselben Export: Buendel Lernplattform.app, Programm Lernplattform (wie das echte), eigene Kennung
 for v in 0.0.1 0.0.2; do
@@ -107,7 +118,7 @@ for v in 0.0.1 0.0.2; do
   echo "$v" > "$app/Contents/Resources/probe_version.txt"
   codesign --force --deep --sign - "$app" > /dev/null 2>&1
   codesign --verify --deep --strict "$app" || { echo "FEHLER: Ad-hoc-Signatur $v ungueltig"; exit 1; }
-  [ "$v" != 0.0.1 ] || vorprobe umbenannt "$app/Contents/MacOS/$EXE"
+  [ "$v" != 0.0.1 ] || vorprobe umbenannt "$app/Contents/MacOS/$EXE" ${ZUSATZ[@]+"${ZUSATZ[@]}"}
   [ "$v" != 0.0.1 ] || echo "BUENDEL Programm vorher '$altname' jetzt '$EXE', Resources: $(ls "$app/Contents/Resources" | tr '\n' ' ' | cut -c1-300)"
   s=$(jetzt)
   vpk pack -u "$ID" -v "$v" -p "$app" -e "$EXE" --packTitle "$TITEL" -o "$ARB/feed_$v" > "$ARB/pack_$v.log" 2>&1 \
@@ -187,7 +198,7 @@ for i in $(seq 1 "$N"); do
   # ---- normal (Gegenprobe Fenster) ----
   marke "lauf=$i phase=normal anfang"
   s=$(jetzt)
-  "$APP/Contents/MacOS/$EXE" > "$ARB/normal_$i.log" 2>&1 &
+  "$APP/Contents/MacOS/$EXE" ${ZUSATZ[@]+"${ZUSATZ[@]}"} > "$ARB/normal_$i.log" 2>&1 &
   pid=$!
   echo "EIGEN lauf=$i phase=normal pid=$pid" >> "$EREIG"
   f=""; for _ in $(seq 1 600); do f=$(fenster_von "$pid"); [ -z "$f" ] || break; kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
@@ -202,7 +213,7 @@ for i in $(seq 1 "$N"); do
   # ---- update 0.0.1 -> 0.0.2 ----
   marke "lauf=$i phase=update anfang"
   s=$(jetzt)
-  LERNPLATTFORM_HAKEN_UPDATE="$ARB/feed_0.0.2" LERNPLATTFORM_HAKEN_SCHNELL=1 "$APP/Contents/MacOS/$EXE" > "$ARB/update_$i.log" 2>&1 &
+  LERNPLATTFORM_HAKEN_UPDATE="$ARB/feed_0.0.2" LERNPLATTFORM_HAKEN_SCHNELL=1 "$APP/Contents/MacOS/$EXE" ${ZUSATZ[@]+"${ZUSATZ[@]}"} > "$ARB/update_$i.log" 2>&1 &
   pid=$!
   echo "EIGEN lauf=$i phase=update pid=$pid" >> "$EREIG"
   ende=-; for _ in $(seq 1 1200); do kill -0 "$pid" 2>/dev/null || { ende=$(( $(jetzt) - s )); break; }; sleep 0.1; done
