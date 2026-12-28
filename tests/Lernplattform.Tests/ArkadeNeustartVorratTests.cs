@@ -25,7 +25,7 @@ public sealed partial class ArkadeNeustartVorratTests
 
     [Fact]
     public void GeteilteDateien_WerdenNieVonHandFreigegeben() =>
-        Assert.Empty(Zeilen().Where(z => Freigabe().IsMatch(z.Zeile)));
+        Assert.DoesNotContain(Zeilen(), z => Freigabe().IsMatch(z.Zeile));
 
     [Theory]
     [InlineData("var n = GD.Load<PackedScene>(pfad);", true)]
