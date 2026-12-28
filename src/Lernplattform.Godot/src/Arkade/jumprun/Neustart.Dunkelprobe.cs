@@ -50,7 +50,7 @@ public sealed partial class Neustart
                 g.Item1.Visible = false;
             }
             var teile = _station.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Select(t =>
-                (Teil: t, Eigen: t.MaterialOverride, Art: t.Name.ToString() == "Weltall" || t.MaterialOverride is ShaderMaterial { Shader: var s } && !s.ResourcePath.Contains("/station.") && !s.ResourcePath.Contains("/form.") ? 0 : t.GetParent() == _station && t.Name.ToString().StartsWith('S') && t.Name != "Sperre" ? 2 : 1)).ToList();
+                (Teil: t, Eigen: t.MaterialOverride, Da: t.Visible, Art: t.Name.ToString() == "Weltall" || t.MaterialOverride is ShaderMaterial { Shader: var s } && !s.ResourcePath.Contains("/station.") && !s.ResourcePath.Contains("/form.") ? 0 : t.GetParent() == _station && t.Name.ToString().StartsWith('S') && t.Name != "Sperre" ? 2 : 1)).ToList();
             var gemeldet = new HashSet<string>();
             foreach (var (x, y) in Standorte(_level))
             {
@@ -64,12 +64,12 @@ public sealed partial class Neustart
                 var an = await Aufnahme();
                 foreach (var t in teile)
                 {
-                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Art == 2 ? festes : rot, t.Art > 0);
+                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Art == 2 ? festes : rot, t.Da && t.Art > 0);
                 }
                 var wo = await Aufnahme();
                 foreach (var t in teile)
                 {
-                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Eigen, true);
+                    (t.Teil.MaterialOverride, t.Teil.Visible) = (t.Eigen, t.Da);
                 }
                 bilder++;
                 var meter = 2 * abstand * MathF.Tan(Mathf.DegToRad(_kamera.Fov / 2)) / wo.GetWidth();
