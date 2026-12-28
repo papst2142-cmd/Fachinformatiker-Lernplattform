@@ -432,6 +432,7 @@ def m_feuer(nah):
         if nah:
             hoch = 6 + rnd.random() * 9
             pr = [(hoch * t, (1.6 - 1.15 * t ** 0.6) * hoch * 0.16 * (1 + 0.16 * math.sin(t * 23))) for t in np.linspace(0, 1, 26)]
+            pr.insert(0, (-6, pr[0][1]))  # der Fuss steckt im Hang, auch wo er abfaellt
             dreh(pr, x, 6 + rnd.random() * 6, h(x) - 2, 30, (rnd.normal(0, 0.08), 0), 0.55)
             dreh([(a * 0.7, b * 0.7) for a, b in pr], x + hoch * 0.24, 7 + rnd.random() * 4, h(x) - 2, 30, (0.1, 0), 0.55)
         else:
@@ -442,7 +443,7 @@ def m_feuer(nah):
         # Basaltsaeulen
         g = 0.5 + rnd.random() * 0.3
         for i in range(9):
-            dreh([(0, g), (3 + rnd.random() * (5 if nah else 9), g)], x + (i % 5) * g * 1.75, 5 + (i // 5) * g * 1.6, h(x) - 2, 6)
+            dreh([(-7, g), (0, g), (3 + rnd.random() * (5 if nah else 9), g)], x + (i % 5) * g * 1.75, 5 + (i // 5) * g * 1.6, h(x) - 2, 6)
 
 
 def m_tiefe(nah):
@@ -456,7 +457,7 @@ def m_tiefe(nah):
             for i in range(3):
                 g = 0.5 + rnd.random() * 0.5
                 hoch = 2 + rnd.random() * 4
-                dreh([(0, g * 0.3), (hoch * 0.5, g * 0.55), (hoch, g), (hoch * 0.97, g * 0.8)], x + i * 1.3, 4 + rnd.random() * 4, h(x) - 1.5, 18, (rnd.normal(0, 0.12), 0), 0.2)
+                dreh([(-5, g * 0.3), (0, g * 0.3), (hoch * 0.5, g * 0.55), (hoch, g), (hoch * 0.97, g * 0.8)], x + i * 1.3, 4 + rnd.random() * 4, h(x) - 1.5, 18, (rnd.normal(0, 0.12), 0), 0.2)
         bogen(66, 10, 1, 8, 11, 2.2)
 
 
