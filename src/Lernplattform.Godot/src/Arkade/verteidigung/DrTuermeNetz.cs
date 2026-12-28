@@ -60,10 +60,14 @@ public sealed partial class DrTuermeNetz : Node3D
         _material.SetShaderParameter("winkel", _winkel);
     }
 
-    /// <summary>Muendung des Turms auf Sockel <paramref name="i"/> in der Welt, mitgedreht.</summary>
+    /// <summary>Muendung des Turms auf Sockel <paramref name="i"/> in der Welt, mitgedreht. Ist er im selben Augenblick verkauft worden, die Stelle ueber dem Sockel.</summary>
     public Vector3 Muendung(int i)
     {
         var a = _angaben[_stand[i]].AsGodotDictionary();
+        if (!a.ContainsKey("muendung"))
+        {
+            return _lagen[i] * new Vector3(0, 2, 0);
+        }
         var m = a["muendung"].AsFloat32Array();
         var d = a["drehpunkt"].AsFloat32Array();
         var punkt = new Vector3(d[0], 0, d[1]);

@@ -8,9 +8,11 @@ public sealed partial class DrBild : Node3D
 {
     public const string Ordner = "res://arkade/arkade_aeterna_b/";
     public const float TurmGroesse = 1.45f;
+    private const int RingPlaetze = 4;
 
     private readonly System.Collections.Generic.Dictionary<string, Mesh> _modelle = new(StringComparer.Ordinal);
     private readonly ArkadeGrafik _grafik;
+    private readonly ShaderMaterial _boden;
 
     public DrBild(string karte, ArkadeGrafik grafik)
     {
@@ -22,7 +24,7 @@ public sealed partial class DrBild : Node3D
             _modelle[alle.GetItemName(n)] = alle.GetItemMesh(n);
         }
         AddChild(Netz(_modelle[$"karte_{karte}_welt"], Shader("welt"), schatten: true));
-        AddChild(Netz(_modelle[$"karte_{karte}_boden"], Boden(), schatten: false));
+        AddChild(Netz(_modelle[$"karte_{karte}_boden"], _boden = Boden(), schatten: false));
         if (_modelle.TryGetValue($"karte_{karte}_wasser", out var wasser))
         {
             var m = Shader("wasser");
@@ -38,6 +40,21 @@ public sealed partial class DrBild : Node3D
     }
 
     public DrKarte Karte { get; }
+
+    /// <summary>Ringe am Boden (Reichweite, Ziel, Auswahl), hoechstens vier; die Deckung der Farbe gibt die Staerke an.</summary>
+    public void Ringe(IReadOnlyList<(Vector2 Ort, float Radius, bool Flaeche, Color Farbe)> ringe)
+    {
+        var ort = new Vector4[RingPlaetze];
+        var farbe = new Vector4[RingPlaetze];
+        for (var i = 0; i < Math.Min(ringe.Count, RingPlaetze); i++)
+        {
+            var r = ringe[i];
+            var f = r.Farbe.SrgbToLinear();
+            (ort[i], farbe[i]) = (new Vector4(r.Ort.X, r.Ort.Y, r.Radius, r.Flaeche ? 1 : 0), new Vector4(f.R, f.G, f.B, r.Farbe.A));
+        }
+        _boden.SetShaderParameter("ring_ort", ort);
+        _boden.SetShaderParameter("ring_farbe", farbe);
+    }
 
     public Mesh Modell(string name) => _modelle[name];
 
