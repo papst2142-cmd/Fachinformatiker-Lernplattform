@@ -11,32 +11,11 @@
  "drache_veyra_sitzt": {
   "dreiecke": 2166
  },
- "karte_prolog_0": {
-  "dreiecke": 2117
- },
- "karte_prolog_1": {
-  "dreiecke": 1533
- },
- "karte_prolog_2": {
-  "dreiecke": 1064
- },
- "karte_prolog_3": {
-  "dreiecke": 1838
- },
  "karte_prolog_boden": {
   "dreiecke": 7200
  },
- "karte_wilds_0": {
-  "dreiecke": 2169
- },
- "karte_wilds_1": {
-  "dreiecke": 3146
- },
- "karte_wilds_2": {
-  "dreiecke": 1056
- },
- "karte_wilds_3": {
-  "dreiecke": 2666
+ "karte_prolog_welt": {
+  "dreiecke": 6133
  },
  "karte_wilds_boden": {
   "dreiecke": 7200
@@ -44,10 +23,23 @@
  "karte_wilds_wasser": {
   "dreiecke": 304
  },
+ "karte_wilds_welt": {
+  "dreiecke": 8462
+ },
  "sockel": {
   "dreiecke": 350
  },
+ "sockel_fern": {
+  "dreiecke": 350
+ },
+ "sockel_grob": {
+  "dreiecke": 56
+ },
  "turm_bogen_1": {
+  "drehpunkt": [
+   0.0,
+   0.18
+  ],
   "dreiecke": 1800,
   "muendung": [
    0.0,
@@ -55,7 +47,17 @@
    -0.36
   ]
  },
+ "turm_bogen_1_fern": {
+  "dreiecke": 850
+ },
+ "turm_bogen_1_grob": {
+  "dreiecke": 850
+ },
  "turm_bogen_2": {
+  "drehpunkt": [
+   0.37,
+   0.32
+  ],
   "dreiecke": 2660,
   "muendung": [
    0.37,
@@ -63,7 +65,17 @@
    -0.22
   ]
  },
+ "turm_bogen_2_fern": {
+  "dreiecke": 1068
+ },
+ "turm_bogen_2_grob": {
+  "dreiecke": 512
+ },
  "turm_bogen_3": {
+  "drehpunkt": [
+   0.0,
+   0.46
+  ],
   "dreiecke": 3464,
   "muendung": [
    0.0,
@@ -71,7 +83,17 @@
    -0.08
   ]
  },
+ "turm_bogen_3_fern": {
+  "dreiecke": 1268
+ },
+ "turm_bogen_3_grob": {
+  "dreiecke": 524
+ },
  "turm_gift_1": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 746,
   "muendung": [
    0.0,
@@ -79,7 +101,17 @@
    0.0
   ]
  },
+ "turm_gift_1_fern": {
+  "dreiecke": 746
+ },
+ "turm_gift_1_grob": {
+  "dreiecke": 250
+ },
  "turm_gift_2": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 854,
   "muendung": [
    0.0,
@@ -87,7 +119,17 @@
    0.0
   ]
  },
+ "turm_gift_2_fern": {
+  "dreiecke": 854
+ },
+ "turm_gift_2_grob": {
+  "dreiecke": 250
+ },
  "turm_gift_3": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 1130,
   "muendung": [
    0.0,
@@ -95,7 +137,17 @@
    0.0
   ]
  },
+ "turm_gift_3_fern": {
+  "dreiecke": 1130
+ },
+ "turm_gift_3_grob": {
+  "dreiecke": 490
+ },
  "turm_kanone_1": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 1390,
   "muendung": [
    0.0,
@@ -103,7 +155,17 @@
    -1.0
   ]
  },
+ "turm_kanone_1_fern": {
+  "dreiecke": 1390
+ },
+ "turm_kanone_1_grob": {
+  "dreiecke": 382
+ },
  "turm_kanone_2": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 1782,
   "muendung": [
    0.0,
@@ -111,7 +173,17 @@
    -1.2
   ]
  },
+ "turm_kanone_2_fern": {
+  "dreiecke": 1782
+ },
+ "turm_kanone_2_grob": {
+  "dreiecke": 238
+ },
  "turm_kanone_3": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 2246,
   "muendung": [
    0.0,
@@ -119,7 +191,17 @@
    -1.4
   ]
  },
+ "turm_kanone_3_fern": {
+  "dreiecke": 2246
+ },
+ "turm_kanone_3_grob": {
+  "dreiecke": 368
+ },
  "turm_kristall_1": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 632,
   "muendung": [
    0.0,
@@ -127,7 +209,17 @@
    0.0
   ]
  },
+ "turm_kristall_1_fern": {
+  "dreiecke": 632
+ },
+ "turm_kristall_1_grob": {
+  "dreiecke": 232
+ },
  "turm_kristall_2": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 712,
   "muendung": [
    0.0,
@@ -135,7 +227,17 @@
    0.0
   ]
  },
+ "turm_kristall_2_fern": {
+  "dreiecke": 712
+ },
+ "turm_kristall_2_grob": {
+  "dreiecke": 232
+ },
  "turm_kristall_3": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 968,
   "muendung": [
    0.0,
@@ -143,7 +245,17 @@
    0.0
   ]
  },
+ "turm_kristall_3_fern": {
+  "dreiecke": 968
+ },
+ "turm_kristall_3_grob": {
+  "dreiecke": 344
+ },
  "turm_wache_1": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 2077,
   "muendung": [
    0.25,
@@ -151,7 +263,17 @@
    0.0
   ]
  },
+ "turm_wache_1_fern": {
+  "dreiecke": 1030
+ },
+ "turm_wache_1_grob": {
+  "dreiecke": 1030
+ },
  "turm_wache_2": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 2453,
   "muendung": [
    0.25,
@@ -159,7 +281,17 @@
    0.0
   ]
  },
+ "turm_wache_2_fern": {
+  "dreiecke": 1126
+ },
+ "turm_wache_2_grob": {
+  "dreiecke": 1126
+ },
  "turm_wache_3": {
+  "drehpunkt": [
+   0.0,
+   0.0
+  ],
   "dreiecke": 3262,
   "muendung": [
    0.25,
@@ -167,40 +299,37 @@
    0.0
   ]
  },
- "wesen_laeufer_0": {
+ "turm_wache_3_fern": {
+  "dreiecke": 1363
+ },
+ "turm_wache_3_grob": {
+  "dreiecke": 636
+ },
+ "wesen_laeufer": {
   "dreiecke": 623
  },
- "wesen_laeufer_1": {
-  "dreiecke": 623
+ "wesen_laeufer_fern": {
+  "dreiecke": 309
  },
- "wesen_laeufer_2": {
-  "dreiecke": 623
+ "wesen_laeufer_grob": {
+  "dreiecke": 309
  },
- "wesen_laeufer_3": {
-  "dreiecke": 623
- },
- "wesen_schatten_0": {
+ "wesen_schatten": {
   "dreiecke": 712
  },
- "wesen_schatten_1": {
-  "dreiecke": 712
+ "wesen_schatten_fern": {
+  "dreiecke": 242
  },
- "wesen_schatten_2": {
-  "dreiecke": 712
+ "wesen_schatten_grob": {
+  "dreiecke": 242
  },
- "wesen_schatten_3": {
-  "dreiecke": 712
- },
- "wesen_schleicher_0": {
+ "wesen_schleicher": {
   "dreiecke": 430
  },
- "wesen_schleicher_1": {
-  "dreiecke": 430
+ "wesen_schleicher_fern": {
+  "dreiecke": 188
  },
- "wesen_schleicher_2": {
-  "dreiecke": 430
- },
- "wesen_schleicher_3": {
-  "dreiecke": 430
+ "wesen_schleicher_grob": {
+  "dreiecke": 188
  }
 }

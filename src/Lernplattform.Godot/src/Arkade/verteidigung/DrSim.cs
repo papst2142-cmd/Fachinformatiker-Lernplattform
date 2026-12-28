@@ -48,7 +48,13 @@ public sealed class DrWesen(string art, DrWesenArt daten, DrWeg weg, float leben
     public float HaltBis { get; set; }
     public float SichtbarBis { get; set; } = daten.Unsichtbar ? 0 : float.MaxValue;
     public float VergiftetBis { get; set; }
+
+    /// <summary>Zeit des letzten Treffers (Bild: kurzes Aufleuchten), Giftwolken zaehlen nicht.</summary>
+    public float GetroffenAb { get; set; } = float.NegativeInfinity;
     public Vector2 Ort { get; set; }
+
+    /// <summary>Ort vor dem letzten Schritt: das Bild zeigt den Lauf dazwischen fluessig.</summary>
+    public Vector2 OrtVor { get; set; }
     public Vector2 Richtung { get; set; }
     public bool Sichtbar { get; set; } = !daten.Unsichtbar;
 
@@ -69,6 +75,9 @@ public sealed class DrTurm(int sockel, string art, DrTurmArt daten, Vector2 ort)
     public int Bezahlt { get; set; } = daten.Stufen[0].Preis;
     public float BereitAb { get; set; }
     public Vector2 Blick { get; set; } = Vector2.Down;
+
+    /// <summary>Hatte schon ein Ziel; vorher zeigt <see cref="Blick"/> nichts Echtes.</summary>
+    public bool HatGezielt { get; set; }
     public float Reichweite { get; set; }
     public bool ImGiftbund { get; set; }
     public DrTurmStufe Werte => Daten.Stufen[Stufe];
@@ -84,6 +93,7 @@ public sealed class DrGeschoss
     public required float Schaden { get; init; }
     public required Vector2 Von { get; init; }
     public Vector2 Ort { get; set; }
+    public Vector2 OrtVor { get; set; }
     public Vector2 Ende { get; set; }
     public DrWesen? Ziel { get; set; }
     public float Radius { get; init; }
@@ -131,7 +141,7 @@ public sealed class DrSim
         Leben = werte.ObeliskLeben;
         // der Drache wartet vor dem Obelisken, auf der Seite, von der die Wesen kommen
         var (vor, _) = karte.Wege[0].Bei(karte.Wege[0].Laenge - 4);
-        DracheOrt = DracheZiel = vor;
+        DracheOrt = DracheOrtVor = DracheZiel = vor;
         DracheBlick = (vor - karte.Obelisk).Normalized();
     }
 
@@ -265,6 +275,7 @@ public sealed class DrSim
 
     // ---------------- Drache
     public Vector2 DracheOrt { get; private set; }
+    public Vector2 DracheOrtVor { get; private set; }
     public Vector2 DracheBlick { get; private set; }
     public Vector2 DracheZiel { get; private set; }
 
@@ -328,6 +339,15 @@ public sealed class DrSim
             return;
         }
         var d = SchrittDauer;
+        DracheOrtVor = DracheOrt;
+        foreach (var w in Wesen)
+        {
+            w.OrtVor = w.Ort;
+        }
+        foreach (var g in Geschosse)
+        {
+            g.OrtVor = g.Ort;
+        }
         DracheFuehren(d);
         if (Phase == DrPhase.Bauzeit)
         {
@@ -363,6 +383,7 @@ public sealed class DrSim
             var quer = (((_wesenNr * 0.382f) % 1) * 2 - 1) * WegHalb;
             var w = new DrWesen(n.Art, daten, Karte.Wege[_wesenNr % Karte.Wege.Length], leben, quer, _wesenNr++);
             Stellen(w);
+            w.OrtVor = w.Ort;
             _welleVon[w] = Welle - 1;
             Wesen.Add(w);
             if (_kommen.Count == 0 && Welle < Mission.Wellen)
@@ -442,6 +463,10 @@ public sealed class DrSim
         }
         var faktor = Werte.Faktor(element, w.Daten);
         w.Leben -= schaden * faktor;
+        if (!still)
+        {
+            w.GetroffenAb = Zeit;
+        }
         // eine Wolke meldet sich je Wesen einmal in der Sekunde, nicht in jedem Schritt
         if (!still || (_schritte + w.Nr) % Werte.SchrittJeSekunde == 0)
         {
@@ -475,6 +500,7 @@ public sealed class DrSim
             return;
         }
         t.Blick = (ziel.Ort - t.Ort).Normalized();
+        t.HatGezielt = true;
         if (t.BereitAb > Zeit)
         {
             return;
@@ -489,6 +515,7 @@ public sealed class DrSim
             Schaden = t.Werte.Schaden * (bund ? Werte.Giftbund.SchadenMal : 1),
             Von = t.Ort,
             Ort = t.Ort,
+            OrtVor = t.Ort,
             Ende = ziel.Ort,
             Ziel = ziel,
             Radius = t.Werte.Radius,
@@ -579,6 +606,7 @@ public sealed class DrSim
             Schaden = Drache.Schaden,
             Von = DracheOrt,
             Ort = DracheOrt,
+            OrtVor = DracheOrt,
             Ende = ende,
             Ziel = ziel,
             Direkt = Direkt,

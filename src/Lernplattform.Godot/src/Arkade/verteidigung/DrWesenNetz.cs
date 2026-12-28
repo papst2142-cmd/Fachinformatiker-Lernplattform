@@ -1,0 +1,98 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
+
+/// <summary>
+/// Alle Wesen einer Art als ein MultiMesh (ein Zeichenaufruf), dazu eines aus der groben Fassung nur fuer den Schatten. Die Schritte mischt der
+/// Shader. Getarnte Wesen sind durchsichtig und werfen keinen Schatten.
+/// </summary>
+public sealed partial class DrWesenNetz : Node3D
+{
+    public const float Groesse = 1.3f;
+    private const int Zahlen = 16;               // je Wesen: 12 fuer die Lage, 4 fuer den Shader
+    private const float SchrittLaenge = 0.55f;   // Meter je gebackener Schrittphase
+    private const float Verborgen = 0.35f;       // Deckung, solange kein Wachposten den Schleicher enthuellt
+
+    private readonly bool _getarnt;
+    private readonly Mesh _voll;
+    private readonly Mesh _fern;
+    private readonly MultiMesh _wesen;
+    private readonly MultiMesh? _schatten;
+    private readonly int _dreieckeVoll;
+    private float[] _puffer = [];
+
+    public DrWesenNetz(DrBild bild, string art, bool getarnt)
+    {
+        _getarnt = getarnt;
+        Art = art;
+        _voll = bild.Modell($"wesen_{art}");
+        _fern = bild.Modell($"wesen_{art}_fern");
+        _dreieckeVoll = _voll.GetFaces().Length / 3;
+        var material = DrBild.Shader(getarnt ? "getarnt" : "wesen");
+        _wesen = Neu(_voll);
+        AddChild(new MultiMeshInstance3D { Multimesh = _wesen, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        if (!getarnt)
+        {
+            _schatten = Neu(bild.Modell($"wesen_{art}_grob"));
+            AddChild(new MultiMeshInstance3D { Multimesh = _schatten, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+        }
+    }
+
+    public string Art { get; }
+
+    private static MultiMesh Neu(Mesh netz) => new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = netz };
+
+    /// <summary>Dreiecke dieser Wesen in der vollen Fassung.</summary>
+    public int Dreiecke(IEnumerable<DrWesen> alle) => _dreieckeVoll * alle.Count(w => w.Art == Art);
+
+    public void Zeigen(DrSim sim, float anteil, bool fern)
+    {
+        var liste = sim.Wesen.Where(w => w.Art == Art && w.Da).ToArray();
+        if (liste.Length * Zahlen > _puffer.Length)
+        {
+            var platz = Math.Max(16, liste.Length * 2);
+            _puffer = new float[platz * Zahlen];
+            _wesen.InstanceCount = platz;
+            if (_schatten is not null)
+            {
+                _schatten.InstanceCount = platz;
+            }
+        }
+        for (var i = 0; i < liste.Length; i++)
+        {
+            var w = liste[i];
+            var p = w.OrtVor.Lerp(w.Ort, anteil);
+            var r = w.Richtung;
+            var vorn = sim.Karte.Hoehe(p + (r * 0.5f));
+            var hinten = sim.Karte.Hoehe(p - (r * 0.5f));
+            // am Hang neigt sich der Koerper mit
+            var z = -new Vector3(r.X, vorn - hinten, r.Y).Normalized();
+            var x = Vector3.Up.Cross(z).Normalized();
+            var b = new Basis(x, z.Cross(x), z).Scaled(Vector3.One * Groesse);
+            var o = new Vector3(p.X, Math.Max((vorn + hinten) / 2, sim.Karte.Hoehe(p)), p.Y);
+            var gift = w.VergiftetBis > sim.Zeit ? 1 : 0;
+            var treffer = Mathf.Clamp(1 - ((sim.Zeit - w.GetroffenAb) / 0.15f), 0, 1);
+            ReadOnlySpan<float> werte =
+            [
+                b.X.X, b.Y.X, b.Z.X, o.X, b.X.Y, b.Y.Y, b.Z.Y, o.Y, b.X.Z, b.Y.Z, b.Z.Z, o.Z,
+                (w.Meter / SchrittLaenge) + w.Nr, gift, treffer, !_getarnt || w.Sichtbar ? 1 : Verborgen,
+            ];
+            werte.CopyTo(_puffer.AsSpan(i * Zahlen));
+        }
+        _wesen.Mesh = fern ? _fern : _voll;
+        Setzen(_wesen, liste.Length);
+        if (_schatten is not null)
+        {
+            Setzen(_schatten, liste.Length);
+        }
+    }
+
+    private void Setzen(MultiMesh m, int anzahl)
+    {
+        m.VisibleInstanceCount = anzahl;
+        if (anzahl > 0)
+        {
+            m.Buffer = _puffer;
+        }
+    }
+}

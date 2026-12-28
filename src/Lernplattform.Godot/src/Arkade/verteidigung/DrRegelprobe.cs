@@ -92,11 +92,14 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
 
     private DrSim Neu(string mission, string drache) => new(werte, karte(werte.Missionen[mission].Karte), mission, drache);
 
-    private DrSim Spielen(string mission, string drache, Plan plan)
+    /// <summary>Spielstand des Probespielers nach <paramref name="bis"/> Sekunden, fuer Bilder und Messungen des Spielfelds.</summary>
+    public DrSim Stand(string mission, string drache, float bis) => Spielen(mission, drache, new Plan(Bauplan(mission)), bis);
+
+    private DrSim Spielen(string mission, string drache, Plan plan, float bis = 1200)
     {
         var s = Neu(mission, drache);
         var naechster = 0;
-        while (!s.Vorbei && s.Zeit < 1200)
+        while (!s.Vorbei && s.Zeit < bis)
         {
             while (naechster < plan.Bauen.Length && plan.Bauen[naechster] is var (sockel, art, stufe) && (stufe == 1 ? s.Bauen(sockel, art) : s.Ausbauen(sockel)))
             {

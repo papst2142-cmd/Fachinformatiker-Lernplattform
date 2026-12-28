@@ -1,6 +1,6 @@
 # Baut die Karten des spielbaren Ausschnitts (Weisung AE-63) aus denselben Zahlen wie die Spielbilder AEB-14 bis AEB-24:
 # prolog (am Fuss der Azure Peaks, ein Weg) und wilds (Missionen 1 und 2, zwei Wege, Fluss mit Bruecke).
-# Feste Welt = vier Viertel-Netze (Sichtpruefung je Netz), dazu Boden, Wasser, Maske und die Angaben fuer das Spiel (Dictionary).
+# Feste Welt = ein Netz (ein Zeichenaufruf), dazu Boden, Wasser, Maske und die Angaben fuer das Spiel (Dictionary).
 # Tuerme und leere Sockel gehoeren NICHT in die feste Welt: das Spiel setzt sie an die Sockel.
 class_name Level
 extends RefCounted
@@ -11,6 +11,8 @@ const WEG_LUFT := 1.0
 const OBELISK_GROESSE := 1.3
 const OBELISK_RAND := 3.2 * OBELISK_GROESSE  # unterste Stufe der Plattform
 const FUSS := (1.35 + 0.22) * TURM_GROESSE   # leerer Sockel = groesster Fuss: an jedem Platz passt jeder Turm
+const WASSER_HALB := 2.4
+const VORN := 12.0                           # ab hier (z) stehen keine Baeume: sie wuerden der Uebersicht das Feld verdecken
 const HOEHE_JE_M := 2                        # Hoehenfeld fuer das Spiel: 2 Punkte je Meter
 
 const KARTEN := {
@@ -21,7 +23,7 @@ const KARTEN := {
 		"sockel": [Vector2(-19.0, -1.0), Vector2(-11.0, 9.0), Vector2(-3.0, 1.5), Vector2(3.0, -8.5), Vector2(9.5, 3.0), Vector2(-25.0, -12.0)],
 		"ruinen": [], "frei": [], "baeume": 80, "blatt": Color(0.2, 0.5, 0.4), "pilze": 0, "pilzfarbe": Color(0.6, 0.8, 1.0), "fels": Color(0.52, 0.56, 0.66),
 		"boden": {"gras_ton": Color(0.72, 0.9, 0.82), "weg_ton": Color(0.92, 0.88, 0.8)},
-		"licht": {"himmel": Color(0.36, 0.55, 0.88), "horizont": Color(0.78, 0.86, 0.94), "unten": Color(0.25, 0.3, 0.3), "sonne": Color(1.0, 0.95, 0.88), "dreh": Vector3(-42, -30, 0), "kraft": 1.5, "nebel": Color(0.78, 0.86, 0.94), "dichte": 0.003},
+		"licht": {"himmel": Color(0.36, 0.55, 0.88), "horizont": Color(0.78, 0.86, 0.94), "unten": Color(0.25, 0.3, 0.3), "sonne": Color(1.0, 0.95, 0.88), "dreh": Vector3(-42, -30, 0), "kraft": 1.5, "nebel": Color(0.78, 0.86, 0.94), "dichte": 0.0016},
 	},
 	"wilds": {
 		"saat": 7, "huegel": 1.6, "rand": 6.0, "obelisk": Vector2(17, -4), "farbe": Color(0.2, 1.0, 0.35),
@@ -36,13 +38,14 @@ const KARTEN := {
 		"frei": [[Vector2(-19, -4), 2.5], [Vector2(9.7, 8.3), 2.2], [Vector2(-16.0, 15), 3.2], [Vector2(-13.4, 15), 3.2], [Vector2(-10.8, 15), 3.2], [Vector2(-8.2, 15), 3.2], [Vector2(-5.6, 15), 3.2], [Vector2(-3.0, 15), 3.2]],
 		"baeume": 100, "blatt": Color(0.22, 0.62, 0.2), "pilze": 40, "pilzfarbe": Color(0.4, 1.0, 0.8), "fels": Color(0.5, 0.48, 0.45),
 		"boden": {"gras_ton": Color(0.78, 1.0, 0.7), "weg_ton": Color(1.0, 0.86, 0.66)},
-		"licht": {"himmel": Color(0.32, 0.55, 0.86), "horizont": Color(0.72, 0.84, 0.9), "unten": Color(0.2, 0.3, 0.2), "sonne": Color(1.0, 0.93, 0.8), "dreh": Vector3(-48, -35, 0), "kraft": 1.5, "nebel": Color(0.72, 0.86, 0.92), "dichte": 0.0025},
+		"licht": {"himmel": Color(0.32, 0.55, 0.86), "horizont": Color(0.72, 0.84, 0.9), "unten": Color(0.2, 0.3, 0.2), "sonne": Color(1.0, 0.93, 0.8), "dreh": Vector3(-48, -35, 0), "kraft": 1.5, "nebel": Color(0.72, 0.86, 0.92), "dichte": 0.0014},
 	},
 }
 
 var g: Gelaende
 var welt := Bau.new()
-var wasser := Bau.new()
+var wasser := []        # Felder eines Netzes, leer ohne Fluss
+var hindernisse := []   # [x, z, Radius, Hoehe]: Baeume, Felsen und Saeulen, denen Kamera und Drache ausweichen
 var k: Dictionary
 var sockel := []
 var stege := []
@@ -78,7 +81,9 @@ func _init(name: String) -> void:
 	for w in g.wege:
 		_wegsteine(w)
 	for r in k.ruinen:
+		var vorher := welt.anzahl()
 		Figuren.saeule(welt, Transform3D(Basis.IDENTITY, an(r[0].x, r[0].y, -0.05)), r[1])
+		_hindernis(r[0].x, r[0].y, 0.7, vorher)
 	if name == "wilds":
 		welt.quader(Transform3D(Basis(Vector3(0.3, 1, 0.2).normalized(), 0.6), an(-18.8, -1.8, 0.15)), Vector3(1.6, 0.5, 0.6), Figuren.STEIN_HELL)
 	else:
@@ -114,13 +119,23 @@ func _vom_weg(p: Vector2) -> Vector2:
 	return p
 
 func _wasser_und_bruecke() -> void:
+	# Ein Band mit gemeinsamen Ecken (glatte Oberflaeche). Es reicht bis unter das Ufer: den Rand zeichnet der Boden, nicht das Band.
 	for lin in g.fluesse:
-		for i in lin.size() - 1:
-			var a: Vector2 = lin[i]
-			var b: Vector2 = lin[i + 1]
-			var q := (b - a).orthogonal().normalized() * 1.9
-			var hoch := Vector3(0, -0.45, 0)
-			wasser.viereck(Vector3(a.x + q.x, 0, a.y + q.y) + hoch, Vector3(b.x + q.x, 0, b.y + q.y) + hoch, Vector3(b.x - q.x, 0, b.y - q.y) + hoch, Vector3(a.x - q.x, 0, a.y - q.y) + hoch, Color.WHITE, 0.0, 0.0, Vector3(a.x, -5, a.y))
+		var v := PackedVector3Array()
+		var n := PackedVector3Array()
+		var idx := PackedInt32Array()
+		for i in lin.size():
+			var richtung: Vector2 = lin[mini(i + 1, lin.size() - 1)] - lin[maxi(i - 1, 0)]
+			var q := richtung.orthogonal().normalized() * WASSER_HALB
+			for s in [1.0, -1.0]:
+				v.append(Vector3(lin[i].x + q.x * s, -0.45, lin[i].y + q.y * s))
+				n.append(Vector3.UP)
+			if i > 0:
+				idx.append_array([i * 2 - 2, i * 2, i * 2 - 1, i * 2, i * 2 + 1, i * 2 - 1])
+		wasser.resize(Mesh.ARRAY_MAX)
+		wasser[Mesh.ARRAY_VERTEX] = v
+		wasser[Mesh.ARRAY_NORMAL] = n
+		wasser[Mesh.ARRAY_INDEX] = idx
 	var bp := Vector2(4.1, 0.95)
 	var br := Basis(Vector3.UP, atan2(3.5, 7.0))
 	stege.append({"mitte": [bp.x, bp.y], "dreh": atan2(3.5, 7.0), "halb": [2.86, 1.5], "oben": 0.18})
@@ -149,7 +164,9 @@ func _felsnadeln() -> void:
 	for i in 16:
 		var x := rng.randf_range(-36, 30)
 		var z := rng.randf_range(-27, -17)
+		var vorher := welt.anzahl()
 		Figuren.fels(welt, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(2.5, 4.0), rng.randf_range(4.0, 7.0), rng.randf_range(2.5, 4.0))), an(x, z, -0.3)), Color(0.5, 0.55, 0.66), rng)
+		_hindernis(x, z, 3.5, vorher)
 
 func _natur() -> void:
 	var frei: Array = [[k.obelisk, 6.5]] + k.frei
@@ -172,6 +189,9 @@ func _natur() -> void:
 		if rd > 4.0 and rng.randf() < 0.45:
 			continue
 		var art := rng.randi() % 20
+		# Vor einem Sockel (von der Kamera aus) und am vorderen Rand steht nichts Hohes: aus Baum wird Busch
+		if art < 10 and (z > VORN or sockel.any(func(s): return absf(x - s.x) < 3.0 and z > s.y and z - s.y < 6.5)):
+			art = 10
 		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.25, 1.9)), an(x, z, -0.1))
 		var gruen: Color = [Color(0.13, 0.45, 0.14), Color(0.1, 0.5, 0.32), Color(0.32, 0.55, 0.12), Color(0.16, 0.38, 0.2)][rng.randi() % 4].lerp(k.blatt, 0.3)
 		var fels: Color = k.fels.lerp(Color(0.3, 0.32, 0.28), rng.randf() * 0.5)
@@ -188,6 +208,11 @@ func _natur() -> void:
 			welt.zurueck(vorher)
 			continue
 		gesetzt += 1
+		var gr: float = t.basis.x.length()
+		if art < 10:
+			_hindernis(x, z, 1.5 * gr, vorher)
+		elif art >= 17:
+			_hindernis(x, z, 1.1 * gr, vorher)
 	for i in k.pilze:
 		var x := rng.randf_range(-30, 30)
 		var z := rng.randf_range(-18, 18)
@@ -199,6 +224,12 @@ func _natur() -> void:
 			welt.zyl(Transform3D(Basis.IDENTITY, p), 0.03, 0.03, 0.18, 4, Color(0.85, 0.85, 0.75))
 			welt.kugel(Transform3D(Basis.from_scale(Vector3(0.11, 0.06, 0.11)), p + Vector3(0, 0.2, 0)), k.pilzfarbe, 2, 5, 3.0)
 
+func _hindernis(x: float, z: float, r: float, von: int) -> void:
+	var hoch := 0.0
+	for i in range(von * 3, welt.v.size()):
+		hoch = maxf(hoch, welt.v[i].y)
+	hindernisse.append([snappedf(x, 0.01), snappedf(z, 0.01), snappedf(r, 0.01), snappedf(hoch, 0.01)])
+
 func _in_sockel(von: int) -> bool:
 	for i in range(von * 3, welt.v.size()):
 		var q := Vector2(welt.v[i].x, welt.v[i].z)
@@ -206,16 +237,6 @@ func _in_sockel(von: int) -> bool:
 			if q.distance_to(s) < FUSS:
 				return true
 	return false
-
-# Vier Viertel, damit Godot Unsichtbares weglaesst
-func viertel() -> Array:
-	var teile := [Bau.new(), Bau.new(), Bau.new(), Bau.new()]
-	for i in range(0, welt.v.size(), 3):
-		var m: Vector3 = (welt.v[i] + welt.v[i + 1] + welt.v[i + 2]) / 3.0
-		var t: Bau = teile[(1 if m.x > -6.0 else 0) + (2 if m.z > 0.0 else 0)]
-		for j in 3:
-			t.v.append(welt.v[i + j]); t.n.append(welt.n[i + j]); t.c.append(welt.c[i + j]); t.u2.append(welt.u2[i + j])
-	return teile
 
 # Wege der Gruppen: jeder Weg fuehrt bis zum Obelisken (ein Nebenweg geht auf dem Hauptweg weiter)
 func laufwege() -> Array:
@@ -252,7 +273,7 @@ func angaben() -> Dictionary:
 		"obelisk": [k.obelisk.x, k.obelisk.y], "farbe": f.call(k.farbe), "risse": k.risse.map(func(r): return [r[0].x, r[0].y]),
 		"sockel": sockel.map(func(s): return [snappedf(s.x, 0.001), snappedf(s.y, 0.001)]),
 		"wege": laufwege().map(func(l): return l.map(func(p): return [snappedf(p.x, 0.001), snappedf(p.y, 0.001)])),
-		"stege": stege, "gras_ton": f.call(k.boden.gras_ton), "weg_ton": f.call(k.boden.weg_ton),
+		"stege": stege, "hindernisse": hindernisse, "gras_ton": f.call(k.boden.gras_ton), "weg_ton": f.call(k.boden.weg_ton),
 		"licht": {"himmel": f.call(li.himmel), "horizont": f.call(li.horizont), "unten": f.call(li.unten), "sonne": f.call(li.sonne), "dreh": [li.dreh.x, li.dreh.y, li.dreh.z], "kraft": li.kraft, "nebel": f.call(li.nebel), "dichte": li.dichte},
 		"hoehe_je_m": HOEHE_JE_M, "hoehe_nx": nx, "hoehe_nz": nz, "hoehen": hoehen,
 	}

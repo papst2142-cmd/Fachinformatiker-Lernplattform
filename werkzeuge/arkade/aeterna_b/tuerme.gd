@@ -537,6 +537,7 @@ static func _kanone(b: Bau, t: Transform3D, stufe: int, h: float, top: float) ->
 		b.quader(Form.lage(t, Vector3(0, 0.42 + y, 0.99)), Vector3(0.36, 0.045, 0.02), EISEN)
 	for s: float in [-1.0, 1.0]:
 		b.quader(Form.lage(t, Vector3(0.9 * s, 0.4 + h * 0.55, 0)), Vector3(0.06, 0.34, 0.09), Color(0.08, 0.07, 0.08))
+	Figuren._tt(b, "rohr")   # Rohr, Lafette und Schild drehen im Spiel zum Ziel
 	var rohre := 2 if stufe >= 3 else 1
 	for ri in rohre:
 		var x := 0.0 if rohre == 1 else (-0.29 if ri == 0 else 0.29)
@@ -561,6 +562,7 @@ static func _kanone(b: Bau, t: Transform3D, stufe: int, h: float, top: float) ->
 		for s: float in [-1.0, 1.0]:
 			Form.platte(b, Form.lage(t, Vector3(0.5 * s, top + 0.02, -0.5), Form.ry(-0.35 * s)), [Vector2(-0.16, 0), Vector2(0.16, 0), Vector2(0.16, 0.5), Vector2(0.04, 0.66), Vector2(-0.16, 0.66)], 0.05, EISEN.lightened(0.18), null, 0.0, 0.6)
 	# Kugelstapel
+	Figuren._tt(b, "turm")
 	for k in [3, 6, 10][stufe - 1]:
 		var reihe := 0 if k < 6 else (1 if k < 9 else 2)
 		var i: int = k if reihe == 0 else (k - 6 if reihe == 1 else 0)

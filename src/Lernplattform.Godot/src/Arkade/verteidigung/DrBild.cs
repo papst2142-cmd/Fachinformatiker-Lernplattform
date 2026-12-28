@@ -10,8 +10,6 @@ public sealed partial class DrBild : Node3D
     public const float TurmGroesse = 1.45f;
 
     private readonly System.Collections.Generic.Dictionary<string, Mesh> _modelle = new(StringComparer.Ordinal);
-    private readonly Material _welt = Shader("welt");
-    private readonly Material _durch = Shader("durch");
     private readonly ArkadeGrafik _grafik;
 
     public DrBild(string karte, ArkadeGrafik grafik)
@@ -23,10 +21,7 @@ public sealed partial class DrBild : Node3D
         {
             _modelle[alle.GetItemName(n)] = alle.GetItemMesh(n);
         }
-        for (var i = 0; i < 4; i++)
-        {
-            Setzen($"karte_{karte}_{i}", Transform3D.Identity);
-        }
+        AddChild(Netz(_modelle[$"karte_{karte}_welt"], Shader("welt"), schatten: true));
         AddChild(Netz(_modelle[$"karte_{karte}_boden"], Boden(), schatten: false));
         if (_modelle.TryGetValue($"karte_{karte}_wasser", out var wasser))
         {
@@ -45,16 +40,6 @@ public sealed partial class DrBild : Node3D
     public DrKarte Karte { get; }
 
     public Mesh Modell(string name) => _modelle[name];
-
-    /// <summary>Ein Modell in die Welt setzen; Getarntes (Schleicher) ist durchsichtig und wirft keinen Schatten.</summary>
-    public MeshInstance3D Setzen(string modell, Transform3D lage)
-    {
-        var getarnt = modell.StartsWith("wesen_schleicher", StringComparison.Ordinal);
-        var n = Netz(_modelle[modell], getarnt ? _durch : _welt, !getarnt);
-        n.Transform = lage;
-        AddChild(n);
-        return n;
-    }
 
     /// <summary>Lage eines Turms (oder leeren Sockels) auf Sockel <paramref name="i"/>: Blick zum naechsten Wegpunkt.</summary>
     public Transform3D SockelLage(int i)
@@ -77,7 +62,7 @@ public sealed partial class DrBild : Node3D
         return text.Length > 0 && Json.ParseString(text).Obj is Dictionary d ? d : throw new InvalidOperationException($"{datei} fehlt oder ist beschaedigt");
     }
 
-    private static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
+    public static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
 
     private static MeshInstance3D Netz(Mesh netz, Material material, bool schatten) => new()
     {
@@ -136,8 +121,8 @@ public sealed partial class DrBild : Node3D
             LightColor = F("sonne"),
             LightEnergy = (float)Karte.Licht["kraft"],
             ShadowEnabled = true,
-            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits,
-            DirectionalShadowMaxDistance = 60,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
+            DirectionalShadowMaxDistance = 75,
             ShadowBlur = 1.5f,
         });
     }
