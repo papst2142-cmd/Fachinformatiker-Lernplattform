@@ -87,8 +87,19 @@ public partial class Haupt
                 fehlt.Add(name + (sicht is null ? "_sicht" : "_einsaetze"));
                 continue;
             }
-            static string JaNein(Variant v) => v.VariantType == Variant.Type.Bool ? (v.AsBool() ? "ja" : "nein") : "?";
-            return (JaNein(einsaetze.Call("isVisible", LeisteNavigation)), JaNein(einsaetze.Call("isVisible", LeisteStatus)), "quelle=" + name);
+            // Lauf 52315585204: isVisible(int) kam ueber Godots Bruecke nicht als Wahrheitswert zurueck (immer "?"). Darum zaehlen die
+            // Einsaetze der Systemleisten in Bildpunkten (seit Android 5 da): eine sichtbare Leiste belegt Rand (oben Status, unten oder
+            // seitlich Navigation), eine ausgeblendete 0. Die rohen Werte und der Typ von isVisible stehen mit in der Zeile.
+            static int Zahl(Variant v) => v.VariantType == Variant.Type.Int ? v.AsInt32() : -1;
+            int oben = Zahl(einsaetze.Call("getSystemWindowInsetTop")), unten = Zahl(einsaetze.Call("getSystemWindowInsetBottom")),
+                links = Zahl(einsaetze.Call("getSystemWindowInsetLeft")), rechts = Zahl(einsaetze.Call("getSystemWindowInsetRight"));
+            var sichtbar = einsaetze.Call("isVisible", LeisteNavigation);
+            var roh = $" einsatz={oben},{unten},{links},{rechts} isvisible={sichtbar.VariantType}";
+            if (oben < 0 || unten < 0 || links < 0 || rechts < 0)
+            {
+                return ("?", "?", "quelle=" + name + roh);
+            }
+            return (unten > 0 || links > 0 || rechts > 0 ? "ja" : "nein", oben > 0 ? "ja" : "nein", "quelle=" + name + roh);
         }
         return ("?", "?", "fehlt=" + string.Join(",", fehlt));
     }
