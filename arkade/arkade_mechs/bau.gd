@@ -1,7 +1,7 @@
 # Baukasten: sammelt Formen mit gebrochenen Kanten in EINEM Netz (ein Zeichenaufruf)
 # und daneben ein einfaches Schattennetz ohne Kanten.
 extends RefCounted
-enum {LACK, METALL, GUMMI, STREIFEN, BILD, GLAS, HAUPT}      # HAUPT = Lack in der Hauptfarbe, darauf liegen die Muster
+enum {LACK, METALL, GUMMI, STREIFEN, BILD, GLAS, HAUPT, KULISSE}      # HAUPT = Lack in der Hauptfarbe, darauf liegen die Muster; KULISSE = Bild aus tex/kulisse.png
 var haupt := Color(0, 0, 0, 0)      # Lack in genau dieser Farbe wird zu HAUPT
 var v := PackedVector3Array()
 var n := PackedVector3Array()
@@ -30,7 +30,7 @@ func tri(p: Array, nn: Array, f: Color, typ: int, l: float, w: Array, ka_ := [])
 	var o := [0, 2, 1] if g.dot(s) > 0.0 else [0, 1, 2]
 	if typ == LACK and haupt.a > 0.0 and absf(f.r - haupt.r) + absf(f.g - haupt.g) + absf(f.b - haupt.b) < 0.002: typ = HAUPT
 	for i in o:
-		v.append(p[i]); n.append(nn[i]); c.append(f if ka_.is_empty() else Color(f.r, f.g, f.b, ka_[i])); uv.append(w[i] * (uvm if typ != BILD else 1.0)); u2.append(Vector2(l, float(typ)))
+		v.append(p[i]); n.append(nn[i]); c.append(f if ka_.is_empty() else Color(f.r, f.g, f.b, ka_[i])); uv.append(w[i] * (uvm if typ != BILD and typ != KULISSE else 1.0)); u2.append(Vector2(l, float(typ)))
 		if kn2 < 0:
 			bo.append(kn); bo.append(0); bo.append(0); bo.append(0); gw.append(1.0); gw.append(0.0); gw.append(0.0); gw.append(0.0)
 		else:
@@ -411,6 +411,12 @@ func bild(t: Transform3D, g: Vector2, nr: int, f := Color.WHITE) -> void:   # Ab
 	var x0 := (nr % 4) * 0.25; var y0 := (nr / 4) * 0.25
 	var p := [t * Vector3(g.x * 0.5, g.y * 0.5, 0), t * Vector3(-g.x * 0.5, g.y * 0.5, 0), t * Vector3(-g.x * 0.5, -g.y * 0.5, 0), t * Vector3(g.x * 0.5, -g.y * 0.5, 0)]
 	vier(p, (t.basis * Vector3(0, 0, -1)).normalized(), Color(f.r, f.g, f.b, 0), BILD, 0.0, [Vector2(x0, y0), Vector2(x0 + 0.25, y0), Vector2(x0 + 0.25, y0 + 0.25), Vector2(x0, y0 + 0.25)])
+
+# Kulissenbild (ARK-104): Rechteck welt (x links, y unten, Meter) in der Ebene z = tiefe von t, schaut nach -Z; uv = Ausschnitt im Atlas (0..1).
+# Die Kamera schaut nach +Z, links im Bild liegt also +X.
+func kulisse(t: Transform3D, welt: Rect2, uv_: Rect2, tiefe := 0.0) -> void:
+	var x0 := welt.position.x; var x1 := welt.end.x; var y0 := welt.position.y; var y1 := welt.end.y
+	vier([t * Vector3(x1, y1, tiefe), t * Vector3(x0, y1, tiefe), t * Vector3(x0, y0, tiefe), t * Vector3(x1, y0, tiefe)], (t.basis * Vector3(0, 0, -1)).normalized(), Color.WHITE, KULISSE, 0.0, [uv_.position, Vector2(uv_.end.x, uv_.position.y), uv_.end, Vector2(uv_.position.x, uv_.end.y)])
 
 # Schatten-Ecken bekommen ihren Knochen gesammelt: jeder Aufruf merkt sich nur, bis wohin er reicht
 var _sk := []

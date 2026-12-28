@@ -3,6 +3,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D maske : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D norm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bilder : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D kulisse : source_color, filter_linear_mipmap_anisotropic;   // Kulisse des Hangars (ARK-104), gebacken von probe.gd kulisse
 uniform float schmutz = 0.18;
 uniform float kantenlicht = 0.22;
 instance uniform float technik = 0.0;      // 0 = glatt, 1 = feine Fugen dazu
@@ -37,6 +38,9 @@ void fragment(){
 	if (t==4){
 		vec4 b = texture(bilder, UV); if (b.a<0.5) discard;
 		ALBEDO = b.rgb*col; ROUGHNESS=0.4;
+	} else if (t==7){
+		vec4 k = texture(kulisse, UV); if (k.a<0.5) discard;
+		ALBEDO = k.rgb; ROUGHNESS=0.72; SPECULAR=0.5; RIM=kantenlicht; RIM_TINT=0.35;   // wie die gebackenen Teile (Gummi-Oberflaeche)
 	} else {
 		bool hauptlack = t==6; if (hauptlack) { t=0; if (muster>0) col=mix(col,musterfarbe.rgb,mustern(ort)); }
 		vec2 u = UV*0.30; vec3 m = texture(maske,u).rgb;

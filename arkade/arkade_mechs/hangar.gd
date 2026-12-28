@@ -79,22 +79,48 @@ func waffenstaender(b: Bau, p: Vector3, g: float, l: Array) -> void:
 	for i in l.size():
 		me.waffe(t * Transform3D(Basis(Vector3.UP, deg_to_rad(90)).scaled(Vector3.ONE * 0.95), Vector3(-1.4 + (i % 2) * 4.0, 2.50 if i < 2 else 4.90, 0.2)), l[i])
 		if l[i] != "": b.kasten(t * Transform3D(Basis(), Vector3(-1.4 + (i % 2) * 4.0, 2.12 if i < 2 else 4.52, 0.2)), Vector3(0.5, 0.2, 0.9), Color(0.1, 0.1, 0.11), Bau.GUMMI)
+# =============================================================== Kulisse (ARK-104)
+# Rueckwand, Dachbinder und Waffenstaender stehen weit hinten und bewegen sich nie: sie kommen als Bilder aus einem gemeinsamen
+# Atlas (tex/kulisse.png, eine Textur im Material, kein eigener Aufruf) statt als Dreiecke. Das Bild backt
+# `--mx kulisse` aus genau diesen echten Teilen (backen = true). Mechs, Menschen, Buehnen und Lichter bleiben echte Koerper.
+static var backen := false
+const WAND_Z := 18.68      # Bildebene der Rueckwand: vor der Wand (18.7), hinter Lichtbaendern (18.55) und Pfeilern
+const STAENDER := [[Vector3(9.5, 0, 12.5), 4.0, ["schiene", "", "gatling", "kanone"]], [Vector3(-5.6, 0, 13.0), -4.0, ["gatling", "kanone", "raketen", "schiene"]]]
+# je Bild: Ausschnitt im Atlas (Bildpunkte), Ausschnitt in der Welt (x links, y unten, Breite, Hoehe; Meter, vom Ort aus), Tiefe der Bildebene
+const KULISSE := {wand = [Rect2i(0, 0, 240, 1280), Rect2(-3.95, 0, 7.0, 40), 0.0], fahne = [Rect2i(256, 0, 240, 1280), Rect2(-3.95, 0, 7.0, 40), 0.0],
+	binder = [Rect2i(512, 0, 512, 180), Rect2(0, 15.0, 8, 2.8125), 0.0],
+	staender0 = [Rect2i(512, 192, 448, 288), Rect2(-4.45, 0, 8.9, 5.72), -0.3], staender1 = [Rect2i(512, 496, 448, 288), Rect2(-4.45, 0, 8.9, 5.72), -0.3]}
+const KULISSE_GROESSE := Vector2i(1024, 1280)
+func _karte(b: Bau, t: Transform3D, k: Array) -> void: var r: Rect2i = k[0]; b.kulisse(t, k[1], Rect2(Vector2(r.position) / Vector2(KULISSE_GROESSE), Vector2(r.size) / Vector2(KULISSE_GROESSE)), k[2])
+# Was Tiefe zeigt, bleibt echt: Pfeiler der Rueckwand und Gurte der Dachbinder sieht man von der Seite und von unten
+func _kulisse_tief(b: Bau) -> void:
+	var tr := Color(0.17, 0.18, 0.21)
+	for x in range(-9, 16): b.kasten(Transform3D(Basis(), Vector3(x * 7.0 - 3.5, 20, 18.4)), Vector3(0.9, 40, 0.9), tr, Bau.GUMMI)
+	for z in range(0, 4): var zz := 16.0 - z * 8.0; b.kasten(Transform3D(Basis(), Vector3(0, 17.4, zz)), Vector3(120, 0.5, 0.5), tr, Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(0, 15.4, zz)), Vector3(120, 0.35, 0.35), tr, Bau.GUMMI)
+# Die flachen Teile, aus denen das Bild gebacken wird (Ursprung wie in KULISSE)
+func _kulisse_echt(b: Bau, teil := "") -> void:
+	var wa := Color(0.30, 0.32, 0.36); var tr := Color(0.17, 0.18, 0.21)
+	for x in (range(-9, 16) if teil in ["", "wand"] else []):   # Rueckwand
+		b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 20, 19)), Vector3(6.9, 40, 0.6), wa, Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 1.0, 18.55)), Vector3(6.4, 1.9, 0.3), Color(0.15, 0.16, 0.18), Bau.GUMMI)
+	for x in ([-1, 0, 1] if teil in ["", "wand"] else []):  # Fahnen
+		b.kasten(Transform3D(Basis(), Vector3(x * 14.0, 10.4, 18.2)), Vector3(4.4, 9.0, 0.1), Color(0.38, 0.04, 0.035), Bau.GUMMI); b.bild(Transform3D(Basis(), Vector3(x * 14.0, 11.4, 18.1)), Vector2(3.4, 3.4), 4); b.kasten(Transform3D(Basis(), Vector3(x * 14.0, 6.6, 18.12)), Vector3(4.4, 0.5, 0.06), Color(0.66, 0.60, 0.45), Bau.GUMMI)
+	for z in (range(0, 4) if teil in ["", "binder"] else []):    # Dachbinder
+		var zz: float = 16.0 - z * 8.0
+		for x in range(-14, 15): b.stab(Vector3(x * 4.0, 15.4, zz), Vector3(x * 4.0 + (2.0 if x % 2 == 0 else -2.0), 17.4, zz), 0.10, tr, Bau.GUMMI, 6)
 func _halle() -> void:
 	env = Arena.umwelt("empty_warehouse_01.hdr", 1.6, Color(1.0, 0.97, 0.93)); Arena.dunst(env, 0.004, Color(0.25, 0.24, 0.23)); var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 	Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(1.08, 1.16, 1.28), 2, 0.4))
 	var b := Bau.new()
 	b.grob = 0.6; b.schatten = false
-	var wa := Color(0.30, 0.32, 0.36); var tr := Color(0.17, 0.18, 0.21)
-	for x in range(-9, 16):   # Rueckwand
-		b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 20, 19)), Vector3(6.9, 40, 0.6), wa, Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 1.0, 18.55)), Vector3(6.4, 1.9, 0.3), Color(0.15, 0.16, 0.18), Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 2.15, 18.6)), Vector3(6.2, 0.10, 0.1), Color(0.35, 0.75, 1.0), Bau.GLAS, 0.01, 1.4)
-		b.kasten(Transform3D(Basis(), Vector3(x * 7.0 - 3.5, 20, 18.4)), Vector3(0.9, 40, 0.9), tr, Bau.GUMMI)
-	for x in [-1, 0, 1]:  # Fahnen und Lichtbaender
-		b.kasten(Transform3D(Basis(), Vector3(x * 14.0, 10.4, 18.2)), Vector3(4.4, 9.0, 0.1), Color(0.38, 0.04, 0.035), Bau.GUMMI); b.bild(Transform3D(Basis(), Vector3(x * 14.0, 11.4, 18.1)), Vector2(3.4, 3.4), 4); b.kasten(Transform3D(Basis(), Vector3(x * 14.0, 6.6, 18.12)), Vector3(4.4, 0.5, 0.06), Color(0.66, 0.60, 0.45), Bau.GUMMI)
-	for z in range(0, 4):    # Dachbinder
-		var zz := 16.0 - z * 8.0
-		b.kasten(Transform3D(Basis(), Vector3(0, 17.4, zz)), Vector3(120, 0.5, 0.5), tr, Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(0, 15.4, zz)), Vector3(120, 0.35, 0.35), tr, Bau.GUMMI)
-		for x in range(-14, 15): b.stab(Vector3(x * 4.0, 15.4, zz), Vector3(x * 4.0 + (2.0 if x % 2 == 0 else -2.0), 17.4, zz), 0.10, tr, Bau.GUMMI, 6)
-		for x in [-1, 0, 1]: b.kasten(Transform3D(Basis(), Vector3(x * 12.0, 14.9, zz)), Vector3(5.0, 0.18, 0.6), Color(1.0, 0.86, 0.66), Bau.GLAS, 0.01, 6.0)
+	_kulisse_tief(b)
+	if backen: _kulisse_echt(b)
+	else:      # Kulisse als Bilder aus tex/kulisse.png (ARK-104): Rueckwand, Dachbinder; Lichter bleiben echt, weil sie leuchten
+		for x in range(-9, 16): _karte(b, Transform3D(Basis(), Vector3(x * 7.0, 0, WAND_Z)), KULISSE.fahne if x in [-2, 0, 2] else KULISSE.wand)
+		for z in range(0, 4):
+			for i in 15: _karte(b, Transform3D(Basis(), Vector3(-56.0 + i * 8.0, 0, 16.0 - z * 8.0)), KULISSE.binder)
+	for x in range(-9, 16): b.kasten(Transform3D(Basis(), Vector3(x * 7.0, 2.15, 18.6)), Vector3(6.2, 0.10, 0.1), Color(0.35, 0.75, 1.0), Bau.GLAS, 0.01, 1.4)      # Lichtbaender der Rueckwand
+	for z in range(0, 4):
+		for x in [-1, 0, 1]: b.kasten(Transform3D(Basis(), Vector3(x * 12.0, 14.9, 16.0 - z * 8.0)), Vector3(5.0, 0.18, 0.6), Color(1.0, 0.86, 0.66), Bau.GLAS, 0.01, 6.0)      # Lampen unter den Bindern
 	b.grob = 0.0; b.schatten = true
 	# Hebebuehne
 	b.rohr(Transform3D(Basis(), Vector3(0, 0.22, 0)), 5.6, 5.3, 0.45, Color(0.24, 0.25, 0.27), Bau.LACK, 28); b.rohr(Transform3D(Basis(), Vector3(0, 0.47, 0)), 4.9, 4.9, 0.06, Color(0.34, 0.345, 0.36), Bau.LACK, 28)
@@ -109,8 +135,9 @@ func _halle() -> void:
 		for q in [-2.25, 0, 2.25]: b.kasten(Transform3D(Basis(), Vector3(bx + q, 5.6, 4.4)), Vector3(0.08, 1.1, 0.08), Color(0.75, 0.45, 0.06))
 	b.grob = 0.04
 	mensch(b, dr(Vector3(6.9, 5.17, 2.4), 95), Color(0.12, 0.20, 0.34), 1); mensch(b, dr(Vector3(5.6, 0, -5.4), 60), Color(0.12, 0.20, 0.34), 1); mensch(b, dr(Vector3(-7.4, 5.17, 2.6), -70), Color(0.40, 0.22, 0.06), 0)
-	b.grob = 0.2; b.fein = 0.5
-	waffenstaender(b, Vector3(9.5, 0, 12.5), 4, ["schiene", "", "gatling", "kanone"]); waffenstaender(b, Vector3(-5.6, 0, 13.0), -4, ["gatling", "kanone", "raketen", "schiene"])
+	if backen: b.grob = 0.2; b.fein = 0.5; for q in STAENDER: waffenstaender(b, q[0], q[1], q[2])
+	else:
+		for i in 2: var q: Array = STAENDER[i]; _karte(b, dr(q[0], q[1]), KULISSE["staender%d" % i])
 	b.fein = 1.0; b.grob = 0.0
 	for q in [[-7.6, -2.4, 20.0, ROT], [7.0, -4.2, -25.0, Color(0.10, 0.22, 0.38)]]:   # Werkzeugwagen
 		var t := dr(Vector3(q[0], 0, q[1]), q[2]); b.kasten(t * Transform3D(Basis(), Vector3(0, 0.75, 0)), Vector3(1.7, 1.1, 0.9), q[3]); b.kasten(t * Transform3D(Basis(), Vector3(0, 1.34, 0)), Vector3(1.8, 0.08, 1.0), Color(0.4, 0.4, 0.42), Bau.METALL)

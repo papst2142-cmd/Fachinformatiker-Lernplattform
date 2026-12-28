@@ -21,7 +21,7 @@ var rad := false
 var wirt: Node                    # MechSpiel (C#) der Arkade-Grundlage: Eingabe, Ton, Bestenliste, Speicherort, Ende
 func _ready() -> void:
 	mat = ShaderMaterial.new(); mat.shader = load("res://arkade/arkade_mechs/s/stahl.gdshader")
-	for k in [["maske", "platte_m.png"], ["norm", "platte_n.png"], ["bilder", "bilder.png"]]: mat.set_shader_parameter(k[0], load("res://arkade/arkade_mechs/tex/" + k[1]))
+	for k in [["maske", "platte_m.png"], ["norm", "platte_n.png"], ["bilder", "bilder.png"], ["kulisse", "kulisse.png"]]: if ResourceLoader.exists("res://arkade/arkade_mechs/tex/" + k[1]): mat.set_shader_parameter(k[0], load("res://arkade/arkade_mechs/tex/" + k[1]))      # kulisse.png fehlt nur vor dem ersten Backen
 	klang = Klang.new(); klang.ton_app = wirt.TonLaut(); klang.musik_app = wirt.MusikLaut(); add_child(klang)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var a: PackedStringArray = wirt.Angaben; var pfad: String = wirt.Speicherort() + ("stand.json" if a.is_empty() else "pruefung.json")

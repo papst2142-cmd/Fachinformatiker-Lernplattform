@@ -242,8 +242,19 @@ func leiterzeit(a: PackedStringArray) -> void:
 			zeiten.append([snappedf(ges, 0.1) if ok else -1.0, einzeln])
 		zeiten.sort_custom(func(x, y): return x[0] < y[0]); print("LEITER ", plan, " ", zeiten)
 	get_tree().quit()
+# kulissefilm <ordner>: Video der Hangar-Kulisse (ARK-104/ARK-97): Kamera faehrt von nah nach weit und zurueck, dann dreht sich der Mech einmal. Jedes zweite Bild als jpg (30 je Sekunde)
+func kulissefilm(a: PackedStringArray) -> void:
+	if OS.get_environment("MX_KULISSE_ECHT") != "": Hangar.backen = true      # Vergleich: Kulisse als echte Dreiecke wie vor ARK-104
+	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.werkstatt(); var h: Hangar = m.hangar
+	DirAccess.make_dir_recursive_absolute(a[1]); h._platz("motor"); await _warte(30)
+	var schreiben := func() -> void: if Engine.get_process_frames() % 2 == 0: get_viewport().get_texture().get_image().save_jpg("%s/b%06d.jpg" % [a[1], Engine.get_process_frames()], 0.92)
+	RenderingServer.frame_post_draw.connect(schreiben)
+	await _warte(40); h._platz("rahmen"); await _warte(70); h._platz("motor"); await _warte(70)      # Motor: eine Kartenreihe, Kamera nah; Rahmen: zwei Reihen, Kamera weit
+	for i in 120: h.dreh += 3.0; await _warte(1)
+	RenderingServer.frame_post_draw.disconnect(schreiben); print("FILM fertig"); get_tree().quit()
 # werkstatt <ordner> [a|b|c|mechs:bau,...]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
 func werkstatt(a: PackedStringArray) -> void:
+	if OS.get_environment("MX_KULISSE_ECHT") != "": Hangar.backen = true      # Vergleich: Kulisse als echte Dreiecke wie vor ARK-104
 	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.wirt.Ergebnis(0, 52.3, true, "Nico"); m.werkstatt(); var h: Hangar = m.hangar
 	var nur := a[2] if a.size() > 2 else "abc"; var alle := [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "bastion"], ["rahmen", "titan"], ["titan", "emp"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]
 	for i in alle.size():
@@ -1568,8 +1579,16 @@ func p_weg() -> void:
 	sagt(na + ": Teil eingebaut", a and m.stand.d.bau.arm0 == "kanone", str(m.stand.d.bau.arm0))
 	var d := h.dreh; await _drehen(f); sagt(na + ": Mech in der Werkstatt gedreht", absf(h.dreh - d) > 20.0, "%.0f Grad" % (h.dreh - d))
 	a = await _nimm("Arena"); await _warte(3); sagt(na + ": Gegnerwahl offen", a and h.arena_tafel != null)
-	if not f: sagt(na + ": Auswahl bleibt auf der Tafel, nichts dahinter", _dahinter(h.arena_tafel) == 0); for q in h.oben.get_children(): q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
-	if not f: sagt("  Gegenprobe: ohne die Sperre laeuft sie in die Werkstatt dahinter", _dahinter(h.arena_tafel) > 0); for q in h.oben.get_children(): if q != h.arena_tafel: q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	if not f:
+		sagt(na + ": Auswahl bleibt auf der Tafel, nichts dahinter", _dahinter(h.arena_tafel) == 0)
+		for q in h.oben.get_children():      # Gegenprobe: beide Sperren auf (Fokus und Ausblenden)
+			q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+			if q.has_meta("war_sichtbar"): q.visible = q.get_meta("war_sichtbar")
+		sagt("  Gegenprobe: ohne die Sperre laeuft sie in die Werkstatt dahinter", _dahinter(h.arena_tafel) > 0)
+		for q in h.oben.get_children():
+			if q == h.arena_tafel: continue
+			q.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+			if q.has_meta("war_sichtbar"): q.visible = false
 	a = await _nimm("Bestenliste"); var c := await _nimm("Gegner"); sagt(na + ": Bestenliste auf und zurueck", a and c, "%s %s, Auswahl %s" % [a, c, get_viewport().gui_get_focus_owner()])
 	a = await _nimm("Kämpfen"); await _warte(8); sagt(na + ": Kampf beginnt", a and m.kampf != null and m.hangar == null)
 	if m.kampf == null: return
@@ -1693,3 +1712,23 @@ func p_kreise() -> void:      # der Probespieler laeuft aus dem roten Kreis der 
 	# wahre Siegquote 64 von 80 (gemessen); 8 Kaempfe waren zu wenig, um "meist" sicher zu beurteilen
 	var a := _leiterstand("titan", 0.9, 6, 20); sagt("Schwarze Witwe: wer aus dem roten Kreis laeuft, gewinnt meist mit dem Titan", a[0] >= 12, "%d von 20 Siegen, Sekunden %s" % a.slice(0, 2))
 	Bot.kreise = false; a = _leiterstand("titan", 0.9, 6, 4); Bot.kreise = true; sagt("  Gegenprobe: wer darin stehen bleibt, verliert", a[0] == 0, "%d von 4 Siegen" % a[0])
+
+# kulisse <datei.png>: backt die Kulisse des Hangars (ARK-104) aus den echten Teilen in ein Bild. Jede Kachel von vorn,
+# ohne Licht (nur Farbe), durchsichtiger Grund; im Spiel beleuchtet die Halle die Bilder wie vorher die Teile.
+func kulisse(a: PackedStringArray) -> void:
+	var gr: Vector2i = Hangar.KULISSE_GROESSE; var bild := Image.create_empty(gr.x, gr.y, false, Image.FORMAT_RGBA8)
+	var auftrag := [["wand", "wand", Vector3(7.0, 0, Hangar.WAND_Z)], ["fahne", "wand", Vector3(0, 0, Hangar.WAND_Z)], ["binder", "binder", Vector3(0, 0, 16.0)], ["staender0", "staender0", Vector3.ZERO], ["staender1", "staender1", Vector3.ZERO]]
+	for q in auftrag:
+		var k: Array = Hangar.KULISSE[q[0]]; var r: Rect2i = k[0]; var w: Rect2 = k[1]
+		var sv := SubViewport.new(); sv.size = r.size; sv.transparent_bg = true; sv.own_world_3d = true; sv.msaa_3d = Viewport.MSAA_4X; sv.debug_draw = Viewport.DEBUG_DRAW_UNSHADED; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(sv)
+		var n := Node3D.new(); sv.add_child(n); var b := Bau.new(); var h := Hangar.new()
+		if q[1] in ["wand", "binder"]: b.grob = 0.6; b.schatten = false; h._kulisse_echt(b, q[1])
+		else: b.grob = 0.2; b.fein = 0.5; var st: Array = Hangar.STAENDER[int(str(q[1]).right(1))]; h.waffenstaender(b, Vector3.ZERO, 0.0, st[2])
+		b.rein(n, m.mat); h.free()
+		var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = w.size.y; c.near = 0.05; c.far = 200.0; n.add_child(c)
+		var mi := Vector3(q[2].x + w.position.x + w.size.x * 0.5, w.position.y + w.size.y * 0.5, 0.0)      # Mitte des Ausschnitts; links im Bild liegt +X
+		c.look_at_from_position(Vector3(mi.x, mi.y, q[2].z - 60.0), Vector3(mi.x, mi.y, q[2].z), Vector3.UP); c.current = true
+		for i in 6: await RenderingServer.frame_post_draw
+		var img := sv.get_texture().get_image(); img.convert(Image.FORMAT_RGBA8); bild.blit_rect(img, Rect2i(Vector2i.ZERO, r.size), r.position)
+		print("KULISSE %s %s Bildpunkte, %.1f je Meter" % [q[0], r.size, r.size.y / w.size.y]); sv.queue_free()
+	bild.save_png(a[1]); print("KULISSE gespeichert ", a[1]); get_tree().quit()
