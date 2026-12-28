@@ -1381,6 +1381,10 @@ func p_tablet() -> void:
 		for j in i: eng = minf(eng, (o[i][2] as Vector2).distance_to(o[j][2]) - o[i][3] - o[j][3])
 		if not Rect2(Vector2.ZERO, k.hud.size).encloses(Rect2(o[i][2] - Vector2.ONE * o[i][3], Vector2.ONE * 2.0 * o[i][3])): raus += 1
 	sagt("Finger: Knoepfe im Bild und ohne Ueberschneidung", eng >= 0.0 and raus == 0 and o.size() == 8, "%d Knoepfe, kleinster Abstand %.0f" % [o.size(), eng])
+	m.wirt.TabletProbe(true); for q in 6: _achse(q, 0.0)      # zuletzt der Finger, dann der Controller mit einem einzigen Ausschlag: der gehaltene Stick bleibt gehalten (JR-30c)
+	k.spieler.global_position = Vector3.ZERO; _stick(false, Vector2(0, -1)); await _warte(10); _stick(false, Vector2.ZERO); await _warte(40); _achse(JOY_AXIS_LEFT_Y, -1.0); await _warte(8)
+	var v0 := k.spieler.global_position; await _warte(40); var lief := k.spieler.global_position.distance_to(v0); _achse(JOY_AXIS_LEFT_Y, 0.0); await _warte(40); v0 = k.spieler.global_position; await _warte(20)
+	sagt("Wechsel vom Finger zum Controller: der gehaltene Stick laeuft weiter, losgelassen steht der Mech", lief > 1.0 and k.spieler.global_position.distance_to(v0) < 0.3, "%.1f m, danach %.2f m" % [lief, k.spieler.global_position.distance_to(v0)])
 	for t in [true, false]:
 		_mit_finger = false; m.wirt.TabletProbe(t)
 		for q in 6: _achse(q, 0.0)
