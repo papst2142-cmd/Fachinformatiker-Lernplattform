@@ -1,0 +1,78 @@
+{
+ "name": "4-3 Antennenwald", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -12, "ping": true, "rutschen": true, "stampfen": true, "schwere": 0.6,
+ "orte": [
+  {"art": "a_schleuse", "von": -10, "bis": 24, "boden": 0, "decke": 0},
+  {"art": "a_antenne", "von": 24, "bis": 94, "boden": 0, "decke": 0},
+  {"art": "a_kapsel", "von": 94, "bis": 122, "boden": 8, "decke": 0},
+  {"art": "a_antenne", "von": 122, "bis": 184, "boden": 3, "decke": 0},
+  {"art": "a_spazier", "von": 184, "bis": 228, "boden": 11, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 40, "y": 0},
+  {"von": 44, "bis": 66, "y": 7},
+  {"von": 76, "bis": 94, "y": 0},
+  {"von": 98, "bis": 122, "y": 8},
+  {"von": 130, "bis": 148, "y": 3},
+  {"von": 152, "bis": 162, "y": 11},
+  {"von": 172, "bis": 228, "y": 11}
+ ],
+ "platten": [
+  {"x": 59, "y": 11, "breite": 4},
+  {"x": 112, "y": 12.4, "breite": 4},
+  {"x": 139, "y": 7.4, "breite": 4}
+ ],
+ "luefter": [
+  {"x": 36, "y": 0, "hoehe": 8, "halb": 1.1, "tempo": 7, "art": "funk"},
+  {"x": 91, "y": 0, "hoehe": 9, "halb": 1.1, "tempo": 7, "art": "funk", "takt": 5, "an": 3.2},
+  {"x": 145, "y": 3, "hoehe": 9, "halb": 1.1, "tempo": 7, "art": "funk", "takt": 4.4, "an": 2.6},
+  {"x": 167, "y": 5, "hoehe": 7, "halb": 1.1, "tempo": 7, "art": "funk", "takt": 4, "an": 2.4, "start": 1}
+ ],
+ "kisten": [
+  {"x": 14, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 84, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 182, "y": 11, "breit": 1, "hoch": 1}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 20, "bis": 28, "y": 0, "salve": 2},
+  {"art": "krabbler", "von": 50, "bis": 58, "y": 7, "salve": 2},
+  {"art": "auge", "von": 78, "bis": 84, "y": 5.4},
+  {"art": "laeufer", "von": 101, "bis": 119, "y": 8},
+  {"art": "krabbler", "von": 133, "bis": 139, "y": 3, "salve": 3},
+  {"art": "auge", "von": 152, "bis": 158, "y": 16},
+  {"art": "krabbler", "von": 186, "bis": 194, "y": 11, "salve": 3},
+  {"art": "auge", "von": 196, "bis": 204, "y": 16}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 31, "y": 0},
+  {"art": "karte", "x": 59, "y": 11},
+  {"art": "pult", "x": 63, "y": 7},
+  {"art": "karte", "x": 84.5, "y": 1},
+  {"art": "pult", "x": 99.5, "y": 8},
+  {"art": "wissen", "x": 112, "y": 12.4},
+  {"art": "pult", "x": 132, "y": 3},
+  {"art": "karte", "x": 139, "y": 7.4},
+  {"art": "truhe", "x": 155, "y": 11},
+  {"art": "pult", "x": 175, "y": 11},
+  {"art": "schalter", "x": 218, "y": 11}
+ ],
+ "zellen": [
+  {"x": 6, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 36, "y": 1.6, "anzahl": 5, "dx": 0, "dy": 1.5},
+  {"x": 48, "y": 7.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 66.4, "y": 7.8, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 68.7, "y": 9.75, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 71.0, "y": 10.4, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 73.3, "y": 9.75, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 75.6, "y": 7.8, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 91, "y": 1.6, "anzahl": 5, "dx": 0, "dy": 1.5},
+  {"x": 105, "y": 8.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 145, "y": 4.6, "anzahl": 5, "dx": 0, "dy": 1.5},
+  {"x": 167, "y": 8, "anzahl": 4, "dx": 0, "dy": 1.4},
+  {"x": 178, "y": 11.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 206, "y": 11.8, "anzahl": 4, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 3.8, "nach": "pult1"},
+  {"dauer": 3.8, "nach": "pult3", "holo": 105}
+ ]
+}

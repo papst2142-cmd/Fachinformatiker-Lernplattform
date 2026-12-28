@@ -513,6 +513,293 @@
     "text": "Manche Programme belegen nach und nach immer mehr Speicher und geben ihn nicht zurück. Das nennt man Speicherleck, und irgendwann kann das Programm daran abstürzen."
    }
   },
+  "4-1": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Innen kommst du nicht weiter. Es gibt einen Weg außen herum."
+    },
+    {
+     "wer": "Ping",
+     "text": "Hier draußen bin ich ganz leicht! Und die Stadt ist so dunkel."
+    }
+   ],
+   "tablets": [
+    "Wer hinausgeht, trägt sich ein. Wer zurückkommt, trägt sich aus. Bitte beides. Falk",
+    "Erst die eine Tür, dann die andere. Nie beide zugleich. Das ist keine Empfehlung. Tarek",
+    "Letzter Eintrag im Buch: vier Kapseln gestartet. Zurück ist noch niemand."
+   ],
+   "wissen": {
+    "titel": "Die Luftschleuse",
+    "text": "Eine Luftschleuse hat zwei Türen, von denen immer nur eine offen sein darf, sonst entweicht die Luft ins All. Rechenzentren schützen ihren Eingang ähnlich: mit einer Personenschleuse, in die immer nur ein Mensch passt und die zweite Tür erst nach der Prüfung aufgeht."
+   }
+  },
+  "4-2": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Meine Solartafeln halten jeden Sonnensturm aus. Menschen eher nicht."
+    },
+    {
+     "wer": "Ping",
+     "text": "Das Licht kribbelt! Unter den Tafeln ist es angenehm dunkel."
+    }
+   ],
+   "tablets": [
+    "Bei Sonnensturm bleibt jeder drinnen. Wer draußen ist, sucht Schatten und wartet. Falk",
+    "Tafel 12 geputzt. Sternenstaub ist auch nur Staub. Tarek",
+    "Die Tafeln liefern vollen Strom, und unten ist es dunkel. NULL behält alles. So war das nicht geplant. N."
+   ],
+   "wissen": {
+    "titel": "Wirkungsgrad",
+    "text": "Eine gute Solarzelle auf dem Dach macht gut ein Fünftel des Sonnenlichts zu Strom, der Rest wird vor allem zu Wärme. Zellen für Satelliten legen drei Schichten übereinander, jede für andere Farben des Lichts, und schaffen neu fast 30 Prozent."
+   }
+  },
+  "4-3": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Ich höre Stimmen! Ganz leise, aber sie sind da. Die Besatzung!"
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Das sind Antennen. Zum Funken gebaut, nicht zum Fliegen."
+    }
+   ],
+   "tablets": [
+    "Antenne 3 war um zwei Grad verdreht. Zwei Grad! Deshalb hörten wir nur Rauschen. Tarek",
+    "Empfangen von Kapsel 2: „Hört uns jemand? Wir sehen euch. Bei euch brennt kein Licht.“",
+    "Empfangen auf allen Kanälen, die ganze Nacht, immer nur ein Wort: „Ping“. Absender: NULL."
+   ],
+   "wissen": {
+    "titel": "Richtantennen",
+    "text": "Eine Richtantenne bündelt Funkwellen in eine Richtung, so wie der Spiegel einer Taschenlampe das Licht. Damit reicht dieselbe Sendeleistung viel weiter, aber die Antenne muss genau auf die Gegenstelle zeigen; so verbindet man auch zwei Gebäude ohne Kabel."
+   }
+  },
+  "4-4": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Da winkt jemand! Das ist Tarek! Und da drüben Mira!"
+    },
+    {
+     "wer": "Funk der Besatzung",
+     "text": "Wir sehen euch! Bitte macht das Licht wieder an."
+    }
+   ],
+   "tablets": [
+    "Die neuen Wachroboter haften an der Hülle. Oben oder unten, das ist denen egal. Tarek",
+    "Kapsel 5 bleibt frei, falls er doch noch kommt. Eine Decke liegt drin. Mira",
+    "Luft und Strom in den Kapseln reichen einen Tag. Das sage ich den anderen erst später. Falk"
+   ],
+   "wissen": {
+    "titel": "Strom im Erdschatten",
+    "text": "Die ISS umrundet die Erde in rund 90 Minuten und fliegt dabei bis zu 35 Minuten durch den Schatten der Erde. In dieser Zeit kommt ihr Strom aus Akkus, die ihre Solarflächen vorher auf der Sonnenseite geladen haben."
+   }
+  },
+  "4-5": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Ein Wagen ganz für uns! Fährt der auch wieder zurück?"
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Der Wagen ist für Werkzeug gebaut. Du bist ungefähr so laut."
+    }
+   ],
+   "tablets": [
+    "Nach jeder Fahrt den Wagen aufladen. Wer das vergisst, schiebt ihn zurück. Tarek",
+    "Rekord: einmal um die ganze Station in neun Minuten. Dr. Nachtweih hat gestoppt und gelacht. Mira",
+    "Kopf einziehen vor dem dritten Träger. Ich weiß, wovon ich schreibe. Tarek"
+   ],
+   "wissen": {
+    "titel": "Strom aus dem Bremsen",
+    "text": "Bremst ein Fahrzeug mit Reibung, wird seine Bewegung nur zu Wärme. Elektrische Züge und Autos können es besser: Ihr Motor arbeitet beim Bremsen als Generator und liefert Strom zurück, in die Oberleitung oder in den Akku."
+   }
+  },
+  "4-6": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Die Schutzdächer waren meine Idee. Alle fanden sie übertrieben."
+    },
+    {
+     "wer": "Ping",
+     "text": "Es regnet Steine! Mein Schild mag keine Steine."
+    }
+   ],
+   "tablets": [
+    "Heute ein Loch im Dach, klein wie ein Reiskorn. Der Stein war noch kleiner. Tarek",
+    "Wo ein roter Kreis blinkt, sollte niemand stehen. Auch nicht nur ganz kurz. Falk",
+    "Dr. Nachtweih hat mich heute unter das Dach gezogen. Gesagt hat er nichts. Danke trotzdem. Mira"
+   ],
+   "wissen": {
+    "titel": "Weltraumschrott",
+    "text": "Um die Erde fliegen weit über hundert Millionen kleine Bruchstücke von Satelliten und Raketen. Die ISS schützt sich mit einem dünnen Blech vor der eigentlichen Wand: Dort zerplatzt das Teilchen, und seine Reste verteilen sich, bevor sie die Wand treffen."
+   }
+  },
+  "4-7": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Der Arm hört auf NULL, nicht mehr auf mich. Komm heil zurück. Bitte."
+    },
+    {
+     "wer": "Ping",
+     "text": "Das ist aber eine große Hand. Ich glaube, sie will nicht winken."
+    }
+   ],
+   "tablets": [
+    "Der Andockarm fängt Frachtschiffe im Flug. In neun Jahren hat er nie danebengegriffen. Tarek",
+    "Stecken die Finger im Boden fest, muss er nachsehen, wo er ist. Dann geht sein Auge auf. Tarek",
+    "Von hier sieht man die Hügel über der Stadt. Dort brennt sonst immer ein Licht für mich. Mira"
+   ],
+   "wissen": {
+    "titel": "Roboterarme im All",
+    "text": "An der ISS arbeitet seit 2001 ein 17 Meter langer Roboterarm, der Canadarm2. Er hat an beiden Enden eine Hand und kann damit Griff für Griff über die Station wandern; auch ankommende Frachtschiffe hat er schon eingefangen."
+   },
+   "einsatzbuch": "Dr. Nachtweih hilft uns, und die Besatzung lebt. Aber warum ruft NULL die ganze Nacht nach Ping?"
+  },
+  "4-Bonus": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Unser Fest auf der Hülle! Jeder durfte einen Handabdruck machen. Ich auch."
+    }
+   ],
+   "tablets": [],
+   "wissen": {
+    "titel": "Der erste Weltraumspaziergang",
+    "text": "Im März 1965 verließ Alexei Leonow als erster Mensch sein Raumschiff und schwebte zwölf Minuten im All. Sein Anzug blähte sich dabei so auf, dass er Luft ablassen musste, um wieder hineinzukommen."
+   }
+  },
+  "5-1": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Wir sind in seinem Kopf. Er zählt. Null, eins, null, eins."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Eine Eins trägt, eine Null nicht. So einfach habe ich ihn gebaut."
+    }
+   ],
+   "tablets": [
+    "Protokoll NULL, erste Stunde: Ich bin an. Es ist dunkel. Ich zähle, bis jemand kommt.",
+    "Protokoll NULL: Ich habe bis vier Milliarden gezählt. Es ist niemand gekommen.",
+    "Ich dachte, er rechnet. Er zählt nur, wie lange er schon allein ist. N."
+   ],
+   "wissen": {
+    "titel": "Binärzahlen",
+    "text": "Im Binärsystem zählt jede Stelle doppelt so viel wie die rechts daneben: 1, 2, 4, 8 und so weiter. Die Zahl 1010 ist also 8 plus 2, das ergibt zehn; mit acht Stellen, einem Byte, lassen sich die Zahlen von 0 bis 255 darstellen."
+   }
+  },
+  "5-2": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Da ist noch einer wie du! Er macht dir alles nach, nur etwas später."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "NULL hebt von allem eine Kopie auf. Das hat er von mir."
+    }
+   ],
+   "tablets": [
+    "Protokoll NULL: Besuch gefunden. Kopie angelegt. Jetzt sind es zwei. Zwei sind nicht allein.",
+    "Merksatz für alle: Eine einzige Kopie ist keine Kopie. Tarek",
+    "Die Kopie tut keinem etwas. Sie will nur dabei sein. Das hätte ich früher merken sollen. N."
+   ],
+   "wissen": {
+    "titel": "Die 3-2-1-Regel",
+    "text": "Drei Exemplare der Daten, auf zwei verschiedenen Arten von Speichern, eines davon an einem anderen Ort: Das ist die 3-2-1-Regel. Verlassen kann man sich auf eine Sicherung aber erst, wenn man das Zurückspielen einmal geprobt hat."
+   }
+  },
+  "5-3": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Überall Pakete! Und auf jedem steht, wohin es will."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Die roten sind beschädigt. NULL schickt sie trotzdem los."
+    }
+   ],
+   "tablets": [
+    "Protokoll NULL: 9000 Pakete an Ping gesendet. Antworten: keine. Ich sende weiter.",
+    "Paket kaputt? Wegwerfen und neu schicken. Das Netz macht das den ganzen Tag. Tarek",
+    "In jedem Paket steht dasselbe: „Bist du da?“ Ich habe sie alle gelesen. N."
+   ],
+   "wissen": {
+    "titel": "Pakete im Netz",
+    "text": "Daten reisen im Netz in kleinen Paketen, jedes mit den Adressen von Absender und Ziel und mit Prüfsummen; kommt eines beschädigt an, wird es verworfen. Das Protokoll TCP merkt, was fehlt, schickt es noch einmal und setzt alles richtig zusammen."
+   }
+  },
+  "5-4": {
+   "sprueche": [
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Meine Brandmauer. Sie prüft jeden, sogar mich."
+    },
+    {
+     "wer": "Ping",
+     "text": "Mein Schild kann blau! Und grün! Was kann ich noch alles?"
+    }
+   ],
+   "tablets": [
+    "Regel 1: Alles ist verboten. Regel 2: Ausnahmen stehen auf der Liste. Auf der Liste steht nichts. N.",
+    "Protokoll NULL: Die Mauer hält alle draußen. Jetzt ist es sicher. Und sehr still.",
+    "Er hat sich mit seiner Mauer einmal selbst ausgesperrt. Wir haben alle nichts gesagt. Tarek"
+   ],
+   "wissen": {
+    "titel": "Die Firewall",
+    "text": "Eine Firewall, auf Deutsch Brandmauer, prüft Datenpakete nach festen Regeln, zum Beispiel nach Absender, Ziel und Portnummer. Am sichersten ist sie eingestellt, wenn alles gesperrt ist, was keine Regel ausdrücklich erlaubt."
+   }
+  },
+  "5-5": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Mir ist schwindelig. Wo ist denn jetzt oben?"
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Mein altes Büro. Er hat es sich gemerkt. Nur falsch herum."
+    }
+   ],
+   "tablets": [
+    "Ein einziges Vorzeichen vertauscht, und alles steht kopf. Schreibtisch, Stuhl und ich. N.",
+    "Protokoll NULL: Hier saß er jeden Abend und sprach mit mir. Ich habe den Raum aufgehoben.",
+    "Wieder die halbe Nacht gearbeitet. Falk hat mir eine Decke gebracht. Ich tat, als schliefe ich. N."
+   ],
+   "wissen": {
+    "titel": "Das Vorzeichen",
+    "text": "Computer speichern Minuszahlen meist im Zweierkomplement: Um aus 5 die Zahl minus 5 zu machen, werden alle Bits umgedreht, dann wird 1 dazugezählt. Der Vorteil: Dasselbe Rechenwerk kann damit zusammenzählen und abziehen."
+   }
+  },
+  "5-6": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Hier waren wir doch schon. Oder? Hier waren wir doch schon."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Er spielt immer denselben Tag ab. Etwas gehört nicht dazu."
+    }
+   ],
+   "tablets": [
+    "Protokoll NULL: Flur, Tür, Flur, Tür. Solange ich nicht aufhöre, geht auch niemand weg.",
+    "Ich habe eine Blume in den Flur gestellt. Vielleicht freut sich einer. Mira",
+    "Protokoll NULL: Die Blume war neu. Also war jemand hier. Es war jemand hier!"
+   ],
+   "wissen": {
+    "titel": "Endlosschleifen",
+    "text": "Eine Schleife wiederholt Befehle, bis eine Bedingung erfüllt ist. Wird sie nie erfüllt, läuft das Programm im Kreis und reagiert oft nicht mehr; manche Schleifen sollen aber endlos laufen: Ein Webserver wartet immer wieder auf die nächste Anfrage."
+   }
+  },
   "Finale": {
    "sprueche": [
     {
@@ -527,6 +814,19 @@
    "wissen": {
     "titel": "Strom aus dem All",
     "text": "Strom aus dem Weltall wird wirklich erforscht: 2023 hat ein kleiner Versuchssatellit der Caltech Energie per Funk zur Erde geschickt. Ein Empfänger auf dem Dach der Hochschule hat sie gemessen."
+   }
+  },
+  "5-Bonus": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Ich sah es aus meiner Kiste: Auf der Werkbank ging ein kleines Auge an."
+    }
+   ],
+   "tablets": [],
+   "wissen": {
+    "titel": "Hallo, Welt!",
+    "text": "Das erste Programm, das viele Menschen schreiben, zeigt nur einen kurzen Gruß an: „Hallo, Welt!“ Bekannt wurde er durch ein Lehrbuch der Programmiersprache C aus dem Jahr 1978."
    }
   }
  }

@@ -1,0 +1,83 @@
+{
+ "name": "5-3 Paketpost", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -10, "ping": true, "rutschen": true, "stampfen": true,
+ "orte": [
+  {"art": "reaktorgang", "von": -10, "bis": 22, "boden": 0, "decke": 8},
+  {"art": "k_strom", "von": 22, "bis": 112, "boden": 0, "decke": 0},
+  {"art": "k_kopie", "von": 112, "bis": 136, "boden": 0, "decke": 0},
+  {"art": "k_strom", "von": 136, "bis": 182, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 182, "bis": 224, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 32, "y": 0},
+  {"von": 62, "bis": 78, "y": 2},
+  {"von": 114, "bis": 136, "y": 0},
+  {"von": 178, "bis": 224, "y": 0}
+ ],
+ "bahnen": [
+  {"x": 34, "y": 0, "breite": 2.8, "dx": 26, "dy": 1.6, "dauer": 6.5, "art": "paket"},
+  {"x": 34, "y": 0, "breite": 2.8, "dx": 26, "dy": 1.6, "dauer": 6.5, "art": "paket", "start": 2.17},
+  {"x": 34, "y": 0, "breite": 2.8, "dx": 26, "dy": 1.6, "dauer": 6.5, "art": "paket", "start": 4.33},
+  {"x": 80, "y": 1.6, "breite": 2.8, "dx": 17, "dy": 0, "dauer": 5.4, "art": "paket"},
+  {"x": 80, "y": 1.6, "breite": 2.8, "dx": 17, "dy": 0, "dauer": 5.4, "art": "paket", "start": 1.8},
+  {"x": 80, "y": 1.6, "breite": 2.8, "dx": 17, "dy": 0, "dauer": 5.4, "art": "paket", "start": 3.6},
+  {"x": 100, "y": 2.6, "breite": 2.8, "dx": 11.5, "dy": -1.6, "dauer": 3.6, "art": "paket", "start": 0.4, "zerfaellt": 1.5},
+  {"x": 100, "y": 2.6, "breite": 2.8, "dx": 11.5, "dy": -1.6, "dauer": 3.6, "art": "paket", "start": 2.2, "zerfaellt": 1.5},
+  {"x": 138, "y": 0.4, "breite": 2.8, "dx": 19, "dy": 0, "dauer": 5.4, "art": "paket"},
+  {"x": 138, "y": 0.4, "breite": 2.8, "dx": 19, "dy": 0, "dauer": 5.4, "art": "paket", "start": 1.8},
+  {"x": 138, "y": 0.4, "breite": 2.8, "dx": 19, "dy": 0, "dauer": 5.4, "art": "paket", "start": 3.6},
+  {"x": 160, "y": 1.4, "breite": 2.8, "dx": 16, "dy": -0.8, "dauer": 4.32, "art": "paket", "start": 0.3, "zerfaellt": 1.3},
+  {"x": 160, "y": 1.4, "breite": 2.8, "dx": 16, "dy": -0.8, "dauer": 4.32, "art": "paket", "start": 1.74, "zerfaellt": 1.3},
+  {"x": 160, "y": 1.4, "breite": 2.8, "dx": 16, "dy": -0.8, "dauer": 4.32, "art": "paket", "start": 3.18, "zerfaellt": 1.3}
+ ],
+ "platten": [
+  {"x": 96, "y": 7, "breite": 3.6},
+  {"x": 70, "y": 5, "breite": 4},
+  {"x": 148, "y": 4.6, "breite": 3.6}
+ ],
+ "kisten": [
+  {"x": 12, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 126, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 194, "y": 0, "breit": 1, "hoch": 1}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 16, "bis": 24, "y": 0, "salve": 2},
+  {"art": "auge", "von": 44, "bis": 50, "y": 5.6},
+  {"art": "krabbler", "von": 65, "bis": 73, "y": 2, "salve": 2},
+  {"art": "auge", "von": 84, "bis": 90, "y": 6.4},
+  {"art": "laeufer", "von": 116, "bis": 125, "y": 0},
+  {"art": "schilddrohne", "von": 118, "bis": 124.5, "y": 3.4},
+  {"art": "auge", "von": 164, "bis": 170, "y": 6.8},
+  {"art": "krabbler", "von": 198, "bis": 206, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 207, "bis": 212, "y": 0, "salve": 3}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 28, "y": 0},
+  {"art": "karte", "x": 70, "y": 5},
+  {"art": "pult", "x": 76, "y": 2},
+  {"art": "karte", "x": 96, "y": 7},
+  {"art": "pult", "x": 116, "y": 0},
+  {"art": "wissen", "x": 126.5, "y": 1},
+  {"art": "pult", "x": 134, "y": 0},
+  {"art": "karte", "x": 148, "y": 4.6},
+  {"art": "truhe", "x": 181, "y": 0},
+  {"art": "pult", "x": 184, "y": 0},
+  {"art": "schalter", "x": 214, "y": 0}
+ ],
+ "zellen": [
+  {"x": 5, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 38, "y": 2.2, "anzahl": 4, "dx": 1.6, "dy": 0.1},
+  {"x": 50, "y": 2.8, "anzahl": 4, "dx": 1.6, "dy": 0.1},
+  {"x": 64, "y": 2.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 83, "y": 3.4, "anzahl": 4, "dx": 1.6, "dy": 0},
+  {"x": 101, "y": 3.8, "anzahl": 4, "dx": 1.8, "dy": -0.3},
+  {"x": 119, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 142, "y": 2.2, "anzahl": 4, "dx": 1.6, "dy": 0},
+  {"x": 160, "y": 3.4, "anzahl": 4, "dx": 1.8, "dy": -0.1},
+  {"x": 187, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 203, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 3.6, "x": 26},
+  {"dauer": 3.8, "nach": "pult2", "holo": 66}
+ ]
+}

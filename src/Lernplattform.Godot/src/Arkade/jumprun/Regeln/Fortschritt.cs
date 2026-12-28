@@ -50,9 +50,9 @@ public sealed record Fortschritt
 
     /// <summary>
     /// So viele Schluesselkarten einer Welt oeffnen ihr Bonuslevel: drei Viertel, abgerundet (Konzept Kapitel 6: neun von zwoelf; Nico 25.12. 14:40
-    /// zu JR-19: Welt 1 mit dem Wohnquartier elf von fuenfzehn).
+    /// zu JR-19: Welt 1 mit dem Wohnquartier elf von fuenfzehn). Das Finale hat keine Karten und zaehlt darum in seiner Welt nicht mit (ARK-89).
     /// </summary>
-    public static int KartenFuerBonus(Welt w) => w.Level.Count * KartenJeLevel * 3 / 4;
+    public static int KartenFuerBonus(Welt w) => w.Level.Count(k => k != "Finale") * KartenJeLevel * 3 / 4;
 
     public int Karten(Welt w) => w.Level.Sum(k => Von(k).Karten.Count);
 

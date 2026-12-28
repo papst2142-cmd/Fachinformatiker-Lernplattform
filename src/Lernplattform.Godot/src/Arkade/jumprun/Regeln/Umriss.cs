@@ -22,6 +22,9 @@ public static class Umriss
     /// <summary>Rohr der Bewaesserung (Formen.Rohr): Flansche reichen 0,97 m unter die Oberkante.</summary>
     public const float RohrUnten = 0.97f;
 
+    /// <summary>Datenpakete (Formen.Paket) sind so hoch.</summary>
+    public const float PaketUnten = 1.3f;
+
     /// <summary>So dick sind die Bloecke aus Nullen und Einsen.</summary>
     public const float BitDick = 1.1f;
 
@@ -66,7 +69,7 @@ public static class Umriss
         }
         foreach (var b in l.Bahnen)
         {
-            var unten = b.Art == "container" ? ContainerUnten : b.Art == "rohr" ? RohrUnten : PlatteUnten;
+            var unten = b.Art == "container" ? ContainerUnten : b.Art == "rohr" ? RohrUnten : b.Art == "paket" ? PaketUnten : PlatteUnten;
             yield return ("Fahrbahn", Math.Min(b.X, b.X + b.Dx) - (b.Breite / 2), Math.Max(b.X, b.X + b.Dx) + (b.Breite / 2), Math.Min(b.Y, b.Y + b.Dy) - unten, Math.Max(b.Y, b.Y + b.Dy));
         }
         foreach (var p in l.Pressen)

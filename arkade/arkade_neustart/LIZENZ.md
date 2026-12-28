@@ -10,7 +10,7 @@
 | `grafik/weltall.webp` | eigene Arbeit, gerechnet von `werkzeuge/arkade/neustart_weltall.gd` | wie das Projekt |
 | `karte.png` | Spielbild aus Neustart (Level 2-1, 480x270) fuer die Arkade-Liste, aufgenommen mit `--bilder` | wie das Projekt |
 | `grafik/*.gdshader`, `level/`, `werte.json`, `arkade.json`, `start.tscn` | eigene Arbeit | wie das Projekt |
-| `ton/*.ogg` | eigene Arbeit, berechnete Klänge und Musik ohne fremde Aufnahmen (Musik 2 bis 5 und die Klänge der Welt 3: `werkzeuge/arkade/neustart_toene.py`) | wie das Projekt |
+| `ton/*.ogg` | eigene Arbeit, berechnete Klänge und Musik ohne fremde Aufnahmen (Musik 2 bis 7 und die Klänge der Welten 3 bis 5: `werkzeuge/arkade/neustart_toene.py`) | wie das Projekt |
 
 Jedes genannte Paket enthält eine Lizenzdatei mit „CC0 1.0 Universal, Public Domain Dedication“
 (https://creativecommons.org/publicdomain/zero/1.0/). Dateien unter der Lizenz QAL (Bestiary, Fantasy Races) gehören nie hierher.

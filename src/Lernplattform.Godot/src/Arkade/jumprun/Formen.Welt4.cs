@@ -39,7 +39,7 @@ internal static partial class Formen
     }
 
     /// <summary>Hoehe eines Pakets.</summary>
-    public const float PaketHoch = 1.3f;
+    public const float PaketHoch = Umriss.PaketUnten;
 
     /// <summary>Paket im Datenstrom, Ursprung = Mitte der Oberkante; vorn ein leuchtender Briefumschlag. Rot = zerfaellt, sobald man darauf steht.</summary>
     public static ArrayMesh Paket(float breit, Color farbe)

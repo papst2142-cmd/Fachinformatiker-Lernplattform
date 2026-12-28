@@ -43,11 +43,32 @@
    "bonus": "3-Bonus"
   },
   {
+   "name": "Außenhülle",
+   "level": [
+    "4-1",
+    "4-2",
+    "4-3",
+    "4-4",
+    "4-5",
+    "4-6",
+    "4-7"
+   ],
+   "licht": "Die Hügel über der Stadt",
+   "bonus": "4-Bonus"
+  },
+  {
    "name": "Kernraum",
    "level": [
+    "5-1",
+    "5-2",
+    "5-3",
+    "5-4",
+    "5-5",
+    "5-6",
     "Finale"
    ],
-   "licht": "Die ganze Stadt"
+   "licht": "Die ganze Stadt",
+   "bonus": "5-Bonus"
   }
  ]
 }
