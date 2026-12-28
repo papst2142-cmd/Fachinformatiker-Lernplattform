@@ -228,7 +228,7 @@ public sealed partial class DrSpielprobe : Node
             {
                 _s.Stand.Geschafft(davor, 3, 900);
             }
-            await Mission(hand, nur, Schnell[nur].Drache, Schnell[nur].RufenBei, alles: false, jedeWelle: true);
+            await Mission(hand, nur, Schnell[nur].Drache, 6, alles: false, jedeWelle: true);   // ruhig rufen: im Flug wird nicht gebaut
             Pruefen($"{hand.Art} schafft {nur}", _s.Ergebnis is not null, $"{_s.Sim?.Phase} Leben {_s.Sim?.Leben} Zeit {_s.Sim?.Zeit:0}");
             Pruefen("In jeder Welle ab der zweiten selbst geflogen", _geflogen >= _s.Sim!.Welle - 1, $"{_geflogen} von {_s.Sim.Welle} Wellen");
             return;
