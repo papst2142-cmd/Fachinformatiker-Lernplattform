@@ -4,6 +4,8 @@
 # baue_release.sh, dadurch bleiben beide Ablaeufe fast unveraendert).
 #   export.sh windows <zielordner>   -> <zielordner>/Spiel.exe und data_Lernplattform.Godot_windows_x86_64/ (Windows-Runner)
 #   export.sh android <zielordner>   -> <zielordner>/Spiel.apk (Spender fuer einbauen.sh) und godot-lib.template_release.aar
+#     mit EXPORT_PROGRAMM=1 (Plan EE-28 Punkt 2) ist Spiel.apk das eine Programm (preset_programm.py: echte Kennung, Version aus
+#     Directory.Build.props, Symbol in der App-Liste); baue_release.sh signiert es danach mit dem Schluessel der Lernplattform neu
 #   export.sh linux <zielordner>     -> <zielordner>/Spiel und data_Lernplattform.Godot_linuxbsd_x86_64/ (Welle 2, GP-58)
 #   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): seit Godot 4.8 (A 1.66.2, Weisung
 #     GU-37 Frage 1a) exportiert Godot je Prozessor selbst (Vorlage "macOS arm64" bzw. "macOS x86_64",
@@ -185,7 +187,15 @@ case "$WAS" in
       : > android/build/.gdignore
       unzip -q -o "$VORLAGEN_ORT/android_source.zip" -d android/build
       bash "$WURZEL/werkzeuge/godot/plugin_einbauen.sh" .
+      # Plan EE-28 Punkt 2: EXPORT_PROGRAMM=1 (baue_release.sh android) exportiert das eine Programm: Kennung, Versionscode/-name
+      # und Symbol aus preset_programm.py, nur fuer diesen Export (export_presets.cfg danach wieder wie eingecheckt)
+      if [ "${EXPORT_PROGRAMM:-0}" = 1 ]; then
+        cp export_presets.cfg "$LAGER/export_presets.cfg.eingecheckt"
+        trap 'cp "$LAGER/export_presets.cfg.eingecheckt" "$WURZEL/src/$PROJEKT/export_presets.cfg"' EXIT
+        python3 -I "$WURZEL/werkzeuge/godot/preset_programm.py" export_presets.cfg "$WURZEL/Directory.Build.props" "$preset"
+      fi
       timeout 2400 "$GODOT" --headless --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+      if [ "${EXPORT_PROGRAMM:-0}" = 1 ]; then cp "$LAGER/export_presets.cfg.eingecheckt" export_presets.cfg; trap - EXIT; fi
     else
       timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
     fi

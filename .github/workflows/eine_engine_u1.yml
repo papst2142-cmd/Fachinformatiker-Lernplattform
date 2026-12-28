@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/plugin_*.sh", "werkzeuge/godot/update_probe_godot.sh", "werkzeuge/godot/preset_programm.py", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/plugin_*.sh", "werkzeuge/godot/update_probe_godot.sh", "werkzeuge/godot/preset_programm.py", "werkzeuge/release/baue_release.sh", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -463,3 +463,60 @@ jobs:
           name: layoutprobe-funde
           path: ausgabe/layoutprobe/
           if-no-files-found: warn
+
+  programm_apk:
+    # Plan EE-28 Punkt 2: baue_release.sh android mit LERNPLATTFORM_EIN_PROGRAMM=1 baut die eine Godot-APK (Preset "Android" als
+    # Programm, Testschluessel dieses Laufs) wie spaeter release.yml mit dem Release-Schluessel. Zeigt Inhalt, Kennung, Version und
+    # die Pruefung der Teile, die wirklich fehlen koennen (libgodot_android.so, libe_sqlite3.so, Plugin, nur arm64-v8a).
+    name: Release-Bauteil Android (eine Godot-APK, Testschluessel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Release-Bauteil android (ein Programm)
+        env:
+          PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh android release
+          echo "Bauteil android (ein Programm): $((SECONDS - s)) s"
+          git status --short -- src/Lernplattform.Godot/export_presets.cfg Directory.Build.props
+          test -z "$(git status --short -- src/Lernplattform.Godot/export_presets.cfg)" || { echo "FEHLER: export_presets.cfg nach dem Bau veraendert"; exit 1; }
+          a=$(ls release/release-android/*-android-arm64.apk)
+          echo "== $a ($(stat -c %s "$a") Byte)"
+          unzip -l "$a" | awk '{print $4}' | grep -E "^lib/" | sort
+          unzip -l "$a" | awk '{print $4}' | sed -E 's#/[^/]+$#/#' | sort | uniq -c | sort -rn | head -40
+          unzip -l "$a" | awk '{print $4}' | grep -E "^lib/" | grep -v "^lib/arm64-v8a/" && { echo "FEHLER: andere ABI als arm64-v8a"; exit 1; } || true
+          for t in lib/arm64-v8a/libgodot_android.so lib/arm64-v8a/libe_sqlite3.so; do
+            unzip -l "$a" | awk '{print $4}' | grep -qx "$t" || { echo "FEHLER: $t fehlt"; exit 1; }
+          done
+          bash werkzeuge/godot/plugin_pruefen.sh "$a"
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$bt/aapt2" dump badging "$a" | grep -E "^package:|application-label:|launchable-activity"
+          "$bt/aapt2" dump badging "$a" | grep -q "name='io.github.papst2142cmd.lernplattform'" || { echo "FEHLER: falsche Kennung"; exit 1; }
+          echo "PROGRAMM-APK GRUEN"
