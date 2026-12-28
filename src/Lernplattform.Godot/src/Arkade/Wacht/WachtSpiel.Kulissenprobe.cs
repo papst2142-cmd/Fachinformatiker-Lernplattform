@@ -47,7 +47,10 @@ public sealed partial class WachtSpiel
                 }
                 continue;
             }
+            // die Wegekarte des neuen Raums gilt erst nach einigen Bildern; vorher waere jeder Weg leer und der Held bliebe stehen
+            await Bilderlang(10);
             Spielen();
+            _anzeige.Visible = false;
             var (ziel, weg) = (1, new Queue<NVec>());
             _spieler = () =>
             {
@@ -60,6 +63,8 @@ public sealed partial class WachtSpiel
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 if (i % 2 == 0) { Filmbild(GetViewport(), $"{name}_{i / 2:000}.jpg"); }
             }
+            _spieler = null;
+            GD.Print($"Kulissenfilm {probe}: {ziel} von {halte.Count} Halten erreicht oder angelaufen");
         }
         ArkadeEnde.Beenden(GetTree());
     }

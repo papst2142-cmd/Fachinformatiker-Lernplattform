@@ -14,7 +14,7 @@
   "aschling": {"aufrufe": 0, "dreiecke": 7638, "aufrufe_je_stueck": 1},
   "fresser": {"aufrufe": 0, "dreiecke": 7638, "aufrufe_je_stueck": 1},
   "boss": {"aufrufe": 2, "dreiecke": 30000, "aufrufe_je_stueck": 1},
-  "truhe": {"aufrufe": 0, "dreiecke": 73},
+  "truhe": {"aufrufe": 0, "dreiecke": 75},
   "schnipsel": {"aufrufe": 0, "dreiecke": 20},
   "stacheln": {"aufrufe": 0, "dreiecke": 235},
   "schutt": {"aufrufe": 0, "dreiecke": 445},

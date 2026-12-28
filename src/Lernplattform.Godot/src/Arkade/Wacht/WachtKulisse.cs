@@ -148,12 +148,21 @@ public static class WachtKulisse
                 break;
             case "truhe":
                 Oben(S("truhe_oben").Teil(0.05f, 0.95f, 0.05f, 0.95f), 0.55f, 0.88f, 0.60f);
-                Seite(S("truhe_vorn").Teil(0.05f, 0.95f, 0, 1), Vector3.Back, 0.30f, 0.88f, 0, 0.55f);
-                foreach (var s in new[] { 1f, -1f }) { Seite(S("truhe_seite").Teil(0.05f, 0.95f, 0, 1), Vector3.Right * s, 0.44f, 0.60f, 0, 0.55f); }
+                foreach (var s in new[] { 1f, -1f })
+                {
+                    Seite(S("truhe_vorn").Teil(0.05f, 0.95f, 0, 1), Vector3.Back * s, 0.30f, 0.88f, 0, 0.55f);
+                    Seite(S("truhe_seite").Teil(0.05f, 0.95f, 0, 1), Vector3.Right * s, 0.44f, 0.60f, 0, 0.55f);
+                }
                 break;
             case "truhe_offen":
-                Seite(S("truhe_vorn").Teil(0.05f, 0.95f, 0, 0.76f), Vector3.Back, 0.28f, 0.84f, 0, 0.42f);
-                foreach (var s in new[] { 1f, -1f }) { Seite(S("truhe_seite").Teil(0.05f, 0.95f, 0, 0.76f), Vector3.Right * s, 0.42f, 0.56f, 0, 0.42f); }
+                foreach (var s in new[] { 1f, -1f })
+                {
+                    Seite(S("truhe_vorn").Teil(0.05f, 0.95f, 0, 0.76f), Vector3.Back * s, 0.28f, 0.84f, 0, 0.42f);
+                    Seite(S("truhe_seite").Teil(0.05f, 0.95f, 0, 0.76f), Vector3.Right * s, 0.42f, 0.56f, 0, 0.42f);
+                }
+                // der hochgeklappte Deckel behaelt sein Bild, von vorn und von hinten
+                Seite(S("truhe_oben").Teil(0.05f, 0.95f, 0.05f, 0.95f), Vector3.Back, -0.28f, 0.88f, 0.42f, 0.98f);
+                Seite(S("truhe_oben").Teil(0.05f, 0.95f, 0.05f, 0.95f), Vector3.Forward, 0.40f, 0.88f, 0.42f, 0.98f);
                 break;
             default:
                 break;
