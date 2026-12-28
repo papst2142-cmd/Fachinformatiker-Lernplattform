@@ -5,12 +5,11 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://arkade/arkade_aeterna_b/grafik/Grass004.jpg"
+source_file="res://arkade/arkade_aeterna_b/grafik/flecken.png"
 
 [params]
 
-compress/mode=2
-compress/high_quality=false
+compress/mode=0
 compress/normal_map=2
 mipmaps/generate=true
 process/fix_alpha_border=false

@@ -2,7 +2,8 @@
 """kulisse.py <ordner mit den ambientCG-Bildern> <zielordner>: malt die Bilder der Kulisse von "Die Drachen" (Weisung ARK-107).
 
 stoffe.png  Hoehen vier kachelnder Stoffe: R Fels, G Rinde, B Laub, A Mauerwerk (welt.gdshader)
-relief.png  Hoehen des Bodens zu Grass004, Ground037, Rock030: R Gras, G Weg, B Fels (boden.gdshader)
+gras.webp, weg.webp, fels.webp  Boden: Farbe von Grass004, Ground037, Rock030, in der Deckung (A) die Hoehe dazu; so kostet das Relief keine Abfrage (boden.gdshader)
+flecken.png Helle und dunkle Flecken der Wiese, 107 m breit, grob und fein halb und halb (boden.gdshader)
 wiese.png   Blumen und Klee, A = Deckung (boden.gdshader)
 wellen.png  RG Neigung der Wellen, B Schaum (wasser.gdshader)
 ferne_*.png Berge und Wolken rund um eine Karte, A = Deckung (himmel.gdshader); 120 Grad breit, kachelt waagrecht
@@ -48,6 +49,28 @@ def speichern(name, *kanaele):
     bild = np.stack([np.clip(k, 0, 1) for k in kanaele], -1)
     Image.fromarray((bild * 255 + 0.5).astype(np.uint8)).save(ZIEL / name)
     print("BILD", name, bild.shape)
+
+
+def boden(name, quelle):
+    """Farbe und Hoehe eines Bodens in einem Bild."""
+    farbe = Image.open(QUELLE / quelle / f"{quelle}_1K-JPG_Color.jpg").convert("RGB")
+    farbe.putalpha(Image.fromarray((np.clip(gleich(hoehen(quelle), 0.2), 0, 1) * 255 + 0.5).astype(np.uint8)))
+    farbe.save(ZIEL / name, quality=92, alpha_quality=95, method=6, exact=True)
+    print("BILD", name, farbe.size)
+
+
+def flecken():
+    """Rauschen mit 16 und 64 Zellen je Bild, kachelnd; vorher rechnete der Boden es je Bildpunkt aus."""
+    n, bild = 256, 0
+    for zellen in (16, 64):
+        w = np.random.default_rng(zellen).random((zellen, zellen))
+        x = np.arange(n) * zellen / n
+        i, f = x.astype(int), x % 1
+        f, j = f * f * (3 - 2 * f), (i + 1) % zellen
+        q = w[:, i] * (1 - f) + w[:, j] * f
+        bild = bild + 0.5 * (q[i] * (1 - f[:, None]) + q[j] * f[:, None])
+    Image.fromarray((bild * 255 + 0.5).astype(np.uint8)).save(ZIEL / "flecken.png")
+    print("BILD flecken.png", bild.shape)
 
 
 def kachelnd(zeichnen, x, y, rand, n):
@@ -220,7 +243,9 @@ if __name__ == "__main__":
     ZIEL.mkdir(exist_ok=True)
     speichern("stoffe.png", gleich(hoehen("Rock035") + 0.4 * hoehen("Rock035", "AmbientOcclusion")), gleich(hoehen("Bark012") + 0.4 * hoehen("Bark012", "AmbientOcclusion")),
               gleich(laub(), 0.2), gleich(mauer(), 0.17))
-    speichern("relief.png", *[gleich(hoehen(n), 0.2) for n in ("Grass004", "Ground037", "Rock030")])
+    for ziel, quelle in (("gras", "Grass004"), ("weg", "Ground037"), ("fels", "Rock030")):
+        boden(ziel + ".webp", quelle)
+    flecken()
     wiese()
     wellen()
     ferne("ferne_wilds.png", 40, (1.0, 1.0, 1.0), (0.2, 0.42, 0.16), (0.52, 0.5, 0.47), 0.42, 9.0, (0.68, 0.82, 0.9), 300, 0.62, 13)

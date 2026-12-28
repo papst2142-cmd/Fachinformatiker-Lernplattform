@@ -5,11 +5,12 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://arkade/arkade_aeterna_b/grafik/relief.png"
+source_file="res://arkade/arkade_aeterna_b/grafik/gras.webp"
 
 [params]
 
-compress/mode=0
+compress/mode=2
+compress/high_quality=false
 compress/normal_map=2
 mipmaps/generate=true
 process/fix_alpha_border=false

@@ -173,7 +173,13 @@ public sealed partial class DrSpielprobe : Node
     private async Task Bestzeiten(DrHand hand)
     {
         await AusStart(hand);
-        foreach (var mission in _s.Stand.Reihe)
+        // --nur wilds_2: nur diese Mission, damit mehrere Laeufe sich die Arbeit teilen; die davor gelten als geschafft, der ganze Durchlauf entfaellt
+        var nur = Angabe("--nur", "");
+        foreach (var mission in _s.Stand.Reihe.TakeWhile(m => nur.Length > 0 && m != nur))
+        {
+            _s.Stand.Geschafft(mission, 3, 900);
+        }
+        foreach (var mission in _s.Stand.Reihe.Where(m => nur.Length == 0 || m == nur))
         {
             var (drache, bei) = Schnell[mission];
             // Gegenprobe: wer nie frueher ruft, schafft Platz 1 nicht
@@ -186,6 +192,10 @@ public sealed partial class DrSpielprobe : Node
             {
                 return;
             }
+        }
+        if (nur.Length > 0)
+        {
+            return;
         }
         var ganz = _s.Ergebnis?.Durchlauf;
         Pruefen("Alle Missionen: Platz 1 von Hand", ganz?.Platz == 1, string.Create(CultureInfo.InvariantCulture, $"{ganz?.Wert:0.0} s, Platz 1 bisher {_s.Stand.Bestwert(ArkadeBestenstand.DurchlaufSchluessel) * 1.25:0.0} s"));

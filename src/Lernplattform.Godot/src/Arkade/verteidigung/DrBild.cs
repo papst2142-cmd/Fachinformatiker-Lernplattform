@@ -136,7 +136,7 @@ public sealed partial class DrBild : Node3D
 
     private ShaderMaterial Boden()
     {
-        var m = Bemalt("boden", ("gras", "Grass004.jpg"), ("weg", "Ground037.jpg"), ("fels", "Rock030.jpg"), ("relief", "relief.png"), ("wiese", "wiese.png"));
+        var m = Bemalt("boden", ("gras", "gras.webp"), ("weg", "weg.webp"), ("fels", "fels.webp"), ("wiese", "wiese.png"), ("flecken_bild", "flecken.png"));
         m.SetShaderParameter("maske", GD.Load<Texture2D>($"{Ordner}maske_{Karte.Name}.png"));
         m.SetShaderParameter("bereich", new Vector4(Karte.Bereich.Position.X, Karte.Bereich.Position.Y, Karte.Bereich.Size.X, Karte.Bereich.Size.Y));
         m.SetShaderParameter("gras_ton", Karte.GrasTon);
