@@ -4,18 +4,34 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Giftnebel (Weisungen AE-14, AE-19, AE-65): <c>--spielprobe nebel [--ziel ordner]</c>, je einmal mit <c>--rendering-method forward_plus</c> und
-/// <c>mobile</c>. Zu mehreren Zeitpunkten eines echten Kampfes vier Aufnahmen derselben Stelle: mit und ohne Nebel, mit und ohne Wesen.
+/// Giftnebel (Weisungen AE-14, AE-19, AE-65): <c>--spielprobe nebel [--ziel ordner]</c>, je einmal in der Grundstellung und mit
+/// <c>--rendering-method forward_plus -- --grafik hoch</c>. Zu mehreren Zeitpunkten eines echten Kampfes vier Aufnahmen derselben Stelle: mit und ohne Nebel, mit und ohne Wesen.
 /// A „Wand sichtbar“ = Anteil der Bildpunkte ueber den Wolken, die der Nebel deutlich veraendert. B „Wesen erkennbar“ = Kontrast eines Wesens im
 /// Nebel gegen den ohne Nebel. Zum Schluss beide Gegenproben: zu lichter Nebel und Wesen ohne Umriss muessen rot sein.
+/// Farbe (Weisung AE-66): am PC steht der Volumennebel im selben Bild gegen die Ballen des Tablets; Gegenprobe mit dem alten Beige.
 /// </summary>
 public sealed partial class DrSpielprobe
 {
     private const float WandDeckung = 0.50f, KontrastErhalt = 0.10f;   // Nico, Weisung AE-19: nie lockern
     private const float WandStufe = 0.12f, WesenStufe = 0.08f;
+    private const float FarbtonGrad = 12, SaettigungAnteil = 0.80f;   // so nah muss der Volumennebel an den Ballen liegen
+
+    private static string TonText(Color c) => string.Create(CultureInfo.InvariantCulture, $"{c.H * 360:0} Grad, Saettigung {c.S:0.00}");
+
+    private static bool TonGleich(Color pc, Color tablet)
+    {
+        var grad = Math.Abs(pc.H - tablet.H) * 360;
+        return Math.Min(grad, 360 - grad) <= FarbtonGrad && pc.S >= tablet.S * SaettigungAnteil;
+    }
 
     private sealed record Aufnahme(byte[] Punkte, int Breit, int Hoch)
     {
+        public Vector3 Punkt(int x, int y)
+        {
+            var i = ((y * Breit) + x) * 3;
+            return new Vector3(Punkte[i], Punkte[i + 1], Punkte[i + 2]);
+        }
+
         public float Anders(Aufnahme b, int x, int y)
         {
             var i = ((y * Breit) + x) * 3;
@@ -65,20 +81,21 @@ public sealed partial class DrSpielprobe
         }
     }
 
-    /// <summary>Video: dieselbe Kamera auf beiden Wegen, erst ruhig, dann langsam um die Wand herum.</summary>
-    private async Task VideoGift()
+    /// <summary>Video (<c>--ablauf gift|giftnah</c>): dieselbe Kamera auf beiden Wegen, erst ruhig, dann langsam um die Wand herum.</summary>
+    private async Task VideoGift(bool nah)
     {
         _pfeil.Visible = false;
         var s = NebelSzene();
         BisNebelwand(s);
         var mitte = Giftwand(s).Aggregate(Vector2.Zero, (p, w) => p + w.Ort) / Math.Max(1, Giftwand(s).Length);
-        var ziel = s.Karte.Stand(mitte, 1);
+        // nah: die Wolke mit den meisten Wesen darin
+        var ziel = s.Karte.Stand(nah ? Giftwand(s).MaxBy(w => s.Wesen.Count(q => q.Sichtbar && q.Ort.DistanceTo(w.Ort) < w.Radius))?.Ort ?? mitte : mitte, 1);
         var kamera = new Camera3D { Fov = 40 };
         _s.AddChild(kamera);
         kamera.MakeCurrent();
         _s.Anzeige.Visible = false;
         Zeile($"SPIELPROBE Video ab Bild {Engine.GetFramesDrawn()}");
-        for (var i = 0; i < 540; i++)
+        for (var i = 0; i < (nah ? 300 : 540); i++)
         {
             if (s.WelleRufbar && s.Wesen.Count < 14)   // Nachschub, damit der Nebel bis zum Schluss zu tun hat
             {
@@ -87,7 +104,7 @@ public sealed partial class DrSpielprobe
             var t = Mathf.SmoothStep(0, 1, Mathf.Clamp((i - 120) / 380f, 0, 1));
             var hoch = Mathf.Lerp(0.788f, 0.5f, t);
             var weit = Mathf.Sqrt(1 - (hoch * hoch));
-            kamera.LookAtFromPosition(ziel + (new Vector3(Mathf.Sin(t * 0.9f) * weit, hoch, Mathf.Cos(t * 0.9f) * weit) * 22), ziel);
+            kamera.LookAtFromPosition(ziel + (new Vector3(Mathf.Sin(t * 0.9f) * weit, hoch, Mathf.Cos(t * 0.9f) * weit) * (nah ? 11 : 22)), ziel);
             await Bild();
         }
         kamera.QueueFree();
@@ -98,9 +115,9 @@ public sealed partial class DrSpielprobe
     {
         await AusStart(new DrMausHand(_s));
         var ziel = Angabe("--ziel", "");
-        var erwartet = OS.HasFeature("mobile") ? "mobile" : Angabe("--weg", "forward_plus");
-        Pruefen("Darsteller", RenderingServer.GetCurrentRenderingMethod() == erwartet, $"{RenderingServer.GetCurrentRenderingMethod()}, Volumennebel {DrNebel.Volumen}");
+        var volumen = Angabe("--weg", "mobile") == "forward_plus" && Angabe("--grafik", "niedrig") != "niedrig";
         var s = NebelSzene();
+        Pruefen("Stufe und Nebel passen zusammen", RenderingServer.GetCurrentRenderingMethod() == Angabe("--weg", "mobile") && _s.Feld!.Nebel.IstVolumen == volumen, $"{RenderingServer.GetCurrentRenderingMethod()}, Volumennebel {_s.Feld!.Nebel.IstVolumen}");
         _s.Anzeige.Visible = false;
         var kamera = new Camera3D { Fov = 40 };
         _s.AddChild(kamera);
@@ -109,12 +126,24 @@ public sealed partial class DrSpielprobe
         for (var n = 0; n < int.Parse(Angabe("--mal", "4"), CultureInfo.InvariantCulture); n++)
         {
             await Weiter(n);
-            var (deckung, erhalt) = await Messen(kamera, ziel.Length > 0 ? $"{ziel}/{n}" : "");
+            var (deckung, erhalt, ton) = await Messen(kamera, ziel.Length > 0 ? $"{ziel}/{n}" : "");
             a.Add(deckung);
             b.AddRange(erhalt);
             var nah = n % 2 == 0;
             Pruefen($"A Wand sichtbar, Zeitpunkt {n + 1}{(nah ? " nah" : " Uebersicht")}", deckung >= WandDeckung, string.Create(CultureInfo.InvariantCulture, $"{deckung:0.00}, Grenze {WandDeckung:0.00}"));
             Pruefen($"B Wesen im Nebel erkennbar, Zeitpunkt {n + 1}", erhalt.Count > 0 && erhalt.Min() >= KontrastErhalt, $"{erhalt.Count} Wesen: {string.Join(" ", erhalt.Select(e => e.ToString("0.00", CultureInfo.InvariantCulture)))}, Grenze 0.10");
+            Zeile($"SPIELPROBE Farbe des Nebels, Zeitpunkt {n + 1}: {TonText(ton)}");
+            if (_s.Feld!.Nebel.IstVolumen)
+            {
+                var koerper = _s.Feld.NebelTauschenFuerProbe(new DrNebel(s, volumen: false));
+                var tablet = (await Messen(kamera, ziel.Length > 0 ? $"{ziel}/{n}_ballen" : "")).Ton;
+                _s.Feld.NebelTauschenFuerProbe(koerper).QueueFree();
+                Pruefen($"Farbe wie am Tablet, Zeitpunkt {n + 1}", TonGleich(ton, tablet), $"{TonText(ton)} gegen {TonText(tablet)}");
+                koerper.FarbeFuerProbe = new Color(0.60f, 0.80f, 0.32f).LinearToSrgb();   // so blass war er vor der Umrechnung
+                var beige = (await Messen(kamera, ziel.Length > 0 ? $"{ziel}/{n}_beige" : "")).Ton;
+                koerper.FarbeZurueck();
+                Pruefen($"Gegenprobe Beige: Farbe ist rot, Zeitpunkt {n + 1}", !TonGleich(beige, tablet), TonText(beige));
+            }
             // Gegenprobe mit demselben Massstab: jeder Zeitpunkt, das schlechteste Wesen zaehlt
             _s.Feld!.OhneUmrissFuerProbe(true);
             verschluckt.AddRange((await Messen(kamera, "")).Erhalt);
@@ -122,7 +151,7 @@ public sealed partial class DrSpielprobe
         }
         Zeile(string.Create(CultureInfo.InvariantCulture, $"SPIELPROBE Streuung A {a.Min():0.00} bis {a.Max():0.00}, B {b.Min():0.00} bis {b.Max():0.00} ({b.Count} Wesen)"));
         _s.Feld!.Nebel.DichteFuerProbe = 0.05f;
-        var licht = await Messen(kamera, "");
+        var licht = await Messen(kamera, ziel.Length > 0 ? $"{ziel}/licht" : "");
         Pruefen("Gegenprobe zu lichter Nebel: A ist rot", licht.Deckung < WandDeckung, licht.Deckung.ToString("0.00", CultureInfo.InvariantCulture));
         _s.Feld.Nebel.DichteFuerProbe = 1;
         Pruefen("Gegenprobe ohne Umriss: B ist rot", verschluckt.Count > 0 && verschluckt.Min() < KontrastErhalt, string.Join(" ", verschluckt.Select(e => e.ToString("0.00", CultureInfo.InvariantCulture))));
@@ -145,7 +174,7 @@ public sealed partial class DrSpielprobe
         DrWolke[] Wand() => Giftwand(s);
         IEnumerable<DrWesen> ImNebel() => ImGiftnebel(s);
 
-        async Task<(float Deckung, List<float> Erhalt)> Messen(Camera3D k, string datei)
+        async Task<(float Deckung, List<float> Erhalt, Color Ton)> Messen(Camera3D k, string datei)
         {
             async Task<Aufnahme> Bildaufnahme(bool wesen, bool nebel)
             {
@@ -172,6 +201,7 @@ public sealed partial class DrSpielprobe
             float JeMeter(Vector3 p) => ko.Hoch / 2f / Mathf.Tan(Mathf.DegToRad(k.Fov / 2)) / k.GlobalPosition.DistanceTo(p);
             var gesehen = new HashSet<int>();
             var gedeckt = 0;
+            var ton = Vector3.Zero;
             foreach (var w in Wand())
             {
                 var p = s.Karte.Stand(w.Ort, 1.5f);
@@ -180,6 +210,7 @@ public sealed partial class DrSpielprobe
                     if (gesehen.Add((y * ko.Breit) + x) && no.Anders(ko, x, y) > WandStufe)
                     {
                         gedeckt++;
+                        ton += no.Punkt(x, y);
                     }
                 }
             }
@@ -201,7 +232,7 @@ public sealed partial class DrSpielprobe
                     erhalt.Add(mit / ohneNebel);
                 }
             }
-            return (gedeckt / (float)Math.Max(1, gesehen.Count), erhalt);
+            return (gedeckt / (float)Math.Max(1, gesehen.Count), erhalt, new Color(ton.X, ton.Y, ton.Z) / (255f * Math.Max(1, gedeckt)));
         }
     }
 

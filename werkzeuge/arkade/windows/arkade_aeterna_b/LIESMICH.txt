@@ -23,6 +23,8 @@ Starten
 2. Im entpackten Ordner "Spiel starten.bat" doppelklicken.
 3. Warnt Windows vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
    Das Programm ist nur ein Test und hat deshalb keine Signatur.
+4. Für einen stärkeren PC: "Hohe Grafik.bat" startet dasselbe Spiel mit der höheren Grafikstufe (echter Giftnebel, Leuchten).
+   "Spiel starten.bat" nimmt die niedrige Stufe, die auch auf dem Tablet läuft.
 
 Steuerung
                            Maus und Tastatur                 Controller

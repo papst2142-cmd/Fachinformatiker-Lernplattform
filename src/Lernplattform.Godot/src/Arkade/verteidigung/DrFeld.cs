@@ -16,7 +16,7 @@ public sealed partial class DrFeld : Node3D
     private readonly DrWesenNetz[] _wesen;
     private readonly DrDrache _drache;
     private readonly DrGeschosse _geschosse;
-    private readonly DrNebel _nebel;
+    private DrNebel _nebel;
     private float _hoch;
     private float _landenIn;
     private float _blick;
@@ -32,7 +32,7 @@ public sealed partial class DrFeld : Node3D
             AddChild(w);
         }
         AddChild(_drache = new DrDrache(drache));
-        AddChild(_nebel = new DrNebel(sim));
+        AddChild(_nebel = new DrNebel(sim, DrNebel.Volumen(grafik)));
         _geschosse = new DrGeschosse(sim, this, grafik);
         AddChild(_geschosse);
         _blick = Winkel(sim.DracheBlick);
@@ -51,6 +51,15 @@ public sealed partial class DrFeld : Node3D
         }
         _nebel.Visible = nebel ?? true;
         _drache.Visible = _geschosse.Visible = wesen is null;
+    }
+
+    /// <summary>Farbprobe: die Ballen des Tablets an derselben Stelle statt des Volumennebels; gibt den bisherigen Nebel zurueck.</summary>
+    public DrNebel NebelTauschenFuerProbe(DrNebel neu)
+    {
+        var alt = _nebel;
+        RemoveChild(alt);
+        AddChild(_nebel = neu);
+        return alt;
     }
 
     /// <summary>Gegenprobe: die Wesen zeichnen sich wie jedes andere Ding, der Nebel verschluckt sie.</summary>

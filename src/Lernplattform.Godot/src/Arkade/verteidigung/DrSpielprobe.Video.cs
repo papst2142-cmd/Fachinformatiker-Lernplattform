@@ -51,7 +51,8 @@ public sealed partial class DrSpielprobe
                 await VideoFlug(hand);
                 break;
             case "gift":
-                await VideoGift();
+            case "giftnah":
+                await VideoGift(Angabe("--ablauf", "") == "giftnah");
                 break;
             default:
                 await VideoRundum();

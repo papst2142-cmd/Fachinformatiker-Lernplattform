@@ -3,8 +3,8 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Alle Giftwolken (Weisungen AE-14, AE-19, AE-65). Am PC zeichnet Godot mit Forward+: dort ist jede Wolke ein Nebelkoerper (<c>FogVolume</c>).
-/// An Handy und Tablet gibt es den nicht, dort sind es weiche Ballen in einem MultiMesh. Es entscheidet der laufende Darsteller, nie eine Einstellung.
+/// Alle Giftwolken (Weisungen AE-14, AE-19, AE-65). In der Grundstellung (niedrig, passend fuer das Lenovo) sind es weiche Ballen in einem
+/// MultiMesh. In der hoeheren Stufe mit Forward+ ist jede Wolke ein Nebelkoerper (<c>FogVolume</c>); gewaehlt wird beim Start, nie von selbst.
 /// Alles laeuft in Spielzeit und kommt aus dem Spielstand: in der Pause steht der Nebel.
 /// </summary>
 public sealed partial class DrNebel : Node3D
@@ -13,6 +13,7 @@ public sealed partial class DrNebel : Node3D
     public const int Hoechstens = 24;
     private const int BallenBund = 30, BallenAllein = 22, Zahlen = 20;   // Zahlen je Ballen: 12 Lage, 4 Farbe, 4 Angaben
 
+    /// <summary>Eine Farbe fuer beide Wege, wie auf dem Bildschirm (sRGB).</summary>
     private static readonly Color Farbe = new(0.62f, 0.78f, 0.24f);
     private static readonly Color Dunkel = new(0.26f, 0.42f, 0.12f);
 
@@ -23,10 +24,12 @@ public sealed partial class DrNebel : Node3D
     private readonly float[] _puffer = [];
     private readonly List<(float Tiefe, Vector3 Ort, float Gross, float Los, Color Farbe)> _liste = [];
 
-    public DrNebel(DrSim sim)
+    /// <param name="sim">Der Spielstand.</param>
+    /// <param name="volumen">Nebelkoerper statt Ballen, siehe <see cref="Volumen"/>; die Farbprobe zeigt beide an derselben Stelle.</param>
+    public DrNebel(DrSim sim, bool volumen)
     {
         _sim = sim;
-        if (Volumen)
+        if (volumen)
         {
             // sofort gerechnet: NoiseTexture3D braucht einige Bilder und waere bei der ersten Wolke leer
             using var rausch = new FastNoiseLite { Seed = 7, Frequency = 0.09f, FractalOctaves = 3 };
@@ -43,8 +46,11 @@ public sealed partial class DrNebel : Node3D
         AddChild(DrGeschosse.Knoten(_ballen, stoff, sim));
     }
 
-    /// <summary>Kann der laufende Darsteller Volumennebel? Nur Forward+ kann es.</summary>
-    public static bool Volumen => RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
+    /// <summary>Volumennebel gehoert zur gewaehlten hoeheren Grafikstufe (Weisung AE-66a) und braucht Forward+; sonst sind es Ballen.</summary>
+    public static bool Volumen(ArkadeGrafik grafik) => grafik != ArkadeGrafik.Niedrig && RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
+
+    /// <summary>Zeichnet dieser Nebel mit Nebelkoerpern?</summary>
+    public bool IstVolumen => _ballen is null;
 
     /// <summary>x, z, Radius und Staerke (0 bis 1) der Wolken im letzten Bild; die ersten <see cref="Zahl"/> gelten.</summary>
     public Vector4[] Orte { get; } = new Vector4[Hoechstens];
@@ -54,10 +60,15 @@ public sealed partial class DrNebel : Node3D
     /// <summary>Gegenprobe: Anteil der Dichte, 1 = wie im Spiel.</summary>
     public float DichteFuerProbe { get; set; } = 1;
 
+    /// <summary>Farbe der hellen Schwaden; die Gegenprobe setzt hier das alte Beige.</summary>
+    public Color FarbeFuerProbe { get; set; } = Farbe;
+
+    public void FarbeZurueck() => FarbeFuerProbe = Farbe;
+
     /// <summary>Nur die Nebelkoerper geben Nebel, die Welt bleibt klar. Ohne Forward+ laesst Godot diese Angaben liegen.</summary>
     public static void Einrichten(Godot.Environment e, ArkadeGrafik grafik)
     {
-        if (!Volumen)
+        if (!Volumen(grafik))
         {
             return;
         }
@@ -69,7 +80,7 @@ public sealed partial class DrNebel : Node3D
         e.VolumetricFogAnisotropy = 0.4f;
         e.VolumetricFogGIInject = 0;
         e.VolumetricFogTemporalReprojectionEnabled = false;   // sonst zoege der Nebel beim Schwenken der Kamera nach
-        var (breit, tief) = grafik switch { ArkadeGrafik.Niedrig => (64, 64), ArkadeGrafik.Mittel => (128, 96), _ => (192, 128) };
+        var (breit, tief) = grafik switch { ArkadeGrafik.Mittel => (128, 96), _ => (192, 128) };
         RenderingServer.EnvironmentSetVolumetricFogVolumeSize(breit, tief);
     }
 
@@ -134,10 +145,13 @@ public sealed partial class DrNebel : Node3D
         var breit = w.Radius * 2.45f;   // der Rand laeuft weich aus, sichtbar bleibt etwa der Umkreis der Wirkung
         k.Koerper.Size = new Vector3(breit, hoch + 2.6f, breit);
         k.Koerper.Position = _sim.Karte.Stand(w.Ort, (hoch / 2) + 0.6f);
+        k.Stoff.SetShaderParameter("farbe", FarbeFuerProbe);
+        k.Stoff.SetShaderParameter("dunkel", FarbeFuerProbe == Farbe ? Farbe.Lerp(Dunkel, 0.6f) : FarbeFuerProbe);
         k.Stoff.SetShaderParameter("boden", _sim.Karte.Hoehe(w.Ort));
         k.Stoff.SetShaderParameter("hoehe", hoch);
         k.Stoff.SetShaderParameter("luecken", w.Bund ? 1 : 0);
-        k.Stoff.SetShaderParameter("dichte", (w.Bund ? 16 : 5) * DichteFuerProbe);
+        k.Stoff.SetShaderParameter("dichte", w.Bund ? 16 : 5);
+        k.Stoff.SetShaderParameter("anteil", DichteFuerProbe);
         k.Stoff.SetShaderParameter("staerke", Staerke(w, _sim.Zeit));
         k.Stoff.SetShaderParameter("zeit", _sim.Zeit);
     }

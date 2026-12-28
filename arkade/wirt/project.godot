@@ -32,8 +32,8 @@ pointing/emulate_touch_from_mouse=false
 
 [rendering]
 
-; Weisung AE-65: am PC Forward+ (Volumennebel), an Handy und Tablet Mobile; Godot waehlt nach Plattform
-renderer/rendering_method="forward_plus"
+; Weisung AE-66a: Grundstellung ueberall Mobile (passend fuer das Lenovo). Die hohe Stufe waehlt der Start: --rendering-method forward_plus -- --grafik hoch
+renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
 textures/default_filters/anisotropic_filtering_level=2
