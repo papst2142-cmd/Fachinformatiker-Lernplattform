@@ -153,6 +153,10 @@ public sealed partial class Neustart
         {
             Callable.From(() => Steckprobe(Wert("--steckprobe") is { } s && !s.StartsWith("--", StringComparison.Ordinal) ? s : "", Wert("--laeufe") ?? "")).CallDeferred();
         }
+        if (a.Contains("--dunkelprobe"))
+        {
+            Callable.From(() => Dunkelprobe(Wert("--dunkelprobe") is { } s && !s.StartsWith("--", StringComparison.Ordinal) ? s : "", Wert("--bogen") ?? "")).CallDeferred();
+        }
         if (a.Contains("--nullprobe"))
         {
             Callable.From(NullProbe).CallDeferred();

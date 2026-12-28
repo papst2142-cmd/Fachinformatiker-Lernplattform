@@ -97,7 +97,7 @@ internal sealed partial class Station
     {
         var o = OrtBei(x);
         (_ton, var lampen) = Stimmung(o.Art);
-        _lampe = lampen > 0 ? o.Boden + lampen : Netzsammler.OhneLampe;
+        _lampe = lampen > 0 ? o.Boden + lampen : Aussen(o.Art) || o.Art == "kran" ? Netzsammler.ImFreien : Netzsammler.OhneLampe;
         _grund = o.Boden;
         _klar = o.Art switch { "nebel" => 0.12f, "tank" or "kuppel" => 0.72f, "glashaus" => 0.8f, _ => 1 };
         return o;
@@ -125,7 +125,7 @@ internal sealed partial class Station
             for (var y = 1; y <= 4; y++)
             {
                 // nach unten hin dunkler: der Schnitt durch den Boden tritt zurueck
-                Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breit / 4, ton: _ton.Darkened(0.18f * y));
+                Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breit / 4, ton: _ton.Darkened(0.12f * y));
             }
             if (o.Art != "kran")
             {

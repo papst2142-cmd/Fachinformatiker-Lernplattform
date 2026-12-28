@@ -16,6 +16,9 @@ internal sealed class Netzsammler
     /// <summary>UV2.y traegt die Hoehe der Lampenreihe des Ortes (Shader <c>station</c>); so tief unten heisst: keine.</summary>
     public const float OhneLampe = -1000;
 
+    /// <summary>Statt der Hoehe der Lampen: dieser Ort liegt im Freien, die Sonne scheint darauf, mit und ohne Strom.</summary>
+    public const float ImFreien = -2000;
+
     /// <summary>Alles, was jetzt dazukommt, wird Vordergrund (<see cref="Station.Vorn"/>), ausser es leuchtet.</summary>
     public bool Vorn;
 
