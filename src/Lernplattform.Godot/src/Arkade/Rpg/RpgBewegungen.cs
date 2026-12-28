@@ -87,7 +87,7 @@ public sealed class RpgBewegungen : IDisposable
         Quaternion Ruhe(string k) => sk.GetBoneRest(sk.FindBone(k)).Basis.GetRotationQuaternion();
         int Spur(string k) => a.FindTrack(SkelettName + ":" + k, Animation.TrackType.Rotation3D);
         var (becken, unten, oben) = (Spur("pelvis"), Spur("spine_01"), Spur("spine_02"));
-        Quaternion Bei(int spur, string k, double t) => spur < 0 ? Ruhe(k) : a.RotationTrackInterpolate(spur, t);
+        Quaternion Bei(int spur, string k, double t) => spur < 0 ? Ruhe(k) : a.RotationTrackInterpolate(spur, t).Normalized();
         var gerade = (Ruhe("pelvis") * Ruhe("spine_01")).Inverse();
         var werte = new List<(double Zeit, Quaternion Drehung)>();
         for (var i = 0; i <= 30; i++)

@@ -206,8 +206,9 @@ public sealed partial class WachtHeld : Node3D
     /// <summary>Drehung der linken Schulter im Raum des Skeletts, wenn er mit der Laterne steht (Idle_Lantern).</summary>
     private Quaternion _laternenschulter;
 
-    private Quaternion Drehung(Animation a, int knochen, double zeit) =>
-        a.FindTrack(RpgBewegungen.SkelettName + ":" + _skelett.GetBoneName(knochen), Animation.TrackType.Rotation3D) is >= 0 and var spur ? a.RotationTrackInterpolate(spur, zeit) : _skelett.GetBoneRest(knochen).Basis.GetRotationQuaternion();
+    // die Spuren der Datei sind auf wenige Bit gerundet: was Godot daraus liefert, hat nicht genau die Laenge 1, und damit rechnet es selbst nicht weiter
+    private Quaternion Drehung(Animation a, int knochen, double zeit) => (
+        a.FindTrack(RpgBewegungen.SkelettName + ":" + _skelett.GetBoneName(knochen), Animation.TrackType.Rotation3D) is >= 0 and var spur ? a.RotationTrackInterpolate(spur, zeit) : _skelett.GetBoneRest(knochen).Basis.GetRotationQuaternion()).Normalized();
 
     /// <summary>Drehung alles dessen, woran <paramref name="arm"/> haengt, im Raum des Skeletts.</summary>
     private Quaternion Schulter(string bewegung, int arm, double zeit)
@@ -876,7 +877,7 @@ public sealed partial class WachtAschling : Node3D
                 if (a.TrackGetType(i) != Animation.TrackType.Rotation3D || !dreh.TryGetValue(a.TrackGetPath(i).ToString().Split(':')[^1], out var d)) { continue; }
                 for (var k = 0; k < a.TrackGetKeyCount(i); k++)
                 {
-                    var lage = (Quaternion)a.TrackGetKeyValue(i, k);
+                    var lage = ((Quaternion)a.TrackGetKeyValue(i, k)).Normalized();
                     a.TrackSetKeyValue(i, k, (Quaternion.Identity.Slerp(d.Q, Haengt(d.Eltern, lage, d.Unterarm)) * lage).Normalized());
                 }
             }
