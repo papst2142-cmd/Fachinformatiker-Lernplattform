@@ -65,9 +65,10 @@ public sealed partial class Neustart
     private const float SturmHoch = 26;
 
     /// <summary>So lange (in m Weg) sieht man einen Meteor kommen; er faellt schraeg von rechts.</summary>
-    private const float MeteorWeg = 17;
+    private const float MeteorWeg = 26;
 
-    private static readonly Vector3 MeteorVon = new Vector3(0.5f, 1, 0).Normalized();
+    /// <summary>Er kommt aus der Tiefe und ist erst beim Einschlag auf dem Weg: vorher trifft er nicht, also fliegt er auch nicht durch die Figur.</summary>
+    private static readonly Vector3 MeteorVon = new Vector3(0.5f, 1, -1.7f).Normalized();
 
     private static Vector3 MeteorOrt(Meteor m, float naht) => new Vector3(m.X, m.Y + 0.5f, 0) + (MeteorVon * MeteorWeg * (1 - naht));
 

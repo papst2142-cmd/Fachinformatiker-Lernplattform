@@ -483,7 +483,8 @@ public sealed partial class Neustart
             for (var reiter = 0; reiter < 6; reiter++)
             {
                 await Grund(voll, reiter == 5 ? finale : "1-2", true);
-                foreach (var w in new[] { Womit.Maus, Womit.Enter, Womit.Steuerkreuz, Womit.Stick, Womit.Finger })
+                // im Video zuerst das Halten, das behoben wurde
+                foreach (var w in sichtbar ? new[] { Womit.Enter, Womit.Stick, Womit.Finger } : [Womit.Maus, Womit.Enter, Womit.Steuerkreuz, Womit.Stick, Womit.Finger])
                 {
                     if (reiter == 5)
                     {

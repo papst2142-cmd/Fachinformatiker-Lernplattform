@@ -89,7 +89,9 @@ internal static partial class Formen
         return st.Commit();
     }
 
-    /// <summary>Gesteinsbrocken mit gluehenden Kanten unten links (dorthin faellt er), Halbmesser etwa 0,8 m.</summary>
+    public const float MeteoritHalb = 0.8f;
+
+    /// <summary>Gesteinsbrocken mit gluehenden Kanten unten links (dorthin faellt er), Halbmesser etwa <see cref="MeteoritHalb"/>.</summary>
     public static ArrayMesh Meteorit()
     {
         var st = Neu();
@@ -99,7 +101,7 @@ internal static partial class Formen
             i %= n;
             var (a, b) = (i * Mathf.Tau / n, (j * Mathf.Pi / k) - (Mathf.Pi / 2));
             var w = j is 0 or k ? 0.5f : MathF.Abs(MathF.Sin((i * 17.1f) + (j * 9.7f)) * 43.7f) % 1;
-            return new Vector3(MathF.Cos(a) * MathF.Cos(b), MathF.Sin(b), MathF.Sin(a) * MathF.Cos(b)) * 0.8f * (0.78f + (0.34f * w));
+            return new Vector3(MathF.Cos(a) * MathF.Cos(b), MathF.Sin(b), MathF.Sin(a) * MathF.Cos(b)) * MeteoritHalb * (0.78f + (0.34f * w));
         }
         void Dreieck(Vector3 a, Vector3 b, Vector3 c)
         {

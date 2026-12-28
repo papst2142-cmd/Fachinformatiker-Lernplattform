@@ -13,7 +13,7 @@ public sealed partial class Neustart
 
     /// <summary>Jede Stelle (Felder von 12,5 cm), an der ein Teil der Figur in einem der gespeicherten Laeufe des Levels war; die Fuesse zaehlen erst ab 15 cm Hoehe.</summary>
     /// <param name="vorn">Der Vordergrund in Stuecken von 1 m (<see cref="VornPunkte"/>): kein Punkt davon darf von der Kamera aus vor der Figur stehen.</param>
-    private HashSet<(int, int)> Gewesen(Level l, string kennung, string laeufe, Station station, Dictionary<int, List<Vector3>> vorn, SortedDictionary<int, int> verdeckt)
+    private HashSet<(int, int)> Gewesen(Level l, string kennung, string laeufe, Station station, Dictionary<int, List<Vector3>> vorn, SortedDictionary<int, int> verdeckt, SortedSet<float> meteore)
     {
         var war = new HashSet<(int, int)>();
         foreach (var datei in laeufe.Length == 0 ? [] : Directory.GetFiles(laeufe, kennung + "_*.txt"))
@@ -39,6 +39,14 @@ public sealed partial class Neustart
                         {
                             verdeckt[m] = verdeckt.GetValueOrDefault(m) + 1;
                         }
+                    }
+                }
+                foreach (var m in l.Meteore)
+                {
+                    if (m.Naht(lauf.Zeit) is > 0 and var naht && MeteorOrt(m, naht) is var stein
+                        && (stein - new Vector3(lauf.X, Math.Clamp(stein.Y, lauf.Y, lauf.Y + lauf.Hoehe), 0)).Length() < Formen.MeteoritHalb + Lauf.Halb)
+                    {
+                        meteore.Add(m.X);
                     }
                 }
                 for (var x = -Lauf.Halb; x <= Lauf.Halb + 0.01f; x += 0.1f)
@@ -102,7 +110,13 @@ public sealed partial class Neustart
                 .Concat(l.Knoepfe.Select(d => new Rect2(d.X - 1, d.Y - 0.8f, 2, 1.6f))).ToList();
             // wo jemand hinkommt: mit gespeicherten Laeufen genau dort, wo die Figur in ihnen war, sonst bis Sprunghoehe ueber allem, worauf man steht
             var (vorn, verdeckt) = (VornPunkte(station), new SortedDictionary<int, int>());
-            var war = Gewesen(l, k, laeufe, station, vorn, verdeckt);
+            var meteore = new SortedSet<float>();
+            var war = Gewesen(l, k, laeufe, station, vorn, verdeckt, meteore);
+            foreach (var x in meteore)
+            {
+                funde++;
+                GD.Print(FormattableString.Invariant($"STECKPROBE FEHLER {k}: der Meteor bei x {x} fliegt durch die Figur"));
+            }
             foreach (var (m, n) in verdeckt)
             {
                 funde++;
