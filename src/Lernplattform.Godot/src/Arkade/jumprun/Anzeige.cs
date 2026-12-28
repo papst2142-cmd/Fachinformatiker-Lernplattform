@@ -45,7 +45,7 @@ internal sealed partial class Anzeige : CanvasLayer
     public delegate void HaltenGeaendertEventHandler(bool halten);
 
     private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 1);
-    private readonly StyleBoxFlat _grund = new() { BgColor = new(0.03f, 0.06f, 0.13f, 0.72f) };
+    private static readonly Color Leistengrund = new(0.03f, 0.06f, 0.13f, 0.72f);
     private readonly bool _touch;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly Zeichnung _bild = null!;
@@ -109,7 +109,6 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         (_touch, _geraet) = (touch, geraet);
         Layer = 5;
-        _grund.SetCornerRadiusAll(10);
         if (touch)
         {
             AddChild(_sticks = new ArkadeTouchSticks(geraet));
@@ -119,12 +118,21 @@ internal sealed partial class Anzeige : CanvasLayer
         AddChild(_knoepfe = new ArkadeTouchKnoepfe(Knoepfe));
         _titel = Schrift(HorizontalAlignment.Center);
         _spruchTafel = Tafelrahmen();
+        // ihren Grund malt die Zeichnung zusammen mit Leiste und Herzen in einem Zug (ARK-110)
+        var ohne = new StyleBoxEmpty();
+        ohne.SetContentMarginAll(TafelRand);
+        _spruchTafel.AddThemeStyleboxOverride("panel", ohne);
         var zeilen = new VBoxContainer();
         _spruchTafel.AddChild(zeilen);
         _wer = new Label();
         _spruch = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         zeilen.AddChild(_wer);
         zeilen.AddChild(_spruch);
+        // ein Schriftbild fuer alles, was im Spiel als Schrift ueber dem Bild steht: zusammen ein Aufruf
+        foreach (var l in new[] { _titel, _wer, _spruch })
+        {
+            l.AddThemeFontOverride("font", ArkadeFlaeche.Schrift(ThemeDB.FallbackFont));
+        }
 
         _tafel = Tafelrahmen();
         _tafel.Visible = false;
@@ -959,6 +967,9 @@ internal sealed partial class Anzeige : CanvasLayer
         /// <summary>Welche Worte das letzte Bild enthielt.</summary>
         public List<string> Geschrieben { get; } = [];
 
+        private readonly ArkadeFlaeche _f = new();
+
+        /// <summary>Alle Formen (auch der Grund der Sprechblase) sind ein Zeichenaufruf, alle Schrift ein zweiter (Weisung ARK-110).</summary>
         public override void _Draw()
         {
             Geschrieben.Clear();
@@ -967,7 +978,8 @@ internal sealed partial class Anzeige : CanvasLayer
                 return;
             }
             var m = Haupt._mass;
-            var schrift = GetThemeDefaultFont();
+            var schrift = ArkadeFlaeche.Schrift(GetThemeDefaultFont());
+            _f.Anfang();
             if (Haupt._welche is Welche.Titel or Welche.Auswahl or Welche.Bilder)
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
@@ -983,10 +995,14 @@ internal sealed partial class Anzeige : CanvasLayer
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
             if (Haupt._titel.Visible)
             {
-                DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
+                _f.Tafel(new((Size.X - titel) / 2, 10 * m, titel, 48 * m), 10, Leistengrund);
             }
             Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
-            DrawStyleBox(Haupt._grund, Haupt.Leiste);
+            _f.Tafel(Haupt.Leiste, 10, Leistengrund);
+            if (Haupt._spruchTafel.Visible)
+            {
+                _f.Tafel(Haupt._spruchTafel.GetRect(), 12, Tafelgrund, Tuerkis, 2);
+            }
             if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo && new Rect2(default, Size).HasPoint(wo))
             {
                 // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus, nur kurz: er zeigt hin und zieht keinen Strich durchs Bild
@@ -996,12 +1012,12 @@ internal sealed partial class Anzeige : CanvasLayer
                 if (wo.Y > bis.Y + (4 * m) || wo.Y < von.Y - (4 * m))
                 {
                     var y0 = wo.Y > bis.Y ? bis.Y - 2 : von.Y + 2;
-                    DrawColoredPolygon([new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0), Spitze(mitte.X, y0)], Tuerkis);
+                    _f.Vieleck(Spitze(mitte.X, y0), [new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0)], Tuerkis);
                 }
                 else if (wo.X > bis.X + (4 * m) || wo.X < von.X - (4 * m))
                 {
                     var x0 = wo.X > bis.X ? bis.X - 2 : von.X + 2;
-                    DrawColoredPolygon([new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m)), Spitze(x0, mitte.Y)], Tuerkis);
+                    _f.Vieleck(Spitze(x0, mitte.Y), [new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m))], Tuerkis);
                 }
             }
             for (var i = 0; i < l.HerzenMax; i++)
@@ -1009,8 +1025,8 @@ internal sealed partial class Anzeige : CanvasLayer
                 Herz(new((44 + (i * 36)) * m, 38 * m), 15 * m, i < l.Herzen ? new("ff5a5f") : new(1, 1, 1, 0.22f));
             }
             var x = (62 + (l.HerzenMax * 36)) * m;
-            DrawRect(new(x, 24 * m, 13 * m, 28 * m), new("ffb300"));
-            DrawRect(new(x + (3 * m), 19 * m, 7 * m, 5 * m), new("e6ebf2"));
+            _f.Rechteck(new(x, 24 * m, 13 * m, 28 * m), new("ffb300"));
+            _f.Rechteck(new(x + (3 * m), 19 * m, 7 * m, 5 * m), new("e6ebf2"));
             Text(schrift, new(x + (24 * m), 48 * m), l.AnzahlZellen.ToString(System.Globalization.CultureInfo.InvariantCulture), 28);
             var y = 84 * m;
             if (l.PingDa)
@@ -1020,8 +1036,8 @@ internal sealed partial class Anzeige : CanvasLayer
                 {
                     var c = new Vector2((98 + (i * 28)) * m, y);
                     Vector2[] raute = [c + new Vector2(0, -12 * m), c + new Vector2(11 * m, 0), c + new Vector2(0, 12 * m), c + new Vector2(-11 * m, 0)];
-                    DrawColoredPolygon(raute, l.PingLadung >= i + 1 ? Tuerkis : new(0, 0, 0, 0.45f));
-                    DrawPolyline([.. raute, raute[0]], l.PingGestoert ? new("ff3a2a") : l.PingLadung >= i + 1 ? Tuerkis : new(1, 1, 1, 0.6f), 2 * m, true);
+                    _f.Vieleck(c, raute, l.PingLadung >= i + 1 ? Tuerkis : new(0, 0, 0, 0.45f));
+                    _f.Umriss(c, raute, 2 * m, l.PingGestoert ? new("ff3a2a") : l.PingLadung >= i + 1 ? Tuerkis : new(1, 1, 1, 0.6f));
                 }
                 if (l.PingGestoert)
                 {
@@ -1033,6 +1049,7 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 Text(schrift, new(30 * m, y + (8 * m)), waffe, 20, Ruht ? new("9aa3b5") : null);
             }
+            _f.Fertig(this);
             if (Haupt._tafel.Visible)
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
@@ -1043,8 +1060,7 @@ internal sealed partial class Anzeige : CanvasLayer
         {
             Geschrieben.Add(text);
             var g = Haupt.Groesse(groesse);
-            DrawStringOutline(f, ort, text, HorizontalAlignment.Left, -1, g, 6, new(0, 0, 0, 0.75f));
-            DrawString(f, ort, text, HorizontalAlignment.Left, -1, g, farbe);
+            _f.Text(f, ort, text, g, farbe ?? Colors.White, umriss: 6, umrissFarbe: new(0, 0, 0, 0.75f));
         }
 
         private void Herz(Vector2 c, float r, Color f)
@@ -1056,7 +1072,7 @@ internal sealed partial class Anzeige : CanvasLayer
                 var s = MathF.Sin(t);
                 p[i] = c + (new Vector2(16 * s * s * s, -((13 * MathF.Cos(t)) - (5 * MathF.Cos(2 * t)) - (2 * MathF.Cos(3 * t)) - MathF.Cos(4 * t))) * r / 16);
             }
-            DrawColoredPolygon(p, f);
+            _f.Vieleck(c, p, f);
         }
     }
 }

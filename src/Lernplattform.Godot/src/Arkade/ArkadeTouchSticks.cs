@@ -160,19 +160,66 @@ public sealed partial class ArkadeTouchSticks : Control
         (s.Position, s.Size) = (flaeche.Position, flaeche.Size);
         (s.JoystickSize, s.TipSize) = (gross, gross * 0.45f);
         Los(s);
-        foreach (var (name, farbe, rand, breit) in new[]
+        foreach (var (name, stil) in Bilder(gross))
         {
-            ("normal_joystick", new Color(0.08f, 0.1f, 0.16f, 0.4f), new Color(1, 1, 1, 0.6f), gross),
-            ("pressed_joystick", new Color(0.08f, 0.1f, 0.16f, 0.55f), new Color("2fd6c8"), gross),
-            ("normal_tip", new Color(1, 1, 1, 0.45f), new Color(1, 1, 1, 0.8f), gross * 0.45f),
-            ("pressed_tip", new Color("2fd6c8") with { A = 0.75f }, new Color(1, 1, 1, 0.9f), gross * 0.45f),
-        })
-        {
-            var stil = new StyleBoxFlat { BgColor = farbe, BorderColor = rand, CornerDetail = 16 };
-            stil.SetCornerRadiusAll((int)(breit / 2));
-            stil.SetBorderWidthAll(Math.Max(1, (int)(gross * 0.016f)));
             s.AddThemeStyleboxOverride(name, stil);
         }
+    }
+
+    private float _bilderGross;
+    private readonly Dictionary<string, StyleBoxTexture> _bilder = [];
+
+    /// <summary>
+    /// Kreis und Griff beider Sticks, in Ruhe und gefasst, liegen als Punktbilder in EINER Textur, genau in der Groesse, in der sie zu sehen sind. Godot malt
+    /// beide Sticks dann mit einem Zeichenaufruf; vier <c>StyleBoxFlat</c> waren vier (Weisung ARK-110).
+    /// </summary>
+    private Dictionary<string, StyleBoxTexture> Bilder(float gross)
+    {
+        if (_bilderGross == gross)
+        {
+            return _bilder;
+        }
+        _bilderGross = gross;
+        _bilder.Clear();
+        (string Name, Color Farbe, Color Rand, float Breit)[] teile =
+        [
+            ("normal_joystick", new(0.08f, 0.1f, 0.16f, 0.4f), new(1, 1, 1, 0.6f), gross),
+            ("pressed_joystick", new(0.08f, 0.1f, 0.16f, 0.55f), new("2fd6c8"), gross),
+            ("normal_tip", new(1, 1, 1, 0.45f), new(1, 1, 1, 0.8f), gross * 0.45f),
+            ("pressed_tip", new Color("2fd6c8") with { A = 0.75f }, new(1, 1, 1, 0.9f), gross * 0.45f),
+        ];
+        var strich = Math.Max(1, (int)(gross * 0.016f));
+        // rundum Luft, damit die weiche Kante ganz im Bild liegt und kein Nachbar hineinragt
+        const int Luft = 3;
+        var kachel = (int)MathF.Ceiling(gross) + (2 * Luft);
+        var (weit, hoch) = (kachel * 2, kachel * 2);
+        var daten = new byte[weit * hoch * 4];
+        for (var nr = 0; nr < teile.Length; nr++)
+        {
+            var (name, farbe, rand, breit) = teile[nr];
+            var (x0, y0) = (nr % 2 * kachel, nr / 2 * kachel);
+            var (mitte, r) = (kachel / 2f, breit / 2);
+            for (var y = 0; y < kachel; y++)
+            {
+                for (var x = 0; x < kachel; x++)
+                {
+                    var d = new Vector2(x + 0.5f - mitte, y + 0.5f - mitte).Length();
+                    var c = farbe.Lerp(rand, Math.Clamp(d - (r - strich) + 0.5f, 0, 1));
+                    c.A *= Math.Clamp(r - d + 0.5f, 0, 1);
+                    var i = (((y0 + y) * weit) + x0 + x) * 4;
+                    (daten[i], daten[i + 1], daten[i + 2], daten[i + 3]) = ((byte)c.R8, (byte)c.G8, (byte)c.B8, (byte)c.A8);
+                }
+            }
+        }
+        var bild = ImageTexture.CreateFromImage(Image.CreateFromData(weit, hoch, false, Image.Format.Rgba8, daten));
+        for (var nr = 0; nr < teile.Length; nr++)
+        {
+            var halb = (teile[nr].Breit / 2) + 1;
+            var stil = new StyleBoxTexture { Texture = bild, RegionRect = new((nr % 2 * kachel) + (kachel / 2f) - halb, (nr / 2 * kachel) + (kachel / 2f) - halb, 2 * halb, 2 * halb) };
+            stil.SetExpandMarginAll(1);
+            _bilder[teile[nr].Name] = stil;
+        }
+        return _bilder;
     }
 
     private VirtualJoystick Stick(string links, string rechts, string hoch, string runter)

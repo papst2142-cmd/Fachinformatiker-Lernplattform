@@ -583,6 +583,7 @@ public sealed partial class Neustart
             {
                 (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(welt + anzeige, _aufrufe));
                 GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {welt + anzeige} (Welt {welt}, Anzeige {anzeige}) (hoechstens {_dreiecke} / {_aufrufe})");
+                GD.Print($"  Welt: {Sichtbares(v)}");
             }
         }
         if (_bilder.Length > 0 && _bildZeiten.Count > 0)
@@ -602,6 +603,18 @@ public sealed partial class Neustart
             GetViewport().GetTexture().GetImage().SavePng($"{_bilder}/{_bildNr++:00}.png");
             GD.Print($"BILD {_bildNr - 1} bei {s} s, x {_lauf.X:0.0}, Herzen {_lauf.Herzen}, Ping {_lauf.PingLadung:0.0}");
         }
+    }
+
+    /// <summary>Welche Netze die Aufrufe der Welt ausmachen: Name, bei mehreren Farbflaechen deren Zahl (jede ist ein Aufruf); fuer <c>--messen</c>.</summary>
+    private static string Sichtbares(Viewport v)
+    {
+        var rand = v.GetCamera3D().GetFrustum();
+        // GetAabb eines Stapels rechnet CustomAabb nicht ein, eine leere gilt als ueberall
+        bool ImBild(GeometryInstance3D g) => g.CustomAabb.Size != Vector3.Zero || !rand.Any(e => Enumerable.Range(0, 8).All(i => e.DistanceTo(g.GlobalTransform * g.GetAabb().GetEndpoint(i)) > 0));
+        return string.Join(", ", v.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(g => g.IsVisibleInTree() && ImBild(g))
+            .Select(g => (g.Name, Zahl: g is MeshInstance3D { Mesh: { } n } ? n.GetSurfaceCount() : g is MultiMeshInstance3D { Multimesh: { VisibleInstanceCount: not 0, Mesh: { } n2 } } ? n2.GetSurfaceCount() : 0,
+                Netz: g is MultiMeshInstance3D { Multimesh.Mesh: { } n3 } ? n3.ResourceName : ""))
+            .Where(t => t.Zahl > 0).Select(t => $"{t.Name}{(t.Netz.Length > 0 ? "=" + t.Netz : "")}{(t.Zahl > 1 ? $" x{t.Zahl}" : "")}"));
     }
 
     /// <summary>Echte Ereignisse durch Godots Eingabe schicken (nicht nur Aktionen setzen) und sehen, was die Figur tut.</summary>
