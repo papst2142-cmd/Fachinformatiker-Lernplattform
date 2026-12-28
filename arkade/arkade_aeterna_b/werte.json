@@ -187,7 +187,7 @@
    "tuerme": ["kristall", "bogen", "kanone"],
    "drachen": ["aris"],
    "kristalle": 250,
-   "bestwert": 90
+   "bestwert": 97
   },
   "wilds_1": {
    "gebiet": "Whispering Wilds",
@@ -203,7 +203,7 @@
    "tuerme": ["kristall", "bogen", "kanone", "gift"],
    "drachen": ["veyra", "aris"],
    "kristalle": 350,
-   "bestwert": 169
+   "bestwert": 180
   },
   "wilds_2": {
    "gebiet": "Whispering Wilds",
@@ -220,7 +220,7 @@
    "tuerme": ["kristall", "bogen", "kanone", "gift", "wache"],
    "drachen": ["veyra", "aris"],
    "kristalle": 400,
-   "bestwert": 190
+   "bestwert": 195
   }
  },
  "karte_gebiete": [

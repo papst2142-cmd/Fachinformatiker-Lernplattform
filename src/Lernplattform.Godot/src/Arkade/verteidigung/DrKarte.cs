@@ -112,14 +112,15 @@ public sealed class DrWeg
 
     public float Laenge => _bis[^1];
 
-    /// <summary>Ort und Laufrichtung nach <paramref name="meter"/> Metern.</summary>
-    public (Vector2 Ort, Vector2 Richtung) Bei(float meter)
+    /// <summary>Ort und Laufrichtung nach <paramref name="meter"/> Metern. Die Richtung gilt fuer einen ganzen Koerper, darum ueber je einen Meter nach vorn und hinten.</summary>
+    public (Vector2 Ort, Vector2 Richtung) Bei(float meter) => (Punkt(meter), (Punkt(Math.Min(meter + 1.5f, Laenge)) - Punkt(Math.Max(meter - 1.5f, 0))).Normalized());
+
+    private Vector2 Punkt(float meter)
     {
         meter = Math.Clamp(meter, 0, Laenge);
         var i = System.Array.BinarySearch(_bis, meter);
         i = Math.Clamp(i < 0 ? ~i - 1 : i, 0, _punkte.Length - 2);
         var strecke = _bis[i + 1] - _bis[i];
-        var t = strecke > 0 ? (meter - _bis[i]) / strecke : 0;
-        return (_punkte[i].Lerp(_punkte[i + 1], t), (_punkte[i + 1] - _punkte[i]).Normalized());
+        return _punkte[i].Lerp(_punkte[i + 1], strecke > 0 ? (meter - _bis[i]) / strecke : 0);
     }
 }

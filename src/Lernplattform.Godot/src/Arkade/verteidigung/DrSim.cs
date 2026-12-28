@@ -46,6 +46,9 @@ public sealed class DrWesen(string art, DrWesenArt daten, DrWeg weg, float leben
     /// <summary>Seitlicher Versatz auf dem Weg.</summary>
     public float Quer { get; } = quer;
     public float HaltBis { get; set; }
+
+    /// <summary>Steht, weil ein anderes Wesen im Weg ist.</summary>
+    public bool Wartet { get; set; }
     public float SichtbarBis { get; set; } = daten.Unsichtbar ? 0 : float.MaxValue;
     public float VergiftetBis { get; set; }
 
@@ -120,7 +123,12 @@ public sealed record DrWand(Vector2 Ort, float Radius, float Von, float Bis);
 public sealed class DrSim
 {
     /// <summary>Halbe Wegbreite, auf der sich die Wesen verteilen.</summary>
-    private const float WegHalb = 0.7f;
+    private const float ReiheAussen = 1.0f;   // Mitte der beiden aeusseren Reihen auf dem Weg, die schnellen Wesen laufen dazwischen
+    private const float Schnell = 4;
+    private const float Luft = 0.2f;   // so viel Platz haelt ein Wesen zu den vorderen; nebeneinander auf gerader Strecke bleibt genau etwas mehr
+    private const float LuftHinten = 0.05f;
+    // der Koerper vom Schwanz bis zum Kopf: Stelle laengs in Metern und Dicke im Verhaeltnis zum Radius der Art
+    private static readonly (float Ort, float Dick)[] Koerper = [(-2.3f, 0.2f), (-1.6f, 0.4f), (-0.9f, 0.7f), (-0.2f, 0.8f), (0.5f, 0.8f), (1.2f, 0.7f)];
 
     /// <summary>So hoch fliegt der Drache.</summary>
     public const float FlugHoehe = 2.4f;
@@ -253,6 +261,9 @@ public sealed class DrSim
 
     /// <summary>So viele Kristalle gibt es, wenn man jetzt ruft statt zu warten.</summary>
     public int RufBonus => WelleRufbar && NaechsteWelleUm is { } um ? (int)Math.Ceiling(Math.Max(0, um - Zeit) * Werte.BonusJeSekunde) : 0;
+
+    /// <summary>Gegenprobe: Wesen laufen wie frueher irgendwo auf dem Weg.</summary>
+    public bool OhneReihenFuerProbe { get; set; }
 
     public bool WelleRufen()
     {
@@ -387,13 +398,18 @@ public sealed class DrSim
     {
         while (_kommen.TryPeek(out var n) && n.Um <= Zeit)
         {
-            _kommen.Dequeue();
             var daten = Werte.Wesen[n.Art];
             var leben = daten.Leben * Werte.LebenJePunkt * (1 + (Werte.LebenJeWelle * (Welle - 1)));
-            // Wege reihum; seitlich verteilt nach festem Muster, damit sie nicht in einer Linie laufen
-            var quer = (((_wesenNr * 0.382f) % 1) * 2 - 1) * WegHalb;
-            var w = new DrWesen(n.Art, daten, Karte.Wege[_wesenNr % Karte.Wege.Length], leben, quer, _wesenNr++);
+            // Wege reihum. Jedes Wesen hat seine Reihe: so laeuft keines durch ein anderes, auch wenn die schnellen ueberholen und wo zwei Wege zusammenkommen
+            var quer = OhneReihenFuerProbe ? (((_wesenNr * 0.382f) % 1) * 2 - 1) * 0.7f : daten.Tempo > Schnell ? 0 : _wesenNr % 2 == 0 ? -ReiheAussen : ReiheAussen;
+            var w = new DrWesen(n.Art, daten, Karte.Wege[_wesenNr % Karte.Wege.Length], leben, quer, _wesenNr);
             Stellen(w);
+            if (Versperrt(w, 0))
+            {
+                break;   // der Riss ist noch besetzt, das naechste Wesen wartet darin
+            }
+            _kommen.Dequeue();
+            _wesenNr++;
             w.OrtVor = w.Ort;
             _welleVon[w] = Welle - 1;
             Wesen.Add(w);
@@ -414,6 +430,55 @@ public sealed class DrSim
         (w.Ort, w.Richtung) = (ort + (richtung.Orthogonal() * w.Quer), richtung);
     }
 
+    /// <summary>Platz zwischen zwei Wesen; unter 0 steckt eines im anderen.</summary>
+    public static float Zwischenraum(DrWesen a, DrWesen b)
+    {
+        var naechste = float.MaxValue;
+        foreach (var u in Koerper)
+        {
+            foreach (var v in Koerper)
+            {
+                naechste = Math.Min(naechste, (a.Ort + (a.Richtung * u.Ort)).DistanceTo(b.Ort + (b.Richtung * v.Ort)) - (u.Dick * a.Daten.Radius) - (v.Dick * b.Daten.Radius));
+            }
+        }
+        return naechste;
+    }
+
+    /// <summary>
+    /// Kaeme dieses Wesen einem anderen zu nahe? Dann wartet es: ueberholt wird nur, wo Platz ist, und an engen Stellen geht es der Reihe nach.
+    /// Wer sich gerade entfernt, darf immer weiter. Warten zwei aufeinander, geht das vordere zuerst.
+    /// </summary>
+    private bool Versperrt(DrWesen w, float vorher)
+    {
+        if (OhneReihenFuerProbe)
+        {
+            return false;
+        }
+        var ziel = w.Meter;
+        foreach (var v in Wesen)
+        {
+            var vorn = (v.Rest, v.Nr).CompareTo((w.Rest, w.Nr)) < 0;
+            if (v == w || !v.Da || v.Ort.DistanceSquaredTo(w.Ort) > 25 || (!vorn && v.Wartet) || Zwischenraum(v, w) is var neu && neu >= (vorn ? Luft : LuftHinten))
+            {
+                continue;
+            }
+            if (vorn && v.Quer == w.Quer)
+            {
+                return true;   // in derselben Reihe wartet das hintere, bis der Abstand wieder stimmt
+            }
+            w.Meter = vorher;
+            Stellen(w);
+            var alt = Zwischenraum(v, w);
+            w.Meter = ziel;
+            Stellen(w);
+            if (neu <= alt)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void WesenLaufen(float d)
     {
         foreach (var w in Wesen)
@@ -427,8 +492,15 @@ public sealed class DrSim
             }
             if (w.HaltBis <= Zeit)
             {
+                var vorher = w.Meter;
                 w.Meter += (Werte.TempoSockel + (Werte.TempoJePunkt * w.Daten.Tempo)) * d;
                 Stellen(w);
+                w.Wartet = Versperrt(w, vorher);
+                if (w.Wartet)
+                {
+                    w.Meter = vorher;
+                    Stellen(w);
+                }
             }
             if (w.Rest <= 0)
             {

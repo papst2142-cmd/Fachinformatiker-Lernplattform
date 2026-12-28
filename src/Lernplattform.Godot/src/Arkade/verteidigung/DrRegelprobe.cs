@@ -41,6 +41,9 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
         foreach (var (name, m) in werte.Missionen)
         {
             Tabellen(name, m);
+            var (mit, ohneReihen) = (Zwischenraum(name, false), Zwischenraum(name, true));
+            Pruefen($"{name}: kein Wesen laeuft durch ein anderes", mit > -Streifen, $"engste Stelle {mit:0.00} m");
+            Pruefen($"{name}: Gegenprobe ohne Reihen stecken sie ineinander", ohneReihen < 2 * -Streifen, $"{ohneReihen:0.00} m");
             var beste = float.MaxValue;
             var wie = "";
             foreach (var d in m.Drachen)
@@ -94,6 +97,39 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
 
     /// <summary>Spielstand des Probespielers nach <paramref name="bis"/> Sekunden, fuer Bilder und Messungen des Spielfelds.</summary>
     public DrSim Stand(string mission, string drache, float bis) => Spielen(mission, drache, new Plan(Bauplan(mission)), bis);
+
+    /// <summary>Kleinster Zwischenraum zweier Wesen in einem ganzen Spiel; unter 0 steckt eines im anderen.</summary>
+    private float Zwischenraum(string mission, bool ohneReihen)
+    {
+        var eng = float.MaxValue;
+        // schwer gemacht: keine Tuerme halten die Wesen auf und jede Welle kommt so frueh wie moeglich
+        var s = Neu(mission, werte.Missionen[mission].Drachen[0]);
+        s.OhneReihenFuerProbe = ohneReihen;
+        while (!s.Vorbei && s.Zeit < 400)
+        {
+            s.WelleRufen();
+            if (s.FaehigkeitRest <= 0 && s.Wesen.Count > 3)
+            {
+                s.Rufen(s.Wesen[1].Ort);
+            }
+            s.Schritt();
+            s.Ereignisse.Clear();
+            for (var i = 0; i < s.Wesen.Count; i++)
+            {
+                for (var k = 0; k < i; k++)
+                {
+                    var (a, b) = (s.Wesen[i], s.Wesen[k]);
+                    if (a.Ort.DistanceTo(b.Ort) < 5)
+                    {
+                        eng = Math.Min(eng, DrSim.Zwischenraum(a, b));
+                    }
+                }
+            }
+        }
+        return eng;
+    }
+
+    private const float Streifen = 0.2f;   // so weit darf in einer engen Kurve eine Schwanzspitze ein anderes Wesen streifen
 
     private DrSim Spielen(string mission, string drache, Plan plan, float bis = 1200)
     {
