@@ -295,7 +295,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private void BestenSichern()
     {
-        if (!ArkadeBestenTafel.Speichern(Kontext, _besten)) { Kontext.Protokoll?.Invoke("Bestenliste nicht gespeichert"); }
+        // spielt die Probe, bleibt die Liste des Menschen unberuehrt
+        if (_spieler is null && !ArkadeBestenTafel.Speichern(Kontext, _besten)) { Kontext.Protokoll?.Invoke("Bestenliste nicht gespeichert"); }
     }
 
     /// <summary>Gefallen, neu begonnen oder verlassen: die Zeit zaehlt als Fehlversuch dieses Dungeons.</summary>
@@ -456,6 +457,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private WachtEingabe Eingabe()
     {
+        if (_spieler is { } spieler) { return spieler(); }
         var e = _tipps with { Gehen = Halle(ArkadeEingabe.Richtung()), Halten = _haelt };
         if (_zeiger.Maus)
         {

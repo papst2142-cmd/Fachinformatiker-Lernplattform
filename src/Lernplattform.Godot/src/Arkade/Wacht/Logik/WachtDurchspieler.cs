@@ -1,15 +1,19 @@
 using System.Numerics;
-using Lernplattform.GodotTeil.Arkade.Wacht;
 
-namespace Lernplattform.Tests;
+namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>
 /// Spielt die Laternenwacht ohne Grafik mit denselben Regeln und Eingaben wie ein Mensch durch (Weisungen ARK-39 und ARK-81 L1): geht durch die
 /// Tueren, kaempft, weicht Warnungen aus, heilt sich, oeffnet jede Truhe, hebt jede Tafel auf, legt Gefundenes an und staerkt sich am Wachfeuer.
-/// Belegt, dass man vom ersten Raum bis zum letzten Boss durchkommt, und liefert die Bestwerte fuer die Bestenliste.
+/// Belegt, dass man vom ersten Raum bis zum letzten Boss durchkommt, und liefert die Bestwerte fuer die Bestenliste. Mit <c>--wacht-durchlauf</c> spielt er
+/// das echte Programm (Weisung ARK-93). Er sieht nur, was ein Mensch sieht, und nicht schneller: eine Warnung erst nach <see cref="Reaktion"/>, einen neuen
+/// Raum erst nach <see cref="Umschauen"/>.
 /// </summary>
 internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine bausteine, long startzahl, bool alles = true)
 {
+    /// <summary>So lange braucht ein Mensch, bis er auf etwas Neues im Bild antwortet, und bis er sich in einem neuen Raum zurechtfindet (Sekunden).</summary>
+    public const float Reaktion = 0.25f, Umschauen = 0.5f;
+
     private WachtBesitz _besitz = new();
     private WachtWelt.Mitnahme? _mit;
 
@@ -29,18 +33,16 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
             var offen = erledigt.TryGetValue(raumNr, out var e) ? e : erledigt[raumNr] = [];
             var w = new WachtWelt(zahlen, raum, weg, (int)startzahl + raumNr, geraeumt.Contains(raumNr), _mit, d.Schwierigkeit, _besitz, offen);
             var tuer = -1;
-            _ding = -1;
             var imRaum = 0;
             while (tuer < 0)
             {
-                w.Schritt(Eingabe(w, d, raumNr, besucht));
+                w.Schritt(Eingabe(w, _besitz, d, raumNr, besucht));
                 takte++;
                 if (!w.Lebt) { Woran = $"gefallen in {abschnitt + 1}/{nummer} Raum {raumNr}"; return null; }
                 if (++imRaum > 60 * 240 || takte > 60 * 1200) { Woran = $"kommt nicht weiter in {abschnitt + 1}/{nummer} Raum {raumNr} bei {w.Ort}, Gegner {w.Gegner.Count}, offen {w.Offen.Count}, tut {w.Tun}, Ziel {w.Gehziel}, nach {takte / 60} s, besucht {string.Join(",", besucht)}, {d.Raeume[raumNr].Signatur}" + Karte(w, raum); return null; }
                 foreach (var x in w.Ereignisse)
                 {
-                    if (x.Art is WachtArt.Truhe or WachtArt.Schnipsel) { offen.Add(x.Nr); Anlegen(w.AmFeuer); }
-                    if (x.Art == WachtArt.Wachfeuer) { Anlegen(true); }
+                    if (x.Art is WachtArt.Truhe or WachtArt.Schnipsel) { offen.Add(x.Nr); }
                     // das Eingangstor des Dungeons ist zu, das Spiel laesst einen dort stehen
                     if (x.Art == WachtArt.Tuer && (x.Nr == d.Raeume[raumNr].Tueren.Count || d.Raeume[raumNr].Tueren[x.Nr].Ziel >= 0)) { tuer = x.Nr; }
                 }
@@ -74,21 +76,25 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
 
     public string Woran { get; private set; } = "";
 
-    private void Anlegen(bool amFeuer)
+    private static void Anlegen(WachtBesitz besitz, bool amFeuer)
     {
         for (var f = 0; f < WachtBesitz.Faecher; f++)
         {
-            if (_besitz.Fach[f] is not { } neu) { continue; }
-            if (!_besitz.Getragen.TryGetValue(neu.Platz, out var alt) || neu.Staerke > alt.Staerke) { _besitz.Anlegen(f); }
-            _besitz.ZuAsche(f);
+            if (besitz.Fach[f] is not { } neu) { continue; }
+            if (!besitz.Getragen.TryGetValue(neu.Platz, out var alt) || neu.Staerke > alt.Staerke) { besitz.Anlegen(f); }
+            besitz.ZuAsche(f);
         }
-        foreach (var s in new[] { WachtStein.Gross, WachtStein.Mittel, WachtStein.Klein }) { while (_besitz.Einsetzen(s, true) || _besitz.Einsetzen(s, false)) { } }
+        foreach (var s in new[] { WachtStein.Gross, WachtStein.Mittel, WachtStein.Klein }) { while (besitz.Einsetzen(s, true) || besitz.Einsetzen(s, false)) { } }
         if (!amFeuer) { return; }
-        while (_besitz.Staerken(WachtStaerkung.Art.Leben, true) | _besitz.Staerken(WachtStaerkung.Art.Klinge, true) | _besitz.Staerken(WachtStaerkung.Art.Laterne, true)) { }
+        while (besitz.Staerken(WachtStaerkung.Art.Leben, true) | besitz.Staerken(WachtStaerkung.Art.Klinge, true) | besitz.Staerken(WachtStaerkung.Art.Laterne, true)) { }
     }
 
-    private WachtEingabe Eingabe(WachtWelt w, WachtDungeon d, int raumNr, HashSet<int> besucht)
+    /// <summary>Was er in diesem Takt drueckt. Zwischendurch oeffnet er die Tasche (die Zeit steht dabei) und legt Gefundenes an.</summary>
+    public WachtEingabe Eingabe(WachtWelt w, WachtBesitz besitz, WachtDungeon d, int raumNr, IReadOnlySet<int> besucht)
     {
+        if (!ReferenceEquals(w, _welt)) { (_welt, _ding) = (w, -1); }
+        if (w.Ereignisse.Any(x => x.Art is WachtArt.Truhe or WachtArt.Schnipsel or WachtArt.Wachfeuer)) { Anlegen(besitz, w.AmFeuer || w.Ereignisse.Any(x => x.Art == WachtArt.Wachfeuer)); }
+        if (w.Uhr < Umschauen) { return default; }
         // klemmt er und das Raster kennt keinen Weg, geht er wie mit WASD oder Stick heraus (jede Richtung eine halbe Sekunde)
         _steht = Vector2.Distance(w.Ort, _letzter) < 0.01f && w.Tun is HeldTun.Steht or HeldTun.Geht ? _steht + 1 : Math.Min(_steht, 0);
         _letzter = w.Ort;
@@ -96,7 +102,7 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
         if (_steht < 0) { _steht++; var a = _raus * 2.4f; return new WachtEingabe(Gehen: new Vector2(MathF.Cos(a), MathF.Sin(a))); }
         var heilt = w.Leben < w.LebenVoll * 0.55f && w.Seelenvorrat >= zahlen.Laterne.Seelen;
         // 1. aus einer Warnung hinaus, bevor sie trifft
-        if (w.Gefahren.Where(g => g.Schaden > 0 && Droht(g, w.Ort)).MinBy(g => g.Warnung - g.Alter) is { } gefahr)
+        if (w.Gefahren.Where(g => g.Schaden > 0 && g.Alter > Reaktion && Droht(g, w.Ort)).MinBy(g => g.Warnung - g.Alter) is { } gefahr)
         {
             var hin = Fluchtweg(w);
             return new WachtEingabe(Gehen: hin, Richtung: hin, Laterne: heilt, Ausweichen: gefahr.Alter > gefahr.Warnung - 0.35f);
@@ -139,12 +145,13 @@ internal sealed class WachtDurchspieler(WachtZahlen zahlen, WachtBausteine baust
         return new WachtEingabe(Zeiger: ziel, Klick: w.Gehziel is null, Halten: true, Laterne: heilt, Ausweichen: Vector2.Distance(ziel.Value, w.Ort) > 4 && w.Raum.FreieLinie(w.Ort, ziel.Value, zahlen.Held.Radius));
     }
 
+    private WachtWelt? _welt;
     private bool _warAmFeuer;
     private int _ding = -1, _steht, _raus;
     private Vector2 _letzter;
 
     /// <summary>Tuer auf dem kuerzesten Weg zum naechsten Raum, den er noch nicht kennt (Kammern vor dem Hauptweg), sonst zum letzten.</summary>
-    private int NaechsteTuer(WachtDungeon d, int raumNr, HashSet<int> besucht)
+    private int NaechsteTuer(WachtDungeon d, int raumNr, IReadOnlySet<int> besucht)
     {
         var von = new Dictionary<int, int> { [raumNr] = -1 };
         var q = new Queue<int>([raumNr]);

@@ -12,7 +12,9 @@ namespace Lernplattform.Tests;
 /// </summary>
 public sealed class ArkadeWachtDurchlaufTests
 {
-    private const int Laeufe = 8;
+    /// <summary>Ganze Durchlaeufe je Test; wer neue Bestwerte schreibt (LERNPLATTFORM_WACHT_BESTWERTE = Zieldatei), wuerfelt 40.</summary>
+    private static readonly string? Ziel = Environment.GetEnvironmentVariable("LERNPLATTFORM_WACHT_BESTWERTE");
+    private static readonly int Laeufe = Ziel is { Length: > 0 } ? 40 : 8;
 
     private static string Datei(string name) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht", "daten", name));
 
@@ -30,18 +32,29 @@ public sealed class ArkadeWachtDurchlaufTests
                 zeiten[l, i] = t;
             }
         });
-        Assert.True(fehler.All(f => f is null), string.Join("\n", fehler.Where(f => f is not null)));
+        // beim Schreiben neuer Bestwerte zaehlen die Laeufe, die bis zum letzten Boss kommen; im Test muessen es alle sein
+        if (Ziel is not { Length: > 0 }) { Assert.True(fehler.All(f => f is null), string.Join("\n", fehler.Where(f => f is not null))); }
 
-        // B je Dungeon: das Mittel der Laeufe (jeder Lauf wuerfelt andere Raeume), auf ganze Sekunden
-        var b = Enumerable.Range(0, 30).ToDictionary(i => WachtZeiten.Schluessel(i / 10, (i % 10) + 1), i => Math.Round(Enumerable.Range(0, Laeufe).Average(l => zeiten[l, i])));
-        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_WACHT_BESTWERTE") is { Length: > 0 } ziel)
-        {
-            File.WriteAllText(ziel, "{\n" + string.Join(",\n", b.Select(p => $" \"{p.Key}\": {p.Value.ToString(CultureInfo.InvariantCulture)}")) + "\n}\n");
-        }
+        // Weisung ARK-93: Platz 1 jeder Liste ist erreichbar, nicht nur im Mittel, sondern in jedem gewuerfelten Lauf und mit allem eingesammelt
         var belegt = WachtZeiten.Lesen(Datei("wacht_bestwerte.json"));
-        Assert.Equal(b.Keys, WachtZeiten.Reihe);
-        foreach (var (k, wert) in b) { Assert.True(Math.Abs(belegt.Von(k) - wert) <= wert * 0.1, $"{k}: Datei {belegt.Von(k)}, gespielt {wert}"); }
-        Assert.Equal(belegt.Durchlauf, WachtZeiten.Reihe.Sum(belegt.Von));
+        var erster = ArkadeBestenliste.Faktoren(ArkadeWertung.Zeit).Erster;
+        double Langsamster(int i) => Enumerable.Range(0, Laeufe).Where(l => fehler[l] is null).Max(l => zeiten[l, i]);
+        if (Ziel is { Length: > 0 })
+        {
+            // der heutige Wert bleibt, wo er immer erreichbar ist; sonst gilt der langsamste Lauf
+            var neu = WachtZeiten.Reihe.Select((k, i) => (k, B: Math.Max(belegt.Von(k), Math.Ceiling(Langsamster(i) / erster)))).Append((ArkadeBestenstand.DurchlaufSchluessel, belegt.Durchlauf));
+            File.WriteAllText(Ziel, "{\n" + string.Join(",\n", neu.Select(p => $" \"{p.Item1}\": {p.Item2.ToString(CultureInfo.InvariantCulture)}")) + "\n}\n");
+            File.WriteAllLines(Ziel + ".csv", Enumerable.Range(0, Laeufe).Where(l => fehler[l] is null).Select(l => string.Join(";", Enumerable.Range(0, 30).Select(i => zeiten[l, i].ToString("0.0", CultureInfo.InvariantCulture)))));
+            return;
+        }
+        for (var i = 0; i < 30; i++)
+        {
+            var (k, platz1) = (WachtZeiten.Reihe[i], belegt.Von(WachtZeiten.Reihe[i]) * erster);
+            Assert.True(Langsamster(i) <= platz1, $"{k}: Platz 1 {platz1:0} s, langsamster Lauf {Langsamster(i):0} s");
+            // und nicht verschenkt: der langsamste Lauf bleibt in der Naehe
+            Assert.True(Langsamster(i) >= platz1 * 0.7, $"{k}: Platz 1 {platz1:0} s, langsamster Lauf nur {Langsamster(i):0} s");
+        }
+        Assert.All(Enumerable.Range(0, Laeufe), l => Assert.InRange(Enumerable.Range(0, 30).Sum(i => zeiten[l, i]), belegt.Durchlauf * erster * 0.7, belegt.Durchlauf * erster));
     }
 
     /// <summary>Ein Lauf ist ein Lauf: faellt der Held, beginnt der Durchlauf von vorn; die Zeit im Dungeon sammelt Fehlversuche (ARK-39).</summary>

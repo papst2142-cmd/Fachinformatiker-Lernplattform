@@ -5,7 +5,7 @@ namespace Lernplattform.GodotTeil.Arkade.Wacht;
 /// <summary>
 /// Weisung ARK-39 (Nico: Zeit je Level und ganzer Durchlauf, Bestenliste): ein Dungeon ist ein Level, alle dreissig hintereinander ohne zu fallen sind
 /// der Durchlauf. Listen und Uhr kommen aus der Arkade-Grundlage (<see cref="ArkadeBestenstand"/>), hier stehen nur die belegten Bestwerte
-/// (<c>daten/wacht_bestwerte.json</c>, gespielt vom Durchspieler der Tests: alles besiegt, alle Truhen und Tafeln) und wann was zaehlt.
+/// (<c>daten/wacht_bestwerte.json</c>, gespielt vom <see cref="WachtDurchspieler"/>: alles besiegt, alle Truhen und Tafeln) und wann was zaehlt.
 /// </summary>
 public sealed record WachtZeiten(IReadOnlyDictionary<string, double> Dungeons)
 {
@@ -18,7 +18,8 @@ public sealed record WachtZeiten(IReadOnlyDictionary<string, double> Dungeons)
 
     public double Von(string schluessel) => Dungeons.TryGetValue(schluessel, out var b) ? b : throw new KeyNotFoundException("Kein Bestwert fuer " + schluessel);
 
-    public double Durchlauf => Reihe.Sum(Von);
+    /// <summary>Der ganze Durchlauf hat seinen eigenen Wert (Nico, ARK-90: ein Lauf, der alles einsammelt). Die Summe der Dungeons waere zu lang: dort zaehlt je der langsamste gewuerfelte.</summary>
+    public double Durchlauf => Von(ArkadeBestenstand.DurchlaufSchluessel);
 
     public static WachtZeiten Lesen(string json) => new(JsonSerializer.Deserialize<Dictionary<string, double>>(json) ?? throw new JsonException("wacht_bestwerte.json ist leer"));
 
