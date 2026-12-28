@@ -114,6 +114,8 @@ func _init() -> void:
 	var insel := Weltkarte.new()
 	dazu("weltkarte", insel.bau.netz_lod(), insel.bau.anzahl())
 	fehler += int(insel.punkte.size() != 1 + Weltkarte.FOLGE.size() * Weltkarte.MISSIONEN)
+	print("GEBACKEN engste Punkte der Karte ", snappedf(insel.engste(), 0.01), " m")
+	fehler += int(insel.engste() < 4.0)
 	schreiben(ziel + "/weltkarte.json", JSON.stringify(insel.angaben()))
 	schreiben(ziel + "/modelle.json", JSON.stringify(angaben, " "))
 	fehler += int(ResourceSaver.save(lib, ziel + "/modelle.res", ResourceSaver.FLAG_COMPRESS) != OK)

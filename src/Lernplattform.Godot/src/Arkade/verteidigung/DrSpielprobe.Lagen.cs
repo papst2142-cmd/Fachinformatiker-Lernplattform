@@ -6,7 +6,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 /// <summary>Alle Lagen, in denen ein Knopf zu sehen sein kann, und die Proben darauf (AE-64: kein Knopf ohne Wirkung, in keinem Auswahlzustand).</summary>
 public sealed partial class DrSpielprobe
 {
-    private sealed record Lage(string Name, Action Herstellen);
+    /// <summary><paramref name="Gilt"/> stellt sicher, dass die Lage auch wirklich da ist: sonst wuerde sie ohne ihre Knoepfe gruen.</summary>
+    private sealed record Lage(string Name, Action Herstellen, Func<bool> Gilt);
 
     /// <summary>Stellt jede Lage direkt her; geprueft wird erst, was danach von Hand gedrueckt wird.</summary>
     private Lage[] Lagen()
@@ -19,6 +20,7 @@ public sealed partial class DrSpielprobe
             _s.Steuerung.Laufen(1);
             _s.Druck(_s.Steuerung.Schirm(S().Karte.Sockel[nr], 0.3f));
         }
+        bool Gewaehlt(string? art, int stufe = 0) => _s.Sockel == 6 && S().Tuerme[6]?.Art == art && (art is null || S().Tuerme[6]!.Stufe == stufe);
         void Schritte(int n)
         {
             for (var i = 0; i < n && !S().Vorbei; i++)
@@ -65,35 +67,35 @@ public sealed partial class DrSpielprobe
         }
         return
         [
-            new("Bauzeit", () => Neu()),
-            new("Sockel frei", () => { Neu(); Sockel(6); }),
-            new("Sockel frei, wenig Geld", () => { Neu(); S().Bauen(0, "gift"); S().Bauen(1, "kanone"); S().Bauen(2, "wache"); Sockel(6); }),
-            new("Turm Stufe I", () => { Neu(); Turm("gift", 1); Sockel(6); }),
-            new("Turm Stufe III", () => { Neu(); Turm("wache", 3); Sockel(6); }),
-            new("Drache gewählt", () => { Neu(); _s.Ausloesen("drache"); }),
-            new("Drache und Sockel", () => { Neu(); _s.Ausloesen("drache"); Sockel(6); }),
-            new("Pause", () => { Neu(); _s.Ausloesen("pause"); }),
-            new("Pause mit Sockel", () => { Neu(); _s.Ausloesen("pause"); Sockel(6); }),
-            new("Welle kommt an", () => { Neu(); S().WelleRufen(); Schritte(20); }),
-            new("Welle läuft", Laeuft),
-            new("Welle läuft, Turm gewählt", () => { Laeuft(); Turm("kristall", 2); Sockel(6); }),
-            new("Drachenruf zielt", () => { Laeuft(); _s.Ausloesen("ruf"); }),
-            new("Drachenruf lädt", () => { Laeuft(); S().Rufen(S().DracheOrt); }),
-            new("Letzte Welle", () => { Neu("prolog"); for (var i = 0; i < 6; i++) { S().WelleRufen(); while (!S().WelleRufbar && S().Welle < 6 && !S().Vorbei) { Schritte(1); } } }),
-            new("Selbst fliegen", () => { Laeuft(); _s.Ausloesen("direkt"); }),
-            new("Selbst fliegen, Pause", () => { Laeuft(); _s.Ausloesen("direkt"); _s.Ausloesen("pause"); }),
-            new("Menü", () => { Laeuft(); _s.Ausloesen("menue"); }),
-            new("Bedienung aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("bedienung"); }),
-            new("Chronik aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("chronik"); }),
-            new("Karte, Mission frei", () => { Karte(); Punkt("wilds_1"); }),
-            new("Karte, Prolog", () => { Karte(); Punkt("prolog"); }),
-            new("Karte, kommt später", () => { Karte(); Punkt("", 20); }),
-            new("Bedienung", () => { Karte(); _s.Ausloesen("bedienung"); }),
-            new("Chronik", () => { Karte(); _s.Ausloesen("chronik"); }),
-            new("Bestenlisten", () => { Karte(); _s.Ausloesen("listen"); }),
-            new("Sieg Mission 1", () => Sieg("wilds_1")),
-            new("Sieg Mission 2", () => Sieg("wilds_2")),
-            new("Niederlage", () => { Neu("wilds_1"); while (!S().Vorbei) { S().WelleRufen(); Schritte(30); } }),
+            new("Bauzeit", () => Neu(), () => S().Phase == DrPhase.Bauzeit && _s.Sockel < 0),
+            new("Sockel frei", () => { Neu(); Sockel(6); }, () => Gewaehlt(null)),
+            new("Sockel frei, wenig Geld", () => { Neu(); S().Bauen(0, "gift"); S().Bauen(1, "kanone"); S().Bauen(2, "wache"); Sockel(6); }, () => Gewaehlt(null) && S().Kristalle < 80),
+            new("Turm Stufe I", () => { Neu(); Turm("gift", 1); Sockel(6); }, () => Gewaehlt("gift", 0)),
+            new("Turm Stufe III", () => { Neu(); Turm("wache", 3); Sockel(6); }, () => Gewaehlt("wache", 2)),
+            new("Drache gewählt", () => { Neu(); _s.Ausloesen("drache"); }, () => _s.DracheGewaehlt && _s.Sockel < 0),
+            new("Drache und Sockel", () => { Neu(); _s.Ausloesen("drache"); Sockel(6); }, () => _s.DracheGewaehlt && Gewaehlt(null)),
+            new("Pause", () => { Neu(); _s.Ausloesen("pause"); }, () => _s.Pause && _s.Sockel < 0),
+            new("Pause mit Sockel", () => { Neu(); _s.Ausloesen("pause"); Sockel(6); }, () => _s.Pause && Gewaehlt(null)),
+            new("Welle kommt an", () => { Neu(); S().WelleRufen(); Schritte(20); }, () => S().Welle == 1 && !S().WelleRufbar),
+            new("Welle läuft", Laeuft, () => S().Welle == 1 && S().Wesen.Count > 0),
+            new("Welle läuft, Turm gewählt", () => { Laeuft(); Turm("kristall", 2); Sockel(6); }, () => S().Wesen.Count > 0 && Gewaehlt("kristall", 1)),
+            new("Drachenruf zielt", () => { Laeuft(); _s.Ausloesen("ruf"); }, () => _s.Zielen),
+            new("Drachenruf lädt", () => { Laeuft(); S().Rufen(S().DracheOrt); }, () => S().FaehigkeitRest > 0),
+            new("Letzte Welle", () => { Neu("prolog"); for (var i = 0; i < 6; i++) { S().WelleRufen(); while (!S().WelleRufbar && S().Welle < 6 && !S().Vorbei) { Schritte(1); } } }, () => S().Welle == 6 && !S().Vorbei),
+            new("Selbst fliegen", () => { Laeuft(); _s.Ausloesen("direkt"); }, () => _s.Fliegt && !_s.Pause),
+            new("Selbst fliegen, Pause", () => { Laeuft(); _s.Ausloesen("direkt"); _s.Ausloesen("pause"); }, () => _s.Steuerung.Direkt && _s.Pause),
+            new("Menü", () => { Laeuft(); _s.Ausloesen("menue"); }, () => _s.Seite == DrSeite.Menue),
+            new("Bedienung aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("bedienung"); }, () => _s.Seite == DrSeite.Bedienung && _s.Sim is not null),
+            new("Chronik aus dem Menü", () => { Laeuft(); _s.Ausloesen("menue"); _s.Ausloesen("chronik"); }, () => _s.Seite == DrSeite.Chronik && _s.Sim is not null),
+            new("Karte, Mission frei", () => { Karte(); Punkt("wilds_1"); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission == "wilds_1"),
+            new("Karte, Prolog", () => { Karte(); Punkt("prolog"); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission == "prolog"),
+            new("Karte, kommt später", () => { Karte(); Punkt("", 20); }, () => _s.Seite == DrSeite.Karte && _s.Punkt.Mission.Length == 0),
+            new("Bedienung", () => { Karte(); _s.Ausloesen("bedienung"); }, () => _s.Seite == DrSeite.Bedienung && _s.Sim is null),
+            new("Chronik", () => { Karte(); _s.Ausloesen("chronik"); }, () => _s.Seite == DrSeite.Chronik && _s.Sim is null),
+            new("Bestenlisten", () => { Karte(); _s.Ausloesen("listen"); }, () => _s.Seite == DrSeite.Listen),
+            new("Sieg Mission 1", () => Sieg("wilds_1"), () => _s.Seite == DrSeite.Ende && S().Phase == DrPhase.Sieg),
+            new("Sieg Mission 2", () => Sieg("wilds_2"), () => _s.Seite == DrSeite.Ende && S().Phase == DrPhase.Sieg),
+            new("Niederlage", () => { Neu("wilds_1"); while (!S().Vorbei) { S().WelleRufen(); Schritte(30); } }, () => _s.Seite == DrSeite.Ende && S().Phase == DrPhase.Niederlage),
         ];
     }
 
@@ -106,6 +108,10 @@ public sealed partial class DrSpielprobe
             await Bild();
         }
         await Bild(2);
+        if (!l.Gilt())
+        {
+            throw new InvalidOperationException($"Lage {l.Name} ist nicht hergestellt: {Zustand()}");
+        }
     }
 
     /// <summary>Alles, was ein Knopf aendern kann.</summary>

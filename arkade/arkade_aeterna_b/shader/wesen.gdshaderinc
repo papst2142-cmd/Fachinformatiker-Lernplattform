@@ -12,6 +12,7 @@ void vertex() {
 	VERTEX = mix(a, b, fract(s));
 	lage = INSTANCE_CUSTOM;
 }
+// Ein Treffer hellt die eigene Farbe kurz auf; mit Weiss gemischt sah das Wesen aus wie unbemalt
 vec3 haut(vec3 farbe) {
-	return mix(mix(farbe, vec3(0.16, 0.6, 0.08), lage.y * 0.55), vec3(1.0), lage.z * 0.3);
+	return mix(farbe, vec3(0.16, 0.6, 0.08), lage.y * 0.55) * (1.0 + lage.z * 1.8) + vec3(0.03, 0.02, 0.04) * lage.z;
 }

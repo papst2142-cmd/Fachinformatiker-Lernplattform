@@ -181,6 +181,7 @@ public partial class Drachen : ArkadeSpiel
             }
         }
         (Feld, _bild, _insel, Sim) = (null, null, null, null);
+        Anzeige.Knoepfe.Clear();   // die der alten Seite duerfen bis zum naechsten Malen keinen Druck mehr nehmen
     }
 
     /// <summary>Zurueck auf die Missionskarte; gewaehlt ist die naechste offene Mission.</summary>
@@ -189,7 +190,7 @@ public partial class Drachen : ArkadeSpiel
         Abbrechen();
         AufraeumenFeld();
         AddChild(_insel = new DrInsel(Werte, Kontext.Grafik));
-        Steuerung.Fest(new Vector3(12.8f, 64, 49), new Vector3(12.8f, 0, 4), 43);
+        Steuerung.Karte();
         var ziel = Stand.Reihe.FirstOrDefault(m => Stand.Frei(m) && Stand.Sterne(m) == 0) ?? Mission;
         PunktWaehlen(_insel.Punkte.FirstOrDefault(p => p.Mission == ziel) ?? _insel.Punkte.First(p => p.Mission == Stand.Reihe[0]));
         _davor.Clear();
@@ -288,6 +289,10 @@ public partial class Drachen : ArkadeSpiel
             {
                 Schluss();
             }
+        }
+        if (_insel is not null)
+        {
+            Steuerung.KarteEinpassen();
         }
         _insel?.Zeigen(Stand, Punkt, Kommandant, echt);
         _tafeln.Malen();

@@ -10,6 +10,9 @@ namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 /// </summary>
 public sealed partial class DrAnzeige : Node
 {
+    /// <summary>Platz der Missionstafel am rechten Rand der Karte, samt Abstand.</summary>
+    public const float MissionstafelBreite = 372;
+
     private const float KartenRadius = 31, KreisRadius = 92;
 
     private static readonly Color Rot = new(1, 0.45f, 0.4f), Gruen = new(0.62f, 1, 0.55f), Blau = new(0.55f, 0.82f, 1), Tafel = new(0.09f, 0.075f, 0.13f, 0.97f), Schleier = new(0.02f, 0.02f, 0.05f, 0.55f);
@@ -250,11 +253,11 @@ public sealed partial class DrAnzeige : Node
             }
             Zeile("Element", d.Element.Length == 0 ? "keins" : W.Elemente[d.Element], null);
             Zeile(d.Form == "wolke" ? "Schaden je s" : "Schaden", $"{jetzt.Schaden:0}", neu is null ? null : $"{neu.Schaden:0}");
-            Zeile("Alle", $"{jetzt.Takt:0.0#} s", neu is null ? null : $"{neu.Takt:0.0#} s");
-            Zeile("Reichweite", $"{jetzt.Reichweite * mehr:0.0} m", neu is null ? null : $"{neu.Reichweite * mehr:0.0} m");
+            Zeile("Alle", Komma(jetzt.Takt, "s"), neu is null ? null : Komma(neu.Takt, "s"));
+            Zeile("Reichweite", Komma(jetzt.Reichweite * mehr, "m"), neu is null ? null : Komma(neu.Reichweite * mehr, "m"));
             if (jetzt.Radius > 0)
             {
-                Zeile("Umkreis", $"{jetzt.Radius:0.0} m", neu is null ? null : $"{neu.Radius:0.0} m");
+                Zeile("Umkreis", Komma(jetzt.Radius, "m"), neu is null ? null : Komma(neu.Radius, "m"));
             }
             if (jetzt.MehrReichweite > 0)
             {
@@ -269,7 +272,7 @@ public sealed partial class DrAnzeige : Node
         var insel = _s.Insel!;
         var kamera = _s.Steuerung.Kamera;
         M.Ebene = 0;
-        var tafel = new Rect2(G.X - 372, 16, 356, G.Y - 32);
+        var tafel = new Rect2(G.X - MissionstafelBreite, 16, MissionstafelBreite - 16, G.Y - 32);
         // die 41 Punkte sind auf der Insel zu sehen, hier liegen nur ihre Klickflaechen
         for (var i = 0; i < insel.Punkte.Count; i++)
         {
@@ -453,8 +456,8 @@ public sealed partial class DrAnzeige : Node
                 ("Sockel, Turm oder Drache wählen", "antippen", true),
                 ("Turm bauen", "Sockel antippen, Turm antippen, „Bauen“", true),
                 ("Drache schicken", "Drache antippen, dann das Ziel", true),
-                ("Drachenruf", "runder Knopf unten links, dann das Ziel", true),
-                ("Selbst der Drache sein", "Flügel-Knopf unten links, noch einmal: zurück", true),
+                ("Drachenruf", "zweiter Knopf unten links, dann das Ziel", true),
+                ("Selbst der Drache sein", "dritter Knopf unten links, noch einmal: zurück", true),
                 ("… fliegen, zielen, angreifen", "linker Stick, rechter Stick ziehen", true),
                 ("Nächste Welle rufen", "Knopf unten rechts", true),
                 ("Tempo ×1 und ×2", "Knopf oben rechts", false),
@@ -466,6 +469,9 @@ public sealed partial class DrAnzeige : Node
             ],
         };
     }
+
+    /// <summary>Kommazahl mit Einheit, auf jedem Rechner deutsch geschrieben.</summary>
+    private static string Komma(float zahl, string einheit) => $"{zahl.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} {einheit}";
 
     private void Chronik()
     {

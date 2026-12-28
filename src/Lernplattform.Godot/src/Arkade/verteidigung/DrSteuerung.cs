@@ -105,14 +105,25 @@ public sealed partial class DrSteuerung : Node
     }
 
     /// <summary>Die Missionskarte hat ihren festen Blick.</summary>
-    public void Fest(Vector3 ort, Vector3 ziel, float oeffnung)
+    public void Karte()
     {
         Direkt = false;
         _wechsel = 1;
-        Kamera.Fov = oeffnung;
-        Kamera.LookAtFromPosition(ort, ziel);
+        Kamera.Fov = 43;
+        KarteEinpassen();
         Zeiger = Gross / 2;
         MausFrei();
+    }
+
+    /// <summary>Rueckt die Insel in den Platz links neben der Missionstafel, auf jedem Bildschirm ganz sichtbar.</summary>
+    public void KarteEinpassen()
+    {
+        const float InselHalb = 39;
+        var halb = Mathf.Tan(Mathf.DegToRad(Kamera.Fov / 2));
+        var tafel = DrAnzeige.MissionstafelBreite * _spiel.Anzeige.Mass / Gross.X;   // Anteil des Bilds, den die Tafel nimmt
+        var weit = Math.Max(78, InselHalb / ((1 - tafel) * halb * Gross.Aspect()));
+        var ziel = new Vector3(tafel * weit * halb * Gross.Aspect(), 0, 3);
+        Kamera.LookAtFromPosition(ziel + (new Vector3(0, 0.82f, 0.572f) * weit), ziel);
     }
 
     public void Schauen(Vector2 ort) => Fokus = Begrenzen(ort);
