@@ -99,6 +99,7 @@ public partial class LichtleiterSpiel
             }
         }
         await SchliessenProbe();
+        await WissenImBild();
         var gut = _knopfFehler.Count == 0;
         foreach (var f in _knopfFehler)
         {
@@ -578,6 +579,24 @@ public partial class LichtleiterSpiel
         _etappe = etappe;
         Verkuerzen(true, geschafft);
         await Warten(() => _anzeige.TafelSichtbar && !_laeuft, 600);
+    }
+
+    /// <summary>Alle Wissen-Karten, nicht nur die der Druckprobe: jeder Satz ist anders lang, jede Karte muss mit allen Knoepfen ins Bild passen.</summary>
+    private async Task WissenImBild()
+    {
+        for (var nummer = 1; nummer <= Reise.Stationen; nummer++)
+        {
+            Leeren();
+            await ZuEnde(nummer, nummer % 2 == 0, true);
+            _anzeige.KnopfKnoten().First().EmitSignal(BaseButton.SignalName.Pressed);
+            await Bilder(4);
+            var passt = _tafelTitel == _texte["wissen_kopf"] && _anzeige.TafelImBild().Passt;
+            _knopfGut += passt ? 1 : 0;
+            if (!passt)
+            {
+                _knopfFehler.Add($"Wissen-Karte {nummer} ragt aus dem Bild");
+            }
+        }
     }
 
     /// <summary>Pause wieder schliessen ohne Knopf (Esc, Start oder B) und ein gesperrter Abschnitt, der nichts tun darf.</summary>

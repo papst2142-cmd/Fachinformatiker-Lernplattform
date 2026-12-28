@@ -311,7 +311,10 @@ public sealed partial class Anzeige : CanvasLayer
         TafelZeigen(titel, zeilen, null, mitBedienung, reihen);
 
     /// <param name="zusatz">Steht unter den Zeilen, vor den Knoepfen (die Uebersicht der eingebauten Teile bei der Teile-Wahl, ARK-54).</param>
-    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control>? zusatz, bool mitBedienung, params Tafelknopf[][] reihen)
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control>? zusatz, bool mitBedienung, params Tafelknopf[][] reihen) =>
+        TafelZeigen(titel, zeilen, TextGross, zusatz, mitBedienung, reihen);
+
+    private void TafelZeigen(string titel, IReadOnlyList<string> zeilen, float schrift, Func<float, float, Control>? zusatz, bool mitBedienung, Tafelknopf[][] reihen)
     {
         foreach (var k in _tafel.GetChildren())
         {
@@ -327,7 +330,7 @@ public sealed partial class Anzeige : CanvasLayer
         spalte.AddChild(Text(titel, 40 * m, Hell));
         foreach (var z in zeilen)
         {
-            spalte.AddChild(Text(z, TextGross * m, Colors.White));
+            spalte.AddChild(Text(z, schrift * m, Colors.White));
         }
         if (zusatz is not null)
         {
@@ -484,12 +487,9 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Eigene Karte "Hast du schon gewusst?" (ARK-62 Frage 1 a) mit neutralem Wissens-Zeichen (Gluehbirne) und grosser Schrift; die Knoepfe nehmen erst nach 1 s einen Druck an.</summary>
     public void WissenZeigen(string kopf, string satz, params Tafelknopf[][] reihen)
     {
-        TafelZeigen(kopf, [satz], (m, b) => Kabelbild(150 * m), false, reihen);
-        var knoepfe = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().ToList();
-        foreach (var l in _tafel.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Where(l => l.Text == satz))
-        {
-            l.AddThemeFontSizeOverride("font_size", (int)(30 * Mass));
-        }
+        // die grosse Schrift gleich beim Aufbau: nur so stimmt die Rechnung, ob die Karte ins Bild passt
+        TafelZeigen(kopf, [satz], 30, (m, b) => Kabelbild(150 * m), false, reihen);
+        var knoepfe = _knoepfe;
         // erst nach 1 s bereit (nicht Disabled: dessen eigener Kasten kostet je Knopf einen Zeichenaufruf), so lange blass
         _gesperrtBis = Time.GetTicksMsec() + 1000;
         foreach (var k in knoepfe)
