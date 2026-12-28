@@ -45,8 +45,18 @@ public sealed partial class Anzeige : CanvasLayer
     public event Action<string>? TafelOffen;
 
     /// <summary>Alle waehlbaren Knoepfe der offenen Tafel mit ihrer Mitte auf dem Bildschirm.</summary>
-    public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => _tafel.Visible
-        ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => !b.Disabled).Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter())) : [];
+    public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => KnopfKnoten().Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter()));
+
+    /// <summary>Dieselben Knoepfe als Knoten, in der Reihenfolge der Tafel (fuer die Knopfprobe).</summary>
+    public IEnumerable<Button> KnopfKnoten() => AlleKnoepfe().Where(b => !b.Disabled);
+
+    /// <summary>Knoepfe, die gerade nichts tun duerfen: Abschnitte und Meere, die noch nicht erreicht sind.</summary>
+    public IEnumerable<Button> GesperrteKnoepfe() => AlleKnoepfe().Where(b => b.Disabled);
+
+    private IEnumerable<Button> AlleKnoepfe() => _tafel.Visible ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>() : [];
+
+    /// <summary>Alle Texte der offenen Tafel, auch die der Bestenliste.</summary>
+    public IEnumerable<string> TafelTexte() => _tafel.Visible ? _tafel.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Select(l => l.Text) : [];
 
     public Anzeige(IReadOnlyDictionary<string, string> texte, ArkadeGeraet geraet)
     {
@@ -355,9 +365,35 @@ public sealed partial class Anzeige : CanvasLayer
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
         _knoepfe = knoepfe;
+        // die Lesezeit gehoert zur Wissen-Karte, nicht zur Tafel danach
+        _gesperrtBis = 0;
+        RahmenFuehren();
         _erster = knoepfe.FirstOrDefault();
         _erster?.GrabFocus();
         TafelOffen?.Invoke(titel);
+    }
+
+    /// <summary>
+    /// Fuehrt den Rahmen fuer Pfeiltasten, Steuerkreuz und Stick (ARK-95): links und rechts durch die Reihe, hoch und runter in die naechste Reihe zum Knopf,
+    /// der dort am ehesten darunter liegt. Godots eigene Suche nach dem naechsten Knopf liess je nach Breite der Knoepfe einzelne aus, sie waren ohne Maus und
+    /// Finger nicht zu erreichen. Eine Reihe sind die Knoepfe in demselben Behaelter; gesperrte zaehlen fuer die Lage mit, werden aber uebersprungen.
+    /// </summary>
+    private void RahmenFuehren()
+    {
+        var reihen = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().GroupBy(b => b.GetParent())
+            .Select(g => g.Select((b, i) => (Knopf: b, Lage: (i + 0.5f) / g.Count())).Where(k => k.Knopf.FocusMode != Control.FocusModeEnum.None).ToList())
+            .Where(r => r.Count > 0).ToList();
+        for (var r = 0; r < reihen.Count; r++)
+        {
+            for (var i = 0; i < reihen[r].Count; i++)
+            {
+                var (b, lage) = reihen[r][i];
+                NodePath Zu(Button ziel) => b.GetPathTo(ziel);
+                NodePath Reihe(int welche) => welche >= 0 && welche < reihen.Count ? Zu(reihen[welche].MinBy(k => Mathf.Abs(k.Lage - lage)).Knopf) : Zu(b);
+                (b.FocusNeighborLeft, b.FocusNeighborRight) = (Zu(reihen[r][Math.Max(0, i - 1)].Knopf), Zu(reihen[r][Math.Min(reihen[r].Count - 1, i + 1)].Knopf));
+                (b.FocusNeighborTop, b.FocusNeighborBottom) = (Reihe(r - 1), Reihe(r + 1));
+            }
+        }
     }
 
     private List<Button> KnopfReihen(VBoxContainer spalte, float breit, float m, Tafelknopf[][] reihen)
@@ -677,6 +713,7 @@ public sealed partial class Anzeige : CanvasLayer
             {
                 waehlen(hier[0]);
                 Wahl(hier, hier[0]);
+                RahmenFuehren();
             });
             if (hier.Count == 0 || !offen(erste + i))
             {
@@ -693,6 +730,7 @@ public sealed partial class Anzeige : CanvasLayer
         spalte.MoveChild(karte, 3);
         spalte.AddChild(wahl);
         spalte.MoveChild(wahl, 4);
+        RahmenFuehren();
 
         void Wahl(List<int> hier, int an)
         {

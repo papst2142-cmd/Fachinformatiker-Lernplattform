@@ -108,6 +108,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
+        KnopfprobeBeginnen(angaben);
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
         {
             var zeilen = File.ReadAllLines(angaben[i + 1]);
@@ -252,6 +253,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         VersuchZaehlen();
         EndlosMerken();
+        if (_knopfprobe && !_knopfHalle)
+        {
+            // die Knopfprobe zaehlt mit und prueft weiter; ganz am Ende verlaesst sie das Spiel wirklich
+            _verlassen++;
+            return;
+        }
         Beenden(_regeln?.Punkte ?? 0);
     }
 
