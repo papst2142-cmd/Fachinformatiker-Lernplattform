@@ -1,5 +1,5 @@
 # Backt Modelle und Karten von "Die Drachen" (Teil B): godot --headless --path <projekt> -s backen.gd -- <zielordner>
-# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Kartenteile, Insel der Missionskarte), karte_<name>.json, maske_<name>.png und
+# modelle.res (MeshLibrary: Tuerme je Stufe, leerer Sockel, Wesen, Kartenteile), karte_<name>.json, maske_<name>.png und
 # modelle.json (Muendung, Drehpunkt und Dreiecke je Modell). Tuerme, Sockel und Wesen gibt es dreimal: voll, _fern und _grob (Schatten).
 # Die Drachen kommen fertig aus Blender (drache.py), die Wesen als .glb mit Laufbewegung (wesen.py), die hier gebacken wird.
 # Turm: CUSTOM0 = Drehpunkt x/z und ob das Teil zum Ziel mitdreht (Schuetzen, Rohr). Wesen: UV.x = Spalte in bewegung_<art>.res (je Phase eine Zeile Orte, darunter ebenso die Normalen). Das Spiel-Paket enthaelt damit nur Daten, keinen GDScript-Code.
@@ -165,17 +165,6 @@ func _init() -> void:
 			dazu("karte_%s_wasser" % name, w, Netze.dreiecke(l.wasser))
 		fehler += int(l.g.maske(l.kontakt).save_png("%s/maske_%s.png" % [ziel, name]) != OK)
 		schreiben("%s/karte_%s.json" % [ziel, name], JSON.stringify(l.angaben()))
-	var insel := Weltkarte.new()
-	dazu("weltkarte", insel.bau.netz_lod(), insel.bau.anzahl())
-	dazu("weltkarte_boden", insel.boden, Netze.dreiecke(insel.boden.surface_get_arrays(0)))
-	fehler += ritzen(insel.boden, Weltkarte.FLAECHE)
-	fehler += int(insel.bild().save_png(ziel + "/insel.png") != OK) + int(insel.kueste().save_png(ziel + "/kueste.png") != OK)
-	var insel_grob := Netze.schatten(insel.bau, Weltkarte.SONNE)
-	dazu("weltkarte_schatten", insel_grob, Netze.dreiecke(insel_grob.surface_get_arrays(0)))
-	fehler += int(insel.punkte.size() != 1 + Weltkarte.FOLGE.size() * Weltkarte.MISSIONEN)
-	print("GEBACKEN engste Punkte der Karte ", snappedf(insel.engste(), 0.01), " m")
-	fehler += int(insel.engste() < 3.2)
-	schreiben(ziel + "/weltkarte.json", JSON.stringify(insel.angaben()))
 	schreiben(ziel + "/modelle.json", JSON.stringify(angaben, " "))
 	fehler += int(ResourceSaver.save(lib, ziel + "/modelle.res", ResourceSaver.FLAG_COMPRESS) != OK)
 	print("GEBACKEN %d Modelle nach %s (Fehler %d)" % [lib.get_item_list().size(), ziel, fehler])

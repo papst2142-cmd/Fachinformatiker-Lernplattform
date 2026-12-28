@@ -15,9 +15,9 @@ Nach Nicos eigenem Liedtext "Die Drachen".
 - modelle.res, karte_*.json, maske_*.png, modelle.json: aus Grundformen in GDScript gebaut (werkzeuge/arkade/aeterna_b/), gebacken mit backen.sh.
 - drache_*.glb, bewegung_*.res und die Wesen in modelle.res: in Blender selbst gebaut und bewegt (werkzeuge/arkade/aeterna_b/drache.py und wesen.py), keine fremden Vorlagen.
 - grafik/ferne_*.png (Berge und Wolken), wiese.png (Blumen und Klee), flecken.png, wellen.png: selbst gerechnet mit kulisse.py, keine fremden Vorlagen.
-- grafik/insel.png, kueste.png: selbst gemalt mit weltkarte.gd.
+- grafik/karte.webp, meer.png, rahmen.png (Missionskarte): eigenes Bild Nico H, mit Gemini erstellt; aufbereitet mit missionskarte.py, vergroessert mit Real-ESRGAN (BSD-3, nur Werkzeug, nicht im Spiel).
+- weltkarte.json: Orte und Wege auf der Missionskarte, von Hand gesetzt.
 - shader/: eigene Shader.
-- weltkarte.json und das Netz der Insel in modelle.res: die Insel der Missionskarte, gebaut mit weltkarte.gd (gleiche Werkzeuge).
 - symbole.png, symbole.json: selbst gezeichnet mit symbole.py, keine fremden Vorlagen.
 - Schrift: die mitgelieferte Schrift von Godot (Open Sans, SIL Open Font License 1.1, steht in den Lizenzen von Godot).
 - Klaenge: beim Start aus Schwingungen gerechnet (DrTon.cs), keine Aufnahmen. Musik gibt es noch nicht.

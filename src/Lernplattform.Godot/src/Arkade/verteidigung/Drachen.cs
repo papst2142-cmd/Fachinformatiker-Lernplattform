@@ -190,7 +190,7 @@ public partial class Drachen : ArkadeSpiel
     {
         Abbrechen();
         AufraeumenFeld();
-        AddChild(_insel = new DrInsel(Werte, Kontext.Grafik));
+        AddChild(_insel = new DrInsel(Werte));
         Steuerung.Karte();
         var ziel = Stand.Reihe.FirstOrDefault(m => Stand.Frei(m) && Stand.Sterne(m) == 0) ?? Mission;
         PunktWaehlen(_insel.Punkte.FirstOrDefault(p => p.Mission == ziel) ?? _insel.Punkte.First(p => p.Mission == Stand.Reihe[0]));
@@ -291,11 +291,6 @@ public partial class Drachen : ArkadeSpiel
                 Schluss();
             }
         }
-        if (_insel is not null)
-        {
-            Steuerung.KarteEinpassen();
-        }
-        _insel?.Zeigen(Stand, Punkt, Kommandant, echt);
         _tafeln.Malen();
     }
 

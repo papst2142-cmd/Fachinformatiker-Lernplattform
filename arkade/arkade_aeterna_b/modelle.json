@@ -299,15 +299,6 @@
  "turm_wache_3_grob": {
   "dreiecke": 636
  },
- "weltkarte": {
-  "dreiecke": 4995
- },
- "weltkarte_boden": {
-  "dreiecke": 5996
- },
- "weltkarte_schatten": {
-  "dreiecke": 3299
- },
  "wesen_laeufer": {
   "dreiecke": 623,
   "umlauf": 1.6

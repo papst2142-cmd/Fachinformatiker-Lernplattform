@@ -17,6 +17,9 @@ public sealed partial class DrAnzeige : Node
 
     private static readonly Color Rot = new(1, 0.45f, 0.4f), Gruen = new(0.62f, 1, 0.55f), Blau = new(0.55f, 0.82f, 1), Tafel = new(0.09f, 0.075f, 0.13f, 0.97f), Schleier = new(0.02f, 0.02f, 0.05f, 0.55f);
 
+    /// <summary>Punkte der Missionskarte: dunkler Rand, damit sie auf Schnee wie auf Wald zu sehen sind.</summary>
+    private static readonly Color KartenRand = new(0.05f, 0.04f, 0.07f, 0.92f), OffenerPunkt = new(0.35f, 1, 0.4f);
+
     private readonly Drachen _s = null!;
     private readonly SubViewport _schau = null!;
     private readonly TextureRect _schauBild = null!;
@@ -270,26 +273,44 @@ public sealed partial class DrAnzeige : Node
     private void Missionskarte()
     {
         var insel = _s.Insel!;
-        var kamera = _s.Steuerung.Kamera;
+        insel.Einpassen(G, M.Mass);
         M.Ebene = 0;
         var tafel = new Rect2(G.X - MissionstafelBreite, 16, MissionstafelBreite - 16, G.Y - 32);
-        // die 41 Punkte sind auf der Insel zu sehen, hier liegen nur ihre Klickflaechen
+        // der gegangene Weg in Gold, das Stueck zur naechsten offenen Mission hell
+        var reihe = _s.Stand.Reihe;
+        for (var i = 1; i < reihe.Count && _s.Stand.Frei(reihe[i]); i++)
+        {
+            foreach (var ort in insel.Weg(reihe[i - 1], reihe[i], 11, 20))
+            {
+                M.Symbol("scheibe", ort, 9, KartenRand);
+                M.Symbol("scheibe", ort, 6, _s.Stand.Sterne(reihe[i]) > 0 ? DrMaler.Gold : Colors.White);
+            }
+        }
         for (var i = 0; i < insel.Punkte.Count; i++)
         {
-            var ort = M.InEinheiten(kamera.UnprojectPosition(insel.Punkte[i].Ort));
-            var gewaehlt = insel.Punkte[i] == _s.Punkt;
+            var p = insel.Punkte[i];
+            var ort = insel.Schirm(p.Ort);
             var id = $"punkt:{i}";
-            if (gewaehlt || M.Unter == id)
+            var geschafft = p.Mission.Length > 0 && _s.Stand.Sterne(p.Mission) > 0;
+            var offen = p.Mission.Length > 0 && _s.Stand.Frei(p.Mission);
+            M.Symbol("scheibe", ort, offen ? 28 : 21, KartenRand);
+            M.Symbol("scheibe", ort, offen ? 23 : 15, geschafft ? DrMaler.Gold : offen ? OffenerPunkt : new Color(0.62f, 0.6f, 0.58f));
+            if (geschafft)
             {
-                M.Symbol("reif", ort, 40, gewaehlt ? Colors.White : DrMaler.Gold);
+                M.Symbol("stern", ort, 19, Colors.White);
+            }
+            if (p == _s.Punkt || M.Unter == id)
+            {
+                M.Symbol("reif", ort, 42, p == _s.Punkt ? Colors.White : DrMaler.Gold);
             }
             M.Knoepfe.Add(new DrKnopf(id, new Rect2(ort - (Vector2.One * 15), Vector2.One * 30), true, true));
         }
-        foreach (var (gebiet, ort) in insel.Namen)
-        {
-            var name = W.KarteGebiete.First(g => g[0].GetString() == gebiet)[1].GetString()!.Split(" / ")[^1];
-            M.Text(M.InEinheiten(kamera.UnprojectPosition(ort)) - new Vector2(120, 0), name, 18, null, 240, HorizontalAlignment.Center, fett: true, schatten: true);
-        }
+        // der Drache schwebt ueber der gewaehlten Mission
+        var hier = insel.Schirm(_s.Punkt.Ort) + new Vector2(0, -42 + (Mathf.Sin(Time.GetTicksMsec() * 0.0035f) * 3));
+        var farbe = Elementfarbe(W.Drachen[_s.Kommandant].Element);
+        M.Symbol("scheibe", hier, 42, KartenRand);
+        M.Symbol("drache", hier, 30, farbe);
+        M.Symbol("reif", hier, 42, farbe);
         M.Text(new Vector2(24, 50), "Die Drachen", 38, DrMaler.Gold, 420, fett: true, schatten: true);
         M.Symbol("stern", new Vector2(38, 78), 24);
         M.Text(new Vector2(56, 86), $"{_s.Stand.AlleSterne} von {_s.Stand.Reihe.Count * 3} Sternen", 19, null, 300, schatten: true);
