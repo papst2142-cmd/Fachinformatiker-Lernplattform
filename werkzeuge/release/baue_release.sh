@@ -52,7 +52,22 @@ desktop() {
   esac
   # Weisung L-67 M2: in ci.yml liegt der Bau des Jobs pakete schon da (RELEASE_PUB_VON, gleiche Befehlszeile bis auf Version und
   # Stufe als Eigenschaft, bytegleich gemessen); nur bei gleicher Stufe und Version, sonst wie bisher neu bauen
-  if [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
+  local ein_programm=0
+  if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then
+    case "$rid" in
+      win-x64|linux-x64) ein_programm=1 ;;
+      *) echo "Release-Bau $rid: ein Programm gibt es noch nicht fuer den Mac (Spiel.app mit Starter offen), baue wie bisher" ;;
+    esac
+  fi
+  if [ "$ein_programm" = 1 ]; then
+    # Plan EE-28 Punkt 2 (Eine Engine, U6): das Programm ist der Starter ohne Fenster (Lernplattform.exe bzw. Lernplattform,
+    # NativeAOT, src/Lernplattform.Starter) mit dem Godot-Export daneben (Spiel.exe/Spiel + data_Lernplattform.Godot_*), genau
+    # der Aufbau der Velopack-Probe C (werkzeuge/godot/velopack_probe.sh). Keine Avalonia-App mehr im Paket.
+    rm -rf "$pub"
+    dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$rid" -p:DebugType=none -p:StripSymbols=true -o "$pub"
+    case "$rid" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
+    test -f "$pub/$exe" || { echo "FEHLER: Starter $exe fehlt"; exit 1; }
+  elif [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
     echo "Release-Bau $rid: Programm aus dem Pakete-Bau $(wert ANZEIGE) (L-67 M2, kein zweites dotnet publish)"
     rm -rf "$pub"; cp -a "$RELEASE_PUB_VON" "$pub"
   else
@@ -66,14 +81,16 @@ desktop() {
   fi
   # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): der Godot-Teil liegt im selben Paket unter spiel/ (ein Symbol, ein
   # Update); Welle 2 (Weisung GP-58): auch Linux (spiel/Spiel im AppImage) und Mac (spiel/Spiel.app je Prozessor)
-  case "$rid" in
+  [ "$ein_programm" = 1 ] || case "$rid" in
     win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/spiel" ;;
     linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub/spiel" ;;
     osx-arm64|osx-x64) bash "$WURZEL/werkzeuge/godot/export.sh" "$rid" "$pub/spiel" ;;
   esac
   # VE4: Lizenz und volle Lizenztexte liegen neben dem Programm (die Uebersicht ist im Programm eingebettet)
   cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
-  "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ARBEIT/vorab.json"
+  local sammeln=desktop
+  [ "$ein_programm" = 0 ] || sammeln=desktop-programm
+  "${LIZENZEN[@]}" sammeln "$sammeln" "$rid" "$pub" "$ARBEIT/vorab.json"
   "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"
   # Weisung P8-53: Notizen fuer das Update-Fenster (derselbe Abschnitt wie der Release-Text, Schnitt in release.py)
   "$PY" -I "$WURZEL/werkzeuge/release/release.py" notizen "$ARBEIT/notizen.md"
@@ -113,7 +130,7 @@ desktop() {
       inhalt=("$ZIEL/$ID-$NAME-$rid.pkg" "$ZIEL/$ID-$PAKET-$kanal-full.nupkg")
       ;;
   esac
-  "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ZIEL/lizenzen-$rid.json" "${inhalt[@]}"
+  "${LIZENZEN[@]}" sammeln "$sammeln" "$rid" "$pub" "$ZIEL/lizenzen-$rid.json" "${inhalt[@]}"
 }
 
 # Zertifikat und Fingerabdruck pruefen, APK ins Release legen (beide Android-Wege)
