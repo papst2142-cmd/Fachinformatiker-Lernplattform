@@ -3,14 +3,19 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
 /// <summary>
-/// Arkade-Spiel „Die Drachen“ (Aeterna Teil B, Weisung AE-63): Obelisk-Verteidigung. Bisher steht nur die Karte mit leeren Sockeln und der
-/// Uebersichtskamera; Regeln, Bedienung und Tafeln folgen nach dem Plan AEB-21. <c>--karte wilds</c> waehlt die Karte, <c>--bild datei.png</c>
-/// legt ein Bild ab und nennt Dreiecke und Zeichenaufrufe.
+/// Arkade-Spiel „Die Drachen“ (Aeterna Teil B, Weisung AE-63): Obelisk-Verteidigung. Bisher stehen die Karte mit leeren Sockeln, die
+/// Uebersichtskamera und der Regelkern (<see cref="DrSim"/>); Spielfeld, Bedienung und Tafeln folgen nach dem Plan AEB-21. <c>--karte wilds</c> waehlt die Karte, <c>--bild datei.png</c>
+/// legt ein Bild ab und nennt Dreiecke und Zeichenaufrufe, <c>--regelprobe</c> prueft die Regeln ohne Bild.
 /// </summary>
 public partial class Drachen : ArkadeSpiel
 {
     protected override void Beginnen()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--regelprobe"))
+        {
+            GetTree().Quit(Regelprobe() ? 0 : 1);
+            return;
+        }
         var bild = new DrBild(Angabe("--karte") ?? "prolog", Kontext.Grafik);
         AddChild(bild);
         for (var i = 0; i < bild.Karte.Sockel.Length; i++)
@@ -23,6 +28,21 @@ public partial class Drachen : ArkadeSpiel
         if (Angabe("--bild") is { } datei)
         {
             _ = Aufnehmen(datei);
+        }
+    }
+
+    /// <summary>Auch eine beschaedigte Wertetabelle ist rot; ohne das Abfangen liefe das Programm ohne Ergebnis weiter.</summary>
+    private static bool Regelprobe()
+    {
+        try
+        {
+            var karten = new Dictionary<string, DrKarte>();
+            return new DrRegelprobe(DrWerte.Lesen(DrBild.Text("werte.json")), name => karten.TryGetValue(name, out var k) ? k : karten[name] = DrBild.KarteLesen(name)).Alle() == 0;
+        }
+        catch (Exception e)
+        {
+            GD.Print($"FEHLER: Regelprobe abgebrochen: {e.Message}");
+            return false;
         }
     }
 

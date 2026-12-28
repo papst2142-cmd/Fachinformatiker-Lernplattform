@@ -17,7 +17,7 @@ public sealed partial class DrBild : Node3D
     public DrBild(string karte, ArkadeGrafik grafik)
     {
         _grafik = grafik;
-        Karte = new DrKarte(karte, Lesen($"karte_{karte}.json"));
+        Karte = KarteLesen(karte);
         var alle = GD.Load<MeshLibrary>(Ordner + "modelle.res");
         foreach (var n in alle.GetItemList())
         {
@@ -65,6 +65,11 @@ public sealed partial class DrBild : Node3D
         var d = ziel - p;
         return new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(-d.X, -d.Y)).Scaled(Vector3.One * TurmGroesse), new Vector3(p.X, 0.12f, p.Y));
     }
+
+    public static DrKarte KarteLesen(string name) => new(name, Lesen($"karte_{name}.json"));
+
+    public static string Text(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } text
+        ? text : throw new InvalidOperationException($"{Ordner}{datei} fehlt.");
 
     public static Dictionary Lesen(string datei)
     {

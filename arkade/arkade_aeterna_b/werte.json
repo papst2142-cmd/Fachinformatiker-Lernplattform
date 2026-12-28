@@ -1,0 +1,260 @@
+{
+ "schritt_je_sekunde": 30,
+ "schwach_mal": 2.0,
+ "resistent_mal": 0.5,
+ "obelisk_leben": 20,
+ "sterne_ab_leben": [1, 10, 18],
+ "leben_je_punkt": 68.0,
+ "leben_je_welle": 0.28,
+ "tempo_sockel": 0.5,
+ "tempo_je_punkt": 0.3,
+ "kristalle_je_leben": 6,
+ "gruppen_pause": 2.0,
+ "naechste_welle_nach": 20.0,
+ "bonus_je_sekunde": 1.0,
+ "wellen_lohn": 20,
+ "verkauf_anteil": 0.5,
+ "enthuellt_nach": 1.0,
+ "stufen_namen": ["I", "II", "III"],
+ "elemente": {
+  "kristall": "Kristall",
+  "gift": "Gift",
+  "feuer": "Feuer",
+  "erde": "Erde",
+  "blitz": "Blitz",
+  "eis": "Eis",
+  "tech": "Tek"
+ },
+ "tuerme": {
+  "kristall": {
+   "name": "Lichtturm",
+   "element": "kristall",
+   "form": "splitter",
+   "flug": 16.0,
+   "text": "Kristallsplitter, stark gegen Schatten-Echsen",
+   "stufen": [
+    {"preis": 100, "schaden": 12, "takt": 1.0, "reichweite": 9.5},
+    {"preis": 90, "schaden": 21, "takt": 0.95, "reichweite": 9.8},
+    {"preis": 140, "schaden": 36, "takt": 0.9, "reichweite": 10.2}
+   ]
+  },
+  "bogen": {
+   "name": "Bogenturm",
+   "element": "",
+   "form": "pfeil",
+   "flug": 18.0,
+   "text": "Schnelle Pfeile mit großer Reichweite",
+   "stufen": [
+    {"preis": 80, "schaden": 8, "takt": 0.7, "reichweite": 11.0},
+    {"preis": 70, "schaden": 8, "takt": 0.38, "reichweite": 11.3},
+    {"preis": 110, "schaden": 10, "takt": 0.28, "reichweite": 11.7}
+   ]
+  },
+  "kanone": {
+   "name": "Kanonenturm",
+   "element": "",
+   "form": "kugel",
+   "flug": 11.0,
+   "text": "Kugeln treffen alle Wesen am Einschlag",
+   "stufen": [
+    {"preis": 120, "schaden": 20, "takt": 2.2, "reichweite": 9.0, "radius": 1.8},
+    {"preis": 110, "schaden": 34, "takt": 2.1, "reichweite": 9.3, "radius": 2.0},
+    {"preis": 170, "schaden": 56, "takt": 2.0, "reichweite": 9.7, "radius": 2.3}
+   ]
+  },
+  "gift": {
+   "name": "Giftkelch",
+   "element": "gift",
+   "form": "wolke",
+   "flug": 8.0,
+   "text": "Giftwolken am Boden, stark gegen Läufer",
+   "stufen": [
+    {"preis": 120, "schaden": 5, "takt": 3.6, "reichweite": 8.0, "radius": 1.8, "dauer": 4.0},
+    {"preis": 110, "schaden": 8, "takt": 3.5, "reichweite": 8.3, "radius": 2.0, "dauer": 4.0},
+    {"preis": 170, "schaden": 13, "takt": 3.4, "reichweite": 8.7, "radius": 2.3, "dauer": 4.0}
+   ]
+  },
+  "wache": {
+   "name": "Wachposten",
+   "element": "",
+   "form": "pfeil",
+   "flug": 18.0,
+   "text": "Enthüllt Unsichtbare, gibt Türmen im Ring mehr Reichweite",
+   "stufen": [
+    {"preis": 90, "schaden": 5, "takt": 0.9, "reichweite": 9.5, "mehr_reichweite": 0.1},
+    {"preis": 80, "schaden": 8, "takt": 0.85, "reichweite": 10.5, "mehr_reichweite": 0.15},
+    {"preis": 120, "schaden": 12, "takt": 0.8, "reichweite": 11.5, "mehr_reichweite": 0.2}
+   ]
+  }
+ },
+ "giftbund": {
+  "schaden_mal": 1.5,
+  "dauer": 6.0,
+  "text": ["Giftschaden +50 %", "Gift wirkt 6 s statt 4 s", "gilt für Giftkelche in Reichweite"]
+ },
+ "wesen": {
+  "schatten": {
+   "name": "Schatten-Echse",
+   "rolle": "Grundgegner",
+   "schwach": ["kristall"],
+   "resistent": [],
+   "tempo": 3,
+   "leben": 2,
+   "radius": 0.5,
+   "unsichtbar": false,
+   "verhalten": "kommt in Rudeln, keine Besonderheit"
+  },
+  "laeufer": {
+   "name": "Läufer",
+   "rolle": "schnell",
+   "schwach": ["gift", "eis"],
+   "resistent": [],
+   "tempo": 5,
+   "leben": 1,
+   "radius": 0.4,
+   "unsichtbar": false,
+   "verhalten": "rennt, überholt andere"
+  },
+  "schleicher": {
+   "name": "Schleicher",
+   "rolle": "unsichtbar",
+   "schwach": ["kristall", "gift"],
+   "resistent": ["feuer"],
+   "tempo": 3,
+   "leben": 2,
+   "radius": 0.4,
+   "unsichtbar": true,
+   "verhalten": "unsichtbar, bis ein Wachposten ihn enthüllt"
+  }
+ },
+ "drachen": {
+  "aris": {
+   "name": "Aris",
+   "element": "kristall",
+   "tempo": 7.0,
+   "reichweite": 7.0,
+   "schaden": 24,
+   "takt": 0.9,
+   "flug": 16.0,
+   "faehigkeit": {
+    "name": "Kristallwand",
+    "art": "wand",
+    "radius": 2.6,
+    "dauer": 3.0,
+    "schaden": 0,
+    "weite": 14.0,
+    "abklingzeit": 25.0,
+    "text": "Hält eine Gruppe 3 Sekunden auf"
+   }
+  },
+  "veyra": {
+   "name": "Veyra",
+   "element": "gift",
+   "tempo": 7.0,
+   "reichweite": 7.0,
+   "schaden": 24,
+   "takt": 0.9,
+   "flug": 16.0,
+   "faehigkeit": {
+    "name": "Giftwolke",
+    "art": "wolke",
+    "radius": 2.6,
+    "dauer": 6.0,
+    "schaden": 12,
+    "weite": 14.0,
+    "abklingzeit": 25.0,
+    "text": "Vergiftet alle Wesen darin 6 Sekunden lang"
+   }
+  }
+ },
+ "direkt": {
+  "schuss_weite": 14.0,
+  "treffer_breite": 0.6,
+  "abstand_hindernis": 0.8
+ },
+ "missionen": {
+  "prolog": {
+   "gebiet": "Prolog am Fuß der Azure Peaks",
+   "titel": "Das erste Licht",
+   "karte": "prolog",
+   "wellen": 6,
+   "budget": 5,
+   "mischung": [
+    ["schatten", 1.0]
+   ],
+   "neu": ["schatten"],
+   "tuerme": ["kristall", "bogen", "kanone"],
+   "drachen": ["aris"],
+   "kristalle": 250,
+   "bestwert": 90
+  },
+  "wilds_1": {
+   "gebiet": "Whispering Wilds",
+   "titel": "Wurzelpfade",
+   "karte": "wilds",
+   "wellen": 8,
+   "budget": 9,
+   "mischung": [
+    ["schatten", 0.6],
+    ["laeufer", 0.4]
+   ],
+   "neu": ["laeufer"],
+   "tuerme": ["kristall", "bogen", "kanone", "gift"],
+   "drachen": ["veyra", "aris"],
+   "kristalle": 350,
+   "bestwert": 169
+  },
+  "wilds_2": {
+   "gebiet": "Whispering Wilds",
+   "titel": "Unsichtbare Spur",
+   "karte": "wilds",
+   "wellen": 8,
+   "budget": 11,
+   "mischung": [
+    ["schatten", 0.5],
+    ["laeufer", 0.3],
+    ["schleicher", 0.2]
+   ],
+   "neu": ["schleicher"],
+   "tuerme": ["kristall", "bogen", "kanone", "gift", "wache"],
+   "drachen": ["veyra", "aris"],
+   "kristalle": 400,
+   "bestwert": 190
+  }
+ },
+ "karte_gebiete": [
+  ["prolog", "Prolog am Fuß der Azure Peaks", 1],
+  ["wilds", "Whispering Wilds", 5],
+  ["ignis", "Mount Ignis", 5],
+  ["dunes", "Dunes of Desolation", 5],
+  ["azure", "Azure Peaks", 5],
+  ["frostfall", "Frostfall Expansion", 5],
+  ["forest", "Forest of Echoes", 5],
+  ["ironcoast", "The Ironcoast", 5],
+  ["celestia", "Central Plains / Celestia", 5]
+ ],
+ "chronik": {
+  "schwellen": [1, 5, 15, 30],
+  "hinweis": "Neu in der Wesen-Chronik",
+  "texte": {
+   "schatten": {
+    "was": "Eine flache Echse mit lila leuchtenden Rückenstacheln. Sie kommt fast nie allein, sondern im Rudel.",
+    "wurde": "Einst eine kleine Felsechse, die sich in der Mittagssonne auf warmen Steinen wärmte. Die Dunkelheit hat sie in die Nacht getrieben: Heute meidet sie das Licht und sucht die Obelisken.",
+    "schwach": "Kristall ×2: Kristalllicht durchdringt die dünne Schattenhaut.",
+    "stark": "Keine Resistenz. Ihre Stärke ist das Rudel: Sie kommt mit vielen anderen, schnell und dicht hintereinander."
+   },
+   "laeufer": {
+    "was": "Ein schlanker Zweibeiner mit langem Schwanz zum Ausgleich. Das schnellste Wesen auf den Wegen.",
+    "wurde": "Früher jagte der Läufer in kleinen Gruppen über die Ebenen. Die Dunkelheit hat ihn rastlos gemacht: Er rennt, bis er fällt.",
+    "schwach": "Gift ×2 und Eis ×2: Gift lähmt die schnellen Muskeln, Eis lässt die dünnen Beine erstarren.",
+    "stark": "Keine Resistenz, aber sehr schnell: Er überholt andere Wesen und läuft Türmen davon."
+   },
+   "schleicher": {
+    "was": "Eine halb durchsichtige Schlange. Unsichtbar, bis ein Wachposten sie enthüllt.",
+    "wurde": "Früher eine scheue Wasserschlange in den Bächen der Wälder. Die Dunkelheit hat ihr die Farbe genommen; nun gleitet sie ungesehen an Türmen vorbei.",
+    "schwach": "Kristall ×2 und Gift ×2: Kristalllicht macht sie sichtbar, Gift wirkt durch die dünne Haut.",
+    "stark": "Feuer ½: Sie gleitet durch Glut, ohne zu brennen. Türme ohne Wachposten in der Nähe sehen sie nicht."
+   }
+  }
+ }
+}
