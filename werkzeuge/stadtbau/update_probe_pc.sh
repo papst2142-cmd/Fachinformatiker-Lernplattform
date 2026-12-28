@@ -121,7 +121,19 @@ for _ in $(seq 1 45); do
 done
 [ "$ist" = "$SOLL_S" ] || fehler "nach dem Update ist current\\Stadtbau.exe Version '$ist' statt $SOLL_S"
 echo "Probe 4: Update auf $SOLL_S eingespielt (current\\Stadtbau.exe $ist)"
+# Lauf 52345340213: die neue Version liegt schon in current, waehrend das einspielende Update.exe (Velopack apply mit Neustart)
+# noch laeuft; die Deinstallation unten fand es ("2 matched directory", "Killing process ... Update.exe") und endete mit 1, current
+# blieb stehen. Darum erst warten, bis kein Update.exe aus dem Programmordner mehr laeuft, dann das neu gestartete Werkzeug beenden.
+ordner_w="$(cygpath -w "$ALT")"
+einspielen=laeuft
+for _ in $(seq 1 60); do
+  n="$(powershell -NoProfile -Command "@(Get-Process Update -ErrorAction SilentlyContinue | Where-Object { \$_.Path -like '$ordner_w\\*' }).Count" | tr -d '\r')"
+  if [ "$n" = 0 ]; then einspielen=fertig; break; fi
+  sleep 2
+done
+[ "$einspielen" = fertig ] || fehler "das einspielende Update.exe laeuft 120 s nach der neuen Version noch"
 taskkill //IM Stadtbau.exe //F >/dev/null 2>&1 || true
+taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
 cmp -s "$ALT/projekte/probe_alt.fisbau" <(printf 'probe-projekt\n') || fehler "Projekt im alten Ordner veraendert oder weg"
 cmp -s "$NEU/projekte/probe_alt.fisbau" <(printf 'probe-projekt\n') || fehler "Projekt nicht in den neuen Datenordner kopiert"
 cmp -s "$NEU/blueprints/probe_alt.fisblueprint" <(printf 'probe-blueprint\n') || fehler "Blueprint nicht in den neuen Datenordner kopiert"
