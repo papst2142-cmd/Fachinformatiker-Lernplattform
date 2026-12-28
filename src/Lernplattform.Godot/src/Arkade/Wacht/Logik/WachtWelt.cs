@@ -395,6 +395,9 @@ public sealed partial class WachtWelt
         Lauf = (Ort - frueher) / Takt;
     }
 
+    /// <summary>Gegenprobe zur Tuerprobe: ein Ziel hinter der Tuer ist wie bis Testprogramm 8 nur ein Punkt hinter der Mauer.</summary>
+    internal bool WieTestprogramm8 { get; init; }
+
     /// <summary>Klick und Halten in ein Ziel uebersetzen: Gegner oder Punkt am Boden.</summary>
     private void Auftrag(in WachtEingabe e)
     {
@@ -406,7 +409,7 @@ public sealed partial class WachtWelt
         }
         if (!e.Halten) { (_haltenAufGegner, _haltenAufBoden) = (false, false); }
         if (_haltenAufBoden && e.Zeiger is { } z) { _gehZiel = z; }
-if (_gehZiel is { } auf) { _gehZiel = Davor(auf, e.Klick); }
+        if (_gehZiel is { } auf) { _gehZiel = !WieTestprogramm8 && Raum.TuerDahinter(Ort, auf) is { } tuer ? Raum.TuerOrt(tuer) : Davor(auf, e.Klick); }
         if (_haltenAufGegner)
         {
             _einmal = true;

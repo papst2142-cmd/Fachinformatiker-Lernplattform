@@ -57,6 +57,60 @@ public sealed partial record WachtRaum
         return Mitte(t.I, t.J) + (new Vector2(di, dj) * (WachtPlan.Zelle / 2 - 0.45f));
     }
 
+    /// <summary>Halbe Breite einer Tueroeffnung (Bogen 1,5 m breit, dazu etwas Rand zum Zielen) und Hoehe des Bogens in der Mauer.</summary>
+    private const float TuerHalb = 0.9f, BogenHoch = 2.7f;
+
+    /// <summary>Mitte der Schwelle und Richtung hinaus: in der Mauer selbst, nicht wie <see cref="TuerOrt"/> davor.</summary>
+    private (Vector2 Mitte, Vector2 Hinaus) Schwelle(WachtTuer t)
+    {
+        var (di, dj) = WachtGenerator.Schritt(t.Seite);
+        var hinaus = new Vector2(di, dj);
+        return (Mitte(t.I, t.J) + (hinaus * (WachtPlan.Zelle / 2)), hinaus);
+    }
+
+    /// <summary>
+    /// Welche Tuer der Mauszeiger meint (Sehstrahl der Kamera, y nach oben), null = keine. Die Kamera schaut schraeg herab: wer auf den Bogen in der Mauer
+    /// zeigt, trifft den Boden erst bis zu drei Meter dahinter. Darum zaehlt hier die sichtbare Oeffnung selbst (Nico 28.12.2026: mit der Maus blieb
+    /// man vor der Tuer stehen). Die niedrige Bruestung im Sueden und Osten hat statt des Bogens den dunklen Boden vor der Luecke.
+    /// </summary>
+    public int? TuerUnter(Vector3 von, Vector3 hin)
+    {
+        if (Plan is null) { return null; }
+        for (var t = 0; t < Plan.Tueren.Count; t++)
+        {
+            var (mitte, hinaus) = Schwelle(Plan.Tueren[t]);
+            var bogen = Plan.Tueren[t].Seite is WachtSeite.N or WachtSeite.W;
+            var n = bogen ? new Vector3(hinaus.X, 0, hinaus.Y) : Vector3.UnitY;
+            var schraeg = Vector3.Dot(hin, n);
+            if (MathF.Abs(schraeg) < 1e-4f) { continue; }
+            var weit = Vector3.Dot(new Vector3(mitte.X, 0, mitte.Y) - von, n) / schraeg;
+            if (weit <= 0) { continue; }
+            var p = von + (hin * weit);
+            var ab = new Vector2(p.X, p.Z) - mitte;
+            if (MathF.Abs((ab.X * hinaus.Y) - (ab.Y * hinaus.X)) > TuerHalb) { continue; }
+            if (bogen ? p.Y is >= 0 and <= BogenHoch : Vector2.Dot(ab, hinaus) is >= 0 and <= WachtPlan.Zelle) { return t; }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Ein Ziel hinter der Mauer, zu dem es geradeaus durch eine Tuer geht, meint diese Tuer: mit gehaltener Maustaste zeigt man weit voraus ins Dunkel
+    /// dahinter. null = das Ziel liegt im Raum oder hinter geschlossener Mauer.
+    /// </summary>
+    public int? TuerDahinter(Vector2 von, Vector2 ziel)
+    {
+        if (Plan is null) { return null; }
+        for (var t = 0; t < Plan.Tueren.Count; t++)
+        {
+            var (mitte, hinaus) = Schwelle(Plan.Tueren[t]);
+            var (drin, draussen) = (Vector2.Dot(von - mitte, hinaus), Vector2.Dot(ziel - mitte, hinaus));
+            if (drin >= 0 || draussen <= 0) { continue; }
+            var ab = Vector2.Lerp(von, ziel, drin / (drin - draussen)) - mitte;
+            if (MathF.Abs((ab.X * hinaus.Y) - (ab.Y * hinaus.X)) <= TuerHalb) { return t; }
+        }
+        return null;
+    }
+
     /// <summary>Hoehe des Bodens an einem Punkt: Podest oben, auf der Treppe halb.</summary>
     public float Hoehe(Vector2 p)
     {

@@ -413,6 +413,18 @@ public sealed partial class WachtBild : Node3D
         return (new Plane(Vector3.Up, 0).IntersectsRay(von, hin) is { } b ? new NVec(b.X, b.Z) : null, gegner);
     }
 
+    /// <summary>Welche Tuer liegt unter dem Bildpunkt (null = keine)?</summary>
+    public int? TuerUnter(Vector2 bildpunkt)
+    {
+        var (von, hin) = (Kamera.ProjectRayOrigin(bildpunkt), Kamera.ProjectRayNormal(bildpunkt));
+        return _welt.Raum.TuerUnter(new(von.X, von.Y, von.Z), new(hin.X, hin.Y, hin.Z));
+    }
+
+    /// <summary>Nur zum Pruefen (Tuerprobe): andere Welt im selben Raum, die Kamera steht sofort ueber dem Helden.</summary>
+    public void WeltFuerProbe(WachtWelt welt) => _welt = welt;
+
+    public void KameraFuerProbe() => Kamera.Position = (_blick = Blickpunkt(Welt(_welt.Ort))) + (Kamera.Basis.Z * Abstand);
+
     /// <summary>So viel kuerzer sieht ein Meter Boden vom Betrachter weg aus als einer quer (Blick schraeg herab).</summary>
     public float Stauchung { get; } = MathF.Sin(Mathf.DegToRad(Neigung));
 

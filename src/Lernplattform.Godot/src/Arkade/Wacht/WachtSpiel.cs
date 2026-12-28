@@ -468,13 +468,24 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var e = _tipps with { Gehen = Halle(ArkadeEingabe.Richtung()), Halten = _haelt };
         if (_zeiger.Maus)
         {
-            var (boden, gegner) = _bild.Unter(e.Klick && _klickOrt is { } k ? k : _rahmen.GetLocalMousePosition());
-            return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(ArkadeBelegung.Stehen) };
+            return Mauseingabe(e.Klick && _klickOrt is { } k ? k : _rahmen.GetLocalMousePosition(), e.Klick) with
+            {
+                Gehen = e.Gehen, Halten = e.Halten, Seelenhieb = e.Seelenhieb, Eisenhaut = e.Eisenhaut, Laterne = e.Laterne, Ausweichen = e.Ausweichen,
+            };
         }
         var ziel = OhneZielstick ? Vector2.Zero : ArkadeEingabe.Ziel();
         // der Bildschirm-Stick drueckt die Aufgabe ohne Ereignis, darum hier der Zustand statt _haelt
         var schlag = _haelt || e.Klick || (Finger && Input.IsActionPressed(ArkadeBelegung.Schiessen));
         return e with { Klick = false, Halten = false, Schlag = schlag, Richtung = ziel.Length() > 0.3f ? Zielrichtung(ziel) : schlag && ImVisier(2.4f, 70) is { } g ? g.Ort - _welt.Ort : null };
+    }
+
+    /// <summary>Was die Maus an diesem Bildpunkt meint: Gegner, Tuer oder Boden. Beim Zuschlagen im Stehen zaehlt nur die Richtung, da ist eine Tuer keine.</summary>
+    private WachtEingabe Mauseingabe(Vector2 bildpunkt, bool klick)
+    {
+        var (boden, gegner) = _bild.Unter(bildpunkt);
+        var schlag = (_haelt || klick) && Input.IsActionPressed(ArkadeBelegung.Stehen);
+        if (gegner == 0 && !schlag && !TuerNurBoden && _bild.TuerUnter(bildpunkt) is { } t) { boden = _raum.TuerOrt(t); }
+        return new WachtEingabe(Zeiger: boden, Gegner: gegner, Klick: klick, Schlag: schlag);
     }
 
     /// <summary>
