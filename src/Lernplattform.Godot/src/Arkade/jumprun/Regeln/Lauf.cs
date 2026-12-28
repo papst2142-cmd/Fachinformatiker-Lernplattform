@@ -15,6 +15,7 @@ public enum Was
     StrahlLaedt, Strahl, AugeSinkt, KlappeTreffer, KlappeAuf, PingGetroffen,
     Dampf, PingGestoert, PingFrei, KolossHebt, KolossStampft, BeinTreffer, KolossKniet, ArmZielt, ArmSchlaegt, SicherungAus, NullAus,
     Wissen,
+    Sonnensturm, Meteor, BitWechsel, Knopf, Farbe, Umkehr, Schleife, Blume, PaketZerfaellt, WagenAb, GreiferTreffer,
 }
 
 /// <summary>Was im letzten Schritt geschah (fuer Bild und Ton).</summary>
@@ -88,6 +89,13 @@ public sealed class Gegner(GegnerAngabe a)
     public bool IstSchilddrohne => Angabe.Art == "schilddrohne";
     public bool IstSpaeher => Angabe.Art == "spaeher";
 
+    public bool IstHaftlaeufer => Angabe.Art == "haftlaeufer";
+    public bool IstGreifer => Angabe.Art == "greifer";
+
+    /// <summary>Haftlaeufer: haengt gerade kopfueber unter seiner Platte. Greifer: so oft schnappt er in dieser Runde noch zu, bevor er feststeckt.</summary>
+    public bool Kopfunter;
+    public int Schnappt;
+
     /// <summary>Schwebt und zielt wie ein Auge (Schuesse zur Figur, nicht waagerecht).</summary>
     public bool Fliegt => IstAuge || IstSpaeher || IstSchilddrohne;
 
@@ -105,7 +113,7 @@ public sealed class Gegner(GegnerAngabe a)
     /// den alten Gegnern derselbe Kasten wie fuer Treffer. ARK-55 Fund 4: die Probe <c>--messen</c> misst das Gezeichnete in jeder Drehung, Neigung und
     /// beim Schweben (Zeile GEGNERUMRISS, FEHLER wenn etwas herausragt); Laeufer mit der Kanone 0,95, Suchdrohne mit Antenne und Lampe.
     /// </summary>
-    public float UmrissHalb => IstLaeufer ? 0.95f : IstSchilddrohne ? 1.15f : IstSpaeher ? 2.2f : Halb;
+    public float UmrissHalb => IstHaftlaeufer ? 0.75f : IstLaeufer ? 0.95f : IstSchilddrohne ? 1.15f : IstSpaeher ? 2.2f : Halb;
     public float UmrissUnten => IstSchilddrohne ? Y - 0.95f : IstSpaeher ? Y - 0.55f : Unten;
     public float UmrissOben => IstLaeufer ? Y + LaeuferUmrissHoch : IstSchilddrohne ? Y + 0.7f : IstSpaeher ? Y + 1.3f : Oben;
 
@@ -115,15 +123,15 @@ public sealed class Gegner(GegnerAngabe a)
     public bool IstRiesenauge => Angabe.Art == "riesenauge";
 
     /// <summary>Einer der großen Gegner am Ende einer Welt.</summary>
-    public bool IstGross => IstRiese || IstRiesenauge || IstKoloss || IstNull;
+    public bool IstGross => IstRiese || IstRiesenauge || IstKoloss || IstNull || IstGreifer;
     public bool IstAuge => Angabe.Art == "auge";
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstLaeufer ? 0.5f : IstSchilddrohne ? 0.6f : IstSpaeher ? 0.85f : IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
-    public float Unten => IstSchilddrohne ? Y - 0.6f : IstSpaeher ? Y - 0.45f : IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
+    public float Halb => IstHaftlaeufer ? 0.65f : IstGreifer ? Lauf.ArmHalb : IstLaeufer ? 0.5f : IstSchilddrohne ? 0.6f : IstSpaeher ? 0.85f : IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
+    public float Unten => Kopfunter ? Y - 0.9f : IstSchilddrohne ? Y - 0.6f : IstSpaeher ? Y - 0.45f : IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstLaeufer ? Y + (Aus ? LaeuferAusHoch : 2.15f) : IstSchilddrohne ? Y + 0.6f : IstSpaeher ? Y + 0.35f : IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => Kopfunter ? Y : IstHaftlaeufer ? Y + (Aus ? 0.6f : 0.9f) : IstGreifer ? Y + Lauf.ArmHoch : IstLaeufer ? Y + (Aus ? LaeuferAusHoch : 2.15f) : IstSchilddrohne ? Y + 0.6f : IstSpaeher ? Y + 0.35f : IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Oberkante der Kanzel des Wachkolosses, stehend und kniend.</summary>
     public const float KolossHoch = 5.4f, KolossTief = 2.8f;
@@ -264,6 +272,12 @@ public sealed partial class Lauf
     public int Treffer, Stuerze;
     public float Zeit => Schritte * Dt;
 
+    /// <summary>
+    /// Zeit des vorigen Schritts, genau so gerechnet wie damals. <c>Zeit - Dt</c> ist in der letzten Stelle manchmal anders: dann kippte eine Grenze
+    /// zwischen zwei Schritten nie um, und die Warnung (Zischen, Presse, Sonnensturm) oder der Einschlag blieb aus.
+    /// </summary>
+    private float ZeitDavor => (Schritte - 1) * Dt;
+
     public Lauf(Level level, Werte werte, bool ruhig = false, bool alleWaffen = false, IReadOnlyList<int>? mitgebracht = null)
     {
         Level = level;
@@ -294,6 +308,9 @@ public sealed partial class Lauf
         _bahnAb = [.. level.Bahnen.Select(b => b.Nach.Length > 0 ? -1 : 0)];
         _stoerungAus = new bool[level.Stoerungen.Count];
         PingDa = level.Ping;
+        _bahnRest = new float[level.Bahnen.Count];
+        _spur = new Spur[(int)MathF.Round(level.Kopie * Takt)];
+        SpurLeeren();
     }
 
     /// <summary>Wechselt mitten im Spiel zwischen „Normal“ und „Ruhig“; dazugekommene Herzen sind gleich voll.</summary>
@@ -310,9 +327,10 @@ public sealed partial class Lauf
     public float BodenUnter(float x, float y) => Level.Boeden.Where(b => x > b.Von && x < b.Bis).Select(b => b.Y)
         .Concat(Level.Kisten.Where(k => x > k.X && x < k.X + k.Breit).Select(k => k.Y + k.Hoch))
         .Concat(Level.Platten.Where(p => Math.Abs(x - p.X) < p.Breite / 2).Select(p => p.Y))
-        .Concat(Level.Bahnen.Select((b, i) => (b, Ort: BahnOrt(i))).Where(b => Math.Abs(x - b.Ort.X) < b.b.Breite / 2).Select(b => b.Ort.Y))
+        .Concat(Level.Bits.Where((_, i) => BitTraegt(i)).Where(b => Math.Abs(x - b.X) < b.Breite / 2).Select(b => b.Y))
+        .Concat(Level.Bahnen.Select((b, i) => (b, Ort: BahnOrt(i), Da: BahnDa(i))).Where(b => b.Da && Math.Abs(x - b.Ort.X) < b.b.Breite / 2).Select(b => b.Ort.Y))
         .Concat(ArmLiegt && Math.Abs(x - Arm.X) < ArmHalb ? [Arm.Y + ArmHoch] : [])
-        .Concat(Level.Sperren.Where((s, i) => !SperreOffen[i] && x > s.Von && x < s.Bis).Select(s => s.Oben))
+        .Concat(Level.Sperren.Where((s, i) => SperreZu(i) && x > s.Von && x < s.Bis).Select(s => s.Oben))
         .Where(o => o <= y + 0.1f).DefaultIfEmpty(-100).Max();
 
     /// <summary>Mitte und Oberkante einer Bahn jetzt oder vor <paramref name="vorher"/> Schritten.</summary>
@@ -337,6 +355,8 @@ public sealed partial class Lauf
         k._sperreLeben = [.. _sperreLeben];
         k._bahnAb = [.. _bahnAb];
         k._stoerungAus = [.. _stoerungAus];
+        k._bahnRest = [.. _bahnRest];
+        k._spur = [.. _spur];
         k.Wellen = [.. Wellen.Select(w => w.Kopie())];
         k.Ereignisse = [];
         return k;
@@ -346,8 +366,8 @@ public sealed partial class Lauf
     {
         var g = new Gegner(a)
         {
-            Leben = a.Art switch { "auge" => Werte.AugeLeben, "laeufer" => Werte.LaeuferLeben, "schilddrohne" => Werte.SchildLeben, "spaeher" => Werte.SpaeherLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
-            Klappe = Werte.KlappeLeben,
+            Leben = a.Art switch { "auge" => Werte.AugeLeben, "laeufer" => Werte.LaeuferLeben, "schilddrohne" => Werte.SchildLeben, "spaeher" => Werte.SpaeherLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "haftlaeufer" => Werte.HaftLeben, "riese" or "riesenauge" or "koloss" or "greifer" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+            Klappe = a.Art == "greifer" ? Werte.GreiferAuge : Werte.KlappeLeben,
             Beine = Werte.KolossBeine,
             Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
             // ein Jaeger wartet am rechten Ende seiner Strecke
@@ -379,12 +399,17 @@ public sealed partial class Lauf
         Sprechen();
         Pressen();
         Dampfen();
+        Stuermen();
         Bewegen(e);
+        UmkehrPruefen();
         if (Level.Orte.Count > 0)
         {
             // an beiden Enden geht der Raum weiter, das Level aber nicht
             X = Math.Clamp(X, Level.Orte[0].Von + Halb, Level.Orte[^1].Bis - Halb);
         }
+        SchleifenPruefen();
+        KopieFolgen();
+        FarbeNehmen();
         Handeln(e);
         Feuern(e);
         GegnerBewegen();
@@ -393,7 +418,7 @@ public sealed partial class Lauf
         Sammeln();
         PingStoeren();
         PingLaden();
-        if (Y < Level.Abgrund)
+        if (Y < Level.Abgrund || (Kopfueber && Y > Himmel))
         {
             Stuerze++;
             Melden(Was.Sturz, X, Y);
@@ -416,7 +441,18 @@ public sealed partial class Lauf
 
     // ---------- Laufen und Springen ----------
 
+    /// <summary>In einer Umkehrung gilt alles gespiegelt: erst die Welt umdrehen, dann wie immer rechnen, dann zurueckdrehen.</summary>
     private void Bewegen(Eingabe e)
+    {
+        if (Kopfueber)
+        {
+            Gespiegelt(() => BewegenRichtig(e));
+            return;
+        }
+        BewegenRichtig(e);
+    }
+
+    private void BewegenRichtig(Eingabe e)
     {
         _haften = Math.Max(0, _haften - Dt);
         var soll = _haften > 0 ? 0 : Math.Clamp(e.X, -1, 1) * Werte.LaufTempo;
@@ -467,7 +503,7 @@ public sealed partial class Lauf
             _aufstieg = false;
         }
         var vorher = Vy;
-        Vy -= Werte.Schwerkraft * Dt;
+        Vy -= Werte.Schwerkraft * Level.Schwere * Dt;
         if (Stampft)
         {
             _anlauf -= Dt;
@@ -475,9 +511,9 @@ public sealed partial class Lauf
         }
         foreach (var l in Level.Luefter)
         {
-            if (!Stampft && Math.Abs(X - l.X) < l.Halb && Y >= l.Y - 1 && Y < l.Y + l.Hoehe)
+            if (!Stampft && !_gespiegelt && l.Laeuft(Zeit) && Math.Abs(X - l.X) < l.Halb && Y >= l.Y - 1 && Y < l.Y + l.Hoehe)
             {
-                Vy = Math.Min(Math.Max(Vy, vorher) + (Werte.Schwerkraft * Dt), Math.Max(vorher, l.Tempo));
+                Vy = Math.Min(Math.Max(Vy, vorher) + (Werte.Schwerkraft * Level.Schwere * Dt), Math.Max(vorher, l.Tempo));
                 _aufstieg = false;
                 _doppelt = true;
             }
@@ -504,7 +540,7 @@ public sealed partial class Lauf
         _traeger = -1;
         var fall = Vy;
         AmBoden = false;
-        if (Stampft && _anlauf <= 0)
+        if (Stampft && _anlauf <= 0 && !_gespiegelt)
         {
             BodenBrechen(alt);
         }
@@ -519,7 +555,7 @@ public sealed partial class Lauf
                 Aufsetzen(o);
                 if (X - Halb > l + 0.5f && X + Halb < r - 0.5f && !AufMorschem() && !Gegner.Any(g => !g.Aus && Math.Abs(g.X - X) < 4))
                 {
-                    (_sicherX, _sicherY) = (X, o);
+                    (_sicherX, _sicherY) = (X, _gespiegelt ? -o - Groesse : o);
                 }
             }
             else if (alt + Hoehe <= u + Eps)
@@ -528,27 +564,40 @@ public sealed partial class Lauf
                 Vy = Math.Min(Vy, 0);
             }
         }
-        if (Vy <= 0)
+        if (Vy <= 0 && !_gespiegelt)
         {
             foreach (var p in Level.Platten)
             {
                 Auflage(p.X - (p.Breite / 2), p.X + (p.Breite / 2), p.Y);
             }
+            for (var i = 0; i < Level.Bits.Count; i++)
+            {
+                var b = Level.Bits[i];
+                if (BitTraegt(i))
+                {
+                    Auflage(b.X - (b.Breite / 2), b.X + (b.Breite / 2), b.Y);
+                }
+            }
             for (var i = 0; i < Level.Bahnen.Count; i++)
             {
+                if (!BahnDa(i))
+                {
+                    continue;
+                }
                 var ((x, y), (_, davor), halb) = (BahnOrt(i), BahnOrt(i, 1), Level.Bahnen[i].Breite / 2);
-                if (Auflage(x - halb, x + halb, y, davor))
+                if (Auflage(x - halb, x + halb, y, BahnVorn(i) ? y : davor))
                 {
                     _traeger = i;
                 }
             }
+            BahnBetreten();
             if (ArmLiegt)
             {
                 Auflage(Arm.X - ArmHalb, Arm.X + ArmHalb, Arm.Y + ArmHoch);
             }
             foreach (var g in Gegner)
             {
-                if (g.Aus && !g.Fliegt && !g.IstNull && g.Angabe.Gruppe != "null")
+                if (g.Aus && !g.Fliegt && !g.IstNull && !g.IstGreifer && !g.IstHaftlaeufer && g.Angabe.Gruppe != "null")
                 {
                     Auflage(g.X - g.Halb, g.X + g.Halb, g.Oben);
                 }
@@ -592,7 +641,11 @@ public sealed partial class Lauf
     /// <summary>Wer auf einer Bahn oder einem Foerderband steht, faehrt mit.</summary>
     private void Mitfahren()
     {
-        if (_traeger >= 0 && AmBoden)
+        if (_gespiegelt)
+        {
+            return;
+        }
+        if (_traeger >= 0 && AmBoden && !BahnVorn(_traeger))
         {
             var (jetzt, davor) = (BahnOrt(_traeger), BahnOrt(_traeger, 1));
             X += jetzt.X - davor.X;
@@ -609,6 +662,10 @@ public sealed partial class Lauf
 
     private void Wehen()
     {
+        if (_gespiegelt)
+        {
+            return;
+        }
         foreach (var w in Level.Winde)
         {
             if (X > w.Von && X < w.Bis && Y >= w.Unten - Eps && Y < w.Oben)
@@ -623,7 +680,7 @@ public sealed partial class Lauf
     {
         foreach (var p in Level.Pressen)
         {
-            var (u, davor) = (p.Unterkante(Zeit), p.Unterkante(Zeit - Dt));
+            var (u, davor) = (p.Unterkante(Zeit), p.Unterkante(ZeitDavor));
             if (u <= p.Y && davor > p.Y && Math.Abs(((p.Von + p.Bis) / 2) - X) < 14)
             {
                 Melden(Was.Presse, (p.Von + p.Bis) / 2, p.Y);
@@ -640,6 +697,7 @@ public sealed partial class Lauf
     private void Springen(float tempo, Was was)
     {
         Vy = tempo;
+        BitsWechseln();
         _merk = _kante = 0;
         _aufstieg = true;
         AmBoden = false;
@@ -674,6 +732,16 @@ public sealed partial class Lauf
 
     private void RutschenOderStampfen()
     {
+        if (Kopfueber)
+        {
+            Gespiegelt(RutschenOderStampfenRichtig);
+            return;
+        }
+        RutschenOderStampfenRichtig();
+    }
+
+    private void RutschenOderStampfenRichtig()
+    {
         if (AmBoden && Level.Rutschen && !Rutscht && _rutschPause <= 0 && _haften <= 0 && Math.Abs(Vx) > 2)
         {
             Rutscht = true;
@@ -707,7 +775,9 @@ public sealed partial class Lauf
     private bool AufMorschem() => Level.Sperren.Any(s => s.Art == "boden" && X + Halb > s.Von && X - Halb < s.Bis);
 
     /// <summary>Feste Quader: links, rechts, unten, oben.</summary>
-    private IEnumerable<(float L, float R, float U, float O)> Feste()
+    private IEnumerable<(float L, float R, float U, float O)> Feste() => _gespiegelt ? FesteRichtig().Select(f => (f.L, f.R, -f.O, -f.U)) : FesteRichtig();
+
+    private IEnumerable<(float L, float R, float U, float O)> FesteRichtig()
     {
         foreach (var b in Level.Boeden)
         {
@@ -726,7 +796,7 @@ public sealed partial class Lauf
         for (var i = 0; i < Level.Sperren.Count; i++)
         {
             var s = Level.Sperren[i];
-            if (!SperreOffen[i] && Math.Abs(X - Math.Clamp(X, s.Von, s.Bis)) < 2)
+            if (SperreZu(i) && Math.Abs(X - Math.Clamp(X, s.Von, s.Bis)) < 2)
             {
                 yield return (s.Von, s.Bis, s.Unten, s.Oben);
             }
@@ -749,7 +819,7 @@ public sealed partial class Lauf
         for (var i = 0; i < Level.Sperren.Count; i++)
         {
             var s = Level.Sperren[i];
-            if (!SperreOffen[i] && x > s.Von && x < s.Bis && y > s.Unten && y < s.Oben)
+            if (SperreZu(i) && x > s.Von && x < s.Bis && y > s.Unten && y < s.Oben)
             {
                 return i;
             }
@@ -772,7 +842,7 @@ public sealed partial class Lauf
         for (var i = 0; i < Level.Dinge.Count; i++)
         {
             var d = Level.Dinge[i];
-            if (!DingFertig[i] && d.Art is ("pult" or "schalter" or "ping" or "truhe") && Math.Abs(d.X - X) < 1.3f && Math.Abs(d.Y - Y) < 1)
+            if (!DingFertig[i] && d.Art is ("pult" or "schalter" or "ping" or "truhe" or "blume") && Math.Abs(d.X - X) < 1.3f && Math.Abs(d.Y - Y) < 1)
             {
                 return i;
             }
@@ -808,6 +878,10 @@ public sealed partial class Lauf
                 PingLadung = PingMax;
                 Melden(Was.Pult, d.X, d.Y, i);
                 Ausloesen("pult" + Level.Dinge.Take(i + 1).Count(p => p.Art == "pult"));
+                break;
+            case "blume":
+                Melden(Was.Blume, d.X, d.Y, i);
+                Ausloesen("blume" + Level.Dinge.Take(i + 1).Count(p => p.Art == "blume"));
                 break;
             case "schalter":
                 Geschafft = true;
@@ -922,6 +996,10 @@ public sealed partial class Lauf
         {
             _stoerungAus[i] |= Level.Stoerungen[i].Endet == nach;
         }
+        for (var i = 0; i < Level.Schleifen.Count; i++)
+        {
+            SchleifenOffen |= Level.Schleifen[i].Endet == nach ? 1 << i : 0;
+        }
         for (var i = 0; i < _bahnAb.Length; i++)
         {
             if (_bahnAb[i] < 0 && Level.Bahnen[i].Nach == nach)
@@ -978,7 +1056,7 @@ public sealed partial class Lauf
         var beste = Werte.Sicht;
         foreach (var g in Gegner)
         {
-            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - Y - Anschlag);
+            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - AnschlagY);
             if (!g.Aus && dx > 0.5f && dx < beste && Math.Abs(dy) < dx * 0.85f)
             {
                 beste = dx;
@@ -999,7 +1077,7 @@ public sealed partial class Lauf
     {
         var (s, c) = MathF.SinCos(Zielwinkel());
         var lang = Werte.Waffen[WaffeNr].Muendung;
-        return (X + (c * lang), Y + Anschlag + (s * lang));
+        return (X + (c * lang), AnschlagY + (s * lang));
     }
 
     private void Feuern(Eingabe e)
@@ -1018,7 +1096,7 @@ public sealed partial class Lauf
         for (var weg = Halb; weg < w.Muendung; weg += 0.1f)
         {
             // steckt der Lauf in einer Wand oder einem Gegner, trifft der Schuss schon dort und kommt nicht dahinter heraus
-            var (dort, hoch) = (X + (MathF.Cos(ziel) * weg), Y + Anschlag + (MathF.Sin(ziel) * weg));
+            var (dort, hoch) = (X + (MathF.Cos(ziel) * weg), AnschlagY + (MathF.Sin(ziel) * weg));
             if (ImFesten(dort, hoch) || Gegner.Any(g => !g.Aus && Math.Abs(dort - g.X) < g.Halb && hoch > g.Unten && hoch < g.Oben))
             {
                 (x, y) = (dort, hoch);
@@ -1076,6 +1154,16 @@ public sealed partial class Lauf
                     {
                         weg = true;
                         Melden(Was.Abprall, s.X, s.Y, Gegner.IndexOf(g));
+                        break;
+                    }
+                    continue;
+                }
+                if (g is { IstGreifer: true, Aus: false })
+                {
+                    if (s.Eigen && ArmLiegt && Math.Abs(s.X - g.X) < g.Halb && s.Y > g.Unten && s.Y < g.Oben)
+                    {
+                        weg = true;
+                        GreiferTreffen(g, s);
                         break;
                     }
                     continue;
@@ -1161,7 +1249,7 @@ public sealed partial class Lauf
 
     /// <summary>Hier fliegt Ping: hinter der Figur ueber ihrer Schulter.</summary>
     public float PingX => X - (Blick * 0.75f);
-    public float PingY => Y + 2.15f;
+    public float PingY => Kopfueber ? Y + Hoehe - 2.15f : Y + 2.15f;
 
     private void WandTreffen(Schuss s)
     {
@@ -1234,6 +1322,16 @@ public sealed partial class Lauf
                 KolossBewegen(g);
                 continue;
             }
+            if (g.IstGreifer)
+            {
+                GreiferBewegen(g);
+                continue;
+            }
+            if (g.IstHaftlaeufer)
+            {
+                HaftlaeuferBewegen(g);
+                continue;
+            }
             if (g.IstNull)
             {
                 NullBewegen(g);
@@ -1241,7 +1339,7 @@ public sealed partial class Lauf
             }
             if (g.IstMine)
             {
-                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.Fliegt && !k.IstNull && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
+                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.Fliegt && !k.IstNull && !k.IstGreifer && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
                 {
                     Abschalten(g);
                 }
@@ -1702,6 +1800,15 @@ public sealed partial class Lauf
         {
             y = g.Y + KolossKanone;
         }
+        if (g.IstHaftlaeufer)
+        {
+            // kopfueber schiesst er unter sich, dorthin, wo die Figur beim Aufleuchten stand
+            var (hx, hy) = (g.ZielX - g.X, g.ZielY - g.Unten);
+            var hl = MathF.Max(0.1f, MathF.Sqrt((hx * hx) + (hy * hy)));
+            Schuesse.Add(new Schuss { X = g.X, Y = g.Unten, Vx = hx / hl * Werte.SchussTempo, Vy = hy / hl * Werte.SchussTempo, Rest = 20 });
+            Melden(Was.GegnerSchuss, g.X, g.Unten, Gegner.IndexOf(g));
+            return;
+        }
         if (g.Fliegt || g.IstRiesenauge || g.IstKoloss || g.IstNull)
         {
             var (zx, zy) = (g.ZielX - g.X, g.ZielY - (g.IstKoloss ? y : g.IstSpaeher ? g.Y - SpaeherLampeTief : g.Y));
@@ -1739,6 +1846,24 @@ public sealed partial class Lauf
     {
         if (!Beruehrt(g))
         {
+            return;
+        }
+        if (Kopfueber)
+        {
+            // gespiegelt: auf einen, der an der Decke laeuft, faellt man von unten
+            if (Vy > 0.5f && Y + Hoehe < g.Unten + 0.45f)
+            {
+                Y = g.Unten - Hoehe;
+                Vy = -Werte.Absprung * 0.75f;
+                _doppelt = true;
+                _aufstieg = Stampft = false;
+                Melden(Was.Kopfsprung, g.X, g.Unten);
+                Abschalten(g);
+            }
+            else
+            {
+                Treffen();
+            }
             return;
         }
         if (Vy < -0.5f && Y > g.Oben - 0.45f && Geschuetzt(g))
@@ -1854,7 +1979,8 @@ public sealed partial class Lauf
         Schuesse.Clear();
         Wellen.Clear();
         Arm = default;
+        Zuruecksetzen4();
     }
 
-    private void Melden(Was was, float x, float y, int nr = 0) => Ereignisse.Add(new(was, x, y, nr));
+    private void Melden(Was was, float x, float y, int nr = 0) => Ereignisse.Add(new(was, x, _gespiegelt ? -y : y, nr));
 }

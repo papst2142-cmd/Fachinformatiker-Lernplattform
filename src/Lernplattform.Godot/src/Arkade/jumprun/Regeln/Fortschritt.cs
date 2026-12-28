@@ -56,8 +56,11 @@ public sealed record Fortschritt
 
     public int Karten(Welt w) => w.Level.Sum(k => Von(k).Karten.Count);
 
-    /// <summary>Spielbar ist das erste Level und jedes, vor dem alle geschafft sind; ein Bonuslevel, sobald genug Karten seiner Welt gefunden sind.</summary>
-    public bool Frei(Reihe reihe, string kennung) => reihe.WeltVon(kennung) is { } w && w.Bonus == kennung ? Karten(w) >= KartenFuerBonus(w) : reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft);
+    /// <summary>
+    /// Spielbar ist das erste Level und jedes, vor dem alle geschafft sind, dazu jedes schon geschaffte (vor dem Finale kamen spaeter zwei Welten dazu);
+    /// ein Bonuslevel, sobald genug Karten seiner Welt gefunden sind.
+    /// </summary>
+    public bool Frei(Reihe reihe, string kennung) => Von(kennung).Geschafft || (reihe.WeltVon(kennung) is { } w && w.Bonus == kennung ? Karten(w) >= KartenFuerBonus(w) : reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft));
 
     /// <summary>Wo es weitergeht: das erste noch nicht geschaffte Level, sonst das zuletzt gespielte.</summary>
     public string Weiter(Reihe reihe) => reihe.Alle.FirstOrDefault(k => !Von(k).Geschafft) ?? (reihe.MitBonus.Contains(Zuletzt) ? Zuletzt : reihe.Alle[0]);

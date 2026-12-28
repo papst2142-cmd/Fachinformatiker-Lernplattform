@@ -127,6 +127,16 @@ public sealed record Werte
     public required float AlarmWeite { get; init; }
     public required float AlarmZeit { get; init; }
 
+    /// <summary>Haftlaeufer (ARK-89): Treffer, Tempo, und so lange (s) braucht er um die Kante seiner Platte.</summary>
+    public required int HaftLeben { get; init; }
+    public required float HaftTempo { get; init; }
+    public required float HaftWende { get; init; }
+
+    /// <summary>Greifer (ARK-89): so viele Treffer haelt sein Auge je Runde aus; so lange (s) stecken seine Finger im Boden; Tempo, mit dem er ueber der Figur mitwandert.</summary>
+    public required int GreiferAuge { get; init; }
+    public required float GreiferSteckt { get; init; }
+    public required float GreiferTempo { get; init; }
+
     public float Schwerkraft => 8 * SprungHoehe * LaufTempo * LaufTempo / (SprungWeite * SprungWeite);
     public float Absprung => MathF.Sqrt(2 * Schwerkraft * SprungHoehe);
     public float Zweiter => MathF.Sqrt(2 * Schwerkraft * (DoppelHoehe - SprungHoehe));
