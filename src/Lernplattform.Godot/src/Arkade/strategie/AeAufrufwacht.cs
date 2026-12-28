@@ -17,6 +17,7 @@ public sealed partial class AeAufrufwacht : Node
     private Bild _schwerstes, _oberflaeche;
     private string _lageSchwer = "", _lageOberflaeche = "";
     private int _bilder, _drueber;
+    private readonly List<string> _zuSchwer = [];
 
     public AeAufrufwacht(Func<string> lage)
     {
@@ -49,6 +50,10 @@ public sealed partial class AeAufrufwacht : Node
         var b = Messen(GetViewport());
         _bilder++;
         _drueber += b.Gesamt > Grenze ? 1 : 0;
+        if (b.Gesamt > Grenze && _zuSchwer.Count < 5)
+        {
+            _zuSchwer.Add($"Bild {_bilder}: {b.Gesamt} = {string.Join(" + ", Fenster(GetTree().Root))}");
+        }
         if (b.Gesamt > _schwerstes.Gesamt)
         {
             (_schwerstes, _lageSchwer) = (b, _lage());
@@ -59,7 +64,21 @@ public sealed partial class AeAufrufwacht : Node
         }
     }
 
+    /// <summary>Aufrufe je Bildfenster (Hauptfenster, Tipps, gemalte Tafeln): sagt bei einem zu schweren Bild, wer sie macht.</summary>
+    private static IEnumerable<string> Fenster(Node n)
+    {
+        if (n is Viewport v)
+        {
+            var m = Messen(v);
+            yield return $"{v.GetPath()} ({v.GetType().Name}) {m.Szene}/{m.Schatten}/{m.Oberflaeche}";
+        }
+        foreach (var f in n.GetChildren(true).SelectMany(Fenster))
+        {
+            yield return f;
+        }
+    }
+
     /// <summary>Ergebnis ueber alle Bilder; gilt nur, wenn wirklich gezaehlt wurde.</summary>
     public (bool Gut, string Text) Ergebnis() => (_bilder > 0 && _schwerstes.Gesamt > 0 && _drueber == 0,
-        $"{_bilder} Bilder, {_drueber} ueber {Grenze}; schwerstes {_schwerstes.Gesamt} = Szene {_schwerstes.Szene} + Schatten {_schwerstes.Schatten} + Oberflaeche {_schwerstes.Oberflaeche}, {_schwerstes.Dreiecke} Dreiecke [{_lageSchwer}]; meiste Oberflaeche {_oberflaeche.Oberflaeche} [{_lageOberflaeche}]");
+        $"{_bilder} Bilder, {_drueber} ueber {Grenze}; schwerstes {_schwerstes.Gesamt} = Szene {_schwerstes.Szene} + Schatten {_schwerstes.Schatten} + Oberflaeche {_schwerstes.Oberflaeche}, {_schwerstes.Dreiecke} Dreiecke [{_lageSchwer}]; meiste Oberflaeche {_oberflaeche.Oberflaeche} [{_lageOberflaeche}]{string.Concat(_zuSchwer.Select(z => "\n    zu schwer: " + z))}");
 }

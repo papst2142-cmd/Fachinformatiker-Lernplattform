@@ -634,7 +634,10 @@ public sealed partial class AeSpielprobe : Node
         }
         await Bilder(2);
         using var img = GetViewport().GetTexture().GetImage();
-        img.SavePng($"{_aus}/bauten_{name}.png");
+        if (img.SavePng($"{_aus}/bauten_{name}.png") is var e && e != Error.Ok)
+        {
+            Pruefen("Bild gespeichert", false, $"{_aus}/bauten_{name}.png: {e}", immer: true);
+        }
     }
 
     /// <summary>Baumenue oeffnen, Gruppe und Gebaeude mit der Maus anklicken.</summary>

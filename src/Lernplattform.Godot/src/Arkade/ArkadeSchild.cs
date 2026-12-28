@@ -69,7 +69,7 @@ public sealed partial class ArkadeSchild : Node3D
     {
         var lauf = ++_lauf;
         var px = new Vector2I((int)(_groesse.X * JeMeter), (int)(_groesse.Y * JeMeter));
-        var flaeche = new SubViewport { Size = px, RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Disable3D = true, TransparentBg = false };
+        var flaeche = new SubViewport { Size = px, RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Disable3D = true, TransparentBg = false, Msaa2D = Viewport.Msaa.Msaa4X };
         flaeche.AddChild(new Blatt { Size = px, Zeilen = _zeilen, Art = _geraet.Jetzt });
         AddChild(flaeche);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -93,11 +93,50 @@ public sealed partial class ArkadeSchild : Node3D
         public IReadOnlyList<Zeile> Zeilen { get; init; } = [];
         public ArkadeGeraet.Art Art { get; init; }
 
+        // Erst sammeln, dann malen: alle Formen sind EIN Zeichenaufruf, die Schrift einer je Groesse. Einzeln gemalt waren es 29 Aufrufe in einem
+        // Bild, und das bei jedem Geraetewechsel mitten im Spiel (gemessen in Aeterna Teil A, Grenze 32 fuer das ganze Bild).
+        private readonly List<Vector2> _punkte = [];
+        private readonly List<Color> _farben = [];
+        private readonly List<int> _ecken = [];
+        private readonly List<(Vector2 Ort, string Text, HorizontalAlignment Lage, float Breit, int Groesse, Color Farbe)> _texte = [];
+
         public override void _Draw()
         {
+            _punkte.Clear();
+            _farben.Clear();
+            _ecken.Clear();
+            _texte.Clear();
             var schrift = GetThemeDefaultFont();
-            DrawRect(new(Vector2.Zero, Size), new("08101f"));
-            DrawRect(new(Vector2.One * 5, Size - (Vector2.One * 10)), Tuerkis, false, 6);
+            Sammeln(schrift);
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), [.. _ecken], [.. _punkte], [.. _farben]);
+            foreach (var t in _texte.OrderBy(t => t.Groesse))
+            {
+                DrawString(schrift, t.Ort, t.Text, t.Lage, t.Breit, t.Groesse, t.Farbe);
+            }
+        }
+
+        private void Schreiben(Vector2 ort, string text, HorizontalAlignment lage, float breit, int groesse, Color farbe) =>
+            _texte.Add((ort, text, lage, breit, groesse, farbe));
+
+        /// <summary>Gewoelbtes Vieleck als Faecher in das gemeinsame Netz.</summary>
+        private void Form(IReadOnlyList<Vector2> rand, Color c)
+        {
+            var a = _punkte.Count;
+            _punkte.AddRange(rand);
+            _farben.AddRange(Enumerable.Repeat(c, rand.Count));
+            for (var i = 2; i < rand.Count; i++)
+            {
+                _ecken.AddRange([a, a + i - 1, a + i]);
+            }
+        }
+
+        private void Rechteck(Rect2 r, Color c) => Form([r.Position, new(r.End.X, r.Position.Y), r.End, new(r.Position.X, r.End.Y)], c);
+
+        private void Sammeln(Font schrift)
+        {
+            Rechteck(new(Vector2.Zero, Size), new("08101f"));
+            Rechteck(new(Vector2.One * 2, Size - (Vector2.One * 4)), Tuerkis);
+            Rechteck(new(Vector2.One * 8, Size - (Vector2.One * 16)), new("08101f"));
             var y = Rand * JeMeter;
             foreach (var z in Zeilen)
             {
@@ -112,7 +151,7 @@ public sealed partial class ArkadeSchild : Node3D
                 var s0 = (int)(0.44f * JeMeter);
                 var lang = schrift.GetStringSize(z.Text, HorizontalAlignment.Left, -1, s0).X;
                 var g = lang > platz ? (int)(s0 * platz / lang) : s0;
-                DrawString(schrift, new((Rand * JeMeter) + 6, y + (h / 2) + (g * 0.36f)), z.Text, HorizontalAlignment.Left, -1, g, Hell);
+                Schreiben(new((Rand * JeMeter) + 6, y + (h / 2) + (g * 0.36f)), z.Text, HorizontalAlignment.Left, -1, g, Hell);
                 for (var i = 0; i < zeichen.Count; i++)
                 {
                     x += 10;
@@ -125,7 +164,7 @@ public sealed partial class ArkadeSchild : Node3D
                     var breit = Size.X - (2 * Rand * JeMeter) - 12;
                     var (k0, k) = ((int)(0.32f * JeMeter), schrift.GetStringSize(z.Klein, HorizontalAlignment.Left, -1, (int)(0.32f * JeMeter)).X);
                     var kg = k > breit ? (int)(k0 * breit / k) : k0;
-                    DrawString(schrift, new((Rand * JeMeter) + 6, y + (HochKlein * JeMeter * 0.68f)), z.Klein, HorizontalAlignment.Left, -1, kg, Tuerkis);
+                    Schreiben(new((Rand * JeMeter) + 6, y + (HochKlein * JeMeter * 0.68f)), z.Klein, HorizontalAlignment.Left, -1, kg, Tuerkis);
                     y += HochKlein * JeMeter;
                 }
             }
@@ -147,7 +186,7 @@ public sealed partial class ArkadeSchild : Node3D
             void Mitte(string t, Color c, float hoch)
             {
                 var g = (int)hoch;
-                DrawString(f, new(r.Position.X, r.GetCenter().Y + (g * 0.36f)), t, HorizontalAlignment.Center, r.Size.X, g, c);
+                Schreiben(new(r.Position.X, r.GetCenter().Y + (g * 0.36f)), t, HorizontalAlignment.Center, r.Size.X, g, c);
             }
             switch (z.Form)
             {
@@ -180,27 +219,42 @@ public sealed partial class ArkadeSchild : Node3D
             if (was is ArkadeZeichenForm.MausLinks or ArkadeZeichenForm.MausRechts)
             {
                 var links = was == ArkadeZeichenForm.MausLinks;
-                var s = new StyleBoxFlat { BgColor = an, CornerRadiusTopLeft = links ? (int)(b * 0.48f) : 0, CornerRadiusTopRight = links ? 0 : (int)(b * 0.48f), CornerDetail = 12 };
-                DrawStyleBox(s, new(o + new Vector2(links ? 0 : b / 2, 0), new(b / 2, h * 0.44f)));
+                var rund = b * 0.48f;
+                Rund(new(o + new Vector2(links ? 0 : b / 2, 0), new(b / 2, h * 0.44f)), an, links ? rund : 0, links ? 0 : rund, 0, 0);
             }
-            DrawLine(o + new Vector2(b / 2, 2), o + new Vector2(b / 2, h * 0.44f), Dunkel, 4);
-            DrawLine(o + new Vector2(3, h * 0.44f), o + new Vector2(b - 3, h * 0.44f), Dunkel, 4);
+            Rechteck(new(o + new Vector2((b / 2) - 2, 2), new(4, (h * 0.44f) - 2)), Dunkel);
+            Rechteck(new(o + new Vector2(3, (h * 0.44f) - 2), new(b - 6, 4)), Dunkel);
             Rund(new(o + new Vector2((b / 2) - 7, h * 0.12f), new(14, h * 0.22f)), was == ArkadeZeichenForm.MausRad ? an : Dunkel, 7);
             if (was == ArkadeZeichenForm.MausZeigen)
             {
                 foreach (var s in new[] { -1, 1 })
                 {
                     var spitze = new Vector2(s < 0 ? r.Position.X : r.End.X, r.GetCenter().Y);
-                    DrawColoredPolygon([spitze, spitze + new Vector2(-s * 15, -13), spitze + new Vector2(-s * 15, 13)], an);
+                    Form([spitze, spitze + new Vector2(-s * 15, -13), spitze + new Vector2(-s * 15, 13)], an);
                 }
             }
         }
 
-        private void Rund(Rect2 r, Color c, int radius)
+        private void Rund(Rect2 r, Color c, float radius) => Rund(r, c, radius, radius, radius, radius);
+
+        private void Rund(Rect2 r, Color c, float linksOben, float rechtsOben, float rechtsUnten, float linksUnten)
         {
-            var s = new StyleBoxFlat { BgColor = c, CornerDetail = 12 };
-            s.SetCornerRadiusAll(radius);
-            DrawStyleBox(s, r);
+            const int Schritte = 12;
+            var rand = new List<Vector2>();
+            void Ecke(Vector2 ecke, Vector2 innen, float radius, float ab)
+            {
+                radius = Math.Min(radius, Math.Min(r.Size.X, r.Size.Y) / 2);
+                var m = ecke + (innen * radius);
+                for (var i = 0; i <= (radius > 0 ? Schritte : 0); i++)
+                {
+                    rand.Add(m + (Vector2.FromAngle(ab + (Mathf.Pi / 2 * i / Schritte)) * radius));
+                }
+            }
+            Ecke(r.Position, new(1, 1), linksOben, Mathf.Pi);
+            Ecke(new(r.End.X, r.Position.Y), new(-1, 1), rechtsOben, Mathf.Pi * 1.5f);
+            Ecke(r.End, new(-1, -1), rechtsUnten, 0);
+            Ecke(new(r.Position.X, r.End.Y), new(1, -1), linksUnten, Mathf.Pi / 2);
+            Form(rand, c);
         }
     }
 }
