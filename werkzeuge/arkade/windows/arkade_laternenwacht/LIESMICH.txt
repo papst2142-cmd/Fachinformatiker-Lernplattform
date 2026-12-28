@@ -1,4 +1,4 @@
-﻿Laternenwacht - Testprogramm 7 für Windows
+﻿Laternenwacht - Testprogramm 8 für Windows
 ==========================================
 
 Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
@@ -52,16 +52,22 @@ Was es gibt
   Texte "Hast du schon gewusst?".
 - Karte (Tab) zeigt die Räume, wo du bist und wo noch Gegner sind.
 
-Neu gegenüber Nummer 6
-- Klang: Jede Raumart hat ihre eigene Stimmung (Halle, Gruft, Glutschlund, Nebenraum,
-  Bosskampf, Wachfeuer). Schritte klingen nach Boden und Rüstung. Treffer haben mehr
-  Wucht: eigener Ton, kurzer Ruck, winziger Halt.
-- Controller: der rechte Stick zielt rundum, und jede Tafel lässt sich damit bedienen.
-  Ein Controller, der nur daliegt, stört nicht mehr.
-- Bestenliste mit Zeiten je Dungeon und für den ganzen Durchlauf (in der Pause).
-- Kein Weg ist mehr von einer Kiste versperrt, vom Podest kann man herunterrollen.
-- Die Figur läuft ruhiger, das Schwert streift den Körper nicht mehr.
-- Die Schriftstücke verteilen sich über einen ganzen Abschnitt.
-- Weniger Arbeit für die Grafikkarte, vor allem im Kampf mit vielen Gegnern.
+Neu gegenüber Nummer 7
+- Mehr Trümmer und Bewuchs in allen drei Abschnitten: Efeu, Gras und herabgefallene
+  Mauersteine in der Klosterruine, Wurzeln und blasse Pilze in der Gruft, verbrannte
+  Dornen und Asche im Glutschlund. Es ist nur Bild, kein Weg wird versperrt.
+- Die Figur läuft mit den echten Laufbewegungen, ohne seitliches Pendeln.
+- Das Schwert hängt beim Gehen und Laufen natürlich am Arm neben dem Körper, die
+  Spitze zeigt schräg nach unten.
+- Bestenliste: Platz 1 jeder Liste ist mit allem Eingesammelten wirklich erreichbar.
+- Tafeln: Nach dem Sieg führt die Zurück-Taste nicht mehr in die alte Welt. Bei
+  voller Tasche steht da, dass zum Ablegen kein Fach frei ist. "Tasten ändern" geht
+  auch mit dem Controller ganz, und wer mitten in einer Tafel das Gerät wechselt,
+  sieht sofort die passenden Zeichen und Knöpfe.
+
+Bekannt
+- Schließt man das Fenster in den ersten Sekunden nach dem Start, kann das Programm
+  im Hintergrund weiterlaufen. Dann im Task-Manager "ArkadeWirt" beenden. Ein paar
+  Sekunden nach dem Start schließt es sauber.
 
 Löschen: einfach den entpackten Ordner löschen.
