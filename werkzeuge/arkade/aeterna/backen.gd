@@ -128,7 +128,7 @@ func _init():
 		push_error("SCRIPT ERROR: kulisse.glb nicht lesbar"); quit(1); return
 	for m in gs.get_meshes():
 		kulisse[String(m.mesh.resource_name) if m.original_name == "" else m.original_name] = aus_blender(m.mesh)
-	for name in ["baum0", "baum1", "stumpf", "busch", "busch_beeren", "fels", "fels_ufer", "gras", "blumen"]:
+	for name in ["baum0", "baum1", "baum0_fern", "baum1_fern", "stumpf", "busch", "busch_beeren", "fels", "fels_ufer", "gras", "blumen"]:
 		var m: ArrayMesh = kulisse[name]
 		lib.create_item(n)
 		lib.set_item_name(n, name)

@@ -18,6 +18,7 @@ public sealed partial class AeProben : Node
     private AeBild _bild = null!;
     private string _aus = "/tmp/aeterna_probe";
     private bool _ohneBruecke, _ohneLeuchtfeuer, _ohneBilder;
+    private AeAufrufwacht _wacht = null!;
     private float _lagerMin = float.MaxValue;
     private bool _haelt, _fertig;
     private int _fehler;
@@ -44,6 +45,8 @@ public sealed partial class AeProben : Node
     {
         _sim = _spiel.Sim;
         _bild = _spiel.Bild;
+        _wacht = new AeAufrufwacht(() => $"Tag {_sim.Tag} {(_sim.IstNacht ? "Nacht" : "Tag")}, {_sim.S.Leute.Count} Leute, {_sim.S.Wesen.Count} Wesen, {_sim.S.Gebaeude.Count} Gebaeude");
+        AddChild(_wacht);
         var a = OS.GetCmdlineUserArgs();
         for (var i = 0; i < a.Length; i++)
         {
@@ -1609,6 +1612,11 @@ public sealed partial class AeProben : Node
         }
         UmlautePruefen();
         ZahlenPruefen();
+        // die Grenzen gelten in der Stufe niedrig (Grundstellung); hoehere Stufen melden nur ihren Wert
+        foreach (var (name, (gut, text)) in new[] { ("Aufrufe mit Oberflaeche", _wacht.Ergebnis()), ("Dreiecke", _wacht.ErgebnisDreiecke()) })
+        {
+            Zeile($"{(gut || _stufe != "niedrig" ? "PROBE" : "FEHLER:")} {name} in jedem Bild (Stufe {_stufe}) {(gut ? "gruen" : "ueber der Grenze")}: {text}");
+        }
         Zeile($"PROBE Ende: {_fehler} Fehler");
         GetTree().Quit(_fehler == 0 ? 0 : 1);
     }

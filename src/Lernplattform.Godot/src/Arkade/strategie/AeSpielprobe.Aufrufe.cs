@@ -68,6 +68,29 @@ public sealed partial class AeSpielprobe
                 }
             }
         }
+        // dieselbe Szene aus groesserer Ferne, alles aufgedeckt: dort stehen die meisten Dreiecke im Bild (weiter als 110 geht die Kamera nicht)
+        Sim.Aufdecken(Vector3.Zero, 120);
+        // so viele Leute wie am Ende eines guten Durchlaufs (der Probespieler hat 34)
+        for (var i = 0; Sim.S.Leute.Count < 42; i++)
+        {
+            Sim.S.Leute.Add(new Person { Id = 92000 + i, Beruf = Beruf.Speer, Leben = 50, Pos = Sim.Karte.Auf(mitte + new Vector3(-12 + (i % 8 * 1.5f), 0, 8 + (i / 8 * 1.5f))) });
+        }
+        foreach (var ort in new[] { mitte, Vector3.Zero, AeKarte.Obelisk })
+        {
+            foreach (var abstand in new[] { 49f, 60f, 80f, 95f, 110f })
+            {
+                foreach (var dreh in new[] { 0f, 45f, 90f, 180f })
+                {
+                    _lage = $"Ferne {abstand:0} m um {ort.X:0}/{ort.Z:0}, gedreht {dreh:0}";
+                    _spiel.Steuerung.Dreh = dreh;
+                    _spiel.Steuerung.Schauen(ort, abstand);
+                    await Bilder(2);
+                    var b = AeAufrufwacht.Messen(GetViewport());
+                    Zeile($"MESS Aufrufe {_lage}: gesamt {b.Gesamt}, {b.Dreiecke} Dreiecke");
+                }
+            }
+        }
+        _spiel.Steuerung.Dreh = 0;
         if (_aus.Length > 0)
         {
             GetViewport().Scaling3DScale = 1;

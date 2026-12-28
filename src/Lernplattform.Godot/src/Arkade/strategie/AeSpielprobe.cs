@@ -157,6 +157,8 @@ public sealed partial class AeSpielprobe : Node
         }
         var (gut, text) = _wacht.Ergebnis();
         Pruefen($"hoechstens {AeAufrufwacht.Grenze} Aufrufe in jedem Bild, mit Oberflaeche", gut, text, immer: true);
+        (gut, text) = _wacht.ErgebnisDreiecke();
+        Pruefen($"hoechstens {AeAufrufwacht.GrenzeDreiecke} Dreiecke in jedem Bild", gut, text, immer: true);
         Zeile($"SPIELPROBE Ende: {_fehler} Fehler");
         Engine.TimeScale = 1;
         GetTree().Quit(_fehler == 0 ? 0 : 1);

@@ -1,5 +1,7 @@
 MODELL baum0 dreiecke=258
 MODELL baum1 dreiecke=347
+MODELL baum0_fern dreiecke=92
+MODELL baum1_fern dreiecke=133
 MODELL stumpf dreiecke=25
 MODELL busch dreiecke=88
 MODELL busch_beeren dreiecke=160

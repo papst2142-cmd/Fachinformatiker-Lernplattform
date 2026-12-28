@@ -3,20 +3,21 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
 /// <summary>
-/// Zaehlt in JEDEM Bild einer Probe die Zeichenaufrufe mit Oberflaeche (Weisung ARK-107: Grenze 32 in der Stufe niedrig, 3D-Bild und Oberflaeche
+/// Zaehlt in JEDEM Bild einer Probe die Dreiecke (Grenze 125 000, ARK-78) und die Zeichenaufrufe mit Oberflaeche (Weisung ARK-107: Grenze 32 in der Stufe niedrig, 3D-Bild und Oberflaeche
 /// zusammen) und merkt sich das schwerste Bild samt Lage. Vorher massen nur einzelne Bilder, und nur ohne Oberflaeche.
 /// </summary>
 public sealed partial class AeAufrufwacht : Node
 {
     public const int Grenze = 32;
+    public const int GrenzeDreiecke = 125000;
 
     /// <summary>Dreiecke der Szene, Aufrufe: Szene, Schatten, Oberflaeche; Gesamt = was Godot ueber alle Fenster zaehlt (auch Tipps am Zeiger).</summary>
     public readonly record struct Bild(int Dreiecke, int Szene, int Schatten, int Oberflaeche, int Gesamt);
 
     private readonly Func<string> _lage;
-    private Bild _schwerstes, _oberflaeche;
-    private string _lageSchwer = "", _lageOberflaeche = "";
-    private int _bilder, _drueber;
+    private Bild _schwerstes, _oberflaeche, _dreiecke;
+    private string _lageSchwer = "", _lageOberflaeche = "", _lageDreiecke = "";
+    private int _bilder, _drueber, _dreieckeDrueber;
     private readonly List<string> _zuSchwer = [];
 
     public AeAufrufwacht(Func<string> lage)
@@ -58,6 +59,11 @@ public sealed partial class AeAufrufwacht : Node
         {
             (_schwerstes, _lageSchwer) = (b, _lage());
         }
+        _dreieckeDrueber += b.Dreiecke > GrenzeDreiecke ? 1 : 0;
+        if (b.Dreiecke > _dreiecke.Dreiecke)
+        {
+            (_dreiecke, _lageDreiecke) = (b, _lage());
+        }
         if (b.Oberflaeche > _oberflaeche.Oberflaeche)
         {
             (_oberflaeche, _lageOberflaeche) = (b, _lage());
@@ -77,6 +83,9 @@ public sealed partial class AeAufrufwacht : Node
             yield return f;
         }
     }
+
+    public (bool Gut, string Text) ErgebnisDreiecke() => (_dreiecke.Dreiecke > 0 && _dreieckeDrueber == 0,
+        $"{_bilder} Bilder, {_dreieckeDrueber} ueber {GrenzeDreiecke}; meiste {_dreiecke.Dreiecke} bei {_dreiecke.Gesamt} Aufrufen [{_lageDreiecke}]");
 
     /// <summary>Ergebnis ueber alle Bilder; gilt nur, wenn wirklich gezaehlt wurde.</summary>
     public (bool Gut, string Text) Ergebnis() => (_bilder > 0 && _schwerstes.Gesamt > 0 && _drueber == 0,

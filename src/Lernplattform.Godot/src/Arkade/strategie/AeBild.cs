@@ -922,12 +922,24 @@ public sealed partial class AeBild : Node3D
         return s.X > -rand && s.Y > -rand * 2 && s.X < g.X + rand && s.Y < g.Y + rand;
     }
 
+    /// <summary>
+    /// Ab dieser Hoehe der Kamera (m, Abstand etwa 50) zeigen alle Baeume ihr einfacheres Modell. Dann stehen fast alle zugleich im Bild und
+    /// jeder ist nur noch klein; mit den nahen Modellen lag die ganze Karte samt grossem Lager ueber 125 000 Dreiecken.
+    /// </summary>
+    public const float FernAb = 40;
+
     private void Baeume()
     {
+        var fern = Kamera.GlobalPosition.Y > FernAb ? "_fern" : "";
         foreach (var (mmi, form) in new[] { (_baum0, 0), (_baum1, 1) })
         {
             var liste = _sim.S.Quellen.Where(q => q.Art == QuelleArt.Baum && q.Menge > 0 && q.Form == form && ImBild(q.Pos + new Vector3(0, 2, 0), 80)).ToList();
             var mm = mmi.Multimesh;
+            var netz = _m[$"baum{form}{fern}"];
+            if (mm.Mesh != netz)
+            {
+                mm.Mesh = netz;
+            }
             if (mm.InstanceCount < liste.Count)
             {
                 mm.InstanceCount = Math.Max(liste.Count, mm.InstanceCount * 2);

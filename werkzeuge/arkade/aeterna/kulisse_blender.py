@@ -111,18 +111,23 @@ def kippen(d, rng):
     return (d + Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.1, 0.6), rng.uniform(-0.6, 0.6)))).normalized()
 
 
-def laubbaum():
+def laubbaum(fern=False):
+    """fern: weit herausgezoomt stehen alle Baeume zugleich im Bild; gleicher Umriss aus weniger, dafuer groesseren Tafeln (AeBild.FernAb)."""
     b, rng = Netz(), random.Random(5)
     rinde, blatt = (0.40, 0.30, 0.21), (0.20, 0.36, 0.12)
-    ast(b, (0, -0.15, 0), (0.05, 1.5, 0), 0.23, 0.14, 7, rinde)
-    ast(b, (0.03, 1.0, 0), (0.65, 1.95, 0.2), 0.09, 0.05, 4, rinde, breit=0.5)
-    ast(b, (0.03, 1.15, 0), (-0.5, 2.0, -0.3), 0.08, 0.05, 4, rinde, breit=0.5)
+    ast(b, (0, -0.15, 0), (0.05, 1.5, 0), 0.23, 0.14, 4 if fern else 7, rinde)
+    if not fern:
+        ast(b, (0.03, 1.0, 0), (0.65, 1.95, 0.2), 0.09, 0.05, 4, rinde, breit=0.5)
+        ast(b, (0.03, 1.15, 0), (-0.5, 2.0, -0.3), 0.08, 0.05, 4, rinde, breit=0.5)
     krone = Vector((0.03, 2.2, 0))
+    if fern:
+        kern(b, krone + Vector((0, 0.15, 0)), (1.0, 0.85, 0.95), blatt, krone)
     # gleiche fuenf Ballen wie das alte Modell (Umriss bleibt), jetzt aus Laub
     for x, y, z, r, h in ((0.05, 2.75, 0.0, 0.95, 1.12), (0.7, 2.3, 0.25, 0.72, 0.96), (-0.6, 2.35, -0.35, 0.75, 1.0), (-0.15, 2.2, 0.65, 0.68, 0.92), (0.3, 2.35, -0.65, 0.66, 1.03)):
         m = Vector((x, y, z))
-        kern(b, m, (r * 0.74, r * 0.62, r * 0.74), blatt, krone)
-        n = 17
+        if not fern:
+            kern(b, m, (r * 0.74, r * 0.62, r * 0.74), blatt, krone)
+        n = 8 if fern else 17
         for k in range(n):
             # gleichmaessig verteilt, nur nach oben und zur Seite; nach unten sieht die Kamera nie
             hy = 1 - (k + 0.5) / n * 1.35
@@ -131,44 +136,47 @@ def laubbaum():
             innen = (d.dot((m - krone).normalized()) if (m - krone).length > 0.1 else d.y) < -0.35
             if innen:
                 continue
-            bueschel(b, m + Vector((d.x * r * 0.8, d.y * r * 0.68, d.z * r * 0.8)), kippen(d, rng), r * rng.uniform(0.95, 1.25), rng, blatt, krone, h * rng.uniform(0.82, 1.16))
-    b.anlegen("baum0")
+            bueschel(b, m + Vector((d.x * r * 0.8, d.y * r * 0.68, d.z * r * 0.8)), kippen(d, rng), r * rng.uniform(0.95, 1.25) * (1.3 if fern else 1), rng, blatt, krone, h * rng.uniform(0.82, 1.16))
+    b.anlegen("baum0_fern" if fern else "baum0")
 
 
-def nadelbaum():
+def nadelbaum(fern=False):
     b, rng = Netz(), random.Random(9)
     rinde, nadel = (0.34, 0.25, 0.19), (0.15, 0.31, 0.15)
-    ast(b, (0, -0.15, 0), (0, 3.9, 0), 0.2, 0.03, 6, rinde)
-    stufen = 6
+    ast(b, (0, -0.15, 0), (0, 3.9, 0), 0.2, 0.03, 4 if fern else 6, rinde)
+    stufen = 5 if fern else 6
     for l in range(stufen):
         t = l / (stufen - 1)
         y, r = 0.95 + 2.75 * t, 1.42 * (1 - t) ** 0.8 + 0.3
-        n = 8 if l < 3 else 6 if l < 5 else 5
+        n = (7 if l < 2 else 6 if l < 4 else 4) if fern else 8 if l < 3 else 6 if l < 5 else 5
         for k in range(n):
             w = 2 * math.pi * (k + 0.5 * (l % 2)) / n + rng.uniform(-0.12, 0.12)
             d, q = Vector((math.cos(w), 0, math.sin(w))), Vector((-math.sin(w), 0, math.cos(w)))
             rr = r * rng.uniform(0.9, 1.05)
-            br = rr * 0.48 + 0.1
+            br = rr * (0.56 if fern else 0.48) + 0.1
             hang = 0.22 + 0.25 * (1 - t)
             p = [Vector((0, y + 0.3, 0)), d * (rr * 0.55) + Vector((0, y + 0.18, 0)), d * rr + Vector((0, y - hang, 0))]
             hell = rng.uniform(0.9, 1.1) * (0.85 + 0.35 * t)
-            for i in range(2):
+            if fern:  # ein Stueck je Zweig statt zwei
+                del p[1]
+            for i in range(len(p) - 1):
                 e = [p[i] - q * br, p[i] + q * br, p[i + 1] + q * br, p[i + 1] - q * br]
                 # Seiten haengen etwas, dadurch ein Dach statt eines Bretts
                 e = [v - Vector((0, 0.1, 0)) for v in e]
                 m0, m1 = p[i] + Vector((0, 0.05, 0)), p[i + 1] + Vector((0, 0.05, 0))
-                u0, u1 = i * 0.5, (i + 1) * 0.5
-                f0, f1 = ton(nadel, hell * (0.45 + 0.35 * i)), ton(nadel, hell * (0.8 + 0.35 * i))
+                u0, u1 = i / (len(p) - 1), (i + 1) / (len(p) - 1)
+                f0, f1 = ton(nadel, hell * (0.45 + 0.7 * u0)), ton(nadel, hell * (0.45 + 0.7 * u1))
                 na, nb = d * 0.7 + Vector((0, 0.8, 0)) - q * 0.4, d * 0.7 + Vector((0, 0.8, 0)) + q * 0.4
                 nm = d * 0.7 + Vector((0, 0.9, 0))
                 b.flaeche([e[0], m0, m1, e[3]], [(u0, 0), (u0, 0.5), (u1, 0.5), (u1, 0)], [f0, f0, f1, f1], [na, nm, nm, na], NADEL)
                 b.flaeche([m0, e[1], e[2], m1], [(u0, 0.5), (u0, 1), (u1, 1), (u1, 0.5)], [f0, f0, f1, f1], [nm, nb, nb, nm], NADEL)
     # dunkler Kegel innen
-    for i in range(7):
-        w = [2 * math.pi * k / 7 for k in (i, i + 1)]
+    ecken = 5 if fern else 7
+    for i in range(ecken):
+        w = [2 * math.pi * k / ecken for k in (i, i + 1)]
         r = [Vector((math.cos(k), 0.4, math.sin(k))) for k in w]
         b.flaeche([Vector((r[0].x * 0.72, 0.95, r[0].z * 0.72)), Vector((r[1].x * 0.72, 0.95, r[1].z * 0.72)), (0, 3.7, 0)], [(0, 0), (1, 0), (0.5, 3)], ton(nadel, 0.4), [r[0], r[1], (0, 1, 0)], OHNE)
-    b.anlegen("baum1")
+    b.anlegen("baum1_fern" if fern else "baum1")
 
 
 def stumpf():
@@ -249,8 +257,9 @@ def halme(name, schicht, breite, hoehe, farbe, tafeln, neigung):
     b.anlegen(name)
 
 
-laubbaum()
-nadelbaum()
+for weit in (False, True):
+    laubbaum(weit)
+    nadelbaum(weit)
 stumpf()
 busch(False)
 busch(True)
