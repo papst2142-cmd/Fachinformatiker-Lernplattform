@@ -418,6 +418,8 @@ public sealed partial class WachtSpiel
                 Frisch();
                 await Gegnerbuehne(Vector2.Zero);
                 await Geraetwahl();
+                // die Laterne heilt nur, wem Leben fehlt (dass sie bei vollem Leben nichts nimmt, prueft der Test Laterne_HeiltNurWennLebenFehlt)
+                if (aufgabe == ArkadeBelegung.Laterne && lage != "stirbt") { _welt.SchadenFuerProbe = 30; for (var i = 0; i < 60 && _welt.Leben == _welt.LebenVoll; i++) { await Bilderlang(1); } }
                 await hinein();
                 Gilt($"Spiel: die Lage „{lage}“ kam nicht zustande", da());
                 var (karte, seelen) = (_anzeige.Karte, _welt.Seelenvorrat);

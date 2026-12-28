@@ -125,6 +125,24 @@ public sealed class ArkadeWachtTests
         Assert.Equal((2, 0f), (w.Seelenvorrat, w.Eisen));
     }
 
+    /// <summary>Beliebige, auch entartete Eingaben (Zeiger genau auf dem Helden, Stick in der Mitte, alles zugleich): Ort und Blick bleiben immer gueltig.</summary>
+    [Fact]
+    public void EntarteteEingaben_NieEineUngueltigeRichtung()
+    {
+        var z = new Random(7);
+        for (var lauf = 0; lauf < 40; lauf++)
+        {
+            var w = Welt([11, 10], [10, 11.2f], [9, 9.5f]);
+            for (var i = 0; i < 400 && w.Lebt; i++)
+            {
+                Vector2 R() => z.Next(3) switch { 0 => Vector2.Zero, 1 => new(z.Next(-1, 2), z.Next(-1, 2)), _ => new((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1) };
+                bool J(int selten) => z.Next(selten) == 0;
+                w.Schritt(new WachtEingabe(Gehen: R(), Zeiger: J(2) ? w.Ort + (R() * z.Next(3)) : null, Gegner: J(5) ? z.Next(5) : 0, Klick: J(3), Halten: J(2), Schlag: J(4), Seelenhieb: J(20), Eisenhaut: J(20), Laterne: J(20), Ausweichen: J(10), Richtung: J(3) ? R() : null));
+                Assert.True(float.IsFinite(w.Ort.X + w.Ort.Y) && MathF.Abs(w.Blick.Length() - 1) < 1e-3f, $"Lauf {lauf}, Schritt {i}: Ort {w.Ort}, Blick {w.Blick}");
+            }
+        }
+    }
+
     /// <summary>Nico 28.12.2026: mit vollem Leben heilt die Laterne nicht und kostet auch keine Seelen; fehlt nur ein Punkt, heilt sie genau bis voll.</summary>
     [Fact]
     public void Laterne_HeiltNurWennLebenFehlt_UndNieUeberVoll()
