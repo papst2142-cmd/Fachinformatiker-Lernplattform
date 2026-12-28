@@ -34,7 +34,7 @@ void fragment() {
 	if (art.x < -6.5) {
 		ALBEDO = vec3(0.0);
 		SPECULAR = 0.0;
-		EMISSION = mix(vec3(0.004, 0.006, 0.012), ton * 0.16 + 0.012, smoothstep(0.2, 1.0, oben)) * mix(0.4, 1.0, licht);
+		EMISSION = mix(vec3(0.006, 0.009, 0.018), ton * 0.13 + 0.018, smoothstep(0.1, 1.0, oben)) * mix(0.45, 1.0, licht);
 	} else if (art.x < -5.5) {
 		ALBEDO = ton * (0.8 + 0.3 * rau(ort_w.xy * 3.0));
 		ROUGHNESS = 0.95;

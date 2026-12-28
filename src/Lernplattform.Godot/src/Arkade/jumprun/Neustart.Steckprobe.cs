@@ -151,6 +151,15 @@ public sealed partial class Neustart
                     Vector3 Geklemmt(Aabb b) => kasten.GetCenter().Clamp(b.Position, b.End);
                 }
             }
+            // der Rahmen zwischen zwei Orten steht 4,5 m hinter dem Weg und wandert im Blick um bis zu 1,3 m: so weit muss er von jedem glasklaren Block weg sein
+            foreach (var o in l.Orte.Skip(1))
+            {
+                foreach (var b in l.Bits.Where(b => Math.Abs(b.X - o.Von) < (b.Breite / 2) + 0.6f + 1.3f))
+                {
+                    funde++;
+                    GD.Print(FormattableString.Invariant($"STECKPROBE FEHLER {k}: Rahmen bei x {o.Von} scheint durch den Block bei x {b.X}"));
+                }
+            }
             foreach (var (was, (n, k0)) in orte)
             {
                 GD.Print($"STECKPROBE FEHLER {k}: {was}, {n} Dreiecke, zusammen von {k0.Position.Snapped(0.01f)} bis {k0.End.Snapped(0.01f)}");

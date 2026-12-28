@@ -22,124 +22,149 @@ internal sealed partial class Station
         _vorn = true;
         foreach (var b in level.Boeden)
         {
-            for (var x = b.Von + 5 + (4 * Wuerfel(b.Von, 31)); x < b.Bis - 4; x += 10 + (7 * Wuerfel(x, 32)))
+            for (var von = b.Von + 2.5f + (2.5f * Wuerfel(b.Von, 31)); von < b.Bis - 6.5f;)
             {
-                bool Nah(float von, float bis) => bis > x - 7 && von < x + 7;
+                var bis = Math.Min(von + 7 + (6 * Wuerfel(von, 32)), b.Bis - 2.5f);
+                bool Nah(float l, float r) => r > von - 4 && l < bis + 4;
                 bool Darunter(float y) => y < b.Y - 0.1f && y > b.Y - VornFrei;
-                var ort = Unter(x);
+                var ort = Unter((von + bis) / 2);
                 // im Kernraum gehoert das ganze Bild dem Kampf
-                if (ort.Art == "kern" || level.Boeden.Any(u => Nah(u.Von, u.Bis) && Darunter(u.Y)) || level.Platten.Any(p => Nah(p.X - (p.Breite / 2), p.X + (p.Breite / 2)) && Darunter(p.Y))
-                    || level.Bahnen.Any(p => Nah(Math.Min(p.X, p.X + p.Dx) - (p.Breite / 2), Math.Max(p.X, p.X + p.Dx) + (p.Breite / 2)) && Darunter(Math.Min(p.Y, p.Y + p.Dy))))
+                var frei = ort.Art != "kern" && !level.Boeden.Any(u => Nah(u.Von, u.Bis) && Darunter(u.Y)) && !level.Platten.Any(p => Nah(p.X - (p.Breite / 2), p.X + (p.Breite / 2)) && Darunter(p.Y))
+                    && !level.Bahnen.Any(p => Nah(Math.Min(p.X, p.X + p.Dx) - (p.Breite / 2), Math.Max(p.X, p.X + p.Dx) + (p.Breite / 2)) && Darunter(Math.Min(p.Y, p.Y + p.Dy)));
+                if (frei)
                 {
-                    continue;
+                    var art = (int)(Wuerfel(von, 33) * 3);
+                    if (_bewuchs)
+                    {
+                        Dickicht(von, bis, b.Y);
+                    }
+                    else if (Gedanken(ort.Art))
+                    {
+                        Ziffern(von, bis, b.Y);
+                    }
+                    else if (Aussen(ort.Art))
+                    {
+                        Aufbauten(von, bis, b.Y, art);
+                    }
+                    else
+                    {
+                        Leitungen(von, bis, b.Y, art, ort.Art is "reaktorgang" or "meiler" or "stollen" or "kuehl" or "torhalle" ? 1.4f : 1);
+                    }
                 }
-                var (art, z) = ((int)(Wuerfel(x, 33) * 3), 4.8f + (1.2f * Wuerfel(x, 34)));
-                if (_bewuchs)
-                {
-                    Dickicht(x, b.Y, z, art);
-                }
-                else if (Gedanken(ort.Art))
-                {
-                    Ziffern(x, b.Y, z);
-                }
-                else if (Aussen(ort.Art))
-                {
-                    Aufbauten(x, b.Y, z, art);
-                }
-                else
-                {
-                    Leitungen(x, b.Y, z, art, ort.Art is "reaktorgang" or "meiler" or "stollen" or "kuehl" or "torhalle" ? 1.45f : 1);
-                }
+                von = bis + 3 + (4 * Wuerfel(von, 34));
             }
         }
         _vorn = false;
     }
 
-    /// <summary>Farne, Graeser und bemooste Steine dicht vor der Kamera.</summary>
-    private void Dickicht(float x, float y, float z, int art)
+    /// <summary>So weit vor dem Weg steht der Vordergrund: die Kamera ist 27 m und mehr entfernt, er zieht also gut ein Drittel schneller vorbei.</summary>
+    private const float VornZ = 7;
+
+    /// <summary>Pfosten bis unter den Bildrand; an ihm endet alles, was laengs laeuft.</summary>
+    private void Pfosten(float x, float y, float oben, float dick)
     {
-        Farn(x, y - 1.3f, z, 1.5f + (0.25f * Wuerfel(x, 35)));
-        switch (art)
+        Quader(new(x - dick, y - 4, VornZ - dick), new(x + dick, y + oben, VornZ + dick), Stahl);
+        Quader(new(x - dick - 0.07f, y + oben - 0.12f, VornZ - dick - 0.07f), new(x + dick + 0.07f, y + oben, VornZ + dick + 0.07f), Stahl);
+    }
+
+    /// <summary>Farne, Graeser, bemooste Steine und Wurzeln dicht vor der Kamera.</summary>
+    private void Dickicht(float von, float bis, float y)
+    {
+        foreach (var (x, _, nr) in Felder(von, bis, 1.9f))
         {
-            case 0:
-                Fels(x + 1.7f, y - 1.2f, z - 0.2f, 1);
-                Gras(x + 2.7f, y - 1, z, 1.1f);
-                break;
-            case 1:
-                Farn(x + 1.6f, y - 1.4f, z + 0.3f, 1.35f);
-                Gras(x - 1.4f, y - 1.1f, z, 1.2f);
-                break;
-            default:
-                Wurzel(0.3f, new(x - 3.4f, y - 1.6f, z), new(x - 2.2f, y - 0.5f, z), new(x - 0.6f, y - 0.35f, z), new(x + 1.2f, y - 0.9f, z), new(x + 2.4f, y - 1.8f, z));
-                break;
+            var w = Wuerfel(x, 35);
+            if (w < 0.55f)
+            {
+                Farn(x, y - 1.1f, VornZ - (0.3f * (nr % 2)), 1.4f + (0.3f * Wuerfel(x, 36)));
+            }
+            else if (w < 0.8f)
+            {
+                Gras(x, y - 0.8f, VornZ, 1 + (0.3f * Wuerfel(x, 36)));
+                Gras(x + 0.7f, y - 0.9f, VornZ, 1.1f);
+            }
+            else
+            {
+                Fels(x, y - 0.75f, VornZ, 0.9f + (0.3f * Wuerfel(x, 36)));
+            }
         }
+        var l = bis - von;
+        Wurzel(0.34f, new(von - 1, y - 1.6f, VornZ - 0.5f), new(von + (l * 0.2f), y - 0.1f, VornZ - 0.5f), new(von + (l * 0.45f), y + 0.05f, VornZ - 0.5f), new(von + (l * 0.7f), y - 0.4f, VornZ - 0.5f), new(bis, y - 1.8f, VornZ - 0.5f));
     }
 
     /// <summary>Nullen und Einsen, dunkel gegen das Licht der Gedankenwelt.</summary>
-    private void Ziffern(float x, float y, float z)
+    private void Ziffern(float von, float bis, float y)
     {
-        for (var i = 0; i < 4; i++)
+        foreach (var (x, _, _) in Felder(von, bis, 1.15f))
         {
-            var h = 0.9f + (0.5f * Wuerfel(x, i + 36));
-            Ziffer(Wuerfel(x, i + 40) < 0.5f ? 0 : 1, new(x + (i * 1.05f) - 1.6f, y + 0.55f - (h / 2) - (0.5f * Wuerfel(x, i + 44)), z), h, Hell, Vorn);
+            var h = 1 + (0.6f * Wuerfel(x, 36));
+            Ziffer(Wuerfel(x, 37) < 0.5f ? 0 : 1, new(x, y + 0.85f - (h / 2) - (0.7f * Wuerfel(x, 38)), VornZ), h, Hell, Vorn);
         }
     }
 
-    /// <summary>Aufbauten auf der Aussenhaut: Gittertraeger, Funkmast, kleine Schuessel.</summary>
-    private void Aufbauten(float x, float y, float z, int art)
+    /// <summary>Aufbauten auf der Aussenhaut: Gittertraeger oder Rohre zwischen Pfosten, manchmal mit einer kleinen Schuessel.</summary>
+    private void Aufbauten(float von, float bis, float y, int art)
     {
-        switch (art)
+        if (art == 0)
         {
-            case 0:
-                Traeger(x - 3.2f, x + 3.2f, y - 0.8f, z, 0.95f, Stahl);
-                Schraeg(new(x + 3.2f, y - 0.9f, z), new(0.22f, 2.6f, 0.22f), 0, 0, Stahl);
-                break;
-            case 1:
-                for (var i = 0; i < 3; i++)
-                {
-                    var (mx, oben) = (x - 1 + (i * 0.95f), y + 0.65f - (0.35f * i));
-                    Stab(new(mx, y - 3, z), new(mx, oben, z), 0.05f, Hell);
-                    Stab(new(mx - 0.4f, oben - 0.3f, z), new(mx + 0.4f, oben - 0.3f, z), 0.035f, Hell);
-                    Stab(new(mx - 0.28f, oben - 0.55f, z), new(mx + 0.28f, oben - 0.55f, z), 0.035f, Hell);
-                }
-                break;
-            default:
-                Schuessel(new(x, y - 2.2f, z), 1.55f, 0.75f, -30, Wuerfel(x, 36) < 0.5f ? 35 : -35, Huelle);
-                Rohr(x - 3, x + 3, y - 0.95f, z - 0.3f, 0.16f, Stahl);
-                break;
+            Rohr(von, bis, y + 0.3f, VornZ, 0.17f, Stahl);
+            Rohr(von, bis, y - 0.2f, VornZ, 0.11f, Stahl);
+        }
+        else
+        {
+            Traeger(von, bis, y - 0.35f, VornZ, 0.85f, Stahl);
+        }
+        Pfosten(von, y, 0.75f, 0.17f);
+        Pfosten(bis, y, 0.75f, 0.17f);
+        if (art == 2)
+        {
+            Schuessel(new((von + bis) / 2, y - 2, VornZ - 0.8f), 1.35f, 0.8f, -30, Wuerfel(von, 36) < 0.5f ? 35 : -35, Huelle);
         }
     }
 
-    /// <summary>Rohre mit Handrad, durchhaengende Kabel, Gelaender; in der Welt des Reaktors dicker.</summary>
-    private void Leitungen(float x, float y, float z, int art, float dick)
+    /// <summary>Rohre mit Handraedern, durchhaengende Kabel oder ein Gelaender, immer zwischen Pfosten; in der Welt des Reaktors dicker.</summary>
+    private void Leitungen(float von, float bis, float y, int art, float dick)
     {
+        Pfosten(von, y, 0.8f, 0.15f * dick);
+        Pfosten(bis, y, 0.8f, 0.15f * dick);
         switch (art)
         {
             case 0:
-                Rohr(x - 3.4f, x + 3.4f, y - 0.55f, z - 0.4f, 0.26f * dick, Stahl);
-                Stab(new(x + 0.8f, y - 0.55f, z - 0.4f), new(x + 0.8f, y + 0.1f, z), 0.09f, Stahl);
-                Form(new TorusMesh { InnerRadius = 0.36f, OuterRadius = 0.46f, Rings = 20, RingSegments = 6 }, new(Basis.FromEuler(new(Mathf.Pi / 2.4f, 0, 0)), new(x + 0.8f, y + 0.12f, z)), Rot);
-                for (var i = 0; i < 3; i++)
+                Rohr(von, bis, y + 0.05f, VornZ - 0.3f, 0.24f * dick, Stahl);
+                Rohr(von, bis, y - 0.55f, VornZ - 0.3f, 0.14f * dick, Stahl);
+                foreach (var (x, _, _) in Felder(von, bis, 6))
                 {
-                    Schraeg(new(x + 0.8f, y + 0.12f, z), new(0.8f, 0.07f, 0.05f), -15, i * 60, Rot);
+                    Stab(new(x, y, VornZ - 0.3f), new(x, y + 0.42f, VornZ + 0.1f), 0.08f, Stahl);
+                    Form(new TorusMesh { InnerRadius = 0.32f, OuterRadius = 0.41f, Rings = 20, RingSegments = 6 }, new(Basis.FromEuler(new(Mathf.Pi / 2.4f, 0, 0)), new(x, y + 0.42f, VornZ + 0.1f)), Rot);
+                    for (var i = 0; i < 3; i++)
+                    {
+                        Schraeg(new(x, y + 0.42f, VornZ + 0.1f), new(0.72f, 0.07f, 0.05f), -15, i * 60, Rot);
+                    }
                 }
                 break;
             case 1:
-                foreach (var s in new[] { -1, 1 })
+                foreach (var (x, breit, nr) in Felder(von, bis, 4.5f))
                 {
-                    Quader(new(x + (s * 2.6f) - 0.13f, y - 3, z - 0.1f), new(x + (s * 2.6f) + 0.13f, y + 0.55f, z + 0.1f), Stahl);
-                }
-                for (var k = 0; k < 3; k++)
-                {
-                    Kette(0.06f * dick, 0.06f * dick, Dunkel.Lightened(0.3f), [.. Enumerable.Range(0, 9).Select(i => new Vector3(x - 2.6f + (i * 0.65f), y + 0.4f - (0.28f * k) - ((0.5f + (0.25f * k)) * (1 - MathF.Pow((i - 4) / 4f, 2))), z))]);
+                    if (nr > 0)
+                    {
+                        Pfosten(x - (breit / 2), y, 0.8f, 0.12f * dick);
+                    }
+                    for (var k = 0; k < 3; k++)
+                    {
+                        Kette(0.05f * dick, 0.05f * dick, Stahl, [.. Enumerable.Range(0, 9).Select(i => new Vector3(x + ((i - 4) * breit / 8), y + 0.62f - (0.26f * k) - ((0.45f + (0.2f * k)) * (1 - MathF.Pow((i - 4) / 4f, 2))), VornZ))]);
+                    }
                 }
                 break;
             default:
-                Quader(new(x - 3, y + 0.38f, z - 0.05f), new(x + 3, y + 0.48f, z + 0.05f), Gelb);
-                Quader(new(x - 3, y - 0.2f, z - 0.04f), new(x + 3, y - 0.12f, z + 0.04f), Gelb);
-                for (var i = 0; i < 4; i++)
+                foreach (var hoch in new[] { 0.62f, 0.16f })
                 {
-                    Quader(new(x - 2.95f + (i * 1.93f), y - 3, z - 0.06f), new(x - 2.83f + (i * 1.93f), y + 0.38f, z + 0.06f), Stahl);
+                    Quader(new(von, y + hoch, VornZ - 0.05f), new(bis, y + hoch + 0.1f, VornZ + 0.05f), Gelb);
+                }
+                foreach (var (x, breit, nr) in Felder(von, bis, 2.2f))
+                {
+                    if (nr > 0)
+                    {
+                        Quader(new(x - (breit / 2) - 0.06f, y - 4, VornZ - 0.06f), new(x - (breit / 2) + 0.06f, y + 0.62f, VornZ + 0.06f), Stahl);
+                    }
                 }
                 break;
         }
