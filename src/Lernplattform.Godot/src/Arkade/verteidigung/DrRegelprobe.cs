@@ -79,6 +79,10 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
             Pruefen($"{art}: nichts taucht in den Boden", tief > -0.02f, $"tiefste Stelle {tief * 100:0.0} cm");
             Pruefen($"{art}: Gegenprobe bei falscher Schrittlaenge rutschen sie", falsch > 2 * Rutscht, $"{falsch * 100:0.0} cm je Meter Weg");
         }
+        // die Reihen liegen so weit auseinander: dort muessen Beine, Bauch und schwingender Schwanz aneinander vorbeipassen
+        var (platz, seite, gleich) = (DrSim.ReiheAussen, Nebeneinander("laeufer", "schatten"), Nebeneinander("schatten", "schatten"));
+        Pruefen("Laeufer und Echse passen beim Ueberholen nebeneinander", seite < platz, $"zusammen {seite:0.00} von {platz:0.00} m");
+        Pruefen("Gegenprobe zwei Echsen passen nicht in benachbarte Reihen", gleich > platz, $"zusammen {gleich:0.00} m");
         Regeln();
         GD.Print($"REGEL Ende: {_fehler} Fehler");
         return _fehler;
@@ -164,10 +168,20 @@ public sealed class DrRegelprobe(DrWerte werte, Func<string, DrKarte> karte)
         return steht > 0 ? weit : float.MaxValue;
     }
 
-    private static float Tiefste(string art)
+    private static float Tiefste(string art) => Ecken(art).Min(e => e.G) * DrWesenNetz.Groesse;
+
+    /// <summary>Halbe Breite des einen und des anderen zusammen, dort wo es am engsten ist: je 10 cm Hoehe, ueber den ganzen Umlauf der Bewegung.</summary>
+    private static float Nebeneinander(string a, string b)
+    {
+        Dictionary<int, float> Breite(string art) => Ecken(art).GroupBy(e => (int)(e.G * 10)).ToDictionary(g => g.Key, g => g.Max(e => Math.Abs(e.R)) * DrWesenNetz.Groesse);
+        var andere = Breite(b);
+        return Breite(a).Where(s => andere.ContainsKey(s.Key)).Max(s => s.Value + andere[s.Key]);
+    }
+
+    private static IEnumerable<Color> Ecken(string art)
     {
         var bild = DrBild.Bewegung(art).GetImage();
-        return Enumerable.Range(0, bild.GetHeight() / 2).SelectMany(p => Enumerable.Range(0, bild.GetWidth()).Select(i => bild.GetPixel(i, p).G)).Min() * DrWesenNetz.Groesse;
+        return Enumerable.Range(0, bild.GetHeight() / 2).SelectMany(p => Enumerable.Range(0, bild.GetWidth()).Select(i => bild.GetPixel(i, p)));
     }
 
     private const float Streifen = 0.2f;   // so weit darf in einer engen Kurve eine Schwanzspitze ein anderes Wesen streifen

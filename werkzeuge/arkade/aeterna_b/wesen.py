@@ -105,19 +105,20 @@ def drehung(achse, w):
 
 # ---------------- Schatten-Echse ----------------
 Y = 0.4
-S_BEIN = 0.35
+S_BEIN = 0.325
 
 
 def s_huefte(s, vorn):
-    return V((0.22 * s, Y + 0.04, -0.42 if vorn else 0.42))
+    return V((0.2 * s, Y + 0.04, -0.42 if vorn else 0.42))
 
 
 def s_fuss(s, vorn):
-    return V((0.52 * s, 0.05, -0.46 if vorn else 0.44))
+    return V((0.36 * s, 0.05, -0.46 if vorn else 0.44))
 
 
-def s_knie_zu(s, vorn):
-    return V((0.8 * s, 1, 0.35 if vorn else -0.35))
+def s_knie_zu(huefte, fuss, vorn):
+    """Ellbogen nach hinten, Knie nach vorn, beide genau ueber der Linie zum Fuss: so bleibt die Echse schmal genug, dass ein Laeufer vorbeikommt"""
+    return (fuss - huefte).cross(V((1 if vorn else -1, 0, 0)))
 
 
 def s_schwanz(i):
@@ -132,7 +133,7 @@ def schatten_knochen():
     for s, seite in SEITEN:
         for vorn, wo in ((True, "vorn"), (False, "hinten")):
             h, f = s_huefte(s, vorn), s_fuss(s, vorn)
-            kn = gelenk(h, f, S_BEIN, S_BEIN, s_knie_zu(s, vorn))
+            kn = gelenk(h, f, S_BEIN, S_BEIN, s_knie_zu(h, f, vorn))
             k[f"{wo}_{seite}"] = (h, kn, "brust" if vorn else "becken")
             k[f"{wo}_{seite}_unten"] = (kn, f, f"{wo}_{seite}")
             k[f"{wo}_{seite}_fuss"] = (f, f + V((0, 0, -0.15)), f"{wo}_{seite}_unten")
@@ -149,7 +150,7 @@ def schatten_netz(knochen):
             name = f"{wo}_{seite}"
             h, kn, _ = knochen[name]
             f = s_fuss(s, vorn)
-            n.rohr(EINS, [h, kn, f], [0.12, 0.075, 0.05], haut, [name, name + "_unten", name + "_unten"], 5, ende=dunkler(haut, 0.2))
+            n.rohr(EINS, [h, kn, f], [0.12, 0.075, 0.038], haut, [name, name + "_unten", name + "_unten"], 5, ende=dunkler(haut, 0.2))
             fuss(n, f, 0.05, haut, 0.09, name + "_fuss")
             n.kugel(V((0.27 * s, Y + 0.07, h.z)), mass(0.12, 0.13, 0.17), heller(haut, 0.06), name, 3, 6)
         for i in range(3):
@@ -174,7 +175,7 @@ def schatten_lauf(ph):
     h.frei("becken", drehung("Y", 0.17 * schwung))
     h.frei("kopf", drehung("Y", 0.08 * schwung) @ drehung("X", 0.04 * math.sin(2 * ph)))
     for i in range(4):
-        h.frei(f"schwanz_{i}", drehung("Y", 0.3 * math.sin(ph + 0.6 - 0.75 * (i + 1))))
+        h.frei(f"schwanz_{i}", drehung("Y", 0.15 * math.sin(ph + 0.6 - 0.75 * (i + 1))))
     for s, seite in SEITEN:
         for vorn, wo in ((True, "vorn"), (False, "hinten")):
             name = f"{wo}_{seite}"
@@ -182,14 +183,16 @@ def schatten_lauf(ph):
             vor, hoch, v = schritt(p, UMLAUF["schatten"], 0.6, 0.09)
             # erst haengen die Zehen, vor dem Auftreten zeigen sie nach oben; der Fuss hebt sich so weit mit, dass sie nicht in den Boden tauchen
             kippen = 0 if v is None else -0.45 * math.sin(TAU * min(v * 1.2, 1))
-            h.bein(name, name + "_unten", s_fuss(s, vorn) + V((0, hoch + 0.22 * abs(math.sin(kippen)), -vor)), s_knie_zu(s, vorn))
+            ziel = s_fuss(s, vorn) + V((0, hoch + 0.22 * abs(math.sin(kippen)), -vor))
+            start = h.punkt("brust" if vorn else "becken", s_huefte(s, vorn))
+            h.bein(name, name + "_unten", ziel, s_knie_zu(start, ziel, vorn))
             h.frei(name + "_fuss", drehung("X", kippen))
     return h.lagen
 
 
 # ---------------- Laeufer ----------------
 def l_fuss(s):
-    return V((0.19 * s, 0.05, 0.02))
+    return V((0.15 * s, 0.05, 0.02))
 
 
 L_FERSE = V((0, 0.22, 0.2))

@@ -130,7 +130,7 @@ public sealed record DrWand(Vector2 Ort, float Radius, float Von, float Bis);
 public sealed class DrSim
 {
     /// <summary>Halbe Wegbreite, auf der sich die Wesen verteilen.</summary>
-    private const float ReiheAussen = 1.0f;   // Mitte der beiden aeusseren Reihen auf dem Weg, die schnellen Wesen laufen dazwischen
+    public const float ReiheAussen = 1.0f;   // Mitte der beiden aeusseren Reihen auf dem Weg, die schnellen Wesen laufen dazwischen
     private const float Schnell = 4;
     private const float Luft = 0.2f;   // so viel Platz haelt ein Wesen zu den vorderen; nebeneinander auf gerader Strecke bleibt genau etwas mehr
     private const float LuftHinten = 0.05f;
