@@ -147,7 +147,7 @@ public sealed partial class Neustart
         }
         if (_knopfprobe = a.Contains("--knopfprobe"))
         {
-            Callable.From(() => Knopfprobe(Wert("--nur") ?? "")).CallDeferred();
+            Callable.From(() => Knopfprobe(Wert("--nur") ?? "", a.Contains("--sichtbar"))).CallDeferred();
         }
         if (a.Contains("--steckprobe"))
         {

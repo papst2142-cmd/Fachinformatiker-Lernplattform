@@ -23,14 +23,15 @@ public sealed partial class Neustart
     /// <param name="Geschafft">Steht hinter dem Fenster ein geschafftes Level?</param>
     private sealed record KnopfStand(Anzeige.Welche Fenster, string Level, bool Neu, bool Begonnen, bool Geschafft, bool Ruhig, bool Halten, int Reiter, int Seite, int Verlassen);
 
-    private async void Knopfprobe(string nur)
+    /// <param name="sichtbar"><c>--sichtbar</c>: fuer Videos mit Bild und so langsam, wie ein Mensch drueckt.</param>
+    private async void Knopfprobe(string nur, bool sichtbar)
     {
         string[] teile = nur.Split(',', StringSplitOptions.RemoveEmptyEntries);
         ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
         // geprueft wird die Bedienung: ohne die Welt dahinter laufen die Bilder schnell genug fuer tausende Schritte
-        GetViewport().Disable3D = true;
-        RenderingServer.RenderLoopEnabled = false;
-        Engine.MaxFps = 200;
+        GetViewport().Disable3D = !sichtbar;
+        RenderingServer.RenderLoopEnabled = sichtbar;
+        Engine.MaxFps = sichtbar ? 60 : 200;
         var (gut, fehler, liste) = (0, 0, new SortedDictionary<string, (int Gut, int Fehler)>(StringComparer.Ordinal));
         var leer = new Fortschritt();
         Fortschritt Geschafft(IEnumerable<string> level) => new() { Level = level.ToDictionary(k => k, _ => new LevelStand(true, 60, 20) { Karten = [0, 1, 2], Wissen = true }) };
@@ -42,7 +43,7 @@ public sealed partial class Neustart
 
         async Task Bilder(int n)
         {
-            for (var i = 0; i < n; i++)
+            for (var i = 0; i < (sichtbar && n > 1 ? n * 5 : n); i++)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -382,13 +383,13 @@ public sealed partial class Neustart
                 await Fenster($"Pause ({(ruhig ? "Ruhig" : "Normal")}, {(halten ? "halten" : "antippen")})", async () => { await Grund(teil, "1-2", true, ruhig, halten); Pause(true); });
             }
         }
-        if (Mit("Auswahl") || Mit("AuswahlTitel") || Mit("AuswahlPause") || Mit("AuswahlZiel"))
+        if (teile.Length == 0 || teile.Any(t => t.StartsWith("Auswahl", StringComparison.Ordinal)))
         {
             foreach (var (woher, begonnen, ziel) in new[] { ("Titel", false, false), ("Pause", true, false), ("Ziel", true, true) })
             {
-                foreach (var (stand, f, kennung) in new[] { ("ein Level", Geschafft(_reihe.Alle.Take(1)), "1-1"), ("zwoelf Level", teil, "1-2"), ("alles", voll, "1-2") })
+                foreach (var (nr, stand, f, kennung) in new[] { (1, "ein Level", Geschafft(_reihe.Alle.Take(1)), "1-1"), (2, "zwoelf Level", teil, "1-2"), (3, "alles", voll, "1-2") })
                 {
-                    if (Mit("Auswahl") || Mit("Auswahl" + woher))
+                    if (Mit("Auswahl") || Mit("Auswahl" + woher) || Mit($"Auswahl{woher}{nr}"))
                     {
                         await Fenster($"Auswahl aus {woher}, {stand}", async () =>
                         {
