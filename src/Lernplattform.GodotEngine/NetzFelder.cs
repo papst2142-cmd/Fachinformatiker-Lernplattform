@@ -28,6 +28,14 @@ public static class NetzFelder
         GC.KeepAlive(felder);
     }
 
+    /// <summary>Wie <see cref="Flaeche(ArrayMesh, Mesh.PrimitiveType, Felder, Mesh.ArrayFormat)"/>, mit Fernstufen (Schwelle, Ecken).</summary>
+    public static void Flaeche(ArrayMesh netz, Mesh.PrimitiveType art, Felder felder, Godot.Collections.Dictionary fernstufen, Mesh.ArrayFormat format)
+    {
+        netz.AddSurfaceFromArrays(art, felder, KeineFormen, fernstufen, format);
+        GC.KeepAlive(felder);
+        GC.KeepAlive(fernstufen);
+    }
+
     /// <summary>Wie <see cref="Flaeche(ArrayMesh, Mesh.PrimitiveType, Felder, Mesh.ArrayFormat)"/> fuer ein <see cref="ImporterMesh"/>.</summary>
     public static void Flaeche(ImporterMesh netz, Mesh.PrimitiveType art, Felder felder, Material? stoff, string name, ulong format)
     {

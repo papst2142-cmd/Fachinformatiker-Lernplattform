@@ -258,6 +258,7 @@ internal sealed partial class Station : Node3D
     public Node3D Einzeln(string datei, float x, float y, float z, float grad, float skala = 1)
     {
         var n = Vorrat.Laden<PackedScene>($"{_grafik}/{datei}.gltf").Instantiate<Node3D>();
+        Buendel.Machen(n, Vorrat.Laden<Shader>($"{_grafik}/buendel.gdshader"));
         n.Position = new(x, y, z);
         n.RotationDegrees = new(0, grad, 0);
         n.Scale = Vector3.One * skala;
