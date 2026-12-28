@@ -186,6 +186,12 @@ public sealed partial class DrSpielprobe
             }
             _s.Anzeige.Visible = false;
             var s = _s.Sim!;
+            if (!drache)
+            {
+                // allein im Bild: in der Horde stehen andere vor der Kamera
+                var eines = s.Wesen.Where(w => w.Art == was).MaxBy(w => w.Meter);
+                s.Wesen.RemoveAll(w => w != eines);
+            }
             var weg = s.Karte.Wege[0];
             if (drache)
             {
@@ -212,7 +218,9 @@ public sealed partial class DrSpielprobe
                 // ein Wesen erst vier Sekunden genau von der Seite (stehen die Fuesse?), dann einmal ringsum
                 var seite = wer is null ? 0 : Mathf.Atan2(-wer.Richtung.Y, wer.Richtung.X);
                 var w = drache ? i / 480f * Mathf.Tau : seite + (Math.Max(i - 240, 0) / 420f * Mathf.Tau);
-                var auge = ort + (new Vector3(Mathf.Sin(w), drache ? 0.4f : 0.22f, Mathf.Cos(w)) * (drache ? 9 : 5));
+                // beim Rundgang hoeher, damit kein Busch im Weg steht
+                var hoch = drache ? 0.4f : Mathf.Lerp(0.22f, 0.6f, Mathf.Clamp((i - 200) / 60f, 0, 1));
+                var auge = ort + (new Vector3(Mathf.Sin(w), hoch, Mathf.Cos(w)) * (drache ? 9 : 5));
                 auge.Y = Math.Max(auge.Y, s.Karte.Hoehe(new Vector2(auge.X, auge.Z)) + 0.7f);   // nie in einem Huegel
                 kamera.LookAtFromPosition(auge, ort);
                 if (drache && i is 150 or 420)
