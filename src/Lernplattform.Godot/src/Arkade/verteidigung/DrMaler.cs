@@ -44,7 +44,7 @@ public sealed partial class DrMaler : Control
     }
 
     /// <summary>Bildpunkte je Einheit.</summary>
-    public float Mass => Math.Max(0.25f, Math.Min(Size.X / 1280, Size.Y / 720));
+    public float Mass => Math.Max(0.01f, Math.Min(Size.X / 1280, Size.Y / 720));
 
     /// <summary>Breite und Hoehe des Bilds in Einheiten, mindestens 1280 x 720.</summary>
     public Vector2 Flaeche => Size / Mass;
