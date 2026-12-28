@@ -174,7 +174,7 @@ public sealed class AeStand
     public List<Fund> Funde { get; set; } = [];
     public List<Riss> Risse { get; set; } = [];
     public List<(int Welle, int Nr, float Wann)> Plan { get; set; } = [];
-    public List<(Beruf Beruf, float Bleibt)> Ausbildung { get; set; } = [];
+    public List<(Beruf Beruf, float Bleibt, int Gruppe)> Ausbildung { get; set; } = [];
     public bool BrueckePlan { get; set; }
     public bool GolemBesiegt { get; set; }
     public float ObeliskFortschritt { get; set; }
@@ -783,9 +783,12 @@ public sealed class AeSim
         {
             return "Zu wenig Vorrat";
         }
+        // eine Bestellung = ein Trupp. Vorher bekam jede Wache beim Fertigwerden eine eigene Nummer (sie kommen nacheinander), ein Klick
+        // waehlte darum nur eine statt drei (gefunden mit der Knopf-Probe, AE-64)
+        var gruppe = Wache(b) ? Id() : -1;
         for (var i = 0; i < anzahl; i++)
         {
-            S.Ausbildung.Add((b, Wache(b) && Uebungsplatz ? 4 + (i * 0.5f) : 8 + i));
+            S.Ausbildung.Add((b, Wache(b) && Uebungsplatz ? 4 + (i * 0.5f) : 8 + i, gruppe));
         }
         return null;
     }
@@ -1305,8 +1308,8 @@ public sealed class AeSim
     {
         for (var i = 0; i < S.Ausbildung.Count; i++)
         {
-            var (b, rest) = S.Ausbildung[i];
-            S.Ausbildung[i] = (b, rest - Schritt);
+            var (b, rest, trupp) = S.Ausbildung[i];
+            S.Ausbildung[i] = (b, rest - Schritt, trupp);
         }
         var fertig = S.Ausbildung.Where(a => a.Bleibt <= 0).ToList();
         if (fertig.Count == 0)
@@ -1315,10 +1318,9 @@ public sealed class AeSim
         }
         S.Ausbildung.RemoveAll(a => a.Bleibt <= 0);
         var lager = Lager!;
-        var gruppe = Id();
-        foreach (var (b, _) in fertig)
+        foreach (var (b, _, gruppe) in fertig)
         {
-            var p = Neu(b, lager.Pos + new Vector3(Mathf.Sin(S.Zeit) * 3, 0, -4), Wache(b) ? gruppe : -1);
+            var p = Neu(b, lager.Pos + new Vector3(Mathf.Sin(S.Zeit) * 3, 0, -4), gruppe);
             if (Wache(b) && Uebungsplatz)
             {
                 p.Geuebt = true;

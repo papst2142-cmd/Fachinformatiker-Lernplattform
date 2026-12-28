@@ -18,6 +18,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private HFlowContainer _knoepfe = null!;
     private HBoxContainer _reihe = null!;
     private PanelContainer _bauTafel = null!;
+    private Button _bauKnopf = null!;
+    private Control _spielTafeln = null!;
     private VBoxContainer _helden = null!;
     private PanelContainer _feldbuch = null!, _pause = null!, _ende = null!;
     private Label _feldbuchText = null!, _endeText = null!;
@@ -50,7 +52,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private bool _finger;
     public Action<string>? Faehigkeit;
     public bool FeldbuchOffen => _feldbuch.Visible;
-    public bool PauseOffen => _pause.Visible;
+    /// <summary>Uebersicht offen, auch wenn gerade das Feldbuch davor liegt.</summary>
+    public bool PauseOffen => _pause.Visible || (_feldbuch.Visible && _buchAusPause);
+    private bool _buchAusPause;
     public bool EndeOffen => _ende.Visible;
     public static readonly Color Gold = new(0.95f, 0.8f, 0.45f);
     private readonly List<Control> _flaechen = [];
@@ -153,7 +157,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
             Knopf(buch, "Übersicht", () => Menue?.Invoke());
         }
         Knopf(buch, "Feldbuch", FeldbuchZeigen);
-        Knopf(ecke, "Bauen", () => BauOffen = true);
+        _bauKnopf = Knopf(ecke, "Bauen", () => BauOffen = true);
         _flaechen.Add(_bauTafel);
         // Tafel am Wesen (Name und was es tut)
         _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -162,12 +166,13 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _wesenTafel.AutowrapMode = TextServer.AutowrapMode.Off;
         wurzel.AddChild(_wesenTafelRahmen);
         // Feldbuch, Pause, Ende
+        _spielTafeln = wurzel;
         _feldbuch = Gross(wurzel, out var fb);
         Text(fb, "Feldbuch", 24).AddThemeColorOverride("font_color", Gold);
         _feldbuchText = Text(fb, "", 15);
         _feldbuchText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _feldbuchText.CustomMinimumSize = new Vector2(640 * _schrift, 0);
-        Knopf(fb, "Schließen", () => _feldbuch.Visible = false);
+        Knopf(fb, "Schließen", FeldbuchZeigen);
         _pause = Gross(wurzel, out var pa);
         Text(pa, "Pause", 26).AddThemeColorOverride("font_color", Gold);
         var befehle = Text(pa, Uebersicht(finger), 15);
@@ -177,7 +182,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
         Knopf(pa, "Feldbuch", () => FeldbuchZeigen());
         Knopf(pa, "Am letzten Morgen neu beginnen", () => AmMorgen?.Invoke());
         Knopf(pa, "Spiel verlassen", () => Verlassen?.Invoke());
-        _ende = Gross(wurzel, out var en);
+        // die Ende-Tafel liegt nicht bei den Tafeln des Spiels: am Ende verschwinden diese, sonst liessen sich hinter ihr noch Knoepfe druecken
+        var schluss = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(schluss);
+        schluss.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _ende = Gross(schluss, out var en);
         _endeText = Text(en, "", 18);
         _endeText.CustomMinimumSize = new Vector2(560 * _schrift, 0);
         _endeText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -486,7 +495,10 @@ public sealed partial class AeOberflaeche : CanvasLayer
         // ohne Auswahl und bei geschlossenem Baumenue steht unten in der Mitte nichts
         _auswahl.Visible = _knoepfe.Visible || _reihe.Visible || _auswahlText.Visible;
         _auswahl.ResetSize();
-        _bauTafel.Visible = !_bauOffen && baut is null;
+        // nur „Bauen“ selbst geht weg, solange das Baumenue offen ist oder gesetzt wird; am PC steht „Feldbuch“ daneben und bleibt
+        _bauKnopf.Visible = !_bauOffen && baut is null;
+        _bauTafel.Visible = _bauKnopf.Visible || !_finger;
+        _bauTafel.ResetSize();
     }
 
     private readonly List<(bool Reihe, string Text, Action Wenn, bool Aus, string Tipp, bool? Aktiv)> _plan = [];
@@ -592,6 +604,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
 
     private bool _bauOffen;
 
+    /// <summary>Gegenprobe AE-64: Stand TP2, „Bauen“ bei angeklicktem Haus nimmt den Knopf weg und zeigt kein Menue.</summary>
+    public bool AltesBaumenueFuerProbe { get; set; }
+
     /// <summary>Ist das Baumenue offen? (Setzen auch fuer die Gegenprobe der Probe.)</summary>
     public bool BauOffen
     {
@@ -600,10 +615,16 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             _bauOffen = value;
             _auswahlStand = -1;
-            if (value && _bild is not null)
+            if (value && _bild is not null && !AltesBaumenueFuerProbe)
             {
                 // ein angeklicktes Haus belegte dieselbe Tafel: „Bauen“ verschwand, aber das Baumenue kam nicht (gefunden mit der Bestzeit-Probe)
                 _bild.GewaehltesGebaeude = -1;
+                // hinter Feldbuch oder Uebersicht waere das Baumenue nicht zu sehen
+                if (PauseOffen)
+                {
+                    Weiter?.Invoke();
+                }
+                _feldbuch.Visible = false;
             }
         }
     }
@@ -704,10 +725,29 @@ public sealed partial class AeOberflaeche : CanvasLayer
     public void FeldbuchZeigen()
     {
         _feldbuchText.Text = FeldbuchText();
-        _feldbuch.Visible = !_feldbuch.Visible;
+        if (_feldbuch.Visible)
+        {
+            _feldbuch.Visible = false;
+            _pause.Visible = _buchAusPause;
+        }
+        else
+        {
+            // immer nur eine grosse Tafel: vorher lag die Uebersicht vor dem Feldbuch, das man aus ihr geoeffnet hatte
+            _buchAusPause = _pause.Visible;
+            _pause.Visible = false;
+            _feldbuch.Visible = true;
+        }
     }
 
-    public void PauseZeigen(bool an) => _pause.Visible = an;
+    public void PauseZeigen(bool an)
+    {
+        _buchAusPause = false;
+        _pause.Visible = an;
+        if (an)
+        {
+            _feldbuch.Visible = false;
+        }
+    }
 
     public void EndeZeigen(string text, IEnumerable<(string Titel, Action Wenn)> knoepfe)
     {
@@ -720,10 +760,12 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             Knopf(_endeKnoepfe, titel, wenn);
         }
+        PauseZeigen(false);
+        (_feldbuch.Visible, BauOffen, _spielTafeln.Visible) = (false, false, false);
         _ende.Visible = true;
     }
 
-    public void EndeWeg() => _ende.Visible = false;
+    public void EndeWeg() => (_ende.Visible, _spielTafeln.Visible) = (false, true);
 
     /// <summary>Alle sichtbaren Anzeigen auf dem Bild (Tafeln, Meldung, Tafel am Wesen) fuer die Probe „nichts Wichtiges darunter“.</summary>
     public IEnumerable<(string Name, Rect2 Rahmen)> Anzeigen()

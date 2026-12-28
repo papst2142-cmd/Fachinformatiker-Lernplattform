@@ -112,7 +112,7 @@ public partial class Aeterna : ArkadeSpiel
             Bild.GewaehltesGebaeude = -1;
             Bild.GewaehltesWesen = -1;
         };
-        Steuerung.Abbruch += Abbrechen;
+        Steuerung.Abbruch += () => ObersteSchliessen();
         Oberflaeche.Bauen = a =>
         {
             if ((int)a < 0)
@@ -146,6 +146,8 @@ public partial class Aeterna : ArkadeSpiel
             _baut = a;
             _palisadeAnfang = null;
             Steuerung.TippenWaehlt = true;
+            // „Dazu waehlen“ gilt den Leuten, nicht dem Setzen: sonst baute der Finger ungefragt mehrere
+            Steuerung.Mehrere = false;
         };
         Oberflaeche.Faehigkeit = Faehigkeit;
         Oberflaeche.Mehrere = an =>
@@ -153,18 +155,13 @@ public partial class Aeterna : ArkadeSpiel
             Steuerung.Mehrere = an ?? Steuerung.Mehrere;
             return Steuerung.Mehrere;
         };
-        Oberflaeche.Pausieren = () => Pausiert = !Pausiert;
+        Oberflaeche.Pausieren = PauseUmschalten;
         Oberflaeche.Menue = () => PauseMenue(true);
-        Oberflaeche.AuswahlWeg = () =>
-        {
-            Bild.Auswahl.Clear();
-            Bild.GewaehltesGebaeude = Bild.GewaehltesWesen = -1;
-            Steuerung.Mehrere = false;
-        };
+        Oberflaeche.AuswahlWeg = AuswahlWeg;
         Oberflaeche.Weiter = () => PauseMenue(false);
         Oberflaeche.AmMorgen = () =>
         {
-            Sim.AmMorgenNeu();
+            AmMorgenNeu();
             PauseMenue(false);
             Melden("Zurück am letzten Morgen");
         };
@@ -281,28 +278,16 @@ public partial class Aeterna : ArkadeSpiel
         }
         if (e.IsActionPressed(ArkadeBelegung.Pause))
         {
-            if (Oberflaeche.FeldbuchOffen)
+            if (!ObersteSchliessen())
             {
-                Oberflaeche.FeldbuchZeigen();
-            }
-            else if (_baut is not null)
-            {
-                Abbrechen();
-            }
-            else if (Oberflaeche.BauOffen)
-            {
-                Oberflaeche.BauOffen = false;
-            }
-            else
-            {
-                PauseMenue(!Oberflaeche.PauseOffen);
+                PauseMenue(true);
             }
             GetViewport().SetInputAsHandled();
             return;
         }
         if (e.IsActionPressed(ArkadeBelegung.Springen) && !e.IsEcho())
         {
-            Pausiert = !Pausiert;
+            PauseUmschalten();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -332,7 +317,8 @@ public partial class Aeterna : ArkadeSpiel
                 }
                 else
                 {
-                    Oberflaeche.BauOffen = !Oberflaeche.BauOffen;
+                    // liegt eine grosse Tafel davor, holt die Taste das Baumenue nach vorn
+                    Oberflaeche.BauOffen = !Oberflaeche.BauOffen || Oberflaeche.FeldbuchOffen || Oberflaeche.PauseOffen;
                 }
             }
             else if (e.IsActionPressed(ArkadeBelegung.Karte))
@@ -350,6 +336,65 @@ public partial class Aeterna : ArkadeSpiel
     {
         Oberflaeche.PauseZeigen(an);
         Pausiert = an;
+    }
+
+    /// <summary>Pause an/aus. Aus der Uebersicht heraus geht sie mit zu: sonst liefe das Spiel hinter ihr weiter.</summary>
+    private void PauseUmschalten()
+    {
+        if (Oberflaeche.PauseOffen)
+        {
+            PauseMenue(false);
+        }
+        else
+        {
+            Pausiert = !Pausiert;
+        }
+    }
+
+    /// <summary>Esc bzw. Start und B am Controller: schliesst das, was obenauf liegt; falsch, wenn nichts offen war.</summary>
+    private bool ObersteSchliessen()
+    {
+        if (_ende)
+        {
+            return false;
+        }
+        if (Oberflaeche.FeldbuchOffen)
+        {
+            Oberflaeche.FeldbuchZeigen();
+        }
+        else if (Oberflaeche.PauseOffen)
+        {
+            PauseMenue(false);
+        }
+        else if (_baut is not null)
+        {
+            Abbrechen();
+        }
+        else if (Oberflaeche.BauOffen)
+        {
+            Oberflaeche.BauOffen = false;
+        }
+        else
+        {
+            return false;
+        }
+        return true;
+    }
+
+    private void AuswahlWeg()
+    {
+        Bild.Auswahl.Clear();
+        Bild.GewaehltesGebaeude = Bild.GewaehltesWesen = -1;
+        Steuerung.Mehrere = false;
+    }
+
+    /// <summary>Der Stand vom letzten Morgen: was gewaehlt war oder gerade gesetzt wurde, gibt es dort vielleicht noch nicht.</summary>
+    private void AmMorgenNeu()
+    {
+        AuswahlWeg();
+        Abbrechen();
+        Oberflaeche.BauOffen = false;
+        Sim.AmMorgenNeu();
     }
 
     private void Abbrechen()
@@ -381,6 +426,10 @@ public partial class Aeterna : ArkadeSpiel
 
     private void Klick(Treffer t, bool dazu)
     {
+        if (_ende)
+        {
+            return;
+        }
         if (_baut is { } a)
         {
             if (AeSim.Mauer(a))
@@ -431,6 +480,8 @@ public partial class Aeterna : ArkadeSpiel
         else if (t.Gebaeude is { } g)
         {
             Bild.GewaehltesGebaeude = g.Id;
+            // das Haus zeigt seine Knoepfe an derselben Stelle wie das Baumenue
+            Oberflaeche.BauOffen = false;
         }
         else if (Sim.RissBei(t.Boden) is { } r)
         {
@@ -441,6 +492,10 @@ public partial class Aeterna : ArkadeSpiel
 
     private void Befehl(Treffer t)
     {
+        if (_ende)
+        {
+            return;
+        }
         if (_baut is not null)
         {
             Abbrechen();
@@ -552,12 +607,13 @@ public partial class Aeterna : ArkadeSpiel
     private void Ende()
     {
         _ende = true;
+        Abbrechen();
         if (Sim.S.Niederlage)
         {
             Oberflaeche.EndeZeigen("Das Lager ist gefallen.\nDer Abschnitt beginnt am letzten Morgen neu; die Zeit läuft weiter.",
             [
-                ("Am letzten Morgen weiter", () => { Oberflaeche.EndeWeg(); Sim.AmMorgenNeu(); _ende = false; }),
-                ("Spiel verlassen", Verlassen),
+                ("Am letzten Morgen weiter", () => { Oberflaeche.EndeWeg(); AmMorgenNeu(); _ende = false; }),
+                ("Spiel verlassen", () => Oberflaeche.Verlassen?.Invoke()),
             ]);
             return;
         }
@@ -571,7 +627,7 @@ public partial class Aeterna : ArkadeSpiel
         Oberflaeche.EndeZeigen(
             $"Der Obelisk der Wurzeln ist erwacht!\nIn der Ferne landet ein Drache.\n\nAbschnitt Flussschlucht: {AeBestenliste.Uhr(Spielzeit)}" +
             $"{(Sim.Neustarts > 0 ? $" (mit {Sim.Neustarts} Neustarts)" : "")}\nBestzeit: {AeBestenliste.Uhr(Math.Min(alteBest ?? double.MaxValue, Spielzeit))}   Platz {platz}\n\n{tabelle}",
-            [("Zurück zur Arkadehalle", Verlassen)]);
+            [("Zurück zur Arkadehalle", () => Oberflaeche.Verlassen?.Invoke())]);
     }
 
     private void Verlassen()

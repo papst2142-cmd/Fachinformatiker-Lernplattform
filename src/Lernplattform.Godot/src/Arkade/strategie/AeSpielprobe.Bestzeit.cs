@@ -18,6 +18,10 @@ public sealed partial class AeSpielprobe
     /// <summary>So schnell schiebt ein Mensch die Ansicht (Meter je Sekunde; die Tasten schaffen aus 34 m Abstand rund 30).</summary>
     private const float AnsichtJeSekunde = 25;
 
+    /// <summary><c>--rissangriff N</c>: ab N Wachen greift der Spieler die Risse bei Tag selbst an, statt eine Nacht lang Licht daneben brennen zu lassen; 0 = nie.</summary>
+    private static readonly int RissAb = OS.GetCmdlineUserArgs() is var a && Array.IndexOf(a, "--rissangriff") is >= 0 and var i && i + 1 < a.Length
+        ? int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture) : 0;
+
     private readonly HashSet<string> _getan = [];
     private readonly Dictionary<string, float> _naechster = [];
     private int _klicks, _fehlklicks, _spaeher;
@@ -294,10 +298,32 @@ public sealed partial class AeSpielprobe
         {
             await Golem(golem);
         }
+        if (RissAb > 0 && !Sim.IstNacht && Sim.BisNacht > 40)
+        {
+            await Rissangriff(bruecke);
+        }
         if (s.GolemBesiegt && Heil(Beruf.Professor) is { } p2 && AeSim.Flach(p2.Pos, AeKarte.Obelisk) > 6.5f && p2.Tun != Tun.Geht && Darf("obelisk", 5))
         {
             Zeile($"SPIELPROBE Professor zum Obelisken, Zeit {_spiel.Spielzeit:0}");
             await Schicken(p2, AeKarte.Obelisk + new Vector3(0, 0, 4));
+        }
+    }
+
+    /// <summary>Alle Wachen auf den naechsten offenen Riss; erst der im Osten, der im Westen braucht die Bruecke.</summary>
+    private async Task Rissangriff(bool bruecke)
+    {
+        var wachen = Sim.S.Leute.Where(p => AeSim.Wache(p.Beruf) && !p.Umgefallen).ToList();
+        if (Sim.S.Risse.Find(r => !r.Versiegelt && (r.Name == "Ost" || bruecke)) is not { } riss || (wachen.Count < RissAb && !_getan.Contains("riss " + riss.Name)) || !Darf("riss", 4))
+        {
+            return;
+        }
+        foreach (var trupp in wachen.Where(p => p.Tun is not (Tun.Zerstoert or Tun.Kaempft)).GroupBy(p => p.Gruppe).ToList())
+        {
+            if (_getan.Add("riss " + riss.Name))
+            {
+                Zeile($"SPIELPROBE Angriff auf den Riss {riss.Name}, Zeit {_spiel.Spielzeit:0}, {wachen.Count} Wachen");
+            }
+            await Schicken(trupp.First(), riss.Pos, 0.3f);
         }
     }
 
