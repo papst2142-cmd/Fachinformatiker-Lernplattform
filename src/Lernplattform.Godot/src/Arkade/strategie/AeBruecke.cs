@@ -9,8 +9,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// </summary>
 public static class AeBruecke
 {
-    private static readonly Color HolzH = new Color(0.55f, 0.38f, 0.22f).SrgbToLinear();
-    private static readonly Color HolzD = new Color(0.36f, 0.24f, 0.14f).SrgbToLinear();
+    private static readonly Color HolzH = new Color(0.55f, 0.38f, 0.22f, AeKulisse.Holz / 32f).SrgbToLinear();
+    private static readonly Color HolzD = new Color(0.36f, 0.24f, 0.14f, AeKulisse.Holz / 32f).SrgbToLinear();
     private static readonly Color Seil = new Color(0.75f, 0.62f, 0.4f).SrgbToLinear();
 
     public static ArrayMesh Netz(Vector3 a, Vector3 e, float tief, float anteil)
@@ -73,12 +73,34 @@ public static class AeBruecke
         }
         // gleiche Ablage wie die gebackenen Modelle (Farbe, Leuchten in UV2)
         var arr = netz.SurfaceGetArrays(0);
-        var n = arr.Hole<Vector3[]>(Mesh.ArrayType.Vertex).Length;
-        arr.Eintragen(Mesh.ArrayType.TexUV2, new Vector2[n]);
+        var v = arr.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+        arr.Eintragen(Mesh.ArrayType.TexUV2, new Vector2[v.Length]);
+        arr.Eintragen(Mesh.ArrayType.Custom0, Bildlage(v));
         arr.Eintragen(Mesh.ArrayType.Index, default);
         var m2 = new ArrayMesh();
-        NetzFelder.Flaeche(m2, Mesh.PrimitiveType.Triangles, arr);
+        NetzFelder.Flaeche(m2, Mesh.PrimitiveType.Triangles, arr, AeBild.LageFormat);
         return m2;
+    }
+
+    /// <summary>Bildlage je Ecke, die Faser laeuft laengs (gleiche Regel wie mit_stoff in backen.gd).</summary>
+    private static float[] Bildlage(Vector3[] v)
+    {
+        const float Weite = 1.1f;
+        var l = new float[v.Length * 2];
+        for (var d = 0; d + 2 < v.Length; d += 3)
+        {
+            Vector3[] kanten = [v[d + 1] - v[d], v[d + 2] - v[d + 1], v[d] - v[d + 2]];
+            Array.Sort(kanten, (a, b) => b.LengthSquared().CompareTo(a.LengthSquared()));
+            var laengs = Richtung(kanten[1].Normalized());
+            var quer = Richtung(laengs.Cross((v[d + 1] - v[d]).Cross(v[d + 2] - v[d]).Normalized()).Normalized());
+            for (var k = 0; k < 3; k++)
+            {
+                l[(d + k) * 2] = v[d + k].Dot(quer) / Weite;
+                l[((d + k) * 2) + 1] = -v[d + k].Dot(laengs) / Weite;
+            }
+        }
+        return l;
+        static Vector3 Richtung(Vector3 a) => a.X + (a.Y * 0.37f) + (a.Z * 0.71f) < 0 ? -a : a;
     }
 
     private static void Dreieck(SurfaceTool st, Vector3 a, Vector3 b, Vector3 c, Color f)

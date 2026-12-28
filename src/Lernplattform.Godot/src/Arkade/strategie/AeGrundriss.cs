@@ -33,7 +33,7 @@ public sealed class AeGrundriss
     }
 
     /// <summary>Alle Bodenzellen, ueber denen das Modell in Koerperhoehe etwas hat (je drei Punkte ein Dreieck).</summary>
-    public static HashSet<Vector2I> Zellen(Vector3[] v)
+    public static HashSet<Vector2I> Zellen(Vector3[] v, float von = Von, float bis = Bis)
     {
         var zellen = new HashSet<Vector2I>();
         for (var d = 0; d + 2 < v.Length; d += 3)
@@ -45,7 +45,7 @@ public sealed class AeGrundriss
                 for (var j = 0; j <= n - i; j++)
                 {
                     var p = a + ((b - a) * i / n) + ((c - a) * j / n);
-                    if (p.Y is > Von and < Bis)
+                    if (p.Y > von && p.Y < bis)
                     {
                         zellen.Add(new Vector2I(Mathf.RoundToInt(p.X / Zelle), Mathf.RoundToInt(p.Z / Zelle)));
                     }

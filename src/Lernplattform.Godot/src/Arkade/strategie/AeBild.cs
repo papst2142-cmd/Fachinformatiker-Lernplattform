@@ -13,7 +13,7 @@ public sealed partial class AeBild : Node3D
 {
     private AeSim _sim = null!;
     private readonly Dictionary<string, Mesh> _m = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H)> _arrays = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float[] L, float H)> _arrays = new(StringComparer.Ordinal);
     public Camera3D Kamera { get; private set; } = null!;
     private DirectionalLight3D _sonne = null!;
     private Godot.Environment _umwelt = null!;
@@ -39,7 +39,7 @@ public sealed partial class AeBild : Node3D
 
     public bool LeuteZeigen { get; set; } = true;
 
-    private const string NebelTeil = """
+    public const string NebelTeil = """
         uniform sampler2D nebel : filter_linear, repeat_disable;
         uniform vec4 bereich;
         varying vec3 welt;
@@ -85,11 +85,31 @@ public sealed partial class AeBild : Node3D
         """;
 
     // Gebaeude: UV.x = Hoehe im Modell (0..1), UV.y = Baufortschritt; was darueber liegt, ist noch nicht gebaut
-    private static readonly string GebShader = Bau(
-        "void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
-        // Die Modelle tragen nach aussen gerichtete Normalen (bau.gd, „mitte“), ihre Dreiecke sind aber nicht alle gleich herum gewickelt.
-        // Ohne Rueckseiten-Abschnitt dreht Godot die Normale auf der Rueckseite um: Daecher zeigten dann nach innen und blieben nachts schwarz.
-        "if (UV.x > UV.y + 0.001) { discard; } if (!FRONT_FACING) { NORMAL = -NORMAL; } ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;");
+    // Stoff und Bildlage: AeKulisse. Laub wiegt sich leicht (je hoeher, desto mehr), Stein und Holz stehen still.
+    private const string GebVertex = "welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; " + AeKulisse.StoffVertex + """
+         if (schicht >= 11 && schicht < 32) {
+            float w = sin(TIME * 1.1 + welt.x * 0.35 + welt.z * 0.2) + 0.5 * sin(TIME * 2.3 + welt.z * 0.9);
+            VERTEX.xz += vec2(0.018, 0.01) * w * max(0.0, VERTEX.y);
+        }
+        """;
+
+    private static string GebFragment(string zuerst) => zuerst + " if (!FRONT_FACING) { NORMAL = -NORMAL; } " + AeKulisse.StoffFragment + """
+        ALBEDO = neblig(COLOR.rgb * stoff_farbe, e);
+        ROUGHNESS = schicht > 0 && schicht < 32 ? stoff_rau : 0.75 - UV2.y * 0.5;
+        SPECULAR = schicht >= 11 && schicht < 32 ? 0.15 : 0.4;
+        EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;
+        """;
+
+    // Die Modelle tragen nach aussen gerichtete Normalen (bau.gd, „mitte“), ihre Dreiecke sind aber nicht alle gleich herum gewickelt.
+    // Ohne Rueckseiten-Abschnitt dreht Godot die Normale auf der Rueckseite um: Daecher zeigten dann nach innen und blieben nachts schwarz.
+    private static readonly string GebShader = Bau(AeKulisse.StoffTeil + "void vertex() { " + GebVertex + " }", GebFragment("if (UV.x > UV.y + 0.001) { discard; }"));
+
+    // Baeume stehen immer ganz (kein Baufortschritt)
+    private static readonly string BaumShader = Bau(AeKulisse.StoffTeil + "void vertex() { " + GebVertex + " }", GebFragment(""));
+
+    // Gras und Blumen schrumpfen zur Ferne hin weg
+    private static readonly string GrasShader = Bau(AeKulisse.StoffTeil + "void vertex() { " + GebVertex +
+        $" VERTEX *= smoothstep({AeKulisse.Weit}.0, {AeKulisse.Weit - 16}.0, distance(welt, CAMERA_POSITION_WORLD)); }}", GebFragment(""));
 
     private static readonly string GeistShader = """
         shader_type spatial;
@@ -158,39 +178,6 @@ public sealed partial class AeBild : Node3D
         }
         """, "ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.6 - UV2.y * 0.4; EMISSION = COLOR.rgb * (UV2.x * 1.4 + blitz * 2.0);");
 
-    private const string GelaendeShader = """
-        shader_type spatial;
-        render_mode cull_disabled;
-        uniform sampler2D gras : source_color, filter_linear_mipmap, repeat_enable;
-        uniform sampler2D fels : source_color, filter_linear_mipmap, repeat_enable;
-        uniform sampler2D pfad : source_color, filter_linear_mipmap, repeat_enable;
-        uniform vec4 lichter[16];
-        uniform int anzahl = 0;
-        uniform float nacht = 0.0;
-        """ + NebelTeil + """
-        varying vec3 farbe;
-        void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; farbe = COLOR.rgb; }
-        void fragment() {
-            vec2 uv = welt.xz * 0.22;
-            vec3 g = texture(gras, uv).rgb * vec3(0.62, 0.78, 0.46);
-            vec3 f = texture(fels, uv * 0.8).rgb * vec3(0.62, 0.64, 0.56);
-            vec3 w = texture(pfad, uv).rgb * vec3(0.8, 0.72, 0.6);
-            vec3 c = mix(g, w, farbe.b * 0.75);
-            c = mix(c, f, clamp(farbe.r * 1.3 + farbe.g * 0.35, 0.0, 1.0));
-            float e = erkundet(welt);
-            float ring = 0.0; float innen = 0.0;
-            for (int i = 0; i < anzahl; i++) {
-                float d = length(welt.xz - lichter[i].xy);
-                float r = lichter[i].z;
-                innen = max(innen, smoothstep(r, r - 2.0, d) * lichter[i].w);
-                ring = max(ring, smoothstep(0.35, 0.0, abs(d - r)) * lichter[i].w);
-            }
-            ALBEDO = neblig(c, e);
-            ROUGHNESS = 0.92;
-            EMISSION = nacht * e * (vec3(1.0, 0.72, 0.38) * ring * 0.9 + vec3(0.32, 0.22, 0.12) * innen * 0.35);
-        }
-        """;
-
     /// <summary>Halbe Breite der sichtbaren Wasserflaeche (Uferlinie), in m.</summary>
     public const float Ufer = 3.2f;
 
@@ -201,6 +188,7 @@ public sealed partial class AeBild : Node3D
     private static string WasserShader(bool schatten) => "shader_type spatial;\n" + (schatten ? "" : "render_mode shadows_disabled;\n") + WasserRumpf;
 
     private static readonly string WasserRumpf = $"const float UFER = {Ufer.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n" + NebelTeil + """
+        uniform sampler2D wellen : filter_linear_mipmap, repeat_enable;
         uniform float nacht = 0.0;
         uniform int pruef = 0;
         void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -211,13 +199,22 @@ public sealed partial class AeBild : Node3D
         void fragment() {
             float dz = abs(welt.z - fluss(welt.x));
             if (dz > UFER) { discard; }
-            float flach = smoothstep(UFER - 0.9, UFER, dz);
-            float wel = sin(welt.x * 0.9 + TIME * 1.3) * 0.5 + sin(welt.z * 1.7 - TIME * 0.9 + welt.x * 0.4) * 0.5;
-            NORMAL_MAP = normalize(vec3(0.5 + wel * 0.06, 0.5 + wel * 0.04, 1.0));
+            float flach = smoothstep(UFER - 1.5, UFER, dz);
+            // zwei Wellenbilder ziehen verschieden schnell flussabwaerts; in der Mitte fliesst es schneller als am Ufer
+            vec2 lauf = vec2(welt.x, welt.z - fluss(welt.x));
+            vec3 w1 = texture(wellen, lauf * vec2(0.16, 0.24) + vec2(TIME * 0.075, 0.0)).rgb;
+            vec3 w2 = texture(wellen, lauf * vec2(0.37, 0.45) + vec2(TIME * 0.12, TIME * 0.015)).rgb;
+            vec2 neig = (w1.rg + w2.rg - 1.0) * mix(0.55, 0.3, flach);
+            NORMAL = normalize((VIEW_MATRIX * vec4(neig.x, 1.0, -neig.y, 0.0)).xyz);
             float e = erkundet(welt);
-            ALBEDO = neblig(mix(mix(vec3(0.1, 0.2, 0.22), vec3(0.2, 0.27, 0.24), flach * 0.6), vec3(0.03, 0.05, 0.09), nacht), e);
-            ROUGHNESS = 0.18; METALLIC = 0.1; SPECULAR = 0.6;
-            EMISSION = vec3(0.03, 0.08, 0.09) * (1.0 - nacht) * e;
+            // Schaum: ein unruhiger Saum am Ufer und einzelne Streifen im Lauf
+            float schaum = smoothstep(0.78, 0.98, flach * 0.5 + w1.b * 0.42 + w2.b * 0.3) * flach * 0.6;
+            schaum = max(schaum, smoothstep(0.78, 0.95, w1.b * 0.6 + w2.b * 0.45) * 0.2);
+            vec3 tief = mix(vec3(0.02, 0.085, 0.085), vec3(0.12, 0.17, 0.11), flach);
+            vec3 c = mix(tief, vec3(0.03, 0.05, 0.09), nacht);
+            ALBEDO = neblig(mix(c, mix(vec3(0.75, 0.82, 0.8), vec3(0.16, 0.2, 0.28), nacht), schaum), e);
+            ROUGHNESS = mix(0.16, 0.8, schaum); METALLIC = 0.0; SPECULAR = 0.5;
+            EMISSION = vec3(0.004, 0.018, 0.018) * (1.0 - nacht) * e;
             // Probe: Maske (das Wasser leuchtet kraeftig rot), damit die Probe weiss, welche Bildpunkte Wasser sind
             if (pruef == 1) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.0, 0.0); ROUGHNESS = 1.0; SPECULAR = 0.0; METALLIC = 0.0; }
         }
@@ -274,16 +271,22 @@ public sealed partial class AeBild : Node3D
         _nebelBild = Image.CreateEmpty(AeSim.Nebel, AeSim.Nebel, false, Image.Format.L8);
         _nebel = ImageTexture.CreateFromImage(_nebelBild);
         // Gelaende und Wasser
-        _gelaendeMat = Mat(GelaendeShader);
-        _gelaendeMat.SetShaderParameter("gras", Textur("forest_floor_diff_1k.jpg"));
-        _gelaendeMat.SetShaderParameter("fels", Textur("mossy_rock_diff_1k.jpg"));
-        _gelaendeMat.SetShaderParameter("pfad", Textur("rock_ground_diff_1k.jpg"));
+        _gelaendeMat = Mat(AeKulisse.GelaendeShader);
+        _gelaendeMat.SetShaderParameter("boden", AeKulisse.Feld("boden_farbe.png"));
+        _gelaendeMat.SetShaderParameter("boden_neigung", AeKulisse.Feld("boden_normal.png"));
+        _grundBild = Image.CreateEmpty(AeKulisse.Breit, AeKulisse.Tief, false, Image.Format.Rgb8);
+        _grund = ImageTexture.CreateFromImage(_grundBild);
+        _gelaendeMat.SetShaderParameter("grund", _grund);
         AddChild(new MeshInstance3D { Mesh = sim.Karte.Netz(), MaterialOverride = _gelaendeMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Gelaende" });
         _wasserMat = Mat(WasserShader(false));
         _wasserMatAlt = Mat(WasserShader(true));
+        foreach (var w in new[] { _wasserMat, _wasserMatAlt })
+        {
+            w.SetShaderParameter("wellen", Textur("wasser_normal.png"));
+        }
         _wasser = new MeshInstance3D { Mesh = sim.Karte.Wasser(), MaterialOverride = _wasserMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Wasser" };
         AddChild(_wasser);
-        var geb = Mat(GebShader);
+        var geb = Stoffe(GebShader);
         _natur = new MeshInstance3D { MaterialOverride = geb, Name = "Natur" };
         _gebaeude = new MeshInstance3D { MaterialOverride = geb, Name = "Gebaeude" };
         _geistMat = new ShaderMaterial { Shader = new Shader { Code = GeistShader } };
@@ -298,8 +301,14 @@ public sealed partial class AeBild : Node3D
             AddChild(n);
         }
         _modellMats.Add(geb);
-        _baum0 = Viele("baum0", Mat(GebShader.Replace("if (UV.x > UV.y + 0.001) { discard; } ", "")), "Baeume0");
+        _baum0 = Viele("baum0", Stoffe(BaumShader), "Baeume0");
         _baum1 = Viele("baum1", (ShaderMaterial)_baum0.MaterialOverride, "Baeume1");
+        var gras = Stoffe(GrasShader);
+        _modellMats.Add(gras);
+        _gras = Viele("gras", gras, "Gras");
+        _blumen = Viele("blumen", gras, "Blumen");
+        // Halme werfen keinen eigenen Schatten (kostet je Schattenstufe einen Aufruf und faellt nicht auf)
+        _gras.CastShadow = _blumen.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         _leute = Viele("mensch", Mat(MenschShader), "Leute", farbe: true, eigen: true);
         _hand = Viele("zubehoer", Mat(HandShader), "Zubehoer", eigen: true);
         _kopf = Viele("hut", Mat(KopfShader), "Huete", eigen: true);
@@ -317,6 +326,101 @@ public sealed partial class AeBild : Node3D
             m.SetShaderParameter("nebel", _nebel);
             m.SetShaderParameter("bereich", new Vector4(AeKarte.X0, AeKarte.Z0, 1 / (AeKarte.X1 - AeKarte.X0), 1 / (AeKarte.Z1 - AeKarte.Z0)));
         }
+    }
+
+    private ShaderMaterial Stoffe(string code)
+    {
+        var m = Mat(code);
+        m.SetShaderParameter("stoffe", AeKulisse.Feld("stoff_farbe.png"));
+        m.SetShaderParameter("stoffe_neigung", AeKulisse.Feld("stoff_normal.png"));
+        return m;
+    }
+
+    // ---------------- Bodenbild und Gras (AeKulisse)
+    private readonly AeKulisse _kulisse = new();
+    private MultiMeshInstance3D _gras = null!, _blumen = null!;
+    private Image _grundBild = null!;
+    private ImageTexture _grund = null!;
+    private int _grundStand;
+    private Task<byte[]>? _grundMaler;
+    private readonly Dictionary<string, List<Vector2>> _standflaechen = new(StringComparer.Ordinal);
+
+    /// <summary>Was auf dem Boden steht, neu ins Bodenbild malen, sobald sich daran etwas geaendert hat (auf einem Nebenstrang).</summary>
+    private void Grund()
+    {
+        if (_grundMaler is { IsCompleted: true } fertig)
+        {
+            _grundMaler = null;
+            _grundBild.SetData(AeKulisse.Breit, AeKulisse.Tief, false, Image.Format.Rgb8, fertig.GetAwaiter().GetResult());
+            _grund.Update(_grundBild);
+        }
+        var h = default(HashCode);
+        foreach (var g in _sim.S.Gebaeude)
+        {
+            h.Add((g.Id, g.Art, g.Fertig || g.Fortschritt > 0.4f));
+        }
+        var gebaeude = h.ToHashCode();
+        foreach (var q in _sim.S.Quellen)
+        {
+            h.Add((q.Id, q.Menge > 0, (int)(q.Groesse * 5)));
+        }
+        var stand = h.ToHashCode();
+        if (_grundMaler is not null || stand == _grundStand)
+        {
+            return;
+        }
+        _grundStand = stand;
+        var l = new List<AeKulisse.Fleck>();
+        foreach (var q in _sim.S.Quellen)
+        {
+            if (q.Art == QuelleArt.Baum)
+            {
+                l.Add(new(q.Pos.X, q.Pos.Z, 5.5f, 1, 0.55f));
+                l.Add(new(q.Pos.X, q.Pos.Z, 0.7f * q.Groesse, 0, 0.8f));
+                if (q.Menge > 0)
+                {
+                    l.Add(new(q.Pos.X, q.Pos.Z, 1.55f * q.Groesse, 2, 1.7f));
+                }
+            }
+            else if (q.Menge > 0)
+            {
+                l.Add(new(q.Pos.X, q.Pos.Z, (q.Art == QuelleArt.Busch ? 1.2f : 1.45f) * q.Groesse, 0, 1.4f));
+            }
+        }
+        foreach (var g in _sim.S.Gebaeude)
+        {
+            if (g.Art != GebArt.Bruecke && (g.Fertig || g.Fortschritt > 0.4f))
+            {
+                foreach (var p in Standflaeche(GebModell(g, false)))
+                {
+                    var q = p.Rotated(-g.Dreh) + new Vector2(g.Pos.X, g.Pos.Z);
+                    l.Add(new(q.X, q.Y, 0.85f, 0, 1.0f));
+                }
+            }
+        }
+        l.Add(new(AeKarte.Ahnenstein.X, AeKarte.Ahnenstein.Z, 2, 0, 1.3f));
+        l.Add(new(AeKarte.Obelisk.X, AeKarte.Obelisk.Z, 5, 0, 1.6f));
+        _grundMaler = Task.Run(() => AeKulisse.Malen(l));
+        if (gebaeude != _grasStand)
+        {
+            _grasStand = gebaeude;
+            var orte = _sim.S.Gebaeude.Where(g => g.Art != GebArt.Bruecke).Select(g => (g.Pos, R: _sim.W.Gebaeude[g.Art].Radius + 0.6f)).ToList();
+            _kulisse.Verteilen(_sim, p => orte.TrueForAll(o => AeSim.Flach(o.Pos, p) > o.R));
+            _letzteKamera = default;
+        }
+    }
+
+    private int _grasStand;
+
+    /// <summary>Bodenzellen (0,4 m) unter einem Modell, im Massstab und in der Lage des Modells.</summary>
+    private List<Vector2> Standflaeche(string modell)
+    {
+        if (!_standflaechen.TryGetValue(modell, out var l))
+        {
+            l = [.. AeGrundriss.Zellen(Arrays(modell).V, 0.2f, 9).Select(z => new Vector2I(Mathf.FloorToInt(z.X / 2f), Mathf.FloorToInt(z.Y / 2f))).Distinct().Select(z => (new Vector2(z.X, z.Y) * 2 + Vector2.One) * AeGrundriss.Zelle)];
+            _standflaechen[modell] = l;
+        }
+        return l;
     }
 
     private ShaderMaterial _wasserMat = null!, _wasserMatAlt = null!;
@@ -498,10 +602,12 @@ public sealed partial class AeBild : Node3D
             Natur();
             _letzteKamera = default;
         }
+        Grund();
         if (Kamera.GlobalTransform != _letzteKamera)
         {
             _letzteKamera = Kamera.GlobalTransform;
             Baeume();
+            _kulisse.Zeigen(Kamera, p => ImBild(p, 260), _gras.Multimesh, _blumen.Multimesh);
         }
         Leute();
         Wesen();
@@ -526,6 +632,10 @@ public sealed partial class AeBild : Node3D
         var hoehe = Mathf.Lerp(-62, -24, Mathf.Abs((tagAnteil * 2) - 1));
         _sonne.RotationDegrees = new Vector3(Mathf.Lerp(hoehe, -48, d), Mathf.Lerp(60, -60, tagAnteil), 0);
         _sonne.LightColor = new Color(1.0f, 0.93f, 0.8f).Lerp(new Color(0.5f, 0.6f, 0.95f), d).Lerp(new Color(1, 0.62f, 0.4f), _sim.IstNacht ? 0 : Mathf.Clamp(d * 2.5f, 0, 1) * (1 - d));
+        // ohne echte Schatten (Stufe niedrig) wandert der Schatten der Kronen auf dem Boden mit der Sonne; Kronenmitte etwa 3,4 m hoch
+        var weg = _sonne.Basis.Z * (3.4f / Mathf.Max(0.35f, _sonne.Basis.Z.Y));
+        _gelaendeMat.SetShaderParameter("sonne_versatz", new Vector2(weg.X / (AeKarte.X1 - AeKarte.X0), weg.Z / (AeKarte.Z1 - AeKarte.Z0)));
+        _gelaendeMat.SetShaderParameter("kronen_schatten", Schatten ? 0f : 0.5f);
         _sonne.LightEnergy = Mathf.Lerp(2.3f, 0.32f, d);
         _sonne.ShadowEnabled = Schatten;
         _umwelt.AmbientLightEnergy = Mathf.Lerp(0.75f, 0.22f, d);
@@ -581,7 +691,7 @@ public sealed partial class AeBild : Node3D
         _gehalten[mi] = m;
     }
 
-    private (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H) Arrays(string name)
+    private (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float[] L, float H) Arrays(string name)
     {
         if (_arrays.TryGetValue(name, out var a))
         {
@@ -591,7 +701,7 @@ public sealed partial class AeBild : Node3D
         if (m.GetSurfaceCount() == 0)
         {
             // z. B. Bruecke bei Fortschritt 0: noch kein Teil gebaut
-            a = ([], [], [], [], 0.5f);
+            a = ([], [], [], [], [], 0.5f);
             _arrays[name] = a;
             return a;
         }
@@ -601,7 +711,9 @@ public sealed partial class AeBild : Node3D
         var c = arr.Hole<Color[]>(Mesh.ArrayType.Color);
         var u2 = arr.Hole<Vector2[]>(Mesh.ArrayType.TexUV2);
         var h = Math.Max(0.5f, v.Max(p => p.Y));
-        a = (v, n, c, u2, h);
+        // Bildlage je Ecke; Netze ohne Stoff haben keine
+        var lage = arr.Art(Mesh.ArrayType.Custom0) == Variant.Type.Nil ? new float[v.Length * 2] : arr.Hole<float[]>(Mesh.ArrayType.Custom0);
+        a = (v, n, c, u2, lage, h);
         _arrays[name] = a;
         return a;
     }
@@ -611,15 +723,20 @@ public sealed partial class AeBild : Node3D
         ? new(Arrays("lager1").V, Arrays("lager2").V)
         : new(Arrays(GebModell(new Gebaeude { Art = art, Fertig = true }, false)).V);
 
+    /// <summary>CUSTOM0 = zwei Kommazahlen je Ecke (Bildlage).</summary>
+    public const Mesh.ArrayFormat LageFormat = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
+
     private sealed class Sammler
     {
         public readonly List<Vector3> V = [], N = [];
         public readonly List<Color> C = [];
         public readonly List<Vector2> U = [], U2 = [];
+        public readonly List<float> L = [];
 
-        public void Dazu((Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H) a, Transform3D t, float fortschritt)
+        public void Dazu((Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float[] L, float H) a, Transform3D t, float fortschritt)
         {
             var b = t.Basis;
+            L.AddRange(a.L);
             for (var i = 0; i < a.V.Length; i++)
             {
                 V.Add(t * a.V[i]);
@@ -643,8 +760,9 @@ public sealed partial class AeBild : Node3D
             arr.Eintragen(Mesh.ArrayType.Color, C.ToArray());
             arr.Eintragen(Mesh.ArrayType.TexUV, U.ToArray());
             arr.Eintragen(Mesh.ArrayType.TexUV2, U2.ToArray());
+            arr.Eintragen(Mesh.ArrayType.Custom0, L.ToArray());
             var m = new ArrayMesh();
-            NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, arr);
+            NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, arr, LageFormat);
             return m;
         }
     }
@@ -758,7 +876,7 @@ public sealed partial class AeBild : Node3D
         }
         // Uferfelsen entlang der Schlucht (fest, nur Zierde)
         var r = new RandomNumberGenerator { Seed = 99 };
-        for (var x = AeKarte.X0 + 2; x < AeKarte.X1 - 2; x += r.RandfRange(3.2f, 4.6f))
+        for (var x = AeKarte.X0 + 2; x < AeKarte.X1 - 2; x += r.RandfRange(1.9f, 3.9f))
         {
             foreach (var sd in new[] { -1f, 1f })
             {
@@ -766,9 +884,9 @@ public sealed partial class AeBild : Node3D
                 {
                     continue;
                 }
-                var p = new Vector3(x, AeKarte.WasserHoehe + 0.3f, AeKarte.Fluss(x) + (sd * 3.9f));
-                var gr = r.RandfRange(1.1f, 1.7f);
-                s.Dazu(Arrays("fels_ufer"), new Transform3D(new Basis(Vector3.Up, r.Randf() * 6).Scaled(new Vector3(gr * 1.2f, 1.6f, gr * 0.8f)), p), 1);
+                var p = new Vector3(x, AeKarte.WasserHoehe + 0.2f, AeKarte.Fluss(x) + (sd * r.RandfRange(3.7f, 4.4f)));
+                var gr = r.RandfRange(0.45f, 1.45f);
+                s.Dazu(Arrays("fels_ufer"), new Transform3D(new Basis(Vector3.Up, r.Randf() * 6).Scaled(new Vector3(gr * 1.15f, 0.35f + (0.85f * gr), gr * 0.9f)), p), 1);
             }
         }
         foreach (var f in _sim.S.Funde)
