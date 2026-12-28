@@ -89,6 +89,18 @@ public sealed class WachtNetz
         }
     }
 
+    /// <summary>Alles wieder heraus, was nach dieser Zahl von Ecken dazukam.</summary>
+    public void Kuerzen(int ecken)
+    {
+        void Ab<T>(List<T> l) { var je = l.Count / _p.Count; l.RemoveRange(ecken * je, l.Count - (ecken * je)); }
+        Ab(_n);
+        Ab(_t);
+        Ab(_uv);
+        Ab(_ebene);
+        Ab(_f);
+        Ab(_p);
+    }
+
     /// <summary>Alle Ecken in Reihenfolge (je drei ein Dreieck); nur zum Pruefen.</summary>
     public IReadOnlyList<Vector3> Ecken => _p;
 

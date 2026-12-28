@@ -30,9 +30,9 @@ public static class WachtBewuchs
         var anfang = n.Ecken.Count;
         var frei = Math.Clamp(Grenze - p.Kosten.Dreiecke, 0, Hoechstens);
         var art = p.Abschnitt;
-        var plaetze = new List<(int Reihe, Action Bauen, int Preis)>();
+        var plaetze = new List<(int Reihe, Action Bauen)>();
         var w = new Random((p.Breite * 7919) + (p.Tiefe * 104729) + (p.Stufe * 31) + p.Dinge.Count);
-        void Platz(Action<Random> bauen, int preis) { var same = w.Next(); plaetze.Add((w.Next(), () => bauen(new Random(same)), preis)); }
+        void Platz(Action<Random> bauen) { var same = w.Next(); plaetze.Add((w.Next(), () => bauen(new Random(same)))); }
         for (var i = 0; i < p.Breite; i++)
         {
             for (var j = 0; j < p.Tiefe; j++)
@@ -44,30 +44,32 @@ public static class WachtBewuchs
                 if (p.Saeulen.FindIndex(s => s.I == i && s.J == j) is >= 0 and var nr)
                 {
                     var kaputt = p.Saeulen[nr].Kaputt;
-                    Platz(g => Saeulenfuss(n, g, new Vector3(x + (Z / 2), h, z + (Z / 2)), kaputt, art), kaputt ? 260 : 130);
+                    Platz(g => Saeulenfuss(n, g, new Vector3(x + (Z / 2), h, z + (Z / 2)), kaputt, art));
                     continue;
                 }
                 // hohe Mauern: Norden (sieht nach +z) und Westen (sieht nach +x)
                 foreach (var (offen, eck, laengs, vorn) in new[] { (!p.Innen(i, j - 1), new Vector3(x, h, z), Vector3.Right, Vector3.Back), (!p.Innen(i - 1, j), new Vector3(x, h, z), Vector3.Back, Vector3.Right) })
                 {
                     if (!offen) { continue; }
-                    if (w.NextSingle() < 0.55f) { Platz(g => Ranke(n, g, eck, laengs, vorn, 3.15f - h, art), art == 0 ? 620 : 190); }
-                    if (w.NextSingle() < 0.40f) { Platz(g => Haufen(n, g, eck + (laengs * (0.5f + g.NextSingle())), laengs, vorn, art), 170); }
-                    if (w.NextSingle() < 0.65f) { Platz(g => Saum(n, g, eck, laengs, vorn, art), 130); }
+                    if (w.NextSingle() < 0.55f) { Platz(g => Ranke(n, g, eck, laengs, vorn, 3.15f - h, art)); }
+                    if (w.NextSingle() < 0.40f) { Platz(g => Haufen(n, g, eck + (laengs * (0.5f + g.NextSingle())), laengs, vorn, art)); }
+                    if (w.NextSingle() < 0.65f) { Platz(g => Saum(n, g, eck, laengs, vorn, art)); }
                 }
                 // niedrige Bruestung: Sueden und Osten
                 foreach (var (offen, eck, laengs, vorn) in new[] { (!p.Innen(i, j + 1), new Vector3(x, h, z + Z), Vector3.Right, Vector3.Forward), (!p.Innen(i + 1, j), new Vector3(x + Z, h, z), Vector3.Back, Vector3.Left) })
                 {
-                    if (offen && w.NextSingle() < 0.5f) { Platz(g => Saum(n, g, eck, laengs, vorn, art), 130); }
+                    if (offen && w.NextSingle() < 0.5f) { Platz(g => Saum(n, g, eck, laengs, vorn, art)); }
                 }
                 // mitten im Raum nur Flaches: Kiesel und kurzes Gras in den Fugen
-                if (w.NextSingle() < 0.30f) { Platz(g => Streuung(n, g, new Vector3(x + 0.3f + (1.4f * g.NextSingle()), h, z + 0.3f + (1.4f * g.NextSingle())), art), 110); }
+                if (w.NextSingle() < 0.30f) { Platz(g => Streuung(n, g, new Vector3(x + 0.3f + (1.4f * g.NextSingle()), h, z + 0.3f + (1.4f * g.NextSingle())), art)); }
             }
         }
-        foreach (var (_, bauen, preis) in plaetze.OrderBy(q => q.Reihe))
+        foreach (var (_, bauen) in plaetze.OrderBy(q => q.Reihe))
         {
-            if (((n.Ecken.Count - anfang) / 3) + preis + 60 > frei) { break; }
+            var vorher = n.Ecken.Count;
             bauen();
+            // gezaehlt wird, was wirklich gebaut ist: das erste Stueck, das nicht mehr hineinpasst, kommt wieder heraus
+            if ((n.Ecken.Count - anfang) / 3 > frei) { n.Kuerzen(vorher); break; }
         }
     }
 
