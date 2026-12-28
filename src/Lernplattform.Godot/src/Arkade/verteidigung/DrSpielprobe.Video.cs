@@ -84,7 +84,7 @@ public sealed partial class DrSpielprobe
         var sim = _s.Sim!;
         Vector2 Sockel(int nr) => _s.Steuerung.Schirm(sim.Karte.Sockel[nr], 0.3f);
         await Klick(hand, KnopfOrt("welle"));
-        foreach (var (nr, art, stufe) in DrRegelprobe.Bauplan("wilds_1").Take(6))
+        foreach (var (nr, art, stufe) in DrRegelprobe.Bauplan("wilds_1").Take(int.Parse(Angabe("--tuerme", "6"))))
         {
             while (sim.Kristalle < (stufe == 1 ? sim.Werte.Tuerme[art].Stufen[0].Preis : sim.AusbauPreis(nr) ?? 0) && !sim.Vorbei)
             {
