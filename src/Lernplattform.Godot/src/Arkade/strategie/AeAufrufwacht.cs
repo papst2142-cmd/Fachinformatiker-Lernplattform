@@ -16,10 +16,7 @@ public sealed partial class AeAufrufwacht : Node
     private readonly Func<string> _lage;
     private Bild _schwerstes, _oberflaeche;
     private string _lageSchwer = "", _lageOberflaeche = "";
-    private int _bilder, _drueber, _laden;
-
-    /// <summary>Die ersten Bilder nach dem Start gehoeren zum Laden: dort malt die Starttafel einmal ihr Bild (ArkadeSchild). Eigene Zahl im Ergebnis.</summary>
-    private const int Ladebilder = 5;
+    private int _bilder, _drueber;
 
     public AeAufrufwacht(Func<string> lage)
     {
@@ -50,11 +47,7 @@ public sealed partial class AeAufrufwacht : Node
     private void Zaehlen()
     {
         var b = Messen(GetViewport());
-        if (++_bilder <= Ladebilder)
-        {
-            _laden = Math.Max(_laden, b.Gesamt);
-            return;
-        }
+        _bilder++;
         _drueber += b.Gesamt > Grenze ? 1 : 0;
         if (b.Gesamt > _schwerstes.Gesamt)
         {
@@ -67,6 +60,6 @@ public sealed partial class AeAufrufwacht : Node
     }
 
     /// <summary>Ergebnis ueber alle Bilder; gilt nur, wenn wirklich gezaehlt wurde.</summary>
-    public (bool Gut, string Text) Ergebnis() => (_bilder > Ladebilder && _schwerstes.Gesamt > 0 && _drueber == 0,
-        $"{_bilder} Bilder, {_drueber} ueber {Grenze}, beim Laden einmalig {_laden}; schwerstes {_schwerstes.Gesamt} = Szene {_schwerstes.Szene} + Schatten {_schwerstes.Schatten} + Oberflaeche {_schwerstes.Oberflaeche}, {_schwerstes.Dreiecke} Dreiecke [{_lageSchwer}]; meiste Oberflaeche {_oberflaeche.Oberflaeche} [{_lageOberflaeche}]");
+    public (bool Gut, string Text) Ergebnis() => (_bilder > 0 && _schwerstes.Gesamt > 0 && _drueber == 0,
+        $"{_bilder} Bilder, {_drueber} ueber {Grenze}; schwerstes {_schwerstes.Gesamt} = Szene {_schwerstes.Szene} + Schatten {_schwerstes.Schatten} + Oberflaeche {_schwerstes.Oberflaeche}, {_schwerstes.Dreiecke} Dreiecke [{_lageSchwer}]; meiste Oberflaeche {_oberflaeche.Oberflaeche} [{_lageOberflaeche}]");
 }
