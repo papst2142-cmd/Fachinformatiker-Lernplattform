@@ -25,6 +25,8 @@ public sealed partial class AeSpielprobe
     private readonly Dictionary<Wahl, Vector3> _stelle = [];
     private readonly Dictionary<Wahl, int> _haus = [];
     private readonly Dictionary<Wahl, List<int>> _leuteDazu = [];
+    private List<(Person Wer, Vector3 Ort, float Leben)> _aufgestellt = [];
+    private AeStand? _aufgestelltIn;
     private int _wesenId, _gedrueckt, _zustaende, _wechsel;
     private bool _verlassen;
     private const string Leer = "(noch nichts gemeldet)";
@@ -150,7 +152,33 @@ public sealed partial class AeSpielprobe
         _stelle[Wahl.Riss] = Sim.S.Risse.First(r => !r.Versiegelt).Pos;
         _wesenId = 90001;
         Sim.S.Wesen.Add(new Wesen { Id = _wesenId, Art = WesenArt.Echse, Pos = _stelle[Wahl.Wesen], Leben = 5000 });
+        _aufgestelltIn = Sim.S;
+        _aufgestellt = [.. Sim.S.Leute.Select(p => (p, p.Pos, p.Leben))];
         await Bilder(3);
+    }
+
+    /// <summary>
+    /// Leute und Echse wieder an ihren Platz, gesund und ohne Auftrag. Knoepfe wie „Weiter“ lassen das Spiel kurz laufen; in der langen Probe
+    /// kommen so ueber zehn Spielsekunden zusammen, in denen die Leute weggingen, mit der Echse kaempften und einer fiel. Danach fand die
+    /// Probe sie nicht mehr. Nach „Am letzten Morgen“ gilt ein anderer Stand, dort wird nichts gestellt.
+    /// </summary>
+    private void Zurueckstellen()
+    {
+        if (!ReferenceEquals(Sim.S, _aufgestelltIn))
+        {
+            return;
+        }
+        foreach (var (p, ort, leben) in _aufgestellt)
+        {
+            if (!Sim.S.Leute.Contains(p))
+            {
+                Sim.S.Leute.Add(p);
+            }
+            Hinstellen(p, ort);
+            (p.Leben, p.Mut, p.Tun, p.Ziel, p.Huette, p.Laeuft, p.Weg, p.WegNr) = (leben, 100, Tun.Steht, -1, -1, false, [], 0);
+        }
+        var echse = Sim.S.Wesen.First(w => w.Id == _wesenId);
+        (echse.Pos, echse.Leben, echse.Ziel, echse.ZielIstGebaeude, echse.Weg, echse.WegNr) = (Sim.Karte.Auf(_stelle[Wahl.Wesen]), 5000, -1, false, [], 0);
     }
 
     private void Hinstellen(Person p, Vector3 ort)
@@ -214,6 +242,7 @@ public sealed partial class AeSpielprobe
         {
             (p.Faehigkeit, p.Rueckruf) = (0, -1);
         }
+        Zurueckstellen();
         foreach (var h in new[] { Wahl.Huette, Wahl.Baustelle, Wahl.Mauer, Wahl.Lager })
         {
             Haus(h);
