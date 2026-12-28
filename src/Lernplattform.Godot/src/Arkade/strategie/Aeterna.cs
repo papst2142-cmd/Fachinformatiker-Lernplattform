@@ -61,10 +61,18 @@ public partial class Aeterna : ArkadeSpiel
         AddChild(Bild);
         var lib = GD.Load<MeshLibrary>(Pfad + "modelle.res");
         var wege = new AeWege(karte, Bild.GetWorld3D());
-        Sim = new AeSim(werte, karte, wege) { Protokoll = Kontext.Protokoll };
+        Sim = new AeSim(werte, karte, wege) { Protokoll = Kontext.Protokoll, AlterGrundrissFuerProbe = OS.GetCmdlineUserArgs().Contains("--alter-grundriss") };
         Bild.Aufbauen(Sim, lib);
         var fels = Bild.Modell("fels").GetAabb();
         Sim.FelsRadius = Mathf.Max(Mathf.Max(-fels.Position.X, fels.End.X), Mathf.Max(-fels.Position.Z, fels.End.Z));
+        foreach (var art in Enum.GetValues<GebArt>())
+        {
+            // die Bruecke hat ihren eigenen Belag im Wegnetz, durch das Tor geht man hindurch, Mauern sperrt das Netz als ganze Stuecke
+            if (art is not (GebArt.Bruecke or GebArt.Tor) && !AeSim.Mauer(art))
+            {
+                Sim.Umrisse[art] = Bild.Grundriss(art);
+            }
+        }
         Sim.Neu();
         Steuerung = new AeSteuerung { Name = "Steuerung" };
         AddChild(Steuerung);

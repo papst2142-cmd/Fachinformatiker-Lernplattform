@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|speicher_netze|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|speicher_wege|speicher_bild|speicher_netze|film|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -124,6 +124,12 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "speicher_bild":
                 await SpeicherBild();
+                break;
+            case "grundriss":
+                Grundrisse();
+                break;
+            case "film":
+                await Film();
                 break;
             case "speicher_netze":
                 await SpeicherNetze();
@@ -423,6 +429,16 @@ public sealed partial class AeSpielprobe : Node
     /// <summary>Die Gegenprobe reisst die Gebaeude nach dem Setzen wieder ab: dann darf keine Wirkung mehr da sein.</summary>
     private async Task Bauten()
     {
+        // Fund 28.12.2026: auf leer gepflueckten Bueschen liess sich bauen, danach wuchs der Busch durch das Haus
+        var buesche = Sim.S.Quellen.Where(q => q.Art == QuelleArt.Busch).ToList();
+        var mengen = buesche.ConvertAll(q => q.Menge);
+        buesche.ForEach(q => q.Menge = 0);
+        var bebaubar = buesche.Count(q => Sim.Bauverbot(GebArt.Zelt, q.Pos) is null);
+        Pruefen("auf einem leer gepflueckten Busch laesst sich nicht bauen", buesche.Count > 5 && bebaubar == 0, $"{bebaubar} von {buesche.Count} bebaubar", immer: true);
+        for (var i = 0; i < buesche.Count; i++)
+        {
+            buesche[i].Menge = mengen[i];
+        }
         Engine.TimeScale = 1;
         for (var i = 0; i < AeWerte.Waren; i++)
         {

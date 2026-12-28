@@ -591,6 +591,13 @@ public sealed partial class AeProben : Node
     {
         var funde = new List<string>();
         var s = _sim.S;
+        foreach (var g in s.Gebaeude.Where(g => g.Art != GebArt.Bruecke))
+        {
+            foreach (var q in s.Quellen.Where(q => q.Art == QuelleArt.Busch && AeSim.Flach(q.Pos, g.Pos) < _sim.W.Gebaeude[g.Art].Radius))
+            {
+                funde.Add($"Busch#{q.Id} steht in {g.Art}#{g.Id}");
+            }
+        }
         var dinge = s.Leute.Where(p => !p.Umgefallen).Select(p => ($"{p.Beruf}#{p.Id} ({p.Tun}, Weg {p.WegNr}/{p.Weg.Length}, Pos {p.Pos.X:0.0},{p.Pos.Z:0.0})", p.Pos, false))
             .Concat(s.Wesen.Select(w => ($"{w.Art}#{w.Id}", w.Pos, _sim.W.Wesen[w.Art].Fliegt)));
         foreach (var (name, pos, fliegt) in dinge)
@@ -598,6 +605,10 @@ public sealed partial class AeProben : Node
             foreach (var g in s.Gebaeude)
             {
                 var (mitte, r) = _sim.Grundriss(g);
+                if (_sim.Abstand(g, pos) < -0.1f && (!fliegt || pos.Y < g.Pos.Y + Mathf.Min(AeGrundriss.Bis, _sim.Umrisse[g.Art].Hoehe)))
+                {
+                    funde.Add($"{name} steckt in einem Teil von {g.Art}#{g.Id} ({-_sim.Abstand(g, pos):0.00} m tief)");
+                }
                 if (!fliegt && r > 0 && AeSim.Flach(pos, mitte) < r - 0.15f)
                 {
                     funde.Add($"{name} steckt in {g.Art}#{g.Id} (Abstand {AeSim.Flach(pos, mitte):0.00} < {r - 0.15f:0.00})");

@@ -189,7 +189,11 @@ public sealed partial class AeSpielprobe
         }
         else
         {
+            // das Spiel bleibt beim Setzen, bis ein guter Platz getroffen ist; der Spieler liest den Grund und bricht ab
             _fehlklicks++;
+            Zeile($"SPIELPROBE {art} nicht gesetzt bei ({p.X:0.0},{p.Z:0.0}), Meldung „{Letzte}“, Bauverbot dort „{Sim.Bauverbot(art, p)}“, Zeit {_spiel.Spielzeit:0}");
+            await Klicken(MouseButton.Right, Schirm(p, 0));
+            Pruefen("rechte Maustaste beendet das Setzen", !_spiel.Steuerung.TippenWaehlt && Knoepfe().Any(b => b.Text == "Bauen"), "");
         }
     }
 

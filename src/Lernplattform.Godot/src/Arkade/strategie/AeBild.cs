@@ -606,6 +606,11 @@ public sealed partial class AeBild : Node3D
         return a;
     }
 
+    /// <summary>Umriss des Modells; das Holzlager entsteht neben den stehenden Zelten, darum zaehlen dort beide.</summary>
+    public AeGrundriss Grundriss(GebArt art) => art == GebArt.Lager2
+        ? new(Arrays("lager1").V, Arrays("lager2").V)
+        : new(Arrays(GebModell(new Gebaeude { Art = art, Fertig = true }, false)).V);
+
     private sealed class Sammler
     {
         public readonly List<Vector3> V = [], N = [];

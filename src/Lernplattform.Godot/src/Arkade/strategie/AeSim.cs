@@ -216,6 +216,41 @@ public sealed class AeSim
     /// <summary>Kreis, den ein Fels im Wegnetz sperrt; gilt auch fuer die Probe "nichts steckt".</summary>
     public float FelsGrund(Quelle q) => q.Groesse * FelsRadius * 0.8f;
 
+    /// <summary>Umrisse je Gebaeudeart, aus den Modellen gemessen (setzt das Spiel vor <see cref="Neu"/>).</summary>
+    public Dictionary<GebArt, AeGrundriss> Umrisse { get; } = [];
+
+    /// <summary>Nur Gegenprobe: wie bis TP2 nur den Kreis sperren und Wesen in Bodenhoehe fliegen lassen.</summary>
+    public bool AlterGrundrissFuerProbe { get; set; }
+
+    /// <summary>Abstand (m) zum naechsten Teil des Gebaeudes in Koerperhoehe; negativ = darin.</summary>
+    public float Abstand(Gebaeude g, Vector3 p)
+    {
+        if (!Umrisse.TryGetValue(g.Art, out var u))
+        {
+            return float.MaxValue;
+        }
+        var q = new Basis(Vector3.Up, -g.Dreh) * (p - g.Pos);
+        var o = new Vector2(q.X, q.Z);
+        var min = float.MaxValue;
+        foreach (var e in u.Umrisse)
+        {
+            var rand = float.MaxValue;
+            for (var i = 0; i < e.Length; i++)
+            {
+                rand = Mathf.Min(rand, Geometry2D.GetClosestPointToSegment(o, e[i], e[(i + 1) % e.Length]).DistanceTo(o));
+            }
+            min = Mathf.Min(min, Geometry2D.IsPointInPolygon(o, e) ? -rand : rand);
+        }
+        return min;
+    }
+
+    /// <summary>Steht jemand an diesem Ort im gesperrten Kreis oder in einem Teil des Gebaeudes (mit Zugabe)?</summary>
+    private bool Belegt(Gebaeude g, Vector3 p, float zugabe)
+    {
+        var (mitte, r) = Grundriss(g);
+        return Flach(p, mitte) < r + zugabe || (!AlterGrundrissFuerProbe && Abstand(g, p) < zugabe);
+    }
+
     private void FelsenSperren()
     {
         foreach (var q in S.Quellen.Where(q => q.Art == QuelleArt.Fels))
@@ -432,6 +467,15 @@ public sealed class AeSim
             default:
                 var (mitte, halb) = Grundriss(g);
                 Wege.Kreis(k, mitte, halb);
+                if (!AlterGrundrissFuerProbe && Umrisse.TryGetValue(g.Art, out var u))
+                {
+                    var b = new Basis(Vector3.Up, g.Dreh);
+                    for (var i = 0; i < u.Umrisse.Length; i++)
+                    {
+                        Wege.Hindernis($"{k}_{i}", [.. u.Umrisse[i].Select(e => g.Pos + (b * new Vector3(e.X, 0, e.Y)))]);
+                        _hindernisseNamen.Add($"{k}_{i}");
+                    }
+                }
                 break;
         }
         _hindernisseNamen.Add(k);
@@ -492,8 +536,55 @@ public sealed class AeSim
 
     public Vector3 Auf(Vector3 p) => new(p.X, Hoehe(p), p.Z);
 
-    /// <summary>Fliegende Wesen folgen dem Boden, aber nie durch die Bruecke und nie ins Wasser (vorher folgten sie dem Flussbett).</summary>
-    private Vector3 Flug(Vector3 p) => new(p.X, Mathf.Max(Hoehe(p), AeKarte.WasserHoehe), p.Z);
+    /// <summary>
+    /// Fliegende Wesen folgen dem Boden, nehmen die Schlucht von Ufer zu Ufer und steigen ueber Bruecke, Gelaender und Gebaeude hinweg.
+    /// Steigung hoechstens 1,5: sie heben schon vor dem Hindernis ab und sinken erst dahinter.
+    /// </summary>
+    private Vector3 Flug(Vector3 p, Vector3 richtung)
+    {
+        if (AlterGrundrissFuerProbe)
+        {
+            return new(p.X, Mathf.Max(Hoehe(p), AeKarte.WasserHoehe), p.Z);
+        }
+        var y = FlugBoden(p);
+        for (var d = 0.4f; d <= 4.8f; d += 0.4f)
+        {
+            y = Mathf.Max(y, Mathf.Max(FlugBoden(p + (richtung * d)), FlugBoden(p - (richtung * d))) - (d * 1.5f));
+        }
+        return new(p.X, y, p.Z);
+    }
+
+    /// <summary>Hoehe des Gelaenders ueber dem Belag (mit etwas Luft).</summary>
+    private const float Gelaender = 1.3f;
+
+    /// <summary>Was ein fliegendes Wesen an dieser Stelle mindestens unter sich haben muss.</summary>
+    public float FlugBoden(Vector3 p)
+    {
+        var y = Mathf.Max(Karte.Boden(p.X, p.Z), AeKarte.WasserHoehe);
+        var zf = AeKarte.Fluss(p.X);
+        var t = (p.Z - (zf - 5.6f)) / 11.2f;
+        if (t is > 0 and < 1)
+        {
+            y = Mathf.Max(y, Mathf.Lerp(Karte.Boden(p.X, zf - 5.6f), Karte.Boden(p.X, zf + 5.6f), t));
+        }
+        if (Mathf.Abs(p.X - AeKarte.BrueckeX) < 2 && S.Gebaeude.Exists(g => g.Art == GebArt.Bruecke))
+        {
+            var (a, e) = Karte.BrueckenEnden();
+            var u = (p.Z - a.Z) / (e.Z - a.Z);
+            if (u is > -0.1f and < 1.1f)
+            {
+                y = Mathf.Max(y, Mathf.Lerp(a.Y, e.Y, Mathf.Clamp(u, 0, 1)) + Gelaender);
+            }
+        }
+        foreach (var g in S.Gebaeude)
+        {
+            if (Umrisse.TryGetValue(g.Art, out var m) && Flach(g.Pos, p) < 9 && Abstand(g, p) < 0.5f)
+            {
+                y = Mathf.Max(y, g.Pos.Y + m.Hoehe + 0.1f);
+            }
+        }
+        return y;
+    }
 
     /// <summary>Lichtquellen (Ort, Radius) der Nacht; tagsueber ist alles hell.</summary>
     public IEnumerable<(Vector3 P, float R)> Lichter()
@@ -615,7 +706,8 @@ public sealed class AeSim
         }
         foreach (var q in S.Quellen)
         {
-            if (q.Art != QuelleArt.Baum && q.Menge > 0 && Flach(q.Pos, p) < r + 1)
+            // ein leer gepflueckter Busch steht noch da und traegt nach 25 s wieder: auf ihm wird nie gebaut
+            if ((q.Art == QuelleArt.Busch || (q.Art != QuelleArt.Baum && q.Menge > 0)) && Flach(q.Pos, p) < r + 1)
             {
                 return "Kein Platz";
             }
@@ -650,6 +742,11 @@ public sealed class AeSim
             alt.Fortschritt = 0;
             alt.Geliefert = AeWerte.Voll([]);
             alt.Unterwegs = AeWerte.Voll([]);
+            // das Holzlager steht anders als die Zelte: Boden neu sperren, wer darauf steht, tritt zur Seite
+            OhneHindernis(alt);
+            Hindernis(alt);
+            Backen();
+            Wegschieben(alt);
             GebaeudeGeaendert = true;
             return alt;
         }
@@ -674,21 +771,28 @@ public sealed class AeSim
             return;
         }
         var (mitte, r) = Grundriss(g);
-        foreach (var p in S.Leute.Where(p => !p.Umgefallen && Flach(p.Pos, mitte) < r + 0.5f))
+        foreach (var p in S.Leute.Where(p => !p.Umgefallen && Belegt(g, p.Pos, 0.5f)))
         {
-            var weg = p.Pos - mitte;
-            weg.Y = 0;
-            weg = weg.LengthSquared() < 0.01f ? Vector3.Back : weg.Normalized();
-            p.Pos = Auf(mitte + (weg * (r + 0.6f)));
+            p.Pos = Heraus(p.Pos);
             p.Weg = [];
         }
-        foreach (var w in S.Wesen.Where(w => !W.Wesen[w.Art].Fliegt && Flach(w.Pos, mitte) < r + 0.5f))
+        foreach (var w in S.Wesen.Where(w => !W.Wesen[w.Art].Fliegt && Belegt(g, w.Pos, 0.5f)))
         {
-            var weg = w.Pos - mitte;
+            w.Pos = Heraus(w.Pos);
+            w.Weg = [];
+        }
+
+        Vector3 Heraus(Vector3 p)
+        {
+            var weg = p - mitte;
             weg.Y = 0;
             weg = weg.LengthSquared() < 0.01f ? Vector3.Back : weg.Normalized();
-            w.Pos = Auf(mitte + (weg * (r + 0.6f)));
-            w.Weg = [];
+            var d = Mathf.Max(r + 0.6f, Flach(p, mitte));
+            while (Belegt(g, mitte + (weg * d), 0.6f))
+            {
+                d += 0.1f;
+            }
+            return Auf(mitte + (weg * d));
         }
     }
 
@@ -752,6 +856,15 @@ public sealed class AeSim
         Entfernen(g);
     }
 
+    private void OhneHindernis(Gebaeude g)
+    {
+        foreach (var k in _hindernisseNamen.Where(k => k == "g" + g.Id || k.StartsWith($"g{g.Id}_", StringComparison.Ordinal)).ToList())
+        {
+            Wege.Weg(k);
+            _hindernisseNamen.Remove(k);
+        }
+    }
+
     private void Entfernen(Gebaeude g)
     {
         foreach (var p in S.Leute.Where(p => p.Huette == g.Id))
@@ -763,8 +876,7 @@ public sealed class AeSim
             }
         }
         S.Gebaeude.Remove(g);
-        Wege.Weg("g" + g.Id);
-        _hindernisseNamen.Remove("g" + g.Id);
+        OhneHindernis(g);
         Backen();
         GebaeudeGeaendert = true;
     }
@@ -1296,7 +1408,7 @@ public sealed class AeSim
             }
             var p = ort + new Vector3(Mathf.Sin(nr * 2.3f) * 2, 0, Mathf.Cos(nr * 1.7f) * 2);
             var art = W.Wesen[w.Art];
-            var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Flug(p) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
+            var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Flug(p, Vector3.Zero) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
             S.Wesen.Add(wesen);
             Zaehlen($"Erschienen {w.Art} {w.Von}", 1);
         }
@@ -2212,7 +2324,7 @@ public sealed class AeSim
             if (r.Length() > 0.01f)
             {
                 var schritt = r.Normalized() * Mathf.Min(r.Length(), tempo * Schritt);
-                w.Pos = Flug(w.Pos + schritt);
+                w.Pos = Flug(w.Pos + schritt, r.Normalized());
                 w.Blick = Mathf.Atan2(-r.X, -r.Z);
             }
         }
