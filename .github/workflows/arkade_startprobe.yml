@@ -1,0 +1,101 @@
+name: arkade_startprobe
+
+# Weisung AE-68, uebernommen von der Laternenwacht (AR-28): das fertige Testprogramm auf einem echten Windows starten, Ton, nach wenigen
+# Sekunden schliessen, endet es von selbst (spielprobe.ps1, unveraendert). Dazu der Knopf "Beenden". Kleiner Lauf, kein voller Lauf.
+on:
+  push:
+    branches: ["claude/project-thread-xzsr2u"]
+    paths: ["werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
+
+env:
+  KENNUNG: arkade_aeterna_b
+  # genau der Stand, aus dem die ZIP von Testprogramm 2a gebaut ist
+  STAND: ab5f81dae7070a6a8a1fec8d086c15601f7798d2
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    name: arkade (Windows-Testprogramm bauen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ env.STAND }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        run: bash werkzeuge/godot/holen.sh
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2a
+      - uses: actions/upload-artifact@v7
+        with:
+          name: testprogramm
+          path: /tmp/arkade/tp2a/windows/${{ env.KENNUNG }}/
+          retention-days: 3
+
+  spiel:
+    name: arkade (Windows, fertiges Testprogramm)
+    needs: bauen
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: testprogramm
+          path: testprogramm
+      - name: Tongeraet einrichten (der Rechner hat keines)
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+          $z = "$env:RUNNER_TEMP\kabel"
+          Invoke-WebRequest -UseBasicParsing https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile "$z.zip"
+          Expand-Archive "$z.zip" $z
+          $c = (Get-AuthenticodeSignature "$z\vbaudio_cable64_win7.cat").SignerCertificate
+          $s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPublisher', 'LocalMachine'
+          $s.Open('ReadWrite'); $s.Add($c); $s.Close()
+          Start-Service Audiosrv
+          Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
+          Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-List Name, Status
+      - name: Mit der ZIP von Testprogramm 2a vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
+        shell: bash
+        run: |
+          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2a.sha256 > ../vergleich.txt 2>/dev/null || true
+          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2a.sha256), Dateien hier $(find . -type f | wc -l)"
+          grep -v ': OK' ../vergleich.txt || true
+      - name: Testprogramm starten und schliessen
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12 --rendering-method mobile'
+          exit $LASTEXITCODE
+      - name: Knopf "Beenden" auf der Karte
+        if: always()
+        shell: powershell
+        run: |
+          # die Probe im Spiel drueckt den Knopf mit echten Eingaben und tut danach nichts mehr; das Programm muss von selbst enden
+          $exe = (Resolve-Path 'testprogramm/ArkadeWirt.exe').Path; $paket = Join-Path (Split-Path $exe) 'paket'; $fehler = 0
+          foreach ($hand in 'maus', 'controller', 'finger', 'gegenprobe') {
+            $log = Join-Path (Split-Path $exe) "beenden_$hand.log"
+            $h = $hand; $mehr = ''; if ($hand -eq 'gegenprobe') { $h = 'maus'; $mehr = '--beenden-alt' }
+            $p = Start-Process -FilePath $exe -ArgumentList "--rendering-driver d3d12 --rendering-method mobile --fixed-fps 30 --resolution 640x360 --log-file `"$log`" -- --paket `"$paket`" --spielprobe beenden --hand $h $mehr" -PassThru
+            $null = $p.Handle
+            $uhr = [Diagnostics.Stopwatch]::StartNew()
+            function Text { try { $f = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader $f; $t = $r.ReadToEnd(); $r.Close(); $t } catch { '' } }
+            while ($uhr.Elapsed.TotalSeconds -lt 180 -and -not $p.HasExited -and (Text) -notmatch 'WIRT Beendet|FEHLER') { Start-Sleep -Milliseconds 200 }
+            $gedrueckt = (Text) -match 'WIRT Beendet'
+            $uhr.Restart(); $weg = $p.WaitForExit(20000); $ms = $uhr.ElapsedMilliseconds
+            if (-not $weg) { Stop-Process -Id $p.Id -Force; $p.WaitForExit() }
+            $meldungen = @((Text) -split "`n" | Where-Object { $_ -match '^(SCRIPT )?ERROR|^FEHLER|Exception' })
+            if ($hand -eq 'gegenprobe') { $gut = $gedrueckt -and -not $weg } else { $gut = $gedrueckt -and $weg -and $p.ExitCode -eq 0 -and -not $meldungen }
+            if (-not $gut) { $fehler++; (Text) -split "`n" | Select-Object -Last 30 }
+            "$(if ($gut) { 'gut' } else { 'FEHLER' }) Beenden ${hand}: gedrueckt $gedrueckt, beendet $weg nach $ms ms, Zahl $($p.ExitCode), Meldungen $($meldungen.Count)"
+          }
+          "fertig: $fehler Fehler beim Knopf Beenden"
+          exit [int]($fehler -gt 0)
