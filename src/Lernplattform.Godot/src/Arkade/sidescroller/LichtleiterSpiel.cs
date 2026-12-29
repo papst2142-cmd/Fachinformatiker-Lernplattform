@@ -166,12 +166,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
-        (_welt.Visible, _anzeige.Visible, _bereit) = (true, true, true);
-        _anzeige.Bereit();
-        // erst weg, wenn Welt und Anzeige einmal fertig gezeichnet sind
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        // Welt und Anzeige sind unter dem Startbild schon einmal gezeichnet: es geht im selben Schritt, in dem das Spiel bereit ist. Bliebe es ein Bild
+        // laenger liegen, fingen seine Flaeche Klicks ab (Knopf-Probe mit angehaltenem Zeichnen: jeder Mausklick und Finger ging ins Leere).
         _start?.QueueFree();
         _start = null;
+        (_welt.Visible, _anzeige.Visible, _bereit) = (true, true, true);
+        _anzeige.Bereit();
         GD.Print($"START spielbar nach {Time.GetTicksMsec()} ms");
     }
 

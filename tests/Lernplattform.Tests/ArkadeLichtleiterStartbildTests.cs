@@ -16,7 +16,7 @@ public sealed class ArkadeLichtleiterStartbildTests
         return start >= 0 && start < beginnen.IndexOf("werte.json", StringComparison.Ordinal) && start < beginnen.IndexOf("abschnitte", StringComparison.Ordinal);
     }
 
-    /// <summary>Das Spiel wird erst bereit, wenn die Welt hinter dem Startbild aufgebaut ist, und das Startbild geht erst danach.</summary>
+    /// <summary>Das Spiel wird erst bereit, wenn die Welt hinter dem Startbild aufgebaut ist; das Startbild geht im selben Schritt.</summary>
     internal static bool WeltVorDemSpiel(string text)
     {
         var bereit = text[text.IndexOf("private async void Bereitmachen()", StringComparison.Ordinal)..];
@@ -24,7 +24,8 @@ public sealed class ArkadeLichtleiterStartbildTests
         var welt = bereit.IndexOf("await WeltVorbereiten()", StringComparison.Ordinal);
         var spiel = bereit.IndexOf("_bereit) = (true, true, true)", StringComparison.Ordinal);
         var weg = bereit.IndexOf("_start?.QueueFree()", StringComparison.Ordinal);
-        return welt >= 0 && welt < spiel && spiel < weg;
+        // das Startbild geht im selben Schritt wie das Spiel bereit wird, nie erst nach einem weiteren Bild (es finge sonst Klicks ab)
+        return welt >= 0 && welt < weg && weg < spiel && !bereit[weg..spiel].Contains("await", StringComparison.Ordinal);
     }
 
     [Fact]
