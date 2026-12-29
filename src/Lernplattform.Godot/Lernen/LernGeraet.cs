@@ -121,6 +121,22 @@ internal static class LernGeraet
     }
 
     /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 2): Lage des Godot-Fensters auf dem Bildschirm in Bildpunkten (Feld <c>ansicht</c> des Plugins). Am Handy
+    /// liegt das Fenster unter der Statusleiste (S24: y = 136), <c>DisplayServer.WindowGetPosition</c> meldet auf Android immer 0 0;
+    /// ohne diese Lage tippte die Emulator-Probe (Lauf 52633285943) in die Statusleiste statt auf die Lupe. Ohne Plugin 0 0.
+    /// </summary>
+    public static (int X, int Y) FensterLage()
+    {
+        if (!Android || Plugin is not { } plugin)
+        {
+            return (0, 0);
+        }
+        var w = GeraetAnsicht.Lesen(plugin.Call("flaeche").AsString());
+        var a = GeraetAnsicht.Rechtecke(w.GetValueOrDefault("ansicht")).FirstOrDefault();
+        return ((int)Math.Round(a.X), (int)Math.Round(a.Y));
+    }
+
+    /// <summary>
     /// Waechter (EE-W49a Punkt 4): alle sichtbaren Teile der Lernplattform (auf ihre sichtbare Flaeche beschnitten) gegen Kamera-Aussparung
     /// und sichtbare Systemleisten. Zeile <c>AUSSPARUNG anlass=... schnitt=&lt;n&gt; geprueft=&lt;m&gt; hoch=ja|nein ...</c>.
     /// </summary>

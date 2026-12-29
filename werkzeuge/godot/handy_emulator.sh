@@ -150,7 +150,8 @@ for g in s24 lenovo; do
   done
 
   # F) A 1.68.3 (Weisung EE-W50 Punkt 2): Suche wie ein Mensch - Startseite, Lupe antippen (adb input tap in die Mitte der Lupe,
-  # Lage aus der Zeile "LUPE knopf x y b h ... lage x y"); die alte App oeffnet dabei die Bildschirmtastatur, die neue muss es auch
+  # Lage aus der Zeile "LUPE knopf x y b h ... lage x y", lage = Fensterlage auf dem Bildschirm aus dem Plugin, S24 0 136 unter der
+  # Statusleiste; Lauf 52633285943 tippte mit lage 0 0 in die Statusleiste, darum ging die Suche nie auf); die alte App oeffnet dabei die Bildschirmtastatur, die neue muss es auch
   # (Tor: Zeile "SUCHE nach_lupe Tastatur: Hoehe >0" UND Android meldet die Tastatur offen, dumpsys input_method mInputShown=true)
   tastatur_offen() { adb shell dumpsys input_method | tr -d '\r' | grep -oE "mInputShown=[a-z]+" | head -n 1; }
   neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"

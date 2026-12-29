@@ -89,7 +89,7 @@ internal static class TippProbe
             await Bild(knoten);
         }
         GD.Print("LUPE knopf " + Text(Bildpunkte(lupe)) + " fenster " + DisplayServer.WindowGetSize().X + " " + DisplayServer.WindowGetSize().Y
-            + " lage " + DisplayServer.WindowGetPosition().X + " " + DisplayServer.WindowGetPosition().Y);
+            + " lage " + LernGeraet.FensterLage().X + " " + LernGeraet.FensterLage().Y);
         var uhr = Stopwatch.StartNew();
         while (uhr.Elapsed.TotalSeconds < 60 && rahmen.Seite is not Seiten.SucheSeite)
         {
