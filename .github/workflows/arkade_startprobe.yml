@@ -4,7 +4,7 @@ name: arkade_startprobe
 # Dazu das fertige Testprogramm selbst: starten, Ton, nach wenigen Sekunden schliessen, endet es von selbst (spielprobe.ps1).
 on:
   push:
-    branches: ["claude/project-thread-d0ehi6"]
+    branches: ["claude/project-thread-6kucwl"]
     paths: ["werkzeuge/arkade/windows/alle/**", "werkzeuge/arkade/windows/arkade_laternenwacht/**", "arkade/wirt/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
 
 env:
@@ -65,6 +65,13 @@ jobs:
           $neu = (Resolve-Path "werkzeuge/arkade/windows/alle/Spiel starten.bat").Path
           & werkzeuge/arkade/windows_probe/startprobe.ps1 -Neu $neu -Alt "$env:RUNNER_TEMP\alt.bat" -Geraet
           exit $LASTEXITCODE
+      - name: Startdatei der Laternenwacht mit Ton-Messgeraet pruefen (gegen die gemeinsame)
+        shell: powershell
+        run: |
+          $neu = (Resolve-Path "werkzeuge/arkade/windows/arkade_laternenwacht/Spiel starten.bat").Path
+          $alt = (Resolve-Path "werkzeuge/arkade/windows/alle/Spiel starten.bat").Path
+          & werkzeuge/arkade/windows_probe/startprobe.ps1 -Neu $neu -Alt $alt -Geraet -Messung -Laeufe 10
+          exit $LASTEXITCODE
 
   spiel:
     name: arkade (Windows, fertiges Testprogramm)
@@ -97,4 +104,9 @@ jobs:
         shell: powershell
         run: |
           & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12 --rendering-method mobile'
+          exit $LASTEXITCODE
+      - name: Testprogramm mit --verbose wie die Startdatei der Laternenwacht (Ton mit Beleg)
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Laeufe 3 -Angaben '--verbose --rendering-driver d3d12 --rendering-method mobile'
           exit $LASTEXITCODE

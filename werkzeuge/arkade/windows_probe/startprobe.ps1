@@ -1,7 +1,9 @@
 # Weisung ARK-106: prueft die gemeinsame Startdatei "Spiel starten.bat" auf einem echten Windows, mit einem Platzhalter statt des Spiels.
-# Aufruf (Windows PowerShell): startprobe.ps1 -Neu "<Spiel starten.bat>" -Alt "<fruehere Fassung>" [-Laeufe 20] [-Geraet]
+# Aufruf (Windows PowerShell): startprobe.ps1 -Neu "<Spiel starten.bat>" -Alt "<fruehere Fassung>" [-Laeufe 20] [-Geraet] [-Messung]
+# -Messung: Laternenwacht-Fassung mit Ton-Messgeraet (ton_messung.ps1 liegt neben -Neu und wird mitkopiert): Godot bekommt --verbose,
+# nach einem Tonausfall stehen beide Tonwege mit ihren Zahlen im Protokoll, bei gutem Ton misst nichts.
 # Prueft: Ablauf bei gutem Ton, bei Tonausfall und mit einem alten ArkadeWirt; dass nichts beendet wird; und wie viel spaeter das Spiel startet.
-param([string]$Neu, [string]$Alt, [int]$Laeufe = 20, [switch]$Geraet)
+param([string]$Neu, [string]$Alt, [int]$Laeufe = 20, [switch]$Geraet, [switch]$Messung)
 $ErrorActionPreference = 'Stop'
 $fehler = 0
 function Soll($gut, $was) { if ($gut) { "  gut: $was" } else { "FEHLER: $was"; $script:fehler++ } }
@@ -15,6 +17,7 @@ if ($LASTEXITCODE) { throw 'csc' }
 foreach ($f in 'neu', 'alt') { Copy-Item "$ort\fremd\ArkadeWirt.exe" "$ort\$f" }
 Copy-Item -LiteralPath $Neu "$ort\neu\Spiel starten.bat"
 Copy-Item -LiteralPath $Alt "$ort\alt\Spiel starten.bat"
+if ($Messung) { Copy-Item -LiteralPath (Join-Path (Split-Path $Neu) 'ton_messung.ps1') "$ort\neu" }
 
 function Starten($fassung, $warten = 0, $ausfall = 'nein', $ende = 0) {
     $env:PROBE_ZEITEN = "$ort\zeiten.txt"; $env:PROBE_WARTEN = $warten; $env:PROBE_TONAUSFALL = $ausfall; $env:PROBE_ENDE = $ende
@@ -43,6 +46,10 @@ Soll ($t -match 'letzten 15 Minuten: \d+') 'Windows-Eintraege gelesen'
 Soll (([regex]::Matches($t, '=== ')).Count -eq 1) 'nur ein Eintrag'
 $log = Get-ChildItem "$ort\neu\protokoll\spiel_*.log" | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content
 Soll (($log -join ' ') -like '*--paket|*paket|--probe|a b*') 'Angaben kommen unveraendert beim Spiel an'
+if ($Messung) {
+    Soll (($log -join ' ') -like '*--verbose|--log-file|*') 'Godot bekommt --verbose'
+    Soll ($t -notmatch 'Ton-Messung') 'bei gutem Ton misst nichts'
+}
 
 '=== 2. Tonausfall und ein altes ArkadeWirt laeuft noch'
 TonLeeren
@@ -53,6 +60,21 @@ $t = Ton; $t
 Soll ($t -match "PID $($fremd.Id),.*ANDERES") 'altes Programm erkannt'
 Soll ($t -match '=== .* Tonausfall') 'zweiter Eintrag nach dem Tonausfall'
 Soll (-not $fremd.HasExited) 'altes Programm laeuft weiter, nichts beendet'
+if ($Messung) {
+    Soll ($t -match 'Ton-Messung nach Tonausfall') 'Ton-Messung nach dem Tonausfall'
+    Soll ($t -match 'Wiedergabegeraete \(alle Zustaende\): 0x\w{8}, Anzahl \d+') 'Geraeteliste mit Zahl'
+    Soll ($t -match 'Weg 1 \(IAudioClient3') 'Weg 1 nachgefahren'
+    Soll ($t -match 'Weg 2 \(IAudioClient,') 'Weg 2 nachgefahren'
+    if ($Geraet) {
+        Soll ($t -match 'GetMixFormat 0x00000000: Art \w{4}, Kanaele \d+, Rate \d+') 'Format des Geraets mit Zahlen'
+        Soll ($t -match 'GetSharedModeEnginePeriod 0x\w{8}: Vorgabe \d+') 'Perioden mit Zahlen'
+        Soll ($t -match 'InitializeSharedAudioStream \(Periode \d+\) 0x\w{8}') 'Weg 1 Ergebnis'
+        Soll (([regex]::Matches($t, 'Initialize \(Zusatz 0x\w{8}, .*\) 0x\w{8}')).Count -eq 2) 'Weg 2 Ergebnis wie Godot und ohne Zusatz'
+    }
+    Soll ($t -match 'Godot dazu \(\d+ Zeilen\)') 'Godots Zeilen zum Ton beigelegt'
+    Soll ($t -notmatch 'gescheitert|Exception') 'Messung ohne eigenen Fehler'
+    Soll ((Get-Item "$ort\neu\protokoll\ton_fehler.txt" -ErrorAction SilentlyContinue).Length -in 0, $null) 'keine Fehlermeldung der Messung'
+}
 Stop-Process -Id $fremd.Id
 
 '=== 3. Spiel endet sofort: die Startdatei haengt nicht'

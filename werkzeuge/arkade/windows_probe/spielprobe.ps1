@@ -1,5 +1,7 @@
 # Das fertige Testprogramm auf einem echten Windows: mehrmals starten, Fenster nach wenigen Sekunden schliessen, endet es von selbst und hatte es Ton?
 # Aufruf (Windows PowerShell): spielprobe.ps1 -Ordner "<entpackter Ordner mit ArkadeWirt.exe>" [-Laeufe 10] [-Sekunden 3] [-Angaben "--rendering-driver d3d12"]
+# Mit --verbose in -Angaben (wie die Laternenwacht-Startdatei) schreibt Godot seine WASAPI-Zeilen immer: dann gilt der Ton nur, wenn Godot die
+# Kanalzahl nennt und keine WASAPI-Zeile von Fehler oder Ersatz spricht (strenger als ohne: Beleg statt nur fehlender Fehlermeldung).
 # Der Rechner von GitHub hat keine Grafikkarte: Godot nimmt dann den Rechenweg von Windows (WARP), das Bild ist langsam, Start, Ton und Ende sind echt.
 param([string]$Ordner, [int]$Laeufe = 10, [int]$Sekunden = 3, [string]$Angaben = '')
 # "Fenster vorn" taugt hier nicht als Zeichen: Windows meldet das nur bei einem Wechsel. Das erste Bilder/s heisst, dass das Spiel zeichnet.
@@ -21,7 +23,7 @@ foreach ($i in 1..$Laeufe) {
     if (-not $weg) { Stop-Process -Id $p.Id -Force }
     $t = Zeilen $log
     $gehoert = $t -match 'Fenster wird geschlossen'
-    $ton = $t -notmatch 'WASAPI:|dummy driver'
+    $ton = if ($Angaben -match '--verbose') { $t -match 'WASAPI: nChannels = [0-9]+' -and $t -notmatch 'WASAPI:.*(fail|error|falling back)|dummy driver' } else { $t -notmatch 'WASAPI:|dummy driver' }
     $meldungen = @($t -split "`n" | Where-Object { $_ -match '^(SCRIPT )?ERROR|^FEHLER|Exception' })
     $gut = $da -and $gesendet -and $gehoert -and $weg -and $p.ExitCode -eq 0 -and $ton -and -not $meldungen
     if (-not $gut) { $fehler++ }
