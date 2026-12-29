@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
@@ -457,10 +458,10 @@ internal sealed partial class Figur : Node3D
                 for (var f = 0; f < m.Mesh.GetSurfaceCount(); f++)
                 {
                     var a = m.Mesh.SurfaceGetArrays(f);
-                    var orte = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var normalen = a[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    var kn = a[(int)Mesh.ArrayType.Bones].AsInt32Array();
-                    var ge = a[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                    var orte = a.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                    var normalen = a.Hole<Vector3[]>(Mesh.ArrayType.Normal);
+                    var kn = a.Hole<int[]>(Mesh.ArrayType.Bones);
+                    var ge = a.Hole<float[]>(Mesh.ArrayType.Weights);
                     if (orte.Length == 0 || kn.Length == 0)
                     {
                         continue;
