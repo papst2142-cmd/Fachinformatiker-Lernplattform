@@ -23,7 +23,7 @@ public sealed partial class AeBild : Node3D
     private readonly List<ShaderMaterial> _mitNebel = [];
     private ShaderMaterial _gelaendeMat = null!;
     private MeshInstance3D _natur = null!, _gebaeude = null!, _geist = null!, _effekte = null!, _vorschau = null!, _drache = null!;
-    private MultiMeshInstance3D _baum0 = null!, _baum1 = null!, _leute = null!, _hand = null!, _kopf = null!;
+    private MultiMeshInstance3D _baum0 = null!, _baum1 = null!, _felsen = null!, _leute = null!, _hand = null!, _kopf = null!;
     private readonly Dictionary<WesenArt, MultiMeshInstance3D> _wesen = [];
     private readonly List<OmniLight3D> _lichter = [];
     private ShaderMaterial _geistMat = null!, _vorschauMat = null!;
@@ -314,6 +314,7 @@ public sealed partial class AeBild : Node3D
         _modellMats.Add(geb);
         _baum0 = Viele("baum0", Stoffe(BaumShader), "Baeume0");
         _baum1 = Viele("baum1", (ShaderMaterial)_baum0.MaterialOverride, "Baeume1");
+        _felsen = Viele("fels", (ShaderMaterial)_baum0.MaterialOverride, "Felsen");
         var gras = Stoffe(GrasShader);
         _modellMats.Add(gras);
         _gras = Viele("gras", gras, "Gras");
@@ -622,6 +623,7 @@ public sealed partial class AeBild : Node3D
         {
             _letzteKamera = Kamera.GlobalTransform;
             Baeume();
+            NaturZeigen();
             _kulisse.Zeigen(Kamera, p => ImBild(p, 260), _gras.Multimesh, _blumen.Multimesh);
         }
         Leute();
@@ -866,26 +868,69 @@ public sealed partial class AeBild : Node3D
         }
     }
 
+    /// <summary>Lose Felsen und Uferfelsen. Wie bei den Baeumen kommt nur in die Zeichnung, was im Bild ist (<see cref="NaturZeigen"/>).</summary>
+    private readonly List<Transform3D> _felsLagen = [];
+
+    /// <summary>Alles uebrige Unbewegte (Buesche, Obelisk, Risse, Steine): zusammen ein Netz aus den Teilen im Bild.</summary>
+    private readonly List<(string Modell, Transform3D Lage)> _naturTeile = [];
+
+    private int[]? _naturImBild;
+
+    private void NaturZeigen()
+    {
+        var mm = _felsen.Multimesh;
+        Groesse(mm, _felsLagen.Count);
+        var n = 0;
+        var rand = Kamera.GetFrustum();
+        foreach (var t in _felsLagen)
+        {
+            if (rand.All(e => e.DistanceTo(t.Origin) < 3 + Schattenrand))
+            {
+                mm.SetInstanceTransform(n, t);
+                mm.SetInstanceColor(n++, Colors.White);
+            }
+        }
+        mm.VisibleInstanceCount = n;
+        _felsen.Visible = n > 0;
+        int[] teile = [.. Enumerable.Range(0, _naturTeile.Count).Where(i => rand.All(e => e.DistanceTo(_naturTeile[i].Lage.Origin) < 8 + Schattenrand))];
+        if (_naturImBild is not null && teile.AsSpan().SequenceEqual(_naturImBild))
+        {
+            return;
+        }
+        _naturImBild = teile;
+        var s = new Sammler();
+        foreach (var i in teile)
+        {
+            s.Dazu(Arrays(_naturTeile[i].Modell), _naturTeile[i].Lage, 1);
+        }
+        Setzen(_natur, s.Netz());
+    }
+
+    /// <summary>Mit echten Schatten zaehlt auch mit, was knapp neben dem Bild steht und hineinwirft.</summary>
+    private float Schattenrand => Schatten ? 8 : 0;
+
     private void Natur()
     {
-        var s = new Sammler();
-        var nacht = _sim.IstNacht;
+        _felsLagen.Clear();
+        _naturTeile.Clear();
+        _naturImBild = null;
+        _letzteKamera = default;
         foreach (var q in _sim.S.Quellen)
         {
             var t = new Transform3D(new Basis(Vector3.Up, q.Dreh).Scaled(Vector3.One * q.Groesse), q.Pos);
             switch (q.Art)
             {
                 case QuelleArt.Baum when q.Menge <= 0:
-                    s.Dazu(Arrays("stumpf"), t, 1);
+                    _naturTeile.Add(("stumpf", t));
                     break;
                 case QuelleArt.Fels when q.Menge > 0:
-                    s.Dazu(Arrays("fels"), new Transform3D(t.Basis.Scaled(new Vector3(1, 0.4f + (0.6f * q.Menge / 40f), 1)), q.Pos - new Vector3(0, 0.15f, 0)), 1);
+                    _felsLagen.Add(new Transform3D(t.Basis.Scaled(new Vector3(1, 0.4f + (0.6f * q.Menge / 40f), 1)), q.Pos - new Vector3(0, 0.15f, 0)));
                     break;
                 case QuelleArt.Busch:
-                    s.Dazu(Arrays(q.Menge > 0 ? "busch_beeren" : "busch"), t, 1);
+                    _naturTeile.Add((q.Menge > 0 ? "busch_beeren" : "busch", t));
                     break;
                 case QuelleArt.Ader when q.Menge > 0:
-                    s.Dazu(Arrays("ader"), t, 1);
+                    _naturTeile.Add(("ader", t));
                     break;
             }
         }
@@ -901,15 +946,15 @@ public sealed partial class AeBild : Node3D
                 }
                 var p = new Vector3(x, AeKarte.WasserHoehe + 0.2f, AeKarte.Fluss(x) + (sd * r.RandfRange(3.7f, 4.4f)));
                 var gr = r.RandfRange(0.45f, 1.45f);
-                s.Dazu(Arrays("fels_ufer"), new Transform3D(new Basis(Vector3.Up, r.Randf() * 6).Scaled(new Vector3(gr * 1.15f, 0.35f + (0.85f * gr), gr * 0.9f)), p), 1);
+                _felsLagen.Add(new Transform3D(new Basis(Vector3.Up, r.Randf() * 6).Scaled(new Vector3(gr * 1.5f, 0.4f + (0.97f * gr), gr * 1.06f)), p));
             }
         }
         foreach (var f in _sim.S.Funde)
         {
-            s.Dazu(Arrays(f.Gelesen ? "runenstein_gelesen" : "runenstein"), new Transform3D(Basis.Identity, f.Pos), 1);
+            _naturTeile.Add((f.Gelesen ? "runenstein_gelesen" : "runenstein", new Transform3D(Basis.Identity, f.Pos)));
         }
-        s.Dazu(Arrays(_sim.S.AhnensteinBesetzt ? "ahnenstein_an" : "ahnenstein"), new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Ahnenstein)), 1);
-        s.Dazu(Arrays(_sim.S.Sieg ? "obelisk_wach" : "obelisk"), new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Obelisk)), 1);
+        _naturTeile.Add((_sim.S.AhnensteinBesetzt ? "ahnenstein_an" : "ahnenstein", new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Ahnenstein))));
+        _naturTeile.Add((_sim.S.Sieg ? "obelisk_wach" : "obelisk", new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Obelisk))));
         foreach (var riss in _sim.S.Risse)
         {
             if (!riss.Versiegelt)
@@ -917,11 +962,9 @@ public sealed partial class AeBild : Node3D
                 var dreh = Mathf.Atan2(-(AeKarte.Lager.X - riss.Pos.X), -(AeKarte.Lager.Z - riss.Pos.Z)) + Mathf.Pi;
                 // Nico TP1: ein angeschlagener Riss wird sichtbar kleiner (Stufe 10 = heil, 1 = fast zu)
                 var gr = 0.45f + (0.055f * _sim.RissStufe(riss));
-                s.Dazu(Arrays("riss"), new Transform3D(new Basis(Vector3.Up, dreh).Scaled(new Vector3(gr, 0.6f + (0.4f * gr), gr)), riss.Pos), 1);
+                _naturTeile.Add(("riss", new Transform3D(new Basis(Vector3.Up, dreh).Scaled(new Vector3(gr, 0.6f + (0.4f * gr), gr)), riss.Pos)));
             }
         }
-        _ = nacht;
-        Setzen(_natur, s.Netz());
     }
 
     private bool ImBild(Vector3 p, float rand = 60)
@@ -935,24 +978,12 @@ public sealed partial class AeBild : Node3D
         return s.X > -rand && s.Y > -rand * 2 && s.X < g.X + rand && s.Y < g.Y + rand;
     }
 
-    /// <summary>
-    /// Ab dieser Hoehe der Kamera (m, Abstand etwa 50) zeigen alle Baeume ihr einfacheres Modell. Dann stehen fast alle zugleich im Bild und
-    /// jeder ist nur noch klein; mit den nahen Modellen lag die ganze Karte samt grossem Lager ueber 125 000 Dreiecken.
-    /// </summary>
-    public const float FernAb = 40;
-
     private void Baeume()
     {
-        var fern = Kamera.GlobalPosition.Y > FernAb ? "_fern" : "";
         foreach (var (mmi, form) in new[] { (_baum0, 0), (_baum1, 1) })
         {
             var liste = _sim.S.Quellen.Where(q => q.Art == QuelleArt.Baum && q.Menge > 0 && q.Form == form && ImBild(q.Pos + new Vector3(0, 2, 0), 80)).ToList();
             var mm = mmi.Multimesh;
-            var netz = _m[$"baum{form}{fern}"];
-            if (mm.Mesh != netz)
-            {
-                mm.Mesh = netz;
-            }
             if (mm.InstanceCount < liste.Count)
             {
                 mm.InstanceCount = Math.Max(liste.Count, mm.InstanceCount * 2);

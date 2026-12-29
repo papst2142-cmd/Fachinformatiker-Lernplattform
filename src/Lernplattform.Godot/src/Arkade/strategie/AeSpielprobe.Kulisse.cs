@@ -51,9 +51,38 @@ public sealed partial class AeSpielprobe
                 await Bilder(3);
                 var b = AeAufrufwacht.Messen(GetViewport());
                 Zeile($"MESS Kulisse {name}{(nacht ? "_Nacht" : "_Tag")}: gesamt {b.Gesamt} = Szene {b.Szene} + Schatten {b.Schatten} + Oberflaeche {b.Oberflaeche}, {b.Dreiecke} Dreiecke");
+                if (!nacht)
+                {
+                    Zeile($"MESS Teile {name}: " + string.Join(", ", NetzListe(_spiel).OrderByDescending(t => t.Dreiecke).Select(t => $"{t.Name} {t.Dreiecke}")));
+                }
                 await Bild(name + (nacht ? "_Nacht" : "_Tag"));
             }
         }
         Pruefen("Kulisse aufgenommen", true, $"{Blicke.Length} Blicke bei Tag und Nacht", immer: true);
+    }
+
+    /// <summary>Wer die Dreiecke im Bild braucht: jedes sichtbare Netz mit seinen Stuecken (ein Netz zaehlt ganz, auch wenn nur ein Teil im Bild ist).</summary>
+    private static IEnumerable<(string Name, int Dreiecke)> NetzListe(Node von)
+    {
+        foreach (var k in von.FindChildren("*", "GeometryInstance3D", true, false))
+        {
+            var (netz, stueck) = k switch
+            {
+                MeshInstance3D { Mesh: ArrayMesh m } i when i.IsVisibleInTree() => (m, 1),
+                MultiMeshInstance3D { Multimesh: { Mesh: ArrayMesh m } mm } i when i.IsVisibleInTree() => (m, mm.VisibleInstanceCount < 0 ? mm.InstanceCount : mm.VisibleInstanceCount),
+                _ => (null, 0),
+            };
+            if (netz is null || stueck == 0)
+            {
+                continue;
+            }
+            var n = 0;
+            for (var f = 0; f < netz.GetSurfaceCount(); f++)
+            {
+                var ecken = netz.SurfaceGetArrayIndexLen(f);
+                n += (ecken > 0 ? ecken : netz.SurfaceGetArrayLen(f)) / 3;
+            }
+            yield return (k.Name + (stueck > 1 ? $" ({stueck} x {n})" : ""), n * stueck);
+        }
     }
 }

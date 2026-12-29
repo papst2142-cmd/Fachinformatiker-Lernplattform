@@ -195,11 +195,61 @@ def ast_nadel(rng):
             if lage == 0:
                 z.line([(x, y), (x + np.cos(w) * lang * 0.9, y - np.sin(w) * lang * 0.9)], fill=(84, 62, 44, 255), width=9)
 
-    for k in range(9):
-        t = k / 8
-        for s in (-1, 1):
-            zweig(B * (0.04 + 0.72 * t), B / 2, s * np.radians(58 - 14 * t), B * (0.50 - 0.27 * t), 0.72 + 0.4 * t + rng.uniform(-0.06, 0.06))
-    zweig(B * 0.01, B / 2, 0.0, B * 0.93, 1.05)
+    # ein Faecher aus drei Zweigen auf EINER Tafel: so braucht eine Lage des Baums nur fuenf bis sieben Tafeln
+    for haupt, laenge, dunkel in ((0.52, 0.86, 0.86), (-0.52, 0.86, 0.86), (0.0, 0.95, 1.0)):
+        x0, y0 = B * 0.02, B / 2
+        for k in range(8):
+            t = k / 7
+            x, y = x0 + np.cos(haupt) * B * laenge * 0.78 * t, y0 - np.sin(haupt) * B * laenge * 0.78 * t
+            for s in (-1, 1):
+                zweig(x, y, haupt + s * np.radians(52 - 14 * t), B * (0.27 - 0.13 * t), dunkel * (0.72 + 0.4 * t) + rng.uniform(-0.06, 0.06))
+        zweig(x0, y0, haupt, B * laenge, 1.05 * dunkel)
+    return bild, neig
+
+
+def ballen(rng):
+    """Eine ganze Laubkugel auf einer Tafel: viele kleine Blattbueschel, jedes mit Schatten auf dem darunter. Die Rundung (Licht) rechnet das Spiel."""
+    B = 2 * G
+    bild, neig = Image.new("RGBA", (B, B), (0, 0, 0, 0)), Image.new("RGB", (B, B), (128, 128, 255))
+    l = blaetter("LeafSet024", [(x * 341, y * 341, x * 341 + 341, y * 341 + 341) for y in range(3) for x in range(3)])
+    mitten = []
+    n = 46
+    for k in range(n):  # von aussen (hinten) nach innen (vorn)
+        t = k / (n - 1)
+        w = k * 2.39996
+        d = np.sqrt(1 - t) * 0.385 * B * (1 + rng.uniform(-0.05, 0.05))
+        mitten.append((B / 2 + np.cos(w) * d, B / 2 - np.sin(w) * d, t))
+    for mx, my, t in mitten:
+        r = B * (0.075 + 0.03 * t) * rng.uniform(0.9, 1.15)
+        dunkel = Image.new("L", (B, B), 0)
+        ImageDraw.Draw(dunkel).ellipse([mx - r * 1.5, my - r * 1.5, mx + r * 1.5, my + r * 1.5], fill=120)
+        dunkel = np.asarray(dunkel.filter(ImageFilter.GaussianBlur(r * 0.35))).astype(np.float32) / 255
+        a = np.asarray(bild).astype(np.float32)
+        a[..., :3] *= (1 - dunkel)[..., None]
+        bild = Image.fromarray(a.astype(np.uint8))
+        ton = rng.uniform(0.84, 1.1) * (0.92 - 0.14 * t ** 4)
+        for q in range(20):
+            u = q / 20
+            w = q * 2.39996 + mx
+            d = (1 - u) ** 0.6 * r
+            einsetzen(bild, neig, *l[(q + int(mx)) % 9], (mx + np.cos(w) * d, my - np.sin(w) * d), B * rng.uniform(0.062, 0.085), np.degrees(w) - 90 + rng.uniform(-35, 35),
+                      ton * (0.55 + 0.6 * u))
+    return bild, neig
+
+
+def beeren(rng):
+    """Fuenf einzelne Beeren, verstreut; ihre Farben traegt das Bild selbst."""
+    B = 2 * G
+    bild, neig = Image.new("RGBA", (B, B), (120, 10, 28, 0)), Image.new("RGB", (B, B), (128, 128, 255))
+    z = ImageDraw.Draw(bild)
+    for k in range(5):
+        w = k / 5 * 2 * np.pi + rng.uniform(-0.3, 0.3)
+        d, r = B * rng.uniform(0.2, 0.33), B * rng.uniform(0.11, 0.14)
+        x, y = B / 2 + np.cos(w) * d, B / 2 + np.sin(w) * d
+        for f in np.linspace(1, 0, 14):  # rund: Rand dunkel, oben links hell
+            mx, my = x - r * 0.25 * (1 - f), y - r * 0.25 * (1 - f)
+            z.ellipse([mx - r * f, my - r * f, mx + r * f, my + r * f], fill=(int(130 + 110 * (1 - f)), int(10 + 40 * (1 - f)), int(34 + 40 * (1 - f)), 255))
+        z.ellipse([x - r * 0.5, y - r * 0.55, x - r * 0.15, y - r * 0.2], fill=(255, 190, 190, 255))
     return bild, neig
 
 
@@ -240,6 +290,7 @@ def halme(rng, blumen):
 
 
 def ausschnitt(paar, bunt):
+    """bunt = Anteil der eigenen Farbtoene; None = Farben genau wie gemalt (Modellfarbe hellgrau)."""
     bild, neig = (b.resize((G, G), Image.LANCZOS) for b in paar)
     a = np.asarray(bild.getchannel("A")).astype(np.float32) / 255
     # Farbe unter dem Rand weiterziehen, sonst bekommen Blaetter in der Ferne dunkle Saeume
@@ -251,7 +302,7 @@ def ausschnitt(paar, bunt):
         wo = offen & (b[..., 3] > 6)
         c[wo] = b[wo][:, :3] / b[wo][:, 3:] * 255
         offen &= ~wo
-    c = zeichnung(c / 255, 1.0, bunt, a)
+    c = (c / 255) ** 2.2 if bunt is None else zeichnung(c / 255, 1.0, bunt, a)
     # ganz aussen immer frei: das Bildfeld wiederholt sich, sonst zeigt sich eine Kante
     a[:, :2] = a[:, -2:] = a[:2] = 0
     return np.dstack([c, a]), normal(np.asarray(neig).astype(np.float32) / 255, np.full((G, G), 0.8, np.float32))
@@ -273,7 +324,7 @@ def stoffe():
     farbe.append(np.dstack([hirnholz(), voll]))
     neigung.append(glatt)
     # Blaetter behalten ihre Farbunterschiede zu einem Teil, Blumen ganz (weisse Bluete auf gruenem Halm)
-    for paar, bunt in ((ast_laub(rng), 0.5), (ast_nadel(rng), 0.5), (halme(rng, False), 0.6), (halme(rng, True), 1.0)):
+    for paar, bunt in ((ast_laub(rng), 0.5), (ast_nadel(rng), 0.5), (halme(rng, False), 0.6), (halme(rng, True), 1.0), (ballen(rng), 0.5), (beeren(rng), None)):
         f, n = ausschnitt(paar, bunt)
         farbe.append(f)
         neigung.append(n)
