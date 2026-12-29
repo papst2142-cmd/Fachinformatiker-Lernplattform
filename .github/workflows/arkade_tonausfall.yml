@@ -8,11 +8,9 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   bauen:
-    if: false # Bauten aus Lauf 52451819753 (dieselben drei Staende), solange nur die Probe sich aendert
     name: "arkade (bauen: ${{ matrix.name }})"
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -42,7 +40,6 @@ jobs:
   ton:
     name: "arkade (Windows, Tonausfall: ${{ matrix.name }})"
     needs: bauen
-    if: false # erledigt in Lauf 52452704102 (kein Haenger stoert den Ton); solange nur tonfehler.ps1 laeuft
     runs-on: windows-latest
     timeout-minutes: 35
     strategy: *faelle
@@ -54,8 +51,6 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: testprogramm
-          run-id: 52451819753
-          github-token: ${{ github.token }}
       - &kabel
         name: Tongeraet einrichten (der Rechner hat keines)
         shell: powershell
