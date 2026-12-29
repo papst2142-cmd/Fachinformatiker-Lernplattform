@@ -89,7 +89,7 @@ public sealed partial class DrGeschosse : Node3D
     {
         (_sim, _feld, _sparsam) = (sim, feld, grafik == ArkadeGrafik.Niedrig);
         _fest = Neu(FestNetz(), FestHoechstens);
-        _weich = Neu(new QuadMesh(), WeichHoechstens);
+        _weich = Neu(ArkadeFesthalten.Halten(new QuadMesh()), WeichHoechstens);
         var material = WeicherStoff();
         material.RenderPriority = 3;
         AddChild(Knoten(_fest, DrBild.Shader("fest"), sim));
@@ -106,7 +106,7 @@ public sealed partial class DrGeschosse : Node3D
         using var rausch = new FastNoiseLite { Seed = 5, Frequency = 0.045f, FractalOctaves = 3 };
         var bild = rausch.GetSeamlessImage(128, 128);
         bild.GenerateMipmaps();
-        material.SetShaderParameter("rausch", ImageTexture.CreateFromImage(bild));
+        material.SetShaderParameter("rausch", ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(bild)));
         return material;
     }
 
@@ -188,7 +188,7 @@ public sealed partial class DrGeschosse : Node3D
         Dreh(6, Colors.White, true, (-0.5f, 0), (-0.26f, 0.43f), (0.26f, 0.43f), (0.5f, 0));
         form = Fest.Wandkristall;
         Dreh(5, Colors.White, false, (-0.2f, 0.2f), (0.68f, 0.26f), (1, 0));
-        return s.Commit();
+        return ArkadeFesthalten.Halten(s.Commit());
     }
 
     // ---------------- Vorfaelle

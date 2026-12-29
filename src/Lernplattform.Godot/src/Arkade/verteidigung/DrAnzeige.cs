@@ -44,7 +44,7 @@ public sealed partial class DrAnzeige : Node
         _schau.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 35, 0), LightEnergy = 1.5f });
         _schau.AddChild(new WorldEnvironment
         {
-            Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.7f, 0.72f, 0.85f), AmbientLightEnergy = 0.8f, TonemapMode = Godot.Environment.ToneMapper.Filmic },
+            Environment = ArkadeFesthalten.Halten(new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.7f, 0.72f, 0.85f), AmbientLightEnergy = 0.8f, TonemapMode = Godot.Environment.ToneMapper.Filmic }),
         });
         AddChild(_schauBild = new TextureRect { Texture = _schau.GetTexture(), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false });
     }

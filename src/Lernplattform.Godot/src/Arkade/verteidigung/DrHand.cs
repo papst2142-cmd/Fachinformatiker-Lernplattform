@@ -21,7 +21,7 @@ public abstract class DrHand(Drachen spiel)
         }
     }
 
-    protected static void Sende(InputEvent e) => Input.ParseInputEvent(e);
+    protected static void Sende(InputEvent e) => ArkadeFesthalten.Senden(e);
 
     /// <summary>Hinzeigen, ohne zu druecken; falsch = kam nicht an.</summary>
     public abstract Task<bool> Hin(Vector2 ort);

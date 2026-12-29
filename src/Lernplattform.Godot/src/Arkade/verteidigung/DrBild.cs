@@ -81,7 +81,7 @@ public sealed partial class DrBild : Node3D
         return text.Length > 0 && Json.ParseString(text).Obj is Dictionary d ? d : throw new InvalidOperationException($"{datei} fehlt oder ist beschaedigt");
     }
 
-    public static ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}shader/{name}.gdshader") };
+    public static ShaderMaterial Shader(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>($"{Ordner}shader/{name}.gdshader")) });
 
     /// <summary>Oberflaeche der festen Welt: Fels, Holz, Laub und Mauerwerk aus einem gemeinsamen Bild, darum ein Zeichenaufruf.</summary>
     private static ShaderMaterial Welt() => Bemalt("welt", ("stoffe", "stoffe.png"));
@@ -100,7 +100,7 @@ public sealed partial class DrBild : Node3D
     /// <summary>Unsichtbares Netz, das nur den Schatten wirft (allein die Seiten zur Sonne, netze.gd).</summary>
     public static MeshInstance3D Schatten(Mesh netz) => new() { Mesh = netz, MaterialOverride = Shader("schatten"), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly };
 
-    public static Texture2D Bild(string datei) => GD.Load<Texture2D>($"{Ordner}grafik/{datei}");
+    public static Texture2D Bild(string datei) => ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}grafik/{datei}"));
 
     /// <summary>Haut eines Wesens mit seiner Laufbewegung; getarnte sind durchsichtig.</summary>
     public static ShaderMaterial Haut(string art, bool getarnt)
@@ -120,7 +120,7 @@ public sealed partial class DrBild : Node3D
     }
 
     /// <summary>Gebackene Laufbewegung: je Ecke eine Spalte, je Phase eine Zeile Orte, darunter ebenso die Normalen.</summary>
-    public static Texture2D Bewegung(string art) => GD.Load<Texture2D>($"{Ordner}bewegung_{art}.res");
+    public static Texture2D Bewegung(string art) => ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}bewegung_{art}.res"));
 
     public static MeshInstance3D Netz(Mesh netz, Material material, bool schatten) => new()
     {
@@ -132,7 +132,7 @@ public sealed partial class DrBild : Node3D
     private ShaderMaterial Boden()
     {
         var m = Bemalt("boden", ("gras", "gras.webp"), ("weg", "weg.webp"), ("fels", "fels.webp"), ("wiese", "wiese.png"), ("flecken_bild", "flecken.png"));
-        m.SetShaderParameter("maske", GD.Load<Texture2D>($"{Ordner}maske_{Karte.Name}.png"));
+        m.SetShaderParameter("maske", ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}maske_{Karte.Name}.png")));
         m.SetShaderParameter("ganz", Bild($"boden_{Karte.Name}.webp"));
         m.SetShaderParameter("bereich", new Vector4(Karte.Bereich.Position.X, Karte.Bereich.Position.Y, Karte.Bereich.Size.X, Karte.Bereich.Size.Y));
         m.SetShaderParameter("gras_ton", Karte.GrasTon);
@@ -158,7 +158,7 @@ public sealed partial class DrBild : Node3D
         var e = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = himmel },
+            Sky = ArkadeFesthalten.Halten(new Sky { SkyMaterial = himmel }),
             AmbientLightSource = Godot.Environment.AmbientSource.Sky,
             AmbientLightEnergy = 0.55f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
@@ -175,7 +175,7 @@ public sealed partial class DrBild : Node3D
             AdjustmentSaturation = 1.25f,
             AdjustmentContrast = 1.05f,
         };
-        wohin.AddChild(new WorldEnvironment { Environment = e });
+        wohin.AddChild(new WorldEnvironment { Environment = ArkadeFesthalten.Halten(e) });
         var dreh = licht["dreh"].AsFloat32Array();
         wohin.AddChild(new DirectionalLight3D
         {

@@ -40,7 +40,7 @@ public sealed partial class DrNebel : Node3D
             return;
         }
         _puffer = new float[Hoechstens * BallenBund * Zahlen];
-        _ballen = DrGeschosse.Neu(new QuadMesh(), Hoechstens * BallenBund);
+        _ballen = DrGeschosse.Neu(ArkadeFesthalten.Halten(new QuadMesh()), Hoechstens * BallenBund);
         var stoff = DrGeschosse.WeicherStoff();
         stoff.RenderPriority = 1;   // die Wesen (2) kommen danach
         AddChild(DrGeschosse.Knoten(_ballen, stoff, sim));

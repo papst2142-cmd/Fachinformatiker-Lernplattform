@@ -153,6 +153,6 @@ public sealed partial class DrTuermeNetz : Node3D
         var netz = new ArrayMesh();
         netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, alle, KeineFormen, KeineFernstufen, Format);
         GC.KeepAlive(alle);
-        return netz;
+        return ArkadeFesthalten.Halten(netz);
     }
 }

@@ -312,18 +312,18 @@ public sealed partial class DrSpielprobe
         switch (hand.Art)
         {
             case ArkadeGeraet.Art.Finger:
-                Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Position = new Vector2(2, 2), Pressed = true });
+                ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Position = new Vector2(2, 2), Pressed = true });
                 await Bild();
-                Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Position = new Vector2(2, 2), Pressed = false, Canceled = true });
+                ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Position = new Vector2(2, 2), Pressed = false, Canceled = true });
                 break;
             case ArkadeGeraet.Art.Controller:
-                Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0 });
-                Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0.6f });
+                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0 });
+                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0.6f });
                 await Bild();
-                Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0 });
+                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.LeftX, AxisValue = 0 });
                 break;
             default:
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = new Vector2(2, 2), GlobalPosition = new Vector2(2, 2), Relative = new Vector2(9, 0) });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = new Vector2(2, 2), GlobalPosition = new Vector2(2, 2), Relative = new Vector2(9, 0) });
                 break;
         }
         await Bild(2);

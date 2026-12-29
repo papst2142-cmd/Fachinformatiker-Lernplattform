@@ -59,11 +59,11 @@ public sealed partial class DrDrache : Node3D
         var b = new AnimationNodeBlendTree();
         foreach (var name in new[] { "sitzen", "schweben", "fliegen", "fauchen" })
         {
-            b.AddNode("nur_" + name, new AnimationNodeAnimation { Animation = name });
+            b.AddNode("nur_" + name, ArkadeFesthalten.Halten(new AnimationNodeAnimation { Animation = name }));
         }
         // im Gleichtakt, damit die Fluegel beim Wechsel zwischen Schweben und Fliegen nicht gegeneinander schlagen
-        b.AddNode("vor", new AnimationNodeBlend2 { Sync = true });
-        b.AddNode("luft", new AnimationNodeBlend2 { Sync = true });
+        b.AddNode("vor", ArkadeFesthalten.Halten(new AnimationNodeBlend2 { Sync = true }));
+        b.AddNode("luft", ArkadeFesthalten.Halten(new AnimationNodeBlend2 { Sync = true }));
         var kopf = new AnimationNodeBlend2 { FilterEnabled = true };
         var a = spieler.GetAnimation("fauchen");
         for (var i = 0; i < a.GetTrackCount(); i++)
@@ -72,7 +72,7 @@ public sealed partial class DrDrache : Node3D
             var knochen = spur.GetConcatenatedSubNames();
             kopf.SetFilterPath(spur, knochen.StartsWith("hals", StringComparison.Ordinal) || knochen is "kopf" or "kiefer");
         }
-        b.AddNode("fauchen", kopf);
+        b.AddNode("fauchen", ArkadeFesthalten.Halten(kopf));
         b.ConnectNode("vor", 0, "nur_schweben");
         b.ConnectNode("vor", 1, "nur_fliegen");
         b.ConnectNode("luft", 0, "nur_sitzen");
@@ -80,6 +80,6 @@ public sealed partial class DrDrache : Node3D
         b.ConnectNode("fauchen", 0, "luft");
         b.ConnectNode("fauchen", 1, "nur_fauchen");
         b.ConnectNode("output", 0, "fauchen");
-        return b;
+        return ArkadeFesthalten.Halten(b);
     }
 }

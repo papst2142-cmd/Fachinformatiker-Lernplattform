@@ -162,7 +162,7 @@ public sealed partial class DrSpielprobe : Node
     {
         foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.LeftY, JoyAxis.RightX, JoyAxis.RightY, JoyAxis.TriggerRight })
         {
-            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = 0 });
+            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = 0 });
         }
     }
 
