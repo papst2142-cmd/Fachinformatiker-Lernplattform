@@ -67,7 +67,7 @@ public sealed partial class AeSpielprobe
         }
         if (t is Texture2D t2)
         {
-            return ImageTexture.CreateFromImage(Roh(t2.GetImage()));
+            return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(Roh(t2.GetImage()))));
         }
         var l = (TextureLayered)t;
         var bilder = new Godot.Collections.Array<Image>();
@@ -76,12 +76,17 @@ public sealed partial class AeSpielprobe
             bilder.Add(Roh(l.GetLayerData(i)));
         }
         var neu = new Texture2DArray();
+        // Bilder bis zum Ende der Probe festhalten (Weisung AE-74): Godot kopiert sie erst im Aufruf
+        RechenzeitBilder.Add(bilder);
         neu.CreateFromImages(bilder);
         return neu;
     }
 
     // Godots Anbindung haelt die neuen Shader nicht fest (Lehre AEA-13): hier bleiben sie bis zum Ende der Probe
     private static readonly List<Shader> RechenzeitShader = [];
+
+    // ... und die Bilder der neuen Bilderstapel (Texture2DArray)
+    private static readonly List<Godot.Collections.Array<Image>> RechenzeitBilder = [];
 
     private async Task Rechenzeit()
     {

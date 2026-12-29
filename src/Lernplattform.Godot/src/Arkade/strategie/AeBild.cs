@@ -279,15 +279,15 @@ public sealed partial class AeBild : Node3D
             _lichter.Add(l);
             AddChild(l);
         }
-        // Nebel des Unbekannten
+        // Nebel des Unbekannten (Bild und neue Textur festhalten, bis Godot sie selbst haelt: Weisung AE-74, Fehlerart ARK-126)
         _nebelBild = Image.CreateEmpty(AeSim.Nebel, AeSim.Nebel, false, Image.Format.L8);
-        _nebel = ImageTexture.CreateFromImage(_nebelBild);
+        _nebel = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(_nebelBild)));
         // Gelaende und Wasser
         _gelaendeMat = Mat(AeKulisse.GelaendeShader);
         _gelaendeMat.Bild("boden", AeKulisse.Feld("boden_farbe.png"));
         _gelaendeMat.Bild("boden_neigung", AeKulisse.Feld("boden_normal.png"));
         _grundBild = Image.CreateEmpty(AeKulisse.Breit, AeKulisse.Tief, false, Image.Format.Rgb8);
-        _grund = ImageTexture.CreateFromImage(_grundBild);
+        _grund = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(_grundBild)));
         _gelaendeMat.SetShaderParameter("grund", _grund);
         AddChild(AeFesthalten.Koerper(sim.Karte.Netz(), _gelaendeMat, "Gelaende"));
         _wasserMat = Mat(WasserShader(false));
