@@ -12,6 +12,7 @@
 | `grafik/kulisse/schnitt_*.png`, `wand_*.png` | eigene Formen, darin Modelle von Poly Haven (modular_airduct_rectangular_01, modular_industrial_pipes_01, power_box_01), gerechnet von `werkzeuge/arkade/kulisse/` (`wand_4` ganz eigene Arbeit, `platten.py`) | eigene Teile wie das Projekt, Modelle CC0 1.0 |
 | `karte.png` | Spielbild aus Neustart (Level 2-1, 480x270) fuer die Arkade-Liste, aufgenommen mit `--bilder` | wie das Projekt |
 | `grafik/*.gdshader`, `level/`, `werte.json`, `arkade.json`, `start.tscn` | eigene Arbeit | wie das Projekt |
+| `grafik/raumanzug_mann.glb`, `raumanzug_frau.glb` | Raumanzug, eigene Arbeit des Projekts (Form aus der Körperoberfläche der Figuren aus Quaternius „Universal Base Characters“ (Standard) abgeleitet, Skelett daraus übernommen; harte Teile und alle Texturen selbst gebaut und gemalt, keine fremden Bilder oder Modelle) | Grundlage CC0 1.0, Anzug wie das Projekt |
 | `ton/*.ogg` | eigene Arbeit, berechnete Klänge und Musik ohne fremde Aufnahmen (Musik 2 bis 7 und die Klänge der Welten 3 bis 5: `werkzeuge/arkade/neustart_toene.py`) | wie das Projekt |
 
 Poly Haven gibt alle Modelle unter CC0 1.0 frei (https://polyhaven.com/license). Jedes genannte Paket von Quaternius enthält eine Lizenzdatei mit „CC0 1.0 Universal, Public Domain Dedication“

@@ -210,6 +210,9 @@ public sealed partial class Neustart : ArkadeSpiel
         [.. (anfang ? _woerter.Anfang : _woerter.Schluss).Select((satz, i) => (Vorrat.Laden<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))];
 
     /// <summary>Jede Welt hat ihre eigene Musik, Bonuslevel und Bilder die ruhige „4“, der Schluss „5“.</summary>
+    /// <summary>Welt 4 „Aussenhuelle“ spielt draussen: dort traegt die Figur den Raumanzug (Nico, ARK-89).</summary>
+    private bool Draussen => _kennung.StartsWith('4');
+
     private string Musikwelt => _level.Stimmung == "erinnerung" ? "4" : _kennung[0] switch { >= '1' and <= '3' and var welt => welt.ToString(), '4' => "6", '5' => "7", _ => "3" };
 
     /// <summary>Anfang: das naechste Level steht schon da, darueber der Titel.</summary>
@@ -395,7 +398,7 @@ public sealed partial class Neustart : ArkadeSpiel
             }
             _gegner.Add((n, null, ""));
         }
-        _figur = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik);
+        _figur = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik, anzug: Draussen);
         _welt.AddChild(_figur);
 
         // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf

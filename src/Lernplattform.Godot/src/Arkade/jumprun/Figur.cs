@@ -41,12 +41,46 @@ internal sealed partial class Figur : Node3D
 
     private const float Rueckstoss = 0.06f;
 
+    /// <summary>Frau oder Mann: die Figur kommt als Szene aus <c>koerper_frau.glb</c> bzw. <c>koerper_mann.glb</c>, Godot nennt die Wurzel danach.</summary>
+    internal static bool IstFrau(Node koerper) => koerper.Name.ToString().Contains("frau", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Haengt das Netz des Anzugs an das Skelett der Spielfigur. Die Bindungen laufen ueber die Knochennamen (das Skelett der Datei ist das
+    /// unveraenderte der Herstellerfigur), so wie die Pruefbilder des Pruefprogramms den Anzug anhaengen (EINBAU.md Schritt 1).
+    /// </summary>
+    private static void AnzugAnhaengen(Skeleton3D ziel, string datei)
+    {
+        var anzug = Vorrat.Laden<PackedScene>(datei).Instantiate<Node3D>();
+        var quelle = anzug.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
+        foreach (var netz in quelle.GetChildren().OfType<MeshInstance3D>().ToList())
+        {
+            var haut = new Skin();
+            for (var i = 0; i < netz.Skin.GetBindCount(); i++)
+            {
+                var name = netz.Skin.GetBindName(i);
+                haut.AddNamedBind(name.IsEmpty ? quelle.GetBoneName(netz.Skin.GetBindBone(i)) : name, netz.Skin.GetBindPose(i));
+            }
+            quelle.RemoveChild(netz);
+            netz.Name = "Raumanzug";
+            ziel.AddChild(netz);
+            (netz.Skin, netz.Skeleton) = (ArkadeFesthalten.Halten(haut), new NodePath(".."));
+        }
+        anzug.Free();
+    }
+
     public Figur()
     {
     }
 
+    /// <summary>Die Stiefelsohle des Raumanzugs liegt so weit (Masse der Herstellerfigur) unter der nackten Fusssohle (P12-1112g, EINBAU.md Schritt 3).</summary>
+    public const float Sohle = 0.030f;
+
+    /// <summary>Traegt die Figur den Raumanzug (draussen, Welt 4)?</summary>
+    public bool Anzug { get; }
+
     /// <param name="ueberzug">Der ganze Koerper bekommt danach einen einzigen Stoff.</param>
-    public Figur(Node3D? koerper, IReadOnlyList<Waffe> waffen, string grafik, bool ueberzug = false)
+    /// <param name="anzug">Draussen: Raumanzug aus dem Pruefprogramm (P12-1112g) statt Kleidung, Koerper und Haar sind dann ausgeblendet.</param>
+    public Figur(Node3D? koerper, IReadOnlyList<Waffe> waffen, string grafik, bool ueberzug = false, bool anzug = false)
     {
         if (koerper is null)
         {
@@ -55,8 +89,25 @@ internal sealed partial class Figur : Node3D
             return;
         }
         AddChild(koerper);
+        var skelett = koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
+        Anzug = anzug;
+        if (anzug)
+        {
+            // Der Anzug ist rundum geschlossen: Koerper und Haar aus, BEVOR gebuendelt wird (Buendel nimmt nur sichtbare Netze),
+            // und die ganze Figur steht um die Sohle hoeher, sonst steckt sie im Boden
+            foreach (var m in skelett.GetChildren().OfType<MeshInstance3D>())
+            {
+                m.Visible = false;
+            }
+            koerper.Position += new Vector3(0, Sohle * koerper.Scale.Y, 0);
+        }
         Buendel.Machen(koerper, Vorrat.Laden<Shader>($"{grafik}/buendel.gdshader"), ueberzug);
-        _skelett = koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
+        _skelett = skelett;
+        if (anzug)
+        {
+            // erst nach dem Buendeln: der Anzug ist schon ein Netz mit einem Material (mit Leuchten, das der Buendel-Shader nicht kennt)
+            AnzugAnhaengen(skelett, $"{grafik}/raumanzug_{(IstFrau(koerper) ? "frau" : "mann")}.glb");
+        }
         var quelle = Vorrat.Laden<PackedScene>($"{grafik}/bewegungen.glb").Instantiate<Node3D>();
         var alt = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         var neu = new AnimationLibrary();

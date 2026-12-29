@@ -51,7 +51,7 @@ public sealed partial class Neustart
         }
         if (_level.Kopie > 0)
         {
-            _kopie = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik, true);
+            _kopie = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik, true, Draussen);
             _welt.AddChild(_kopie);
             var rot = _station.Shader("kopie");
             foreach (var m in _kopie.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
