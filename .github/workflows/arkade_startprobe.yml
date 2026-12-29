@@ -9,8 +9,8 @@ on:
 
 env:
   KENNUNG: arkade_aeterna_b
-  # genau der Stand, aus dem die ZIP von Testprogramm 2b gebaut ist
-  STAND: 6614edf5a82bb2a98c642edaf21d99e4826ab284
+  # genau der Stand, aus dem die ZIP von Testprogramm 2c gebaut ist
+  STAND: 718534be29d6996b1c6afdc7014c96d746a47c4c
 
 permissions:
   contents: read
@@ -69,11 +69,11 @@ jobs:
           Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
           Start-Sleep 5
           Get-CimInstance Win32_SoundDevice | Format-List Name, Status
-      - name: Mit der ZIP von Testprogramm 2b vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
+      - name: Mit der ZIP von Testprogramm 2c vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
         shell: bash
         run: |
-          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2b.sha256 > ../vergleich.txt 2>/dev/null || true
-          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2b.sha256), Dateien hier $(find . -type f | wc -l)"
+          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2c.sha256 > ../vergleich.txt 2>/dev/null || true
+          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2c.sha256), Dateien hier $(find . -type f | wc -l)"
           grep -v ': OK' ../vergleich.txt || true
       - name: Testprogramm starten und schliessen
         shell: powershell
