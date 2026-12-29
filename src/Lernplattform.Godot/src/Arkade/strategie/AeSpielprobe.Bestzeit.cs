@@ -102,9 +102,9 @@ public sealed partial class AeSpielprobe
     {
         _klicks++;
         await Vergehen(KlickSekunden);
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true });
+        AeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true });
         await Bilder(2);
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false });
+        AeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false });
         await Bilder(2);
     }
 

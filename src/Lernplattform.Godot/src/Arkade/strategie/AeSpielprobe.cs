@@ -209,9 +209,9 @@ public sealed partial class AeSpielprobe : Node
     {
         Input.WarpMouse(wo);
         await Bilder(1);
-        ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = taste, Pressed = true, Position = wo, GlobalPosition = wo });
+        AeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = taste, Pressed = true, Position = wo, GlobalPosition = wo });
         await Bilder(1);
-        ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = taste, Pressed = false, Position = wo, GlobalPosition = wo });
+        AeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = taste, Pressed = false, Position = wo, GlobalPosition = wo });
         await Bilder(2);
     }
 
@@ -346,16 +346,16 @@ public sealed partial class AeSpielprobe : Node
         var b = new Vector2(punkte.Max(p => p.X) + 30, punkte.Max(p => p.Y) + 30);
         Input.WarpMouse(a);
         await Bilder(1);
-        ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = a, GlobalPosition = a });
+        AeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = a, GlobalPosition = a });
         await Bilder(1);
         for (var k = 1; k <= 6; k++)
         {
             var z = a.Lerp(b, k / 6f);
             Input.WarpMouse(z);
-            ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = z, GlobalPosition = z, Relative = (b - a) / 6 });
+            AeFesthalten.Senden(new InputEventMouseMotion { Position = z, GlobalPosition = z, Relative = (b - a) / 6 });
             await Bilder(1);
         }
-        ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = b, GlobalPosition = b });
+        AeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = b, GlobalPosition = b });
         await Bilder(2);
     }
 
@@ -791,20 +791,20 @@ public sealed partial class AeSpielprobe : Node
     // ---------------- ARK-86: alles, was die Maus kann, mit nachgestelltem Controller (mit --fixed-fps 60 starten)
     private static void Stick(JoyAxis x, JoyAxis y, Vector2 v)
     {
-        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = x, AxisValue = v.X });
-        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = y, AxisValue = v.Y });
+        AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = x, AxisValue = v.X });
+        AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = y, AxisValue = v.Y });
     }
 
     private async Task Knopf(JoyButton k, bool? nur = null)
     {
         if (nur != false)
         {
-            ArkadeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = true });
+            AeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = true });
             await Bilder(2);
         }
         if (nur != true)
         {
-            ArkadeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = false });
+            AeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = false });
             await Bilder(2);
         }
     }
@@ -862,7 +862,7 @@ public sealed partial class AeSpielprobe : Node
         for (var achse = JoyAxis.LeftX; achse <= JoyAxis.TriggerRight; achse++)
         {
             // ein echter Controller meldet seine Achsen zuerst in Ruhe
-            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
+            AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
         }
         Engine.TimeScale = 1;
         for (var i = 0; i < AeWerte.Waren; i++)
@@ -944,9 +944,9 @@ public sealed partial class AeSpielprobe : Node
         foreach (var (achse, wort) in new[] { (JoyAxis.TriggerLeft, "LT weiter weg"), (JoyAxis.TriggerRight, "RT naeher") })
         {
             var z0 = st.ZielAbstand;
-            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 1 });
+            AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 1 });
             await Bilder(15);
-            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
+            AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
             await Bilder(2);
             Pruefen(wort, achse == JoyAxis.TriggerLeft ? st.ZielAbstand > z0 + 2 : st.ZielAbstand < z0 - 2, $"{z0:0} -> {st.ZielAbstand:0}", immer: true);
         }
@@ -1024,7 +1024,7 @@ public sealed partial class AeSpielprobe : Node
         await KnopfPerZeiger("Weiter");
         Pruefen("Start oeffnet die Uebersicht, „Weiter“ mit dem Zeiger schliesst sie", offen && !_spiel.Oberflaeche.PauseOffen, $"offen {offen}, danach {_spiel.Oberflaeche.PauseOffen}", immer: true);
         // 7. zurueck zur Maus: Zeiger weg
-        ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = new Vector2(500, 300), GlobalPosition = new Vector2(500, 300), Relative = new Vector2(5, 0) });
+        AeFesthalten.Senden(new InputEventMouseMotion { Position = new Vector2(500, 300), GlobalPosition = new Vector2(500, 300), Relative = new Vector2(5, 0) });
         await Bilder(3);
         Pruefen("Maus bewegt: Controller-Zeiger verschwindet", st.ZeigerRahmen is null && !st.ControllerZeiger, "", immer: true);
     }
@@ -1032,7 +1032,7 @@ public sealed partial class AeSpielprobe : Node
     // ---------------- ARK-86a: alles, was die Maus kann, nur mit Fingern (mit --touch und --fixed-fps 60 starten)
     private async Task Tipp(int nr, Vector2 ort, bool unten)
     {
-        ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Position = ort, Pressed = unten });
+        AeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Position = ort, Pressed = unten });
         await Bilder(2);
     }
 
@@ -1052,7 +1052,7 @@ public sealed partial class AeSpielprobe : Node
             for (var f = 0; f < wege.Length; f++)
             {
                 var (von, nach) = wege[f];
-                ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = f, Position = von.Lerp(nach, i / (float)schritte), Relative = (nach - von) / schritte });
+                AeFesthalten.Senden(new InputEventScreenDrag { Index = f, Position = von.Lerp(nach, i / (float)schritte), Relative = (nach - von) / schritte });
             }
             await Bilder(1);
         }
@@ -1339,7 +1339,7 @@ public sealed partial class AeSpielprobe : Node
                 }
                 else
                 {
-                    ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = ort, GlobalPosition = ort });
+                    AeFesthalten.Senden(new InputEventMouseMotion { Position = ort, GlobalPosition = ort });
                 }
             }
             await Bilder(1);
@@ -1366,7 +1366,7 @@ public sealed partial class AeSpielprobe : Node
         // wie der ausgeschaltete Xbox Elite 2: das Geraet meldet einmal einen Wert und dann nichts mehr; Godot behaelt ihn
         foreach (var (achse, wert) in new[] { (JoyAxis.RightX, 0.45f), (JoyAxis.LeftX, 0.3f), (JoyAxis.TriggerLeft, 0.4f) })
         {
-            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = wert });
+            AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = wert });
         }
         var fokus = st.Fokus;
         var abstand = st.ZielAbstand;
@@ -1379,28 +1379,28 @@ public sealed partial class AeSpielprobe : Node
         Pruefen("60 s Geisterachse ohne Eingabe: Ansicht steht", weg < 0.01f && Mathf.Abs(st.ZielAbstand - abstand) < 0.01f, $"Ansicht {weg:0.00} m gewandert, Abstand {abstand:0.0} -> {st.ZielAbstand:0.0}");
         // Taste A (links) muss wirken
         var vor = st.Fokus;
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = true });
+        AeFesthalten.Senden(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = true });
         var t0 = Time.GetTicksMsec();
         while (Time.GetTicksMsec() - t0 < 1000)
         {
             await Bilder(1);
         }
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = false });
+        AeFesthalten.Senden(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = false });
         var links = vor.X - st.Fokus.X;
         Pruefen("Taste A schiebt die Ansicht nach links", links > 2, $"{links:0.00} m nach links", immer: true);
         // Pfeiltaste und rechter Stick liegen auf derselben Aufgabe: meldet sich die stehende Achse, waehrend die Taste haelt, schiebt die Taste
         // weiter, und nach dem Loslassen steht die Ansicht (Grundlage 177fb96)
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = true });
+        AeFesthalten.Senden(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = true });
         await Bilder(5);
-        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
+        AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
         await Bilder(3);
         vor = st.Fokus;
         await Dauer(1000);
         var rechtsWeg = st.Fokus.X - vor.X;
         Pruefen("gehaltene Pfeiltaste schiebt weiter, wenn sich die stehende Achse meldet", rechtsWeg > 2, $"{rechtsWeg:0.00} m nach rechts", immer: true);
-        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
+        AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0.45f });
         await Bilder(3);
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = false });
+        AeFesthalten.Senden(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = false });
         await Bilder(5);
         vor = st.Fokus;
         await Dauer(1000);

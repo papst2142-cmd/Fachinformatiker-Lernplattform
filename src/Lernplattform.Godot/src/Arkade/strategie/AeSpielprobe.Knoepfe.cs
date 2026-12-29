@@ -41,7 +41,7 @@ public sealed partial class AeSpielprobe
             ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
             for (var achse = JoyAxis.LeftX; achse <= JoyAxis.TriggerRight; achse++)
             {
-                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
+                AeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = 0 });
             }
         }
         Ob.Verlassen = () => _verlassen = true;
@@ -570,9 +570,9 @@ public sealed partial class AeSpielprobe
 
     private async Task TasteTippen(Key k)
     {
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true });
+        AeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true });
         await Bilder(2);
-        ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false });
+        AeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false });
         await Bilder(2);
     }
 

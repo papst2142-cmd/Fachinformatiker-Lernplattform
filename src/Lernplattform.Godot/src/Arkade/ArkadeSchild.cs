@@ -43,11 +43,9 @@ public sealed partial class ArkadeSchild : Node3D
             Kasten(new(s * _groesse.X * 0.36f, unterkante / 2, -0.08f), new(0.12f, unterkante, 0.1f));
             Kasten(new(s * _groesse.X * 0.36f, 0.04f, 0), new(0.3f, 0.08f, 0.5f));
         }
-        AddChild(ArkadeFesthalten.Koerper(st.Commit(), new StandardMaterial3D { AlbedoColor = new("2a3654"), Roughness = 0.6f, Metallic = 0.3f }, "Gestell"));
+        AddChild(new MeshInstance3D { Name = "Gestell", Mesh = st.Commit(), MaterialOverride = new StandardMaterial3D { AlbedoColor = new("2a3654"), Roughness = 0.6f, Metallic = 0.3f } });
         _bild = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new("08101f"), TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic };
-        var schild = ArkadeFesthalten.Koerper(new QuadMesh { Size = _groesse }, _bild, "Bild");
-        schild.Position = new(0, mitte, 0);
-        AddChild(schild);
+        AddChild(new MeshInstance3D { Name = "Bild", Mesh = new QuadMesh { Size = _groesse }, MaterialOverride = _bild, Position = new(0, mitte, 0) });
     }
 
     public override void _Ready()

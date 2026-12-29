@@ -286,25 +286,25 @@ public sealed partial class AeBild : Node3D
         _grundBild = Image.CreateEmpty(AeKulisse.Breit, AeKulisse.Tief, false, Image.Format.Rgb8);
         _grund = ImageTexture.CreateFromImage(_grundBild);
         _gelaendeMat.SetShaderParameter("grund", _grund);
-        AddChild(ArkadeFesthalten.Koerper(sim.Karte.Netz(), _gelaendeMat, "Gelaende"));
+        AddChild(AeFesthalten.Koerper(sim.Karte.Netz(), _gelaendeMat, "Gelaende"));
         _wasserMat = Mat(WasserShader(false));
         _wasserMatAlt = Mat(WasserShader(true));
         foreach (var w in new[] { _wasserMat, _wasserMatAlt })
         {
             w.Bild("wellen", Textur("wasser_normal.png"));
         }
-        _wasser = ArkadeFesthalten.Koerper(sim.Karte.Wasser(), _wasserMat, "Wasser");
+        _wasser = AeFesthalten.Koerper(sim.Karte.Wasser(), _wasserMat, "Wasser");
         _wasser.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         AddChild(_wasser);
         var geb = Stoffe(GebShader);
         _natur = new MeshInstance3D { MaterialOverride = geb, Name = "Natur" };
         _gebaeude = new MeshInstance3D { MaterialOverride = geb, Name = "Gebaeude" };
-        _geistMat = ArkadeFesthalten.Stoff(GeistShader);
+        _geistMat = AeFesthalten.Stoff(GeistShader);
         _geist = new MeshInstance3D { MaterialOverride = _geistMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Bauplaene" };
-        _vorschauMat = ArkadeFesthalten.Stoff(GeistShader);
+        _vorschauMat = AeFesthalten.Stoff(GeistShader);
         _vorschauMat.SetShaderParameter("voll", true);
         _vorschau = new MeshInstance3D { MaterialOverride = _vorschauMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, Name = "Vorschau" };
-        _effekte = ArkadeFesthalten.Koerper(null, ArkadeFesthalten.Stoff(EffektShader), "Effekte");
+        _effekte = AeFesthalten.Koerper(null, AeFesthalten.Stoff(EffektShader), "Effekte");
         _effekte.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         _drache = new MeshInstance3D { Mesh = _m["drache"], MaterialOverride = geb, Visible = false, Name = "Drache" };
         foreach (var n in new Node[] { _natur, _gebaeude, _geist, _vorschau, _effekte, _drache })
@@ -577,7 +577,7 @@ public sealed partial class AeBild : Node3D
         {
             code = code.Replace("shader_type spatial;", "shader_type spatial;\n#define EINFACH", StringComparison.Ordinal);
         }
-        var m = ArkadeFesthalten.Stoff(code);
+        var m = AeFesthalten.Stoff(code);
         _mitNebel.Add(m);
         return m;
     }

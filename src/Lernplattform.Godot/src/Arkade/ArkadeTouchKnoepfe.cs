@@ -85,7 +85,7 @@ public sealed partial class ArkadeTouchKnoepfe : Control
                 {
                     foreach (var an in new[] { true, false })
                     {
-                        ArkadeFesthalten.Senden(new InputEventAction { Action = k.Aufgabe, Pressed = an });
+                        Input.ParseInputEvent(new InputEventAction { Action = k.Aufgabe, Pressed = an });
                     }
                 }
                 else
