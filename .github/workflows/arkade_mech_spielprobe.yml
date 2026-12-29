@@ -1,0 +1,68 @@
+name: arkade_mech_spielprobe
+
+# Mech-Spiel (Chat 266, wie Laternenwacht arkade_startprobe.yml): das fertige Testprogramm auf einem echten Windows: starten, Ton, nach wenigen Sekunden schliessen, endet es von selbst (spielprobe.ps1).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-7lmwgy"]
+    paths: ["arkade/arkade_mechs/**", "arkade/wirt/**", "src/Lernplattform.Godot/src/Arkade/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_mech_spielprobe.yml"]
+
+env:
+  KENNUNG: arkade_mechs
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    name: arkade (Windows-Testprogramm bauen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        run: bash werkzeuge/godot/holen.sh
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: testprogramm
+          path: /tmp/arkade/${{ env.KENNUNG }}/windows/${{ env.KENNUNG }}/
+          retention-days: 3
+
+  spiel:
+    name: arkade (Windows, fertiges Testprogramm)
+    needs: bauen
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: testprogramm
+          path: testprogramm
+      - name: Tongeraet einrichten (der Rechner hat keines)
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+          $z = "$env:RUNNER_TEMP\kabel"
+          Invoke-WebRequest -UseBasicParsing https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile "$z.zip"
+          Expand-Archive "$z.zip" $z
+          $c = (Get-AuthenticodeSignature "$z\vbaudio_cable64_win7.cat").SignerCertificate
+          $s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPublisher', 'LocalMachine'
+          $s.Open('ReadWrite'); $s.Add($c); $s.Close()
+          Start-Service Audiosrv
+          Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
+          Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-List Name, Status
+      - name: Testprogramm starten und schliessen
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12 --rendering-method mobile'
+          exit $LASTEXITCODE
