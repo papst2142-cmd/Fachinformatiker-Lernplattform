@@ -1,4 +1,4 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2g (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2h (Windows)
 
 Neu gegenüber Testprogramm 2d
 - Beim Start steht sofort ein Ladebild mit dem Namen des Spiels statt eines leeren Fensters. Der allererste Start dauert etwas länger.
