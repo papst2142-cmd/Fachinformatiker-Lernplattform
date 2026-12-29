@@ -123,6 +123,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     /// <summary>So viele Bilder der Halle fehlen noch, bis eine offene Tafel sie anhalten darf (neuer Raum, neue Fenstergroesse).</summary>
     private int _hallenbilder;
+    /// <summary>So viele Bilder haben die Figuren der Wahl schon vor der Halle gezeichnet (Fund F3).</summary>
+    private int _vorschauBilder;
 
     /// <summary>Nur Proben, die allein Tafeln pruefen: die Halle bleibt immer stehen.</summary>
     private bool _ohneHalle;
@@ -133,11 +135,17 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     /// </summary>
     private void HalleZeichnen()
     {
-        var an = !_ohneHalle && (_laeuft || !_tafel.Visible || _hallenbilder > 0);
-        if (_hallenbilder > 0) { _hallenbilder--; }
+        // Fund F3 (AR-29/AR-30): die Figuren der Wahl zuerst, die Halle danach. Godot baut beim allerersten Zeichnen die Grafik-Programme
+        // (Vulkan Software 2 bis 3 s je Bild, gemessen); warteten die Figuren auf drei Bilder der Halle, stand die Tafel so lange mit zwei
+        // schwarzen Kaesten da. Zuerst gezeichnet steht bis zu ihrem ersten Bild noch das Startbild des Wirts, die Kaesten sind nie leer.
+        // Gegenprobe: --wacht-figurwahl-alt laesst die Figuren wie vorher auf die Halle warten.
+        var erst = _vorschau.Count > 0 && _vorschauBilder < 2 && !_ohneHalle && !Hat("--wacht-figurwahl-alt");
+        if (erst) { _vorschauBilder++; }
+        var an = !erst && !_ohneHalle && (_laeuft || !_tafel.Visible || _hallenbilder > 0);
+        if (_hallenbilder > 0 && !erst) { _hallenbilder--; }
         var soll = an ? SubViewport.UpdateMode.WhenVisible : SubViewport.UpdateMode.Disabled;
         if (_fenster.RenderTargetUpdateMode != soll) { _fenster.RenderTargetUpdateMode = soll; }
-        // die Figuren der Wahl erst, wenn die Halle steht: nie beide im selben Bild
+        // Figuren und Halle nie im selben Bild (Aufrufe)
         soll = an ? SubViewport.UpdateMode.Disabled : SubViewport.UpdateMode.Always;
         foreach (var v in _vorschau) { if (!_ohneHalle && v.Bild.RenderTargetUpdateMode != soll) { v.Bild.RenderTargetUpdateMode = soll; } }
     }
@@ -211,6 +219,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private void Figurwahl()
     {
         var groesse = new Vector2I(340, 420);
+        _vorschauBilder = 0;
         (string, Texture2D)[] wahl = [(T("waechter"), Bild(false)), (T("waechterin"), Bild(true))];
         Texture2D Bild(bool frau)
         {
