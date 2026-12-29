@@ -8,7 +8,7 @@ name: eine_engine_mac_diagnose
 on:
   push:
     branches: ["claude/project-thread-j0yibo"]
-    paths: [".github/workflows/eine_engine_mac_diagnose.yml", "werkzeuge/godot/mac_grafik_diagnose.sh"]
+    paths: [".github/workflows/eine_engine_mac_diagnose.yml", "werkzeuge/godot/mac_grafik_diagnose.sh", "werkzeuge/godot/mac_programm.sh"]
   workflow_dispatch:
     inputs:
       starts:
@@ -62,3 +62,42 @@ jobs:
           path: ${{ runner.temp }}/mac_diagnose/
           if-no-files-found: warn
           retention-days: 7
+
+  # Mac-Fix A 1.68.1 (EE-W41 Punkte 1 und 3): Vorprobe vor dem vollen Lauf, dieselben Schritte wie die Mac-Pakete in ci.yml
+  # (pakete_und_update.sh mit LERNPLATTFORM_EIN_PROGRAMM=1: alte App -> ein Programm -> ein Programm, dann baue_release.sh).
+  # Nur Vorprobe, nie Tor; das Merge-Tor bleibt der volle Lauf von ci.yml.
+  pakete:
+    name: Mac-Pakete Vorprobe ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: macos-15-intel, rid: osx-x64}, {os: macos-15, rid: osx-arm64}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Werkzeuge
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Pakete bauen und Update pruefen
+        env:
+          PYTHON: python
+          GITHUB_TOKEN: ${{ github.token }}
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: bash werkzeuge/ci/wachhund.sh 40 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
+      - name: Release-Dateien bauen (ohne Hochladen)
+        env:
+          PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          b=release/arbeit-${{ matrix.rid }}/pub/Lernplattform.app
+          test -x "$b/Contents/MacOS/Lernplattform" && test -f "$b/Contents/Resources/Lernplattform.pck"
+          test ! -e "$b/Contents/MacOS/Avalonia.Base.dll"
+          ls -la release/release-${{ matrix.rid }}/
