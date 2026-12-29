@@ -177,7 +177,7 @@ public sealed partial class DrSpielprobe
 
     /// <summary>
     /// Drueckt „Beenden“ auf der Karte und tut danach nichts mehr: das Programm muss von selbst enden. Ob es das tut, misst der Aufrufer von
-    /// aussen (Gegenprobe: <c>--endbildschirm</c>, dann bleibt es offen). <c>--hand maus|controller|finger</c>, <c>--lage</c> = Name der Lage davor.
+    /// aussen (Gegenprobe: <c>--beenden-alt</c>, dann bleibt es offen). <c>--hand maus|controller|finger</c>, <c>--lage</c> = Name der Lage davor.
     /// </summary>
     private async Task NurBeenden()
     {
