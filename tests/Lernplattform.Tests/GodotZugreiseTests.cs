@@ -106,6 +106,41 @@ public sealed class GodotZugreiseTests
         Assert.Equal(2, Fahrten(ordner.Pfad));
     }
 
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bx Frage 2 = a): die Ortsschilder gehoeren zur Szene. Nach der Zugfahrt (Spielstand neu geoeffnet wie
+    /// Haupt nach dem Umsteigen) verlangt <see cref="KameraSchilder.Satz"/> neue Schilder, und die neuen Schilder sind die der
+    /// Paket-Stadt. Gegenprobe: die alten Schilder (ohne Neuanlage) passen nicht zur neuen Stadt, es fehlen ihre Orte.
+    /// </summary>
+    [Fact]
+    public void Ortsschilder_NachDerZugfahrt_NeuFuerDieNeueStadt()
+    {
+        using var ordner = new TempOrdner();
+        FigurAnlegen(ordner.Pfad);
+        var a = Oeffnen(ordner.Pfad, Von);
+        var satz = new KameraSchilder.Satz();
+        Assert.True(satz.Neu(a.Spiel!));
+        Assert.False(satz.Neu(a.Spiel!));
+        var alt = KameraSchilder.Liste(a.Spiel!).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        Fahren(a, Kennung, Name);
+
+        var dort = Oeffnen(ordner.Pfad, Von);
+        Assert.Equal(Kennung, dort.Spiel!.Stadt.Kennung);
+        Assert.True(satz.Neu(dort.Spiel), "neue Szene ohne Neuanlage der Schilder");
+        Assert.False(satz.Neu(dort.Spiel));
+        var orte = dort.Spiel.Szene.Orte.Select(o => o.Id).ToList();
+        var neuListe = KameraSchilder.Liste(dort.Spiel);
+        var neu = neuListe.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.NotEmpty(orte);
+        Assert.All(orte, o => Assert.Contains(o, neu));
+        // Schilder stehen an den Orten der neuen Stadt (Punkt = Schild des Orts der neuen Szene)
+        Assert.All(dort.Spiel.Szene.Orte, o => Assert.Contains(neuListe, s => s.Id == o.Id && s.Punkt == o.Schild));
+        // Gegenprobe: ohne Neuanlage stuenden Schilder der alten Stadt im Bild, deren Ort es in der neuen Stadt nicht gibt (die
+        // Probe-Stadt hat einen Teil der Orte von Stadt 1 an derselben Stelle, aber z. B. kein "zuhause"; Fund GU-45bs H1 „Amt“)
+        Assert.Contains(alt, id => !neu.Contains(id));
+        Assert.NotEqual(alt, neu);
+        dort.Beenden();
+    }
+
     [Fact]
     public void PaketFehlt_Stadt1MitHinweis_OhneSchritt_OhneWegNurAnsehen()
     {

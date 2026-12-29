@@ -108,4 +108,63 @@ public sealed class GodotFigurSzeneTests
             a.Beenden();
         }
     }
+
+    /// <summary>
+    /// Eine Engine U5 A3 (Plan GU-109: nach dem Lernteil zurueck an denselben Platz): der Spielstand kennt nur den Ort, beim Oeffnen
+    /// steht die Figur am Eingang. Der gemerkte Platz stellt sie draussen und im Innenraum genau zurueck, ohne Ereignis.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PlatzWiederherstellen_NachWiederoeffnen_GleicherPlatz(bool drinnen)
+    {
+        using var o = new TempOrdner();
+        var a = NeueFigur(o.Pfad, null, null);
+        StadtSpiel.FigurPlatz platz;
+        try
+        {
+            if (drinnen)
+            {
+                Assert.True(a.Spiel!.Betreten(), "die Wohnung laesst sich nicht betreten");
+            }
+            for (var i = 0; i < 90; i++)
+            {
+                a.Takt(1f / 60f, 1f, 0.3f, 0f, null);
+            }
+            platz = a.Spiel!.PlatzJetzt();
+            Assert.Equal(drinnen, a.Spiel.ImInnenraum);
+        }
+        finally
+        {
+            a.Beenden();
+        }
+        var ereignisse = EreignisZahl(o.Pfad);
+        var b = SpielAnbindung.Oeffnen(o.Pfad, "PC", Grundlage.Value, () => null, sperre: Vorgaenge.Sperren);
+        try
+        {
+            var s = b.Spiel!;
+            // ohne Zuruecksetzen steht sie woanders (sonst prueft der Test nichts)
+            Assert.NotEqual((platz.X, platz.Z), (s.FigurX, s.FigurZ));
+            Assert.True(s.PlatzWiederherstellen(platz));
+            Assert.Equal(platz, s.PlatzJetzt());
+            Assert.Equal(drinnen, s.ImInnenraum);
+            // Gegenprobe: ein anderer Ort im Spielstand stellt nichts um
+            Assert.False(s.PlatzWiederherstellen(platz with { Ort = "firma_irgendwo", X = 1f }));
+            Assert.Equal(platz, s.PlatzJetzt());
+        }
+        finally
+        {
+            b.Beenden();
+        }
+        // nichts geschrieben: weder Ereignis noch Spielzeit
+        Assert.Equal(ereignisse, EreignisZahl(o.Pfad));
+    }
+
+    private static long EreignisZahl(string ordner)
+    {
+        using var v = new Lernstand(Path.Combine(ordner, Lernstand.DateiName)).Verbindung();
+        using var b = v.CreateCommand();
+        b.CommandText = "SELECT COUNT(*) FROM spiel_ereignisse";
+        return (long)b.ExecuteScalar()!;
+    }
 }

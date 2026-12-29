@@ -75,9 +75,22 @@ public sealed class SchlangenStand
         return null;
     }
 
-    /// <summary>Stand beim Beenden fuer die Zeile <c>GODOTENDE ...</c>: <c>schlange=voll|leer wartet_ms=...</c>.</summary>
-    public string Ende(double jetztMs)
+    /// <summary>Stand beim Beenden fuer die Zeile <c>GODOTENDE ...</c>: <c>schlange=voll|leer wartet_ms=...</c>.
+    /// <paramref name="erledigtMs"/> wie bei <see cref="Bild"/>: die Zeit, zu der der anstehende eigene Auftrag schon lief, sonst null.
+    /// Meldung GU-122 (Lauf 52278882682, Halten-Gegenprobe <c>schlange=voll wartet_ms=62</c> nach <c>SCHLANGE leer</c>, Leeren 7 ms):
+    /// das X kommt zwischen zwei Bildern. Der eigene Auftrag des letzten Bildes ist dann meist laengst gelaufen, sein Ergebnis liest aber
+    /// erst das naechste Bild. Vorher zaehlte hier "jetzt minus angestellt", also die Dauer eines Bildes (im CI-Lauf ueber 50 ms beim
+    /// Vorwaermen), als Wartezeit: die Schlange galt als voll, obwohl sie leer war. Jetzt zaehlt ein gelaufener Auftrag mit seiner echten
+    /// Wartezeit; nur ein noch nicht gelaufener zaehlt bis jetzt.</summary>
+    public string Ende(double jetztMs, double? erledigtMs = null)
     {
+        if (_angestelltMs is { } lief && erledigtMs is { } fertig)
+        {
+            var w = Math.Max(0, fertig - lief);
+            var vollLief = w >= VollAbMs || (_letzteWartezeitMs >= VollAbMs && fertig - _letztesEndeMs <= NachwirkungMs);
+            var wertLief = Math.Max(w, vollLief && w < VollAbMs ? _letzteWartezeitMs : 0);
+            return string.Create(CultureInfo.InvariantCulture, $"schlange={(vollLief ? "voll" : "leer")} wartet_ms={wertLief:F0}");
+        }
         var wartet = _angestelltMs is { } seit ? jetztMs - seit : 0;
         var voll = wartet >= VollAbMs || (_letzteWartezeitMs >= VollAbMs && jetztMs - _letztesEndeMs <= NachwirkungMs);
         var wert = Math.Max(wartet, voll && wartet < VollAbMs ? _letzteWartezeitMs : 0);

@@ -44,7 +44,18 @@ public partial class Haupt
         }
     }
 
-    partial void KarteReiterFuellen(VBoxContainer inhalt, Action schliessen, ref bool gefuellt)
+    /// <summary>Modell der Karte beim letzten Fuellen (der Ring „Du“ liest daraus die Stelle der Figur).</summary>
+    private KarteModell? _karteJetzt;
+
+    /// <summary>Kartenbild des Reiters (fuer das Neuzeichnen des Rings „Du“).</summary>
+    private Control? _karteBild;
+
+    /// <remarks>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): die Teile des Reiters (Hinweis, Bild, Legende, Stadtteile, je Ort ein Eintrag) tragen
+    /// ihren Stand; beim Oeffnen wird nur neu gebaut, was sich geaendert hat. Das Bild der Stadt aendert sich nur mit Stadt, Aufgaben
+    /// und Schrift (Stand = alle Formen ausser dem Ring „Du“ bei einer festen Breite); der Ring wird bei jedem Oeffnen neu gezeichnet.
+    /// </remarks>
+    partial void KarteReiterFuellen(HandySeite seite, Action schliessen, ref bool gefuellt)
     {
         if (_kern?.Spiel is not { } spiel)
         {
@@ -53,6 +64,7 @@ public partial class Haupt
         // Welle Ruckeln 2 wie die App: die Zeiten zu Fuss und mit dem Bus schon beim Oeffnen rechnen
         spiel.BusZeitenVorbereiten();
         var m = new KarteModell(spiel, Questlog.Offen(spiel));
+        _karteJetzt = m;
         var schrift = (float)M.Schrift.Faktor;
         var punkt = TafelMassstab;
         void Hin(string id)
@@ -65,32 +77,41 @@ public partial class Haupt
             schliessen();
             KarteModell.Ausfuehren(spiel, null, id);
         }
+        var teile = new List<HandyTeil>();
+        void Zeichne(M.Control c) => teile.Add(new HandyTeil(HandyStand.Von(c), () => TafelZeichnen(c)));
         Zeichne(new M.TextBlock { Text = KarteModell.Hinweis, Groesse = 12 });
-        // das Bild nimmt die ganze Breite des Reiters (wie HorizontalAlignment Stretch), Hoehe nach der Stadt
-        // A 1.59.1 (P12-866): die Huelle laesst den Finger zur Rolle durch (Vorgabe von Control waere Stop)
-        var huelle = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Pass };
-        var breiteJetzt = -1f;
-        huelle.Resized += () =>
+        // Stand des Bilds aus seinen Eingaben (GU-45cb E1): Szene, Orte mit Aufgabe, Schrift und Massstab
+        teile.Add(new HandyTeil(m.StadtStand(punkt, schrift), () =>
         {
-            var breite = huelle.Size.X / punkt;
-            if (Math.Abs(breite - breiteJetzt) < 0.5f || breite < 10)
+            // das Bild nimmt die ganze Breite des Reiters (wie HorizontalAlignment Stretch), Hoehe nach der Stadt
+            // A 1.59.1 (P12-866): die Huelle laesst den Finger zur Rolle durch (Vorgabe von Control waere Stop)
+            var huelle = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Pass };
+            var breiteJetzt = -1f;
+            huelle.Resized += () =>
             {
-                return;
-            }
-            breiteJetzt = breite;
-            foreach (var alt in huelle.GetChildren())
-            {
-                alt.QueueFree();
-            }
-            var bild = KarteBildErzeugen(m, breite, schrift, punkt, Hin, spiel.WegVorbereiten);
-            huelle.AddChild(bild);
-            huelle.CustomMinimumSize = new Vector2(0, bild.CustomMinimumSize.Y);
-        };
-        inhalt.AddChild(huelle);
-        inhalt.AddChild(KarteLegendeErzeugen(m, schrift, punkt, TafelFarbe("text"), SchriftArt(false)));
-        if (m.Stadtteile is { } teile)
+                var breite = huelle.Size.X / punkt;
+                if (Math.Abs(breite - breiteJetzt) < 0.5f || breite < 10)
+                {
+                    return;
+                }
+                breiteJetzt = breite;
+                foreach (var alt in huelle.GetChildren())
+                {
+                    alt.QueueFree();
+                }
+                var bild = KarteBildErzeugen(m, breite, schrift, punkt, HudFarbe("card_alt"), Hin, spiel.WegVorbereiten, () => _karteJetzt ?? m);
+                _karteBild = bild;
+                huelle.AddChild(bild);
+                huelle.CustomMinimumSize = new Vector2(0, bild.CustomMinimumSize.Y);
+            };
+            return huelle;
+        }));
+        var legende = string.Join("|", m.Legende.Select(l => l.Zeichen + "=" + l.Text));
+        teile.Add(new HandyTeil(string.Create(CultureInfo.InvariantCulture, $"legende {punkt} {schrift} {legende}"),
+            () => KarteLegendeErzeugen(m, schrift, punkt, TafelFarbe("text"), SchriftArt(false))));
+        if (m.Stadtteile is { } stadtteile)
         {
-            Zeichne(new M.TextBlock { Text = teile, Groesse = 12 });
+            Zeichne(new M.TextBlock { Text = stadtteile, Groesse = 12 });
         }
         foreach (var e in m.Eintraege)
         {
@@ -116,16 +137,12 @@ public partial class Haupt
                 bus.Name = e.BusVorlesen;
                 teil.Children.Add(bus);
             }
-            Zeichne(teil);
+            // der Knopf traegt die Kennung des Orts (Name ist der Vorlesetext): in den Stand, damit nie ein Knopf zum falschen Ort bleibt
+            teile.Add(new HandyTeil("ort " + id + " " + HandyStand.Von(teil), () => TafelZeichnen(teil)));
         }
+        seite.Abgleichen(teile);
+        // die Figur kann seit dem letzten Oeffnen woanders stehen: nur den Ring neu zeichnen
+        KarteDuNeu(_karteBild);
         gefuellt = true;
-
-        void Zeichne(M.Control c)
-        {
-            if (TafelZeichnen(c) is { } g)
-            {
-                inhalt.AddChild(g);
-            }
-        }
     }
 }

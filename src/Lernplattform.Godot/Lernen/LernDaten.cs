@@ -80,6 +80,24 @@ internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, do
             inhalte.Quizfragen.Select(q => q.Frage ?? "").ToList());
     }
 
+    /// <summary>
+    /// U1 Schritt 3 (EE-W31): Fragen-Lernen mit dem echten Lernstand ueber den Zustand der App (schreibend wie die Trainer-Seite der
+    /// App: <c>new Uebung(inhalte, Zustand.BuchLesen, Zustand.Schreiber, Reihenfolge)</c>).
+    /// </summary>
+    public static LernDaten AusProgramm(bool festerZufall = false)
+    {
+        var uhr = Stopwatch.StartNew();
+        var inhalte = Programm.Zustand.Inhalte.GetAwaiter().GetResult()
+            ?? throw new InvalidOperationException("Lerninhalte nicht geladen (Fehlerprotokoll)");
+        var gewicht = Programm.Zustand.Gewicht.GetAwaiter().GetResult();
+        var uebung = new Uebung(inhalte, Programm.Zustand.BuchLesen, Programm.Zustand.Schreiber,
+            () => Programm.Zustand.NeuReihenfolge(gewicht, Quellen.Quiz),
+            zufall: festerZufall ? new Lernplattform.Core.Zufall.PythonZufall(1) : null);
+        return new LernDaten(uebung, inhalte.Quizfragen.Count, "Programm", uhr.Elapsed.TotalMilliseconds, Programm.Zustand.Sicht,
+            Programm.Zustand.Aktuell.Pakete.Count,
+            inhalte.Quizfragen.Select(q => q.Frage ?? "").ToList());
+    }
+
     /// <summary>Wie <c>Zustand.EingebauteDatei</c> der App: die fuenf Listen mit FISI-Eintraegen geschnitten, sonst inhalte/.</summary>
     private static byte[]? BisherDatei(string n) => Quelle.Lesen("lernprobe/inhalte/" + n + ".json") ?? Quelle.Lesen("inhalte/" + n + ".json");
 
