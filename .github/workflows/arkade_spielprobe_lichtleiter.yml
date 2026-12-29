@@ -1,7 +1,7 @@
 name: arkade_spielprobe_lichtleiter
 
 # Das fertige Testprogramm von Lichtleiter auf einem echten Windows: zehnmal starten, Ton, nach drei Sekunden schliessen, endet es von selbst
-# (spielprobe.ps1 aus Laternenwacht, unveraendert). Kleiner Lauf, kein voller Lauf. Gemeinsame Grundlage: Neustart 595ca67 (ARK-116), Startbild des Spiels (ARK-112).
+# (spielprobe.ps1 aus Laternenwacht, unveraendert). Kleiner Lauf, kein voller Lauf. Gemeinsame Grundlage: Neustart 72fe566 (ARK-118), Startbild des Spiels (ARK-112).
 on:
   push:
     branches: ["claude/project-thread-fan3o1"]

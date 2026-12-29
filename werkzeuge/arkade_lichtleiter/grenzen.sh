@@ -19,8 +19,8 @@ for m in $abschnitte; do
   for f in $formate; do echo "$m $f"; done
 done | xargs -P "${GLEICHZEITIG:-4}" -L1 sh -c '
   aus=$1 bau=$2 m=$3 format=$4; groesse=${format%%:*}; finger=""; [ "$format" != "$groesse" ] && finger=--touch
-  # 8 s Zugabe: vor der Fahrt baut das Spiel hinter dem Startbild seine Welt in bis zu rund 20 Bildern auf (ARK-112), auch diese Bilder werden gezaehlt
-  name="$m.$groesse$finger"; bilder=$(( ($(wc -l < "$aus/$m.txt") / 60 + 8) * 10 ))
+  # 12 s Zugabe: vor der Fahrt malt das Spiel seine Schilder und baut hinter dem Startbild seine Welt auf (ARK-112); unter voller Last reichten 8 s nicht. Auch diese Bilder werden gezaehlt
+  name="$m.$groesse$finger"; bilder=$(( ($(wc -l < "$aus/$m.txt") / 60 + 12) * 10 ))
   XDG_DATA_HOME="$aus/heim_$name" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 timeout 1800 xvfb-run -a -s "-screen 0 1300x820x24" "$bau/programm/ArkadeWirt" \
     --rendering-method gl_compatibility --resolution "$groesse" --fixed-fps 10 --quit-after "$bilder" -- --kennung arkade_lichtleiter --paket "$bau/paket" \
     --wiedergabe "$aus/$m.txt" --mission "$m" --ab 0 --zaehlen $finger > "$aus/$name.log" 2>&1 || true
