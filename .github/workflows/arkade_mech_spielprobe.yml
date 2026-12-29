@@ -28,6 +28,8 @@ jobs:
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
       - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - name: Lizenzen dazu wie in export.sh (gleiche Dateiliste wie die ZIP fuer Nico)
+        run: Z="/tmp/arkade/$KENNUNG/windows/$KENNUNG"; cp "arkade/$KENNUNG/LIZENZEN.txt" "$Z/"; cp "arkade/$KENNUNG/schrift/OFL.txt" "$Z/Schrift_OFL.txt"
       - name: Pruefsummen aller Dateien (Vergleich mit der ZIP fuer Nico)
         run: cd "/tmp/arkade/$KENNUNG/windows/$KENNUNG" && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/summen.txt; cat /tmp/summen.txt; sha256sum < /tmp/summen.txt
       - uses: actions/upload-artifact@v7
