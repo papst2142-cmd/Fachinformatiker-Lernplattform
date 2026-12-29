@@ -52,7 +52,22 @@ desktop() {
   esac
   # Weisung L-67 M2: in ci.yml liegt der Bau des Jobs pakete schon da (RELEASE_PUB_VON, gleiche Befehlszeile bis auf Version und
   # Stufe als Eigenschaft, bytegleich gemessen); nur bei gleicher Stufe und Version, sonst wie bisher neu bauen
-  if [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
+  local ein_programm=0
+  if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then
+    case "$rid" in
+      win-x64|linux-x64) ein_programm=1 ;;
+      *) echo "Release-Bau $rid: ein Programm gibt es noch nicht fuer den Mac (Spiel.app mit Starter offen), baue wie bisher" ;;
+    esac
+  fi
+  if [ "$ein_programm" = 1 ]; then
+    # Plan EE-28 Punkt 2 (Eine Engine, U6): das Programm ist der Starter ohne Fenster (Lernplattform.exe bzw. Lernplattform,
+    # NativeAOT, src/Lernplattform.Starter) mit dem Godot-Export daneben (Spiel.exe/Spiel + data_Lernplattform.Godot_*), genau
+    # der Aufbau der Velopack-Probe C (werkzeuge/godot/velopack_probe.sh). Keine Avalonia-App mehr im Paket.
+    rm -rf "$pub"
+    dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$rid" -p:DebugType=none -p:StripSymbols=true -o "$pub"
+    case "$rid" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
+    test -f "$pub/$exe" || { echo "FEHLER: Starter $exe fehlt"; exit 1; }
+  elif [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
     echo "Release-Bau $rid: Programm aus dem Pakete-Bau $(wert ANZEIGE) (L-67 M2, kein zweites dotnet publish)"
     rm -rf "$pub"; cp -a "$RELEASE_PUB_VON" "$pub"
   else
@@ -66,14 +81,16 @@ desktop() {
   fi
   # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): der Godot-Teil liegt im selben Paket unter spiel/ (ein Symbol, ein
   # Update); Welle 2 (Weisung GP-58): auch Linux (spiel/Spiel im AppImage) und Mac (spiel/Spiel.app je Prozessor)
-  case "$rid" in
+  [ "$ein_programm" = 1 ] || case "$rid" in
     win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/spiel" ;;
     linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub/spiel" ;;
     osx-arm64|osx-x64) bash "$WURZEL/werkzeuge/godot/export.sh" "$rid" "$pub/spiel" ;;
   esac
   # VE4: Lizenz und volle Lizenztexte liegen neben dem Programm (die Uebersicht ist im Programm eingebettet)
   cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
-  "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ARBEIT/vorab.json"
+  local sammeln=desktop
+  [ "$ein_programm" = 0 ] || sammeln=desktop-programm
+  "${LIZENZEN[@]}" sammeln "$sammeln" "$rid" "$pub" "$ARBEIT/vorab.json"
   "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"
   # Weisung P8-53: Notizen fuer das Update-Fenster (derselbe Abschnitt wie der Release-Text, Schnitt in release.py)
   "$PY" -I "$WURZEL/werkzeuge/release/release.py" notizen "$ARBEIT/notizen.md"
@@ -113,11 +130,87 @@ desktop() {
       inhalt=("$ZIEL/$ID-$NAME-$rid.pkg" "$ZIEL/$ID-$PAKET-$kanal-full.nupkg")
       ;;
   esac
-  "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ZIEL/lizenzen-$rid.json" "${inhalt[@]}"
+  "${LIZENZEN[@]}" sammeln "$sammeln" "$rid" "$pub" "$ZIEL/lizenzen-$rid.json" "${inhalt[@]}"
+}
+
+# Zertifikat und Fingerabdruck pruefen, APK ins Release legen (beide Android-Wege)
+android_pruefen() {
+  local apk=("$1") bt
+  bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+  "$bt/apksigner" verify --print-certs "${apk[0]}" | tr -d '\r' > "$ARBEIT/zertifikat.txt"
+  cat "$ARBEIT/zertifikat.txt"
+  local fp soll
+  # apksigner schreibt je Signaturschema eine Zeile ("Signer #1 certificate ..." oder "V3.0 Signer: certificate ...");
+  # alle muessen denselben Fingerabdruck nennen
+  fp="$(sed -n 's/.*certificate SHA-256 digest: *//p' "$ARBEIT/zertifikat.txt" | tr 'A-F' 'a-f' | sort -u)"
+  if [ -z "$fp" ] || [ "$(printf '%s\n' "$fp" | wc -l)" -ne 1 ]; then
+    echo "FEHLER: nicht genau ein Zertifikat-Fingerabdruck in der APK: $fp"; exit 1
+  fi
+  # sed statt grep: eine Datei nur aus Kommentaren ist kein Fehler (grep gaebe 1, set -e braeche stumm ab)
+  soll="$(sed -e '/^#/d' "$WURZEL/werkzeuge/release/android_fingerabdruck.txt" | tr -d ' \r\n:' | tr 'A-F' 'a-f')"
+  echo "Android: Fingerabdruck des Zertifikats $fp"
+  # T3: im Release nur der bekannte Schluessel
+  if [ "${LERNPLATTFORM_RELEASE_STRENG:-0}" = "1" ]; then
+    if [ -z "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then echo "FEHLER: Release ohne Release-Schluessel"; exit 1; fi
+    if [ -z "$soll" ]; then echo "FEHLER: android_fingerabdruck.txt nennt noch keinen Fingerabdruck"; exit 1; fi
+    if [ "$fp" != "$soll" ]; then echo "FEHLER: Fingerabdruck $fp ungleich android_fingerabdruck.txt"; exit 1; fi
+  elif [ -n "$soll" ] && [ "$fp" = "$soll" ] && [ -z "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
+    echo "FEHLER: Testbau mit dem Release-Fingerabdruck"; exit 1
+  fi
+  "$bt/aapt2" dump badging "${apk[0]}" | head -n 1
+  cp "${apk[0]}" "$ZIEL/$ID-$NAME-android-arm64.apk"
+}
+
+# Plan EE-28 Punkt 2 (Eine Engine, U6): LERNPLATTFORM_EIN_PROGRAMM=1 baut statt der Avalonia-App mit eingebautem Spiel die eine
+# Godot-APK (Preset "Android" als Programm, export.sh mit EXPORT_PROGRAMM=1) und signiert sie mit dem Schluessel der Lernplattform
+# neu (zipalign + apksigner wie einbauen.sh; eigenes Passwort fuer den Schluessel bleibt moeglich). Vorgabe bleibt der alte Weg,
+# bis die Antworten zu EE-28 (Pruefung libminiaudio in ci.yml/release.yml) den Wechsel freigeben.
+android_programm() {
+  local bt ks arb="$ARBEIT/programm" schluessel_pw=()
+  mkdir -p "$arb"
+  EXPORT_PROGRAMM=1 bash "$WURZEL/werkzeuge/godot/export.sh" android "$ARBEIT/godot"
+  bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+  if [ -n "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
+    for v in LERNPLATTFORM_SCHLUESSEL_ALIAS LERNPLATTFORM_SCHLUESSEL_PASSWORT LERNPLATTFORM_SCHLUESSEL_KEY_PASSWORT; do
+      if [ -z "${!v:-}" ]; then echo "FEHLER: $v fehlt (Geheimnis)"; exit 1; fi
+    done
+    ks="$LERNPLATTFORM_SCHLUESSEL_DATEI"
+    export EINBAU_ALIAS="$LERNPLATTFORM_SCHLUESSEL_ALIAS" EINBAU_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_PASSWORT" \
+      EINBAU_KEY_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_KEY_PASSWORT"
+    schluessel_pw=(--key-pass env:EINBAU_KEY_PASSWORT)
+    echo "Android (ein Programm): Release-Schluessel aus Geheimnissen"
+  else
+    # Testschluessel nur fuer diesen Bau (jeder Lauf ein anderer, nie Release)
+    ks="$arb/test.keystore"
+    keytool -genkeypair -keystore "$ks" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 1000 \
+      -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+    export EINBAU_ALIAS=androiddebugkey EINBAU_PASSWORT=android
+    echo "Android (ein Programm): kein Release-Schluessel, Testschluessel (nur Pruefung, nie Release)"
+  fi
+  "$bt/zipalign" -p -f 4 "$ARBEIT/godot/Spiel.apk" "$arb/ausgerichtet.apk"
+  "$bt/apksigner" sign --ks "$ks" --ks-pass env:EINBAU_PASSWORT --ks-key-alias "$EINBAU_ALIAS" \
+    ${schluessel_pw[@]+"${schluessel_pw[@]}"} --out "$arb/programm.apk" "$arb/ausgerichtet.apk"
+  unset EINBAU_PASSWORT EINBAU_KEY_PASSWORT
+  APK_FERTIG="$arb/programm.apk"
 }
 
 android() {
   local projekt="$WURZEL/src/Lernplattform.Android" signatur=() bt apk
+  if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then
+    android_programm; android_pruefen "$APK_FERTIG"
+    # Plan EE-28 Punkt 3: Lizenzliste aus den .NET-Paketen des Godot-Teils (project.assets.json seines Android-Baus) und der
+    # Zuordnung des Godot-Teils in der APK (deps.json unter assets/.godot/mono/publish/arm64/)
+    local assets="" kandidat
+    # Godot.NET.Sdk legt die Zwischenstaende unter .godot/mono/temp/obj ab (sonst obj/); der erste vorhandene gilt
+    for kandidat in "$WURZEL/src/Lernplattform.Godot/.godot/mono/temp/obj/project.assets.json" \
+      "$WURZEL/src/Lernplattform.Godot/obj/project.assets.json"; do
+      if [ -z "$assets" ] && [ -f "$kandidat" ]; then assets="$kandidat"; fi
+    done
+    if [ -z "$assets" ]; then echo "FEHLER: project.assets.json des Godot-Teils fehlt"; exit 1; fi
+    echo "Lizenzen Android (ein Programm): $assets"
+    "${LIZENZEN[@]}" sammeln android-programm "$assets" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
+    return
+  fi
   if [ -n "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
     for v in LERNPLATTFORM_SCHLUESSEL_ALIAS LERNPLATTFORM_SCHLUESSEL_PASSWORT LERNPLATTFORM_SCHLUESSEL_KEY_PASSWORT; do
       if [ -z "${!v:-}" ]; then echo "FEHLER: $v fehlt (Geheimnis)"; exit 1; fi
@@ -151,30 +244,7 @@ android() {
   fi
   bash "$WURZEL/werkzeuge/godot/einbauen.sh" "${apk[0]}" "$ARBEIT/godot/Spiel.apk" arm64-v8a "$ks" "$ARBEIT/mit_godot.apk"
   unset EINBAU_PASSWORT EINBAU_KEY_PASSWORT
-  apk=("$ARBEIT/mit_godot.apk")
-  bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-  "$bt/apksigner" verify --print-certs "${apk[0]}" | tr -d '\r' > "$ARBEIT/zertifikat.txt"
-  cat "$ARBEIT/zertifikat.txt"
-  local fp soll
-  # apksigner schreibt je Signaturschema eine Zeile ("Signer #1 certificate ..." oder "V3.0 Signer: certificate ...");
-  # alle muessen denselben Fingerabdruck nennen
-  fp="$(sed -n 's/.*certificate SHA-256 digest: *//p' "$ARBEIT/zertifikat.txt" | tr 'A-F' 'a-f' | sort -u)"
-  if [ -z "$fp" ] || [ "$(printf '%s\n' "$fp" | wc -l)" -ne 1 ]; then
-    echo "FEHLER: nicht genau ein Zertifikat-Fingerabdruck in der APK: $fp"; exit 1
-  fi
-  # sed statt grep: eine Datei nur aus Kommentaren ist kein Fehler (grep gaebe 1, set -e braeche stumm ab)
-  soll="$(sed -e '/^#/d' "$WURZEL/werkzeuge/release/android_fingerabdruck.txt" | tr -d ' \r\n:' | tr 'A-F' 'a-f')"
-  echo "Android: Fingerabdruck des Zertifikats $fp"
-  # T3: im Release nur der bekannte Schluessel
-  if [ "${LERNPLATTFORM_RELEASE_STRENG:-0}" = "1" ]; then
-    if [ -z "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then echo "FEHLER: Release ohne Release-Schluessel"; exit 1; fi
-    if [ -z "$soll" ]; then echo "FEHLER: android_fingerabdruck.txt nennt noch keinen Fingerabdruck"; exit 1; fi
-    if [ "$fp" != "$soll" ]; then echo "FEHLER: Fingerabdruck $fp ungleich android_fingerabdruck.txt"; exit 1; fi
-  elif [ -n "$soll" ] && [ "$fp" = "$soll" ] && [ -z "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
-    echo "FEHLER: Testbau mit dem Release-Fingerabdruck"; exit 1
-  fi
-  "$bt/aapt2" dump badging "${apk[0]}" | head -n 1
-  cp "${apk[0]}" "$ZIEL/$ID-$NAME-android-arm64.apk"
+  android_pruefen "$ARBEIT/mit_godot.apk"
   "${LIZENZEN[@]}" sammeln android "$projekt/obj/project.assets.json" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
   # spaetere Baue im selben Job (ci.yml: Emulator-Probe Update) ohne Zwischenstaende des Baus mit Godot-Bibliothek
   rm -rf "$projekt/obj" "$projekt/bin"

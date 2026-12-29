@@ -4,6 +4,8 @@
 # baue_release.sh, dadurch bleiben beide Ablaeufe fast unveraendert).
 #   export.sh windows <zielordner>   -> <zielordner>/Spiel.exe und data_Lernplattform.Godot_windows_x86_64/ (Windows-Runner)
 #   export.sh android <zielordner>   -> <zielordner>/Spiel.apk (Spender fuer einbauen.sh) und godot-lib.template_release.aar
+#     mit EXPORT_PROGRAMM=1 (Plan EE-28 Punkt 2) ist Spiel.apk das eine Programm (preset_programm.py: echte Kennung, Version aus
+#     Directory.Build.props, Symbol in der App-Liste); baue_release.sh signiert es danach mit dem Schluessel der Lernplattform neu
 #   export.sh linux <zielordner>     -> <zielordner>/Spiel und data_Lernplattform.Godot_linuxbsd_x86_64/ (Welle 2, GP-58)
 #   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): seit Godot 4.8 (A 1.66.2, Weisung
 #     GU-37 Frage 1a) exportiert Godot je Prozessor selbst (Vorlage "macOS arm64" bzw. "macOS x86_64",
@@ -150,6 +152,16 @@ case "$WAS" in
     grep -aE "ERROR|WARNING" "$log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
+    # EE-W29 Punkt 1 (Nico 26.12.: "zwei Dateien"): das Spiel liefert unter Windows Spiel.exe und Spiel.pck getrennt aus
+    # (embed_pck=false; erster Start schneller). Der Export muss dann Spiel.pck neben Spiel.exe legen; die Erststart-Probe
+    # baut als Gegenprobe denselben Export eingebettet (dann darf keine Spiel.pck dort liegen).
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then
+      if awk '/^\[preset\.0\.options\]$/{p=1;next} /^\[/{p=0} p' export_presets.cfg | grep -qx "binary_format/embed_pck=false"; then
+        test -s "$ZIEL/$NAME.pck" || { echo "FEHLER: $NAME.pck fehlt (embed_pck=false)"; exit 1; }
+      else
+        test ! -e "$ZIEL/$NAME.pck" || { echo "FEHLER: $NAME.pck liegt da, obwohl das Paket eingebettet ist"; exit 1; }
+      fi
+    fi
     # GU-11 Punkt 2: eigene Lieder MP3/FLAC brauchen miniaudio (SoundFlow) im .NET-Teil des Spiels
     if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/miniaudio.dll" || { echo "FEHLER: miniaudio.dll (SoundFlow) fehlt im Spiel"; exit 1; }; fi
     if [ "$PROJEKT" = Lernplattform.Godot ]; then rm -rf "$ZIEL/arkade"; cp -r "$ARKADE" "$ZIEL/arkade"; fi
@@ -165,12 +177,34 @@ case "$WAS" in
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
       "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.8.tres"
     rm -rf android
-    timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then
+      # U6 (EE-W33 Frage 1 = a): Update der einen APK ueber das Plugin LernUpdate (android_plugin/, Godot-Android-Plugin v2).
+      # Zwei Schritte: 1. Bau-Vorlage einrichten wie --install-android-build-template (ExportTemplateManager::
+      # install_android_template_from_file: android/.build_version = templates/version.txt, android/build/.gdignore,
+      # android_source.zip nach android/build), 2. plugin_einbauen.sh, dann Export ohne Neueinrichtung (use_gradle_build=true).
+      mkdir -p android/build
+      cp "$VORLAGEN_ORT/version.txt" android/.build_version
+      : > android/build/.gdignore
+      unzip -q -o "$VORLAGEN_ORT/android_source.zip" -d android/build
+      bash "$WURZEL/werkzeuge/godot/plugin_einbauen.sh" .
+      # Plan EE-28 Punkt 2: EXPORT_PROGRAMM=1 (baue_release.sh android) exportiert das eine Programm: Kennung, Versionscode/-name
+      # und Symbol aus preset_programm.py, nur fuer diesen Export (export_presets.cfg danach wieder wie eingecheckt)
+      if [ "${EXPORT_PROGRAMM:-0}" = 1 ]; then
+        cp export_presets.cfg "$LAGER/export_presets.cfg.eingecheckt"
+        trap 'cp "$LAGER/export_presets.cfg.eingecheckt" "$WURZEL/src/$PROJEKT/export_presets.cfg"' EXIT
+        python3 -I "$WURZEL/werkzeuge/godot/preset_programm.py" export_presets.cfg "$WURZEL/Directory.Build.props" "$preset"
+      fi
+      timeout 2400 "$GODOT" --headless --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+      if [ "${EXPORT_PROGRAMM:-0}" = 1 ]; then cp "$LAGER/export_presets.cfg.eingecheckt" export_presets.cfg; trap - EXIT; fi
+    else
+      timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
+    fi
     # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
     bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_android.log"
     test -f "$ZIEL/$apkname" || { echo "FEHLER: $apkname fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
     if [ "$PROJEKT" = Lernplattform.Godot ]; then
       for k in "$ARKADE"/*/; do k=$(basename "$k"); unzip -l "$ZIEL/$apkname" | grep -q "arkade_apk/$k/spiel.pck" || { echo "FEHLER: Arkade-Paket $k fehlt in $apkname"; exit 1; }; done
+      bash "$WURZEL/werkzeuge/godot/plugin_pruefen.sh" "$ZIEL/$apkname"
     fi
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"
@@ -212,4 +246,4 @@ case "$WAS" in
     fi
     ;;
 esac
-echo "Export $WAS: $((SECONDS - s)) s"; du -sh "$ZIEL"/* | head -5
+echo "Export $WAS: $((SECONDS - s)) s"; du -sh "$ZIEL"/* | sed -n 1,5p   # sed liest alles: head braeche du mit SIGPIPE ab (pipefail, Rueckgabe 141), sobald ZIEL mehr als 5 Eintraege hat

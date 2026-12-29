@@ -217,7 +217,7 @@ public sealed class FigurBau
     // Gegenrichtung der Randkanten, also gleiche Aussenseite); Ecken, Gewichte und UV bleiben, nur Dreiecke kommen dazu.
     private void LoecherSchliessen(List<MeshInstance3D> outfit, Mesh haut, string kleidung)
     {
-        var hp = Enumerable.Range(0, haut.GetSurfaceCount()).SelectMany(k => (Vector3[])haut.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]).ToArray();
+        var hp = Enumerable.Range(0, haut.GetSurfaceCount()).SelectMany(k => haut.SurfaceGetArrays(k).Hole<Vector3[]>(Mesh.ArrayType.Vertex)).ToArray();
         foreach (var m in outfit)
         {
             var neu = new ArrayMesh();
@@ -225,8 +225,8 @@ public sealed class FigurBau
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var idx = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var idx = (ar.Hole<int[]>(Mesh.ArrayType.Index)).ToList();
                 foreach (var l in FigurNetz.Loecher(p, [.. idx], hp))
                 {
                     for (var i = 1; i + 1 < l.Length; i++) { idx.Add(l[0]); idx.Add(l[i]); idx.Add(l[i + 1]); }
@@ -234,9 +234,9 @@ public sealed class FigurBau
                     Melde(string.Create(CultureInfo.InvariantCulture, $"  loch geschlossen {kleidung} {m.Name}: ecken {l.Length} mitte ({mitte.X:0.000},{mitte.Y:0.000},{mitte.Z:0.000})"));
                     zu++;
                 }
-                ar[(int)Mesh.ArrayType.Index] = idx.ToArray();
-                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                ar.Eintragen(Mesh.ArrayType.Index, idx.ToArray());
+                var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
             if (zu > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
@@ -308,7 +308,7 @@ public sealed class FigurBau
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                 rand.AddRange(p.Select(q => m.Transform * q));
             }
         }
@@ -322,8 +322,8 @@ public sealed class FigurBau
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var (sch, w) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var (sch, w) = FigurSaum.Schleifen(p, ar.Hole<int[]>(Mesh.ArrayType.Index));
                 var ziel = new Dictionary<int, Vector3>();
                 foreach (var q in sch.Where(x => x.Average(v => (m.Transform * p[v]).Y) < KnoechelHoehe).SelectMany(x => x))
                 {
@@ -341,9 +341,9 @@ public sealed class FigurBau
                 {
                     if (ziel.TryGetValue(w[i], out var z)) { p[i] = z; bewegt++; }
                 }
-                ar[(int)Mesh.ArrayType.Vertex] = p;
-                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                ar.Eintragen(Mesh.ArrayType.Vertex, p);
+                var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
             Melde(string.Create(CultureInfo.InvariantCulture, $"  hose bis schuh {kleidung} {m.Name}: ecken {bewegt}, hoechstens {weit * 100:0.0} cm tiefer"));
@@ -367,8 +367,8 @@ public sealed class FigurBau
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
                 var (schleifen, _) = FigurSaum.Schleifen(p, idx);
                 var neuLage = new Dictionary<int, Vector3>();
                 foreach (var schleife in schleifen)
@@ -382,14 +382,14 @@ public sealed class FigurBau
                     var (su, n) = lageVor.GetValueOrDefault(key);
                     lageVor[key] = (su + q, n + 1);
                 }
-                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
                 stJe[k] = st;
-                if (ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil) { continue; }
+                if (ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil) { continue; }
                 // Fund der vollen Figurpruefung 14.12.: in Bewegung kamen die Zacken wieder, weil die Ecken der Zickzack-Kante abwechselnd
                 // den Knochen-Gewichten zweier Ringe folgen. Gewichte jeder Saum-Ecke = Mittel (1/4, 1/2, 1/4) mit ihren Nachbarn im Saum,
                 // nur an Ecken, die das Glaetten bewegt hat (Fund Hilfs-Thread: an jeder Saum-Ecke riss das Buendchen in der Haltung auf).
-                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+                var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
                 foreach (var schleife in schleifen)
                 {
                     var n = schleife.Count;
@@ -416,11 +416,11 @@ public sealed class FigurBau
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                 var st = stJe[k];
-                var mitGewicht = ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil;
-                var bo = mitGewicht ? (int[])ar[(int)Mesh.ArrayType.Bones] : [];
-                var we = mitGewicht ? (float[])ar[(int)Mesh.ArrayType.Weights] : [];
+                var mitGewicht = ar.Art(Mesh.ArrayType.Bones) != Variant.Type.Nil;
+                var bo = mitGewicht ? ar.Hole<int[]>(Mesh.ArrayType.Bones) : [];
+                var we = mitGewicht ? ar.Hole<float[]>(Mesh.ArrayType.Weights) : [];
                 for (var i = 0; i < p.Length; i++)
                 {
                     var key = Schluessel(p[i]);
@@ -441,9 +441,9 @@ public sealed class FigurBau
                         if (q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
                     }
                 }
-                ar[(int)Mesh.ArrayType.Vertex] = p;
-                if (mitGewicht) { ar[(int)Mesh.ArrayType.Bones] = bo; ar[(int)Mesh.ArrayType.Weights] = we; }
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                ar.Eintragen(Mesh.ArrayType.Vertex, p);
+                if (mitGewicht) { ar.Eintragen(Mesh.ArrayType.Bones, bo); ar.Eintragen(Mesh.ArrayType.Weights, we); }
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
             Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}");
@@ -549,8 +549,8 @@ public sealed class FigurBau
                 var mn = m.GetActiveMaterial(k)?.ResourceName ?? "";
                 if (IstInnen(mn) || IstRadler(mn)) { continue; }
                 var ar = m.Mesh.SurfaceGetArrays(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
                 for (var i = 0; i + 2 < idx.Length; i += 3)
                 {
                     var (a, b, c) = (p[idx[i]], p[idx[i + 1]], p[idx[i + 2]]);
@@ -593,8 +593,8 @@ public sealed class FigurBau
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
                 var mat = m.GetActiveMaterial(k);
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
                 if (IstRadler(mat?.ResourceName ?? ""))
                 {
                     // A 1.64.0 (Weisung P12-925 K2: "rechts am Oberschenkel schaut ein schwarzes Stueck der Radlerhose unter dem Saum vor,
@@ -620,7 +620,7 @@ public sealed class FigurBau
                         if (!(gut[idx[i]] && gut[idx[i + 1]] && gut[idx[i + 2]])) { weg++; continue; }
                         behalten.AddRange([idx[i], idx[i + 1], idx[i + 2]]);
                     }
-                    ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
+                    ar.Eintragen(Mesh.ArrayType.Index, behalten.ToArray());
                 }
                 else if (IstInnen(mat?.ResourceName ?? ""))
                 {
@@ -664,7 +664,7 @@ public sealed class FigurBau
                         {
                             if (schub.TryGetValue(Lage(p[v]), out var s)) { p[v] += s; geschoben++; }
                         }
-                        ar[(int)Mesh.ArrayType.Vertex] = p;
+                        ar.Eintragen(Mesh.ArrayType.Vertex, p);
                         if (schub.Count > 0)
                         {
                             nach.Clear();
@@ -759,10 +759,10 @@ public sealed class FigurBau
                         }
                     }
                     inselWeg += iw;
-                    ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
+                    ar.Eintragen(Mesh.ArrayType.Index, behalten.ToArray());
                 }
-                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                var st = ar.Art(Mesh.ArrayType.Bones) == Variant.Type.Nil ? 4 : (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / p.Length;
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, mat);
             }
             if (alle > 0)
@@ -806,7 +806,7 @@ public sealed class FigurBau
             kf = new FigurFaecher(sk, kopfKn, hl, FigurFaecher.MitteVon(sk, kopfKn, hl));
         }
         var behalte = new HashSet<string> { "Head", "neck_01" };
-        var oPunkte = outfit.SelectMany(o => Enumerable.Range(0, o.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])o.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+        var oPunkte = outfit.SelectMany(o => Enumerable.Range(0, o.Mesh.GetSurfaceCount()).SelectMany(k => o.Mesh.SurfaceGetArrays(k).Hole<Vector3[]>(Mesh.ArrayType.Vertex))).ToArray();
         var gitter = new Dictionary<(int, int, int), List<Vector3>>();
         foreach (var q in oPunkte)
         {
@@ -934,9 +934,9 @@ public sealed class FigurBau
             }
             if (sichtbar.Contains("unterarm"))
             {
-                var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                var vv = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+                var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
                 var bindVon = new Dictionary<int, int>();
                 for (var b = h.Knochen.Length - 1; b >= 0; b--) { bindVon[h.Knochen[b]] = b; }
                 foreach (var v in li.Distinct())
@@ -991,12 +991,12 @@ public sealed class FigurBau
                     vv[v] = e.A + (e.D * t) + (rad * ((f * rz) + ((1f - f) * r)) / r);
                     gezogen++;
                 }
-                ar[(int)Mesh.ArrayType.Vertex] = vv;
-                ar[(int)Mesh.ArrayType.Bones] = bo;
-                ar[(int)Mesh.ArrayType.Weights] = we;
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
+                ar.Eintragen(Mesh.ArrayType.Bones, bo);
+                ar.Eintragen(Mesh.ArrayType.Weights, we);
             }
             FigurNetz.Kompakt(ar, li.ToArray());
-            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, h.St));
+            NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
             neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
         }
         GD.Print($"FIGURBAU   haut unter aermel nach innen gezogen: {gezogen}, gewichte vom aermel: {gewichte}");
@@ -1076,7 +1076,7 @@ public sealed class FigurBau
                 var g = FigurNetz.Gehaeutet(sk, h);
                 var t = new Transform3D[h.Knochen.Length];
                 for (var i = 0; i < t.Length; i++) { t[i] = sk.GetBoneGlobalPose(h.Knochen[i]) * h.Bind[i]; }
-                var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var vv = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                 var weg = new bool[vv.Length];
                 foreach (var v in h.Punkte)
                 {
@@ -1135,11 +1135,11 @@ public sealed class FigurBau
                 {
                     if (!weg[h.Idx[i]] && !weg[h.Idx[i + 1]] && !weg[h.Idx[i + 2]]) { li.Add(h.Idx[i]); li.Add(h.Idx[i + 1]); li.Add(h.Idx[i + 2]); }
                 }
-                ar[(int)Mesh.ArrayType.Vertex] = vv;
-                ar[(int)Mesh.ArrayType.Bones] = h.Bo;
-                ar[(int)Mesh.ArrayType.Weights] = h.We;
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
+                ar.Eintragen(Mesh.ArrayType.Bones, h.Bo);
+                ar.Eintragen(Mesh.ArrayType.Weights, h.We);
                 FigurNetz.Kompakt(ar, li.ToArray());
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, h.St));
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
             m.Mesh = neu;
@@ -1221,7 +1221,7 @@ public sealed class FigurBau
                     var g = FigurNetz.Gehaeutet(sk, h);
                     var t = new Transform3D[h.Knochen.Length];
                     for (var i = 0; i < t.Length; i++) { t[i] = sk.GetBoneGlobalPose(h.Knochen[i]) * h.Bind[i]; }
-                    var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                    var vv = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                     var raus = new bool[vv.Length];
                     foreach (var v in h.Punkte)
                     {
@@ -1241,9 +1241,9 @@ public sealed class FigurBau
                     {
                         if (!raus[h.Idx[i]] && !raus[h.Idx[i + 1]] && !raus[h.Idx[i + 2]]) { li.Add(h.Idx[i]); li.Add(h.Idx[i + 1]); li.Add(h.Idx[i + 2]); }
                     }
-                    ar[(int)Mesh.ArrayType.Vertex] = vv;
+                    ar.Eintragen(Mesh.ArrayType.Vertex, vv);
                     FigurNetz.Kompakt(ar, li.ToArray());
-                    neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, h.St));
+                    NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
                     neu.SurfaceSetMaterial(k, m.Mesh.SurfaceGetMaterial(k));
                 }
                 if (rest > 0) { m.Mesh = neu; }
@@ -1486,7 +1486,7 @@ public sealed class FigurBau
             {
                 var h = rh[k];
                 var g = FigurNetz.Gehaeutet(sk, h);
-                var uv = (Vector2[])me.SurfaceGetArrays(k)[(int)Mesh.ArrayType.TexUV];
+                var uv = me.SurfaceGetArrays(k).Hole<Vector2[]>(Mesh.ArrayType.TexUV);
                 foreach (var v in h.Punkte)
                 {
                     var f = FigurFaecher.FachLokal((fa.Inv * g[v]) - fa.Mitte, out var r);
@@ -1674,7 +1674,7 @@ public sealed class FigurBau
         {
             var hs = FigurNetz.HautVon(sk, m, null);
             var vorlage = m.Mesh.SurfaceGetArrays(0);
-            var st = ((int[])vorlage[(int)Mesh.ArrayType.Bones]).Length / ((Vector3[])vorlage[(int)Mesh.ArrayType.Vertex]).Length;
+            var st = (vorlage.Hole<int[]>(Mesh.ArrayType.Bones)).Length / (vorlage.Hole<Vector3[]>(Mesh.ArrayType.Vertex)).Length;
             var bi = Array.IndexOf(hs[0].Knochen, kopf);
             if (bi < 0) { throw new InvalidOperationException($"Haarkappe {frisur}: Kopfknochen fehlt im Haar"); }
             var zuNetz = (sk.GetBoneGlobalPose(kopf) * hs[0].Bind[bi]).AffineInverse();
@@ -1780,24 +1780,24 @@ public sealed class FigurBau
             idx = [.. Enumerable.Range(0, pos.Length)];
             var ar = new Godot.Collections.Array();
             ar.Resize((int)Mesh.ArrayType.Max);
-            ar[(int)Mesh.ArrayType.Vertex] = pos;
-            ar[(int)Mesh.ArrayType.Normal] = nor;
-            ar[(int)Mesh.ArrayType.Tangent] = tan;
-            ar[(int)Mesh.ArrayType.TexUV] = uvs;
+            ar.Eintragen(Mesh.ArrayType.Vertex, pos);
+            ar.Eintragen(Mesh.ArrayType.Normal, nor);
+            ar.Eintragen(Mesh.ArrayType.Tangent, tan);
+            ar.Eintragen(Mesh.ArrayType.TexUV, uvs);
             var bo = new int[pos.Length * st];
             var we = new float[pos.Length * st];
             for (var i = 0; i < pos.Length; i++) { bo[i * st] = bi; we[i * st] = 1f; }
-            ar[(int)Mesh.ArrayType.Bones] = bo;
-            ar[(int)Mesh.ArrayType.Weights] = we;
-            ar[(int)Mesh.ArrayType.Index] = idx.ToArray();
+            ar.Eintragen(Mesh.ArrayType.Bones, bo);
+            ar.Eintragen(Mesh.ArrayType.Weights, we);
+            ar.Eintragen(Mesh.ArrayType.Index, idx.ToArray());
             var neu = new ArrayMesh();
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, m.Mesh.SurfaceGetArrays(k), null, null, FigurNetz.Format(m.Mesh, k, st));
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, m.Mesh.SurfaceGetArrays(k), FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.Mesh.SurfaceGetMaterial(k));
             }
             var fmt = st == 8 ? Mesh.ArrayFormat.FlagUse8BoneWeights : 0;
-            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+            NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, fmt);
             neu.SurfaceSetMaterial(m.Mesh.GetSurfaceCount(), m.Mesh.SurfaceGetMaterial(0));
             m.Mesh = neu;
             Melde($"  haarkappe {frisur} {m.Name}: dreiecke {idx.Count / 3}, ecken {pos.Length}, ueber-haar {dreiTreffer}");
@@ -1874,7 +1874,7 @@ public sealed class FigurBau
             {
                 var ar = haut.SurfaceGetArrays(k);
                 var h = hs[k];
-                var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var vv = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                 foreach (var v in h.Punkte)
                 {
                     var u = ueber[k][v];
@@ -1886,8 +1886,8 @@ public sealed class FigurBau
                     vv[v] += d;
                     gezogen++;
                 }
-                ar[(int)Mesh.ArrayType.Vertex] = vv;
-                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(haut, k, h.St));
+                ar.Eintragen(Mesh.ArrayType.Vertex, vv);
+                NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(haut, k, h.St));
                 neu.SurfaceSetMaterial(k, haut.SurfaceGetMaterial(k));
             }
             haut = neu;
@@ -1906,16 +1906,17 @@ public sealed class FigurBau
         var im = new ImporterMesh();
         for (var k = 0; k < m.GetSurfaceCount(); k++)
         {
-            im.AddSurface(Mesh.PrimitiveType.Triangles, m.SurfaceGetArrays(k), null, null, m.SurfaceGetMaterial(k), "", (ulong)FigurNetz.Format(m, k, ((int[])m.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Bones]).Length / Math.Max(1, ((Vector3[])m.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]).Length)));
+            var ar = m.SurfaceGetArrays(k);
+            NetzFelder.Flaeche(im, Mesh.PrimitiveType.Triangles, ar, m.SurfaceGetMaterial(k), "", (ulong)FigurNetz.Format(m, k, ar.Hole<int[]>(Mesh.ArrayType.Bones).Length / Math.Max(1, ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex).Length)));
         }
         im.GenerateLods(25f, 60f, []);
         var neu = new ArrayMesh();
         for (var k = 0; k < m.GetSurfaceCount(); k++)
         {
             var ar = m.SurfaceGetArrays(k);
-            var voll = ((int[])ar[(int)Mesh.ArrayType.Index]).Length;
+            var voll = (ar.Hole<int[]>(Mesh.ArrayType.Index)).Length;
             var ziel = voll * anteil;
-            var best = (int[])ar[(int)Mesh.ArrayType.Index];
+            var best = ar.Hole<int[]>(Mesh.ArrayType.Index);
             for (var l = 0; l < im.GetSurfaceLodCount(k); l++)
             {
                 var idx = im.GetSurfaceLodIndices(k, l);
@@ -1927,7 +1928,7 @@ public sealed class FigurBau
                 // liegt die Halshaut darin, die Fernfassung der Haut hat dort aber keine Ecke mehr): in der Fernfassung der
                 // Kleidung wird jede kleine Randschleife (FigurNetz.LochEcken/LochGroesse) gefuellt wie in LoecherSchliessen;
                 // aus der Ferne ist ein Stueck Stoff von wenigen cm nicht zu sehen, ein Durchblick schon
-                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
                 var liste = best.ToList();
                 foreach (var s in FigurNetz.Loecher(p, best))
                 {
@@ -1936,8 +1937,8 @@ public sealed class FigurBau
                 best = [.. liste];
             }
             FigurNetz.Kompakt(ar, best);
-            var st = ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
-            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m, k, st));
+            var st = (ar.Hole<int[]>(Mesh.ArrayType.Bones)).Length / (ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex)).Length;
+            NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m, k, st));
             neu.SurfaceSetMaterial(k, m.SurfaceGetMaterial(k));
         }
         return neu;

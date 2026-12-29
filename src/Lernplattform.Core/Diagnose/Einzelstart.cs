@@ -27,6 +27,9 @@ public static class Einzelstart
     public const string Praefix = "vordergrund-";
     public const string AntwortDa = "da";
     public const string AntwortEndet = "endet";
+    /// <summary>EE-W28 Punkt 4 (Probe C, Lauf 51957588821): kein "endet", weil das laufende Programm zwischen zwei Abfragen
+    /// (alle 400 ms) endete; die Sperre wurde waehrend der Antwortzeit frei und der zweite Start nahm sie sofort.</summary>
+    public const string AntwortFreiGeworden = "frei_geworden";
 
     public const double AntwortSekunden = 3;
     public const double SperrSekunden = 25;    // 12 s Abgleich beim Beenden + 8 s Notausgang + Reserve
@@ -56,6 +59,10 @@ public static class Einzelstart
 
     /// <summary>Haelt dieser Prozess die Sperre?</summary>
     public static bool Gesperrt => _sperre is not null;
+
+    /// <summary>Nur zum Ablesen (Velopack-Probe 2c/2d): welche Antwort ein zweiter Start im letzten <see cref="Beanspruchen"/>
+    /// bekam ("da", "endet" oder "keine"); null, wenn die Sperre frei war. Aendert keinen Ablauf.</summary>
+    public static string? LetzteAntwort { get; private set; }
 
     /// <summary>Sperrt ohne zu warten. Belegt = ein anderer Prozess haelt sie; jeder andere Fehler: Sperre unbekannt.</summary>
     private static FileStream Versuchen(string ordner)
@@ -161,7 +168,8 @@ public static class Einzelstart
         }
     }
 
-    private static string? AntwortWarten(string ordner, string token, double sekunden)
+    /// <summary>_wait_answer: bis sekunden lang auf die Antwort warten; nach jeder fehlenden Antwort auch die Sperre versuchen (Antwort hat Vorrang).</summary>
+    private static (string? Antwort, FileStream? Sperre) AntwortOderFreieSperre(string ordner, string token, double sekunden)
     {
         var pfad = AntwortPfad(ordner, token);
         var ende = Stopwatch.GetTimestamp() + (long)(sekunden * Stopwatch.Frequency);
@@ -169,11 +177,18 @@ public static class Einzelstart
         {
             if (AntwortLesen(pfad) is { } text)
             {
-                return text;
+                return (text, null);
+            }
+            try
+            {
+                return (null, Versuchen(ordner));
+            }
+            catch (Belegt)
+            {
             }
             Thread.Sleep(TimeSpan.FromSeconds(SchrittSekunden));
         }
-        return null;
+        return (null, null);
     }
 
     private static string? AntwortLesen(string pfad)
@@ -338,8 +353,13 @@ public static class Einzelstart
     /// <summary>
     /// claim: beim Start vor allem anderen. true = normal starten, false = ein laufendes Programm wurde
     /// nach vorn geholt, still beenden.
+    /// <paramref name="nachDaSofortEnden"/> (Eine Engine, Weisung EE-W27 Frage 1 = b, nur der Starter des neuen Wegs): nach "da"
+    /// sofort still beenden, ohne das Sicherheitsnetz von <paramref name="antwortSekunden"/>; dort antwortet das Godot-Programm
+    /// beim Schliessen immer "endet", der Fall "endet gerade doch" braucht das Netz nicht. Ohne Antwort greift das Netz weiter.
+    /// Die heutige App ruft ohne den Schalter auf und bleibt unveraendert (EE-W23).
     /// </summary>
-    public static bool Beanspruchen(string? ordner = null, double? antwortSekunden = null, double? sperrSekunden = null, string version = "")
+    public static bool Beanspruchen(string? ordner = null, double? antwortSekunden = null, double? sperrSekunden = null, string version = "",
+        bool nachDaSofortEnden = false)
     {
         lock (Sperre)
         {
@@ -361,7 +381,7 @@ public static class Einzelstart
             }
             catch (Belegt)
             {
-                var ergebnis = ZweiterStart(ordner, antwort, sperre);
+                var ergebnis = ZweiterStart(ordner, antwort, sperre, nachDaSofortEnden);
                 if (ergebnis.Beenden)
                 {
                     return false;
@@ -388,14 +408,24 @@ public static class Einzelstart
     }
 
     /// <summary>_second_start: die Sperre ist belegt. Ergebnis: beenden, die Sperre oder null (ohne Sperre starten).</summary>
-    private static (bool Beenden, FileStream? Sperre) ZweiterStart(string ordner, double antwortSekunden, double sperrSekunden)
+    private static (bool Beenden, FileStream? Sperre) ZweiterStart(string ordner, double antwortSekunden, double sperrSekunden,
+        bool nachDaSofortEnden)
     {
         var token = Environment.ProcessId.ToString(CultureInfo.InvariantCulture) + "-"
             + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
         var signal = Path.Combine(ordner, Praefix + token + SignalEndung);
         VordergrundErlauben();
         File.WriteAllBytes(signal, []);
-        var antwort = AntwortWarten(ordner, token, antwortSekunden);
+        // EE-W28 Punkt 4: endet das laufende Programm, bevor es das Signal sieht (Abfrage alle 400 ms), kommt nie eine Antwort;
+        // darum waehrend der Antwortzeit auch die Sperre versuchen und sie gleich nehmen, wenn sie frei wird (vorher 3 s gewartet)
+        var (antwort, frueh) = AntwortOderFreieSperre(ordner, token, antwortSekunden);
+        if (frueh is not null)
+        {
+            Entfernen(signal);
+            LetzteAntwort = AntwortFreiGeworden;
+            return (false, frueh);
+        }
+        LetzteAntwort = antwort ?? "keine";
         if (antwort is null)
         {
             // E2: Signal liegen lassen und bis sperrSekunden auf Sperre und spaete Antwort achten
@@ -407,6 +437,11 @@ public static class Einzelstart
             }
             if (spaet == AntwortDa)
             {
+                LetzteAntwort = spaet;
+                if (nachDaSofortEnden)
+                {
+                    return (true, null);
+                }
                 var frei = SperreWarten(ordner, antwortSekunden);
                 return frei is not null ? (false, frei) : (true, null);
             }
@@ -416,10 +451,15 @@ public static class Einzelstart
                 return (false, null);
             }
             antwort = spaet;   // spaete Antwort "endet": nur noch auf die Sperre warten
+            LetzteAntwort = spaet;
         }
         Entfernen(signal);
         if (antwort == AntwortDa)
         {
+            if (nachDaSofortEnden)
+            {
+                return (true, null);
+            }
             // Sicherheitsnetz: endet das laufende Programm gerade doch (Update), ist die Sperre gleich frei
             var frei = SperreWarten(ordner, antwortSekunden);
             return frei is not null ? (false, frei) : (true, null);
