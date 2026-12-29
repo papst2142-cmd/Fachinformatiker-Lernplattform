@@ -1,4 +1,4 @@
-﻿Laternenwacht - Testprogramm 11 für Windows
+﻿Laternenwacht - Testprogramm 12 für Windows
 ==========================================
 
 Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
@@ -80,12 +80,17 @@ Neu gegenüber Nummer 8
   Rechenarbeit, damit es auf dem Tablet flüssig läuft.
 - Bei der Wahl am Anfang stehen Wächter und Wächterin sofort im Bild. Vorher blieben
   die beiden Kästen beim ersten Start einige Sekunden schwarz.
+- Beim ersten Start bleibt „Laternenwacht“ wird geladen stehen, bis die Wahl und die
+  Halle dahinter fertig gezeichnet sind. Vorher war der Hintergrund hinter der Wahl
+  noch kurz schwarz.
 
 Bitte einmal ausprobieren
 - Das Spiel etwa zehnmal starten und nach ein paar Sekunden wieder schließen. Jedes
   Mal muss Ton da sein. Fehlt er einmal, reicht der Ordner "protokoll" als Beleg.
   Fehlt der Ton, misst "Spiel starten.bat" danach von selbst nach, wie Windows den
-  Ton anbietet, und schreibt alle Zahlen mit in den Ordner "protokoll". Dabei wird
-  nichts an Windows verstellt und kein Ton abgespielt.
+  Ton anbietet, und schreibt alle Zahlen mit in den Ordner "protokoll". Dazu liest
+  sie, was Windows in den letzten 15 Minuten zu Tongeräten und Treibern notiert hat.
+  Dabei wird nichts an Windows verstellt, kein Ton abgespielt und kein Tonkanal
+  geöffnet: es wird nur nachgefragt.
 
 Löschen: einfach den entpackten Ordner löschen.
