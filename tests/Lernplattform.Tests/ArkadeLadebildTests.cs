@@ -2,7 +2,8 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Weisung ARK-122a: ein Arkade-Spiel kann sein erstes fertiges Bild selbst melden; bis dahin laesst der Wirt das Ladebild ueber allem stehen. Vorgabe: fertig
-/// sofort nach <c>Beginnen</c>, wie bisher. Haengt an Godot, darum prueft der Test den Quelltext (Verhalten: Neustart mit <c>--bild-spaet</c>, Video erster Start).
+/// sofort nach <c>Beginnen</c>, wie bisher. Haengt an Godot, darum prueft der Test den Quelltext (Verhalten belegt Neustart mit <c>--bild-spaet</c>, eigener Test
+/// <c>ArkadeNeustartLadebildTests</c>; dieser gemeinsame Test kennt kein einzelnes Spiel).
 /// </summary>
 public sealed class ArkadeLadebildTests
 {
@@ -48,10 +49,4 @@ public sealed class ArkadeLadebildTests
     [Fact]
     public void Gegenprobe_WirtHaeltNicht() =>
         Assert.False(WirtHaelt(Wirt().Replace("            LadebildHalten();\n", "", StringComparison.Ordinal)));
-
-    /// <summary>Neustart selbst meldet wie bisher sofort; nur die Probe <c>--bild-spaet</c> meldet spaet.</summary>
-    [Fact]
-    public void Neustart_MeldetNurInDerProbeSpaet() =>
-        Assert.Contains("protected override bool MeldetErstesBild => _bildSpaet > 0;",
-            File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "jumprun", "Neustart.Probe.cs")), StringComparison.Ordinal);
 }
