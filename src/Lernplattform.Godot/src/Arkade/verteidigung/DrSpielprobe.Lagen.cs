@@ -195,7 +195,10 @@ public sealed partial class DrSpielprobe
         _zuEnde = true;
         RenderingServer.RenderLoopEnabled = true;
         GD.Print($"SPIELPROBE druecke Beenden mit {art}, {_fehler} Fehler");
-        await hand.Knopf("beenden");
+        if (!await hand.Knopf("beenden"))
+        {
+            GD.Print("FEHLER: Beenden ist nicht zu erreichen");
+        }
     }
 
     private async Task Knoepfe()
