@@ -49,4 +49,64 @@ public sealed class ArkadeErsterStartTests
         Assert.StartsWith("Die Drachen wird geladen", LadetextAus(alt, "Die Drachen"), StringComparison.Ordinal);
         Assert.DoesNotContain("„", LadetextAus(alt, "Die Drachen"), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// ARK-115: ohne Bildschirm (--headless) kommt FramePostDraw nie. Jedes Warten auf ein Bild in Startbild() muss darum hinter der Abfrage
+    /// des Anzeige-Treibers stehen: das erste im Block „bildschirm &amp;&amp; …“, das nach „Spiel geladen“ erst nach „if (!bildschirm) return;“.
+    /// </summary>
+    internal static bool OhneBildschirmFrei(string wirt)
+    {
+        var start = wirt[wirt.IndexOf("async void Startbild()", StringComparison.Ordinal)..];
+        start = start[..(start.IndexOf("\n    }", StringComparison.Ordinal) + 6)];
+        var abfrage = start.IndexOf("var bildschirm = MitBildschirm(DisplayServer.GetName());", StringComparison.Ordinal);
+        var block = start.IndexOf("if (bildschirm && ", StringComparison.Ordinal);
+        var geladen = start.IndexOf("Protokoll(\"Spiel geladen\");", StringComparison.Ordinal);
+        var raus = start.IndexOf("if (!bildschirm)\n            {\n                return;", StringComparison.Ordinal);
+        var warten = new List<int>();
+        for (var p = start.IndexOf("SignalName.FramePostDraw", StringComparison.Ordinal); p >= 0; p = start.IndexOf("SignalName.FramePostDraw", p + 1, StringComparison.Ordinal))
+        {
+            warten.Add(p);
+        }
+        return abfrage >= 0 && block > abfrage && geladen > block && raus > geladen && warten.Count > 0
+            && warten.All(w => (w > block && w < geladen) || w > raus)
+            && wirt.Contains("MitBildschirm(string anzeigeTreiber) => anzeigeTreiber != \"headless\";", StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Startbild_OhneBildschirm_LaedtDirekt() => Assert.True(OhneBildschirmFrei(Wirt("Wirt.cs")));
+
+    [Fact]
+    public void Gegenprobe_StartbildAusE2c4893_HaengtOhneBildschirm()
+    {
+        const string alt = """
+                private async void Startbild()
+                {
+                    if (!Hat("--start-alt") && !Hat("--nur-pruefen"))
+                    {
+                        Zeigen(Ladetext(PaketWert(_paket, "titel")), false);
+                        for (var i = 0; i < 2; i++)
+                        {
+                            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                        }
+                        Protokoll("Startbild steht");
+                    }
+                    if (!_endet)
+                    {
+                        Starten();
+                        Protokoll("Spiel geladen");
+                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                        Protokoll("Erstes Bild des Spiels");
+                    }
+                }
+            """;
+        Assert.False(OhneBildschirmFrei(alt));
+    }
+
+    [Fact]
+    public void Gegenprobe_OhneRueckkehr_WartetNachDemLadenAufEinBild()
+    {
+        var ohne = Wirt("Wirt.cs").Replace("            if (!bildschirm)\n            {\n                return;\n            }\n", "", StringComparison.Ordinal);
+        Assert.NotEqual(Wirt("Wirt.cs"), ohne);
+        Assert.False(OhneBildschirmFrei(ohne));
+    }
 }

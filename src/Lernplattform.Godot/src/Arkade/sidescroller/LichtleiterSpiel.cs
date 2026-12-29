@@ -159,6 +159,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
+        GD.Print($"START Schilder gemalt nach {Time.GetTicksMsec()} ms");
         Geraet.Gewechselt += SchilderZeigen;
         SchilderZeigen();
         await WeltVorbereiten();
