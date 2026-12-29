@@ -176,9 +176,9 @@ public sealed partial class Neustart
         for (var s = 0; s < m.Mesh.GetSurfaceCount(); s++)
         {
             var a = m.Mesh.SurfaceGetArrays(s);
-            var punkte = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            var knochen = a[(int)Mesh.ArrayType.Bones].AsInt32Array();
-            yield return (m, gerippe, punkte, knochen, a[(int)Mesh.ArrayType.Weights].AsFloat32Array(), knochen.Length / punkte.Length, a[(int)Mesh.ArrayType.Index].AsInt32Array());
+            var punkte = a.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+            var knochen = a.Hole<int[]>(Mesh.ArrayType.Bones);
+            yield return (m, gerippe, punkte, knochen, a.Hole<float[]>(Mesh.ArrayType.Weights), knochen.Length / punkte.Length, a.Hole<int[]>(Mesh.ArrayType.Index));
         }
     }
 

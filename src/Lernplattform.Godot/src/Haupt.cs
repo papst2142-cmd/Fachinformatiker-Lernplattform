@@ -35,7 +35,8 @@ public partial class Haupt : StadtBild
     private double _abschnittAb;
     private string _letzterBericht = "";
 
-    private static bool _lernstartGezeigt;
+    // EE-W29 Punkt 2: setzt auch der Startbildschirm (Hauptszene), wenn er beim ersten Start bleibt
+    internal static bool _lernstartGezeigt;
 
     public override void _Ready()
     {
@@ -83,6 +84,12 @@ public partial class Haupt : StadtBild
         Laden();
         // A 1.58.4 (P12-863 Punkt 2): den Spielstand gleich neben der Stadt oeffnen; das Startbild wartet auf beide (LadeFolge)
         SpielKernStarten();
+        // A 1.68.0 (EE-W43): das Startbild steht schon vor dem ersten Bild dieser Stadt (nicht erst im ersten Logik-Schritt)
+        StartbildVorab();
+        // Weisung GU-45cp Frage 2 a: Beginn der Ladefolge dieser Stadt (Grenze der Bildfolge in werkzeuge/godot/ladefolge.py; frueher die
+        // Zeile "LPSPIEL spiel_start" des eigenen Prozesses ":spiel"), Frage 1 a: Systemleisten beim Startbild
+        GD.Print($"LADEFOLGE spiel_start ms={Time.GetTicksMsec()} uhr={DateTime.UtcNow:HH:mm:ss.fff} runde={StadtImProzess.Runden} pid={OS.GetProcessId()}");
+        LeistenStart();
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
     }
 

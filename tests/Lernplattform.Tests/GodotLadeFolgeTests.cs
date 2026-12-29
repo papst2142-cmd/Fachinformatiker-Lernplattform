@@ -66,6 +66,21 @@ public sealed class GodotLadeFolgeTests
         Assert.True(LadeFolge.Fertig(new Z(true, true, false, true, true, true)));
     }
 
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 9): das Startbild geht erst weg, wenn das Spiel-Handy fuer den Spielstand vorgebaut ist
+    /// (sonst baute das erste Oeffnen im Spiel Fenster, Seiten und Kartenbild). Gegenprobe: ohne die Bedingung waere es schon fertig.
+    /// </summary>
+    [Fact]
+    public void HandyNochNichtVorgebaut_StartbildBleibt()
+    {
+        var ohne = new Z(true, true, false, true, true, true, HandyBereit: false);
+        Assert.False(LadeFolge.Fertig(ohne));
+        Assert.Equal("handy", LadeFolge.Name(ohne));
+        Assert.True(LadeFolge.Fertig(ohne with { HandyBereit = true }));
+        // ohne erwarteten Spielstand (Messlauf, Proben) gibt es kein Handy vorzubauen
+        Assert.True(LadeFolge.Fertig(ohne with { KernErwartet = false }));
+    }
+
     [Fact]
     public void WaehrendDerGrafikMessung_NieFertig()
     {

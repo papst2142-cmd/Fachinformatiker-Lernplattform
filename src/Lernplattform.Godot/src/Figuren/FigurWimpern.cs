@@ -45,13 +45,13 @@ public static class FigurWimpern
     }
 
     /// <summary>Anzahl Dreiecke der Wimpern-Flaeche (Flaeche 1), 0 ohne Wimpern (Pruefung).</summary>
-    public static int Dreiecke(Mesh mesh) => mesh.GetSurfaceCount() < 2 ? 0 : ((int[])mesh.SurfaceGetArrays(1)[(int)Mesh.ArrayType.Index]).Length / 3;
+    public static int Dreiecke(Mesh mesh) => mesh.GetSurfaceCount() < 2 ? 0 : (mesh.SurfaceGetArrays(1).Hole<int[]>(Mesh.ArrayType.Index)).Length / 3;
 
     private static ArrayMesh Teilen(Mesh alt, float oben)
     {
         var ar = alt.SurfaceGetArrays(0);
-        var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-        var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+        var v = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+        var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
         // Inseln: Ecken ueber Dreiecke und gleiche Lage verbunden
         var par = Enumerable.Range(0, v.Length).ToArray();
         int Wurzel(int a)
@@ -84,14 +84,14 @@ public static class FigurWimpern
         var format = alt is ArrayMesh am ? am.SurfaceGetFormat(0) : 0;
         var mat = alt.SurfaceGetMaterial(0);
         var b = (Godot.Collections.Array)ar.Duplicate();
-        b[(int)Mesh.ArrayType.Index] = brauen.ToArray();
-        neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, b, null, null, format);
+        b.Eintragen(Mesh.ArrayType.Index, brauen.ToArray());
+        NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, b, format);
         neu.SurfaceSetMaterial(0, mat);
         if (wimpern.Count > 0)
         {
             var w = (Godot.Collections.Array)ar.Duplicate();
-            w[(int)Mesh.ArrayType.Index] = wimpern.ToArray();
-            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, w, null, null, format);
+            w.Eintragen(Mesh.ArrayType.Index, wimpern.ToArray());
+            NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, w, format);
             neu.SurfaceSetMaterial(1, Material(mat));
         }
         return neu;

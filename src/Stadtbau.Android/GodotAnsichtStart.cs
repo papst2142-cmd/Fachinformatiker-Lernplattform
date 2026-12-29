@@ -61,8 +61,12 @@ internal static class GodotAnsichtStart
         _ = Task.Run(async () =>
         {
             TabletBote.Aufraeumen(GodotAnsicht.AustauschOrdner(wurzel));
-            _laeuft = true;
+            // EE-W40 (werkzeug android, Lauf 52351188591): _laeuft setzt erst Starten, NACHDEM das Fenster mit seinen Angaben
+            // (command_line_params) gestartet ist. Stand es hier davor, kam OnResume -> NachVorn manchmal zuerst und legte das Fenster
+            // OHNE Angaben an (ohne --fenster, --austausch, ende.txt); der echte Start ging dann nur noch an das schon offene Fenster.
+            _werkzeug = true;
             var rueck = await starter(["--", "--fenster", "--daten", wurzel]).ConfigureAwait(false);
+            _werkzeug = false;
             _laeuft = false;
             global::Android.Util.Log.Info(Tag, "werkzeug_ende rueckgabe=" + rueck);
             ende();
@@ -84,7 +88,11 @@ internal static class GodotAnsichtStart
         return [.. z];
     }
 
+    /// <summary>true = das Fenster des Werkzeugs ist gestartet (erst nach StartActivity mit den Angaben, siehe <see cref="Werkzeug"/>).</summary>
     private static volatile bool _laeuft;
+
+    /// <summary>true = <see cref="Werkzeug"/> wartet auf sein Fenster (nur dann setzt <see cref="Starten"/> <see cref="_laeuft"/>).</summary>
+    private static volatile bool _werkzeug;
     private static Func<string, string[], Task<string[]>>? _antworten;
 
     /// <summary>Ueber das Symbol in die App, waehrend das Fenster laeuft: das Fenster nach vorn (die Start-Activity zeigt nichts).</summary>
@@ -213,6 +221,8 @@ internal static class GodotAnsichtStart
         i.AddFlags(ActivityFlags.NewTask);
         i.PutExtra("command_line_params", (string[])[.. argumente, GodotAnsicht.AustauschSchalter, ordner, .. _zusatz]);
         app.StartActivity(i);
+        // erst jetzt darf NachVorn das Fenster nach vorn holen (vorher legte es ein Fenster ohne Angaben an)
+        _laeuft = _werkzeug;
         // wie GodotSpielStart (GP-85): gezaehlt wird nur Zeit, in der die App prueft (eingefroren zaehlt nicht), und immer erst
         // nach der Frage nach dem Prozess
         var uhr = System.Diagnostics.Stopwatch.StartNew();

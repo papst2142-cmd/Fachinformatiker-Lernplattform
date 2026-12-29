@@ -21,6 +21,28 @@ public static class KameraSchilder
         [.. spiel.Szene.Orte.Select(o => new Schild(o.Id, o.Name, o.Schild, o.KastenMin, o.KastenMax, () => spiel.GeheZu(o.Id))),
             .. spiel.Szene.Zierhaeuser.Select(z => new Schild(ZierId(z), z.Name, z.Schild, z.KastenMin, z.KastenMax, () => spiel.GeheZu(z.GehX, z.GehZ)))];
 
+    /// <summary>
+    /// A 1.67.10 (Fund GU-45bs H1, Weisung GU-45bx Frage 2 = a): die Schilder gehoeren zu einer Szene. Nach der Zugfahrt (oder wenn
+    /// die Szene neu geladen wird) standen sonst die Schilder der alten Stadt im Bild („Amt“ im Arkadeviertel, Knopf mit Weg in die
+    /// alte Stadt), die Orte der neuen Stadt hatten keins. <see cref="Neu"/> sagt, ob die Schilder (neu) anzulegen sind: beim ersten
+    /// Mal und bei jeder anderen Szene als der, fuer die sie angelegt wurden.
+    /// </summary>
+    public sealed class Satz
+    {
+        private StadtSzene? _szene;
+
+        /// <summary>true = Schilder fuer <paramref name="spiel"/> (neu) anlegen; merkt sich dessen Szene.</summary>
+        public bool Neu(StadtSpiel spiel)
+        {
+            if (ReferenceEquals(_szene, spiel.Szene))
+            {
+                return false;
+            }
+            _szene = spiel.Szene;
+            return true;
+        }
+    }
+
     /// <summary>Kennung eines Zierhauses wie <c>SpielSeite.ZierId</c>.</summary>
     public static string ZierId(StadtZierhaus z) => "zier:" + z.Name;
 

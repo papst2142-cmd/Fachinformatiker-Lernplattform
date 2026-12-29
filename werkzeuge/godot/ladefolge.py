@@ -8,7 +8,7 @@ HH:MM:SS.mmm) werden gegen die Zeilen "LADEFOLGE ..." des Godot-Protokolls geleg
 Startbilds; schwarz = kein Fenster zwischen zwei Prozessen zaehlt nicht als Spiel), es mindestens zwei solche Bilder gibt und bis dahin keine Zeile "eingabe=ja" steht. Gegenprobe (--ladefolge-alt)
 muss rot sein (die Stadt ist vor dem Menue zu sehen).
 A 1.59.1 (P12-875): gezaehlt werden nur Bilder ab dem Start des Spielprozesses der Runde (Zeile "LPSPIEL : spiel_start" im
-Protokoll); Bilder, deren Aufnahme davor begann, zeigen noch die App ("App (vor dem Spielstart)" bzw. "am Spielstart",
+Protokoll; im einen Programm, GU-45cp Frage 2 a: Zeile "LADEFOLGE spiel_start ... uhr=" der Stadt im selben Prozess); Bilder, deren Aufnahme davor begann, zeigen noch die App ("App (vor dem Spielstart)" bzw. "am Spielstart",
 wie Bilder "an der Grenze" zum Menue nicht gezaehlt; godot_spiel 54: Bild 20 hochkant = App, Aufnahme -11,76..-10,82 s,
 Start -11,23 s). Fehlt die Zeile, ist das Ergebnis rot.
     ladefolge.py <bildordner> <protokoll> [--gegenprobe]
@@ -173,6 +173,10 @@ def main(argv):
         grenze = fertig[-1]
     g = sekunden(grenze["uhr"])
     start = re.findall(r"(\d\d:\d\d:\d\d\.\d+)\s+\d+\s+\d+\s+I\s+LPSPIEL\s*:\s*spiel_start pid=", text)
+    # Weisung GU-45cp Frage 2 a (ein Programm, Stadt im selben Prozess): Beginn der Stadt aus der Zeile "LADEFOLGE spiel_start"
+    # (Uhr des Godot-Teils, UTC wie die anderen LADEFOLGE-Zeilen)
+    start += [w["uhr"] for e, w in ereignisse if e == "spiel_start" and "uhr" in w]
+    start.sort(key=sekunden)
     start = [u for u in start if sekunden(u) < g]   # der Spielprozess, der das Menue gezeichnet hat: letzter Start davor
     if not start:
         print(f"ERGEBNIS: rot (keine Zeile LPSPIEL spiel_start vor dem Menue {grenze['uhr']} im Protokoll)")
@@ -210,8 +214,13 @@ def main(argv):
     print(f"Bilder vor oder am Spielstart (nicht gezaehlt): {app}")
     print(f"Bilder vor dem Menue: {vor}, davon nicht Startbild: {falsch}; Eingabe vor dem Menue frei: {len(vor_grenze_eingabe)}")
     if gegenprobe:
-        print("GEGENPROBE: " + ("rot wie erwartet" if not ok else "FEHLER, gruen obwohl der alte Weg die Stadt zeigt"))
-        return 0 if not ok else 1
+        # GU-45cp: die Gegenprobe zaehlt nur, wenn sie wirklich den alten Weg lief (Zeilen gegenprobe=ja) und die Stadt vor dem
+        # Menue im Bild war; rot nur aus Mangel an Bildern (vor < 2) waere ein falsches Gruen der Gegenprobe
+        alt_weg = any(w.get("gegenprobe") == "ja" for _, w in ereignisse)
+        gegen_ok = alt_weg and falsch > 0
+        print("GEGENPROBE: " + ("rot wie erwartet (Stadt vor dem Menue im Bild)" if gegen_ok
+                                else f"FEHLER, Gegenprobe zeigt nichts (alter Weg {'ja' if alt_weg else 'nein'}, Bilder mit Stadt vor dem Menue {falsch})"))
+        return 0 if gegen_ok else 1
     print("ERGEBNIS: " + ("gruen" if ok else "rot"))
     return 0 if ok else 1
 

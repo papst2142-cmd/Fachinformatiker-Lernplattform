@@ -97,6 +97,9 @@ public partial class Haupt
             var (mitte, p95) = b.Messwerte();
             _bildLog.Bewegtes = GodotBildLog.BewegtesZeile(mitte, p95, b.Gemessen);
         }
+        // A 1.67.10 (Weisung GU-45bv Punkte 1 und 10): Werte, die im Spiel gelten, und Stand der Lastanpassung
+        _bildLog.Einstellungen = AnpassungBerichtZeile();
+        _bildLog.Anpassung = _anpassungGeprueft ? _anpassung.Text() : null;
         _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
         _bildLog.EingabeZeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
         _monitore.Aufnehmen((_uhr.Elapsed.TotalMilliseconds - _bildLogAb) / 1000.0, Monitore.Lesen());

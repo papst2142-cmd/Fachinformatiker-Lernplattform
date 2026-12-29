@@ -166,7 +166,7 @@ public partial class LernStart
         _arkadeHinweis = AppStil.Text("", AppStil.Klein, false, F("muted"));
         _arkadeHinweis.Visible = false;
         stapel.AddChild(_arkadeHinweis);
-        (erster ?? zurueck).CallDeferred(Control.MethodName.GrabFocus);
+        (erster ?? zurueck).CallDeferred(Control.MethodName.GrabFocus, true);   // Fokus ohne Ring (Ring nur nach Tastatur)
         return flaeche;
     }
 

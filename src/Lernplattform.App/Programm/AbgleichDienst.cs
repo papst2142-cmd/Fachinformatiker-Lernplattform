@@ -1,4 +1,6 @@
+#if !GODOT
 using Avalonia.Threading;
+#endif
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Texte;
 
@@ -21,7 +23,17 @@ public static class AbgleichDienst
     /// <summary>Letztes Ergebnis, falls die Optionen erst danach gebaut werden (Python _sync_status).</summary>
     public static (AbgleichErgebnis? Ergebnis, AbgleichAusnahme? Fehler)? Letztes { get; private set; }
 
+#if GODOT
+    /// <summary>U4 (EE-W33): im Godot-Teil ohne Netz in jeder Probe (wie der Start ohne Bedienung der App); setzt LernProgramm.</summary>
+    public static bool AusFuerProben { get; set; }
+
+    /// <summary>U4 (EE-W33): Ergebnis auf den Faden der Oberflaeche bringen (Godot: CallDeferred); setzt LernProgramm.</summary>
+    public static Action<Action> Faden { get; set; } = aktion => aktion();
+
+    private static bool Aus => AusFuerProben || Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
+#else
     private static bool Aus => Views.MainView.AutoModus;
+#endif
 
     /// <summary>Gerät in der Commit-Nachricht und in der Sicherung: „PC“ bzw. „Handy“ (ohne Rechnernamen, Sammelliste 24).</summary>
     public static string Geraet()
@@ -33,7 +45,11 @@ public static class AbgleichDienst
         Android ? AbgleichSteuerung.Handy : AbgleichSteuerung.Pc,
         () => Abgleich.AutoAn(Zustand.Einstellungen.Laden()),
         Arbeit,
+#if GODOT
+        (ergebnis, fehler) => Faden(() =>
+#else
         (ergebnis, fehler) => Dispatcher.UIThread.Post(() =>
+#endif
         {
             Zustand.EinstellungenNeuLesen();       // sync_last
             Letztes = (ergebnis, fehler);

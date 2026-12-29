@@ -6,7 +6,9 @@ using Lernplattform.Core.Design;
 using Lernplattform.Core.Inhalte;
 using Lernplattform.Core.Lernen;
 using Lernplattform.Design;
-using Lernplattform.Messung;
+#if !GODOT
+using Lernplattform.Messung;   // im Godot-Teil (U1, EE-W31) steht Messwerte unter Lernplattform.Programm
+#endif
 
 namespace Lernplattform.Programm;
 
@@ -120,7 +122,7 @@ public static class Zustand
         AbgeleiteteStarten();
         // Phase 11 FW5b (Sammelliste 186): alte Fehlbuchungen von FIAE/FIDP/FIDV-Klausuren berichtigen (mit Kopie vorher,
         // unter Vorgaenge); im Hintergrund, nur wenn es solche Zeilen gibt
-        _ = AlleInhalte.ContinueWith(t =>
+        Nacharbeit = AlleInhalte.ContinueWith(t =>
         {
             if (!t.IsCompletedSuccessfully || t.Result is not { } alle)
             {
@@ -163,6 +165,26 @@ public static class Zustand
                 Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
             }
         }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+    }
+
+    /// <summary>Die Nacharbeit nach dem Laden der Inhalte (alte Fragetexte, alte Klausur, Bereinigung), die in den Lernstand schreiben kann.</summary>
+    public static Task Nacharbeit { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// U1 Schritt 3 (EE-W31): Probe "gleicher Lernstand ergibt bytegleiche Sicherung" fuer App und Godot-Teil (beide bauen diese Datei):
+    /// nach <see cref="Starten"/> und der <see cref="Nacharbeit"/> eine Sicherung wie "Sicherung erstellen" schreiben, mit festem
+    /// Geraet und fester Zeit, damit nur der Lernstand und die Einstellungen zaehlen. Nur fuer die Probe der CI.
+    /// </summary>
+    public static void SicherungsProbe(string datei)
+    {
+        var inhalte = Inhalte.GetAwaiter().GetResult();
+        Nacharbeit.GetAwaiter().GetResult();
+        // dazu die geladenen Inhalte als Zaehlung (gleiche eingebettete Dateien in App und Godot-Teil, sonst verschieden)
+        File.WriteAllText(datei + ".inhalte", inhalte is null ? "keine Inhalte\n" : string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"sicht {Sicht} quiz {inhalte.Quizfragen.Count} karten {inhalte.Karteikarten.Count} ap2 {inhalte.Ap2Szenarien.Count} projekte {inhalte.Testprojekte.Count} pakete {Aktuell.Pakete.Count} fragen {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join("|", inhalte.Quizfragen.Select(q => q.Frage)) + "#" + string.Join("|", inhalte.Karteikarten.Select(k => k.Frage))))).AsSpan(0, 16)}\n"));
+        var bytes = Core.Daten.Ruecksicherung.Erstellen(Lernstand, Einstellungen, Aktualisierung.Aktualisierung.Anzeige, "sicherungsprobe",
+            new DateTime(2026, 6, 15, 12, 0, 0, DateTimeKind.Local));
+        File.WriteAllBytes(datei, bytes);
     }
 
     /// <summary>
@@ -849,7 +871,7 @@ public static class Zustand
     /// <summary>Datei aus dem Programm selbst (eingebettet), null wenn es sie nicht gibt.</summary>
     private static byte[]? Ressource(string name)
     {
-        using var strom = typeof(Zustand).Assembly.GetManifestResourceStream(name);
+        using var strom = Strom(name);
         if (strom is null)
         {
             return null;
@@ -859,10 +881,35 @@ public static class Zustand
         return puffer.ToArray();
     }
 
+    /// <summary>
+    /// Eingebettete Datei unter dem Namen der App. Im Godot-Teil (U1, EE-W31) liegen die Lern-Dateien unter lernprobe/ (das Spiel
+    /// braucht unter inhalte/ die ungeschnittenen Listen, die die App unter inhalte/spiel_vorlagen/ fuehrt); gleiche Bytes.
+    /// </summary>
+    private static Stream? Strom(string name)
+    {
+        var a = typeof(Zustand).Assembly;
+#if GODOT
+        const string vorlagen = "inhalte/spiel_vorlagen/";
+        if (name.StartsWith(vorlagen, StringComparison.Ordinal))
+        {
+            return a.GetManifestResourceStream("inhalte/" + name[vorlagen.Length..]);
+        }
+        if (name.StartsWith("inhalte_csharp/lernen/", StringComparison.Ordinal) || name.StartsWith("inhalte_csharp/lernen_teile/", StringComparison.Ordinal))
+        {
+            return a.GetManifestResourceStream("lernprobe/" + name["inhalte_csharp/".Length..]);
+        }
+        if (name.StartsWith("inhalte/", StringComparison.Ordinal) && a.GetManifestResourceStream("lernprobe/" + name) is { } geschnitten)
+        {
+            return geschnitten;
+        }
+#endif
+        return a.GetManifestResourceStream(name);
+    }
+
     /// <summary>inhalte/&lt;name&gt;.json aus dem Programm selbst.</summary>
     private static byte[] EingebauteDatei(string name)
     {
-        using var strom = typeof(Zustand).Assembly.GetManifestResourceStream("inhalte/" + name + ".json")
+        using var strom = Strom("inhalte/" + name + ".json")
             ?? throw new FileNotFoundException("Eingebaute Inhalte fehlen", name + ".json");
         using var puffer = new MemoryStream();
         strom.CopyTo(puffer);

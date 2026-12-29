@@ -11,7 +11,7 @@
 #   4 Erwartung: current\Stadtbau.exe hat die neue Version, current\ansicht\Ansicht.exe ist da, kein Avalonia mehr im Programmordner,
 #     jede Datei aus 2 ist Byte fuer Byte gleich; update.log nur vorn gleich: Velopack-Haken des alten und neuen Programms schreiben
 #     dort gewollt ihre Zeilen dazu (Updatequelle.Protokoll), der alte Inhalt muss unveraendert vorn stehen (Lauf 1725).
-#   5 das neue Startprogramm startet das Fenster (Prozess Ansicht.exe erscheint), danach sind projekte, blueprints, strassenzuege,
+#   5 das neue Startprogramm startet das Fenster (Prozess Ansicht.exe erscheint), dessen Update-Suche antwortet, danach sind projekte, blueprints, strassenzuege,
 #     sicherungen, exporte, einstellungen.json und fehler.log weiter gleich (kein Startfehler in fehler.log).
 #   6 Deinstallation: die Daten bleiben.
 # Rot (Rueckgabe 1) mit Zeilen FEHLER:.
@@ -131,14 +131,36 @@ done
 sleep 3
 laeuft=nein
 if tasklist //FI "IMAGENAME eq Ansicht.exe" 2>/dev/null | grep -qi "Ansicht.exe"; then laeuft=ja; fi
+[ "$fenster" = ja ] || fehler "das neue Startprogramm hat das Fenster (Ansicht.exe) nicht gestartet"
+[ "$laeuft" = ja ] || fehler "das Fenster (Ansicht.exe) ging in den ersten 3 s von selbst wieder zu"
+# EE-W40 (Lauf 52331662899): das Fenster fragt beim Start ein ZWEITES Stadtbau.exe (UpdateBote, --update-suchen) nach Updates. Das
+# Ende per Bildname (taskkill //IM Stadtbau.exe) traf auch diesen Helfer mitten in der Suche; das Fenster schrieb dann zu Recht
+# "Update: Das Startprogramm hat nicht geantwortet." nach fehler.log. Darum: erst warten, bis die Suche nach dem Update fertig
+# beantwortet ist (Zeile in update.log, der Helfer ist zu), dann nur das von der Probe gestartete Startprogramm per Prozessnummer
+# beenden. So prueft die Probe zusaetzlich, dass die Update-Suche des neuen Werkzeugs gleich nach dem Update antwortet.
+haupt="$(cat "/proc/$start/winpid" 2>/dev/null || true)"
+[ -n "$haupt" ] || fehler "Windows-Prozessnummer des Startprogramms nicht lesbar (/proc/$start/winpid)"
+suche=nein
+for _ in $(seq 1 90); do
+  if grep -q "Keine neuere Version gefunden\.\|Neue Version gefunden: \|Suche gescheitert: " "$DATEN/update.log" 2>/dev/null; then suche=ja; break; fi
+  sleep 1
+done
+[ "$suche" = ja ] || fehler "die Update-Suche des Fensters ist nach 90 s nicht fertig (keine Ergebniszeile in update.log)"
+helfer=ja
+for _ in $(seq 1 30); do
+  n="$(powershell -NoProfile -Command "@(Get-Process Stadtbau -ErrorAction SilentlyContinue | Where-Object { \$_.Id -ne $haupt }).Count" | tr -d '\r')"
+  if [ "$n" = 0 ]; then helfer=nein; break; fi
+  sleep 1
+done
+[ "$helfer" = nein ] || fehler "der Update-Helfer (zweites Stadtbau.exe) ist 30 s nach seiner Antwort noch da"
+# das Fenster liest die Antwort alle 100 ms; kurz Zeit lassen, bis ein Fehler dort sicher in fehler.log stuende
+sleep 2
 # Reihenfolge (Lauf 1727): erst das Startprogramm beenden, dann das Fenster. Das Startprogramm schreibt jedes Fenster-Ende mit
 # Code ungleich 0 in den ersten 20 s als Startfehler nach fehler.log (gewollt, FensterStarten); ein erzwungenes Ende durch die
 # Probe ist kein Startfehler und darf dort nicht landen. Ein echter Absturz vorher steht weiter in fehler.log (Pruefung unten).
-taskkill //IM Stadtbau.exe //F >/dev/null 2>&1 || true
+taskkill //PID "$haupt" //F >/dev/null 2>&1 || true
 wait "$start" 2>/dev/null || true
 taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
-[ "$fenster" = ja ] || fehler "das neue Startprogramm hat das Fenster (Ansicht.exe) nicht gestartet"
-[ "$laeuft" = ja ] || fehler "das Fenster (Ansicht.exe) ging in den ersten 3 s von selbst wieder zu"
 summen -c "$ARB/ohne_log.txt" || fehler "Daten nach dem ersten Start veraendert (fehler.log: Startfehler?)"
 log_nur_angehaengt "nach dem ersten Start"
 echo "Probe 5: das Fenster startet, Daten weiter gleich"

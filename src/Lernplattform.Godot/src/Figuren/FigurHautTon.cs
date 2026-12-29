@@ -48,9 +48,9 @@ public static class FigurHautTon
     public static string[] TeileJeEcke(Mesh netz, Skin skin, Skeleton3D sk)
     {
         var ar = netz.SurfaceGetArrays(0);
-        var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-        var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-        var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+        var bo = ar.Hole<int[]>(Mesh.ArrayType.Bones);
+        var we = ar.Hole<float[]>(Mesh.ArrayType.Weights);
+        var n = (ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex)).Length;
         var st = bo.Length / n;
         var teile = new string[n];
         var cache = new Dictionary<int, string>();
@@ -108,8 +108,8 @@ public static class FigurHautTon
     {
         if (bild.IsCompressed()) { bild.Decompress(); }
         var ar = netz.SurfaceGetArrays(0);
-        var uv = (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
-        var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+        var uv = ar.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
+        var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
         var (w, h) = (bild.GetWidth(), bild.GetHeight());
         var px = new Dictionary<string, (List<float> R, List<float> G, List<float> B)>();
         Rastern(uv, idx, w, h, (p, i0, i1, i2, _, _, _) =>
@@ -173,8 +173,8 @@ public static class FigurHautTon
     {
         var med = Mediane(bild, netz, teile);
         var ar = netz.SurfaceGetArrays(0);
-        var uv = (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
-        var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+        var uv = ar.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
+        var idx = ar.Hole<int[]>(Mesh.ArrayType.Index);
         var n = uv.Length;
         var f = new Vector3[n];
         for (var i = 0; i < n; i++)
@@ -184,7 +184,7 @@ public static class FigurHautTon
                 : Vector3.One;
         }
         // Nachbarn ueber die Dreiecke (gleiche Lage = gleiche Ecke: Naehte der UV haben doppelte Ecken)
-        var ecken = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+        var ecken = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
         var lage = new Dictionary<Vector3I, List<int>>();
         for (var i = 0; i < n; i++)
         {

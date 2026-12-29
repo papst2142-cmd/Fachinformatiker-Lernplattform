@@ -40,8 +40,20 @@ public static class PaketDienst
     private static PaketVerwaltung Neu() => new(new PaketAblage(Ablage.Datenordner(), Zustand.Eingebaut, PruefKennung),
         () => PaketQuelle.Fuer(Http, zeile => Updateprotokoll.Schreiben(zeile)), Aktualisierung.Aktualisierung.Anzeige)
     {
+#if GODOT
+        EntfernenSperre = kennung => SpielSperre?.Invoke(kennung) ?? FachrichtungsPaket.EntfernenSperre(kennung, OffenerSatz()),
+#else
         EntfernenSperre = kennung => Spiel.SpielStart.EntfernenSperre(kennung) ?? FachrichtungsPaket.EntfernenSperre(kennung, OffenerSatz()),
+#endif
     };
+
+#if GODOT
+    /// <summary>U1 (EE-W31): im Godot-Teil meldet das Spiel hier, ob die Figur in der Stadt des Pakets ist (wie SpielStart.EntfernenSperre).</summary>
+    public static Func<string, string?>? SpielSperre { get; set; }
+
+    /// <summary>U1 (EE-W31): Rueckfrage der Godot-Oberflaeche (Titel, Text, Ja, Nein; Rueckgabe Knopf-Nummer wie Views.Dialog.Zeigen).</summary>
+    public static Func<string, string, string, string, Task<int>>? Dialog { get; set; }
+#endif
 
     /// <summary>
     /// Welle A 1.5.0 (Lauf 1193): Kennung des Programmstands fuer <see cref="PaketAblage.PruefKennung"/>: die Kennungen der
@@ -75,7 +87,11 @@ public static class PaketDienst
             return null;
         }
         return Frage();
+#if GODOT
+        async Task<bool> Frage() => Dialog is null ? false : await Dialog(Core.Texte.PaketTexte.MobilTitel,
+#else
         async Task<bool> Frage() => await Views.Dialog.Zeigen(Core.Texte.PaketTexte.MobilTitel,
+#endif
             Core.Texte.PaketTexte.Format(Core.Texte.PaketTexte.MobilFrage, zeile.Name, Core.Texte.PaketTexte.Mb(zeile.Angebot?.Groesse ?? zeile.Groesse)),
             Core.Texte.PaketTexte.MobilJa, Core.Texte.PaketTexte.MobilNein) == 0;
     }

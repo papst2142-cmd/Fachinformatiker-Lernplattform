@@ -424,17 +424,5 @@ public static class GodotStart
     }
 
     /// <summary>Fuer "Bericht senden": Grafikweg und letzte Rueckgabe in einer Zeile (beide Werte und die Wahl).</summary>
-    public static string BerichtZeile(string datenordner)
-    {
-        var ordner = Austausch.Ordner(datenordner);
-        if (!Directory.Exists(ordner))
-        {
-            return "Godot-Teil: nie gestartet";
-        }
-        var r = Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
-        return "Godot-Teil: Grafikweg " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).BerichtZeile()
-            + (Startweg.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.StartwegDatei))) is { Weg: GrafikwegStand.OpenGl } sw
-                ? $"; Start mit OpenGL erzwungen (App {sw.AppVersion}): {sw.Grund}" : "")
-            + (r is null ? "" : $"; letzte Runde {GrafikwegStand.Name(r.Weg)}, Laden {Rueckgabe.Zahl(r.LadenMs)} ms, {Rueckgabe.Zahl(r.BilderJeS)} Bilder/s (Mitte {Rueckgabe.Zahl(r.Mitte)} ms, 95 % {Rueckgabe.Zahl(r.P95)} ms)");
-    }
+    public static string BerichtZeile(string datenordner) => GodotBerichtTeil.GrafikwegZeile(datenordner);
 }

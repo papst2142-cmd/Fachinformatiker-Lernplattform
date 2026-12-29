@@ -45,6 +45,7 @@ internal static class EinzelstartProbe
                 Console.Out.Flush();
                 Thread.Sleep(Timeout.Infinite);
             }
+            Console.Out.WriteLine("ANTWORT " + (Einzelstart.LetzteAntwort ?? "frei"));
             Console.Out.WriteLine("ERGEBNIS " + (ergebnis ? "start" : "beenden") + " " + (Einzelstart.Gesperrt ? "gesperrt" : "ohne"));
             Console.Out.Flush();
         }
@@ -166,6 +167,7 @@ public sealed class EinzelstartTests : IDisposable
         Assert.True(Einzelstart.Beanspruchen(_ordner.Pfad));
         var zeilen = await EinzelstartProbe.Beanspruchen(_ordner.Pfad, 3, 25);
         Assert.Equal("ERGEBNIS beenden ohne", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT da", zeilen);
         Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
         Assert.Empty(Wartende());   // Signal und Antwort aufgeraeumt
     }
@@ -210,7 +212,35 @@ public sealed class EinzelstartTests : IDisposable
         var zeilen = await zweiter;
         Assert.True(uhr.Elapsed < TimeSpan.FromSeconds(4), "nach endet gleich auf die Sperre gewartet, nicht erst nach der Antwortzeit");
         Assert.Equal("ERGEBNIS start gesperrt", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT endet", zeilen);
         Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
+    }
+
+    /// <summary>EE-W28 Punkt 4 (Probe C, Lauf 51957588821): endet das laufende Programm, ohne das Signal zu beantworten (es endete
+    /// zwischen zwei Abfragen), nimmt der zweite Start die Sperre, sobald sie frei ist, und wartet nicht die Antwortzeit ab
+    /// (hier 10 s; vorher kam der Start erst danach). Gegenprobe: solange die Sperre belegt ist, wartet er weiter.</summary>
+    [Fact]
+    public async Task SperreFreiOhneAntwort_GleichGenommen()
+    {
+        Assert.True(Einzelstart.Beanspruchen(_ordner.Pfad));
+        Einzelstart.Uebernehmen();   // niemand beantwortet Signale
+        var zweiter = EinzelstartProbe.Beanspruchen(_ordner.Pfad, 10, 25);
+        var uhr = Stopwatch.StartNew();
+        while (Wartende().Length == 0 && uhr.Elapsed < TimeSpan.FromSeconds(60))
+        {
+            Thread.Sleep(20);
+        }
+        Assert.NotEmpty(Wartende());
+        await Task.Delay(1500, TestContext.Current.CancellationToken);
+        Assert.False(zweiter.IsCompleted);   // Gegenprobe: Sperre belegt, keine Antwort = weiter warten
+        Einzelstart.FuerTests(text => _fehlerlog.Add(text));   // Prozessende ohne Antwort: Sperre frei
+        var frei = Stopwatch.StartNew();
+        var zeilen = await zweiter;
+        Assert.True(frei.Elapsed < TimeSpan.FromSeconds(3), "Sperre gleich genommen, nicht erst nach der Antwortzeit (10 s)");
+        Assert.Equal("ERGEBNIS start gesperrt", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT " + Einzelstart.AntwortFreiGeworden, zeilen);
+        Assert.DoesNotContain(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
+        Assert.Empty(Wartende());
     }
 
     /// <summary>Keine Antwort, Sperre bleibt belegt: Start ohne Sperre mit einem Eintrag in fehler.log, der den Halter nennt.</summary>
@@ -221,6 +251,7 @@ public sealed class EinzelstartTests : IDisposable
         Einzelstart.Uebernehmen();   // niemand beantwortet Signale
         var zeilen = await EinzelstartProbe.Beanspruchen(_ordner.Pfad, 0.5, 1);
         Assert.Equal("ERGEBNIS start ohne", Ergebnis(zeilen));
+        Assert.Contains("ANTWORT keine", zeilen);
         var log = Assert.Single(zeilen, z => z.StartsWith("LOG ", StringComparison.Ordinal));
         Assert.StartsWith("LOG Mehrfachstart: Das laufende Programm hat nicht geantwortet (Antwort: keine) und die Sperre war nach 1 s noch belegt. Start ohne Sperre. Halter: pid "
             + Environment.ProcessId.ToString(CultureInfo.InvariantCulture) + ", gestartet ", log, StringComparison.Ordinal);
@@ -272,6 +303,36 @@ public sealed class EinzelstartTests : IDisposable
         try
         {
             Assert.False(Einzelstart.Beanspruchen(_ordner.Pfad, 3, 25));
+            Assert.False(Einzelstart.Gesperrt);
+        }
+        finally
+        {
+            halter.Kill(true);
+            halter.WaitForExit();
+        }
+    }
+
+    /// <summary>
+    /// EE-W27 Frage 1 = b: mit <c>nachDaSofortEnden</c> (Starter des neuen Wegs) endet der zweite Start nach "da" sofort, ohne das
+    /// Sicherheitsnetz (hier 3 s). Gegenprobe im selben Test: ohne den Schalter (heutige App) wartet er das Netz weiter ganz ab.
+    /// </summary>
+    [Fact]
+    public void NachDaSofortEnden_OhneSicherheitsnetz_GegenprobeMitNetz()
+    {
+        using var halter = EinzelstartProbe.Halten(_ordner.Pfad);
+        try
+        {
+            var uhr = Stopwatch.StartNew();
+            Assert.False(Einzelstart.Beanspruchen(_ordner.Pfad, 3, 25, nachDaSofortEnden: true));
+            var sofort = uhr.Elapsed;
+            Assert.Equal(Einzelstart.AntwortDa, Einzelstart.LetzteAntwort);
+            uhr.Restart();
+            Assert.False(Einzelstart.Beanspruchen(_ordner.Pfad, 3, 25));
+            var mitNetz = uhr.Elapsed;
+            Assert.Equal(Einzelstart.AntwortDa, Einzelstart.LetzteAntwort);
+            Assert.True(mitNetz >= TimeSpan.FromSeconds(3), "Gegenprobe: ohne Schalter wartet das Netz 3 s, war " + mitNetz);
+            Assert.True(sofort < TimeSpan.FromSeconds(3), "nach da sofort: " + sofort);
+            Assert.True(sofort + TimeSpan.FromSeconds(2) < mitNetz, "sofort " + sofort + " gegen mit Netz " + mitNetz);
             Assert.False(Einzelstart.Gesperrt);
         }
         finally

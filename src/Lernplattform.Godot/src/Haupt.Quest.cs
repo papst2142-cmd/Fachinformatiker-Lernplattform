@@ -18,32 +18,34 @@ public partial class Haupt
     private QuestAnzeige? QuestJetzt() => _kern is { Spiel: not null } k ? _quest ??= new QuestAnzeige(k) : null;
 
     /// <summary>Haken fuer P2-B: Reiter Karte des Spiel-Handys fuellen (Umsetzung in Haupt.Karte.cs).</summary>
-    partial void KarteReiterFuellen(VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+    partial void KarteReiterFuellen(HandySeite seite, Action schliessen, ref bool gefuellt);
 
-    /// <summary>Haken aus P2-C2: Reiter Offen/Erledigt fuellen (Karte fuellt P2-B, Uebersicht P2-C2).</summary>
-    partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt)
+    /// <summary>
+    /// Haken aus P2-C2: Reiter Offen/Erledigt fuellen (Karte fuellt P2-B, Uebersicht P2-C2). A 1.67.10 (GU-45bv Punkt 9): nur Teile
+    /// mit neuem Stand werden gebaut (<see cref="HandySeite.Abgleichen"/>).
+    /// </summary>
+    partial void HandyReiterFuellen(SpielHud.Reiter reiter, HandySeite seite, Action schliessen, ref bool gefuellt)
     {
         // Reiter Karte fuellt P2-B (Haupt.Karte.cs); ein partial darf nur einmal umgesetzt werden, darum hier weitergereicht
         if (reiter == SpielHud.Reiter.Karte)
         {
-            KarteReiterFuellen(inhalt, schliessen, ref gefuellt);
+            KarteReiterFuellen(seite, schliessen, ref gefuellt);
             return;
         }
         if (reiter is not (SpielHud.Reiter.Offen or SpielHud.Reiter.Erledigt) || QuestJetzt() is not { } q)
         {
             return;
         }
+        var teile = new List<HandyTeil>();
         foreach (var teil in q.Reiterinhalt(reiter == SpielHud.Reiter.Erledigt, ziel =>
                  {
                      schliessen();
                      q.Hingehen(ziel);
                  }))
         {
-            if (TafelZeichnen(teil) is { } c)
-            {
-                inhalt.AddChild(c);
-            }
+            teile.Add(new HandyTeil(HandyStand.Von(teil), () => TafelZeichnen(teil)));
         }
+        seite.Abgleichen(teile);
         gefuellt = true;
     }
 

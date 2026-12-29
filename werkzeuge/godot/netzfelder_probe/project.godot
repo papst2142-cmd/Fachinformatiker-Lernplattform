@@ -1,0 +1,7 @@
+config_version=5
+[application]
+config/name="Netzprobe"
+run/main_scene="res://haupt.tscn"
+config/features=PackedStringArray("4.8", "C#")
+[dotnet]
+project/assembly_name="Netzprobe"

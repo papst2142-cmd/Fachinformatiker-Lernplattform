@@ -158,6 +158,63 @@ public partial class Haupt
             }
             return;
         }
+        // A 1.68.0 (EE-W43, Lauf 52392300456): Gegenprobe --startbild-spaet: das Startbild fehlt im ersten Bild (Weg bis A 1.68.0, wenn
+        // die Stadt nach dem Logik-Schritt eines Bilds dazukam)
+        if (_startbildSchritte++ == 0 && StartbildSpaet)
+        {
+            return;
+        }
+        StartbildAnlegen();
+        // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
+        _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
+            : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
+        // Prozent: waehrend einer Messung nach ihrem Fortschritt (Stadt rechnen, vorwaermen, messen), sonst nach der
+        // erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde, nie zurueck)
+        var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
+        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(MessungLaeuft
+            ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
+            : 100.0 * LadeAnteil())));
+        StartbildProzent(prozent);
+    }
+
+    private int _startbildSchritte;
+
+    /// <summary>Gegenprobe der Emulator-Probe (nur Probe, am Handy im Start-Zusatz ee_args): Startbild erst ab dem zweiten Bild.</summary>
+    private static bool StartbildSpaet => ProbeArg("--startbild-spaet");
+
+    /// <summary>
+    /// A 1.68.0 (EE-W43, Ursache des roten Bilds ladefolge_001 in Lauf 52392300456): das Startbild schon in <see cref="_Ready"/>
+    /// anlegen, nicht erst im ersten Logik-Schritt. Kommt die Stadt aus dem Lern-Start (StadtImProzess) erst nach dem Logik-Schritt
+    /// eines Bilds dazu (z. B. ueber CallDeferred), zeichnete Godot dieses Bild noch ohne Startbild (Lern-Start verborgen, Stadt noch
+    /// leer, auf dem Emulator ~150 ms). Beleg je Stadt: Zeile <c>LADEFOLGE erstes_bild startbild=ja</c> (<see cref="ErstesBildMelden"/>).
+    /// </summary>
+    private void StartbildVorab()
+    {
+        if (!Arg("--foto") && !StartbildSpaet)
+        {
+            StartbildAnlegen();
+        }
+        RenderingServer.FramePreDraw += ErstesBildMelden;
+    }
+
+    private bool _erstesBildGemeldet;
+
+    /// <summary>Einmal je Stadt, direkt vor dem ersten Zeichnen nach <see cref="_Ready"/>: ist das Startbild schon da? Nur Protokoll.</summary>
+    private void ErstesBildMelden()
+    {
+        RenderingServer.FramePreDraw -= ErstesBildMelden;
+        if (_erstesBildGemeldet || !IsInstanceValid(this))
+        {
+            return;
+        }
+        _erstesBildGemeldet = true;
+        GD.Print($"LADEFOLGE erstes_bild startbild={(_startbild is { Visible: true } ? "ja" : "nein")} uhr={DateTime.UtcNow:HH:mm:ss.fff} runde={StadtImProzess.Runden}"
+            + (StartbildSpaet ? " gegenprobe=ja" : ""));
+    }
+
+    /// <summary>Startbild-Ebene anlegen (falls noch nicht da) und an die Groesse des Bilds anpassen.</summary>
+    private void StartbildAnlegen()
+    {
         if (_startbild is null)
         {
             // A 1.58.4 (P12-863 Punkt 2): ueber allen Ebenen (Tafel 6, Hinweise 7, Dialoge 8), bis alles geladen ist; das Menue
@@ -201,16 +258,6 @@ public partial class Haupt
             _startbildZahl.Size = new Vector2(t.X, 30 * k);
             _startbildZahl.Position = _startbildBild.Position + new Vector2(0, 236 * k);
         }
-        // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
-        _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
-            : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
-        // Prozent: waehrend einer Messung nach ihrem Fortschritt (Stadt rechnen, vorwaermen, messen), sonst nach der
-        // erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde, nie zurueck)
-        var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(MessungLaeuft
-            ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
-            : 100.0 * LadeAnteil())));
-        StartbildProzent(prozent);
     }
 
     /// <summary>Nur drehen (alter Prozess wartet auf die Uebernahme).</summary>

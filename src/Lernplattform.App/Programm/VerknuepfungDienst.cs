@@ -1,8 +1,12 @@
+#if !GODOT
 using Avalonia.Platform;
+#endif
 using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Linux;
 using Lernplattform.Core.Texte;
+#if !GODOT
 using Lernplattform.Views;
+#endif
 using Aktuell = Lernplattform.Aktualisierung.Aktualisierung;
 
 namespace Lernplattform.Programm;
@@ -31,6 +35,25 @@ public static class VerknuepfungDienst
             return false;
         }
     });
+
+#if GODOT
+    /// <summary>Eine Engine U6 (EE-W34): im Godot-Teil setzt der Lernteil, ob nie gefragt wird (Proben, wie MainView.AutoModus).</summary>
+    public static bool Aus { get; set; } = true;
+
+    /// <summary>Dialog mit Titel, Text und Knoepfen (Godot-Teil: Dialoge.Zeigen).</summary>
+    public static Func<string, string, string[], Task<int>>? Anzeige { get; set; }
+
+    private static Task<int> Zeigen(string titel, string text, params string[] knoepfe) =>
+        Anzeige?.Invoke(titel, text, knoepfe) ?? Task.FromResult(-1);
+
+    private const string OkKnopf = GodotLernen.Seiten.Dialoge.Ok;
+#else
+    private static bool Aus => MainView.AutoModus;
+
+    private static Task<int> Zeigen(string titel, string text, params string[] knoepfe) => Dialog.Zeigen(titel, text, knoepfe);
+
+    private const string OkKnopf = Dialog.Ok;
+#endif
 
     /// <summary>Knopf und Rueckfrage zeigen (Linux, installiertes AppImage).</summary>
     public static bool Unterstuetzt => Moeglich.Value;
@@ -74,17 +97,17 @@ public static class VerknuepfungDienst
     {
         try
         {
-            if (MainView.AutoModus || !Unterstuetzt || Zustand.Einstellungen.NurAnzeige || !Verknuepfung.SollFragen(Zustand.Werte, Umgebung))
+            if (Aus || !Unterstuetzt || Zustand.Einstellungen.NurAnzeige || !Verknuepfung.SollFragen(Zustand.Werte, Umgebung))
             {
                 return;
             }
-            var wahl = await Dialog.Zeigen(VerknuepfungTexte.FrageTitel, VerknuepfungTexte.FrageText,
+            var wahl = await Zeigen(VerknuepfungTexte.FrageTitel, VerknuepfungTexte.FrageText,
                 VerknuepfungTexte.Ja, VerknuepfungTexte.Nein, VerknuepfungTexte.NieFragen);
             if (wahl == 0)
             {
                 var text = await AnlegenUndMeldenAsync();
                 Geaendert?.Invoke();
-                await Dialog.Zeigen(VerknuepfungTexte.FrageTitel, text, Dialog.Ok);
+                await Zeigen(VerknuepfungTexte.FrageTitel, text, OkKnopf);
             }
             else if (wahl == 2)
             {
@@ -119,7 +142,13 @@ public static class VerknuepfungDienst
     {
         try
         {
+#if GODOT
+            // Godot-Teil: dasselbe Symbol als eingebettete Datei (Lernplattform.Godot.csproj, LogicalName symbol/icon.png)
+            using var strom = typeof(VerknuepfungDienst).Assembly.GetManifestResourceStream("symbol/icon.png")
+                ?? throw new FileNotFoundException("symbol/icon.png");
+#else
             using var strom = AssetLoader.Open(new Uri("avares://Lernplattform.App/Assets/icon.png"));
+#endif
             using var puffer = new MemoryStream();
             strom.CopyTo(puffer);
             return puffer.ToArray();
