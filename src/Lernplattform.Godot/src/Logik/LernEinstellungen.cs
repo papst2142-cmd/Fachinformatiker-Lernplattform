@@ -15,7 +15,8 @@ public sealed record LernSchriftwahl(string Stufe, double Faktor, string Quelle)
 /// Weisung EE-W11, Umbau U1 (Plan GU-79 Abschnitt 6 "Einstellungen"): das Godot-Programm liest die Einstellungen der Lernplattform
 /// selbst aus dem Datenordner, damit es spaeter ohne die Avalonia-App startet. Heute laeuft es nur neben der App (nicht ausgeliefert).
 /// Reihenfolge: (1) Uebergabe der App (<c>darstellung|grundfarbe|hintergrund</c>), (2) Schalter <c>--dunkel</c>/<c>--hell</c> der Proben,
-/// (3) <c>einstellungen.json</c> im Datenordner, (4) wie bisher Hell mit Standardfarben.
+/// (3) <c>einstellungen.json</c> im Datenordner, (4) die Vorgaben der App (<see cref="Einstellungen"/>: Dunkel mit Standardfarben;
+/// EE-W49 A 1.68.2: vorher Hell, das Godot-Programm ist seit A 1.68.0 das einzige Programm, ein neues Geraet sah hell statt wie die App dunkel).
 /// Nur lesen: die Datei wird nie geschrieben, auch keine Kopie einer defekten Datei (das bleibt Sache von <see cref="Einstellungen"/>
 /// in der App); geprueft wird mit denselben Regeln wie dort (<see cref="Einstellungen.Darstellung"/> usw.), ungueltige Werte = Vorgabe.
 /// Reines C#, damit die Tests es pruefen.
@@ -37,7 +38,8 @@ public static class LernEinstellungen
         {
             return new(Einstellungen.Darstellung(werte), Einstellungen.Grundfarbe(werte), Einstellungen.Hintergrund(werte), "datei");
         }
-        return new(Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund, "vorgabe");
+        var vorgabe = new JsonObject();
+        return new(Einstellungen.Darstellung(vorgabe), Einstellungen.Grundfarbe(vorgabe), Einstellungen.Hintergrund(vorgabe), "vorgabe");
     }
 
     /// <summary>

@@ -136,12 +136,17 @@ public class MainActivity : AvaloniaMainActivity
             await Task.Delay(3000);
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
             {
+                // Frage "Deine Ausbildung" beim ersten Start schliessen wie die Zurueck-Geste (= Ueberspringen): die neue Probe
+                // (SeitenProbe, --seite) zeigt die Seite ohne den Erststart-Dialog, sonst verdeckt er jedes alte Bild (Lauf 52546720390)
+                global::Lernplattform.Views.Dialog.AlleSchliessen();
                 if (global::Lernplattform.Views.MainView.Zuletzt is { } ansicht && id != global::Lernplattform.Views.Seiten.Dashboard)
                 {
                     await ansicht.ZeigeAsync(id);
                 }
             });
-            await Task.Delay(2500);
+            await Task.Delay(1000);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(global::Lernplattform.Views.Dialog.AlleSchliessen);
+            await Task.Delay(1500);
             global::Android.Util.Log.Info("ALTSEITE", "ALTSEITE bereit " + id);
         });
     }
