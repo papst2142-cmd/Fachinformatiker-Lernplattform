@@ -288,10 +288,14 @@ public sealed partial class WachtAnzeige : Control
         var (b, h) = (Size.X, Size.Y);
         _z.Beginnen(this);
         _belegt.Clear();
+        KarteFlaeche = Lage is { } offen && Karte && (AlteKarte || TafelOffen?.Invoke() != true) ? KartenRahmen(offen) : null;
         foreach (var z in _zahlen)
         {
             var p = _bildpunkt(z.Ort) - new Vector2(0, 46 * _f * MathF.Sqrt(z.Alter / 0.9f));
-            _belegt.Add(new Rect2(p - (new Vector2(60, 50) * _f), new Vector2(120, 70) * _f));
+            var platz = new Rect2(p - (new Vector2(60, 50) * _f), new Vector2(120, 70) * _f);
+            // ganz unter der Karte sieht man sie nicht, sie kostete nur Zeichenaufrufe
+            if (KarteFlaeche?.Encloses(platz) == true) { continue; }
+            _belegt.Add(platz);
             Schreiben(_schrift.Fett, p, z.Text, 40, z.Farbe with { A = Math.Clamp((0.9f - z.Alter) * 4, 0, 1) }, HorizontalAlignment.Center);
         }
 
@@ -307,8 +311,7 @@ public sealed partial class WachtAnzeige : Control
         }
         else if (_satzAlter < 4) { Schreiben(_schrift.Titel, new Vector2(b / 2, 60 * _f), _satz, 34, Knochen with { A = Math.Clamp(MathF.Min(_satzAlter * 3, 4 - _satzAlter), 0, 1) }, HorizontalAlignment.Center); }
         _tafel = null;
-        KarteFlaeche = null;
-        if (Lage is { } l2 && Karte && (AlteKarte || TafelOffen?.Invoke() != true)) { KarteZeichnen(l2); }
+        if (Lage is { } l2 && KarteFlaeche is { } rahmen) { KarteZeichnen(l2, rahmen); }
         if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
         // unten: die Leiste, durchsichtig, wenn eine Warnung darunter liegt (ARK-46 Fund 4)
@@ -436,28 +439,37 @@ public sealed partial class WachtAnzeige : Control
         _tafel = null;
     }
 
-    /// <summary>Karte des Dungeons (Tab): jedes Zeichen steht in der Legende darunter (Fund Chat: rote und gelbe Punkte fehlten).</summary>
-    private void KarteZeichnen(WachtLage l)
+    private const float Feld = 46, Abst = 64;
+
+    private string Kartentitel(WachtDungeon d) => string.Format(CultureInfo.InvariantCulture, _t("karte_titel"), d.Nummer, d.Titel);
+
+    /// <summary>Wo die Karte liegt, in Bildpunkten.</summary>
+    private Rect2 KartenRahmen(WachtLage l)
     {
         var d = l.Dungeon;
         var (minX, maxX, maxY) = (d.Lage.Min(p => p.X), d.Lage.Max(p => p.X), d.Lage.Max(p => p.Y));
-        const float Feld = 46, Abst = 64;
-        var kartentitel = string.Format(CultureInfo.InvariantCulture, _t("karte_titel"), d.Nummer, d.Titel);
         var breit = MathF.Max(520, ((maxX - minX + 1) * Abst) + 60);
         if (!AlteBreiten)
         {
             // Titel und die zwei Spalten der Legende muessen hineinpassen
             var legende = new[] { "legende_du", "legende_betreten", "legende_offen", "legende_neben", "legende_gegner", "legende_treppe", "legende_boss" }.Max(n => Breite(_schrift.Text, _t(n), 17));
-            breit = MathF.Max(breit, MathF.Max(Breite(_schrift.Titel, kartentitel, 26) + 60, 2 * (58 + legende + 16)));
+            breit = MathF.Max(breit, MathF.Max(Breite(_schrift.Titel, Kartentitel(d), 26) + 60, 2 * (58 + legende + 16)));
         }
-        var hoch = ((maxY + 1) * Abst) + 220;
         var o = new Vector2(KarteMitte ? ((Size.X / _f) - breit) / 2 : (Size.X / _f) - breit - 40, 200);
-        _tafel = ("Karte", new Rect2(o * _f, new Vector2(breit, hoch) * _f));
-        KarteFlaeche = _tafel.Value.Rahmen;
-        Belegen(_tafel.Value.Rahmen);
-        _z.DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));
-        _z.DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color("8a6630"), false, MathF.Max(1, 2 * _f));
-        Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, kartentitel, 26, Knochen);
+        return new Rect2(o * _f, new Vector2(breit, ((maxY + 1) * Abst) + 220) * _f);
+    }
+
+    /// <summary>Karte des Dungeons (Tab): jedes Zeichen steht in der Legende darunter (Fund Chat: rote und gelbe Punkte fehlten).</summary>
+    private void KarteZeichnen(WachtLage l, Rect2 rahmen)
+    {
+        var d = l.Dungeon;
+        var (minX, maxY) = (d.Lage.Min(p => p.X), d.Lage.Max(p => p.Y));
+        var (o, breit) = (rahmen.Position / _f, rahmen.Size.X / _f);
+        _tafel = ("Karte", rahmen);
+        Belegen(rahmen);
+        _z.DrawRect(rahmen, new Color(0.03f, 0.035f, 0.05f, 0.92f));
+        _z.DrawRect(rahmen, new Color("8a6630"), false, MathF.Max(1, 2 * _f));
+        Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, Kartentitel(d), 26, Knochen);
         // Norden oben: Y waechst nach oben, also von unten zeichnen
         Vector2 M(int r) => o + new Vector2(30 + ((d.Lage[r].X - minX) * Abst) + (Feld / 2), 70 + ((maxY - d.Lage[r].Y) * Abst) + (Feld / 2));
         bool Bekannt(int r) => l.Besucht.Contains(r) || d.Raeume[r].Tueren.Any(t => t.Ziel >= 0 && l.Besucht.Contains(t.Ziel));
@@ -523,6 +535,8 @@ public sealed partial class WachtAnzeige : Control
         // breit genug fuer beide Zeilen mit Rand (Fund ARK-31: die Unterzeile stiess an den Rahmen)
         var breit = AlteBreiten ? 580 : MathF.Max(580, MathF.Max(Breite(_schrift.Titel, titel, 38), Breite(_schrift.Text, unter, 21)) + 64);
         var r = new Rect2(new Vector2((b / 2) - (breit / 2), h - 450) * _f, new Vector2(breit, 118) * _f);
+        // die offene Karte nennt denselben Titel: am Tablet liegt sie in der Mitte, beide lagen dort uebereinander
+        if (KarteFlaeche?.Intersects(r) == true) { return; }
         _tafel = ("Titeltafel", r);
         Belegen(r);
         _z.DrawRect(r, new Color(0.03f, 0.035f, 0.05f, 0.92f * a));

@@ -38,9 +38,9 @@ public sealed partial class WachtSpiel
 
     private async Task Eingeben(InputEvent an, InputEvent los)
     {
-        Input.ParseInputEvent(an);
+        ArkadeFesthalten.Senden(an);
         await Bilderlang(2);
-        Input.ParseInputEvent(los);
+        ArkadeFesthalten.Senden(los);
         await Bilderlang(3);
     }
 
@@ -61,7 +61,7 @@ public sealed partial class WachtSpiel
         switch (_mit)
         {
             case "maus":
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = new Vector2(12, 0) });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = new Vector2(12, 0) });
                 await Bilderlang(2);
                 break;
             case "finger":

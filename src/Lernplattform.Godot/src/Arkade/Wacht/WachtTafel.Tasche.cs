@@ -303,7 +303,7 @@ public sealed partial class WachtTafel
                 }
                 foreach (var s in Enum.GetValues<WachtStein>().Where(s => s < b.GroessterStein))
                 {
-                    feuer.AddChild(Kaestchen(alle, "verschmelzen_" + s, _zeichen.Bild(Steinbild(s + 1), _f), "3→1", new Wert(F("verschmelzen", S(s), S(s + 1)), [F("verschmelzen_info", b.Steine(s))], b.Steine(s) >= WachtBesitz.ZumVerschmelzen ? t("verschmelzen_tun") : ""), Zeigen,
+                    feuer.AddChild(Kaestchen(alle, "verschmelzen_" + s, _zeichen.Bild(Steinbild(s + 1), _f), "3 zu 1", new Wert(F("verschmelzen", S(s), S(s + 1)), [F("verschmelzen_info", b.Steine(s))], b.Steine(s) >= WachtBesitz.ZumVerschmelzen ? t("verschmelzen_tun") : ""), Zeigen,
                         () => Tun(() => b.Verschmelzen(s, true)), null, FeuerKaestchen));
                 }
                 mitte.AddChild(feuer);

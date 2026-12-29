@@ -22,7 +22,7 @@ public sealed partial class WachtTafel
     {
         var s = new StyleBoxEmpty { ContentMarginLeft = G(innenX), ContentMarginRight = G(innenX), ContentMarginTop = G(innenY), ContentMarginBottom = G(innenY) };
         _kaesten[s.GetInstanceId()] = wie;
-        return s;
+        return ArkadeFesthalten.Halten(s);
     }
 
     /// <summary>Einfarbige Flaeche, z. B. der Schleier ueber dem Spiel und der Trennstrich.</summary>

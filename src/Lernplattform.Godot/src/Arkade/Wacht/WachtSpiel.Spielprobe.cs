@@ -203,7 +203,7 @@ public sealed partial class WachtSpiel
         {
             _mausUnten = taste;
             var ort = GetViewport().GetMousePosition();
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = taste, Position = ort, GlobalPosition = ort });
+            ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = taste, Position = ort, GlobalPosition = ort });
         }
         foreach (var (k, an) in new[] { (Key.D, h.Lauf.X > 0.35f), (Key.A, h.Lauf.X < -0.35f), (Key.W, h.Lauf.Y > 0.35f), (Key.S, h.Lauf.Y < -0.35f) })
         {

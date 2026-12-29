@@ -41,6 +41,7 @@ public sealed partial class WachtBild : Node3D
     private ShaderMaterial _haut = null!, _halle = null!;
     private Shader _teileShader = null!, _kleidung = null!;
     private MultiMesh _effekte = null!;
+    private MultiMeshInstance3D _effektknoten = null!;
     private OmniLight3D _heldlicht = null!, _seelenlicht = null!;
     private DirectionalLight3D _mond = null!;
     private Godot.Environment _umgebung = null!;
@@ -84,10 +85,10 @@ public sealed partial class WachtBild : Node3D
         LichtBauen();
         HalleBauen(g + "wacht/");
         SchattenBauen();
-        _effekte = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = Hoechstens, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D
+        _effekte = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), InstanceCount = Hoechstens, VisibleInstanceCount = 0 };
+        AddChild(_effektknoten = new MultiMeshInstance3D
         {
-            Multimesh = _effekte, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>(g + "wacht/effekte.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Multimesh = _effekte, MaterialOverride = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>(g + "wacht/effekte.gdshader")) }), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             CustomAabb = new Aabb(new Vector3(-2, -1, -2), new Vector3(welt.Raum.Breite + 4, 6, welt.Raum.Tiefe + 4)),
         });
         Kamera = new Camera3D { Fov = Sichtwinkel, Near = 3, Far = 60, RotationDegrees = new Vector3(-Neigung, Drehung, 0) };
@@ -211,7 +212,7 @@ public sealed partial class WachtBild : Node3D
 
     private static ShaderMaterial Schmuckstoff()
     {
-        var m = new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } };
+        var m = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(new Shader { Code = SchmuckShader }) });
         return m;
     }
 
@@ -295,7 +296,7 @@ public sealed partial class WachtBild : Node3D
         stoff.SetShaderParameter("abschnitt", Abschnitt);
         var (bild, schatten) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+        AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = ArkadeFesthalten.Halten(new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         // Wachfeuer: Steinring, Scheite und Glut baut die Halle selbst (WachtHalle.Wachfeuer); hier nur der Ort fuer Flammen und Funken
         foreach (var d in _welt.Raum.Dinge.Where(d => d.Teil == "wachfeuer")) { _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1])); }
     }
@@ -728,6 +729,8 @@ public sealed partial class WachtBild : Node3D
         SchattenZeichnen();
         _teilchen.Weiter(zeit, (o, g, d, farbe) => Stueck(o, g, farbe, 2, d));
         _effekte.VisibleInstanceCount = _n;
+        // eine leere Liste zaehlt in Godot sonst trotzdem als Zeichenaufruf (JR-35a)
+        if (_effektknoten.Visible != _n > 0) { _effektknoten.Visible = _n > 0; }
     }
 
     /// <summary>Kurzer Stoss der Kamera in Schlagrichtung (Weisung ARK-81 L7), <paramref name="weit"/> Meter, nach etwa 0,15 s vorbei.</summary>

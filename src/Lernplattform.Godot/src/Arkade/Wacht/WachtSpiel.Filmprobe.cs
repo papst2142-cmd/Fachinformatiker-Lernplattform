@@ -34,9 +34,9 @@ public sealed partial class WachtSpiel
             // das Original ist nur die Bewegung: ohne Schwert und Laterne, die nicht dazugehoeren
             if (original) { held.OhneGepaeck(); }
             var stoff = new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>(_ordner + "grafik/wacht/boden.png"), Uv1Scale = new Vector3(20, 60, 1), AlbedoColor = new Color("9a9aa2") };
-            bild.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(40, 120) }, MaterialOverride = stoff, Position = new Vector3(100, 0, 40) });
+            bild.AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(40, 120) }), MaterialOverride = stoff, Position = new Vector3(100, 0, 40) });
             // die Bahn, damit das Schwanken neben der Mitte zu sehen ist
-            bild.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(0.05f, 120) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("f0b04c"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }, Position = new Vector3(100, 0.01f, 40) });
+            bild.AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(0.05f, 120) }), MaterialOverride = ArkadeFesthalten.Halten(new StandardMaterial3D { AlbedoColor = new Color("f0b04c"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }), Position = new Vector3(100, 0.01f, 40) });
             stellen.Add((original ? "original" : "spiel", bild, held, bild.GetChildren().OfType<Camera3D>().First()));
         }
         for (var i = 0; i < 90 + 224; i++)

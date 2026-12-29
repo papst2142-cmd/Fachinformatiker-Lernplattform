@@ -42,11 +42,11 @@ public sealed partial class WachtSpiel
         for (var ab = _welt.Uhr; _welt.Uhr - ab < sekunden && _laeuft;) { await Bilderlang(1); }
     }
 
-    private static void Achse(JoyAxis a, float wert) => Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = wert });
+    private static void Achse(JoyAxis a, float wert) => ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = wert });
 
-    private static void Knopfdruck(JoyButton k, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = an });
+    private static void Knopfdruck(JoyButton k, bool an) => ArkadeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = k, Pressed = an });
 
-    private static void Tastendruck(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+    private static void Tastendruck(Key k, bool an) => ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
 
     private async Task Tippen(JoyButton k)
     {
@@ -128,7 +128,7 @@ public sealed partial class WachtSpiel
         Belegt("Leertaste rollt", rollt);
         await Spielzeit(1);
         // Zuschlagen liegt auf Maus und Abzug (Grundlage 177fb96): meldet sich der stehende Abzug, waehrend die Maus haelt, schlaegt die Figur weiter
-        void Maus(bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = GetViewport().GetVisibleRect().Size / 2, GlobalPosition = GetViewport().GetVisibleRect().Size / 2 });
+        void Maus(bool an) => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = GetViewport().GetVisibleRect().Size / 2, GlobalPosition = GetViewport().GetVisibleRect().Size / 2 });
         async Task<int> Schlaege(float zeit)
         {
             var n = 0;
@@ -273,9 +273,9 @@ public sealed partial class WachtSpiel
         ProbeFertig();
     }
 
-    private static void Beruehren(int finger, Vector2 ort, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = finger, Position = ort, Pressed = an });
+    private static void Beruehren(int finger, Vector2 ort, bool an) => ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = finger, Position = ort, Pressed = an });
 
-    private static void Ziehen(int finger, Vector2 ort) => Input.ParseInputEvent(new InputEventScreenDrag { Index = finger, Position = ort });
+    private static void Ziehen(int finger, Vector2 ort) => ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = finger, Position = ort });
 
     /// <summary>Kurz auf einen Punkt tippen.</summary>
     private async Task Antippen(Vector2 ort, int finger = 0)

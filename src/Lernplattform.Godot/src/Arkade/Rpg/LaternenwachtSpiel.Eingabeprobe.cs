@@ -57,7 +57,7 @@ public sealed partial class LaternenwachtSpiel
 
     private static void Senden(InputEvent e)
     {
-        Input.ParseInputEvent(e);
+        ArkadeFesthalten.Senden(e);
         Input.FlushBufferedEvents();
     }
 

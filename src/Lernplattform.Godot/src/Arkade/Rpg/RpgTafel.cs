@@ -86,6 +86,6 @@ public sealed partial class RpgTafel : Control
         var b = new StyleBoxFlat { BgColor = f, BorderColor = rand };
         b.SetCornerRadiusAll((int)(rund * s));
         b.SetBorderWidthAll(Math.Max(1, (int)(dick * s)));
-        return b;
+        return ArkadeFesthalten.Halten(b);
     }
 }

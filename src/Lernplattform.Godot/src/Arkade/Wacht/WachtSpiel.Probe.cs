@@ -363,7 +363,7 @@ public sealed partial class WachtSpiel
         void Pruefen(string was, bool gut) { aus.WriteLine((gut ? "ok: " : "FEHLER: ") + was); if (!gut) { fehler++; } }
         async System.Threading.Tasks.Task Bilder(int zahl) { for (var b = 0; b < zahl; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); } }
         async System.Threading.Tasks.Task Bild(string name) { await Bilder(14); GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{name}.png"); }
-        async System.Threading.Tasks.Task Druecken(InputEvent an, InputEvent los) { Input.ParseInputEvent(an); await Bilder(3); Input.ParseInputEvent(los); await Bilder(3); }
+        async System.Threading.Tasks.Task Druecken(InputEvent an, InputEvent los) { ArkadeFesthalten.Senden(an); await Bilder(3); ArkadeFesthalten.Senden(los); await Bilder(3); }
         InputEventKey Taste(Key k, bool an) => new() { Keycode = k, PhysicalKeycode = k, Pressed = an };
         InputEventJoypadButton Knopf(JoyButton k, bool an) => new() { ButtonIndex = k, Pressed = an, Device = 0 };
         // eine Truhe mit Fundstueck suchen (dieselbe Rechnung wie die Welt)
@@ -419,7 +419,7 @@ public sealed partial class WachtSpiel
             else if (_tafel.Mitte("fach_0") is { } m)
             {
                 Input.WarpMouse(m);
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = m, GlobalPosition = m, Relative = new Vector2(12, 0) });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = m, GlobalPosition = m, Relative = new Vector2(12, 0) });
                 await Bilder(3);
                 await Druecken(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = m, GlobalPosition = m },
                     new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = false, Position = m, GlobalPosition = m });
