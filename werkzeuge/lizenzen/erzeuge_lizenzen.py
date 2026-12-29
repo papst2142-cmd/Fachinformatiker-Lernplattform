@@ -12,6 +12,12 @@ Drei Schritte:
 Aufrufe (python3 -I):
   erzeuge_lizenzen.py sammeln desktop <rid> <publish-ordner> <aus.json> [paketdatei ...]
   erzeuge_lizenzen.py sammeln android <project.assets.json> <apk> <aus.json>
+  erzeuge_lizenzen.py sammeln desktop-programm <rid> <publish-ordner> <aus.json> [paketdatei ...]
+    (Plan EE-28 Punkt 2: Starter ohne Fenster, NativeAOT, mit dem Godot-Export daneben; die Programmdatei ist eigen und
+     enthaelt die Pakete des Starters aus src/Lernplattform.Starter/obj/project.assets.json und die AOT-Laufzeit von .NET)
+  erzeuge_lizenzen.py sammeln android-programm <project.assets.json des Godot-Teils> <apk> <aus.json>
+    (Plan EE-28 Punkt 3: die eine Godot-APK; Zusaetze mit "ein_programm": true und ihren Pfadmustern "pfade" zaehlen nur hier,
+     NuGet-Pakete ohne eine Datei in der APK, z. B. Godot.SourceGenerators beim Bau, sind nicht ausgeliefert)
   erzeuge_lizenzen.py schreiben <uebersicht.txt> <volltexte.txt> <sammlung.json> ...
   erzeuge_lizenzen.py pruefen <THIRD_PARTY_NOTICES.txt im Repo> <sammlung.json> ...
 """
@@ -103,10 +109,16 @@ def lies(pfad):
         return d.read().replace("\r\n", "\n").strip() + "\n"
 
 
+EIN_PROGRAMM = False
+
+
 def zusaetze(bestand, rid):
+    # Plan EE-28 Punkt 3: Zusaetze der einen Godot-APK nur im Aufruf sammeln android-programm
     # Phase 13 Welle 3b (Weisung P12-19 Abschnitt 2.6): Feld "programme" (ohne = beide Programme) ordnet einen Zusatz nur
     # einem Programm zu; die Pakete des vollen Katalogs liefert nur das Stadtbau-Werkzeug aus
     for z in bestand["zusaetze"]:
+        if z.get("ein_programm", False) != EIN_PROGRAMM and z.get("ein_programm", False):
+            continue
         if rid in z.get("plattformen", [rid]) and PROGRAMM in z.get("programme", [PROGRAMM]):
             yield z
 
@@ -168,6 +180,11 @@ GODOT_DEPS = "Lernplattform.Godot.deps.json"
 GODOT_DEPS_WERKZEUG = "Stadtbau.Godot.deps.json"
 GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$"
                          r"|^Stadtbau\.(Godot|Core|Flaeche)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
+# Weisung EE-W14/EE-W21 Punkt 2: Arkade-Pakete der Arkade-Liste (werkzeuge/godot/arkade_pakete.sh). PC unter spiel/arkade/<kennung>/,
+# Mac unter Spiel.app/Contents/Resources/arkade/<kennung>/, Android unter assets/arkade_apk/<kennung>/. Kopf (arkade.json) und
+# Projektdaten (spiel.pck) sind eigene Arbeit; die enthaltene Fremdgrafik steht als eigener Bestandteil (ohne Dateien) in
+# bestandteile.json (Quaternius, Herkunft arkade/<kennung>/LIZENZ.md bzw. modelle/HERKUNFT.md).
+ARKADE_PAKET = re.compile(r"(^|/)arkade(_apk)?/arkade_[a-z0-9_]+/(arkade\.json|spiel\.pck)$")
 
 
 # S 0.84.0 (Weisung P12-1008): die Werkzeug-APK traegt die 3D-Ansicht des Werkzeugs in Godot (Projekt src/Stadtbau.Godot)
@@ -238,9 +255,52 @@ def paketinhalt(pfad):
     return [os.path.basename(pfad)]
 
 
+# im Ordner oben, im Velopack-Paket (.nupkg) und AppImage unter einem Vorsatz-Ordner
+GODOT_OBEN = re.compile(r"(^|/)(data_(Lernplattform|Stadtbau)\.Godot_[^/]+/|arkade/|Spiel(\.exe|\.pck)?$)")
+STARTER_ASSETS = os.path.join(HIER, "..", "..", "src", "Lernplattform.Starter", "obj", "project.assets.json")
+
+
+def starter_pakete(rid, bestand):
+    """Plan EE-28 Punkt 2: NuGet-Pakete, die in die NativeAOT-Programmdatei des Starters uebersetzt sind (alle Pakete seines
+    Ziels in project.assets.json, dazu Laufzeit und ILCompiler von .NET fuer diesen rid aus dem NuGet-Ordner)."""
+    with open(STARTER_ASSETS, encoding="utf-8") as d:
+        daten = json.load(d)
+    ziel = next((v for k, v in daten["targets"].items() if k.endswith("/" + rid)), None)
+    if ziel is None:
+        raise SystemExit("FEHLER: kein Ziel %s in %s" % (rid, STARTER_ASSETS))
+    pakete, fehlend, karte = {}, [], {}
+    namen = [tuple(k.split("/")) for k, e in sorted(ziel.items()) if e.get("type") == "package"]
+    # native Bibliotheken der Pakete, die dotnet publish neben die Programmdatei legt (z. B. libe_sqlite3.so)
+    for k, e in ziel.items():
+        if e.get("type") == "package":
+            for gruppe in ("native", "runtimeTargets"):
+                for pfad in e.get(gruppe, {}):
+                    karte[os.path.basename(pfad)] = k.split("/")[0]
+    for kennung in ("runtime.%s.microsoft.dotnet.ilcompiler" % rid, "microsoft.netcore.app.runtime.%s" % rid):
+        ordner = os.path.join(NUGET, kennung)
+        versionen = sorted((v for v in os.listdir(ordner) if v.startswith("10.")), key=versionsschluessel) if os.path.isdir(ordner) else []
+        if not versionen:
+            fehlend.append(kennung)
+            continue
+        namen.append((kennung, versionen[-1]))
+    for name, version in namen:
+        info = paket_info(name, version, bestand)
+        if info is None:
+            fehlend.append(name)
+            continue
+        pakete[info["id"]] = info
+    for name in fehlend:
+        fehler("Paket des Starters nicht im NuGet-Ordner: " + name)
+    return pakete, fehlend, karte
+
+
 def sammeln_desktop(rid, ordner, aus, paketdateien):
     bestand = lade_bestandteile()
-    karte = zuordnung_deps(ordner, rid)
+    if EIN_PROGRAMM:
+        karte = {}
+        starter, starter_fehlend, starter_karte = starter_pakete(rid, bestand)
+    else:
+        karte = zuordnung_deps(ordner, rid)
     eigen = set(bestand["eigen"]["dateien"])
     fremd = {d: z["id"] for z in zusaetze(bestand, rid) for d in z["dateien"]}
     namen = []
@@ -254,7 +314,18 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
     dateien, pakete, ohne = {}, {}, []
     for pfad in sorted(set(namen)):
         name = pfad.rsplit("/", 1)[-1].rsplit(":", 1)[-1]
-        if SPIEL_DESKTOP.search(pfad.rsplit(":", 1)[-1]):
+        innen = pfad.rsplit(":", 1)[-1]
+        if EIN_PROGRAMM and name in (PROGRAMM, PROGRAMM + ".exe") and (":" in pfad or "/" not in pfad):
+            # Starter (NativeAOT): eigene Programmdatei, die uebersetzten Pakete stehen als Bestandteile daneben
+            dateien[pfad] = "eigen"
+            continue
+        if EIN_PROGRAMM and name in starter_karte and (":" in pfad or "/" not in pfad) and not GODOT_OBEN.search(innen):
+            dateien[pfad] = starter_karte[name]
+            continue
+        if SPIEL_DESKTOP.search(innen) or (EIN_PROGRAMM and GODOT_OBEN.search(innen)):
+            if ARKADE_PAKET.search(pfad.rsplit(":", 1)[-1]):
+                dateien[pfad] = "eigen"
+                continue
             art = fremd_godot.get(name) or godot_bestandteil(name, godot, pakete, bestand, ohne, pfad)
             if art:
                 dateien[pfad] = art
@@ -284,6 +355,9 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
             dateien[pfad] = paket_id
         else:
             ohne.append(pfad)
+    if EIN_PROGRAMM:
+        pakete.update(starter)
+        ohne += ["Paket des Starters fehlt: " + n for n in starter_fehlend]
     daten, rot = ergebnis("desktop", rid, dateien, pakete, bestand, ohne)
     schreibe_json(aus, daten)
     print("%s: %d Dateien, %d Bestandteile, %d ohne Zuordnung" % (rid, len(namen), len(daten["bestandteile"]), len(ohne)))
@@ -339,12 +413,19 @@ def sammeln_android(assets, apk, aus):
     # Phase 1 Godot: Projekt des Godot-Teils unter assets/ (eigen, ausser .NET-Paketen) und seine Bibliotheken
     godot_wurzeln = godot_assets_wurzeln() if godot else set()
     fremd_godot = {d: z["id"] for z in zusaetze(bestand, "android-arm64") if z.get("godot") for d in z["dateien"]}
+    # Plan EE-28 Punkt 3: Pfadmuster der Zusaetze der einen Godot-APK (Gradle-Bau: Godot-Bauvorlage, AndroidX, Kotlin)
+    muster = [(re.compile(m), z["id"]) for z in zusaetze(bestand, "android-arm64") if z.get("ein_programm") for m in z.get("pfade", [])]
     for pfad in sorted(namen):
         name = pfad.rsplit("/", 1)[-1]
+        treffer = next((i for m, i in muster if m.match(pfad)), None)
         if ANDROID_SIGNATUR.match(pfad):
             dateien[pfad] = "eigen"
+        elif treffer:
+            dateien[pfad] = treffer
         elif sdk and ANDROID_BAU.match(pfad):
             dateien[pfad] = sdk
+        elif ARKADE_PAKET.match(pfad[len("assets/"):] if pfad.startswith("assets/") else ""):
+            dateien[pfad] = "eigen"
         elif pfad.startswith("assets/") and name in fremd:
             dateien[pfad] = fremd[name]
         elif godot and pfad.startswith("assets/") and (pfad.split("/")[1] in godot_wurzeln or pfad.endswith(".remap")):
@@ -383,6 +464,11 @@ def sammeln_android(assets, apk, aus):
     # ein Workload-Paket zaehlt nur, wenn eine Datei der APK daraus stammt
     for name in laufzeit:
         if name not in dateien.values():
+            pakete.pop(name)
+    if EIN_PROGRAMM:
+        # nur Pakete, aus denen eine Datei der APK stammt (Bau-Werkzeuge wie Godot.SourceGenerators liefern nichts aus)
+        for name in [n for n in pakete if n not in dateien.values()]:
+            print("android-programm: Paket %s liefert keine Datei in der APK (nicht ausgeliefert)" % name)
             pakete.pop(name)
     daten2, rot = ergebnis("android", "android-arm64", dateien, pakete, bestand, ohne)
     schreibe_json(aus, daten2)
@@ -572,6 +658,13 @@ def main():
     befehl = sys.argv[1]
     if befehl == "sammeln" and sys.argv[2] == "desktop":
         return sammeln_desktop(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:])
+    global EIN_PROGRAMM
+    if befehl == "sammeln" and sys.argv[2] == "desktop-programm":
+        EIN_PROGRAMM = True
+        return sammeln_desktop(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:])
+    if befehl == "sammeln" and sys.argv[2] == "android-programm":
+        EIN_PROGRAMM = True
+        return sammeln_android(sys.argv[3], sys.argv[4], sys.argv[5])
     if befehl == "sammeln" and sys.argv[2] == "android":
         return sammeln_android(sys.argv[3], sys.argv[4], sys.argv[5])
     if befehl == "schreiben":

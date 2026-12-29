@@ -37,7 +37,9 @@ public sealed class LizenztexteTests
             .Where(z => z.StartsWith("- ", StringComparison.Ordinal))
             .Select(z => z[2..z.IndexOf(" | ", StringComparison.Ordinal)])
             .ToList();
-        Assert.True(uebersicht.Count > 100, "Uebersicht mit " + uebersicht.Count + " Bestandteilen");
+        // Untergrenze gegen eine leere oder abgeschnittene Liste. Seit dem einen Programm (A 1.67.10) entfallen die Avalonia- und
+        // .NET-Android-Teile an Windows, Linux und Android: 89 statt vorher ueber 100 Bestandteile (Lizenzliste aus Lauf 52306839792)
+        Assert.True(uebersicht.Count >= 85, "Uebersicht mit " + uebersicht.Count + " Bestandteilen");
         Assert.Equal(uebersicht, teile.Select(t => t.Titel[..t.Titel.LastIndexOf(", Lizenz ", StringComparison.Ordinal)]));
         Assert.All(teile, t => Assert.NotEmpty(string.Concat(t.Bloecke).Trim()));
     }

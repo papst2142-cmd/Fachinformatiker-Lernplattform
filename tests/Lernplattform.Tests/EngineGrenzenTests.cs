@@ -71,13 +71,15 @@ public class EngineGrenzenTests
 
     /// <summary>
     /// Weisung P12-179 (E1): Typen mit dem Namensraum der Engine, die das Spiel selbst fuehren und darum beim Spiel-Kern
-    /// bleiben (Spielanbindung): die laufende Stadt (Schritte, Ton, Kassenbuch) und die Merker der Tastatur und Hinweise.
+    /// bleiben (Spielanbindung): die laufende Stadt (Schritte, Ton, Kassenbuch) und die Merker der Tastatur, des Controllers und der Hinweise.
     /// Ab Teil B liegen sie in <c>Lernplattform.Core</c>, nicht im Engine-Projekt.
     /// </summary>
     internal static readonly string[] Spielanbindung =
     [
         "Lernplattform.Core.Spiel.Probe.StadtSpiel", "Lernplattform.Core.Spiel.Probe.HinweisWahl",
         "Lernplattform.Core.Spiel.Probe.Tastenbelegung", "Lernplattform.Core.Stadtbau.StadtbauSpiel",
+        // Weisung GU-45ax: Merker des Controllers (wie Tastenbelegung) und der Wunsch des Godot-Teils an die App
+        "Lernplattform.Core.Spiel.Probe.Controllerbelegung", "Lernplattform.Core.Spiel.Probe.Controllerwunsch",
     ];
 
     private static bool IstEngine(Type t)
@@ -463,7 +465,8 @@ public class EngineGrenzenTests
         var projekte = Directory.GetDirectories(Path.Combine(wurzel, "src"), "Lernplattform.*");
         // Phase 1 (GP-31 B, Plan GP-14 Frage 4a): dazu src/Lernplattform.Godot (Godot-Teil); seine Projektdatei wird mitgeprueft
         // A 1.61.0 (P456 Welle 0): dazu src/Lernplattform.GodotEngine (Stadt-Darstellung mit Pruefbau.csproj), ebenfalls mitgeprueft
-        Assert.Equal(8, projekte.Length);
+        // Eine Engine U1 (Weisung EE-W25): dazu src/Lernplattform.Starter (Starter ohne Fenster), ebenfalls mitgeprueft
+        Assert.Equal(9, projekte.Length);
         var funde = projekte.SelectMany(p => Directory.GetFiles(p, "*.csproj")).SelectMany(d => CsprojFunde(File.ReadAllText(d))
             .Select(f => $"{Path.GetFileName(d)}: {f}")).ToList();
         Assert.True(funde.Count == 0, string.Join("\n", funde));

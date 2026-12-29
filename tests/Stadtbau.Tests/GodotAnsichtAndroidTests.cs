@@ -35,6 +35,24 @@ public class GodotAnsichtAndroidTests
         Assert.DoesNotContain("lernplattform.spiel", manifest + start + java, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// EE-W40 (werkzeug android, Lauf 52351188591, Konfig-Probe ohne ONCREATE 1): NachVorn (aus OnResume) darf das Fenster erst nach
+    /// vorn holen, wenn Starten es mit seinen Angaben gestartet hat. Stand <c>_laeuft = true</c> vor dem Start, legte NachVorn das Fenster
+    /// manchmal ohne Angaben an (Systemprotokoll: erst START ohne Zusatz, dann der echte Start nur noch "delivered to top", result code=3).
+    /// </summary>
+    [Fact]
+    public void NachVorn_ErstNachDemStartMitAngaben()
+    {
+        var start = Datei("src/Stadtbau.Android/GodotAnsichtStart.cs");
+        var werkzeug = start[start.IndexOf("public static void Werkzeug(", StringComparison.Ordinal)..start.IndexOf("private static string[] Zusatz(", StringComparison.Ordinal)];
+        Assert.DoesNotContain("_laeuft = true", werkzeug);
+        var starten = start[start.IndexOf("private static async Task<int> Starten(", StringComparison.Ordinal)..];
+        var aufruf = starten.IndexOf("app.StartActivity(i);", StringComparison.Ordinal);
+        var setzen = starten.IndexOf("_laeuft = _werkzeug;", StringComparison.Ordinal);
+        Assert.True(aufruf > 0 && setzen > aufruf, "Starten setzt _laeuft erst nach StartActivity mit den Angaben");
+        Assert.Contains("if (!_laeuft)", start[start.IndexOf("public static void NachVorn(", StringComparison.Ordinal)..]);
+    }
+
     [Fact]
     public void AnsichtApp_ErbtVonDerApplicationDesWerkzeugs_WieGodotTargetsPrueft()
     {
@@ -73,10 +91,12 @@ public class GodotAnsichtAndroidTests
         var versionen = Datei("Directory.Packages.props");
         Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.Fragment\" Version=\"1.8.9.2\" />", versionen, StringComparison.Ordinal);
         Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.DocumentFile\" Version=\"1.1.0.3\" />", versionen, StringComparison.Ordinal);
-        // dieselben Versionen stehen schon in der Lizenzliste (ausgeliefert mit der Lernplattform)
+        // Die Lizenzliste der Lernplattform enthielt diese Pakete nur, solange die Lernplattform-APK sie selbst mitbrachte. Seit dem
+        // einen Programm (A 1.67.10) liefert die Lernplattform AndroidX aus Godots Bauvorlage (eigener Eintrag), die Xamarin-Pakete nur
+        // noch das Werkzeug; dessen Liste erzeugt baue_stadtbau.sh beim Bau aus den Paketen (jede Datei braucht einen Bestandteil).
         var hinweise = Datei("THIRD_PARTY_NOTICES.txt");
-        Assert.Contains("- Xamarin.AndroidX.Fragment (1.8.9.2) |", hinweise, StringComparison.Ordinal);
-        Assert.Contains("- Xamarin.AndroidX.DocumentFile (1.1.0.3) |", hinweise, StringComparison.Ordinal);
+        Assert.Contains("- AndroidX (Android Jetpack) (aus der Godot-Bauvorlage 4.8", hinweise, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Xamarin.AndroidX.Fragment (", hinweise, StringComparison.Ordinal);
     }
 
     [Fact]

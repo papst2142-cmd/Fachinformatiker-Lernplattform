@@ -1,0 +1,149 @@
+{
+ "nummer": 14,
+ "name": "Eisbergfeld",
+ "licht": "tag",
+ "wissen": "wissen_14",
+ "erfolg": "arkade_lichtleiter_14",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 30,
+   "art": "kiel"
+  },
+  {
+   "meter": 45.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 52,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 68.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 70,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 85,
+   "art": "krabbe"
+  },
+  {
+   "meter": 91.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 100,
+   "art": "kiel"
+  },
+  {
+   "meter": 116.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 125,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 137.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 140,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 157.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 170,
+   "art": "kiel"
+  },
+  {
+   "meter": 181.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 196,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 203.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 215,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 224.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 230,
+   "art": "krabbe"
+  },
+  {
+   "meter": 240,
+   "art": "kiel"
+  },
+  {
+   "meter": 247.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 262,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 269.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 280,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 292.9,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 214,
+  "wasser": "#2f86a8",
+  "sand": "#c8d4dc",
+  "dichte": {
+   "eisfels": 34,
+   "fels": 20,
+   "eisberg_fern": 7,
+   "gras": 6
+  },
+  "landschaft": "nordmeer",
+  "ziel": "verstaerker_eis",
+  "stuecke": []
+ }
+}

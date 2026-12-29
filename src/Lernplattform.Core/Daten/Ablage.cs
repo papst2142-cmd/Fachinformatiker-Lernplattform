@@ -10,18 +10,43 @@ public static class Ablage
 {
     public const string Name = "Fachinformatiker-Lernplattform";
 
-    public static string Datenordner()
+    /// <summary>
+    /// Eine Engine U1 (Fund M2, Meldung EE-14): App-Ordner der Plattform, wenn .NET ihn nicht selbst kennt. Die .NET-Android-App
+    /// setzt HOME auf den App-Ordner (<c>Context.getFilesDir()</c>), das Godot-Programm als eigene APK nicht: dort ist HOME leer
+    /// und .NET rechnet <c>/data/Fachinformatiker-Lernplattform</c>. Das Godot-Programm meldet deshalb beim Modul-Start eine
+    /// Quelle an (Godot <c>OS.GetUserDataDir()</c> = <c>getFilesDir()</c>); sie wird erst beim ersten Aufruf von
+    /// <see cref="Datenordner"/> gefragt und gilt nur unter Android. Ohne Quelle bleibt alles wie bisher.
+    /// </summary>
+    public static void AppOrdnerQuelle(Func<string?> quelle)
     {
-        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_DATEN") is { Length: > 0 } eigener)
+        ArgumentNullException.ThrowIfNull(quelle);
+        _appOrdner = new Lazy<string?>(quelle, LazyThreadSafetyMode.ExecutionAndPublication);
+    }
+
+    private static Lazy<string?>? _appOrdner;
+
+    public static string Datenordner() =>
+        Rechnen(Environment.GetEnvironmentVariable("LERNPLATTFORM_DATEN"), OperatingSystem.IsWindows(), OperatingSystem.IsLinux(),
+            OperatingSystem.IsAndroid() ? _appOrdner?.Value : null, Environment.GetFolderPath);
+
+    /// <summary>Die Regel von <see cref="Datenordner"/> ohne Zugriff auf das System (fuer Tests).</summary>
+    internal static string Rechnen(string? eigener, bool windows, bool linux, string? appOrdner, Func<Environment.SpecialFolder, string> ordner)
+    {
+        if (eigener is { Length: > 0 })
         {
             return eigener;
         }
-        if (OperatingSystem.IsWindows())
+        if (windows)
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Name);
+            return Path.Combine(ordner(Environment.SpecialFolder.ApplicationData), Name);
         }
-        var basis = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(basis, OperatingSystem.IsLinux() ? Name.ToLowerInvariant() : Name);
+        if (appOrdner is { Length: > 0 })
+        {
+            // Android: gleicher Ordner wie die .NET-Android-App (LocalApplicationData = getFilesDir(), Name ohne Kleinschreibung)
+            return Path.Combine(appOrdner, Name);
+        }
+        var basis = ordner(Environment.SpecialFolder.LocalApplicationData);
+        return Path.Combine(basis, linux ? Name.ToLowerInvariant() : Name);
     }
 
     /// <summary>

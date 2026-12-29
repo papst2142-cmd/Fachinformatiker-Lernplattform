@@ -2,6 +2,7 @@ using System.Globalization;
 using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -67,7 +68,7 @@ public partial class Ansicht
             File.WriteAllLines(Path.Combine(_bpOrdner, "bilder.txt"), _bpListe.Select(e => e[0] + ".png"));
             GD.Print("BILDERPROBE OK " + _bpListe.Length + " Bilder");
             _bpBild = -1;
-            GetTree().Quit(0);
+            GodotEnde.Beenden(GetTree(), 0);
             return;
         }
         var e = _bpListe[_bpNr];

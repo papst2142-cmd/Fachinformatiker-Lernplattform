@@ -1,11 +1,17 @@
 using System.Net.Http;
+#if GODOT
+using Lernplattform.GodotLernen.Seiten;
+#else
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+#endif
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Texte;
 using Lernplattform.Core.Update;
+#if !GODOT
 using Lernplattform.Views;
+#endif
 using Aktuell = Lernplattform.Aktualisierung.Aktualisierung;
 
 namespace Lernplattform.Programm;
@@ -43,7 +49,33 @@ public static class UpdateDienst
     /// <summary>update_exit: das Programm schliesst fuer das Update (ohne letzten Abgleich, wie final_sync=False).</summary>
     public static bool FuerUpdateBeendet { get; private set; }
 
+#if GODOT
+    /// <summary>Eine Engine U6 (EE-W34): im Godot-Teil setzt der Lernteil, ob nie ins Netz (Proben); das UpdateFenster ist das des
+    /// Godot-Teils, Hinweise zeigt <see cref="Anzeige"/>, das Ende fuer das Update macht <see cref="Ende"/>.</summary>
+    public static bool Aus { get; set; } = true;
+
+    /// <summary>Dialog mit Titel, Text und Knoepfen (Godot-Teil: Dialoge.Zeigen).</summary>
+    public static Func<string, string, string[], Task<int>>? Anzeige { get; set; }
+
+    /// <summary>Programm fuer das Update beenden (Godot-Teil: GodotEnde.Beenden).</summary>
+    public static Action? Ende { get; set; }
+
+    private static void Spaeter(Action aktion, TimeSpan nach) => _ = SpaeterAsync(aktion, nach);
+
+    private static async Task SpaeterAsync(Action aktion, TimeSpan nach)
+    {
+        await Task.Delay(nach);   // weiter im Faden der Oberflaeche (Godot-SynchronizationContext)
+        aktion();
+    }
+
+    private static Task<int> Hinweis(string titel, string text) => Anzeige?.Invoke(titel, text, [Dialoge.Ok]) ?? Task.FromResult(0);
+#else
     private static bool Aus => MainView.AutoModus;
+
+    private static void Spaeter(Action aktion, TimeSpan nach) => DispatcherTimer.RunOnce(aktion, nach);
+
+    private static Task<int> Hinweis(string titel, string text) => Dialog.Zeigen(titel, text, Dialog.Ok);
+#endif
 
     private static int _gestartet;
 
@@ -56,15 +88,15 @@ public static class UpdateDienst
         }
         if (Pc)
         {
-            DispatcherTimer.RunOnce(LetztesUpdatePruefen, PruefungNach);
-            DispatcherTimer.RunOnce(() => Automatisch(), SucheNach);
+            Spaeter(LetztesUpdatePruefen, PruefungNach);
+            Spaeter(() => Automatisch(), SucheNach);
         }
         else
         {
             if (Aktuell.Handy is not null)
             {
                 // A 0.39.0: das Handy installiert selbst, also auch dort pruefen, ob das letzte Update angekommen ist
-                DispatcherTimer.RunOnce(LetztesUpdatePruefen, PruefungNach);
+                Spaeter(LetztesUpdatePruefen, PruefungNach);
             }
             Automatisch(SucheNach);
         }
@@ -106,7 +138,7 @@ public static class UpdateDienst
         {
             if (UpdateMerker.Abschliessen(Zustand.Einstellungen, Aktuell.Anzeige, Fehlerprotokoll.System()) is { Ok: false } fehler)
             {
-                _ = Dialog.Zeigen(UpdateTexte.FehlschlagTitel, FehlschlagAnzeige(fehler.Text), Dialog.Ok);
+                _ = Hinweis(UpdateTexte.FehlschlagTitel, FehlschlagAnzeige(fehler.Text));
             }
             Zustand.EinstellungenNeuLesen();
         }
@@ -260,7 +292,7 @@ public static class UpdateDienst
             }
             else
             {
-                _ = Dialog.Zeigen(UpdateTexte.FensterTitel, text, Dialog.Ok);
+                _ = Hinweis(UpdateTexte.FensterTitel, text);
             }
         }
         catch (Exception e)
@@ -273,10 +305,14 @@ public static class UpdateDienst
     internal static void Schliessen()
     {
         FuerUpdateBeendet = true;
+#if GODOT
+        Ende?.Invoke();
+#else
         if (Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.Shutdown();
         }
+#endif
     }
 
     /// <summary>Handy: Suche ueber GitHub (APK); laden und installieren macht der Browser bzw. Android.</summary>

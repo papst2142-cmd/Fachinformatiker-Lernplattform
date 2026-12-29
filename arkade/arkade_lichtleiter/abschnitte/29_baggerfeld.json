@@ -1,0 +1,179 @@
+{
+ "nummer": 28,
+ "name": "Baggerfeld",
+ "licht": "tag",
+ "wissen": "wissen_28",
+ "erfolg": "arkade_lichtleiter_28",
+ "laenge": 310,
+ "tempo_ruhig": 1.9,
+ "tempo_normal": 2.25,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 30,
+   "art": "sog",
+   "sorte": "bagger",
+   "laenge": 26,
+   "kraft": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "meter": 38.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 51.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 67.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 67.0,
+   "art": "netz",
+   "hoehe": 2.4
+  },
+  {
+   "meter": 80.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 92,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 92.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 107.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 110,
+   "art": "sog",
+   "sorte": "bagger",
+   "laenge": 26,
+   "kraft": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "meter": 122.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 135.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 149.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 149.8,
+   "art": "netz",
+   "hoehe": 2.4
+  },
+  {
+   "meter": 166.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 179.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 190,
+   "art": "sog",
+   "sorte": "bagger",
+   "laenge": 26,
+   "kraft": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "meter": 192.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 205.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 210,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 218.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 231.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 231.0,
+   "art": "netz",
+   "hoehe": 2.4
+  },
+  {
+   "meter": 248.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 255,
+   "art": "sog",
+   "sorte": "bagger",
+   "laenge": 26,
+   "kraft": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "meter": 262.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 280.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 293.5,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 228,
+  "wasser": "#6a8070",
+  "sand": "#8a8a78",
+  "dichte": {
+   "fels": 26,
+   "reifen": 10,
+   "fass": 10,
+   "gras": 24,
+   "poller": 6
+  },
+  "landschaft": "hafen",
+  "ziel": "pipeline",
+  "stuecke": []
+ }
+}

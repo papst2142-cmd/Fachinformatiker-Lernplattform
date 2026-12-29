@@ -1,0 +1,173 @@
+{
+ "nummer": 26,
+ "name": "Schelf im Sturm",
+ "licht": "tag",
+ "wissen": "wissen_26",
+ "erfolg": "arkade_lichtleiter_26",
+ "laenge": 310,
+ "tempo_ruhig": 1.9,
+ "tempo_normal": 2.25,
+ "kettenknall": true,
+ "wellen": [
+  0.4,
+  22,
+  0.2,
+  8
+ ],
+ "vorkommen": [
+  {
+   "meter": 20,
+   "art": "sog",
+   "sorte": "welle",
+   "laenge": 30,
+   "kraft": [
+    0.8,
+    6.0
+   ]
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 42.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 55.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 60,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 68.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 80,
+   "art": "sog",
+   "sorte": "welle",
+   "laenge": 50,
+   "kraft": [
+    0.8,
+    6.0
+   ]
+  },
+  {
+   "meter": 84.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 96.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 113.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 120,
+   "art": "krabbe"
+  },
+  {
+   "meter": 130.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 142.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 158.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 165,
+   "art": "sog",
+   "sorte": "welle",
+   "laenge": 40,
+   "kraft": [
+    0.8,
+    6.0
+   ]
+  },
+  {
+   "meter": 173.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 189.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 205,
+   "art": "krabbe"
+  },
+  {
+   "meter": 207.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 224.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 225,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 235,
+   "art": "sog",
+   "sorte": "welle",
+   "laenge": 60,
+   "kraft": [
+    0.8,
+    6.0
+   ]
+  },
+  {
+   "meter": 239.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 256.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 273.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 280,
+   "art": "krabbe"
+  },
+  {
+   "meter": 291.0,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 226,
+  "wasser": "#4a7a72",
+  "sand": "#8a8a78",
+  "dichte": {
+   "fels": 26,
+   "reifen": 10,
+   "fass": 10,
+   "gras": 24,
+   "poller": 6
+  },
+  "landschaft": "hafen",
+  "ziel": "wellenbrecher",
+  "stuecke": []
+ }
+}

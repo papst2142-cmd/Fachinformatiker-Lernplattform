@@ -10,28 +10,29 @@ THIRD_PARTY_LICENSES.txt neben dem Programm und auf der Release-Seite
 
 Bestandteil (Version) | Lizenz | Quelle | Plattformen
 
+- AndroidX (Android Jetpack) (aus der Godot-Bauvorlage 4.8 (fragment 1.8.6, core-splashscreen 1.0.1, documentfile 1.1.0 und deren Abhaengigkeiten)) | Apache-2.0 | https://github.com/androidx/androidx (Maven google()) | android-arm64
+  Android-Bibliotheken, die Godots Android-Teil braucht (in classes.dex, Versionsdateien META-INF/androidx.*.version)
 - AppImage type2-runtime (vpk 1.2.161) | MIT | https://github.com/AppImage/type2-runtime | linux-x64
   Startteil jedes AppImage (Linux), von vpk vorangestellt
 - ARM Optimized Routines (f67e7da) | MIT (gewaehlt aus MIT OR Apache-2.0 WITH LLVM-exception) | https://github.com/ARM-software/optimized-routines | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   math/pow.c, pow_log_data.c, exp_data.c, nachgebaut in C# als Core/Mathe/PythonPow.cs
-- Avalonia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Android (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64
-- Avalonia.Angle.Windows.Natives (2.1.27548.20260419) | Datei LICENSE im Paket | https://github.com/AvaloniaUI/angle/ | win-x64
-- Avalonia.BuildServices (11.3.2) | MIT | https://github.com/AvaloniaUI/Avalonia.BuildServices | android-arm64
-- Avalonia.Desktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Fonts.Inter (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.FreeDesktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.FreeDesktop.AtSpi (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.HarfBuzz (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Native (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Remote.Protocol (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Skia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Themes.Fluent (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.Win32 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- Avalonia.X11 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
-- CommunityToolkit.Mvvm (8.4.2) | MIT | https://github.com/CommunityToolkit/dotnet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+- Avalonia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Desktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Fonts.Inter (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.FreeDesktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.FreeDesktop.AtSpi (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.HarfBuzz (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Native (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Remote.Protocol (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Skia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Themes.Fluent (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.Win32 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- Avalonia.X11 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
+- CommunityToolkit.Mvvm (8.4.2) | MIT | https://github.com/CommunityToolkit/dotnet | osx-arm64, osx-x64
+- Godot Android-Bauvorlage (4.8-stable) | MIT | https://github.com/godotengine/godot/tree/4.8-stable/platform/android/java (android_source.zip der Exportvorlagen 4.8) | android-arm64
+  Nur die eine Godot-APK (Plan EE-28): Teile, die der Gradle-Bau aus Godots Android-Bauvorlage erzeugt (Manifest, Ressourcen, classes.dex mit Godots Java-Teil, dem eigenen Plugin LernUpdate und den Bibliotheken AndroidX und Kotlin, Bau-Kennzeichen, Startprofil)
 - Godot Engine (4.8-stable) | MIT | https://github.com/godotengine/godot (Tag 4.8-stable) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-  Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe und Linux spiel/Spiel (Exportvorlage mit eingebetteten Projektdaten), Mac spiel/Spiel.app (Exportvorlage, Projektdaten .pck und Buendel-Dateien des Godot-Exports), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).
+  Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe mit getrennten Projektdaten spiel/Spiel.pck und Linux spiel/Spiel (Exportvorlage mit eingebetteten Projektdaten), Mac spiel/Spiel.app (Exportvorlage, Projektdaten .pck und Buendel-Dateien des Godot-Exports), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).
 - GodotSharp (4.8.0) | MIT | https://github.com/godotengine/godot/tree/master/modules/mono/glue/GodotSharp/GodotSharp | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Grafik KayKit Forest Nature Pack (1.0) | CC0-1.0 | https://kaylousberg.itch.io (KayKit Forest Nature Pack, Kay Lousberg, www.kaylousberg.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Baeume, Buesche, Graeser und Steine in der Stadt im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
@@ -61,39 +62,50 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Blumen, Zaun und Baumstumpf der Fest-Deko Ostern im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
 - Grafik Kenney Train Kit (1.1) | CC0-1.0 | https://kenney.nl/assets/train-kit (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Stehender Zug der Stadt im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
+- Grafik Quaternius Animated Fish Pack (Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/animatedfish.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Fische Fish1 bis Fish3 mit der Bewegung Swim im Arkade-Spiel Lichtleiter (Farben unveraendert, auf 1,2 m Laenge gebracht), im Arkade-Paket arkade_lichtleiter; dem Paket liegt keine Lizenzdatei bei, die Lizenz nennt die Paketseite
 - Grafik Quaternius Modular Character Outfits Fantasy (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/modular-character-outfits-fantasy (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Kleidung Peasant und Ranger der Figuren im Godot-Teil (unveraendert, Texturen auf 1024 Bildpunkte verkleinert), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils
+- Grafik Quaternius Modular Sci-Fi MegaKit (Standard, Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/modularscifimegakit.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Raumstation im Arkade-Spiel Neustart (Module unveraendert, Texturen auf 1024 bzw. 512 Bildpunkte verkleinert), im Arkade-Paket arkade_neustart
+- Grafik Quaternius Sci-Fi Essentials Kit (Standard, Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/scifiessentialskit.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Roboter und Kleinteile im Arkade-Spiel Neustart (unveraendert, Texturen verkleinert), im Arkade-Paket arkade_neustart
+- Grafik Quaternius Universal Animation Library 2 (Standard) | CC0-1.0 | https://quaternius.com/packs/universalanimationlibrary2.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Bewegungen und die Haltung von Dr. Nachtweih im Arkade-Spiel Neustart (ausgewaehlte Bewegungen unveraendert, ohne Modelle), im Arkade-Paket arkade_neustart
 - Grafik Quaternius Universal Animation Library Source (Source UAL1) | CC0-1.0 | https://quaternius.com (Universal Animation Library, Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-  Bewegungen der Figuren im Godot-Teil (21 von 120 Bewegungen unveraendert ausgewaehlt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren/bewegungen.glb, in den Projektdaten des Godot-Teils
+  Bewegungen der Figuren im Godot-Teil (21 von 120 Bewegungen unveraendert ausgewaehlt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren/bewegungen.glb, in den Projektdaten des Godot-Teils; dazu Bewegungen aus der Universal Animation Library 1 (Standard, gleiche Lizenz) im Arkade-Paket arkade_neustart (grafik/bewegungen.glb)
 - Grafik Quaternius Universal Base Characters (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/universal-base-characters (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-  Koerper Mann und Frau, Frisuren und Bart der Figuren im Godot-Teil (Haut unter der Kleidung weggeschnitten, Frisur unter der Kapuze angepasst, eigene Alltagskleidung nach dem Koerper geformt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils
-- HarfBuzzSharp (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- HarfBuzzSharp.NativeAssets.Android (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
-- HarfBuzzSharp.NativeAssets.Linux (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64
+  Koerper Mann und Frau, Frisuren und Bart der Figuren im Godot-Teil (Haut unter der Kleidung weggeschnitten, Frisur unter der Kapuze angepasst, eigene Alltagskleidung nach dem Koerper geformt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils; dazu Koerper, Frisur und Bart von Dr. Nachtweih im Arkade-Paket arkade_neustart (festes Netz, gebaut von werkzeuge/arkade/nachtweih.py)
+- HarfBuzzSharp (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
 - HarfBuzzSharp.NativeAssets.macOS (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
-- HarfBuzzSharp.NativeAssets.WebAssembly (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
-- HarfBuzzSharp.NativeAssets.Win32 (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | win-x64
+- Kotlin-Standardbibliothek und kotlinx.coroutines (Kotlin 2.1.21 (Godot-Bauvorlage 4.8)) | Apache-2.0 | https://github.com/JetBrains/kotlin (Tag v2.1.21), https://github.com/Kotlin/kotlinx.coroutines | android-arm64
+  Laufzeit von Kotlin fuer Godots Android-Teil und AndroidX (in classes.dex, dazu kotlin/*.kotlin_builtins und Kennungen unter META-INF)
 - LibTessDotNet (1.1.15) | MIT | https://github.com/speps/LibTessDotNet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - LLVM libc++ (Android NDK) (aus godot-lib 4.8) | Apache-2.0 WITH LLVM-exception | https://github.com/llvm/llvm-project (libcxx), mitgeliefert im Android NDK | android-arm64
   C++-Standardbibliothek libc++_shared.so, die Godots Android-Bibliothek mitbringt
-- MicroCom.Runtime (0.11.6) | MIT | https://github.com/kekekeks/MicroCom | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Microsoft.Android.Runtime.36.android (36.1.118) | Datei LICENSE.TXT im Paket | https://github.com/dotnet/android | android-arm64
-- Microsoft.Android.Sdk.Linux (36.1.118) | Datei LICENSE.TXT im Paket | https://github.com/dotnet/android | android-arm64
-- Microsoft.Data.Sqlite (10.0.13) | MIT | https://github.com/dotnet/dotnet | android-arm64
+- MicroCom.Runtime (0.11.6) | MIT | https://github.com/kekekeks/MicroCom | osx-arm64, osx-x64
+- Microsoft.Data.Sqlite (10.0.13) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
 - Microsoft.Data.Sqlite.Core (10.0.13) | MIT | https://github.com/dotnet/dotnet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Microsoft.NET.ILLink.Tasks (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
-- Microsoft.NETCore.App.Host.linux-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
+- Microsoft.DotNet.ILCompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
+- Microsoft.NET.ILLink.Tasks (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
 - Microsoft.NETCore.App.Host.osx-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-arm64
 - Microsoft.NETCore.App.Host.osx-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-x64
-- Microsoft.NETCore.App.Host.win-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
+- microsoft.netcore.app.runtime.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - Microsoft.NETCore.App.Runtime.linux-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
+- microsoft.netcore.app.runtime.linux-x64 (10.0.16) | MIT | https://github.com/dotnet/dotnet | linux-x64
 - Microsoft.NETCore.App.Runtime.Mono.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
+- microsoft.netcore.app.runtime.mono.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - Microsoft.NETCore.App.Runtime.osx-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-arm64
 - Microsoft.NETCore.App.Runtime.osx-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-x64
 - Microsoft.NETCore.App.Runtime.win-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
+- microsoft.netcore.app.runtime.win-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
 - miniaudio (0.11.24 (in SoundFlow 1.4.1)) | MIT-0 oder Unlicense (Public Domain) | https://github.com/mackron/miniaudio (David Reid), gebaut von SoundFlow (https://github.com/LSXPrime/SoundFlow) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Tonausgabe auf allen Systemen, enthalten in libminiaudio (miniaudio.dll, libminiaudio.so, libminiaudio.dylib) aus dem Paket SoundFlow
 - NVorbis (0.10.5) | Datei LICENSE im Paket | https://github.com/NVorbis/NVorbis | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+- runtime.linux-x64.Microsoft.DotNet.ILCompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
+- runtime.linux-x64.microsoft.dotnet.ilcompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
+- runtime.win-x64.Microsoft.DotNet.ILCompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
+- runtime.win-x64.microsoft.dotnet.ilcompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
 - Schrift Inter (in Avalonia.Fonts.Inter 12.1.4) | OFL-1.1 | https://github.com/rsms/inter | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Ersatzschrift fuer Zeichen, die Roboto nicht hat (z. B. Pfeile, Haken), eingebettet in Avalonia.Fonts.Inter.dll
 - Schrift JetBrains Mono (2.304) | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -102,23 +114,18 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Symbole der Oberflaeche (Teilschrift fisi_symbole.otf mit 37 Zeichen aus MaterialIcons-Regular.otf, erzeugt von werkzeuge/symbole/erzeuge_symbole.py), eingebettet in Lernplattform.App.dll
 - Schrift Roboto (2.138) | Apache-2.0 | https://github.com/googlefonts/roboto (Release v2.138, roboto-unhinted.zip) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll und (dieselben Dateien) im Spiel-Paket des Godot-Teils
-- SkiaSharp (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- SkiaSharp.NativeAssets.Android (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
-- SkiaSharp.NativeAssets.Linux (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64
+- SkiaSharp (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
 - SkiaSharp.NativeAssets.macOS (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
-- SkiaSharp.NativeAssets.WebAssembly (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
-- SkiaSharp.NativeAssets.Win32 (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | win-x64
 - SoundFlow (1.4.1) | Datei LICENSE.md im Paket | https://github.com/LSXPrime/SoundFlow | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLite (in SQLitePCLRaw.lib.e_sqlite3 2.1.13) | gemeinfrei | https://sqlite.org/copyright.html | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Datenbank, in e_sqlite3
 - SQLitePCLRaw.bundle_e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLitePCLRaw.core (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- SQLitePCLRaw.lib.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | linux-x64, osx-arm64, osx-x64, win-x64
-- SQLitePCLRaw.lib.e_sqlite3.android (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64
+- SQLitePCLRaw.lib.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLitePCLRaw.provider.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Texturen Poly Haven und ambientCG (Stand 02.12.2026) | CC0-1.0 | https://polyhaven.com/license und https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Oberflaechen der Stadt im Spiel (Waende, Daecher, Gehweg, Strasse, Wiese, Boeden innen, Kies am Ufer, Jahreszeiten, Wellen des Wassers, Nadeln der Tannen und Blattwerk der Laubbaeume; 15 Texturen von Poly Haven, 18 von ambientCG, eine Laub-Kachel aus Blaettern von ambientCG, vier eigene Werke), Quellbilder aus inhalte_csharp/texturen/quelle in den Projektdaten des Godot-Teils
-- Tmds.DBus.Protocol (0.94.1) | MIT | https://github.com/tmds/Tmds.DBus.git | linux-x64, osx-arm64, osx-x64, win-x64
+- Tmds.DBus.Protocol (0.94.1) | MIT | https://github.com/tmds/Tmds.DBus.git | osx-arm64, osx-x64
 - Toene Bird chirping sounds (syncopika) (OpenGameArt) | CC0-1.0 | https://opengameart.org/content/bird-chirping-sounds (syncopika) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Einzelne Vogelrufe in Parks im Spiel, umgewandelt von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene Kenney Impact Sounds (1.0) | CC0-1.0 | https://kenney.nl/assets/impact-sounds (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -131,69 +138,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Voegel, Wind und Fluss in der Stadt im Spiel (je Jahreszeit), zugeschnitten von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene racing car engine sound loops (domasx2) (OpenGameArt) | CC0-1.0 | https://opengameart.org/node/5633 (domasx2) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Motoren der Autos in der Stadt im Spiel, Tonhoehe abgesenkt von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
-- Velopack (1.2.161) | MIT | https://github.com/velopack/velopack | linux-x64, osx-arm64, osx-x64, win-x64
+- Velopack (1.2.161) | MIT | https://github.com/velopack/velopack | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Velopack-Programme (1.2.161) | MIT | https://github.com/velopack/velopack (Tag 1.2.161) | linux-x64, osx-arm64, osx-x64, win-x64
   Installations- und Update-Programme von Velopack, beim Packen mit vpk hinzugefuegt
-- Xamarin.AndroidX.Activity (1.12.4.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Annotation (1.9.1.7) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Annotation.Experimental (1.5.1.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Annotation.Jvm (1.9.1.7) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.AppCompat (1.7.1.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.AppCompat.AppCompatResources (1.7.1.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Arch.Core.Common (2.2.0.20) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Arch.Core.Runtime (2.2.0.20) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Collection (1.5.0.5) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Collection.Jvm (1.5.0.5) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Compose.Runtime.Annotation (1.10.4.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Compose.Runtime.Annotation.Android (1.10.4.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Concurrent.Futures (1.3.0.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Core (1.17.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Core.Core.Ktx (1.17.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Core.SplashScreen (1.0.1.15) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Core.ViewTree (1.0.0.5) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.CursorAdapter (1.0.0.36) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.CustomView (1.2.0.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.DocumentFile (1.1.0.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.DrawerLayout (1.2.0.20) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Emoji2 (1.6.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Emoji2.ViewsHelper (1.6.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Fragment (1.8.9.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Interpolator (1.0.0.36) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.Common (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.Common.Jvm (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.LiveData.Core (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.Process (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.Runtime (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.Runtime.Android (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.ViewModel (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.ViewModel.Android (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.ViewModelSavedState (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android (2.10.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Loader (1.1.0.36) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.NavigationEvent (1.0.2.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.NavigationEvent.Android (1.0.2.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.ProfileInstaller.ProfileInstaller (1.4.1.7) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.ResourceInspection.Annotation (1.0.1.24) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.SavedState (1.4.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.SavedState.SavedState.Android (1.4.0.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Startup.StartupRuntime (1.2.0.7) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Tracing.Tracing (1.3.0.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Tracing.Tracing.Android (1.3.0.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.VectorDrawable (1.2.0.10) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.VectorDrawable.Animated (1.2.0.10) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.VersionedParcelable (1.2.1.5) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.ViewPager (1.1.0.6) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Window (1.5.1.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Window.WindowCore (1.5.1.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.AndroidX.Window.WindowCore.Jvm (1.5.1.2) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.Google.Guava.ListenableFuture (1.0.0.31) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.Jetbrains.Annotations (26.1.0.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.JSpecify (1.0.0.6) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.Kotlin.StdLib (2.3.10.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.KotlinX.Coroutines.Android (1.10.2.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.KotlinX.Coroutines.Core (1.10.2.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.KotlinX.Coroutines.Core.Jvm (1.10.2.3) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.KotlinX.Serialization.Core (1.10.0.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
-- Xamarin.KotlinX.Serialization.Core.Jvm (1.10.0.1) | MIT AND Apache-2.0 | https://github.com/xamarin/AndroidX.git | android-arm64
 
 Nicht ausgeliefert (nur Tests und Bau): xunit.v3, Microsoft.Testing.Platform, vpk, Python-Werkzeuge.

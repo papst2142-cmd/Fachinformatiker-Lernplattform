@@ -1,20 +1,25 @@
-Kleine Fehlerbehebung im gemeinsamen Teil mit dem Stadtbau-Werkzeug.
+Große Umstellung: Lernplattform und Spiel sind jetzt ein einziges Programm.
 
-- Welche Tannen-Form ein Baum bekommt, hängt jetzt nur noch von seiner Sorte ab und nicht mehr davon, wie viele Bäume anderer Sorten es in der Stadt gibt. Das Werkzeug kann eine Änderung an einem Haus dadurch schneller zeigen.
-- Im Spiel sieht die Stadt aus wie bisher.
-- Lernstand und Spielstände bleiben erhalten.
+- Unter Windows, Linux und Android gibt es nur noch ein Programm: Lernen, Prüfungen und das Spiel laufen im selben Fenster. Die Seiten sehen aus wie bisher (gleiche Reihenfolge, Texte, Farben, Hell und Dunkel, schmaler Aufbau am Handy). Wo ein Baustein jetzt etwas anders aussieht, etwa ein Regler oder eine Bildlaufleiste, ist das gewollt.
+- Der Wechsel zwischen Lernen und Stadt geht schneller, weil kein zweites Programm mehr startet. Beim Wechsel in die Stadt erscheint das Startbild sofort, ohne kurz die Lernseite zu zeigen.
+- Am Mac bleibt es bei dieser Version noch beim bisherigen Aufbau.
+- Spiel: das Spiel-Handy öffnet und schließt schneller, die runden Knöpfe und die Sticks kosten weniger Grafikleistung, Ortsschilder stimmen nach einer Zugfahrt.
+- Ein seltener Fehler beim Aufbau der Stadt (fehlende Häuser oder ein Absturz) ist an der Ursache behoben.
+- Beim Schließen des Spiels kurz nach dem Start blieb das Fenster manchmal hängen. Das ist an der Ursache behoben: das Spiel räumt jetzt erst alles ab und beendet sich danach sauber.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“; am Handy kommt das neue Paket mit demselben Schlüssel.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.67.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.68.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.68.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.68.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.68.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.68.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

@@ -16,6 +16,9 @@ namespace Lernplattform.GodotSpiel;
 public partial class Haupt
 {
     private readonly GodotBildLog _bildLog = new();
+
+    /// <summary>Patch 2 Teil 1 (Weisung GU-45au): Godot-Monitore, gelesen nur alle 10 s beim Schreiben des Berichts (nie je Bild).</summary>
+    private readonly MonitorVerlauf _monitore = new();
     private readonly StartZeiten _startZeiten = new();
     private string _startPlan = "";
     private bool _startGeschrieben;
@@ -69,12 +72,8 @@ public partial class Haupt
         _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, logikMs, cpuMs, gpuMs,
             g0 - _gc0Vorher, g1 - _gc1Vorher, g2 - _gc2Vorher, Math.Max(0, bytes - _bytesVorher), takt);
         (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
-        // A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus, am Geraet gemessen
-        _bildLog.Durchsicht.Aufnehmen(DurchsichtZahl > 0, gpuMs);
-        // A 1.63.0 (P12-900 Punkt 1b): je 10 s Anteil, Hausteile/Dreiecke und B/s mit und ohne Durchsicht
-        // A 1.67.0 (Weisung GU-45a): dazu GPU-Zeit und Bildanteil der Durchsicht (Ursache des Einbruchs beim Heranzoomen am Geraet belegen)
-        _bildLog.DurchsichtJe10s.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, DurchsichtZahl > 0 ? Math.Max(1, _durchTeile) : 0, _durchDreiecke,
-            gpuMs, DurchBildAnteil());
+        // A 1.67.9 (Weisung GU-45br, Nico: Messeinrichtungen der Durchsicht raus): keine eigenen Durchsicht-Zeilen mehr (GPU mit/ohne,
+        // je 10 s, Wege); das Ereignis "Durchsicht an/aus" (BerichtZustandEreignisse) bleibt
         if (jetztMs - _bildLogGeschrieben >= 10_000)
         {
             _bildLogGeschrieben = jetztMs;
@@ -98,9 +97,13 @@ public partial class Haupt
             var (mitte, p95) = b.Messwerte();
             _bildLog.Bewegtes = GodotBildLog.BewegtesZeile(mitte, p95, b.Gemessen);
         }
-        _bildLog.DurchWegeZeilen = _durchWege?.Zeilen() ?? [];
+        // A 1.67.10 (Weisung GU-45bv Punkte 1 und 10): Werte, die im Spiel gelten, und Stand der Lastanpassung
+        _bildLog.Einstellungen = AnpassungBerichtZeile();
+        _bildLog.Anpassung = _anpassungGeprueft ? _anpassung.Text() : null;
         _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
         _bildLog.EingabeZeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
+        _monitore.Aufnehmen((_uhr.Elapsed.TotalMilliseconds - _bildLogAb) / 1000.0, Monitore.Lesen());
+        _bildLog.MonitorZeilen = _monitore.Zeilen();
         try
         {
             Austausch.Schreiben(Path.Combine(ordner, GodotBildLog.DateiName), _bildLog.Text());

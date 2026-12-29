@@ -2,6 +2,7 @@ using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Spiel.Ton;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -87,7 +88,8 @@ public partial class Haupt
     /// <summary>Android pausiert/zurueck (aus <see cref="_Notification"/>).</summary>
     private void TonHintergrund(bool an) => _ton?.Hintergrund(an);
 
-    /// <summary>Ende des Godot-Teils: Ausgabe schliessen (Faden endet).</summary>
+    /// <summary>Ende des Godot-Teils: Ausgabe schliessen (Faden endet, Generator und Wiedergabe frei). Laeuft auch ueber
+    /// <see cref="GodotEnde.VorDemEnde"/> auf jedem Weg zum Ende (Meldung GU-93).</summary>
     private void TonEnde() => _ton?.Schliessen();
 
     /// <summary>
@@ -99,11 +101,13 @@ public partial class Haupt
         private const float PufferSekunden = 0.5f;
         private const int ZielBilder = Mischer.Rate * 8 / 100;
         private readonly AudioStreamPlayer _spieler;
+        private readonly AudioStreamGenerator _erzeuger;
         private readonly AudioStreamGeneratorPlayback _wiedergabe;
         private readonly int _groesse;
         private Mischer? _mischer;
         private volatile bool _an;
         private volatile bool _ende;
+        private bool _frei;
         private Thread? _faden;
 
         public GodotTonausgabe(Node eltern)
@@ -112,8 +116,8 @@ public partial class Haupt
             {
                 throw new InvalidOperationException("kein Audiogerät");
             }
-            var erzeuger = new AudioStreamGenerator { MixRate = Mischer.Rate, BufferLength = PufferSekunden };
-            _spieler = new AudioStreamPlayer { Stream = erzeuger, Name = "Spielton" };
+            _erzeuger = new AudioStreamGenerator { MixRate = Mischer.Rate, BufferLength = PufferSekunden };
+            _spieler = new AudioStreamPlayer { Stream = _erzeuger, Name = "Spielton" };
             eltern.AddChild(_spieler);
             _spieler.Play();
             _wiedergabe = (AudioStreamGeneratorPlayback)_spieler.GetStreamPlayback();
@@ -136,10 +140,33 @@ public partial class Haupt
 
         public void Anhalten() => _an = false;
 
-        public void Dispose()
+        public void Dispose() => Freigeben();
+
+        /// <summary>
+        /// A 1.67.7 (Meldung GU-93): Faden beenden, dann Wiedergabe und Generator freigeben. Die .NET-Huellen hielten beide bis zum Ende
+        /// fest (Wiedergabe als Feld, Generator ueber den Spieler), Godot meldete sie beim Beenden als liegen geblieben ("2 ObjectDB
+        /// instances were leaked at exit": AudioStreamGenerator und AudioStreamGeneratorPlayback). Zweimal gerufen tut es nichts mehr.
+        /// </summary>
+        private void Freigeben()
         {
             _ende = true;
             _an = false;
+            if (_frei)
+            {
+                return;
+            }
+            _frei = true;
+            if (_faden is { } faden && faden != Thread.CurrentThread)
+            {
+                faden.Join(); // eine Runde Fuellen (hoechstens 80 ms Ton) plus 10 ms Pause, dann endet der Faden
+            }
+            if (GodotObject.IsInstanceValid(_spieler))
+            {
+                _spieler.Stop();
+                _spieler.Stream = null;
+            }
+            _wiedergabe.Dispose();
+            _erzeuger.Dispose();
         }
 
         private void Fuellen()

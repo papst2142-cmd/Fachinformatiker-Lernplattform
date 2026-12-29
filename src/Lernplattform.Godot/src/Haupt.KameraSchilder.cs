@@ -14,6 +14,9 @@ public partial class Haupt
     private CanvasLayer? _schildEbene;
     private readonly List<(KameraSchilder.Schild Schild, Button Knopf)> _schilder = [];
 
+    // A 1.67.10 (Weisung GU-45bx Frage 2 = a, Fund GU-45bs H1): Schilder je Szene, nach der Zugfahrt neu (KameraSchilder.Satz)
+    private readonly KameraSchilder.Satz _schildSatz = new();
+
     private void SchilderAnlegen(KameraFuehrung f)
     {
         _schildEbene = new CanvasLayer { Layer = 1, Name = "Schilder" };
@@ -50,6 +53,12 @@ public partial class Haupt
     /// <summary>Je Bild nach der Kamera: Schilder an die Haeuser setzen (Punkte wie die Tafel, <see cref="TafelMassstab"/>).</summary>
     partial void SchilderNachKamera(KameraFuehrung f)
     {
+        if (_schildSatz.Neu(f.Spiel))
+        {
+            _schildEbene?.QueueFree();
+            _schildEbene = null;
+            _schilder.Clear();
+        }
         if (_schildEbene is null)
         {
             SchilderAnlegen(f);

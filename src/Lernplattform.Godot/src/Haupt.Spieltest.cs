@@ -3,6 +3,7 @@ using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -84,6 +85,18 @@ public partial class Haupt
             HandyprobeSchritt();
             return;
         }
+        // A 1.67.10 (GU-45bv Punkt 9): statt Teil 2 die Messung Handy auf und zu (Haupt.Handymessung.cs)
+        if (_testHandyMessung)
+        {
+            HandymessungSchritt();
+            return;
+        }
+        // A 1.67.10 (GU-45bv Punkt 1): statt Teil 2 die Probe "Umschaltung der Anpassung im Bericht" (Haupt.Anpassungprobe.cs)
+        if (_testAnpassung)
+        {
+            AnpassungprobeSchritt();
+            return;
+        }
         // A 1.67.2 (GU-45an Punkt 4): statt Teil 2 die Eingabe-Probe (Haupt.Eingabeprobe.cs)
         if (_testEingabe)
         {
@@ -120,6 +133,16 @@ public partial class Haupt
             if (EingabeprobeAn)
             {
                 _testEingabe = true;
+                return;
+            }
+            if (HandymessungAn)
+            {
+                _testHandyMessung = true;
+                return;
+            }
+            if (AnpassungprobeAn)
+            {
+                _testAnpassung = true;
                 return;
             }
             if (HandyprobeAn)
@@ -206,8 +229,10 @@ public partial class Haupt
         _test = null;
         _testZug = false;
         _testHandy = false;
+        _testHandyMessung = false;
+        _testAnpassung = false;
         _testEingabe = false;
         GD.Print("SPIELTEST " + text);
-        GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }
 }

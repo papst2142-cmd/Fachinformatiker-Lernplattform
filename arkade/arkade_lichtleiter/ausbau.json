@@ -1,0 +1,17 @@
+[
+  {"kennung": "schnellflicker", "name": "Schnellflicker", "text": "Brüche sind viel schneller geflickt.", "aendert": {"flick_dauer": {"mal": 0.7}}},
+  {"kennung": "langer_arm", "name": "Langer Arm", "text": "Der Greifarm erreicht Brüche von weiter weg.", "aendert": {"flick_reichweite": {"mal": 1.35}, "flick_hoehe": {"mal": 1.25}}},
+  {"kennung": "breiter_schall", "name": "Breiter Schall", "text": "Die Schallringe werden größer und treffen leichter.", "aendert": {"ring_radius": {"mal": 1.5}, "ring_wachstum": {"mal": 1.6}}},
+  {"kennung": "weiter_schall", "name": "Weiter Schall", "text": "Die Schallringe fliegen weiter.", "aendert": {"ring_weite": {"mal": 1.4}}},
+  {"kennung": "schneller_schall", "name": "Schneller Schall", "text": "Das Echolot ist schneller wieder bereit.", "aendert": {"ring_abstand": {"mal": 0.7}}},
+  {"kennung": "starker_schall", "name": "Starker Schall", "text": "Krabben und Kettenglieder brauchen einen Treffer weniger.", "aendert": {"krabbe_treffer": {"plus": -1}, "glied_treffer": {"plus": -1}}, "fuer": ["krabbe", "anker"], "stufe2": {"krabbe_treffer": {"plus": -1}, "bims_treffer": {"plus": -1}}, "text2": "Krabben und Bimsbrocken brauchen noch einen Treffer weniger."},
+  {"kennung": "kraeftiger_motor", "name": "Kräftiger Motor", "text": "Das Boot fährt schneller und bremst besser.", "aendert": {"boot_tempo": {"mal": 1.2}, "boot_traegheit": {"mal": 0.8}}},
+  {"kennung": "isolierung", "name": "Isolierung", "text": "Nach einem Treffer fährt das Boot doppelt so schnell weiter.", "aendert": {"lahm_dauer": {"mal": 0.5}}},
+  {"kennung": "laengerer_schutz", "name": "Längerer Schutz", "text": "Nach einem Treffer bleibt das Boot doppelt so lange geschützt.", "aendert": {"schutz_dauer": {"mal": 2}}},
+  {"kennung": "reservebalken", "name": "Reservebalken", "text": "Das Signal startet mit einem Balken mehr.", "aendert": {"balken": {"plus": 1}}, "stufe2": {"balken": {"plus": 1}}, "text2": "Ein zweiter Akku: noch ein Balken mehr."},
+  {"kennung": "notflicken", "name": "Notflicken", "text": "Ein offener Bruch je Abschnitt schließt sich von allein.", "aendert": {"notflicken": {"plus": 1}}, "stufe2": {"notflicken": {"plus": 1}}, "text2": "Eine zweite Kabelrolle: noch ein Bruch je Abschnitt schließt sich von allein."},
+  {"kennung": "koeder", "name": "Köder", "text": "Krabben schneiden das Kabel seltener auf.", "aendert": {"krabbe_schnitte": {"plus": -1}}, "fuer": ["krabbe"], "stufe2": {"krabbe_tempo": {"mal": 0.85}}, "text2": "Ein zweiter Köder: Krabben kommen langsamer ans Kabel."},
+  {"kennung": "grosser_knall", "name": "Großer Knall", "text": "Magnetminen treffen mehr Störer auf einmal.", "aendert": {"knall_weite": {"mal": 1.5}}, "fuer": ["mine"]},
+  {"kennung": "magnetgreifer", "name": "Magnetgreifer", "text": "Minen lassen sich von weiter weg greifen und weiter werfen.", "aendert": {"greif_weite": {"mal": 1.5}, "wurf_weite": {"mal": 1.3}}, "fuer": ["mine"]},
+  {"kennung": "scharfe_schere", "name": "Scharfe Schere", "text": "Netze und alte Kabel sind im Nu durchgeschnitten.", "aendert": {"netz_dauer": {"mal": 0.4}, "kabel_zieht": {"mal": 0.6}}, "fuer": ["netz", "knaeuel"]}
+]

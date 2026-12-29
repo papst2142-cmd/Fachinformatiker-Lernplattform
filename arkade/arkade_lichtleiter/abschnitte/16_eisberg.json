@@ -1,0 +1,121 @@
+{
+ "nummer": 15,
+ "name": "Der Eisberg",
+ "licht": "tag",
+ "wissen": "wissen_15",
+ "erfolg": "arkade_lichtleiter_15",
+ "laenge": 240,
+ "tempo_ruhig": 2.0,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 36,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 42.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 52,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 53.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 69.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 80,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 81.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 98.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 100,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 109.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 118,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 125.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 140,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 140.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 156.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 195,
+   "art": "boss",
+   "sorte": "eisberg"
+  },
+  {
+   "meter": 211,
+   "art": "bruch"
+  },
+  {
+   "meter": 225,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 215,
+  "wasser": "#24607e",
+  "sand": "#c8d4dc",
+  "dichte": {
+   "eisfels": 34,
+   "fels": 20,
+   "eisberg_fern": 7,
+   "gras": 6
+  },
+  "landschaft": "nordmeer",
+  "ziel": "landestation",
+  "stuecke": []
+ }
+}

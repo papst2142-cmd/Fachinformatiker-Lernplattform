@@ -1,6 +1,7 @@
 using System.Globalization;
 using Godot;
 using Stadtbau.Core;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -66,7 +67,7 @@ public partial class Ansicht
         {
             _endeNachMs = -1;
             AustauschEnde("ende_nach");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
     }
 
@@ -103,7 +104,7 @@ public partial class Ansicht
     private void Ende(string grund)
     {
         AustauschEnde(grund);
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>„Zurück“ am Tablet verlaesst erst den Innenraum oder den Editor (wahr), dann das Fenster.</summary>
