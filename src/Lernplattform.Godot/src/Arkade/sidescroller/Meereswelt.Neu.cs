@@ -168,7 +168,7 @@ public sealed partial class Meereswelt
         st.AppendFrom(basis, 0, Transform3D.Identity);
         foreach (var (name, pfad) in dazu)
         {
-            var netz = ArkadeFesthalten.Halten(GD.Load<Mesh>(pfad));
+            var netz = ArkadeFesthalten.Laden<Mesh>(pfad);
             netz = gold.Contains(name) ? Golden(netz) : netz;
             netz = leuchten.Contains(name) ? Leuchtend(netz) : netz;
             st.AppendFrom(netz, 0, Transform3D.Identity);

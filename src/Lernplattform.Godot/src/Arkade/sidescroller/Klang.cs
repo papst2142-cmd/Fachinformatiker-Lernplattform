@@ -58,22 +58,22 @@ public sealed partial class Klang(float laut, float musik) : Node
     {
         foreach (var name in Zu.Values.Distinct().Append("geflickt"))
         {
-            _toene[name] = ArkadeFesthalten.Halten(GD.Load<AudioStream>(Ordner + name + ".res"));
+            _toene[name] = ArkadeFesthalten.Laden<AudioStream>(Ordner + name + ".res");
         }
         foreach (var s in _stimmen)
         {
             s.VolumeDb = Mathf.LinearToDb(laut);
             AddChild(s);
         }
-        _brummen.Stream = ArkadeFesthalten.Halten(GD.Load<AudioStream>(Ordner + "brummen.res"));
-        _flicken.Stream = ArkadeFesthalten.Halten(GD.Load<AudioStream>(Ordner + "flicken.res"));
+        _brummen.Stream = ArkadeFesthalten.Laden<AudioStream>(Ordner + "brummen.res");
+        _flicken.Stream = ArkadeFesthalten.Laden<AudioStream>(Ordner + "flicken.res");
         _flicken.VolumeDb += Mathf.LinearToDb(laut);
         AddChild(_brummen);
         AddChild(_flicken);
         _brummen.Play();
         for (var i = 0; i < Spuren.Length; i++)
         {
-            _spuren.SetSyncStream(i, ArkadeFesthalten.Halten(GD.Load<AudioStream>($"{Ordner}musik_{Spuren[i]}.res")));
+            _spuren.SetSyncStream(i, ArkadeFesthalten.Laden<AudioStream>($"{Ordner}musik_{Spuren[i]}.res"));
             _spuren.SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(1e-3f, _spurLaut[i])));
         }
         _musik.Stream = _spuren;
@@ -113,7 +113,7 @@ public sealed partial class Klang(float laut, float musik) : Node
         if (spur != _gefahr && IsInsideTree())
         {
             _gefahr = spur;
-            _spuren.SetSyncStream(Spuren.Length - 1, ArkadeFesthalten.Halten(GD.Load<AudioStream>($"{Ordner}musik_{spur}.res")));
+            _spuren.SetSyncStream(Spuren.Length - 1, ArkadeFesthalten.Laden<AudioStream>($"{Ordner}musik_{spur}.res"));
             if (_musik.Playing)
             {
                 // die Wiedergabe uebernimmt eine neue Spur erst beim Start; zu Beginn eines Abschnitts ist kaum etwas zu hoeren

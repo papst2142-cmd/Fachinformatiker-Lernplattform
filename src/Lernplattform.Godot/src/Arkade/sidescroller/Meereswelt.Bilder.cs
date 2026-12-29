@@ -10,7 +10,10 @@ public sealed partial class Meereswelt
 {
     private readonly Dictionary<string, ShaderMaterial> _oberflaechen = [];
 
-    private static Texture2D Bild(string name) => ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}bilder/{name}.png"));
+    private static Texture2D Bild(string name) => ArkadeFesthalten.Laden<Texture2D>($"{Ordner}bilder/{name}.png");
+
+    /// <summary>Das Bild der Fernsicht (4096 x 1024) gibt es nur einmal: das der naechsten Landschaft loest es ab.</summary>
+    private static Texture2D Fernbild(string name) => ArkadeFesthalten.LadenAnstatt<Texture2D>("ferne", $"{Ordner}bilder/ferne_{name}.png");
 
     /// <summary>Boden und Fernsicht. Das Lichtnetz der Wellen gibt es nur, wo Tageslicht hinkommt; in der Stadt zeichnen eigene Lichtkegel die Strahlen.</summary>
     private static ShaderMaterial GrundStoff(Abschnitt a)
@@ -20,7 +23,7 @@ public sealed partial class Meereswelt
         // zuletzt: was Boot, Felsen und Eisdecke schon verdecken, rechnet der Grafikchip dann nicht noch einmal
         s.RenderPriority = 1;
         s.SetShaderParameter("grund", Bild("grund"));
-        s.SetShaderParameter("ferne", Bild("ferne_" + a.Kulisse.Ferne));
+        s.SetShaderParameter("ferne", Fernbild(a.Kulisse.Ferne));
         s.SetShaderParameter("asche", land == "feuergrund" ? 1f : 0f);
         s.SetShaderParameter("lichtnetz", !tag || land is "feuergrund" or "abgrund" ? 0f : land switch { "nordmeer" => 0.16f, "hafen" => 0.22f, _ => 0.34f });
         s.SetShaderParameter("strahlen", !tag || land is "feuergrund" or "stadt" ? 0f : land is "kueste" ? 0.5f : 0.25f);

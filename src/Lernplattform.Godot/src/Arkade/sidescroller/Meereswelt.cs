@@ -115,9 +115,9 @@ public sealed partial class Meereswelt : Node3D
     /// <summary>Beim Spielen mit den Fingern schaut die Kamera tiefer, damit unter dem Kabel Platz fuer die Daumen ist (Konzept Abschnitt 8).</summary>
     public bool Finger { get; set; }
 
-    private static Mesh Netz(string name) => ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/" + name + ".res"));
+    private static Mesh Netz(string name) => ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/" + name + ".res");
 
-    private static ShaderMaterial Stoff(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>($"{Ordner}stoffe/{name}.gdshader")) });
+    private static ShaderMaterial Stoff(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>($"{Ordner}stoffe/{name}.gdshader") });
 
     private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _spielStoff };
 
@@ -172,7 +172,7 @@ public sealed partial class Meereswelt : Node3D
         for (var i = 1; i <= 3; i++)
         {
             var stoff = Stoff("fisch");
-            stoff.SetShaderParameter("bewegung", ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res")));
+            stoff.SetShaderParameter("bewegung", ArkadeFesthalten.Laden<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res"));
             AddChild(_scharen["fisch" + i] = new Schar(Netz("fisch" + i), stoff, 8));
         }
         _scharen["tang"] = new Schar(Netz("tang"), Stoff("tang"), 380, mitForm: true);

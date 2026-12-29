@@ -4,13 +4,14 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// „Lichtleiter“ gibt frisch angelegte Ereignisse, Netze, Stoffe und Bilder nur ueber <c>ArkadeFesthalten</c> an Godot: sonst darf die Speicherbereinigung
-/// sie mitten im Aufruf wegraeumen (Absturzfund von Aeterna Teil A, 28.12.2026, Meldung JR-35a Abschnitt 4).
+/// sie mitten im Aufruf wegraeumen (Absturzfund von Aeterna Teil A, 28.12.2026, Meldung JR-35a Abschnitt 4). Dateien laedt es nur ueber
+/// <c>ArkadeFesthalten.Laden</c>: wer sie fallen laesst und neu laedt, trifft die Speicherbereinigung im anderen Strang (ARK-137).
 /// </summary>
 public sealed class ArkadeLichtleiterFesthaltenTests
 {
     private static List<string> Funde(string text) => [.. text.Split('\n')
         .Select(z => Regex.Replace(z, "//.*$", ""))
-        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\.PushInput\(|(?<!Halten\()(\bGD\.Load<|\bnew (\w+Mesh|\w+Material|StyleBox\w+|\w*Texture) [{(]|\bImageTexture\.CreateFromImage\(|\b\w+\.Commit\(\)|\(ShaderMaterial\)[^;]*\.Duplicate\(\))"))
+        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\.PushInput\(|\bGD\.Load\b|\bResourceLoader\.Load\b|(?<!Halten\()(\bnew (\w+Mesh|\w+Material|StyleBox\w+|\w*Texture) [{(]|\bImageTexture\.CreateFromImage\(|\b\w+\.Commit\(\)|\(ShaderMaterial\)[^;]*\.Duplicate\(\))"))
         .Concat(OhneHaltenGemalt(text))
         .Select(z => z.Trim())];
 
@@ -68,7 +69,8 @@ public sealed class ArkadeLichtleiterFesthaltenTests
     [InlineData("        x.Mesh = GD.Load<Mesh>(pfad);", 1)]
     [InlineData("        x.Mesh = new QuadMesh { Size = y };", 1)]
     [InlineData("        ArkadeFesthalten.Senden(e);", 0)]
-    [InlineData("        x.Mesh = ArkadeFesthalten.Halten(GD.Load<Mesh>(pfad));", 0)]
+    [InlineData("        x.Mesh = ArkadeFesthalten.Halten(GD.Load<Mesh>(pfad));", 1)]
+    [InlineData("        x.Mesh = ArkadeFesthalten.Laden<Mesh>(pfad);", 0)]
     [InlineData("        _bild.AlbedoTexture = ImageTexture.CreateFromImage(b);", 1)]
     [InlineData("        _bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(b));", 1)]
     [InlineData("        _bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)));", 0)]

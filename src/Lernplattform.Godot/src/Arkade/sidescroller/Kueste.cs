@@ -58,8 +58,8 @@ public sealed partial class Kueste : Node3D
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-38, 28, 0), LightColor = Color.FromHtml("#a9c8ff"), LightEnergy = 0.35f, ShadowEnabled = false });
         AddChild(_kamera);
         _kamera.MakeCurrent();
-        var stoff = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader")) });
-        AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res"))), MaterialOverride = stoff });
+        var stoff = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>(Ordner + "stoffe/stoff.gdshader") });
+        AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), MaterialOverride = stoff });
         if (Netz)
         {
             WaechterBauen(stoff);
@@ -69,16 +69,16 @@ public sealed partial class Kueste : Node3D
             // nach 20 das Kraftwerk im Dorf, nach 30 das Rechenzentrum hinter der Landestation (je ein Aufruf)
             AddChild(new MeshInstance3D
             {
-                Mesh = ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res"))), MaterialOverride = stoff,
+                Mesh = ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), MaterialOverride = stoff,
                 Position = Insel ? RechtsImDorf : HinterDerStation, Scale = Insel ? Vector3.One * 1.4f : Vector3.One,
             });
         }
-        _scharen["haus"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/haus.res")), stoff, 40);
-        _scharen["funke"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/funke.res")), stoff, 400);
+        _scharen["haus"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/haus.res"), stoff, 40);
+        _scharen["funke"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/funke.res"), stoff, 400);
         // die weisse Muffe nimmt jede Farbe an, daraus ist hier das Kabel
-        _scharen["muffe"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/muffe.res")), stoff, 90);
-        _scharen["blase"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/blase.res")), stoff, Netz ? 480 : 90);
-        _scharen["licht"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>(Ordner + "stoffe/licht.gdshader")) }), 60, mitForm: true);
+        _scharen["muffe"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/muffe.res"), stoff, 90);
+        _scharen["blase"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/blase.res"), stoff, Netz ? 480 : 90);
+        _scharen["licht"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>(Ordner + "stoffe/licht.gdshader") }), 60, mitForm: true);
         foreach (var s in _scharen.Values)
         {
             AddChild(s);

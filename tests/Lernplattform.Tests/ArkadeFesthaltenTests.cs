@@ -41,6 +41,22 @@ public sealed class ArkadeFesthaltenTests
         Assert.Empty(funde);
     }
 
+    /// <summary>Dateien laedt die Grundlage nur ueber <c>ArkadeFesthalten.Laden</c> (ARK-137): fallen lassen und neu laden trifft die Speicherbereinigung im anderen Strang.</summary>
+    [Fact]
+    public void Grundlage_UndWirt_LadenNurUeberDenVorrat() =>
+        Assert.Empty(Dateien().Where(d => LaedtSelbst(File.ReadAllText(d))).Select(Path.GetFileName));
+
+    internal static bool LaedtSelbst(string text) =>
+        text.Split('\n').Any(z => Regex.IsMatch(Regex.Replace(z, @"//.*$", ""), @"\bGD\.Load\b|\bResourceLoader\.Load\b"));
+
+    [Theory]
+    [InlineData("        var a = GD.Load<PackedScene>(pfad);", true)]
+    [InlineData("        var a = ResourceLoader.Load(pfad);", true)]
+    [InlineData("        var a = ArkadeFesthalten.Laden<PackedScene>(pfad);", false)]
+    [InlineData("        /// GD.Load nur ueber den Vorrat", false)]
+    [InlineData("        if (ResourceLoader.Exists(pfad))", false)]
+    public void Gegenprobe_Laden(string zeile, bool rot) => Assert.Equal(rot, LaedtSelbst(zeile));
+
     /// <summary>Gegenprobe ARK-127a: der gemeinsame Test liest keinen Spielordner (sonst waere er auf den Zweigen der anderen Spiele rot).</summary>
     [Fact]
     public void Gemeinsam_LiestKeinenSpielordner() =>
