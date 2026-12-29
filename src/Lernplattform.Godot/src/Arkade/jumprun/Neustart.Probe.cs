@@ -47,6 +47,10 @@ public sealed partial class Neustart
 
     /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
+    private float _bildSpaet;
+
+    /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
+    protected override bool MeldetErstesBild => _bildSpaet > 0;
 
     /// <summary><c>--senken-alt</c>: Gegenprobe zu ARK-120, die Frau haelt die Waffe wie vorher immer in derselben Hoehe (Unterarm vor dem Gesicht).</summary>
     private bool _senkenAlt;
@@ -87,6 +91,12 @@ public sealed partial class Neustart
         _schwenk = a.Contains("--schwenk");
         _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
+        _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
+        if (_bildSpaet > 0)
+        {
+            // Probe zu ARK-122a: das Spiel meldet sein erstes Bild erst nach so vielen Sekunden, bis dahin muss das Ladebild des Wirts stehen
+            GetTree().CreateTimer(_bildSpaet).Timeout += ErstesBildFertig;
+        }
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));

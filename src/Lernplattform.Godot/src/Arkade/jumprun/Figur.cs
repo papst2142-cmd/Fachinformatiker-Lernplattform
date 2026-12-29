@@ -423,10 +423,6 @@ internal sealed partial class Figur : Node3D
     private List<(int Teil, int Ecke)> _unterarm = [], _kopf = [], _helm = [];
 
     /// <summary>
-    /// Probe ARK-119: kleinster Abstand (Meter) zwischen der Haut des linken Unterarms (mit Hand) und der Haut von Kopf und Hals, so wie Godot die
-    /// Figur gerade zeichnet (Ecken mit ihren Knochen-Gewichten hier nachgerechnet). Zuordnung einer Ecke nach ihrem staerksten Knochen.
-    /// </summary>
-    /// <summary>
     /// Probe: misst ab jetzt nach jedem fertigen Skelett (Godot meldet „skeleton_updated“ erst NACH den Haenden am Griff, vorher stuenden die Arme noch
     /// wie in der Bewegung) den Abstand <see cref="ArmAbstandZumKopf"/>; Ergebnis in <see cref="LetzterArmAbstand"/>.
     /// </summary>
@@ -440,6 +436,10 @@ internal sealed partial class Figur : Node3D
 
     public float LetzterArmAbstand { get; private set; } = float.NaN;
 
+    /// <summary>
+    /// Probe ARK-119: kleinster Abstand (Meter) zwischen der Haut des linken Unterarms (mit Hand) und der Haut von Kopf und Hals, so wie Godot die
+    /// Figur gerade zeichnet (Ecken mit ihren Knochen-Gewichten hier nachgerechnet). Zuordnung einer Ecke nach ihrem staerksten Knochen.
+    /// </summary>
     public float ArmAbstandZumKopf()
     {
         if (_skelett is null)
