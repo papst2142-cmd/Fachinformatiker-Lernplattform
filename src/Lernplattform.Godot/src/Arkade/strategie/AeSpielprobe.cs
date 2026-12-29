@@ -151,6 +151,9 @@ public sealed partial class AeSpielprobe : Node
             case "kulisse":
                 await Kulisse();
                 break;
+            case "verlassen":
+                await Verlassen();
+                break;
             case "geisterachse":
                 await Geisterachse();
                 break;

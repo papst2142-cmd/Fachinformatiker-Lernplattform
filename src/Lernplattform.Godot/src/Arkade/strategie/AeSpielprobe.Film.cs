@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// </summary>
 public sealed partial class AeSpielprobe
 {
-    private readonly AeZeiger _filmZeiger = new();
+    private AeZeiger _filmZeiger = null!;
     private Vector2 _filmOrt = new(960, 700);
 
     private async Task FilmFahren(Vector2 ziel, int bilder = 18)
@@ -53,7 +53,7 @@ public sealed partial class AeSpielprobe
         var teil = a[Array.IndexOf(a, "--teil") + 1];
         var ebene = new CanvasLayer { Layer = 100 };
         AddChild(ebene);
-        ebene.AddChild(_filmZeiger);
+        ebene.AddChild(_filmZeiger = new());
         for (var i = 0; i < AeWerte.Waren; i++)
         {
             Sim.S.Vorrat[i] += 200;
