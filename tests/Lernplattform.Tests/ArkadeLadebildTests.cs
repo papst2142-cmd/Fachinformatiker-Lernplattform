@@ -2,10 +2,10 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Weisung ARK-122a: ein Arkade-Spiel kann sein erstes fertiges Bild selbst melden; bis dahin laesst der Wirt das Ladebild ueber allem stehen. Vorgabe: fertig
-/// sofort nach <c>Beginnen</c>, wie bisher. Haengt an Godot, darum prueft der Test den Quelltext (Verhalten: Neustart mit <c>--bild-spaet</c>, Video erster Start).
-/// Gleich wie <c>ArkadeLadebildTests</c> auf dem Zweig von Neustart, nur prueft er statt Neustart unser Spiel (dessen neue Dateien fehlen auf diesem Zweig).
+/// sofort nach <c>Beginnen</c>, wie bisher. Haengt an Godot, darum prueft der Test den Quelltext (Verhalten belegt Neustart mit <c>--bild-spaet</c>, eigener Test
+/// <c>ArkadeNeustartLadebildTests</c>; dieser gemeinsame Test kennt kein einzelnes Spiel).
 /// </summary>
-public sealed class ArkadeLadebildAeternaTests
+public sealed class ArkadeLadebildTests
 {
     private static string Spiel() => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "ArkadeSpiel.cs"));
 
@@ -49,10 +49,4 @@ public sealed class ArkadeLadebildAeternaTests
     [Fact]
     public void Gegenprobe_WirtHaeltNicht() =>
         Assert.False(WirtHaelt(Wirt().Replace("            LadebildHalten();\n", "", StringComparison.Ordinal)));
-
-    /// <summary>„Die Drachen“ melden wie bisher sofort (im Video des ersten Starts kein leeres Bild zwischen Ladebild und Spiel).</summary>
-    [Fact]
-    public void Drachen_NehmenDieVorgabe() =>
-        Assert.DoesNotContain(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "verteidigung"), "*.cs"),
-            d => File.ReadAllText(d).Contains("MeldetErstesBild", StringComparison.Ordinal));
 }
