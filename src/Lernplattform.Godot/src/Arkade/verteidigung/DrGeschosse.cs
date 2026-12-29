@@ -106,7 +106,7 @@ public sealed partial class DrGeschosse : Node3D
         using var rausch = new FastNoiseLite { Seed = 5, Frequency = 0.045f, FractalOctaves = 3 };
         var bild = rausch.GetSeamlessImage(128, 128);
         bild.GenerateMipmaps();
-        material.SetShaderParameter("rausch", ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(bild)));
+        material.SetShaderParameter("rausch", ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild))));
         return material;
     }
 

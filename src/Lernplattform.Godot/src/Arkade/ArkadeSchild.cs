@@ -85,7 +85,8 @@ public sealed partial class ArkadeSchild : Node3D
             if (flaeche.GetTexture().GetImage() is { } b && !b.IsEmpty())
             {
                 b.GenerateMipmaps();
-                _bild.AlbedoTexture = ImageTexture.CreateFromImage(b);
+                // Bild und neue Textur festhalten, bis Godot sie selbst haelt (Weisung ARK-126, wie Netze und Stoffe)
+                _bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)));
             }
             else
             {

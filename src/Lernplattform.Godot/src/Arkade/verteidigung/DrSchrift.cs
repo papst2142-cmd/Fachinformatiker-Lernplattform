@@ -32,7 +32,7 @@ public sealed class DrSchrift
             return f;
         })];
         Leeren();
-        Textur = ImageTexture.CreateFromImage(_bild!);
+        Textur = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(_bild!)));
     }
 
     /// <summary>Symbole oben links an derselben Stelle wie in <c>symbole.png</c>, darunter die Buchstaben.</summary>
