@@ -4,7 +4,7 @@ name: arkade_spielprobe_aeterna_a
 # Ablauf und Probe von der Laternenwacht (arkade_startprobe.yml, spielprobe.ps1 unveraendert), nur ohne die Pruefung der Startdatei.
 on:
   push:
-    branches: ["claude/project-thread-fic0ch"]
+    branches: ["claude/project-thread-re1dnx"]
     paths: ["arkade/wirt/**", "werkzeuge/arkade/arkade.sh", "werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", "src/Lernplattform.Godot/src/Arkade/strategie/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
 
 env:
