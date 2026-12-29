@@ -125,6 +125,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private int _hallenbilder;
     /// <summary>So viele Bilder haben die Figuren der Wahl schon vor der Halle gezeichnet (Fund F3).</summary>
     private int _vorschauBilder;
+    /// <summary>Figuren der Wahl und Halle haben je ein fertiges Bild (ARK-123: bis dahin bleibt das Ladebild).</summary>
+    private bool _figurwahlSteht;
 
     /// <summary>Nur Proben, die allein Tafeln pruefen: die Halle bleibt immer stehen.</summary>
     private bool _ohneHalle;
@@ -143,6 +145,13 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (erst) { _vorschauBilder++; }
         var an = !erst && !_ohneHalle && (_laeuft || !_tafel.Visible || _hallenbilder > 0);
         if (_hallenbilder > 0 && !erst) { _hallenbilder--; }
+        // ARK-123: das erste Mal, dass die Halle nach den Figuren wieder anhaelt, haben Figuren und Halle je ein fertiges Bild (das letzte Bild
+        // ist gezeichnet, bevor _Process wieder laeuft); erst dann darf das Ladebild weg
+        if (!_figurwahlSteht && _vorschauBilder >= 2 && !an && _fenster.RenderTargetUpdateMode != SubViewport.UpdateMode.Disabled)
+        {
+            _figurwahlSteht = true;
+            Kontext.Protokoll?.Invoke("Figuren und Halle stehen");
+        }
         var soll = an ? SubViewport.UpdateMode.WhenVisible : SubViewport.UpdateMode.Disabled;
         if (_fenster.RenderTargetUpdateMode != soll) { _fenster.RenderTargetUpdateMode = soll; }
         // Figuren und Halle nie im selben Bild (Aufrufe)

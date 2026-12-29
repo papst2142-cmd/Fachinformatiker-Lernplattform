@@ -1,7 +1,7 @@
 # Weisung ARK-106: prueft die gemeinsame Startdatei "Spiel starten.bat" auf einem echten Windows, mit einem Platzhalter statt des Spiels.
 # Aufruf (Windows PowerShell): startprobe.ps1 -Neu "<Spiel starten.bat>" -Alt "<fruehere Fassung>" [-Laeufe 20] [-Geraet] [-Messung]
 # -Messung: Laternenwacht-Fassung mit Ton-Messgeraet (ton_messung.ps1 liegt neben -Neu und wird mitkopiert): Godot bekommt --verbose,
-# nach einem Tonausfall stehen beide Tonwege mit ihren Zahlen im Protokoll, bei gutem Ton misst nichts.
+# nach einem Tonausfall stehen Geraete, Format und Perioden (nur lesend, kein Tonstrom) im Protokoll, bei gutem Ton misst nichts.
 # Prueft: Ablauf bei gutem Ton, bei Tonausfall und mit einem alten ArkadeWirt; dass nichts beendet wird; und wie viel spaeter das Spiel startet.
 param([string]$Neu, [string]$Alt, [int]$Laeufe = 20, [switch]$Geraet, [switch]$Messung)
 $ErrorActionPreference = 'Stop'
@@ -63,13 +63,14 @@ Soll (-not $fremd.HasExited) 'altes Programm laeuft weiter, nichts beendet'
 if ($Messung) {
     Soll ($t -match 'Ton-Messung nach Tonausfall') 'Ton-Messung nach dem Tonausfall'
     Soll ($t -match 'Wiedergabegeraete \(alle Zustaende\): 0x\w{8}, Anzahl \d+') 'Geraeteliste mit Zahl'
-    Soll ($t -match 'Weg 1 \(IAudioClient3') 'Weg 1 nachgefahren'
-    Soll ($t -match 'Weg 2 \(IAudioClient,') 'Weg 2 nachgefahren'
+    Soll ($t -match 'Abfrage \(IAudioClient3, nur lesend') 'Abfrage gemacht'
+    $eigen = ($t -split 'Godot dazu \(')[0]
+    Soll ($eigen -notmatch 'Initialize|SetClientProperties|Start\(') 'ARK-124: Messgeraet oeffnet keinen Tonstrom (nur lesend)'
     if ($Geraet) {
         Soll ($t -match 'GetMixFormat 0x00000000: Art \w{4}, Kanaele \d+, Rate \d+') 'Format des Geraets mit Zahlen'
         Soll ($t -match 'GetSharedModeEnginePeriod 0x\w{8}: Vorgabe \d+') 'Perioden mit Zahlen'
-        Soll ($t -match 'InitializeSharedAudioStream \(Periode \d+\) 0x\w{8}') 'Weg 1 Ergebnis'
-        Soll (([regex]::Matches($t, 'Initialize \(Zusatz 0x\w{8}, .*\) 0x\w{8}')).Count -eq 2) 'Weg 2 Ergebnis wie Godot und ohne Zusatz'
+        Soll ($t -match 'Activate 0x00000000') 'Abfrage erreicht das Geraet'
+        Soll ($t -match 'GetDevicePeriod 0x00000000: Vorgabe \d+, kleinste \d+') 'Geraeteperiode mit Zahlen'
     }
     Soll ($t -match 'Godot dazu \(\d+ Zeilen\)') 'Godots Zeilen zum Ton beigelegt'
     Soll ($t -notmatch 'gescheitert|Exception') 'Messung ohne eigenen Fehler'
