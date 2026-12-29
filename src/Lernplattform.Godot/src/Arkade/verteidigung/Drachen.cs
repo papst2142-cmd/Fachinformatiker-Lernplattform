@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
@@ -113,7 +114,7 @@ public partial class Drachen : ArkadeSpiel
     {
         if (OS.GetCmdlineUserArgs().Contains("--regelprobe"))
         {
-            GetTree().Quit(Regelprobe() ? 0 : 1);
+            GodotEnde.Beenden(GetTree(), Regelprobe() ? 0 : 1);
             return;
         }
         Werte = DrWerte.Lesen(DrBild.Text("werte.json"));

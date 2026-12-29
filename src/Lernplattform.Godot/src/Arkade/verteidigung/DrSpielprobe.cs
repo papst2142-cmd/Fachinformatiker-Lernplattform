@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
@@ -53,7 +54,7 @@ public sealed partial class DrSpielprobe : Node
     /// <summary>Zeichnen kostet ohne Grafikchip fast die ganze Zeit: nur jedes zehnte Bild wird gezeichnet und gezaehlt.</summary>
     public override void _Process(double delta)
     {
-        if (OhneBild || _was is "bilder" or "video" or "nebel")
+        if (_zuEnde || OhneBild || _was is "bilder" or "video" or "nebel")
         {
             return;
         }
@@ -154,7 +155,7 @@ public sealed partial class DrSpielprobe : Node
         }
         // in der Gegenprobe muss etwas rot geworden sein
         Zeile(_gegen ? (_fehler > 0 ? $"SPIELPROBE Gegenprobe rot wie verlangt ({_fehler} Funde)" : "FEHLER: Gegenprobe ist gruen") : $"SPIELPROBE Ende: {_fehler} Fehler");
-        GetTree().Quit((_fehler > 0) == _gegen ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), (_fehler > 0) == _gegen ? 0 : 1);
     }
 
     /// <summary>Ein echter Controller meldet sich zuerst in Ruhe; bis dahin zaehlt die Grundlage seine Sticks nicht.</summary>

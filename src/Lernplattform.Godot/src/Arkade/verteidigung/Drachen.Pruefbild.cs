@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
@@ -122,6 +123,6 @@ public partial class Drachen
         }
         var fehler = GetViewport().GetTexture().GetImage().SavePng(datei);
         GD.Print($"BILD {datei} {fehler} dreiecke={Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} aufrufe={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)}");
-        GetTree().Quit(fehler == Error.Ok ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), fehler == Error.Ok ? 0 : 1);
     }
 }
