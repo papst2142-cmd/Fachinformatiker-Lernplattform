@@ -145,7 +145,12 @@ public class MainActivity : AvaloniaMainActivity
                 }
             });
             await Task.Delay(1000);
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(global::Lernplattform.Views.Dialog.AlleSchliessen);
+            // ebenso den Rundgang danach (wie "Ueberspringen"; Lauf 52562718247: "Willkommen" verdeckte die alten Bilder)
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                global::Lernplattform.Views.Dialog.AlleSchliessen();
+                global::Lernplattform.Views.RundgangEbene.Offen?.Ueberspringen();
+            });
             await Task.Delay(1500);
             global::Android.Util.Log.Info("ALTSEITE", "ALTSEITE bereit " + id);
         });
