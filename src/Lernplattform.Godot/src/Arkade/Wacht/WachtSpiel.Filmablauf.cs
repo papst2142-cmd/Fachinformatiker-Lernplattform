@@ -8,9 +8,10 @@ using NVec = System.Numerics.Vector2;
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
 /// <summary>
-/// Nur fuer die Videos (Dauerregel ARK-97): <c>--wacht-filmablauf ordner --wacht-filmart richtungen|treppe</c> mit <c>--fixed-fps 60</c>, Einzelbilder als
+/// Nur fuer die Videos (Dauerregel ARK-97): <c>--wacht-filmablauf ordner --wacht-filmart richtungen|treppe|sarg</c> mit <c>--fixed-fps 60</c>, Einzelbilder als
 /// jpg durch die Spielkamera und aus vier Blickwinkeln. <c>richtungen</c>: aus dem Stand nach links, rechts, zurueck und schraeg, kurz angetippt und auf der
 /// Stelle gedreht; dazu die unveraenderte Bewegung von Quaternius im selben Takt. <c>treppe</c>: hinauf, seitlich hinein, mit der Rolle ueber die Kante.
+/// <c>sarg</c>: von allen Seiten, die frei sind, gegen einen Sarg laufen und an ihm entlang (ARK-111 F1).
 /// </summary>
 public sealed partial class WachtSpiel
 {
@@ -22,7 +23,8 @@ public sealed partial class WachtSpiel
 
     private async void Filmablauf(string ordner)
     {
-        var treppe = Angabe("--wacht-filmart") == "treppe";
+        var art = Angabe("--wacht-filmart");
+        var (treppe, sarg) = (art == "treppe", art == "sarg");
         await Bilderlang(5);
         _tafel.Schliessen();
         foreach (var v in _vorschau) { v.Bild.QueueFree(); }
@@ -31,6 +33,7 @@ public sealed partial class WachtSpiel
         var laenge = Richtungsablauf.Sum(r => r.Bilder);
         var grund = 0f;
         if (treppe) { (spieler, laenge) = Treppenweg(); }
+        else if (sarg) { (spieler, laenge) = Sargweg(); }
         else
         {
             Freiebahn(Vector2.Right);
@@ -46,7 +49,7 @@ public sealed partial class WachtSpiel
         }
         SubViewport? original = null;
         WachtHeld? vorbild = null;
-        if (!treppe)
+        if (!treppe && !sarg)
         {
             (original, vorbild) = _bild.Vorschau(WachtFigur.Bauen(_frau), new Vector2I(480, 540));
             AddChild(original);
@@ -64,11 +67,11 @@ public sealed partial class WachtSpiel
         }
         _bild.Held.Gezeigt = (blick, ort, zeit) =>
         {
-            var mitte = ort + new Vector3(0, 1.05f, 0);
+            var mitte = sarg ? _sargMitte : ort + new Vector3(0, 1.05f, 0);
             foreach (var k in kameras)
             {
                 var w = Mathf.DegToRad(grund + k.Grad);
-                k.Kamera.LookAtFromPosition(mitte + new Vector3(MathF.Sin(w) * 5.4f, treppe ? 1.6f : 0.6f, MathF.Cos(w) * 5.4f), mitte);
+                k.Kamera.LookAtFromPosition(mitte + (sarg ? new Vector3(MathF.Sin(w) * 5, 4.2f, MathF.Cos(w) * 5) : new Vector3(MathF.Sin(w) * 5.4f, treppe ? 1.6f : 0.6f, MathF.Cos(w) * 5.4f)), mitte);
             }
             if (vorbild is null) { return; }
             vorbild.Zeigen(_welt, blick, Vector3.Zero, zeit);
@@ -129,6 +132,57 @@ public sealed partial class WachtSpiel
                         if (hin.Length() < 0.12f) { ziel++; warte = weg[Math.Min(ziel, weg.Length - 1)].Rolle ? 20 : 0; return default; }
                         return new WachtEingabe(Gehen: NVec.Normalize(hin));
                     }, 420);
+                }
+            }
+        }
+    }
+
+    private Vector3 _sargMitte;
+
+    /// <summary>Raum der Gruft mit einem Sarg, an dessen beide Enden und eine Laengsseite man herankommt; der Held laeuft dort je eine Weile dagegen.</summary>
+    private (Func<WachtEingabe> Spieler, int Bilder) Sargweg()
+    {
+        for (_startzahl = 1; ; _startzahl++)
+        {
+            for (var nummer = 1; nummer <= 10; nummer++)
+            {
+                DungeonBeginnen(1, nummer);
+                for (var r = 0; r < _dungeon.Raeume.Count; r++)
+                {
+                    if (!_dungeon.Raeume[r].Dinge.Any(d => d.Art == "sarg")) { continue; }
+                    RaumBetreten(r, 0);
+                    foreach (var d in _raum.Dinge.Where(d => d.Teil == "sarg"))
+                    {
+                        var k = WachtRaum.Klotz.Aus(d with { Halb = [1, 1] });
+                        // eine Seite ist die Wand: die andere nehmen
+                        var seite = _raum.Frei(k.Ecke(1.6f, 0), 0.4f) ? 1 : -1;
+                        NVec[] stellen = [k.Ecke(0, -1.8f), k.Ecke(seite * 0.45f, -1.8f), k.Ecke(seite * 1.7f, -1.7f), k.Ecke(seite * 1.7f, 0), k.Ecke(seite * 1.7f, 1.7f), k.Ecke(seite * 0.45f, 1.8f), k.Ecke(0, 1.8f)];
+                        if (!stellen.All(p => _raum.Frei(p, 0.4f)) || !Enumerable.Range(1, stellen.Length - 1).All(n => _raum.FreieLinie(stellen[n - 1], stellen[n], 0.37f))) { continue; }
+                        _besitz = new WachtBesitz();
+                        _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl, true, null, _dungeon.Schwierigkeit, _besitz);
+                        _welt.HinstellenFuerProbe(stellen[0]);
+                        BildNeu();
+                        _anzeige.Runde(_welt);
+                        Spielen();
+                        _sargMitte = new Vector3(k.Mitte.X, 0.4f, k.Mitte.Y);
+                        // je Stelle: hingehen, dann 40 Takte zur naechsten Stelle des Sargs druecken, zurueck
+                        var (ziel, druck) = (0, 0);
+                        var ziele = stellen.Select((p, n) => n is 0 or 6 ? k.Mitte : n is 1 or 5 ? p + ((n == 1 ? 1 : -1) * k.Laengs) : k.Ecke(seite * 0.5f, n == 2 ? -1 : n == 4 ? 1 : 0)).ToArray();
+                        var tiefste = 0f;
+                        return (() =>
+                        {
+                            var echt = WachtRaum.Klotz.Aus(d with { Halb = [0.5f, 1] });
+                            if (_zahlen.Held.Radius - echt.Abstand(_welt.Ort) is var tief && tief > tiefste + 0.01f) { GD.Print($"Sargprobe Held {tiefste = tief:0.00} m im Sarg"); }
+                            if (ziel >= stellen.Length) { return default; }
+                            if (druck == 0)
+                            {
+                                var hin = stellen[ziel] - _welt.Ort;
+                                if (hin.Length() > 0.12f) { return new WachtEingabe(Gehen: NVec.Normalize(hin)); }
+                            }
+                            if (++druck > 45) { (ziel, druck) = (ziel + 1, 0); return default; }
+                            return new WachtEingabe(Gehen: NVec.Normalize(ziele[ziel] - _welt.Ort));
+                        }, 720);
+                    }
                 }
             }
         }

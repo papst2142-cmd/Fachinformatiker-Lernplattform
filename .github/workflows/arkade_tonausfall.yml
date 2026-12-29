@@ -4,7 +4,7 @@ name: arkade_tonausfall
 on:
   push:
     branches: ["claude/project-thread-d0ehi6"]
-    paths: ["werkzeuge/arkade/windows_probe/tonausfall.ps1", ".github/workflows/arkade_tonausfall.yml"]
+    paths: ["werkzeuge/arkade/windows_probe/ton*.ps1", ".github/workflows/arkade_tonausfall.yml"]
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
   ton:
     name: "arkade (Windows, Tonausfall: ${{ matrix.name }})"
     needs: bauen
-    if: always()
+    if: false # erledigt in Lauf 52452704102 (kein Haenger stoert den Ton); solange nur tonfehler.ps1 laeuft
     runs-on: windows-latest
     timeout-minutes: 35
     strategy: *faelle
@@ -56,7 +56,8 @@ jobs:
           path: testprogramm
           run-id: 52451819753
           github-token: ${{ github.token }}
-      - name: Tongeraet einrichten (der Rechner hat keines)
+      - &kabel
+        name: Tongeraet einrichten (der Rechner hat keines)
         shell: powershell
         run: |
           [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
@@ -80,3 +81,22 @@ jobs:
           name: protokoll-${{ matrix.name }}
           path: testprogramm/ton_*.log
           retention-days: 14
+
+  fehlerzahl:
+    name: "arkade (Windows, woher kommt 0x80070006: ${{ matrix.windows }})"
+    runs-on: ${{ matrix.windows }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        windows: [windows-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *kabel
+      - name: Stoerungen einzeln
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/tonfehler.ps1
+          exit $LASTEXITCODE
