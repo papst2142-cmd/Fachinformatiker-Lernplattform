@@ -9,8 +9,8 @@ on:
 
 env:
   KENNUNG: arkade_aeterna_b
-  # genau der Stand, mit der Grundlage a4d98d4 (ARK-125), kein neues Testprogramm
-  STAND: 67c1370891b8cf2cc9a3dec41082fad33ef2f5ba
+  # genau der Stand von Testprogramm 2e (AE-73)
+  STAND: 801d200f493474158fff72b66497e1af30dc986f
 
 permissions:
   contents: read
@@ -36,11 +36,11 @@ jobs:
       - name: Unsichtbarer Bildschirm und Vulkan ohne Grafikchip (baut die Grafik-Programme mit)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers
       # derselbe Ordner wie beim Bau der ZIP: sein Name geht in die Kennungen von ArkadeWirt.dll ein
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/g125 | tee bau.txt && grep -q "Grafik-Programme sind mitgebaut" bau.txt
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2e | tee bau.txt && grep -q "Grafik-Programme sind mitgebaut" bau.txt
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
-          path: /tmp/arkade/g125/windows/${{ env.KENNUNG }}/
+          path: /tmp/arkade/tp2e/windows/${{ env.KENNUNG }}/
           retention-days: 3
 
   spiel:
@@ -73,8 +73,8 @@ jobs:
       - name: Mit der hier gebauten ZIP vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
         shell: bash
         run: |
-          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_ARK125.sha256 > ../vergleich.txt 2>/dev/null || true
-          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_ARK125.sha256), Dateien hier $(find . -type f | wc -l)"
+          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2e.sha256 > ../vergleich.txt 2>/dev/null || true
+          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2e.sha256), Dateien hier $(find . -type f | wc -l)"
           grep -v ': OK' ../vergleich.txt || true
       - name: Testprogramm starten und schliessen
         shell: powershell
