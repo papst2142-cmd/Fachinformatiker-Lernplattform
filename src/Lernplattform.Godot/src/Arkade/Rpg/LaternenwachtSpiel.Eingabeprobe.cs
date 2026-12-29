@@ -32,7 +32,7 @@ public sealed partial class LaternenwachtSpiel
             for (var i = 0; i < 6; i++) { await baum.ToSignal(baum, SceneTree.SignalName.ProcessFrame); }
             Sagen(!IsInstanceValid(this) && !InputMap.HasAction(GodotTeil.ArkadeBelegung.Schiessen) && Input.MouseMode == Input.MouseModeEnum.Visible, "Verlassen: Spiel weg, Aktionen weg, Mauszeiger wieder da");
             GD.Print($"RPG Eingabeprobe {(_probeFehler == 0 ? "gruen" : "ROT " + _probeFehler)}");
-            baum.Quit(_probeFehler == 0 ? 0 : 1);
+            GodotEnde.Beenden(baum, _probeFehler == 0 ? 0 : 1);
             return;
         }
         catch (Exception e) when (e is not OperationCanceledException)
@@ -41,7 +41,7 @@ public sealed partial class LaternenwachtSpiel
         }
         GD.Print($"RPG Eingabeprobe {(_probeFehler == 0 ? "gruen" : "ROT " + _probeFehler)}");
         await _ton.Verstummen();
-        GetTree().Quit(_probeFehler == 0 ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), _probeFehler == 0 ? 0 : 1);
     }
 
     private void Sagen(bool gut, string was)

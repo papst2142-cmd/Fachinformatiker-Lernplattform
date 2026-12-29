@@ -39,7 +39,15 @@ adb shell am force-stop "$PAKET"
 adb shell wm density reset >/dev/null 2>&1; adb shell wm size reset >/dev/null 2>&1
 adb logcat -c
 adb shell am start -n "$KOMP" --ez konfig_probe true > /dev/null 2>&1
-warten "^ONCREATE 1( |$)" 1 90 || { rot "App startet nicht (keine Zeile ONCREATE 1)"; cat "$LOG" >> "$ERGEBNIS"; exit 1; }
+# A 1.67.10 (Weisung GU-45bz, rote Werkzeug-Jobs in Lauf 1779/1785): ohne Zeile ONCREATE 1 steht im Job-Log, was die App wirklich
+# tat (Start-Zeilen, Befehlszeile des Fensters, Abstuerze, Prozesse), damit die Ursache belegt werden kann; das Ergebnis bleibt rot.
+startprotokoll() {
+  zeile "== Start-Protokoll ohne ONCREATE 1 (Prozesse, Zeilen KONFIGPROBE/STADTBAU/godot/AndroidRuntime/ActivityTaskManager, hoechstens 80)"
+  adb shell ps -A -o PID,NAME 2>/dev/null | tr -d '\r' | grep -F "$PAKET" | tee -a "$ERGEBNIS"
+  adb logcat -d 2>/dev/null | tr -d '\r' | grep -E "KONFIGPROBE|STADTBAU|godot|AndroidRuntime|ActivityTaskManager.*$PAKET" \
+    | grep -v SwiftShader | tail -n 80 | tee -a "$ERGEBNIS"
+}
+warten "^ONCREATE 1( |$)" 1 90 || { rot "App startet nicht (keine Zeile ONCREATE 1)"; cat "$LOG" >> "$ERGEBNIS"; startprotokoll; exit 1; }
 sleep 8
 PID=$(adb shell pidof "$PAKET" | tr -d '\r')
 DICHTE=$(adb shell wm density | tr -d '\r' | sed -n 's/^Physical density: //p')

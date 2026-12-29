@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Godot;
+using Lernplattform.GodotSpiel.Arkade.Rpg;
 using Lernplattform.GodotTeil.Arkade.Wacht;
 using NVec = System.Numerics.Vector2;
 
@@ -192,7 +193,13 @@ public sealed partial class WachtSpiel
 
     /// <summary>Welche Netze ein Held und ein Gegner haben (Dreiecke je Netz und ob es Schatten wirft).</summary>
     private void Mengen(string datei) => File.WriteAllLines(datei, System.Linq.Enumerable.Select(System.Linq.Enumerable.OfType<MeshInstance3D>(_bild.FindChildren("*", "MeshInstance3D", true, false)),
-        n => $"{_bild.GetPathTo(n)};{System.Linq.Enumerable.Sum(System.Linq.Enumerable.Range(0, n.Mesh.GetSurfaceCount()), i => n.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Index] is { VariantType: not Variant.Type.Nil } f ? ((int[])f).Length / 3 : ((Vector3[])n.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex]).Length / 3)};{n.CastShadow}"));
+        n => $"{_bild.GetPathTo(n)};{System.Linq.Enumerable.Sum(System.Linq.Enumerable.Range(0, n.Mesh.GetSurfaceCount()), i => Dreiecke(n.Mesh, i))};{n.CastShadow}"));
+
+    private static int Dreiecke(Mesh netz, int flaeche)
+    {
+        using var a = netz.SurfaceGetArrays(flaeche);
+        return RpgFelder.Folge(a, a.Hole<Vector3[]>(Mesh.ArrayType.Vertex).Length).Length / 3;
+    }
 
     /// <summary>Alle Gegner des Raums so dicht um den Helden, wie sie im Kampf stehen koennen.</summary>
     private void Umzingeln(bool anSaeule)

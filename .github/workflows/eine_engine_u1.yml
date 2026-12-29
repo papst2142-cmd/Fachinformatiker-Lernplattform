@@ -1,0 +1,566 @@
+name: eine_engine_u1
+
+# Eine Engine U1 (Plan EE-13, Weisung EE-W24): Messungen vor dem Bau des Geruests. Eigener kleiner Lauf nur fuer den Zweig des
+# Umbau-Threads (kein voller Lauf, keine Mac-Rechner, nichts wird ausgeliefert).
+#   M1 Velopack direkt im Godot-Programm: Linux (Zeitpunkt des Haken gegen das erste Fenster, 10 Laeufe) und Windows
+#      (Installieren, Update 0.0.1 -> 0.0.2, Deinstallieren mit eigener Probe-Kennung, werkzeuge/godot/velopack_probe.sh).
+#   M2 Godot als Start-Activity einer eigenen APK (ohne .NET-Android-App): als Update ueber die heutige Probe-APK installieren,
+#      starten, Datenordner pruefen (werkzeuge/godot/u1_android_probe.sh, Emulator x86_64, Probe-Kennung und Probe-Schluessel).
+# Ergebnisse stehen im Job-Log (Zeilen LAUF, SCHRITT, BEFUND), Artefakte nur als Beigabe.
+on:
+  push:
+    branches: ["claude/project-thread-sm593v"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/plugin_*.sh", "werkzeuge/godot/update_probe_godot.sh", "werkzeuge/godot/preset_programm.py", "werkzeuge/release/baue_release.sh", "werkzeuge/lizenzen/**", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eine-engine-u1-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  export:
+    name: M1 Linux (Haken gegen Fenster) und Export Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Export Linux und Windows
+        run: |
+          set -euo pipefail
+          bash werkzeuge/godot/export.sh linux ausgabe/u1/linux
+          bash werkzeuge/godot/export.sh windows ausgabe/u1/windows
+          test -f ausgabe/u1/windows/Spiel.exe
+          test -f ausgabe/u1/windows/Spiel.pck
+          test -f ausgabe/u1/windows/data_Lernplattform.Godot_windows_x86_64/Velopack.dll
+          # EE-W29 Punkt 1: Windows liefert jetzt getrennt aus (embed_pck=false: Spiel.exe + Spiel.pck). Gegenprobe erster Start:
+          # derselbe Export mit eingebettetem Paket (embed_pck=true), nur in dieser Probe; export_presets.cfg im Repo bleibt
+          cp src/Lernplattform.Godot/export_presets.cfg "$RUNNER_TEMP/presets.bak"
+          awk 'BEGIN{p=0} /^\[preset\.0\]$/{p=1} /^\[preset\.1\]$/{p=0} {if(p && $0=="binary_format/embed_pck=false") print "binary_format/embed_pck=true"; else print}' \
+            "$RUNNER_TEMP/presets.bak" > src/Lernplattform.Godot/export_presets.cfg
+          grep -c "embed_pck=true" src/Lernplattform.Godot/export_presets.cfg
+          bash werkzeuge/godot/export.sh windows ausgabe/u1/windows_eingebettet
+          cp "$RUNNER_TEMP/presets.bak" src/Lernplattform.Godot/export_presets.cfg
+          test ! -f ausgabe/u1/windows_eingebettet/Spiel.pck
+          ls -l ausgabe/u1/windows/Spiel.exe ausgabe/u1/windows/Spiel.pck ausgabe/u1/windows_eingebettet/Spiel.exe
+      - name: M1 Linux (10 Laeufe, normaler Start und --veloapp-install)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb xdotool mesa-vulkan-drivers > /dev/null
+          xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/velopack_haken_linux.sh ausgabe/u1/linux/Spiel ausgabe/u1/m1_linux 10 | tee ausgabe/u1/m1_linux.txt
+          # Beenden aus dem Haken (install) wird nur gezaehlt (Velopack ruft es unter Linux nie); der normale Start muss weiterlaufen
+          for art in normal install; do echo "ZAEHLUNG $art: $(grep "^LAUF $art " ausgabe/u1/m1_linux.txt | grep -oE "rc=[0-9a-z]+" | sort | uniq -c | tr '\n' ' ')"; done
+          ! grep "^LAUF normal" ausgabe/u1/m1_linux.txt | grep -v "rc=lief" | grep -q .
+      - name: U1 Schritt 3 Sicherungs-Probe (gleicher Lernstand, App gegen Godot bytegleich, mit Gegenprobe)
+        run: |
+          set -euo pipefail
+          dotnet build src/Lernplattform.Desktop -c Release 2>&1 | grep -E " error |Build succeeded" | sort -u
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/sicherung_probe.sh ausgabe/u1/linux/Spiel \
+            src/Lernplattform.Desktop/bin/Release/net10.0/Lernplattform ausgabe/u1/sicherung
+      - uses: actions/upload-artifact@v7
+        with:
+          name: u1-export-windows
+          path: ausgabe/u1/windows/
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        with:
+          name: u1-export-windows-eingebettet
+          path: ausgabe/u1/windows_eingebettet/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    name: M1 Windows (Velopack Installieren, Update, Deinstallieren)
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows
+          path: export
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Velopack-Probe Variante A (Velopack beendet mit Environment.Exit)
+        if: always()
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1a" A
+      - name: Velopack-Probe Variante B (sofortiges Ende nach dem Velopack-Schritt)
+        if: always()
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1b" B
+
+  # Lauf 51913903702: A, B und C zusammen brauchten 25,5 von 30 min (C allein ~17 min, der Runner war langsam). C laeuft darum in
+  # einem eigenen Job auf einem eigenen Runner; die Zeitgrenze je Job bleibt 30 min.
+  windows-c:
+    name: M1 Windows C (Starter ohne Fenster, Einzelstart, Schliessen)
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 45   # EE-W28: ueber Vorbereitung + Probe 18 min + Aufraeumen 3 min, sonst geht das Protokoll verloren (BlobNotFound, Laeufe 51970262294, 51976603364)
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows
+          path: export
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Starter ohne Fenster bauen (Weisung EE-W25, Antwort 1 = b)
+        run: dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
+      - name: Velopack-Probe Variante C (Starter ohne Fenster, Godot-Programm daneben)
+        # eigene Zeitgrenze unter der des Jobs: haengt die Probe, endet der Schritt und das Protokoll bleibt (Lauf 51931018159)
+        timeout-minutes: 18
+        run: bash werkzeuge/godot/velopack_probe.sh export "$RUNNER_TEMP/u1c" C "$RUNNER_TEMP/starter"
+      # Lauf 51926300230: Probe C rot, danach hing "Post checkout" bis zur Zeitgrenze und das Protokoll ging verloren.
+      # Zeigt, welche Programme noch laufen, und beendet sie, damit der Job endet und sein Protokoll bleibt.
+      - name: Reste zeigen und beenden
+        if: always()
+        timeout-minutes: 3
+        run: |
+          # EE-W28 Punkt 4: Uhr-Wache der Probe C auch nach einer Zeitgrenze zeigen (Luecken ueber 8 s, letzte Zeilen)
+          awk 'NR>1 && $2-v>8000 {printf "WACHE LUECKE %d ms vor %s\n", $2-v, $3} {v=$2}' "$RUNNER_TEMP/u1c/uhr_wache.txt" 2>/dev/null || true
+          tail -n 5 "$RUNNER_TEMP/u1c/uhr_wache.txt" 2>/dev/null | sed 's/^/WACHE /' || true
+          timeout 30 tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad|taskkill" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner (oder tasklist haengt)"
+          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do timeout 20 taskkill //IM $p //F > /dev/null 2>&1 || true; done
+
+  # U1 Schritt 5, Weisung EE-W26 Hinweis 1: erster Start nach der Installation, neuer Weg gegen die heutige App (A 1.67.9)
+  windows-erststart:
+    name: Erststart Windows (Starter und Godot gegen heutige App)
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows
+          path: export
+      - uses: actions/download-artifact@v7
+        with:
+          name: u1-export-windows-eingebettet
+          path: export_eingebettet
+      - name: vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Starter und heutige App bauen
+        run: |
+          set -euo pipefail
+          dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
+          dotnet publish src/Lernplattform.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o "$RUNNER_TEMP/app"
+      - name: Erststart-Probe (3 Runden, wechselnde Reihenfolge)
+        run: bash werkzeuge/godot/erststart_probe.sh export "$RUNNER_TEMP/starter" "$RUNNER_TEMP/app" "$RUNNER_TEMP/erst" export_eingebettet
+      - name: Reste zeigen und beenden
+        if: always()
+        timeout-minutes: 3
+        run: |
+          timeout 30 tasklist | grep -iE "Spiel|Lernplattform|Update|Setup|powershell|notepad|taskkill" | sed 's/^/REST-PROZESS /' || echo "REST-PROZESS keiner (oder tasklist haengt)"
+          for p in Spiel.exe Lernplattform.exe Update.exe notepad.exe; do timeout 20 taskkill //IM $p //F > /dev/null 2>&1 || true; done
+
+  android:
+    name: M2 Android (Godot-APK als Update der App, Emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Export Android Emulator (Spender wie heute und Godot-APK mit App-Kennung)
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ~/probe-schluessel ../../ausgabe/godot/android ../../ausgabe/godot/emulator ../../ausgabe/u1 ~/.config/godot
+          keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          for t in RELEASE DEBUG; do
+            export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
+          done
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.8.tres
+          rm -rf android
+          timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "Android Emulator" ../../ausgabe/godot/emulator/Spiel_x86_64.apk > ../../ausgabe/godot/emulator_export.log 2>&1 || true
+          bash ../../werkzeuge/godot/fehlerzeilen.sh ../../ausgabe/godot/emulator_export.log
+          test -f ../../ausgabe/godot/emulator/Spiel_x86_64.apk
+          cp android/build/libs/release/godot-lib.template_release.aar ../../ausgabe/godot/android/
+          # M2: nur in dieser Kopie des Laufs (nie eingecheckt) dieselbe Vorlage mit der Kennung der Probe-App, im Startbildschirm
+          # sichtbar, Versionscode ueber dem der Probe-APK (1016709)
+          python3 -I - export_presets.cfg <<'PY'
+          import re, sys
+          p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+          kopf = s.index('name="Android Emulator"'); teil = s.index("[preset.2.options]", kopf); ende = s.index("[preset.3]", teil)
+          o = s[teil:ende]
+          for alt, neu in [('version/code=1\n', 'version/code=1016799\n'),
+                           ('package/unique_name="io.github.papst2142cmd.lernplattform.spiel"', 'package/unique_name="io.github.papst2142cmd.lernplattform.probe"'),
+                           ('package/name="Lernplattform Spiel"', 'package/name="Lernplattform U1-Probe"'),
+                           ('package/show_in_app_library=false', 'package/show_in_app_library=true')]:
+              assert o.count(alt) == 1, alt
+              o = o.replace(alt, neu)
+          open(p, "w", encoding="utf-8").write(s[:teil] + o + s[ende:])
+          PY
+          # U6 (EE-W33 Frage 1 = a): die Godot-APK mit App-Kennung bekommt das Update-Plugin LernUpdate wie export.sh
+          bash ../../werkzeuge/godot/plugin_einbauen.sh .
+          timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../../ausgabe/u1/Godot_als_App_x86_64.apk > ../../ausgabe/u1/godot_als_app_export.log 2>&1 || true
+          bash ../../werkzeuge/godot/fehlerzeilen.sh ../../ausgabe/u1/godot_als_app_export.log
+          test -f ../../ausgabe/u1/Godot_als_App_x86_64.apk
+          bash ../../werkzeuge/godot/plugin_pruefen.sh ../../ausgabe/u1/Godot_als_App_x86_64.apk
+          git checkout export_presets.cfg
+          ls -la ../../ausgabe/u1/
+      - name: Android-Workload
+        run: dotnet workload install android
+      - name: Heutige Probe-APK x86_64 bauen, Godot einbauen
+        env:
+          EINBAU_ALIAS: godotspiel
+          EINBAU_PASSWORT: godotspiel
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          rm -rf src/*/obj src/*/bin
+          dotnet publish src/Lernplattform.Android -c Release -p:Probe=true -r android-x64 -p:GodotRid=android-x64 -p:GodotAar=$PWD/ausgabe/godot/android/godot-lib.template_release.aar -o bau_android-x64 > aus/bau.log 2>&1 \
+            || { grep -E "error|Fehler" aus/bau.log | sort -u | head -40; exit 1; }
+          bash werkzeuge/godot/einbauen.sh bau_android-x64/*-Signed.apk ausgabe/godot/emulator/Spiel_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore aus/Lernplattform_Godot_x86_64.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: M2 im Emulator (Godot-APK als Update der App)
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          script: bash werkzeuge/godot/u1_android_probe.sh aus/Lernplattform_Godot_x86_64.apk ausgabe/u1/Godot_als_App_x86_64.apk io.github.papst2142cmd.lernplattform.probe ausgabe/u1/m2
+
+  m3:
+    # Eine Engine U6 (EE-W33 Frage 1 = a, EE-W34): Update IN der einen Godot-APK (Plugin LernUpdate), Emulator x86_64. Drei
+    # Godot-APKs n, n+1, n+2 mit App-Kennung, Probe-Schluessel dieses Laufs und Umgebung UpdateProbe=true (nie ausgeliefert);
+    # Version und Preset nur in dieser Kopie des Laufs geaendert (nie eingecheckt). Ablauf und Urteil werkzeuge/godot/update_probe_godot.sh.
+    name: M3 Android (heutige App -> Godot-APK -> Godot-APK, Update im Programm, Emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Export Godot-APKs n, n+1, n+2 (UpdateProbe, App-Kennung, Probe-Schluessel)
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ~/probe-schluessel ../../ausgabe/m3 ~/.config/godot
+          keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          fp=$(keytool -exportcert -alias godotspiel -keystore ~/probe-schluessel/probe.keystore -storepass godotspiel | sha256sum | cut -d' ' -f1)
+          echo "Fingerabdruck Probe-Schluessel $fp"
+          for t in RELEASE DEBUG; do
+            export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
+          done
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.8.tres
+          # Bau-Vorlage wie export.sh einrichten, Plugin einlegen (Export danach ohne Neueinrichtung)
+          rm -rf android; mkdir -p android/build
+          cp ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/version.txt android/.build_version
+          : > android/build/.gdignore
+          unzip -q -o ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/android_source.zip -d android/build
+          bash ../../werkzeuge/godot/plugin_einbauen.sh .
+          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' ../../Directory.Build.props | head -n 1)
+          basis=${v%.*}; fix=${v##*.}
+          export UpdateProbe=true UpdateProbeUrl=http://10.0.2.2:8765/latest.json UpdateProbeFingerabdruck=$fp
+          for i in 0 1 2; do
+            cp ../../Directory.Build.props /tmp/props.bak; cp export_presets.cfg /tmp/presets.bak
+            sed -i -E "s:<Version>[0-9.]+</Version>:<Version>$basis.$((fix + i))</Version>:" ../../Directory.Build.props
+            # Plan EE-28 Punkt 1: Kennung, Versionscode/-name aus Directory.Build.props, Symbol in der App-Liste (ein Werkzeug)
+            python3 -I ../../werkzeuge/godot/preset_programm.py export_presets.cfg ../../Directory.Build.props "Android Emulator"
+            timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../../ausgabe/m3/godot_$i.apk > ../../ausgabe/m3/export_$i.log 2>&1 || true
+            bash ../../werkzeuge/godot/fehlerzeilen.sh ../../ausgabe/m3/export_$i.log
+            test -f ../../ausgabe/m3/godot_$i.apk
+            bash ../../werkzeuge/godot/plugin_pruefen.sh ../../ausgabe/m3/godot_$i.apk
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2" dump badging ../../ausgabe/m3/godot_$i.apk | head -n 1
+            cp /tmp/props.bak ../../Directory.Build.props; cp /tmp/presets.bak export_presets.cfg
+          done
+          git -C ../.. status --short -- Directory.Build.props src/Lernplattform.Godot/export_presets.cfg
+          echo "FP=$fp" >> "$GITHUB_ENV"
+      - name: Android-Workload
+        run: dotnet workload install android
+      - name: Heutige App als Update-Probe (Version n-1, mit dem Probe-Schluessel neu signiert)
+        run: |
+          set -euo pipefail
+          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          basis=${v%.*}; fix=${v##*.}
+          dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$basis.$((fix - 1)) \
+            -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
+            || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/apksigner" sign --ks ~/probe-schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel \
+            --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
+          "$BT/aapt2" dump badging ausgabe/m3/app_alt.apk | head -n 1
+          "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: M3 im Emulator (n -> n+1 -> n+2 ueber das Plugin)
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          script: bash werkzeuge/godot/update_probe_godot.sh ausgabe/m3/app_alt.apk ausgabe/m3/godot_0.apk ausgabe/m3/godot_1.apk ausgabe/m3/godot_2.apk ausgabe/m3/ergebnis.txt
+
+  layoutprobe:
+    # Eine Engine U6 (Weisung GU-45ck, Nico 26.12.2026 19:41 "Jetzt, auch wenn rot"): Layoutpruefung der Lernseiten im Godot-Baum
+    # (Regeln 1-14 wie die App, 5 Schriftstufen x Wege Lernen/AP1 x Groessen schmal/Grenze/PC) und Messpunkte 400 ms, danach die
+    # Gegenprobe (muss die absichtlichen Fehler finden). Eigener Job in eine_engine_u1.yml (Absprache EE Teil 30), damit ein Rot die anderen Ergebnisse nicht verdeckt. Bekannt rot,
+    # bis die Lernseite den schmalen Aufbau hat (EE, U2); kein continue-on-error, kein Ueberspringen.
+    name: godot (Layoutpruefung und Messpunkte Lernseiten)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Layoutpruefung und Messpunkte (alle Stufen, Gegenprobe)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb > /dev/null
+          # Bildschirm groesser als 1360 x 880, sonst meldet die Probe "Groesse nicht erreicht"
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/godot/layoutprobe.sh "$GODOT" src/Lernplattform.Godot ausgabe/layoutprobe 2>&1 | tee ausgabe_layoutprobe.txt || true
+          # das Urteil faellt unten an der Zeile LAYOUTPROBE OK (erst alle Funde ins Protokoll)
+          # Funde je Lauf ins Protokoll (die Artefakte sind nicht ueberall lesbar)
+          for f in ausgabe/layoutprobe/*.funde.txt; do echo "== $(basename "$f"): $(grep -c 'FEHLER' "$f") Funde"; grep 'FEHLER' "$f" | cut -c1-220 | head -40 || true; done
+          grep -q "^LAYOUTPROBE OK" ausgabe_layoutprobe.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layoutprobe-funde
+          path: ausgabe/layoutprobe/
+          if-no-files-found: warn
+
+  programm_apk:
+    # Plan EE-28 Punkt 2: baue_release.sh android mit LERNPLATTFORM_EIN_PROGRAMM=1 baut die eine Godot-APK (Preset "Android" als
+    # Programm, Testschluessel dieses Laufs) wie spaeter release.yml mit dem Release-Schluessel. Zeigt Inhalt, Kennung, Version und
+    # die Pruefung der Teile, die wirklich fehlen koennen (libgodot_android.so, libe_sqlite3.so, Plugin, nur arm64-v8a).
+    name: Release-Bauteil Android (eine Godot-APK, Testschluessel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Release-Bauteil android (ein Programm)
+        env:
+          PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh android release
+          echo "Bauteil android (ein Programm): $((SECONDS - s)) s"
+          git status --short -- src/Lernplattform.Godot/export_presets.cfg Directory.Build.props
+          test -z "$(git status --short -- src/Lernplattform.Godot/export_presets.cfg)" || { echo "FEHLER: export_presets.cfg nach dem Bau veraendert"; exit 1; }
+          a=$(ls release/release-android/*-android-arm64.apk)
+          echo "== $a ($(stat -c %s "$a") Byte)"
+          unzip -l "$a" | awk '{print $4}' | grep -E "^lib/" | sort
+          unzip -l "$a" | awk '{print $4}' | sed -E 's#/[^/]+$#/#' | sort | uniq -c | sort -rn | head -40
+          unzip -l "$a" | awk '{print $4}' | grep -E "^lib/" | grep -v "^lib/arm64-v8a/" && { echo "FEHLER: andere ABI als arm64-v8a"; exit 1; } || true
+          # Liste erst in eine Datei: grep -q beendet die Leitung frueh, unzip stirbt an SIGPIPE und pipefail meldet das als Fehlen
+          unzip -l "$a" | awk '{print $4}' > "$RUNNER_TEMP/apk_inhalt.txt"
+          for t in lib/arm64-v8a/libgodot_android.so lib/arm64-v8a/libe_sqlite3.so lib/arm64-v8a/libminiaudio.so; do
+            grep -qx "$t" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: $t fehlt"; exit 1; }
+          done
+          bash werkzeuge/godot/plugin_pruefen.sh "$a"
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$bt/aapt2" dump badging "$a" | grep -E "^package:|application-label:|launchable-activity"
+          "$bt/aapt2" dump badging "$a" > "$RUNNER_TEMP/badging.txt"
+          grep -q "name='io.github.papst2142cmd.lernplattform'" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: falsche Kennung"; exit 1; }
+          echo "PROGRAMM-APK GRUEN"
+
+  programm_desktop:
+    # Plan EE-28 Punkt 2: baue_release.sh win-x64/linux-x64 mit LERNPLATTFORM_EIN_PROGRAMM=1: Velopack-Paket mit dem Starter ohne
+    # Fenster (NativeAOT) als Lernplattform.exe bzw. Lernplattform und dem Godot-Export daneben (Aufbau der Probe C), Lizenzliste
+    # desktop-programm. Zeigt Inhalt und Zuordnung; nichts wird hochgeladen.
+    name: Release-Bauteil ${{ matrix.rid }} (ein Programm)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest, rid: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Werkzeuge
+        shell: bash
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          if [ "${{ matrix.rid }}" = linux-x64 ]; then sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools > /dev/null; fi
+      - name: Release-Dateien bauen (ein Programm, ohne Hochladen)
+        shell: bash
+        env:
+          PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          echo "Bauteil ${{ matrix.rid }} (ein Programm): $((SECONDS - s)) s"; ls -la release/release-${{ matrix.rid }}/
+          ls -la release/arbeit-${{ matrix.rid }}/pub/ | head -30
+          python -I -c "import json,collections;d=json.load(open('release/release-${{ matrix.rid }}/lizenzen-${{ matrix.rid }}.json',encoding='utf-8'));print(collections.Counter(d['dateien'].values()).most_common(40));print(sorted(d['bestandteile']))"
+          test ! -e release/arbeit-${{ matrix.rid }}/pub/Avalonia.Base.dll || { echo "FEHLER: Avalonia im Paket"; exit 1; }
+          echo "PROGRAMM-DESKTOP GRUEN"

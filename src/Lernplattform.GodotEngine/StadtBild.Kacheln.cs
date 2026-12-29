@@ -523,10 +523,10 @@ public partial class StadtBild
         }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = _fernLage;
-        arrays[(int)Mesh.ArrayType.Normal] = _fernNormale;
-        arrays[(int)Mesh.ArrayType.Custom0] = _fernFarbe;
-        arrays[(int)Mesh.ArrayType.Index] = ix.ToArray();
+        arrays.Eintragen(Mesh.ArrayType.Vertex, _fernLage);
+        arrays.Eintragen(Mesh.ArrayType.Normal, _fernNormale);
+        arrays.Eintragen(Mesh.ArrayType.Custom0, _fernFarbe);
+        arrays.Eintragen(Mesh.ArrayType.Index, ix.ToArray());
         var schluessel = string.Join(",", ix.Count, _g.TaktFernSichtkegel ? string.Join(",", _fernSichtbar) : string.Join(",", _geladen.Order()));
         if (_fern.Mesh is not null && schluessel == _fernSchluessel)
         {
@@ -536,7 +536,7 @@ public partial class StadtBild
         Ereignis(TaktEreignis.FernNeu);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, format);
+        NetzFelder.Flaeche(mesh, Mesh.PrimitiveType.Triangles, arrays, format);
         _fern.Mesh = mesh;
     }
 }

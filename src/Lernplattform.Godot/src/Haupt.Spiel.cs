@@ -269,6 +269,21 @@ public partial class Haupt
             {
                 SpielKernGeoeffnet(k);
             }
+            if (_imProzess)
+            {
+                // Eine Engine U5 A3 (b): wo die Figur nach dem (Wieder-)Oeffnen der Stadt steht (Probe vergleicht mit "STADT ende")
+                if (StadtImProzess.Platz is { } platz && k.Spiel is { } sp)
+                {
+                    StadtImProzess.Platz = null;
+                    var zurueck = sp.PlatzWiederherstellen(platz);
+                    GD.Print("STADT figur_zurueck " + (zurueck ? "ja" : "nein") + " gemerkt=" + platz.Ort + "/" + platz.Flaeche);
+                    if (zurueck)
+                    {
+                        _ort = new Vector3(sp.FigurX, sp.ImInnenraum ? InnenAnsicht.FigurY : _d!.BodenAn(sp.FigurX, sp.FigurZ), sp.FigurZ);
+                    }
+                }
+                GD.Print("STADT figur_start runde=" + StadtImProzess.Runden + " " + FigurZeile());
+            }
         }
         return _kern?.Spiel is not null;
     }

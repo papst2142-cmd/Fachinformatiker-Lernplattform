@@ -45,11 +45,8 @@ public static class RpgFelder
         a.Resize((int)Mesh.ArrayType.Max);
         foreach (var (was, wert) in felder) { using (wert) { a[(int)was] = wert; } }
         var m = RpgHalten.Fest(new ArrayMesh());
-        // auch die beiden leeren Angaben selbst halten: laesst man sie weg, legt Godots C#-Schicht sie im Aufruf an, und niemand haelt sie fest
-        var keineFormen = new Godot.Collections.Array<Godot.Collections.Array>();
-        using var keineFernformen = new Godot.Collections.Dictionary();
-        m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, keineFormen, keineFernformen, format);
-        GC.KeepAlive(keineFormen);
+        // haelt auch die leeren Angaben fest, die Godots C#-Schicht sonst im Aufruf anlegt
+        NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, a, format);
         return m;
     }
 }

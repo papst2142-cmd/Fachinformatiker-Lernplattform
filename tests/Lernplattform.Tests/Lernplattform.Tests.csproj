@@ -20,6 +20,8 @@
     <!-- A 0.53.2 (Sammelliste 256): stoerungsfeste Update-Quelle am PC und die alte Quelle fuer die Gegenprobe -->
     <Compile Include="..\..\src\Lernplattform.Desktop\LinienQuelle.cs" Link="LinienQuelle.cs" />
     <Compile Include="..\..\src\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="StoerungsfesteQuelle.cs" />
+    <!-- Eine Engine U1 (Weisung EE-W25): Regeln des Starters ohne Fenster, dieselbe Datei wie im Starter -->
+    <Compile Include="..\..\src\Lernplattform.Starter\StarterRegel.cs" Link="StarterRegel.cs" />
     <!-- Welle A 0.97.0 (Weisung P12-312 Punkt 3, W2): derselbe Teiler wie beim Bauen der App (ohne die MSBuild-Aufgabe) -->
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
     <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->
@@ -27,6 +29,8 @@
     <!-- Arkade-Prototyp Laternenwacht (Weisung ARK-1): Regeln ohne Godot, dieselben Dateien wie im Godot-Teil -->
     <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\Rpg\Logik\*.cs" LinkBase="ArkadeRpg" />
     <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\Wacht\Logik\*.cs" LinkBase="ArkadeWacht" />
+    <!-- Eine Engine U5 A2: Rueckgabe der Stadt in der einen App (App-Seite, schreibt einstellungen.json ueber Einstellungen.Aendern) -->
+    <Compile Include="..\..\src\Lernplattform.Godot\Lernen\StadtRueckgabe.cs" LinkBase="GodotLernen" />
     <!-- Weisung ARK-1: Spielregeln des Automatenspiels „Neustart“ (reines C# ohne Godot) -->
     <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\jumprun\Regeln\*.cs" LinkBase="ArkadeNeustart" />
     <!-- GP-36 Punkt 4: Runde mit Waechter (Neustart nach Haenger) wie in der App -->

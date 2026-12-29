@@ -36,8 +36,29 @@ public partial class LernStart : Control
     /// <summary>Millisekunden seit dem Start des Prozesses.</summary>
     private double SeitStart => ProzessStart + _uhr.Elapsed.TotalMilliseconds;
 
+    // EE-W29 Punkt 2: erster Start dieses Prozesses (danach ist jeder Startbildschirm der Rueckweg aus der Stadt)
+    private static bool _prozessGestartet;
+    private static bool _weiterZurStadt;
+
     public override async void _Ready()
     {
+        // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
+        var ersterStart = !_prozessGestartet;
+        _prozessGestartet = true;
+        if (!StartSzene.LernStartBleibt(ersterStart, OS.GetCmdlineArgs(), ProbeArgumente.Lesen(), GodotSpiel.Haupt.LernProbeGewuenscht()))
+        {
+            _weiterZurStadt = true;
+            GD.Print("STARTSZENE weiter zur Stadt");
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, StartSzene.Stadt);
+            return;
+        }
+        if (ersterStart)
+        {
+            // die Stadt soll beim spaeteren "Spielen" nicht noch einmal hierher wechseln (Haupt._Ready)
+            GodotSpiel.Haupt._lernstartGezeigt = true;
+            GD.Print("STARTSZENE startbildschirm");
+        }
+        BildProbe.Bereit();   // EE-W28 Punkt 3: nur mit LERNPLATTFORM_BILD_PROBE
         _args = ProbeArgumente.Lesen();
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
         // Farbwelt der App, Freitextfeld, am Handy/Tablet der Weg der App (AP1); Nico tippt selbst, die Zeiten gehen in den Bericht
@@ -95,15 +116,58 @@ public partial class LernStart : Control
         // EE-W5 Punkt 1 (Emulator-Bildpaare): --frage-b64 = Fragetext, wie ihn die Texterkennung im Bild der App las (Base64, UTF-8);
         // die Probe nimmt die aehnlichste Frage des Katalogs; --optionen-b64 = Antworten in der Reihenfolge der App (Zeilen)
         var frageHinweis = B64(Wert("--frage-b64"));
-        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null || frageHinweis is not null));
+        // U1 Schritt 3 (EE-W31): ohne Uebergabe der alten App und ohne --lernstand ist dies das Programm: Lernstand und Einstellungen
+        // schreibend ueber den Zustand (LernProgramm); die Mess-Probe der alten App und --lernstand lesen weiter eine Kopie
+        var festerZufall = feste is not null || frageHinweis is not null;
+        var programm = _appOrdner is null && Wert("--lernstand") is null;
+        if (programm)
+        {
+            LernProgramm.Starten();
+            if (LernProgramm.ProbeFertig)
+            {
+                GodotEnde.Beenden(GetTree(), LernProgramm.AutoRueckgabe);
+                return;
+            }
+            // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
+            LernVollbild.Starten();
+            // Fund GU 76 (28.12.): Fenstertitel wie die App (MainWindow.axaml), nicht der Projektname des Godot-Teils. Der Projektname
+            // bleibt unveraendert, weil Godot aus ihm den Ordner user:// bildet (Daten des Spiels nie verschieben).
+            if (!OperatingSystem.IsAndroid())
+            {
+                DisplayServer.WindowSetTitle("Fachinformatiker Lernplattform");
+            }
+            // U6 (GU 69): Layoutpruefung und Messpunkte ueber alle Seiten der Seitenwahl (LernStart.Layout.cs)
+            if (LayoutProbe && _args.Contains("--seiten"))
+            {
+                await SeitenLayoutLauf();
+                return;
+            }
+            // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
+            if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
+            {
+                AddChild(rahmen);
+                if (Wert("--bild") is { } bild)
+                {
+                    await SeitenProbe.BildAsync(this, rahmen, bild);
+                    GodotEnde.Beenden(GetTree());
+                }
+                return;
+            }
+        }
+        var laden = Task.Run(() => programm ? LernDaten.AusProgramm(festerZufall) : LernDaten.Laden(Wert("--lernstand"), festerZufall));
         var start = StartBildschirm(out var lernen, out var spielen);
         _start = start;
         AddChild(start);
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        // EE-W27 (Plan EE-18 Abschnitt 2): erstes fertiges Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
+        BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
         KopfPruefen("start", start);
+        // Eine Engine U6 (Teil GU): Layoutpruefung und Messpunkte auf dem Godot-Baum (LernStart.Layout.cs)
+        LayoutGegenprobeEinbauen(start);
+        await LayoutPruefen("start", start);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
@@ -127,8 +191,14 @@ public partial class LernStart : Control
                 await ArkadeProbe(spiel, Wert("--bild"), double.Parse(Wert("--arkade-sekunden") ?? "8", CultureInfo.InvariantCulture));
             }
         }
+        if (HauptwegGewuenscht(programm))
+        {
+            // U6 (EE-W34, Job M3): Update mit dem ersten Bild wie die App, nicht erst nach "Lernen" (LernStart.Hauptweg.cs)
+            UpdateStarten();
+        }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
+        _lernenKnopf = lernen;
         lernen.Pressed += () =>
         {
             if (_lernSeite is not null)
@@ -144,18 +214,50 @@ public partial class LernStart : Control
             await Bild();
             GD.Print("LERNPROBE bereit seite=start lernen " + TippProbe.Text(TippProbe.Bildpunkte(lernen)) + " zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!)));
         }
+        if (_appOrdner is null)
+        {
+            // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
+            SpielTeil.Oeffnen = StadtOeffnen;
+        }
         spielen.Pressed += () =>
         {
+            if (_appOrdner is null)
+            {
+                // Eine Engine U5 A1 (GU-109): in der einen App laeuft die Stadt im selben Prozess, "Zurueck" kommt hierher zurueck
+                StadtOeffnen();
+                return;
+            }
             // A 1.67.4: aus der App spielt "Spielen" wie immer weiter (die Stadt schreibt dann selbst Rueckgabe und Ende; das
             // Fenster-X bleibt seit A 1.67.7 ohne AutoAcceptQuit, Haupt beendet ueber GodotEnde)
             _appOrdner = null;
             GetTree().ChangeSceneToFile("res://Haupt.tscn");
         };
-        if (messen || _args.Contains("--lernen"))
+        if (StadtProbeRunden() > 0)
+        {
+            // Eine Engine U5 A1: Probe "zwei Wechsel, ein Prozess" (mit --ende-nach endet jede Runde der Stadt von selbst)
+            _spielenKnopf = spielen;
+            if (!StadtProbeNachTausch())
+            {
+                // wie ein Tippen; der Start wartet danach weiter auf "Lernen" wie ohne Probe (A3 braucht diesen Weg)
+                spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
+            }
+        }
+        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
+        else if (_args.Contains("--lern-eingabeprobe"))
+        {
+            // Eine Engine U5 A4: nur Controller-Knoepfe bedienen Start und Lernseite (LernStart.Eingabe.cs)
+            Callable.From(LernEingabeProbe).CallDeferred();
+        }
         await getippt.Task;
+        // U1-4 (EE-W34): das Programm ohne Probe-Schalter oeffnet den Lernteil wie das Fenster der App (LernStart.Hauptweg.cs)
+        if (HauptwegGewuenscht(programm))
+        {
+            await HauptwegZeigen();
+            return;
+        }
         var tipp = SeitStart;
         var daten = await laden;
         _messung["daten_ms"] = Ms(daten.LadenMs);
@@ -173,7 +275,7 @@ public partial class LernStart : Control
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        if (_appOrdner is null)
+        if (_appOrdner is null && _lernZurueck is null && !_args.Contains("--lern-eingabeprobe") && !LayoutProbe)
         {
             start.QueueFree();
             _start = null;
@@ -195,7 +297,8 @@ public partial class LernStart : Control
             seite.Eingebettet();
             seite.SizeFlagsVertical = SizeFlags.ExpandFill;
             huelle.AddChild(seite);
-            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil, ZurueckZurAppKnopf(), Beenden);
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil, ZurueckZurAppKnopf(), Beenden,
+                Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: false));
             AddChild(_lernSeite);
             if (feste is { Count: > 0 })
             {
@@ -204,7 +307,8 @@ public partial class LernStart : Control
         }
         else
         {
-            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite, null, ZurueckZurAppKnopf(), Beenden);
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite, null, ZurueckZurAppKnopf(), Beenden,
+                Lernplattform.Core.Texte.Navigation.KopfHandy.First(k => k.Id == "quiz"));
             AddChild(_lernSeite);
         }
         seite.Starten(feste);
@@ -212,6 +316,11 @@ public partial class LernStart : Control
         var ersteFrage = SeitStart;
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
         KopfPruefen("frage", _lernSeite);
+        if (LayoutProbe)
+        {
+            await LayoutLauf(seite, Ms(ersteFrage - tipp));
+            return;
+        }
         if (_appOrdner is not null)
         {
             // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process
@@ -568,10 +677,26 @@ public partial class LernStart : Control
             {
                 GodotEnde.Beenden(GetTree());
             }
+            else if (what == (int)NotificationApplicationPaused)
+            {
+                // U5 (GU 69): Handy im Hintergrund wie leben.Deactivated der App (der Lern-Start bleibt auch bei offener Stadt im Baum)
+                SpielTeil.Hintergrund();
+            }
+            else if (what == (int)NotificationApplicationResumed && OperatingSystem.IsAndroid())
+            {
+                // U6 (EE-W34): wie MainActivity.OnResume der App: beim Zurueckholen hoechstens alle 30 Minuten nach Updates suchen
+                Programm.UpdateDienst.Zurueck();
+            }
             return;
         }
         if (what == (int)NotificationWMGoBackRequest)
         {
+            // U2 (GU 70): ein offener Rundgang wird wie in der App mit der Zurueck-Geste uebersprungen
+            if (RundgangEbene.Offen is { } rundgang)
+            {
+                rundgang.Ueberspringen();
+                return;
+            }
             GD.Print("LERNPROBE zurueck_taste seite=" + (LernenSichtbar ? "lernen" : "start"));
             EineSeiteZurueck();
         }
@@ -586,7 +711,7 @@ public partial class LernStart : Control
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
     private void EineSeiteZurueck()
     {
-        if (ArkadeZurueck())
+        if (ArkadeZurueck() || LernWegZurueck())
         {
             return;
         }
@@ -607,19 +732,23 @@ public partial class LernStart : Control
 
     /// <summary>
     /// A 1.67.6 (EE-W8 A1, vorlaeufig, nur in der Probe): Knopf "Zurueck zur App" oben auf jeder Seite der Probe. Ein Druck schreibt
-    /// die Messzeile und beendet die Probe; die App ist wieder da. Ohne App (Befehlszeile) endet nur das Programm.
+    /// die Messzeile und beendet die Probe; die App ist wieder da. U6 (EE-W34 Punkt 3): nur noch, wenn die alte App den Godot-Teil
+    /// gestartet hat; im Programm (eine App) gibt es keine App, zu der es zurueckginge, darum keinen Knopf (null).
     /// </summary>
-    private Button ZurueckZurAppKnopf()
+    private Button? ZurueckZurAppKnopf()
     {
+        if (_appOrdner is null)
+        {
+            return null;
+        }
         var k = AppStil.Knopf(ZurueckZurAppText, true, _palette);
         k.CustomMinimumSize = new Vector2(0, AppStil.KnopfHoehe);
         k.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         k.Pressed += () =>
         {
             GD.Print("LERNPROBE knopf zurueck_zur_app");
-            if (_appOrdner is null)
+            if (LernWegZurueck())
             {
-                GodotEnde.Beenden(GetTree());
                 return;
             }
             Beenden();
@@ -799,6 +928,27 @@ public partial class LernStart : Control
         }
     }
 
+    /// <summary>U6 (EE-W34 Punkt 3): steht irgendwo unter der Wurzel ein sichtbarer Knopf mit der Beschriftung "Zurueck zur App"?</summary>
+    private static bool KnopfImBaum(Node? wurzel)
+    {
+        if (wurzel is null)
+        {
+            return false;
+        }
+        if (wurzel is Button b && b.Text == ZurueckZurAppText && b.IsVisibleInTree())
+        {
+            return true;
+        }
+        foreach (var kind in wurzel.GetChildren())
+        {
+            if (KnopfImBaum(kind))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static double Ms(double ms) => Math.Round(ms, 1);
 
     private void Speichern(string datei) => GetViewport().GetTexture().GetImage().SavePng(datei);
@@ -810,6 +960,12 @@ public partial class LernStart : Control
     /// </summary>
     private void KopfPruefen(string name, Control? wurzel)
     {
+        if (_appOrdner is null)
+        {
+            // U6 (EE-W34 Punkt 3): im Programm gibt es den Knopf nicht (Gegenprobe: er darf nirgends im Baum stehen)
+            GD.Print(KnopfImBaum(wurzel) ? $"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} im Programm sichtbar" : $"LERNPROBE kopf {name} ohne knopf");
+            return;
+        }
         if (wurzel is null || _zurueckKnopf is not { } knopf || !knopf.IsVisibleInTree())
         {
             GD.Print($"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} nicht sichtbar");
@@ -917,13 +1073,16 @@ public partial class LernStart : Control
             karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade, _startKarten));
         }
         stapel.AddChild(karten);
-        lernen.CallDeferred(Control.MethodName.GrabFocus);
+        lernen.CallDeferred(Control.MethodName.GrabFocus, true);   // Fokus ohne Ring (Ring nur nach Tastatur, wie die App)
         // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
         // ohne Bildlauf erreichbar; liegt ueber der Flaeche, damit der Startbildschirm sonst unveraendert bleibt
         var huelle = new Control { MouseFilter = MouseFilterEnum.Ignore };
         huelle.SetAnchorsPreset(LayoutPreset.FullRect);
         huelle.AddChild(flaeche);
-        var knopf = ZurueckZurAppKnopf();
+        if (ZurueckZurAppKnopf() is not { } knopf)
+        {
+            return huelle;
+        }
         huelle.AddChild(knopf);
         knopf.SetAnchorsPreset(LayoutPreset.TopRight);
         knopf.GrowHorizontal = GrowDirection.Begin;

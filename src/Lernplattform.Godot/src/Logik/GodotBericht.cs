@@ -113,6 +113,12 @@ public sealed class GodotBildLog
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
 
+    /// <summary>A 1.67.10 (Weisung GU-45bv Punkt 10): Zeile "Einstellungen im Spiel" (<see cref="SpielGrafikZeile.Zeile"/>), null = noch keine.</summary>
+    public string? Einstellungen { get; set; }
+
+    /// <summary>A 1.67.10 (Weisung GU-45bv Punkt 1): Stand der Lastanpassung (<c>Lastanpassung.Text</c>), null = noch keiner.</summary>
+    public string? Anpassung { get; set; }
+
     /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Zeilen der Eingabe-Messung (<see cref="Eingabemessung.Zeilen"/>).</summary>
     public IReadOnlyList<string> EingabeZeilen { get; set; } = [];
 
@@ -197,6 +203,14 @@ public sealed class GodotBildLog
         _zeiten.Probe.Add(string.Create(CultureInfo.InvariantCulture,
             $"Ruckler je Minute: {BildZeiten.Ms(jeMinute)} ({ruckler} Ruckler in {sekunden:0} s; Ruckler = Bild mindestens einen Bildtakt länger als die Mitte seines 10-s-Abschnitts)"));
         _zeiten.Probe.Add(string.Create(CultureInfo.InvariantCulture, $"Speicherbereinigungen im ganzen Lauf (Stufe 0/1/2): {_gc0}/{_gc1}/{_gc2}"));
+        if (Einstellungen is { Length: > 0 } ein)
+        {
+            _zeiten.Probe.Add(ein);
+        }
+        if (Anpassung is { Length: > 0 } an)
+        {
+            _zeiten.Probe.Add(an);
+        }
         if (Bewegtes is { Length: > 0 } b)
         {
             _zeiten.Probe.Add(b);
@@ -292,6 +306,21 @@ public sealed class StartZeiten
 /// <summary>GP-50 Fund 4: Abschnitt "Godot-Teil" im Problembericht der App (nur lesen).</summary>
 public static class GodotBerichtTeil
 {
+    /// <summary>Erste Zeile des Abschnitts: Grafikweg mit Grund, erzwungener OpenGL-Start, letzte Runde (vorher GodotStart.BerichtZeile der App).</summary>
+    public static string GrafikwegZeile(string datenordner)
+    {
+        var ordner = Austausch.Ordner(datenordner);
+        if (!Directory.Exists(ordner))
+        {
+            return "Godot-Teil: nie gestartet";
+        }
+        var r = Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
+        return "Godot-Teil: Grafikweg " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).BerichtZeile()
+            + (Startweg.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.StartwegDatei))) is { Weg: GrafikwegStand.OpenGl } sw
+                ? $"; Start mit OpenGL erzwungen (App {sw.AppVersion}): {sw.Grund}" : "")
+            + (r is null ? "" : $"; letzte Runde {GrafikwegStand.Name(r.Weg)}, Laden {Rueckgabe.Zahl(r.LadenMs)} ms, {Rueckgabe.Zahl(r.BilderJeS)} Bilder/s (Mitte {Rueckgabe.Zahl(r.Mitte)} ms, 95 % {Rueckgabe.Zahl(r.P95)} ms)");
+    }
+
     /// <summary>Zeilen des Abschnitts aus dem Austausch-Ordner: Grafikweg mit Grund, letzte Runde, Starts mit Zeiten je
     /// Abschnitt und die Bildzeiten des Godot-Teils. Ohne Ordner nur "nie gestartet".</summary>
     public static IReadOnlyList<string> Zeilen(string ordner, string grafikwegZeile)

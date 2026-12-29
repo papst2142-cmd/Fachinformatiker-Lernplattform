@@ -39,7 +39,7 @@ public partial class Haupt
     private int _padWiederholt;
 
     /// <summary>Die Godot-Aktionen nach der aktuellen Belegung (neu bei jeder Aenderung).</summary>
-    private static void ControllerAktionenEinrichten()
+    internal static void ControllerAktionenEinrichten()
     {
         if (!ControllerAn)
         {
@@ -110,13 +110,13 @@ public partial class Haupt
     }
 
     /// <summary>Godot-Ereignis zu einem Knopf (alle Controller: Geraet -1), null = ohne Knopf.</summary>
-    private static InputEvent? PadEreignis(string knopf) =>
+    internal static InputEvent? PadEreignis(string knopf) =>
         ControllerEingabe.GodotNummer(knopf) is { } nr ? new InputEventJoypadButton { ButtonIndex = (JoyButton)nr, Device = -1 }
         : ControllerEingabe.AbzugAchse(knopf) is { } achse ? new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = 1f, Device = -1 }
         : null;
 
     /// <summary>Belegung lesen (Einstellungen, darueber ein noch nicht uebernommener Wunsch) und die Aktionen einrichten.</summary>
-    private static void ControllerLesen(string ordner, System.Text.Json.Nodes.JsonObject werte)
+    internal static void ControllerLesen(string ordner, System.Text.Json.Nodes.JsonObject werte)
     {
         Controllerbelegung.Aktuell = Controllerwunsch.Lesen(ordner, werte);
         ControllerAktionenEinrichten();
