@@ -585,8 +585,10 @@ public sealed partial class DrAnzeige : Node
         var y = o + 222;
         void Zeile(string was, string wert, Color? farbe = null)
         {
-            M.Text(new Vector2(x, y), was, 18, DrMaler.Leise, 180);
-            M.Text(new Vector2(x + 150, y), wert, 19, farbe, breit - 150, HorizontalAlignment.Right, fett: true);
+            // der Wert hat den ganzen Platz hinter seinem Namen, beide beruehren sich nie
+            var name = M.Breite(was, 18) + 12;
+            M.Text(new Vector2(x, y), was, 18, DrMaler.Leise);
+            M.Text(new Vector2(x + name, y), wert, 19, farbe, breit - name, HorizontalAlignment.Right, fett: true);
             y += 32;
         }
         if (_s.Ergebnis is var (e, ganz))
