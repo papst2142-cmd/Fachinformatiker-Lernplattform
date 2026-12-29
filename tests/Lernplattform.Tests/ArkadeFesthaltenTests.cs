@@ -3,28 +3,60 @@ using System.Text.RegularExpressions;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Gemeinsame Arkade-Grundlage, Neustart und der Wirt uebergeben frisch angelegte Ereignisse, Netze, Stoffe und Rahmen nur ueber <c>ArkadeFesthalten</c>
+/// Gemeinsame Arkade-Grundlage (auch <c>Logik/Arkade*.cs</c>), Neustart und der Wirt uebergeben frisch angelegte Ereignisse, Netze, Stoffe und Rahmen nur ueber <c>ArkadeFesthalten</c>
 /// an Godot: sonst darf die Speicherbereinigung sie mitten im Aufruf wegraeumen (Absturzfund von Aeterna Teil A, 28.12.2026).
 /// </summary>
 public sealed class ArkadeFesthaltenTests
 {
     private static List<string> Funde(string text) => [.. text.Split('\n')
         .Select(z => Regex.Replace(z, @"//.*$", ""))
-        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\bActionAddEvent\([^,]+, new |\.PushInput\(|\b(Shader|Mesh|Material|MaterialOverride|Texture|Skin|Sky) = new[ (]|(AppendFrom|Override|Stylebox|SetShaderParameter|SurfaceSetMaterial|CreateFromImage)\((""\w+"", )?new [A-Z](?!ector|ect|olor)|return st\.Commit\(\)|= st\.Commit\(\)"))
+        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\bActionAddEvent\([^,]+, new |\.PushInput\(|\b(Shader|Mesh|Material|MaterialOverride|Texture|Skin|Sky) = new[ (]|(AppendFrom|Override|Stylebox|SetShaderParameter|SurfaceSetMaterial|CreateFromImage)\((""\w+"", )?new [A-Z](?!ector|ect|olor)|return st\.Commit\(\)|= st\.Commit\(\)") || OhneHaltenGemalt(z))
         .Select(z => z.Trim())];
+
+    /// <summary>
+    /// Weisung ARK-126: ein aus einem Bild gemachtes Bild (<c>ImageTexture.CreateFromImage</c>) nur in der Form
+    /// <c>ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild)))</c>: sonst darf C# das Bild oder die neue Textur mitten im
+    /// Aufruf wegraeumen.
+    /// </summary>
+    private static bool OhneHaltenGemalt(string zeile) =>
+        zeile.Contains("CreateFromImage(", StringComparison.Ordinal)
+        && !zeile.Contains("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(", StringComparison.Ordinal);
+
+    /// <summary>Alle gemeinsamen Arkade-Dateien (Grundlage, Logik, Wirt) und Neustart.</summary>
+    private static IEnumerable<string> Dateien()
+    {
+        var src = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src");
+        var arkade = Path.Combine(src, "Arkade");
+        return Directory.GetFiles(arkade, "*.cs").Concat(Directory.GetFiles(Path.Combine(src, "Logik"), "Arkade*.cs"))
+            .Concat(Directory.GetFiles(Path.Combine(arkade, "jumprun"), "*.cs", SearchOption.AllDirectories))
+            .Append(Path.Combine(Pfade.Wurzel, "arkade", "wirt", "Wirt.cs"))
+            .Where(d => Path.GetFileName(d) != "ArkadeFesthalten.cs");
+    }
 
     [Fact]
     public void Grundlage_UndNeustart_UebergebenNurFestgehaltenes()
     {
-        var arkade = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade");
-        var funde = Directory.GetFiles(arkade, "*.cs").Concat(Directory.GetFiles(Path.Combine(arkade, "jumprun"), "*.cs", SearchOption.AllDirectories))
-            .Append(Path.Combine(Pfade.Wurzel, "arkade", "wirt", "Wirt.cs"))
-            .Where(d => Path.GetFileName(d) != "ArkadeFesthalten.cs")
+        var funde = Dateien()
             .SelectMany(d => Funde(File.ReadAllText(d)).Select(f => $"{Path.GetFileName(d)}: {f}")).ToList();
         Assert.Empty(funde);
     }
 
+    /// <summary>Gegenprobe ARK-126: ArkadeSchild mit der alten Zeile (cf6da38) ist rot, mit der neuen gruen.</summary>
+    [Fact]
+    public void Gegenprobe_SchildAlteFassung()
+    {
+        var schild = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "ArkadeSchild.cs"));
+        Assert.Empty(Funde(schild));
+        var alt = schild.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)))", "ImageTexture.CreateFromImage(b)", StringComparison.Ordinal);
+        Assert.NotEqual(schild, alt);
+        Assert.Single(Funde(alt));
+    }
+
     [Theory]
+    [InlineData("                _bild.AlbedoTexture = ImageTexture.CreateFromImage(b);", 1)]
+    [InlineData("                _bild.AlbedoTexture = ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b));", 1)]
+    [InlineData("                _bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(b));", 1)]
+    [InlineData("                _bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)));", 0)]
     [InlineData("        Input.ParseInputEvent(new InputEventKey());", 1)]
     [InlineData("        GetViewport().PushInput(new InputEventKey(), true);", 1)]
     [InlineData("AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = x } });", 1)]
