@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
 /// <summary>
-/// Kurze Filme fuer die Meldung (Weisung ARK-97): <c>--spielprobe film --teil bauen|trupp|tafeln|flug|flug_rund</c>, dazu die Godot-Angaben
+/// Kurze Filme fuer die Meldung (Weisung ARK-97): <c>--spielprobe film --teil bauen|trupp|tafeln|kulisse|flug|flug_rund</c>, dazu die Godot-Angaben
 /// <c>--write-movie DATEI --fixed-fps 30</c>. Alle Handgriffe laufen als echte Mausereignisse; der gezeichnete Zeiger zeigt, wo die Maus ist
 /// (der Mauszeiger des Systems steht nicht im Film).
 /// </summary>
@@ -102,6 +102,26 @@ public sealed partial class AeSpielprobe
                 await FilmKnopf("Schließen");
                 await FilmKnopf("Weiter");
                 await Bilder(20);
+                break;
+            case "kulisse":
+                // Kamerafahrt mit der Spielkamera: Lager, Wald, Fluss, Felsen, ganze Karte und zurueck (Weisung ARK-107); die Leute arbeiten weiter
+                Sim.Aufdecken(Vector3.Zero, 120);
+                Sim.S.Zeit = Sim.W.TagSekunden * 0.4f;
+                _filmZeiger.Zeigen(false, Vector2.Zero);
+                (Vector3 Ort, float Weit)[] fahrt = [(AeKarte.Lager, 26), (new(-26, 0, 30), 22), (new(-9, 0, -6), 18), (AeKarte.Steinhuegel, 22), (new(0, 0, -2), 95), (AeKarte.Lager, 30)];
+                await Schauen(Sim.Karte.Auf(fahrt[0].Ort), fahrt[0].Weit);
+                Zeile($"SPIELPROBE Film beginnt bei Bild {Engine.GetFramesDrawn()}");
+                await Bilder(20);
+                for (var k = 1; k < fahrt.Length; k++)
+                {
+                    for (var i = 1; i <= 75; i++)
+                    {
+                        var t = Mathf.SmoothStep(0, 1, i / 75f);
+                        _spiel.Steuerung.Schauen(Sim.Karte.Auf(fahrt[k - 1].Ort.Lerp(fahrt[k].Ort, t)), Mathf.Lerp(fahrt[k - 1].Weit, fahrt[k].Weit, t));
+                        await Bilder(1);
+                    }
+                    await Bilder(15);
+                }
                 break;
             default:
                 var br = Sim.Bauplan(GebArt.Bruecke, Vector3.Zero, 0, pruefen: false)!;
