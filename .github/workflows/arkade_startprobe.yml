@@ -27,7 +27,10 @@ jobs:
           ref: ${{ env.STAND }}
       - uses: actions/setup-dotnet@v5
         with:
-          global-json-file: global.json
+          # dasselbe SDK wie beim Bau der ZIP, in eigenem Ordner: sonst nimmt die Arbeitskopie das neueste des Rechners
+          dotnet-version: 10.0.116
+        env:
+          DOTNET_INSTALL_DIR: /tmp/dotnet116
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
       - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2a
@@ -88,10 +91,10 @@ jobs:
             $null = $p.Handle
             $uhr = [Diagnostics.Stopwatch]::StartNew()
             function Text { try { $f = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader $f; $t = $r.ReadToEnd(); $r.Close(); $t } catch { '' } }
-            while ($uhr.Elapsed.TotalSeconds -lt 180 -and -not $p.HasExited -and (Text) -notmatch 'WIRT Beendet|FEHLER') { Start-Sleep -Milliseconds 200 }
-            $gedrueckt = (Text) -match 'WIRT Beendet'
+            while ($uhr.Elapsed.TotalSeconds -lt 180 -and -not $p.HasExited -and (Text) -cnotmatch 'WIRT Beendet|FEHLER') { Start-Sleep -Milliseconds 200 }
             $uhr.Restart(); $weg = $p.WaitForExit(20000); $ms = $uhr.ElapsedMilliseconds
             if (-not $weg) { Stop-Process -Id $p.Id -Force; $p.WaitForExit() }
+            $gedrueckt = (Text) -match 'WIRT Beendet'
             $meldungen = @((Text) -split "`n" | Where-Object { $_ -match '^(SCRIPT )?ERROR|^FEHLER|Exception' })
             if ($hand -eq 'gegenprobe') { $gut = $gedrueckt -and -not $weg } else { $gut = $gedrueckt -and $weg -and $p.ExitCode -eq 0 -and -not $meldungen }
             if (-not $gut) { $fehler++; (Text) -split "`n" | Select-Object -Last 30 }
