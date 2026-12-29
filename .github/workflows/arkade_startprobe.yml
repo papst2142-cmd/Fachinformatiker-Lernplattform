@@ -96,5 +96,5 @@ jobs:
       - name: Testprogramm starten und schliessen
         shell: powershell
         run: |
-          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12'
+          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12 --rendering-method mobile'
           exit $LASTEXITCODE
