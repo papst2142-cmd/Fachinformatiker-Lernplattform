@@ -1,0 +1,20 @@
+{
+ "laufTempo": 7, "beschleunigung": 70, "beschleunigungLuft": 50,
+ "sprungHoehe": 3.0, "sprungWeite": 5.1, "doppelHoehe": 4.6, "kurzAnteil": 0.45, "kantenZeit": 0.1, "merkZeit": 0.12,
+ "herzen": 3, "herzenRuhig": 5, "unverwundbar": 1.4, "zellenJeHerz": 50,
+ "schussTempo": 8, "schussRadius": 0.18, "ankuendigung": 0.55, "pause": 1.6, "pauseRuhig": 3.0, "salvenAbstand": 0.18, "sicht": 9,
+ "krabblerLeben": 4, "krabblerTempo": 1.3, "aufmerkWeite": 5, "aufmerkZeit": 0.35, "aufmerkTempo": 2.2,
+ "rieseLeben": 3, "rieseAnlauf": 11, "rieseSchneller": 1.5, "rieseScharrt": 0.9, "rieseSteckt": 3.8,
+ "strahlTempo": 7.5, "strahlSchneller": 1, "strahlHalb": 0.55, "strahlHoehe": 0.9, "klappeLeben": 6, "augeHeiss": 5, "augeOffen": 3.4,
+ "kolossBeine": 22, "kolossKniet": 5, "kolossTempo": 1.7, "wellenTempo": 8.5, "armZielt": 1.0, "armSteckt": 2.8,
+ "augeLeben": 2, "augeTempo": 1.2,
+ "pingLadungen": 2, "pingLadungenRuhig": 3, "pingLaden": 4,
+ "rutschHoehe": 0.9, "rutschZeit": 0.55, "rutschTempo": 9, "rutschPause": 0.2,
+ "stampfAnlauf": 0.12, "stampfTempo": 20, "stampfHaften": 0.18,
+ "minenRadius": 2.2, "minenKette": 0.15, "sicherungLeben": 4, "wandLeben": 6,
+ "waffen": [
+  {"name": "Handpistole", "modell": "Gun_Pistol", "griff": 0.42, "groesse": 1.15, "lauf": [0.372, 0.105], "jeSekunde": 2, "schaden": 2, "tempo": 24, "weite": 10, "winkel": [0]},
+  {"name": "Schrotflinte", "modell": "Gun_Revolver", "griff": 0.33, "groesse": 1.15, "lauf": [0.452, 0.075], "stuetze": [0.24, -0.02], "jeSekunde": 1.5, "schaden": 2, "tempo": 24, "weite": 6, "winkel": [0, 14, -14], "bricht": true},
+  {"name": "Maschinengewehr", "modell": "Gun_Rifle", "griff": 0.3, "groesse": 0.95, "lauf": [0.752, 0.1], "stuetze": [0.36, 0.0], "jeSekunde": 6, "schaden": 1, "tempo": 24, "weite": 10, "winkel": [0], "bremst": true}
+ ]
+}

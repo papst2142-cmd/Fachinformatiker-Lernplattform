@@ -126,8 +126,8 @@ public static class FigurHautKw
         {
             var ar = m.Mesh.SurfaceGetArrays(k);
             var h = hk[k];
-            var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-            var nn = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+            var vv = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+            var nn = ar.Hole<Vector3[]>(Mesh.ArrayType.Normal);
             var n = vv.Length;
             var bn = new string[n];
             for (var v = 0; v < n; v++) { bn[v] = h.St == 0 ? "" : sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]); }
@@ -262,14 +262,14 @@ public static class FigurHautKw
             var vneu = (Vector3[])vv.Clone();
             foreach (var (v, f) in einz) { vneu[v] -= nn[v].Normalized() * Einzug * f; }
             foreach (var (v, z) in zug) { vneu[v] -= nn[v].Normalized() * z; }
-            ar[(int)Mesh.ArrayType.Vertex] = vneu;
+            ar.Eintragen(Mesh.ArrayType.Vertex, vneu);
             var li = new List<int>();
             for (var t = 0; t + 2 < h.Idx.Length; t += 3)
             {
                 if (!bedeckt[h.Idx[t]] && !bedeckt[h.Idx[t + 1]] && !bedeckt[h.Idx[t + 2]]) { li.Add(h.Idx[t]); li.Add(h.Idx[t + 1]); li.Add(h.Idx[t + 2]); }
             }
             FigurNetz.Kompakt(ar, [.. li]);
-            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, h.St));
+            NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, ar, FigurNetz.Format(m.Mesh, k, h.St));
             neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             bericht.Add($"ecken {n} a-strahl {a} c-rohr {c} c-einzug {ce} b-insel {b} d-rand {d} randzug {zug.Count} dreiecke {h.Idx.Length / 3} -> {li.Count / 3}");
         }

@@ -63,7 +63,7 @@ public sealed partial class AeSpielprobe : Node
         {
             Zeile($"FEHLER: Probe abgebrochen: {e.Message}");
             Zeile($"SPIELPROBE Ende: {_fehler} Fehler");
-            GetTree().Quit(1);
+            GodotEnde.Beenden(GetTree(), 1);
         }
     }
 
@@ -164,7 +164,7 @@ public sealed partial class AeSpielprobe : Node
         Pruefen($"hoechstens {AeAufrufwacht.GrenzeDreiecke} Dreiecke in jedem Bild", gut, text, immer: true);
         Zeile($"SPIELPROBE Ende: {_fehler} Fehler");
         Engine.TimeScale = 1;
-        GetTree().Quit(_fehler == 0 ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), _fehler == 0 ? 0 : 1);
     }
 
     private async Task Bilder(int n)

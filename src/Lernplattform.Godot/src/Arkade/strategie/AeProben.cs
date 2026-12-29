@@ -1618,6 +1618,6 @@ public sealed partial class AeProben : Node
             Zeile($"{(gut || _stufe != "niedrig" ? "PROBE" : "FEHLER:")} {name} in jedem Bild (Stufe {_stufe}) {(gut ? "gruen" : "ueber der Grenze")}: {text}");
         }
         Zeile($"PROBE Ende: {_fehler} Fehler");
-        GetTree().Quit(_fehler == 0 ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), _fehler == 0 ? 0 : 1);
     }
 }

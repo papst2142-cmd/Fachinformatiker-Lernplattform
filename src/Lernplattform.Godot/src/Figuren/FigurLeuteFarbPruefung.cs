@@ -68,8 +68,8 @@ public static class FigurLeuteFarbPruefung
         var namen = netz.GetMeta(FigurZusammen.HerkunftNamen).AsStringArray();
         var ab = netz.GetMeta(FigurZusammen.HerkunftAb).AsInt32Array();
         var ar = netz.SurfaceGetArrays(0);
-        var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
-        var kacheln = (float[])ar[(int)Mesh.ArrayType.Custom0];
+        var farben = ar.Hole<Color[]>(Mesh.ArrayType.Color);
+        var kacheln = ar.Hole<float[]>(Mesh.ArrayType.Custom0);
         for (var i = 0; i < namen.Length; i++)
         {
             if (ab[i + 1] <= ab[i]) { continue; }

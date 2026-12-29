@@ -249,9 +249,9 @@ public static class FigurPruefung
             var m = FigurModell.Bauen("mann", "peasant", "kurz", false, false);
             var hose = m.Kleidung.First(x => x.Name.ToString().Contains("Legs", StringComparison.Ordinal));
             var ar = hose.Mesh.SurfaceGetArrays(0);
-            var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-            var idx = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
-            var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+            var p = ar.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+            var idx = (ar.Hole<int[]>(Mesh.ArrayType.Index)).ToList();
+            var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => h.Mesh.SurfaceGetArrays(k).Hole<Vector3[]>(Mesh.ArrayType.Vertex))).ToArray();
             var vorher = FigurNetz.Loecher(p, [.. idx], hp).Count;
             var quelleLoch = new Vector3(0f, 0.946f, -0.101f);
             var weg = Enumerable.Range(0, idx.Count / 3).MinBy(t => ((p[idx[3 * t]] + p[idx[(3 * t) + 1]] + p[idx[(3 * t) + 2]]) / 3f).DistanceSquaredTo(quelleLoch));
@@ -403,14 +403,14 @@ public static class FigurPruefung
     /// <summary>Loecher (Durchblick) in allen Kleidungsnetzen einer Figur.</summary>
     private static int Loecher(FigurModell m)
     {
-        var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+        var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => h.Mesh.SurfaceGetArrays(k).Hole<Vector3[]>(Mesh.ArrayType.Vertex))).ToArray();
         var zahl = 0;
         foreach (var x in m.Kleidung)
         {
             for (var k = 0; k < x.Mesh.GetSurfaceCount(); k++)
             {
-                var p = (Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex];
-                foreach (var l in FigurNetz.Loecher(p, (int[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index], hp))
+                var p = x.Mesh.SurfaceGetArrays(k).Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                foreach (var l in FigurNetz.Loecher(p, x.Mesh.SurfaceGetArrays(k).Hole<int[]>(Mesh.ArrayType.Index), hp))
                 {
                     // A 1.63.0: wo das Loch liegt (Teil, Ecken, Mitte in Ruhe), damit der Fund ohne neuen Lauf zu finden ist
                     var mitte = l.Aggregate(Vector3.Zero, (a, q) => a + p[q]) / l.Length;

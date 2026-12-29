@@ -4,6 +4,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using AK = Lernplattform.Core.Spiel.KnopfAnordnung.Knopf;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -101,7 +102,7 @@ public partial class Haupt
         _anordnenEbene!.Visible = false;
         TonEnde();
         AustauschEnde(speichern ? "anordnen_fertig" : "anordnen_abbrechen");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>Eingabe-Sperre: im Modus geht nichts ins Spiel; Escape = Abbrechen (bzw. Rueckfrage zu).</summary>
@@ -150,7 +151,8 @@ public partial class Haupt
         };
         foreach (var k in KnopfAnordnung.Alle)
         {
-            var rund = new HudRund { Symbol = symbole[k], Scheibe = k is AK.Springen or AK.Knien or AK.Liegen, MouseFilter = Control.MouseFilterEnum.Ignore };
+            // A 1.67.10 (GU-104): beim Anordnen zieht der Finger die Knoepfe um Bruchteile von Bildpunkten, darum direkt gezeichnet
+            var rund = new HudRund { Symbol = symbole[k], Scheibe = k is AK.Springen or AK.Knien or AK.Liegen, MouseFilter = Control.MouseFilterEnum.Ignore, AlsBild = false };
             _anordnenKnoepfe[k] = rund;
             wurzel.AddChild(rund);
         }

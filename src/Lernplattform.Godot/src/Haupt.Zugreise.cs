@@ -145,7 +145,7 @@ public partial class Haupt
             GD.Print("ZUGREISE Knopf fuer die App: " + aktion);
             _fahrplanKnopf = aktion;
             AustauschEnde("fahrplan");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
             return true;
         }
         if (!aktion.StartsWith(StadtSpiel.AktionZug, StringComparison.Ordinal) || _zugVorrat is not null || _zugWechsel)

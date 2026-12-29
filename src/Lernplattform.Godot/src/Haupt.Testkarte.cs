@@ -2,6 +2,7 @@ using System.Globalization;
 using Godot;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -55,7 +56,7 @@ public partial class Haupt
             if (_tkEndeWarten && _pruefzeilen is null or { IsCompleted: true })
             {
                 _tkEndeWarten = false;
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
             }
             return;
         }
@@ -222,7 +223,7 @@ public partial class Haupt
         {
             // Gegenprobe: nicht auf Pruefzeilen und Zwischenspeicher warten (der langsame Hintergrund braeuchte Minuten)
             _tkEndeWarten = false;
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
     }
 
@@ -239,7 +240,7 @@ public partial class Haupt
         var m = new StartMessung();
         m.Fehlt("Testkarte: " + grund);
         File.WriteAllText(datei, m.Bericht());
-        GetTree().Quit(1);
+        GodotEnde.Beenden(GetTree(), 1);
     }
 
     /// <summary>Weg wie <c>Nachladeprobe.Schlange</c> der App: Reihen im Abstand <paramref name="reihen"/>, Rand <paramref name="rand"/>.</summary>

@@ -16,11 +16,13 @@ public static class LadeFolge
     /// <param name="KernErwartet">Der Spielstand wird geoeffnet (aus der App, nicht im Messlauf).</param>
     /// <param name="KernDa">Spielstand uebernommen (oder sein Oeffnen ist gescheitert).</param>
     /// <param name="ErstesBildDa">Menue (Spielstand-Wahl, Figur-Anlage) bzw. Spiel mit Kopfzeile ist zum ersten Mal gezeichnet.</param>
-    public readonly record struct Zustand(bool StadtDa, bool Vorgewaermt, bool MessungLaeuft, bool KernErwartet, bool KernDa, bool ErstesBildDa);
+    /// <param name="HandyBereit">A 1.67.10 (Weisung GU-45bv Punkt 9): das Spiel-Handy ist fuer den Spielstand vorgebaut (oder es gibt keins).</param>
+    public readonly record struct Zustand(bool StadtDa, bool Vorgewaermt, bool MessungLaeuft, bool KernErwartet, bool KernDa, bool ErstesBildDa,
+        bool HandyBereit = true);
 
     /// <summary>true = fertig geladen: Startbild darf ausblenden, Eingaben gehen ins Spiel.</summary>
     public static bool Fertig(Zustand z) =>
-        z.StadtDa && z.Vorgewaermt && !z.MessungLaeuft && (!z.KernErwartet || (z.KernDa && z.ErstesBildDa));
+        z.StadtDa && z.Vorgewaermt && !z.MessungLaeuft && (!z.KernErwartet || (z.KernDa && z.ErstesBildDa && z.HandyBereit));
 
     /// <summary>Nur Gegenprobe im Test: der Weg bis A 1.58.3 (fertig, sobald die Stadt gebaut ist).</summary>
     public static bool AlterWeg(Zustand z) => z.StadtDa && !z.MessungLaeuft;
@@ -28,5 +30,6 @@ public static class LadeFolge
     /// <summary>Name des Zustands fuer die Protokollzeile <c>LADEFOLGE</c> (Beleg der Emulator-Probe).</summary>
     public static string Name(Zustand z) =>
         !z.StadtDa ? "stadt" : !z.Vorgewaermt ? "vorwaermen" : z.MessungLaeuft ? "messung"
-        : z.KernErwartet && !z.KernDa ? "spielstand" : z.KernErwartet && !z.ErstesBildDa ? "menue" : "fertig";
+        : z.KernErwartet && !z.KernDa ? "spielstand" : z.KernErwartet && !z.ErstesBildDa ? "menue"
+        : z.KernErwartet && !z.HandyBereit ? "handy" : "fertig";
 }

@@ -296,7 +296,12 @@ public partial class MainView : UserControl
         DetachedFromVisualTree += (_, _) => Schrift.Geaendert -= SchriftGeaendert;
         AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ =>
         {
-            Messwerte.ErstesBild ??= Messwerte.SeitStart.Elapsed.TotalMilliseconds;
+            if (Messwerte.ErstesBild is null)
+            {
+                Messwerte.ErstesBild = Messwerte.SeitStart.Elapsed.TotalMilliseconds;
+                // Eine Engine U1 (Weisung EE-W28 Punkt 2): erstes Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
+                Core.Diagnose.BildProbe.Zeile("BILD app");
+            }
             // Phase 5 W2: Startzeile der Messung, Herzschlag, Antworten auf einen zweiten Start
             Programm.Diagnosedienst.Verbinden(this);
             // Phase 5 BE10: Pruefung des letzten Updates und Suche beim Start (einmal je Programmstart)
@@ -392,6 +397,13 @@ public partial class MainView : UserControl
         // Luecke L4 Teil 2 (Umstieg Godot), seit A 1.67.0 immer (Liste GU-46 A3): im Godot-Teil; die App bleibt auf den Optionen
         await GodotSpielAsync(anordnen: true);
     }
+
+    /// <summary>
+    /// A 1.67.4 (Weisung EE-W7, Lenovo-Mess-Release): Optionen > „Probe: Lernen in Godot (Messung)“ oeffnet den Godot-Teil mit dem
+    /// Probe-Startbildschirm „Lernen | Spielen“ (Lernstand nur als Kopie gelesen); die App bleibt auf den Optionen.
+    /// </summary>
+    public async Task LernProbeAsync() => await GodotSpielAsync(lernProbe: true);
+
 
     public async Task RundgangAsync()
     {
@@ -790,7 +802,8 @@ public partial class MainView : UserControl
             seite = id switch
             {
                 Seiten.Dashboard => new DashboardSeite(() => _ = WiederholenAsync(), ziel => _ = ZeigeAsync(ziel)),
-                Seiten.Optionen => new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe), () => _ = KnoepfeAnordnenAsync()),
+                Seiten.Optionen => new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe), () => _ = KnoepfeAnordnenAsync(),
+                    lernProbe: () => _ = LernProbeAsync()),
                 // Phase 4, W4: Hilfe
                 Seiten.Hilfe => new HilfeSeite(() => _ = RundgangAsync()),
                 Seiten.Lernen => LernenSeite.Bauen(ziel => _ = ZeigeAsync(ziel), Programm.Zustand.Inhalte),
@@ -881,7 +894,7 @@ public partial class MainView : UserControl
             speicher = Programm.Vorbauen.Speicher();
             seite = id == Seiten.Optionen
                 ? optionen = new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe),
-                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true)
+                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true, lernProbe: () => _ = LernProbeAsync())
                 : new RechnerSeite(stueckweise: true);
             (seite as RechnerSeite)?.TeileLoesen();   // Karten kommen einzeln beim Vorvermessen zurueck
             return true;

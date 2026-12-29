@@ -27,9 +27,10 @@ vorbereiten() {
   mkdir -p "$p/src/Logik" "$p/arkade"
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
   cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
-  # NetzFelder (EE-W35 Punkt 4): einziger Weg fuer Netz-Felder an Godot, wie in der App
-  mkdir -p "$p/src/GodotEngine"
-  cp "$WURZEL/src/Lernplattform.GodotEngine/NetzFelder.cs" "$p/src/GodotEngine/"
+  # Weisung EE-W16: Programmende nur ueber GodotEnde (wie in der App), dazu seine drei Hilfsklassen; NetzFelder (EE-W35 Punkt 4) fuer Figuren und Arkade-Netze
+  mkdir -p "$p/src/GodotEngine/Logik"
+  cp "$WURZEL/src/Lernplattform.GodotEngine/"{GodotEnde,NetzFelder}.cs "$p/src/GodotEngine/"
+  cp "$WURZEL/src/Lernplattform.GodotEngine/Logik/"{SchlangenStand,TonWarten,EndeBlocker,SchlangeHalten}.cs "$p/src/GodotEngine/Logik/"
   cp -r "$WURZEL/arkade/$KENNUNG" "$p/arkade/"
   # Figur der Stadt (Mann) unveraendert fuer den Wirt; paket.py laesst alles ausserhalb von arkade/<kennung> weg
   local q=$WURZEL/src/Lernplattform.Godot
