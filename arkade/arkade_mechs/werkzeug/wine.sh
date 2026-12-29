@@ -13,11 +13,11 @@ pruefe klang      # misst echte Zeit, darum allein
 for q in geister,shader weg,text,abbruch; do
   pruefe $q &
 done; wait
-# Jeden Knopf im fertigen Export druecken (MX-W26): Maus, Controller, Finger, Controller am Tablet; hoechstens so viele nebeneinander wie Rechenkerne
+# Jeden Knopf im fertigen Export druecken (MX-W26); Werkstatt-Plaetze in drei Gruppen wie pruefen.sh, sonst laeuft der Controller mit 4 Rechenkernen an die 170-s-Grenze (MX-12): Maus, Controller, Finger, Controller am Tablet; hoechstens so viele nebeneinander wie Rechenkerne
 knopf() { t=""; g=$1; [ $g = finger ] && t=--touch; [ $g = tablet ] && { t=--touch; g=controller; }; timeout 170 $WE GERAET=$g ${3:+PLATZ=$3} /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket $t --mx pruefen $2 > "/tmp/wh/p_knopf_$1_${2%%,*}_${3%%,*}.txt" 2>&1; }; export -f knopf
-for g in maus controller finger tablet; do echo "$g knopftafeln,knopfkampf"; echo "$g knopfarena,knopfkaempfe"; echo "$g knopfwerkstatt rahmen,unten,motor,steuerung,zielhilfe"; echo "$g knopfwerkstatt arm0,arm1,schulter0,schulter1,modul,panzer"; done > /tmp/wh/knopf.txt; echo "maus knopfgegen" >> /tmp/wh/knopf.txt
+for g in maus controller finger tablet; do echo "$g knopftafeln,knopfkampf"; echo "$g knopfarena,knopfkaempfe"; echo "$g knopfwerkstatt rahmen,unten,motor,steuerung,zielhilfe"; echo "$g knopfwerkstatt arm0,arm1"; echo "$g knopfwerkstatt schulter0,schulter1,modul,panzer"; done > /tmp/wh/knopf.txt; echo "maus knopfgegen" >> /tmp/wh/knopf.txt
 xargs -P $(nproc) -L1 bash -c 'knopf $0 $1 $2' < /tmp/wh/knopf.txt
-cat /tmp/wh/p_*.txt | grep -aE "^GUT|^    |^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 20 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
+cat /tmp/wh/p_*.txt | grep -aE "^GUT|^    |^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 24 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
 $WE /usr/lib/wine/wineserver64 -k; $WE /usr/lib/wine/wineserver64 -w      # der Wine-Dienst von oben laeuft ohne Bildschirm, damit faende das Fenster kein Vulkan
 cat > /tmp/wh/s.sh <<'S'
 openbox > /dev/null 2>&1 & sleep 2; python3 /home/user/fachinformatiker-lernplattform/werkzeuge/godot/fenster_x.py atome      # ARK-105: Schliessen nur mit fenster_x.py altf4 (Fenstermanager noetig), nie xdotool
