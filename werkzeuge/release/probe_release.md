@@ -1,9 +1,11 @@
-Fehlerbehebung: unser eigenes Symbol ist zurück, und am Handy ist alles wieder groß genug.
+Fehlerbehebung: unser eigenes Symbol ist zurück, und am Handy läuft die Lernplattform wieder im Hochformat und groß genug wie früher.
 
 - Das Programm zeigt wieder das Symbol der Lernplattform (den bunten Ring) statt des Symbols der Spiel-Engine: auf dem Startbildschirm und in der App-Liste am Handy, beim Programmstart am Handy, in der Taskleiste und im Startmenü unter Windows, im Fenster unter Linux und im Dock am Mac.
 - Am Handy und am Tablet war seit der Umstellung auf ein Programm alles viel zu klein, weil die Bildschirmdichte des Geräts nicht beachtet wurde. Jetzt sind Schrift, Knöpfe und Karten wieder so groß wie früher in der App.
 - Auf dem Startbildschirm am Handy im Hochformat stehen die Auswahl-Karten (Lernen, Spielen, Arkade) jetzt untereinander über die ganze Breite und sind gut mit dem Daumen zu treffen. Im Querformat, am Tablet und am PC stehen sie wie bisher nebeneinander, wenn Platz ist.
-- Die Stadt und die Arkade-Spiele bleiben unverändert.
+- Am Handy startet die Lernplattform wieder im Hochformat und dreht sich mit dem Gerät, wie früher in der App. Die Systemleisten oben und unten sind wieder sichtbar, und kein Text und kein Knopf liegt mehr unter der Kamera vorn im Bildschirm. Der Schalter „Vollbild“ in den Optionen blendet die Leisten wie früher aus; auch dann bleibt die Kamera frei.
+- Die Stadt und die Arkade-Spiele laufen wie bisher quer im Vollbild. Beim Zurückgehen in die Lernplattform dreht das Handy wieder ins Hochformat.
+- Am Tablet bleibt die Lernplattform quer und sieht aus wie am PC.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 
