@@ -1,4 +1,4 @@
-DIE DRACHEN (Aeterna Teil B) - Testprogramm 2a (Windows), der erste spielbare Ausschnitt
+DIE DRACHEN (Aeterna Teil B) - Testprogramm 2b (Windows), der erste spielbare Ausschnitt
 
 Darum geht es
 Schatten-Wesen kommen über feste Wege und wollen zum Obelisken. Du baust Türme auf die Runen-Sockel neben den Wegen und führst
@@ -25,6 +25,7 @@ Starten
    Das Programm ist nur ein Test und hat deshalb keine Signatur.
 4. Für einen stärkeren PC: "Hohe Grafik.bat" startet dasselbe Spiel mit der höheren Grafikstufe (echter Giftnebel, Leuchten).
    "Spiel starten.bat" nimmt die niedrige Stufe, die auch auf dem Tablet läuft.
+5. Zuerst steht "Die Drachen wird geladen" im Fenster. Der allererste Start dauert etwas länger, weil die Grafikkarte sich einrichtet.
 
 Steuerung
                            Maus und Tastatur                 Controller
