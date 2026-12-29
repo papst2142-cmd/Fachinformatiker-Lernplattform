@@ -76,6 +76,14 @@ public partial class Wirt : Control
     private bool _endet;
 
     /// <summary>
+    /// Text des Startbilds. Der Titel steht in Anfuehrungszeichen, damit der Satz auch bei Mehrzahl-Titeln stimmt
+    /// („Die Drachen“ wird geladen, nicht „Die Drachen wird geladen“). Ohne Titel: „Das Spiel wird geladen“.
+    /// </summary>
+    internal static string Ladetext(string? titel) => string.IsNullOrWhiteSpace(titel)
+        ? "Das Spiel wird geladen …\nDer erste Start dauert etwas länger."
+        : $"„{titel}“ wird geladen …\nDer erste Start dauert etwas länger.";
+
+    /// <summary>
     /// Laden und das erste Bild eines Spiels (Godot baut dabei seine Grafik-Programme) dauern beim allerersten Start einige Sekunden. Solange bleibt das
     /// zuletzt gezeigte Bild stehen, und das war bisher ein leeres (ARK-112). Darum zuerst dieses Startbild, und das Laden erst, wenn es auf dem
     /// Bildschirm ist. <c>--start-alt</c> = Gegenprobe ohne Startbild.
@@ -84,7 +92,7 @@ public partial class Wirt : Control
     {
         if (!Hat("--start-alt") && !Hat("--nur-pruefen"))
         {
-            Zeigen($"{PaketWert(_paket, "titel") ?? "Das Spiel"} wird geladen …\nDer erste Start dauert etwas länger.", false);
+            Zeigen(Ladetext(PaketWert(_paket, "titel")), false);
             // zwei Bilder: nach dem zweiten ist das erste sicher ausgegeben
             for (var i = 0; i < 2; i++)
             {
