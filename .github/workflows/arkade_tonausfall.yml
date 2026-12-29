@@ -95,3 +95,33 @@ jobs:
         run: |
           & werkzeuge/arkade/windows_probe/tonfehler.ps1
           exit $LASTEXITCODE
+
+  sieben:
+    # Nicos Tongeraet ist 7.1 Surround: dieselbe Folge mit 7.1 (und zum Vergleich 5.1 und 44,1 kHz) als Ausgabeformat
+    name: "arkade (Windows, ${{ matrix.format }}: ${{ matrix.name }})"
+    needs: bauen
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: alt-laternenwacht, format: "7.1 48000", kanaele: 8, rate: 48000 }
+          - { name: alt-neustart, format: "7.1 48000", kanaele: 8, rate: 48000 }
+          - { name: neu-laternenwacht, format: "7.1 48000", kanaele: 8, rate: 48000 }
+          - { name: alt-laternenwacht, format: "7.1 44100", kanaele: 8, rate: 44100 }
+          - { name: alt-laternenwacht, format: "5.1 48000", kanaele: 6, rate: 48000 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.name }}
+          path: testprogramm
+      - *kabel
+      - name: Tonausfall mit anderem Ausgabeformat nachstellen
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/tonsieben.ps1 -Ordner testprogramm -Kanaele ${{ matrix.kanaele }} -Rate ${{ matrix.rate }}
+          exit $LASTEXITCODE

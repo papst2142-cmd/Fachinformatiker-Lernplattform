@@ -44,9 +44,10 @@ function Warten($s, $muster, $sek = 90) { $u = [Diagnostics.Stopwatch]::StartNew
 function Urteil($s, $was, $alte) {
     $t = Zeilen $s.Log; $treiber = [regex]::Match($t, 'Ton ([A-Za-z]+) [0-9]+').Groups[1].Value
     $w = @($t -split "\r?\n" | Where-Object { $_ -match 'WASAPI.*(fail|error)|falling back' }) -join ' | '
+    $kan = [regex]::Match($t, 'WASAPI: nChannels = ([0-9]+)').Groups[1].Value
     if ($treiber -ne 'WASAPI' -or $w) { $script:funde += "$was, Start $($s.Nr): Treiber $treiber; $w" }
     $fremd = [TonTest]::Oeffnen(); $pegel = '{0:0.0000}' -f [TonTest]::Pegel(1500)
-    "  Start $($s.Nr) ($was): alte Programme $alte, Treiber $treiber, fremdes Programm $fremd, Pegel $pegel $w"
+    "  Start $($s.Nr) ($was): alte Programme $alte, Treiber $treiber ($kan Kanaele), fremdes Programm $fremd, Pegel $pegel $w"
 }
 # schliessen; haengt = nach 8 s noch da
 function Schliessen($s) {
@@ -97,6 +98,11 @@ foreach ($f in @{LogName = 'Application'; Id = 1000, 1002; StartTime = (Get-Date
     Get-WinEvent -FilterHashtable $f -MaxEvents 100 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'audio|ArkadeWirt' } | ForEach-Object { $m = $_.Message -replace '\s+', ' '; '  ' + $_.TimeCreated.ToString('HH:mm:ss') + ' ' + $_.Id + ' ' + $m.Substring(0, [Math]::Min(300, $m.Length)) }
 }
 "=== FUNDE ($($script:funde.Count))"; $script:funde
+'=== Fehlermeldungen aller Starts (Absturz-Grund steht hier, nicht nur im Artefakt)'
+foreach ($l in Get-ChildItem (Split-Path $exe) -Filter 'ton_*.log') {
+    $z = @((Zeilen $l.FullName) -split "\r?\n" | Where-Object { $_ -match 'ERROR|Exception|Unhandled|SCRIPT|Handle|crash|Absturz' })
+    if ($z) { "  $($l.Name):"; $z | Select-Object -First 25 | ForEach-Object { '    ' + $_ } }
+}
 '=== Ton-Meldungen des ersten Starts'
 (Zeilen (Join-Path (Split-Path $exe) 'ton_1.log')) -split "`n" | Where-Object { $_ -match 'WASAPI' }
 exit 0
