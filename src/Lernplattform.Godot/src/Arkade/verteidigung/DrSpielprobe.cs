@@ -94,8 +94,14 @@ public sealed partial class DrSpielprobe : Node
             _s.FokusHaelt = false;
             _s.Steuerung.Rand = false;
             ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+            if (OhneBild)
+            {
+                // ohne Bild meldet Godot ein Fenster von 64x64: Sticks und Knoepfe passen nicht hinein, die Finger-Probe verlor deshalb
+                var g = Angabe("--fenster", "1280x720").Split('x').Select(int.Parse).ToArray();
+                GetTree().Root.Size = new Vector2I(g[0], g[1]);
+            }
             await Bild(20);
-            Zeile($"SPIELPROBE Start {_was}{(_gegen ? " Gegenprobe" : "")}");
+            Zeile($"SPIELPROBE Start {_was}{(_gegen ? " Gegenprobe" : "")}, Bildflaeche {GetViewport().GetVisibleRect().Size}");
             switch (_was)
             {
                 case "maus":
