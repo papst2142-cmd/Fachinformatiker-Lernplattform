@@ -24,6 +24,13 @@ internal static class SeitenProbe
         _zusatz = teile.Length > 1 ? string.Join('|', teile[1..]) : "";
         var wahl = new Seitenwahl(p);
         var rahmen = wahl.Rahmen(teile[0], beenden);
+        if (rahmen is null && wahl.Rahmen("dashboard", beenden) is { } start)
+        {
+            // A 1.68.2: Eintraege ohne eigene Seite (Pruefung, b1, b2, wiso) oeffnen wie ein Antippen der Leiste (Seitenwahl.Zeige);
+            // bleibt das Dashboard stehen, gibt es die Seite nicht (z. B. Handy "Lernen"/"Mehr" fehlen bis heute: rot)
+            wahl.Zeige(teile[0]);
+            rahmen = wahl.Aktuell == "dashboard" ? null : start;
+        }
         _palette = p;
         if (rahmen is not null)
         {
