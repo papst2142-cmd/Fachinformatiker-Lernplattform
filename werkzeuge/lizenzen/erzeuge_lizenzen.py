@@ -324,6 +324,9 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
         if mac_programm and MAC_BUENDEL.search(innen):
             # Godot-Buendel Lernplattform.app: Programm und Projektdaten tragen den Namen des Programms statt "Spiel"
             # (mac_programm.sh benennt sie um), es sind dieselben Godot-Dateien; Symbol, Lizenz und Velopack wie bisher
+            if ":" in pfad and name.endswith(".__symlink"):
+                # vpk legt Verknuepfungen im Paket als <Name>.__symlink ab (Vorprobe 52430409642: sq.version)
+                name = name[:-len(".__symlink")]
             godot_name = {PROGRAMM: "Spiel", PROGRAMM + ".pck": "Spiel.pck"}.get(name, name)
             if ARKADE_PAKET.search(innen) or name in eigen:
                 dateien[pfad] = "eigen"
