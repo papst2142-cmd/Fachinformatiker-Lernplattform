@@ -1,6 +1,14 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2d (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2e (Windows)
 
-Neu gegenüber Testprogramm 1 (deine Funde und Wünsche)
+Neu gegenüber Testprogramm 2d
+- Das Spiel bleibt beim Schließen nicht mehr hängen, auch nicht, wenn du es gleich nach dem Start schließt.
+- Das Spiel braucht viel weniger Arbeit für die Grafikkarte: Anzeigen, Knöpfe und Schrift werden jeweils in einem Rutsch
+  gezeichnet. Es sieht gleich aus, läuft aber auf schwächeren Geräten (Tablet) ruhiger.
+- Die Hallenwand mit den Fahnen und das Dachgerüst in der Werkstatt sind jetzt ein Bild statt vieler Einzelteile.
+  Sie sehen gleich aus, kosten aber weniger Rechenarbeit. Pfeiler und Träger, an denen man die Tiefe sieht, sind echt geblieben.
+- Am Tablet: Die Knöpfe und Sticks auf dem Bildschirm sind dieselben, werden aber ebenfalls in einem Rutsch gezeichnet.
+
+Aus Testprogramm 2d (gegenüber Testprogramm 1)
 - Der Mech dreht sich nicht mehr von selbst, auch wenn der Controller aus ist oder ein anderes Gerät falsche Werte meldet.
 - Die Lichtstrahlen in der Halle haben keinen schwarzen Strich mehr und blenden nicht.
 - Ein leerer Waffenplatz am Arm schwebt nicht mehr, die Halterung sitzt fest.
