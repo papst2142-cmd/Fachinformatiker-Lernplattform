@@ -5,6 +5,7 @@ Fehlerbehebung: auch am Mac sind Lernplattform und Spiel jetzt ein einziges Prog
 - Das Programm bleibt an seinem Platz im Ordner „Programme“ des Benutzers und behält seinen Namen „Fachinformatiker Lernplattform“.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+- Auf allen Systemen: Bei sehr großer Schrift wird ein langes Wort in einer Antwort der Übungsfragen nicht mehr mitten im Wort getrennt. Passt es nicht in die Zeile, wird nur diese Antwort etwas kleiner geschrieben, wie schon die Frage.
 
 ### Herunterladen
 

@@ -1,0 +1,1 @@
+Ein Onlineshop leitet Kunden zum Bezahlen an einen Zahlungsdienstleister weiter. Dieser prüft die Zahlungsdaten auch nach eigenen gesetzlichen Pflichten, z. B. zur Geldwäsche. Welche Rolle hat er?
