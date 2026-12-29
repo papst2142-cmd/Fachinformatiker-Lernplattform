@@ -3,12 +3,13 @@ using System.Text.RegularExpressions;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Gemeinsame Arkade-Grundlage (auch <c>Logik/Arkade*.cs</c>), Neustart und der Wirt uebergeben frisch angelegte Ereignisse, Netze, Stoffe und Rahmen nur ueber <c>ArkadeFesthalten</c>
-/// an Godot: sonst darf die Speicherbereinigung sie mitten im Aufruf wegraeumen (Absturzfund von Aeterna Teil A, 28.12.2026).
+/// Gemeinsame Arkade-Grundlage (auch <c>Logik/Arkade*.cs</c>) und der Wirt uebergeben frisch angelegte Ereignisse, Netze, Stoffe und Rahmen nur ueber <c>ArkadeFesthalten</c>
+/// an Godot: sonst darf die Speicherbereinigung sie mitten im Aufruf wegraeumen (Absturzfund von Aeterna Teil A, 28.12.2026). Gemeinsamer Test: prueft nur
+/// gemeinsame Dateien (ARK-127a); jedes Spiel prueft seinen Ordner mit <see cref="Funde"/> in einem eigenen Test (Neustart: <c>ArkadeNeustartFesthaltenTests</c>).
 /// </summary>
 public sealed class ArkadeFesthaltenTests
 {
-    private static List<string> Funde(string text) => [.. text.Split('\n')
+    internal static List<string> Funde(string text) => [.. text.Split('\n')
         .Select(z => Regex.Replace(z, @"//.*$", ""))
         .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\bActionAddEvent\([^,]+, new |\.PushInput\(|\b(Shader|Mesh|Material|MaterialOverride|Texture|Skin|Sky) = new[ (]|(AppendFrom|Override|Stylebox|SetShaderParameter|SurfaceSetMaterial|CreateFromImage)\((""\w+"", )?new [A-Z](?!ector|ect|olor)|return st\.Commit\(\)|= st\.Commit\(\)") || OhneHaltenGemalt(z))
         .Select(z => z.Trim())];
@@ -22,24 +23,28 @@ public sealed class ArkadeFesthaltenTests
         zeile.Contains("CreateFromImage(", StringComparison.Ordinal)
         && !zeile.Contains("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(", StringComparison.Ordinal);
 
-    /// <summary>Alle gemeinsamen Arkade-Dateien (Grundlage, Logik, Wirt) und Neustart.</summary>
+    /// <summary>Alle gemeinsamen Arkade-Dateien (Grundlage, Logik, Wirt), kein Spielordner.</summary>
     private static IEnumerable<string> Dateien()
     {
         var src = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src");
         var arkade = Path.Combine(src, "Arkade");
         return Directory.GetFiles(arkade, "*.cs").Concat(Directory.GetFiles(Path.Combine(src, "Logik"), "Arkade*.cs"))
-            .Concat(Directory.GetFiles(Path.Combine(arkade, "jumprun"), "*.cs", SearchOption.AllDirectories))
             .Append(Path.Combine(Pfade.Wurzel, "arkade", "wirt", "Wirt.cs"))
             .Where(d => Path.GetFileName(d) != "ArkadeFesthalten.cs");
     }
 
     [Fact]
-    public void Grundlage_UndNeustart_UebergebenNurFestgehaltenes()
+    public void Grundlage_UndWirt_UebergebenNurFestgehaltenes()
     {
         var funde = Dateien()
             .SelectMany(d => Funde(File.ReadAllText(d)).Select(f => $"{Path.GetFileName(d)}: {f}")).ToList();
         Assert.Empty(funde);
     }
+
+    /// <summary>Gegenprobe ARK-127a: der gemeinsame Test liest keinen Spielordner (sonst waere er auf den Zweigen der anderen Spiele rot).</summary>
+    [Fact]
+    public void Gemeinsam_LiestKeinenSpielordner() =>
+        Assert.All(Dateien(), d => Assert.True(Path.GetFileName(Path.GetDirectoryName(d)) is "Arkade" or "Logik" or "wirt", d));
 
     /// <summary>Gegenprobe ARK-126: ArkadeSchild mit der alten Zeile (cf6da38) ist rot, mit der neuen gruen.</summary>
     [Fact]

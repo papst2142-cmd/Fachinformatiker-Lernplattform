@@ -34,8 +34,4 @@ public sealed class ArkadeMindestfensterTests
     [Fact]
     public void Gegenprobe_NurMerken_OhneVergroessern() =>
         Assert.False(HaeltMindestgroesse(Wirt().Replace("DisplayServer.WindowSetSize(", "DisplayServer.WindowGetSize(", StringComparison.Ordinal)));
-
-    [Fact]
-    public void Neustart_HatKeineEigeneAngabe_StandardGilt() =>
-        Assert.DoesNotContain("min_fenster", File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart", "arkade.json")), StringComparison.Ordinal);
 }
