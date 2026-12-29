@@ -63,16 +63,17 @@ public sealed class AeRahmen
             schrift = eigene;
         }
         var t = new Theme { DefaultFont = schrift, DefaultFontSize = groesse };
+        GC.KeepAlive(schrift);
         foreach (var zustand in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
         {
-            t.SetStylebox(zustand, "Button", new StyleBoxEmpty { ContentMarginLeft = 11, ContentMarginRight = 11, ContentMarginTop = 4, ContentMarginBottom = 4 });
+            t.Rahmen(zustand, "Button", new StyleBoxEmpty { ContentMarginLeft = 11, ContentMarginRight = 11, ContentMarginTop = 4, ContentMarginBottom = 4 });
         }
         var hell = new Color(0.95f, 0.92f, 0.84f);
         foreach (var (name, farbe) in new[] { ("font_color", hell), ("font_hover_color", Colors.White), ("font_pressed_color", Colors.White), ("font_hover_pressed_color", Colors.White), ("font_focus_color", hell), ("font_disabled_color", new Color(0.62f, 0.6f, 0.54f)) })
         {
             t.SetColor(name, "Button", farbe);
         }
-        t.SetStylebox("panel", "TooltipPanel", Rahmen(Feld.Gross, 10, 6));
+        t.Rahmen("panel", "TooltipPanel", Rahmen(Feld.Gross, 10, 6));
         t.SetFontSize("font_size", "TooltipLabel", groesse);
         t.SetColor("font_color", "TooltipLabel", hell);
         t.SetColor("font_shadow_color", "TooltipLabel", Colors.Transparent);

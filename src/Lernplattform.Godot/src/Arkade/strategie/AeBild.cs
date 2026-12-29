@@ -244,10 +244,11 @@ public sealed partial class AeBild : Node3D
         Kamera = new Camera3D { Fov = 42, Near = 0.5f, Far = 260, Current = true };
         AddChild(Kamera);
         _himmel = new ProceduralSkyMaterial();
+        var himmel = new Sky { SkyMaterial = _himmel };
         _umwelt = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = _himmel },
+            Sky = himmel,
             AmbientLightSource = Godot.Environment.AmbientSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces,
             GlowEnabled = true,
@@ -260,6 +261,7 @@ public sealed partial class AeBild : Node3D
             AdjustmentSaturation = 1.12f,
             AdjustmentContrast = 1.05f,
         };
+        GC.KeepAlive(himmel);
         AddChild(new WorldEnvironment { Environment = _umwelt });
         _sonne = new DirectionalLight3D
         {
@@ -279,29 +281,31 @@ public sealed partial class AeBild : Node3D
         _nebel = ImageTexture.CreateFromImage(_nebelBild);
         // Gelaende und Wasser
         _gelaendeMat = Mat(AeKulisse.GelaendeShader);
-        _gelaendeMat.SetShaderParameter("boden", AeKulisse.Feld("boden_farbe.png"));
-        _gelaendeMat.SetShaderParameter("boden_neigung", AeKulisse.Feld("boden_normal.png"));
+        _gelaendeMat.Bild("boden", AeKulisse.Feld("boden_farbe.png"));
+        _gelaendeMat.Bild("boden_neigung", AeKulisse.Feld("boden_normal.png"));
         _grundBild = Image.CreateEmpty(AeKulisse.Breit, AeKulisse.Tief, false, Image.Format.Rgb8);
         _grund = ImageTexture.CreateFromImage(_grundBild);
         _gelaendeMat.SetShaderParameter("grund", _grund);
-        AddChild(new MeshInstance3D { Mesh = sim.Karte.Netz(), MaterialOverride = _gelaendeMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Gelaende" });
+        AddChild(ArkadeFesthalten.Koerper(sim.Karte.Netz(), _gelaendeMat, "Gelaende"));
         _wasserMat = Mat(WasserShader(false));
         _wasserMatAlt = Mat(WasserShader(true));
         foreach (var w in new[] { _wasserMat, _wasserMatAlt })
         {
-            w.SetShaderParameter("wellen", Textur("wasser_normal.png"));
+            w.Bild("wellen", Textur("wasser_normal.png"));
         }
-        _wasser = new MeshInstance3D { Mesh = sim.Karte.Wasser(), MaterialOverride = _wasserMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Wasser" };
+        _wasser = ArkadeFesthalten.Koerper(sim.Karte.Wasser(), _wasserMat, "Wasser");
+        _wasser.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         AddChild(_wasser);
         var geb = Stoffe(GebShader);
         _natur = new MeshInstance3D { MaterialOverride = geb, Name = "Natur" };
         _gebaeude = new MeshInstance3D { MaterialOverride = geb, Name = "Gebaeude" };
-        _geistMat = new ShaderMaterial { Shader = new Shader { Code = GeistShader } };
+        _geistMat = ArkadeFesthalten.Stoff(GeistShader);
         _geist = new MeshInstance3D { MaterialOverride = _geistMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Bauplaene" };
-        _vorschauMat = new ShaderMaterial { Shader = new Shader { Code = GeistShader } };
+        _vorschauMat = ArkadeFesthalten.Stoff(GeistShader);
         _vorschauMat.SetShaderParameter("voll", true);
         _vorschau = new MeshInstance3D { MaterialOverride = _vorschauMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, Name = "Vorschau" };
-        _effekte = new MeshInstance3D { MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = EffektShader } }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Effekte" };
+        _effekte = ArkadeFesthalten.Koerper(null, ArkadeFesthalten.Stoff(EffektShader), "Effekte");
+        _effekte.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         _drache = new MeshInstance3D { Mesh = _m["drache"], MaterialOverride = geb, Visible = false, Name = "Drache" };
         foreach (var n in new Node[] { _natur, _gebaeude, _geist, _vorschau, _effekte, _drache })
         {
@@ -338,8 +342,8 @@ public sealed partial class AeBild : Node3D
     private ShaderMaterial Stoffe(string code)
     {
         var m = Mat(code);
-        m.SetShaderParameter("stoffe", AeKulisse.Feld("stoff_farbe.png"));
-        m.SetShaderParameter("stoffe_neigung", AeKulisse.Feld("stoff_normal.png"));
+        m.Bild("stoffe", AeKulisse.Feld("stoff_farbe.png"));
+        m.Bild("stoffe_neigung", AeKulisse.Feld("stoff_normal.png"));
         return m;
     }
 
@@ -573,7 +577,7 @@ public sealed partial class AeBild : Node3D
         {
             code = code.Replace("shader_type spatial;", "shader_type spatial;\n#define EINFACH", StringComparison.Ordinal);
         }
-        var m = new ShaderMaterial { Shader = new Shader { Code = code } };
+        var m = ArkadeFesthalten.Stoff(code);
         _mitNebel.Add(m);
         return m;
     }

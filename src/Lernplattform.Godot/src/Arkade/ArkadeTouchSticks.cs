@@ -171,7 +171,7 @@ public sealed partial class ArkadeTouchSticks : Control
             var stil = new StyleBoxFlat { BgColor = farbe, BorderColor = rand, CornerDetail = 16 };
             stil.SetCornerRadiusAll((int)(breit / 2));
             stil.SetBorderWidthAll(Math.Max(1, (int)(gross * 0.016f)));
-            s.AddThemeStyleboxOverride(name, stil);
+            s.Rahmen(name, stil);
         }
     }
 

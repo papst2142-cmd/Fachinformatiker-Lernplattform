@@ -92,8 +92,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
         zeile.AddChild(mutBox);
         Text(mutBox, "Mut", Klein);
         _mut = new ProgressBar { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(120 * _schrift, 16 * _schrift), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        _mut.AddThemeStyleboxOverride("background", _rahmen.Rahmen(AeRahmen.Feld.Balken, 0, 0));
-        _mut.AddThemeStyleboxOverride("fill", _rahmen.Rahmen(AeRahmen.Feld.Fuellung, 0, 0));
+        _mut.Rahmen("background", _rahmen.Rahmen(AeRahmen.Feld.Balken, 0, 0));
+        _mut.Rahmen("fill", _rahmen.Rahmen(AeRahmen.Feld.Fuellung, 0, 0));
         mutBox.AddChild(_mut);
         // Meldungszeile
         // Meldungszeile auf einer dunklen Platte (Weisung AE-44 Fund 1: goldene Schrift mit duennem Umriss stand frei auf dem hellen
@@ -106,7 +106,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         (mStreifen.OffsetTop, mStreifen.OffsetBottom) = ((finger ? 88 : 60) * _schrift, (finger ? 88 : 60) * _schrift);
         _meldungTafel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(660 * _schrift, 0) };
         _meldungPlatte = _rahmen.Rahmen(AeRahmen.Feld.Meldung);
-        _meldungTafel.AddThemeStyleboxOverride("panel", _meldungPlatte);
+        _meldungTafel.Rahmen("panel", _meldungPlatte);
         mStreifen.AddChild(_meldungTafel);
         _meldung = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         Stil(_meldung, Mittel, Gold);
@@ -131,7 +131,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         unten.MoveChild(_reihe, _knoepfe.GetIndex()); // Baumenue: Gruppen oben, Gebaeude darunter
         // Knopf „Bauen“ klein in der Ecke unten rechts (Weisung AE-33 Fund 1: das offene Baumenue deckte die Bildmitte unten ab)
         _bauTafel = new PanelContainer();
-        _bauTafel.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
+        _bauTafel.Rahmen("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
         wurzel.AddChild(_bauTafel);
         _bauTafel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         _bauTafel.GrowHorizontal = Control.GrowDirection.Begin;
@@ -148,7 +148,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
             // am Tablet gibt es keine Tasten: Pause und Uebersicht (dort auch Verlassen) brauchen Knoepfe. Oben rechts untereinander:
             // unten rechts laege die Reihe ueber der breiten Tafel des Lagers
             var rechts = new PanelContainer();
-            rechts.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
+            rechts.Rahmen("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
             wurzel.AddChild(rechts);
             rechts.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
             rechts.GrowHorizontal = Control.GrowDirection.Begin;
@@ -166,7 +166,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         // Tafel am Wesen (Name und was es tut)
         // unter allen festen Tafeln, mit Rahmen und Schrift: laeuft ein Wesen dahinter, bleibt die feste Tafel lesbar
         _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, ZIndex = AeRahmen.EbeneWesen };
-        _wesenTafelRahmen.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Wesen));
+        _wesenTafelRahmen.Rahmen("panel", _rahmen.Rahmen(AeRahmen.Feld.Wesen));
         _wesenTafel = Text(_wesenTafelRahmen, "", Klein);
         _wesenTafel.AutowrapMode = TextServer.AutowrapMode.Off;
         wurzel.AddChild(_wesenTafelRahmen);
@@ -211,7 +211,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
     {
         var p = new PanelContainer();
-        p.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
+        p.Rahmen("panel", _rahmen.Rahmen(AeRahmen.Feld.Tafel));
         _flaechen.Add(p);
         if (ort is Control.LayoutPreset.CenterTop or Control.LayoutPreset.CenterBottom)
         {
@@ -240,7 +240,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private PanelContainer Gross(Control wurzel, out VBoxContainer innen)
     {
         var p = new PanelContainer { Visible = false };
-        p.AddThemeStyleboxOverride("panel", _rahmen.Rahmen(AeRahmen.Feld.Gross, 20, 16));
+        p.Rahmen("panel", _rahmen.Rahmen(AeRahmen.Feld.Gross, 20, 16));
         // in einem Behaelter ueber das ganze Bild, der die Tafel mittig haelt: frei mit Anker „Mitte“ wuchs die Tafel nach links oben aus dem
         // Bild (Feldbuch und Ende-Tafel halb abgeschnitten, gefunden mit den Belegbildern zu Weisung AE-33)
         var mitte = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };

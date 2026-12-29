@@ -19,7 +19,7 @@ public sealed partial class AeSpielprobe
         {
             _filmOrt = von.Lerp(ziel, Mathf.SmoothStep(0, 1, (float)i / bilder));
             Input.WarpMouse(_filmOrt);
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = _filmOrt, GlobalPosition = _filmOrt });
+            ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = _filmOrt, GlobalPosition = _filmOrt });
             _filmZeiger.Zeigen(true, _filmOrt);
             await Bilder(1);
         }
@@ -31,7 +31,7 @@ public sealed partial class AeSpielprobe
         await FilmFahren(ziel);
         foreach (var an in new[] { true, false })
         {
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = taste, Pressed = an, Position = ziel, GlobalPosition = ziel });
+            ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = taste, Pressed = an, Position = ziel, GlobalPosition = ziel });
             await Bilder(3);
         }
         await Bilder(20);
