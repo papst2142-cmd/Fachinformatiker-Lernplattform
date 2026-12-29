@@ -125,3 +125,22 @@ jobs:
         run: |
           & werkzeuge/arkade/windows_probe/tonsieben.ps1 -Ordner testprogramm -Kanaele ${{ matrix.kanaele }} -Rate ${{ matrix.rate }}
           exit $LASTEXITCODE
+
+  umweg:
+    # Nicos Meldung kommt in Godot 4.8 nur aus dem Ersatzweg (IAudioClient3 scheitert, dann IAudioClient): genau diese Folge ohne Spiel
+    name: "arkade (Windows, Godots Ersatzweg zum Ton: ${{ matrix.windows }})"
+    runs-on: ${{ matrix.windows }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        windows: [windows-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *kabel
+      - name: Ersatzweg in Stereo, 5.1 und 7.1
+        shell: powershell
+        run: |
+          foreach ($k in 2, 6, 8) { "=== $k Kanaele"; powershell -NoProfile -ExecutionPolicy Bypass -File werkzeuge/arkade/windows_probe/tonumweg.ps1 -Kanaele $k; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
