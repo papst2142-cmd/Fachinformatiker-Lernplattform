@@ -252,7 +252,11 @@ public sealed partial class Neustart
     {
         var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
         _fortschritt = _gespeichert ? _fortschritt : new Fortschritt { Level = level };
-        if (_tafelProbe == "titel")
+        if (_tafelProbe == "pause")
+        {
+            _anzeige.Tafel(Anzeige.Welche.Pause);
+        }
+        else if (_tafelProbe == "titel")
         {
             Titelbild();
         }

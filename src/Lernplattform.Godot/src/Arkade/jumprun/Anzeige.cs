@@ -52,7 +52,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly ArkadeTouchSticks? _sticks;
     private readonly ArkadeTouchKnoepfe _knoepfe = null!;
     private readonly Label _wer = null!, _spruch = null!;
-    private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
+    private readonly ArkadeFenster _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
     private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _naechstes = null!, _auswahl = null!, _zurueck = null!, _verlassen = null!;
     private readonly GridContainer _liste = null!;
@@ -147,10 +147,9 @@ internal sealed partial class Anzeige : CanvasLayer
         spalte.AddChild(_reiter);
         foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2), ("Was wirklich geschah", 3), ("Bestenliste", 4) })
         {
-            Knopf(_reiter, () => _reiterWahl?.Invoke(nr)).Text = name;
+            _tafel.Knopf(_reiter, () => _reiterWahl?.Invoke(nr)).Text = name;
         }
-        _rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        spalte.AddChild(_rolle);
+        _rolle = _tafel.Rolle(spalte);
         var buchSpalte = new VBoxContainer();
         buchSpalte.AddThemeConstantOverride("separation", 14);
         _rolle.AddChild(buchSpalte);
@@ -160,8 +159,8 @@ internal sealed partial class Anzeige : CanvasLayer
         buchSpalte.AddChild(_besten);
         _bestenText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         buchSpalte.AddChild(_bestenText);
-        _naechstes = Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
-        _weiter = Knopf(spalte, () =>
+        _naechstes = _tafel.Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
+        _weiter = _tafel.Knopf(spalte, () =>
         {
             if (_welche == Welche.Nachwort)
             {
@@ -173,25 +172,25 @@ internal sealed partial class Anzeige : CanvasLayer
             }
         });
         _weiter.Text = "Weiterspielen";
-        _nochmal = Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
+        _nochmal = _tafel.Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
         _nochmal.Text = "Noch einmal";
-        _auswahl = Knopf(spalte, () => EmitSignal(SignalName.Auswahl));
+        _auswahl = _tafel.Knopf(spalte, () => EmitSignal(SignalName.Auswahl));
         _auswahl.Text = "Level wählen";
-        _buch = Knopf(spalte, () => EmitSignal(SignalName.BuchGewuenscht));
+        _buch = _tafel.Knopf(spalte, () => EmitSignal(SignalName.BuchGewuenscht));
         _buch.Text = "Einsatzbuch";
-        _ruhig = Knopf(spalte, () =>
+        _ruhig = _tafel.Knopf(spalte, () =>
         {
             Einstellen(!_istRuhig, _istHalten);
             EmitSignal(SignalName.RuhigGeaendert, _istRuhig);
         });
-        _halten = Knopf(spalte, () =>
+        _halten = _tafel.Knopf(spalte, () =>
         {
             Einstellen(_istRuhig, !_istHalten);
             EmitSignal(SignalName.HaltenGeaendert, _istHalten);
         });
-        _zurueck = Knopf(spalte, () => EmitSignal(SignalName.Zurueck));
+        _zurueck = _tafel.Knopf(spalte, () => EmitSignal(SignalName.Zurueck));
         _zurueck.Text = "Zurück";
-        _verlassen = Knopf(spalte, () => EmitSignal(SignalName.Verlassen));
+        _verlassen = _tafel.Knopf(spalte, () => EmitSignal(SignalName.Verlassen));
         _verlassen.Text = "Zurück zur Halle";
     }
 
@@ -311,32 +310,11 @@ internal sealed partial class Anzeige : CanvasLayer
         _ => [],
     };
 
-    private PanelContainer Tafelrahmen()
+    private ArkadeFenster Tafelrahmen()
     {
-        var p = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var s = ArkadeFesthalten.Halten(new StyleBoxFlat { BgColor = Tafelgrund, BorderColor = Tuerkis });
-        s.SetBorderWidthAll(2);
-        s.SetCornerRadiusAll(12);
-        s.SetContentMarginAll(TafelRand);
-        p.AddThemeStyleboxOverride("panel", s);
+        var p = new ArkadeFenster(Tafelgrund, Tuerkis, TafelRand);
         AddChild(p);
         return p;
-    }
-
-    private static Button Knopf(Control wohin, Action was)
-    {
-        var b = new Button();
-        foreach (var (name, farbe, rand) in new[] { ("normal", "1a2846", "3a4d78"), ("hover", "24375f", "2fd6c8"), ("pressed", "0f6f68", "2fd6c8"), ("focus", "00000000", "ffb300"), ("disabled", "0c1322", "22304f") })
-        {
-            var s = ArkadeFesthalten.Halten(new StyleBoxFlat { BgColor = new(farbe), BorderColor = new(rand) });
-            s.SetBorderWidthAll(name == "focus" ? 4 : 2);
-            s.SetCornerRadiusAll(8);
-            s.SetContentMarginAll(10);
-            b.AddThemeStyleboxOverride(name, s);
-        }
-        b.Pressed += was;
-        wohin.AddChild(b);
-        return b;
     }
 
     public void Titel(string name) => _titel = name;
@@ -559,7 +537,9 @@ internal sealed partial class Anzeige : CanvasLayer
             var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
             s = bestzeit?.Invoke(k) is > 0 and var eigen ? s with { Bestzeit = (float)eigen } : s;
             var karten = l.Dinge.Count(d => d.Art == "karte");
-            var b = Knopf(_liste, () => EmitSignal(SignalName.Gewaehlt, k));
+            // ARK-64: einzige Markierung ist der gelbe Rahmen; der tuerkise Rand unter der Maus waere eine zweite, sobald Tastatur
+            // oder Controller den Rahmen weiterschieben, waehrend die Maus noch auf dem alten Level steht
+            var b = _tafel.Knopf(_liste, () => EmitSignal(SignalName.Gewaehlt, k), ohneDrueber: !OhneVorrat);
             b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             b.Disabled = !frei;
             b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
@@ -571,12 +551,6 @@ internal sealed partial class Anzeige : CanvasLayer
             void Lesen() => _tafelText.Text = Text(s);
             _auswahlText[b] = Text(s);
             b.FocusEntered += Lesen;
-            if (!OhneVorrat)
-            {
-                // ARK-64: einzige Markierung ist der gelbe Rahmen; der tuerkise Rand unter der Maus waere eine zweite, sobald Tastatur
-                // oder Controller den Rahmen weiterschieben, waehrend die Maus noch auf dem alten Level steht
-                b.AddThemeStyleboxOverride("hover", b.GetThemeStylebox("normal"));
-            }
             // ARK-64: immer nur EIN Level ausgewaehlt. Die Maus setzt den Fokus (gelber Rahmen) auf ihren Knopf, der Text folgt dem Fokus.
             // Vorher schrieb die Maus nur den Text, der Rahmen blieb auf dem Level von Tastatur oder Controller.
             b.MouseEntered += OhneVorrat ? Lesen : () =>
@@ -701,6 +675,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _mass = Math.Min(g.X / 1280, g.Y / 720);
         _bild.Size = g;
         _bild.QueueRedraw();
+        _tafel.Dahinter = new(0, 0, 0, _welche is Welche.Titel or Welche.Auswahl ? 0.45f : 0.5f);
         _knoepfe.An = !_tafel.Visible && _welche != Welche.Bilder;
         BilderSetzen(g);
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
@@ -977,7 +952,6 @@ internal sealed partial class Anzeige : CanvasLayer
             _f.Anfang();
             if (Haupt._welche is Welche.Titel or Welche.Auswahl or Welche.Bilder)
             {
-                DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
                 return;
             }
             // solange eine Tafel offen ist, kein Levelname: er stuende halb verdeckt hinter ihrem oberen Rand
@@ -1040,10 +1014,6 @@ internal sealed partial class Anzeige : CanvasLayer
                 Text(schrift, new(30 * m, y + (8 * m)), waffe, 20, Ruht ? new("9aa3b5") : null);
             }
             _f.Fertig(this);
-            if (Haupt._tafel.Visible)
-            {
-                DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
-            }
         }
 
         private void Text(Font f, Vector2 ort, string text, float groesse, Color? farbe = null)
