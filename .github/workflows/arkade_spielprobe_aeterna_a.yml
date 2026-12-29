@@ -5,7 +5,7 @@ name: arkade_spielprobe_aeterna_a
 on:
   push:
     branches: ["claude/project-thread-fic0ch"]
-    paths: ["werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", "src/Lernplattform.Godot/src/Arkade/strategie/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
+    paths: ["arkade/wirt/**", "werkzeuge/arkade/arkade.sh", "werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", "src/Lernplattform.Godot/src/Arkade/strategie/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
 
 env:
   KENNUNG: arkade_aeterna_a
@@ -27,7 +27,9 @@ jobs:
           global-json-file: global.json
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - name: Unsichtbarer Bildschirm und Vulkan ohne Grafikchip (damit die Grafik-Programme mitgebaut werden, ARK-113)
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" | tee bau.txt && grep "Grafik-Programme sind mitgebaut" bau.txt
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
