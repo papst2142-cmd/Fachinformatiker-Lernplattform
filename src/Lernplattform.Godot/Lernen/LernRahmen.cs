@@ -170,9 +170,13 @@ internal sealed partial class LernRahmen : HBoxContainer
             _untereLeiste.Visible = !breit;
             _logo.Visible = !breit;
             KrumenSetzen(breit ? _kopfBreit : _kopfSchmal);
+            AufbauGewechselt?.Invoke();
         }
         KopfAnordnen(breite);
     }
+
+    /// <summary>A 1.68.2: breiter oder schmaler Aufbau gewechselt (wie MainView.AufbauWaehlen der App: "Mehr" baut sich neu).</summary>
+    public event Action? AufbauGewechselt;
 
     /// <summary>
     /// MainView.KopfAnordnen der App: im schmalen Aufbau ab 160 % (Schrift.Gross) die Brotkrumen in einer eigenen Zeile unter Logo und

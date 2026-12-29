@@ -64,6 +64,7 @@ internal sealed partial class Seitenwahl
         }
         _rahmen = new LernRahmen(_p, KopfBreit(id), seiteNeu, id, null, _beenden, KopfSchmal(id)) { Theme = LernThema.Bauen(_p) };
         _rahmen.Oeffnen += Zeige;
+        _rahmen.AufbauGewechselt += MehrNeu;
         if (eltern is not null)
         {
             eltern.RemoveChild(alt);
@@ -77,6 +78,30 @@ internal sealed partial class Seitenwahl
             o.StelleSetzen(stelle);
         }
         Neugebaut?.Invoke(_rahmen);
+    }
+
+    /// <summary>
+    /// A 1.68.2 wie MainView.AufbauWaehlen der App (A 1.27.0, Wunsch 479 a): "Mehr" zeigt je Aufbau andere Karten, darum beim Wechsel
+    /// verwerfen und, wenn sie gerade zu sehen ist, gleich neu zeigen.
+    /// </summary>
+    private void MehrNeu()
+    {
+        if (!_seiten.Remove(Pruefungsteile.Mehr, out var alt))
+        {
+            return;
+        }
+        if (Aktuell == Pruefungsteile.Mehr)
+        {
+            Callable.From(() =>
+            {
+                Zeige(Pruefungsteile.Mehr);
+                alt.QueueFree();
+            }).CallDeferred();
+        }
+        else if (!alt.IsInsideTree())
+        {
+            alt.QueueFree();
+        }
     }
 
     /// <summary>Gezeigte Seite (Kennung wie Navigation.KopfPc).</summary>
@@ -94,6 +119,7 @@ internal sealed partial class Seitenwahl
         _beenden = beenden;
         _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
         _rahmen.Oeffnen += Zeige;
+        _rahmen.AufbauGewechselt += MehrNeu;
         Core.Diagnose.Haenger.Seite(id);
         // wie MainView der App mit dem ersten Bild: Startzeile der Leistungsmessung, Bindung an das Hauptfenster
         _rahmen.Ready += () => Programm.Diagnosedienst.Verbinden(_rahmen);
@@ -352,6 +378,9 @@ internal sealed partial class Seitenwahl
             "quiz" => new TrainerSeite(_p),
             // U3 (GU 73): AP1 und AP2 (Pruefungsteile) wie die App
             Pruefungsteile.Teil1 or Pruefungsteile.Teil2 => TeilBauen(id),
+            // A 1.68.2 (EE-W49): Sammelseiten "Lernen" und "Mehr" wie LernenSeite der App; "Mehr" zeigt je Aufbau andere Karten
+            Navigation.LernenId => new LernenSeite(_p, Zeige),
+            Pruefungsteile.Mehr => new LernenSeite(_p, Zeige, Pruefungsteile.MehrFuer(_rahmen?.Breit ?? true)),
             _ => null,
         };
         if (seite is not null)
@@ -372,7 +401,8 @@ internal sealed partial class Seitenwahl
     }
 
     /// <summary>Brotkrumen wie die App: Pruefungsteile (mit Fachrichtung) vor den Kopfzeilen der Seiten.</summary>
-    private static Kopftitel KopfBreit(string id) => Pruefungsteile.Kopf(id, Fr, true) ?? Navigation.KopfPc.First(k => k.Id == id);
+    private static Kopftitel KopfBreit(string id) => Pruefungsteile.Kopf(id, Fr, true) ?? Navigation.KopfPc.FirstOrDefault(k => k.Id == id)
+        ?? Navigation.KopfHandy.First(k => k.Id == id);   // wie Brotkrumen der App: "LERNEN > ÜBERSICHT" steht nur in der Liste des Handys (B5)
 
     private static Kopftitel KopfSchmal(string id) =>
         Pruefungsteile.Kopf(id, Fr, false) ?? Navigation.KopfHandy.FirstOrDefault(k => k.Id == id) ?? KopfBreit(id);
