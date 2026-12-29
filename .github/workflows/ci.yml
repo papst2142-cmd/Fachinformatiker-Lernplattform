@@ -110,7 +110,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.68.1 -> A 1.68.2 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.68.2 -> A 1.68.3 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -156,11 +156,11 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.1, A 1.68.2 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.2, A 1.68.3 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.1 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.2 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
-          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.1 ->
+          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.2 ->
           #   ein Programm A 1.68.2 -> ein Programm B 0.1.0 (pakete_und_update.sh); seit A 1.68.1 (EE-W41/EE-W44) auch der Mac
           #   (osx-arm64 und osx-x64, ohne Starter: Godot-Buendel aus werkzeuge/godot/mac_programm.sh)
           LERNPLATTFORM_EIN_PROGRAMM: "1"
@@ -174,16 +174,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.68.1
-          path: pakete/feed-A-1.68.1/
+          name: paket-${{ matrix.rid }}-A-1.68.2
+          path: pakete/feed-A-1.68.2/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.68.2
-          path: pakete/feed-A-1.68.2/
+          name: updateprobe-${{ matrix.rid }}-A-1.68.3
+          path: pakete/feed-A-1.68.3/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.68.1-tar
+          name: appimage-linux-x64-A-1.68.2-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): win-x64 und linux-x64 bauen wie release.yml das EINE
@@ -211,6 +211,16 @@ jobs:
               test ! -e "$b/Contents/MacOS/Avalonia.Base.dll" || { echo "FEHLER: Avalonia im Paket"; exit 1; }
               echo "Release-Bau ${{ matrix.rid }}: ein Programm (Godot-Buendel ohne Starter), ohne Avalonia" ;;
           esac
+      # A 1.68.2 (Weisung EE-W46 a): unser App-Symbol, nie Godots Roboter (Programmdateien, Godot-Paket, Mac-Buendel, Setup und
+      #   nupkg); Sperrliste aus den Godot-Vorlagen, Gegenproben im Selbsttest (Vorlagen-APK und -EXE, Godot-Paket ohne Symbol rot)
+      - name: Waechter App-Symbol (symbol_pruefen.py)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Linux" ]; then python -I werkzeuge/godot/symbol_pruefen.py selbsttest "$HOME/.local/share/godot/export_templates/4.8.stable.mono"; fi
+          python -I werkzeuge/godot/symbol_pruefen.py pruefen --symbol src/Lernplattform.App/Assets/icon.ico \
+            release/arbeit-${{ matrix.rid }}/pub release/release-${{ matrix.rid }}
+          python -I werkzeuge/godot/symbol_pruefen.py zeigen release/arbeit-${{ matrix.rid }}/pub
       # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.10) und Release-Bau auf diesem System bytegleich?
       # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
       # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
@@ -218,7 +228,7 @@ jobs:
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.1.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.2.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -892,12 +902,17 @@ jobs:
             grep -qx "$t" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: $a ohne $t"; exit 1; }
           done
           bash werkzeuge/godot/plugin_pruefen.sh "$a"
+          # A 1.68.2 (Weisung EE-W46 a): Startsymbole und Startbild sind unser Symbol, nie Godots Roboter (Gegenproben im Selbsttest)
+          python -I werkzeuge/godot/symbol_pruefen.py selbsttest "$HOME/.local/share/godot/export_templates/4.8.stable.mono"
+          python -I werkzeuge/godot/symbol_pruefen.py pruefen --symbol src/Lernplattform.App/Assets/icon.ico "$a"
+          python -I werkzeuge/godot/symbol_pruefen.py zeigen "$a"
+          bash werkzeuge/godot/apk_symbol.sh "$a"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BT/aapt2" dump badging "$a" > kennung_release.txt
           head -n 1 kennung_release.txt
           grep -E "^(application-label|launchable-activity):" kennung_release.txt || true
           head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
-          head -n 1 kennung_release.txt | grep -q "versionCode='1016801'" || { echo "FEHLER: Versionscode in $a nicht 1016801"; exit 1; }
+          head -n 1 kennung_release.txt | grep -q "versionCode='1016802'" || { echo "FEHLER: Versionscode in $a nicht 1016802"; exit 1; }
           # Name in der App-Liste wie die App (Fund GU 76: bis dahin "Lernplattform Spiel" aus dem Preset des Spiels)
           grep -q "^application-label:'Fachinformatiker Lernplattform'$" kennung_release.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           "$BT/apksigner" verify --print-certs "$a" > release_zert.txt
@@ -973,7 +988,7 @@ jobs:
         if: "!cancelled() && steps.m3export.outcome == 'success'"
         run: |
           set -euo pipefail
-          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion (bei A 1.68.1: A 1.68.0, Code 1016800). Frueher "Fix - 1": bei Fix 0 ergab das
+          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion (bei A 1.68.2: A 1.68.1, Code 1016801). Frueher "Fix - 1": bei Fix 0 ergab das
           # die ungueltige Version 1.68.-1. Der Versionssprung zieht ALT und die Codes unten mit.
           ALT=1.68.0
           dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$ALT \
@@ -984,7 +999,7 @@ jobs:
             --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
           "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
           # Versionscodes fest wie bisher (Versionssprung zieht sie mit): heutige App n-1, Godot-APK n, Update-APK n+1, n+2
-          for p in "ausgabe/m3/app_alt.apk 1016800" "ausgabe/m3/godot_0.apk 1016801" "ausgabe/m3/godot_1.apk 1016802" "ausgabe/m3/godot_2.apk 1016803"; do
+          for p in "ausgabe/m3/app_alt.apk 1016801" "ausgabe/m3/godot_0.apk 1016802" "ausgabe/m3/godot_1.apk 1016803" "ausgabe/m3/godot_2.apk 1016804"; do
             set -- $p
             "$BT/aapt2" dump badging "$1" > m3_kennung.txt
             head -n 1 m3_kennung.txt

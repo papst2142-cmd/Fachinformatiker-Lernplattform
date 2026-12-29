@@ -47,6 +47,7 @@ public partial class LernStart
         GD.Print("LERNPROBE stadt offen runde=" + StadtImProzess.Runden + " pid=" + OS.GetProcessId() + " ms=" + Time.GetTicksMsec()
             + " weg=" + (tauschen ? "tauschen" : "behalten") + " " + Speicher());
         var szene = GD.Load<PackedScene>(StadtSzene);
+        SkalaFuer(fremd: true);   // A 1.68.2: die Stadt wie bisher mit Skala 1
         if (tauschen)
         {
             baum.ChangeSceneToPacked(szene);
@@ -79,6 +80,7 @@ public partial class LernStart
     {
         var weg = RueckgabeVerarbeiten(r);
         _zurueckAb = Time.GetTicksMsec();
+        SkalaFuer(fremd: false);
         ProcessMode = ProcessModeEnum.Inherit;
         Visible = true;
         if (weg is not null)

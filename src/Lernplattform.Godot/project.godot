@@ -14,6 +14,10 @@ boot_splash/image="res://bilder/startbild.png"
 boot_splash/stretch_mode=0
 boot_splash/use_filter=true
 config/version="1.55.0"
+; A 1.68.2 (Weisung EE-W46 a): unser App-Symbol statt Godots Roboter (Fenster, Taskleiste, Dock; Android-Startsymbol und
+; macOS-Buendel nehmen es, wenn das Preset nichts eigenes nennt). Quelle bytegleich src/Lernplattform.App/Assets/icon.png
+; (werkzeuge/godot/symbol_erzeugen.py); Waechter GodotSymbolTests und werkzeuge/godot/symbol_pruefen.py
+config/icon="res://bilder/symbol.png"
 
 [autoload]
 

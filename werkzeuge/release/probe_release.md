@@ -1,23 +1,23 @@
-Fehlerbehebung: auch am Mac sind Lernplattform und Spiel jetzt ein einziges Programm.
+Fehlerbehebung: unser eigenes Symbol ist zurück, und am Handy ist alles wieder groß genug.
 
-- Am Mac, mit Apple-Chip und mit Intel-Prozessor, gibt es jetzt wie unter Windows, Linux und Android nur noch ein Programm: Lernen, Prüfungen und das Spiel laufen im selben Fenster. Die Seiten sehen aus wie auf den anderen Systemen.
-- Auf Macs mit Intel-Prozessor stürzte das Spiel beim ersten Start ab und startete erst beim zweiten Versuch mit der älteren Grafikschnittstelle OpenGL. Jetzt startet es dort gleich mit OpenGL, ohne Absturz.
-- Das Programm bleibt an seinem Platz im Ordner „Programme“ des Benutzers und behält seinen Namen „Fachinformatiker Lernplattform“.
+- Das Programm zeigt wieder das Symbol der Lernplattform (den bunten Ring) statt des Symbols der Spiel-Engine: auf dem Startbildschirm und in der App-Liste am Handy, beim Programmstart am Handy, in der Taskleiste und im Startmenü unter Windows, im Fenster unter Linux und im Dock am Mac.
+- Am Handy und am Tablet war seit der Umstellung auf ein Programm alles viel zu klein, weil die Bildschirmdichte des Geräts nicht beachtet wurde. Jetzt sind Schrift, Knöpfe und Karten wieder so groß wie früher in der App.
+- Auf dem Startbildschirm am Handy im Hochformat stehen die Auswahl-Karten (Lernen, Spielen, Arkade) jetzt untereinander über die ganze Breite und sind gut mit dem Daumen zu treffen. Im Querformat, am Tablet und am PC stehen sie wie bisher nebeneinander, wenn Platz ist.
+- Die Stadt und die Arkade-Spiele bleiben unverändert.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
-- Auf allen Systemen: Bei sehr großer Schrift wird ein langes Wort in einer Antwort der Übungsfragen nicht mehr mitten im Wort getrennt. Passt es nicht in die Zeile, wird nur diese Antwort etwas kleiner geschrieben, wie schon die Frage.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.68.1**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.68.2**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.68.1-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.68.1-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.68.1-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.68.1-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.68.2-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.68.2-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.68.2-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.68.2-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
