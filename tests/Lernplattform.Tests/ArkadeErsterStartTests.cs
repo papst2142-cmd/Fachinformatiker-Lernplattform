@@ -19,10 +19,34 @@ public sealed class ArkadeErsterStartTests
     {
         var text = Wirt("Wirt.cs");
         var start = text[text.IndexOf("async void Startbild()", StringComparison.Ordinal)..];
-        Assert.InRange(start.IndexOf("wird geladen", StringComparison.Ordinal), 0, start.IndexOf("Starten();", StringComparison.Ordinal));
+        Assert.InRange(start.IndexOf("Zeigen(Ladetext(", StringComparison.Ordinal), 0, start.IndexOf("Starten();", StringComparison.Ordinal));
         Assert.Contains("FramePostDraw", start[..start.IndexOf("Starten();", StringComparison.Ordinal)], StringComparison.Ordinal);
         // _Ready startet das Spiel nie direkt
         var bereit = text[text.IndexOf("override void _Ready()", StringComparison.Ordinal)..text.IndexOf("bool _endet", StringComparison.Ordinal)];
         Assert.DoesNotContain(" Starten();", bereit, StringComparison.Ordinal);
+    }
+
+    /// <summary>Wertet die Vorlage des Startbild-Texts aus Wirt.cs fuer einen Titel aus (Wirt.cs haengt an Godot und ist hier nicht uebersetzt).</summary>
+    internal static string LadetextAus(string quelle, string titel)
+    {
+        var zeile = quelle.Split('\n').Single(z => z.Contains(": $\"", StringComparison.Ordinal) && z.Contains("wird geladen", StringComparison.Ordinal));
+        var vorlage = zeile[(zeile.IndexOf("$\"", StringComparison.Ordinal) + 2)..zeile.LastIndexOf('"')];
+        return vorlage.Replace("{titel}", titel, StringComparison.Ordinal).Replace("\\n", "\n", StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Startbild_MehrzahlTitel_RichtigesDeutsch()
+    {
+        var text = LadetextAus(Wirt("Wirt.cs"), "Die Drachen");
+        Assert.StartsWith("„Die Drachen“ wird geladen …\n", text, StringComparison.Ordinal);
+        Assert.Contains("Zeigen(Ladetext(PaketWert(_paket, \"titel\")), false);", Wirt("Wirt.cs"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Gegenprobe_AlteVorlage_FalschesDeutsch()
+    {
+        const string alt = "        : $\"{titel} wird geladen …\\nDer erste Start dauert etwas länger.\";";
+        Assert.StartsWith("Die Drachen wird geladen", LadetextAus(alt, "Die Drachen"), StringComparison.Ordinal);
+        Assert.DoesNotContain("„", LadetextAus(alt, "Die Drachen"), StringComparison.Ordinal);
     }
 }
