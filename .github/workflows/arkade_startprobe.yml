@@ -4,13 +4,13 @@ name: arkade_startprobe
 # Sekunden schliessen, endet es von selbst (spielprobe.ps1, unveraendert). Dazu der Knopf "Beenden". Kleiner Lauf, kein voller Lauf.
 on:
   push:
-    branches: ["claude/project-thread-xzsr2u"]
+    branches: ["claude/project-thread-1xjt9u"]
     paths: ["werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
 
 env:
   KENNUNG: arkade_aeterna_b
-  # genau der Stand, aus dem die ZIP von Testprogramm 2c gebaut ist
-  STAND: 718534be29d6996b1c6afdc7014c96d746a47c4c
+  # genau der Stand, aus dem die ZIP von Testprogramm 2d gebaut ist
+  STAND: 51947dba00808a696ab8ba8b1b730e0e986b69e6
 
 permissions:
   contents: read
@@ -36,11 +36,11 @@ jobs:
       - name: Unsichtbarer Bildschirm und Vulkan ohne Grafikchip (baut die Grafik-Programme mit)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers
       # derselbe Ordner wie beim Bau der ZIP: sein Name geht in die Kennungen von ArkadeWirt.dll ein
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2c | tee bau.txt && grep -q "Grafik-Programme sind mitgebaut" bau.txt
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2d | tee bau.txt && grep -q "Grafik-Programme sind mitgebaut" bau.txt
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
-          path: /tmp/arkade/tp2c/windows/${{ env.KENNUNG }}/
+          path: /tmp/arkade/tp2d/windows/${{ env.KENNUNG }}/
           retention-days: 3
 
   spiel:
@@ -70,11 +70,11 @@ jobs:
           Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
           Start-Sleep 5
           Get-CimInstance Win32_SoundDevice | Format-List Name, Status
-      - name: Mit der ZIP von Testprogramm 2c vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
+      - name: Mit der ZIP von Testprogramm 2d vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
         shell: bash
         run: |
-          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2c.sha256 > ../vergleich.txt 2>/dev/null || true
-          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2c.sha256), Dateien hier $(find . -type f | wc -l)"
+          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2d.sha256 > ../vergleich.txt 2>/dev/null || true
+          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2d.sha256), Dateien hier $(find . -type f | wc -l)"
           grep -v ': OK' ../vergleich.txt || true
       - name: Testprogramm starten und schliessen
         shell: powershell
