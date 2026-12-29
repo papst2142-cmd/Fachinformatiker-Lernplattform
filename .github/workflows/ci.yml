@@ -990,7 +990,7 @@ jobs:
           set -euo pipefail
           # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion (bei A 1.68.2: A 1.68.1, Code 1016801). Frueher "Fix - 1": bei Fix 0 ergab das
           # die ungueltige Version 1.68.-1. Der Versionssprung zieht ALT und die Codes unten mit.
-          ALT=1.68.0
+          ALT=1.68.1
           dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$ALT \
             -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
             || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
