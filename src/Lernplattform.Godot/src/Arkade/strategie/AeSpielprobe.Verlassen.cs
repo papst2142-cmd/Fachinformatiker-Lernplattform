@@ -24,14 +24,12 @@ public sealed partial class AeSpielprobe
         switch (wo)
         {
             case "klein":
-                // das Fenster so klein ziehen, wie es geht: der Knopf muss trotzdem zu erreichen sein (Gegenprobe: ohne kleinstes Fenster)
-                if (_gegen)
-                {
-                    GetWindow().MinSize = Vector2I.Zero;
-                }
-                GetWindow().Size = new(640, 360);
+                // das Fenster so klein ziehen, wie es geht: der Knopf muss trotzdem zu erreichen sein. Die Mindestgroesse setzt der Wirt (ARK-117/118)
+                // beim Betriebssystem; Gegenprobe: der Wirt mit --fenster-alt (ohne Mindestgroesse)
+                Zeile($"SPIELPROBE Mindestgroesse beim Betriebssystem {DisplayServer.WindowGetMinSize()}, Fenster {DisplayServer.WindowGetSize()}");
+                DisplayServer.WindowSetSize(new(640, 360));
                 await Bilder(5);
-                Zeile($"SPIELPROBE Fenster {GetWindow().Size}");
+                Zeile($"SPIELPROBE Fenster {GetWindow().Size}, beim Betriebssystem {DisplayServer.WindowGetSize()}, Mindestgroesse {DisplayServer.WindowGetMinSize()}");
                 Ob.Menue!();
                 break;
             case "uebersicht":
