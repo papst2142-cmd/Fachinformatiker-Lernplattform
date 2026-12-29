@@ -247,10 +247,10 @@ public sealed partial class Neustart
         }
     }
 
-    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
+    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>, <c>auswahlganz</c> = alles offen) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
     private void ProbeTafel()
     {
-        var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
+        var level = (_tafelProbe == "auswahlganz" ? _reihe.MitBonus : _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2)).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
         _fortschritt = _gespeichert ? _fortschritt : new Fortschritt { Level = level };
         if (_tafelProbe == "pause")
         {

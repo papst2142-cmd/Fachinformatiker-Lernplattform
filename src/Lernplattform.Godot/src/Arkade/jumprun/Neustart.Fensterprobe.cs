@@ -55,7 +55,7 @@ public sealed partial class Neustart
                 if (_anzeige.Abgeschnitten.FirstOrDefault() is { } schmal)
                 {
                     abgeschnitten++;
-                    GD.Print($"FEHLER Auswahl {name} | {was}: „{schmal}“ ist breiter als sein Knopf");
+                    GD.Print($"FEHLER Auswahl {name} | {was}: „{schmal}“ ist breiter als sein Knopf oder kleiner geschrieben als die anderen");
                 }
                 if (ordner.Length > 0 && (laenge < kurz || laenge > lang))
                 {

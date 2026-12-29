@@ -272,24 +272,31 @@ internal sealed partial class Anzeige : CanvasLayer
         ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
     }
 
-    /// <summary>Levelauswahl: Knoepfe, deren Schrift breiter ist als der Knopf (sie waere dort abgeschnitten).</summary>
+    /// <summary>Levelauswahl: Knoepfe, deren Schrift breiter ist als der Knopf (sie waere dort abgeschnitten) oder kleiner als die groesste daneben.</summary>
     public IEnumerable<string> Abgeschnitten => _welche != Welche.Auswahl ? [] : _liste.GetChildren().OfType<Button>()
-        .Where(b => Breite(b, b.GetThemeFontSize("font_size")) > b.Size.X - b.GetThemeStylebox("normal").GetMinimumSize().X).Select(b => b.Text.Split('\n')[0]);
+        .Where(b => Breite(b, b.GetThemeFontSize("font_size")) > b.Size.X - b.GetThemeStylebox("normal").GetMinimumSize().X
+            || b.GetThemeFontSize("font_size") < _liste.GetChildren().OfType<Button>().Max(k => k.GetThemeFontSize("font_size"))).Select(b => b.Text.Split('\n')[0]);
 
     private static float Breite(Button b, int schrift) => b.GetThemeFont("font").GetMultilineStringSize(b.Text, HorizontalAlignment.Left, -1, schrift).X;
 
-    /// <summary>Platz fuer den Namen auf einem Level-Knopf. Aus der Breite der Tafel gerechnet, nicht am Knopf gemessen: der kennt seine Breite im ersten Bild noch nicht.</summary>
-    private float Platz(Button b, float tafel) =>
-        MathF.Floor((tafel - (2 * TafelRand) - ((_liste.Columns - 1) * _liste.GetThemeConstant("h_separation"))) / _liste.Columns) - b.GetThemeStylebox("normal").GetMinimumSize().X;
+    /// <summary>Namen aller Level, auch der noch dunklen: die Breite der Levelauswahl haengt nicht am Spielstand (ARK-59).</summary>
+    private string[] _levelNamen = [];
 
-    /// <summary>Die Knoepfe der Levelauswahl sind alle gleich breit; ein langer Name („4-Bonus Weltraumspaziergang“) wird kleiner geschrieben statt abgeschnitten.</summary>
-    private int Passend(Button b, int schrift, float tafel)
+    /// <summary>
+    /// Breite der Levelauswahl: alle Knoepfe sind gleich breit und alle in derselben Schrift, darum richtet sich die Tafel nach dem laengsten Namen
+    /// („4-Bonus Weltraumspaziergang“ stand sonst kleiner da als die anderen). Ist sie damit breiter als das Bild, wird sie als Ganzes kleiner.
+    /// </summary>
+    private float AuswahlBreite(float mindestens)
     {
-        while (!OhneVorrat && schrift > 9 && Breite(b, schrift) > Platz(b, tafel))
+        if (OhneVorrat || _liste.GetChildren().OfType<Button>().FirstOrDefault() is not { } b)
         {
-            schrift--;
+            return mindestens;
         }
-        return schrift;
+        var schrift = b.GetThemeFont("font");
+        var name = _levelNamen.Concat(_liste.GetChildren().OfType<Button>().Select(k => k.Text))
+            .Max(t => schrift.GetMultilineStringSize(t, HorizontalAlignment.Left, -1, Groesse(17)).X);
+        var spalte = MathF.Ceiling(name + b.GetThemeStylebox("normal").GetMinimumSize().X) + 1;
+        return Math.Max(mindestens, (spalte * _liste.Columns) + ((_liste.Columns - 1) * _liste.GetThemeConstant("h_separation")) + (2 * TafelRand));
     }
 
     /// <summary>Levelauswahl: leer, wenn der Text oben zum markierten Knopf gehoert (oder noch keiner gewaehlt ist), sonst was nicht passt.</summary>
@@ -528,6 +535,7 @@ internal sealed partial class Anzeige : CanvasLayer
             _liste.RemoveChild(alt);
             alt.QueueFree();
         }
+        _levelNamen = [.. reihe.MitBonus.Select(k => alle[k].Name)];
         Tafel(Welche.Auswahl);
         (_tafelTitel.Text, _tafelText.Text) = ("Level wählen", "");
         Button? zuerst = null;
@@ -680,6 +688,7 @@ internal sealed partial class Anzeige : CanvasLayer
         BilderSetzen(g);
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
         var tafel = Math.Min((_welche == Welche.Auswahl ? 1180 : 860) * _mass, g.X * 0.94f);
+        tafel = _welche == Welche.Auswahl ? AuswahlBreite(tafel) : tafel;
         Umbruch(_tafelText, tafel);
         Umbruch(_tafelTitel, tafel);
         if (_tafel.Visible)
@@ -687,7 +696,7 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
             foreach (var c in new Control[] { _tafelText, _buchText, _bestenText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
             {
-                c.AddThemeFontSizeOverride("font_size", c.GetParent() == _liste ? Passend((Button)c, Groesse(17), tafel) : Groesse(22));
+                c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
             // ARK-59: einmal je Fenster (und wenn sich Breite oder Schrift aendern) die Hoehe fuer den laengsten Inhalt, nie beim Ueberfahren
             var stand = (_welche, tafel, Groesse(22), _titelVorrat.Length, _textVorrat.Length);
@@ -713,7 +722,7 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             _tafel.Size = new(tafel, 0);
             // in einem niedrigen Fenster waere die Pause hoeher als das Bild: dann schrumpft sie als Ganzes, bis alle Knoepfe zu sehen sind
-            _tafel.Scale = Vector2.One * Math.Min(1, (g.Y - (16 * _mass)) / _tafel.Size.Y);
+            _tafel.Scale = Vector2.One * Math.Min(1, Math.Min((g.Y - (16 * _mass)) / _tafel.Size.Y, g.X * 0.94f / _tafel.Size.X));
             // ganze Bildpunkte: auf einem halben rundete Godot je nach vorheriger Lage auf oder ab, die Tafel sprang um einen Punkt
             _tafel.Position = ((g - (_tafel.Size * _tafel.Scale)) / 2).Round();
         }
