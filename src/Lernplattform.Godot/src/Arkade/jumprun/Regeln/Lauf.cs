@@ -1071,14 +1071,21 @@ public sealed partial class Lauf
 
     /// <summary>
     /// ARK-119/120: so weit (Meter) senkt die Frau die Waffe beim steilen Zielen. Sie ist kleiner als der Mann; mit der Waffe in derselben Hoehe laege ihr
-    /// linker Unterarm beim Zielen nach oben vor dem Gesicht. Der Mann senkt nicht (0).
+    /// linker Unterarm beim Zielen nach oben vor dem Gesicht.
     /// </summary>
     public const float SenkungFrau = 0.34f;
+
+    /// <summary>
+    /// ARK-133 F2: der Mann senkt nach derselben Regel, nur so weit wie noetig. Gemessen (Armprobe 4-1 mit Anzug, Maschinengewehr, 90 Grad): 0 und
+    /// 0,05 bis 0,24 m: 24 bis 30 mm Abstand linker Unterarm zum Kopf; 0,26 m: 33,7 mm in allen 20 Lagen (beide Welten, beide Waffen, stehen, laufen,
+    /// springen, beide Blickrichtungen).
+    /// </summary>
+    public const float SenkungMann = 0.26f;
 
     /// <summary>Ab dieser Hoehe der Zielrichtung (Grad, vom Koerper aus) beginnt das Senken, bei <see cref="SenkenVoll"/> ist es ganz da.</summary>
     public const float SenkenAb = 45, SenkenVoll = 85;
 
-    /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen (<see cref="SenkungFrau"/> oder 0).</summary>
+    /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen (<see cref="SenkungFrau"/> oder <see cref="SenkungMann"/>).</summary>
     public float Senkung { get; set; }
 
     /// <summary>

@@ -104,10 +104,7 @@ public sealed partial class Neustart
         _schwenkVersatz = a.Contains("--schwenk-versatz");
         _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
-        _versuchOrt = a.Contains("--versuch-ort");
-        _versuchBrust = a.Contains("--versuch-brust");
-        _versuchFest = a.Contains("--versuch-fest");
-        _versuchSeite = a.Contains("--versuch-seite");
+        _seiteAlt = a.Contains("--seite-alt");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
         {
@@ -614,7 +611,8 @@ public sealed partial class Neustart
 
     /// <summary><c>--armprobe</c> (mit <c>--schwenk</c>): misst je Bild den Abstand linker Unterarm zu Kopf und Hals (ARK-119) und endet nach einem Schwenk.</summary>
     private bool _armprobe;
-    private bool _versuchOrt, _versuchBrust, _versuchFest, _versuchSeite;
+    /// <summary>Gegenprobe <c>--seite-alt</c> (<see cref="Figur.SeiteAlt"/>).</summary>
+    private bool _seiteAlt;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;

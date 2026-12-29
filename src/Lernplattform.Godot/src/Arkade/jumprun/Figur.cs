@@ -31,17 +31,11 @@ internal sealed partial class Figur : Node3D
     private readonly Quaternion _huefteZiel = Quaternion.Identity;
     private readonly Vector3 _huefteOrtZiel, _rueckenOrt;
 
-    /// <summary>VERSUCH ARK-131 B: beim Zielen sitzt auch der Ort des Rueckens (spine_01) so, wie bei aufrechter Huefte (nicht nur seine Drehung).</summary>
-    public bool VersuchOrt { get; set; }
-
-    /// <summary>VERSUCH ARK-131 A: Waffe und Haende folgen dem Versatz der Brust gegen die Zielhaltung im Stand.</summary>
-    public bool VersuchBrust { get; set; }
-
-    /// <summary>VERSUCH ARK-131 C: beim Zielen steht der Oberkoerper (spine_01 und alles darueber) dort, wo er im Stand zielt; nur Huefte und Beine laufen.</summary>
-    public bool VersuchFest { get; set; }
-
-    /// <summary>VERSUCH ARK-131 D: im Blick nach links dreht sich die Figur in dieselbe Richtung wie nach rechts (Waffe zur Brust auf beiden Seiten gleich).</summary>
-    public bool VersuchSeite { get; set; }
+    /// <summary>
+    /// Gegenprobe <c>--seite-alt</c> (ARK-131/133): wie vor JR-43 dreht sich die Figur im Blick nach links andersherum zur Kamera als nach rechts, und beim
+    /// Zielen im Laufen bleibt der Oberkoerper dort, wohin ihn die gekippte Huefte traegt (dann liegt der linke Unterarm vor dem Helm).
+    /// </summary>
+    public bool SeiteAlt { get; set; }
     private float _drehung = 1, _zielt, _hoehe, _geduckt;
 
     /// <summary>So weit vor der Spielebene liegt die Waffe (rechte Hand), nach links gedreht dahinter.</summary>
@@ -98,11 +92,11 @@ internal sealed partial class Figur : Node3D
     /// <summary>Traegt die Figur den Raumanzug (draussen, Welt 4)?</summary>
     public bool Anzug { get; }
 
-    /// <summary>Ist es die Frau? Sie senkt die Waffe beim steilen Zielen (<see cref="Lauf.SenkungFrau"/>), der Lauf erfaehrt es ueber <see cref="Senkung"/>.</summary>
+    /// <summary>Ist es die Frau? Sie senkt die Waffe beim steilen Zielen weiter (<see cref="Lauf.SenkungFrau"/>) als der Mann (<see cref="Lauf.SenkungMann"/>), der Lauf erfaehrt es ueber <see cref="Senkung"/>.</summary>
     public bool Frau { get; }
 
     /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen; der Lauf rechnet den Schuss damit (<see cref="Lauf.Senkung"/>).</summary>
-    public float Senkung => Frau ? Lauf.SenkungFrau : 0;
+    public float Senkung => Frau ? Lauf.SenkungFrau : Lauf.SenkungMann;
 
     /// <summary>Gegenprobe <c>--tiefe-alt</c>: Waffe auch mit Anzug so nah am Koerper wie ohne (dann steckt sie im Helm).</summary>
     public bool AlteTiefe { get; set; }
@@ -267,11 +261,12 @@ internal sealed partial class Figur : Node3D
     {
         // wer schießt, steht schon richtig herum: sonst kaeme der Schuss aus dem Ruecken
         _drehung = l.SeitSchuss < Lauf.Dt ? l.Blick : Mathf.MoveToward(_drehung, l.Blick, dt * 14);
-        // ein wenig zur Kamera gedreht, damit man Gesicht und Waffe sieht
+        // ein wenig gedreht, damit man Gesicht und Waffe sieht; nach links in dieselbe Richtung wie nach rechts, sonst laege die Waffe dort 20 Grad
+        // anders zur Brust (die Waffe bleibt in der Spielebene) und der linke Unterarm vor dem Helm (ARK-131/133)
         Gewendet = Mathf.MoveToward(Gewendet, l.Kopfueber ? 1 : 0, dt * 5);
         var wenden = Basis.FromEuler(new(Gewendet * Mathf.Pi, 0, 0));
         var mitte = new Vector3(0, l.Hoehe / 2, 0);
-        Transform = new(wenden * Basis.FromEuler(new(0, (_drehung * Mathf.Pi / 2) - (0.18f * (VersuchSeite ? 1 : _drehung)), 0)), ort + mitte - (wenden * mitte));
+        Transform = new(wenden * Basis.FromEuler(new(0, (_drehung * Mathf.Pi / 2) - (0.18f * (SeiteAlt ? _drehung : 1)), 0)), ort + mitte - (wenden * mitte));
         Visible = l.Sichtbar;
         if (_skelett is null)
         {
@@ -323,6 +318,8 @@ internal sealed partial class Figur : Node3D
         // beim Schuss zeigt der Lauf sofort dorthin, wohin geschossen wird
         var winkel = l.Kopfueber ? -l.Zielhoehe : l.Zielhoehe;
         _hoehe = l.SeitSchuss < Lauf.Dt ? winkel : Mathf.MoveToward(_hoehe, winkel, dt * 16);
+        // der Ort des Rueckens kommt sonst nur aus der Grundstellung (siehe unten beim Zielen)
+        _skelett.SetBonePosePosition(_ruecken, _rueckenOrt);
         if (_zielt > 0)
         {
             // 0.55 = 45 Grad nach oben; nach unten geht dieselbe Bewegung in die andere Richtung weiter
@@ -338,15 +335,13 @@ internal sealed partial class Figur : Node3D
                 }
                 _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(q.Normalized(), _zielt));
             }
-            if (VersuchFest)
+            if (!SeiteAlt)
             {
+                // auch der Ort des Rueckens: die Laufbewegung kippt die Huefte; nur zurueckgedreht stuende der Oberkoerper 6 cm weiter vorn und wippte
+                // gegen die Waffe, die nach den Regeln still steht. So ruht er beim Zielen wie im Stand, Huefte und Beine laufen (ARK-131/133)
                 var soll = new Transform3D(new Basis(_huefteZiel), _huefteOrtZiel) * _rueckenOrt;
-                var p = huefte.Inverse() * (soll - _skelett.GetBonePosePosition(_huefte));
-                _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp(p, _zielt));
-            }
-            else if (VersuchOrt)
-            {
-                _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp((huefte.Inverse() * _huefteZiel) * _rueckenOrt, _zielt));
+                var hier = huefte.Inverse() * (soll - _skelett.GetBonePosePosition(_huefte));
+                _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp(hier, _zielt));
             }
         }
         foreach (var m in _greifen)
@@ -369,14 +364,6 @@ internal sealed partial class Figur : Node3D
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var platz = new Vector3(0, Lauf.Anschlag - Lauf.Gesenkt(l.Senkung, _hoehe), 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe, WeitVorn))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
-        if (VersuchBrust && _zielt > 0)
-        {
-            // aus den Posen dieses Bildes gerechnet (die fertigen Lagen des Skeletts kommen erst spaeter)
-            var eltern = _skelett.GetBoneParent(_huefte) is var e and >= 0 ? _skelett.GetBoneGlobalPose(e) : Transform3D.Identity;
-            var soll = eltern * new Transform3D(new Basis(_huefteZiel), _huefteOrtZiel) * _rueckenOrt;
-            var jetzt = eltern * new Transform3D(new Basis(_skelett.GetBonePoseRotation(_huefte)), _skelett.GetBonePosePosition(_huefte)) * _skelett.GetBonePosePosition(_ruecken);
-            platz += wenden.Inverse() * Transform.Basis * (_skelettHier.Basis * (jetzt - soll) * _zielt);
-        }
         _griff.Transform = new Transform3D((wenden.Inverse() * Transform.Basis).Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {

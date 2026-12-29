@@ -5,7 +5,8 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Weisung ARK-119/120: die Frau senkt die Waffe beim steilen Zielen (sanft von 45 bis 85 Grad um bis zu 0,34 m), damit ihr linker Unterarm nicht vor dem
-/// Gesicht liegt. Regeln und Bild rechnen mit derselben Formel; der Schuss kommt weiter aus der Muendung und trifft den Mauspunkt. Der Mann bleibt, wie er war.
+/// Gesicht liegt. Regeln und Bild rechnen mit derselben Formel; der Schuss kommt weiter aus der Muendung und trifft den Mauspunkt. ARK-133 F2: der Mann
+/// senkt nach derselben Regel um bis zu 0,26 m.
 /// </summary>
 public sealed class ArkadeNeustartSenkenTests
 {
@@ -31,13 +32,20 @@ public sealed class ArkadeNeustartSenkenTests
     }
 
     [Fact]
-    public void Gesenkt_SanftZwischen45Und85Grad_MannNie()
+    public void Gesenkt_SanftZwischen45Und85Grad_BeideFiguren()
     {
         Assert.Equal(0.34f, Lauf.SenkungFrau);
+        Assert.Equal(0.26f, Lauf.SenkungMann);
+        Gesenkt_Sanft(Lauf.SenkungFrau);
+        Gesenkt_Sanft(Lauf.SenkungMann);
+    }
+
+    private static void Gesenkt_Sanft(float senkung)
+    {
         var vorher = 0f;
         for (var g = -180f; g <= 180; g += 0.5f)
         {
-            var t = Lauf.Gesenkt(Lauf.SenkungFrau, g * MathF.PI / 180);
+            var t = Lauf.Gesenkt(senkung, g * MathF.PI / 180);
             Assert.Equal(0, Lauf.Gesenkt(0, g * MathF.PI / 180));
             if (g <= 45)
             {
@@ -45,7 +53,7 @@ public sealed class ArkadeNeustartSenkenTests
             }
             else if (g >= 85)
             {
-                Assert.Equal(Lauf.SenkungFrau, t, 0.0001f);
+                Assert.Equal(senkung, t, 0.0001f);
             }
             else
             {
@@ -59,7 +67,7 @@ public sealed class ArkadeNeustartSenkenTests
     /// <summary>
     /// Jeder Schuss jeder Waffe in jeder Richtung, Mann und Frau, aufrecht und kopfueber: er beginnt genau an der Muendung, die Muendung liegt
     /// <see cref="Werte"/>-Laenge vor dem Drehpunkt, und der Drehpunkt liegt bei der Frau um <see cref="Lauf.Gesenkt"/> tiefer (zu den Fuessen hin).
-    /// Gegenprobe: mit dem alten festen Drehpunkt faellt die Frau beim steilen Zielen durch, der Mann nie.
+    /// Gegenprobe: mit dem alten festen Drehpunkt fallen beide Figuren beim steilen Zielen durch.
     /// </summary>
     [Theory]
     [InlineData(false, false)]
@@ -73,13 +81,13 @@ public sealed class ArkadeNeustartSenkenTests
         {
             for (var grad = -180; grad < 180; grad += 5)
             {
-                var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = waffe, Senkung = frau ? Lauf.SenkungFrau : 0, X = kopfueber ? 12 : 0 };
+                var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = waffe, Senkung = frau ? Lauf.SenkungFrau : Lauf.SenkungMann, X = kopfueber ? 12 : 0 };
                 Laufen(l, kopfueber ? 2 : 0.2f);
                 Assert.Equal(kopfueber, l.Kopfueber);
                 var ziel = grad * MathF.PI / 180;
                 l.Schritt(new(0, false, false, true, false, false, ziel));
                 var winkel = l.Zielwinkel();
-                var tiefer = Lauf.Gesenkt(frau ? Lauf.SenkungFrau : 0, KoerperGrad(l, winkel) * MathF.PI / 180);
+                var tiefer = Lauf.Gesenkt(frau ? Lauf.SenkungFrau : Lauf.SenkungMann, KoerperGrad(l, winkel) * MathF.PI / 180);
                 var grund = kopfueber ? l.Y + l.Hoehe - Lauf.Anschlag : l.Y + Lauf.Anschlag;
                 var (px, py) = l.Drehpunkt(winkel);
                 Assert.Equal((l.X, grund + (kopfueber ? tiefer : -tiefer)), (px, py), Nah);
@@ -100,13 +108,13 @@ public sealed class ArkadeNeustartSenkenTests
         }
         Assert.Equal(W.Waffen.Sum(w => w.Winkel.Count) * 72, gezaehlt);
         // je Waffe die Richtungen ueber 45 Grad vom Koerper aus, nach vorn und hinten: 50 bis 130 Grad = 17 Richtungen im 5-Grad-Raster
-        Assert.Equal(frau ? W.Waffen.Count * 17 : 0, gesenkt);
-        Assert.Equal(frau ? W.Waffen.Sum(w => w.Winkel.Count) * 17 : 0, altFalsch);
+        Assert.Equal(W.Waffen.Count * 17, gesenkt);
+        Assert.Equal(W.Waffen.Sum(w => w.Winkel.Count) * 17, altFalsch);
     }
 
     /// <summary>
     /// Die Maus trifft genau: die Richtung zu einem Punkt wird vom Drehpunkt aus gerechnet, der zu genau dieser Richtung gehoert. Punkte rundum in
-    /// 1 bis 9 m; die Schusslinie geht hoechstens 1 mm am Punkt vorbei. Gegenprobe: vom alten festen Drehpunkt aus verfehlt die Frau steile Punkte.
+    /// 1 bis 9 m; die Schusslinie geht hoechstens 1 mm am Punkt vorbei. Gegenprobe: vom alten festen Drehpunkt aus verfehlen beide Figuren steile Punkte.
     /// </summary>
     [Theory]
     [InlineData(false, false)]
@@ -115,7 +123,7 @@ public sealed class ArkadeNeustartSenkenTests
     [InlineData(true, true)]
     public void RichtungZu_SchusslinieTrifftDenPunkt(bool frau, bool kopfueber)
     {
-        var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = 2, Senkung = frau ? Lauf.SenkungFrau : 0, X = kopfueber ? 12 : 0 };
+        var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = 2, Senkung = frau ? Lauf.SenkungFrau : Lauf.SenkungMann, X = kopfueber ? 12 : 0 };
         Laufen(l, kopfueber ? 2 : 0.2f);
         var (weit, altDaneben) = (0f, 0);
         foreach (var abstand in new[] { 1f, 2.5f, 4, 9 })
@@ -139,14 +147,7 @@ public sealed class ArkadeNeustartSenkenTests
             }
         }
         Assert.True(weit < 0.001f, $"Schusslinie {weit * 1000:0.000} mm neben dem Punkt");
-        if (frau)
-        {
-            Assert.True(altDaneben > 0, "Gegenprobe: der alte feste Drehpunkt muesste steile Punkte verfehlen");
-        }
-        else
-        {
-            Assert.Equal(0, altDaneben);
-        }
+        Assert.True(altDaneben > 0, "Gegenprobe: der alte feste Drehpunkt muesste steile Punkte verfehlen");
     }
 
     private static readonly IEqualityComparer<(float X, float Y)> Nah = EqualityComparer<(float X, float Y)>.Create((a, b) => Math.Abs(a.X - b.X) < 0.002f && Math.Abs(a.Y - b.Y) < 0.002f);
