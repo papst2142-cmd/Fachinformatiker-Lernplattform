@@ -85,7 +85,7 @@ public sealed partial class ArkadeTouchKnoepfe : Control
                 {
                     foreach (var an in new[] { true, false })
                     {
-                        Input.ParseInputEvent(new InputEventAction { Action = k.Aufgabe, Pressed = an });
+                        ArkadeFesthalten.Senden(new InputEventAction { Action = k.Aufgabe, Pressed = an });
                     }
                 }
                 else
@@ -116,35 +116,48 @@ public sealed partial class ArkadeTouchKnoepfe : Control
         }
     }
 
+    private readonly ArkadeFlaeche _flaeche = new();
+
+    /// <summary>
+    /// Alle Kreise, Ringe und Pause-Zeichen sind EIN Zeichenaufruf, alle Beschriftungen zusammen ein zweiter (Weisung ARK-110; vorher war jeder Kreis,
+    /// jeder Ring und jede Schriftgroesse ein eigener). Nur ein Knopf mit eigenem Bild kostet je Bild einen mehr.
+    /// </summary>
     public override void _Draw()
     {
         var schrift = GetThemeDefaultFont();
         var mass = Math.Min(Size.X / 1280, Size.Y / 720);
+        _flaeche.Anfang();
         foreach (var k in _liste())
         {
             var gedrueckt = _finger.ContainsValue(k.Aufgabe);
             var (mitte, r) = (k.Mitte, k.R);
-            DrawCircle(mitte, r, k.An ? Tuerkis with { A = 0.6f } : new(0.08f, 0.1f, 0.16f, gedrueckt ? 0.75f : 0.5f));
-            DrawArc(mitte, r, 0, Mathf.Tau, 48, k.An || gedrueckt ? Tuerkis : new(1, 1, 1, 0.75f), 3 * mass, true);
-            if (k.Bild is { } bild)
+            _flaeche.Kreis(mitte, r, k.An ? Tuerkis with { A = 0.6f } : new(0.08f, 0.1f, 0.16f, gedrueckt ? 0.75f : 0.5f));
+            _flaeche.Ring(mitte, r, 3 * mass, k.An || gedrueckt ? Tuerkis : new(1, 1, 1, 0.75f));
+            if (k.Bild is not null)
             {
-                DrawTextureRect(bild, new(mitte - (Vector2.One * r * 0.62f), Vector2.One * r * 1.24f), false);
+                continue;
             }
-            else if (k.Text == "II")
+            if (k.Text == "II")
             {
                 foreach (var s in new[] { -1, 1 })
                 {
-                    DrawRect(new(mitte + new Vector2((s * r * 0.28f) - (r * 0.12f), -r * 0.4f), new(r * 0.24f, r * 0.8f)), Colors.White);
+                    _flaeche.Rechteck(new(mitte + new Vector2((s * r * 0.28f) - (r * 0.12f), -r * 0.4f), new(r * 0.24f, r * 0.8f)), Colors.White);
                 }
+                continue;
             }
-            else
+            var zeilen = k.Text.Split('\n');
+            var g = (int)Math.Min(24 * mass, r * 0.4f);
+            for (var i = 0; i < zeilen.Length; i++)
             {
-                var zeilen = k.Text.Split('\n');
-                var g = (int)Math.Min(24 * mass, r * 0.4f);
-                for (var i = 0; i < zeilen.Length; i++)
-                {
-                    DrawString(schrift, mitte + new Vector2(-r, (g * 0.36f) + ((i - ((zeilen.Length - 1) / 2f)) * g * 1.15f)), zeilen[i], HorizontalAlignment.Center, r * 2, g);
-                }
+                _flaeche.Text(schrift, mitte + new Vector2(-r, (g * 0.36f) + ((i - ((zeilen.Length - 1) / 2f)) * g * 1.15f)), zeilen[i], g, Colors.White, HorizontalAlignment.Center, r * 2);
+            }
+        }
+        _flaeche.Fertig(this);
+        foreach (var k in _liste())
+        {
+            if (k.Bild is { } bild)
+            {
+                DrawTextureRect(bild, new(k.Mitte - (Vector2.One * k.R * 0.62f), Vector2.One * k.R * 1.24f), false);
             }
         }
     }

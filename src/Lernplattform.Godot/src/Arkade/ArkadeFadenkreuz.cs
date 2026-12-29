@@ -66,19 +66,24 @@ public sealed partial class ArkadeFadenkreuz : Control
         }
     }
 
+    private readonly ArkadeFlaeche _flaeche = new();
+
+    /// <summary>Ein Zeichenaufruf (Weisung ARK-110; vorher bekam jeder Bogen, jede Linie und jeder Punkt eigene).</summary>
     public override void _Draw()
     {
         var m = Math.Max(0.8f, Math.Min(Size.X / 1280, Size.Y / 720));
         var o = _stick ?? GetLocalMousePosition();
+        _flaeche.Anfang();
         // erst dunkel und breiter, dann hell: auf jedem Hintergrund zu sehen
         foreach (var (farbe, breit) in new[] { (new Color(0, 0, 0, 0.7f), 5 * m), (Farbe, 2.2f * m) })
         {
-            DrawArc(o, 13 * m, 0, Mathf.Tau, 32, farbe, breit, true);
+            _flaeche.Ring(o, 13 * m, breit, farbe, 32);
             foreach (var r in new[] { Vector2.Up, Vector2.Down, Vector2.Left, Vector2.Right })
             {
-                DrawLine(o + (r * 9 * m), o + (r * 20 * m), farbe, breit, true);
+                _flaeche.Linie(o + (r * 9 * m), o + (r * 20 * m), breit, farbe);
             }
-            DrawCircle(o, breit * 0.8f, farbe);
+            _flaeche.Kreis(o, breit * 0.8f, farbe);
         }
+        _flaeche.Fertig(this);
     }
 }

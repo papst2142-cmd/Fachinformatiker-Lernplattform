@@ -135,7 +135,7 @@ public partial class Wirt : Control
         {
             for (var y = 10f; y < gross.Y; y += 20)
             {
-                GetViewport().PushInput(new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) }, true);
+                ArkadeFesthalten.Senden(GetViewport(), new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) });
                 alle++;
                 if (GetViewport().GuiGetHoveredControl() is { } c && (c == this || c == _schirm || _schirm.IsAncestorOf(c)))
                 {
