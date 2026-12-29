@@ -5,7 +5,7 @@ name: arkade_spielprobe_aeterna_a
 on:
   push:
     branches: ["claude/project-thread-fic0ch"]
-    paths: ["werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
+    paths: ["werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", "src/Lernplattform.Godot/src/Arkade/strategie/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
 
 env:
   KENNUNG: arkade_aeterna_a
@@ -70,9 +70,9 @@ jobs:
         if: always()
         shell: powershell
         run: |
-          $env:GODOT_ANGABEN = '--rendering-driver d3d12 --rendering-method mobile --resolution 640x360'
+          $env:GODOT_ANGABEN = '--rendering-driver d3d12 --rendering-method mobile'
           $ort = (Resolve-Path testprogramm).Path
-          $p = Start-Process -FilePath "$ort\Spiel starten.bat" -ArgumentList '--spielprobe verlassen --teil uebersicht' -PassThru -WindowStyle Minimized
+          $p = Start-Process -FilePath "$ort\Spiel starten.bat" -ArgumentList '--spielprobe verlassen --teil klein' -PassThru -WindowStyle Minimized
           $null = $p.Handle
           $weg = $p.WaitForExit(300000)
           Start-Sleep 5

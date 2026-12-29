@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 
 /// <summary>
-/// <c>--spielprobe verlassen --teil uebersicht|niederlage|sieg [--weg maus|controller|finger]</c>: drueckt den echten Knopf zum Verlassen, ohne ihn umzubiegen (das
+/// <c>--spielprobe verlassen --teil uebersicht|niederlage|sieg|klein [--weg maus|controller|finger]</c>: drueckt den echten Knopf zum Verlassen, ohne ihn umzubiegen (das
 /// tut die Knopf-Probe). Der Wirt muss das Programm danach selbst beenden (JR-37), Rueckgabewert 0. Laeuft es nach 20 s noch, ist die Probe rot (Rueckgabewert 1);
 /// Gegenprobe: dazu <c>--beenden-alt</c> des Wirts.
 /// </summary>
@@ -23,6 +23,17 @@ public sealed partial class AeSpielprobe
         var wo = Teile is [var t] ? t : "uebersicht";
         switch (wo)
         {
+            case "klein":
+                // das Fenster so klein ziehen, wie es geht: der Knopf muss trotzdem zu erreichen sein (Gegenprobe: ohne kleinstes Fenster)
+                if (_gegen)
+                {
+                    GetWindow().MinSize = Vector2I.Zero;
+                }
+                GetWindow().Size = new(640, 360);
+                await Bilder(5);
+                Zeile($"SPIELPROBE Fenster {GetWindow().Size}");
+                Ob.Menue!();
+                break;
             case "uebersicht":
                 Ob.Menue!();
                 break;
@@ -41,6 +52,11 @@ public sealed partial class AeSpielprobe
         if (Knoepfe().FirstOrDefault(k => k.Text is "Spiel verlassen" or "Zurück zur Arkadehalle") is not { } knopf)
         {
             Pruefen($"Knopf zum Verlassen ist da ({wo})", false, "nicht gefunden", immer: true);
+            return;
+        }
+        if (!GetViewport().GetVisibleRect().Encloses(knopf.GetGlobalRect()))
+        {
+            Pruefen($"Knopf zum Verlassen liegt im Fenster ({wo})", false, $"{knopf.GetGlobalRect()} in {GetViewport().GetVisibleRect()}");
             return;
         }
         Zeile($"SPIELPROBE drueckt „{knopf.Text}“ ({wo}, {Eingabeweg})");
