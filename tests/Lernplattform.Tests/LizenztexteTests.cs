@@ -38,8 +38,10 @@ public sealed class LizenztexteTests
             .Select(z => z[2..z.IndexOf(" | ", StringComparison.Ordinal)])
             .ToList();
         // Untergrenze gegen eine leere oder abgeschnittene Liste. Seit dem einen Programm (A 1.67.10) entfallen die Avalonia- und
-        // .NET-Android-Teile an Windows, Linux und Android: 89 statt vorher ueber 100 Bestandteile (Lizenzliste aus Lauf 52306839792)
-        Assert.True(uebersicht.Count >= 85, "Uebersicht mit " + uebersicht.Count + " Bestandteilen");
+        // .NET-Android-Teile an Windows, Linux und Android: 89 statt vorher ueber 100 Bestandteile (Lizenzliste aus Lauf 52306839792).
+        // Seit A 1.68.1 auch am Mac ein Programm: Avalonia, SkiaSharp, HarfBuzzSharp und App-Host osx entfallen, 68 Bestandteile
+        // (Lizenzliste aus Lauf 52452264501). Die Gleichheit mit den Volltexten prueft die Zeile darunter ohnehin ganz.
+        Assert.True(uebersicht.Count >= 65, "Uebersicht mit " + uebersicht.Count + " Bestandteilen");
         Assert.Equal(uebersicht, teile.Select(t => t.Titel[..t.Titel.LastIndexOf(", Lizenz ", StringComparison.Ordinal)]));
         Assert.All(teile, t => Assert.NotEmpty(string.Concat(t.Bloecke).Trim()));
     }
