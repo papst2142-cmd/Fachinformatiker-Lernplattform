@@ -127,10 +127,10 @@ public sealed partial class Anzeige : CanvasLayer
         var ecke = form == Form.Tafel ? 18 * m : 10 * m;
         if (_kastenMass != m)
         {
-            (_kastenMass, _kaesten) = (m, ImageTexture.CreateFromImage(KaestenMalen(m)));
+            (_kastenMass, _kaesten) = (m, ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(KaestenMalen(m)))));
         }
         var feld = _kaesten!.GetHeight();
-        var b = new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe };
+        var b = ArkadeFesthalten.Halten(new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe });
         b.SetTextureMarginAll(form is Form.Rund or Form.Reif ? 0 : Mathf.Ceil(ecke) + 1);
         foreach (var (seite, breite) in new[] { (Side.Left, rand), (Side.Right, rand), (Side.Top, rand * 0.55f), (Side.Bottom, rand * 0.55f) })
         {
@@ -562,7 +562,7 @@ public sealed partial class Anzeige : CanvasLayer
                 bild.SetPixel(x, y, farbe);
             }
         }
-        return new TextureRect { Texture = ImageTexture.CreateFromImage(bild), StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(n, n) };
+        return new TextureRect { Texture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild))), StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(n, n) };
     }
 
     private static VBoxContainer Spalte(float m)
@@ -855,7 +855,7 @@ public sealed partial class Anzeige : CanvasLayer
                     bild.SetPixel(x + Feld, y, new Color(1, 1, 1, Mathf.Clamp(62f - weit, 0, 1) * Mathf.Clamp(weit - 58.5f, 0, 1)));
                 }
             }
-            return ImageTexture.CreateFromImage(bild);
+            return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild)));
         }
 
         private void Rechteck(Rect2 r, Color farbe) => DrawTextureRectRegion(_formen, r, new Rect2(Feld / 2f - 8, Feld / 2f - 8, 16, 16), farbe);

@@ -78,8 +78,8 @@ public sealed partial class Meereswelt : Node3D
         _abschnitt = abschnitt;
         _stoff = Stoff("stoff");
         _spielStoff = Stoff("stoff");
-        _armStoff = (ShaderMaterial)_spielStoff.Duplicate();
-        _gemeinsamStoff = (ShaderMaterial)_spielStoff.Duplicate();
+        _armStoff = ArkadeFesthalten.Halten((ShaderMaterial)_spielStoff.Duplicate());
+        _gemeinsamStoff = ArkadeFesthalten.Halten((ShaderMaterial)_spielStoff.Duplicate());
         var kabelStoff = Stoff("kabel");
         if (abschnitt.Nacht)
         {
@@ -91,7 +91,7 @@ public sealed partial class Meereswelt : Node3D
         (_kabelStoff, _niedrig) = (kabelStoff, grafik == ArkadeGrafik.Niedrig);
         _grundStoff = GrundStoff(abschnitt);
         _kabel = new Kabelnetz(abschnitt, kabelStoff, _grundStoff);
-        Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, GD.Load<Shader>(Ordner + "stoffe/schild.gdshader"), Wasser.Darkened(0.35f));
+        Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, ArkadeFesthalten.Halten(GD.Load<Shader>(Ordner + "stoffe/schild.gdshader")), Wasser.Darkened(0.35f));
         foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
         {
             _bueschel[v.Meter] = 0;
@@ -115,9 +115,9 @@ public sealed partial class Meereswelt : Node3D
     /// <summary>Beim Spielen mit den Fingern schaut die Kamera tiefer, damit unter dem Kabel Platz fuer die Daumen ist (Konzept Abschnitt 8).</summary>
     public bool Finger { get; set; }
 
-    private static Mesh Netz(string name) => GD.Load<Mesh>(Ordner + "modelle/" + name + ".res");
+    private static Mesh Netz(string name) => ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/" + name + ".res"));
 
-    private static ShaderMaterial Stoff(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}stoffe/{name}.gdshader") };
+    private static ShaderMaterial Stoff(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Halten(GD.Load<Shader>($"{Ordner}stoffe/{name}.gdshader")) });
 
     private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _spielStoff };
 
@@ -172,13 +172,13 @@ public sealed partial class Meereswelt : Node3D
         for (var i = 1; i <= 3; i++)
         {
             var stoff = Stoff("fisch");
-            stoff.SetShaderParameter("bewegung", GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res"));
+            stoff.SetShaderParameter("bewegung", ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res")));
             AddChild(_scharen["fisch" + i] = new Schar(Netz("fisch" + i), stoff, 8));
         }
         _scharen["tang"] = new Schar(Netz("tang"), Stoff("tang"), 380, mitForm: true);
         AddChild(_scharen["tang"]);
         NeueScharen();
-        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 72, mitForm: true);
+        _scharen["licht"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), Stoff("licht"), 72, mitForm: true);
         AddChild(_scharen["licht"]);
         KulisseStellen();
     }

@@ -54,7 +54,7 @@ public partial class LichtleiterSpiel
             // wie ein echter Controller: alle Achsen melden sich zuerst in Ruhe
             for (var a = JoyAxis.LeftX; a <= JoyAxis.TriggerRight; a++)
             {
-                Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = 0 });
+                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = a, AxisValue = 0 });
             }
         }
         if (stufe < 8)
@@ -197,7 +197,7 @@ public partial class LichtleiterSpiel
                     // der Zeiger wird wirklich bewegt, darum braucht die Probe ein Fenster
                     var ort = _welt.Kamera.UnprojectPosition(new Vector3(r.BootX + voraus.X + (v.X * 3), r.BootY + voraus.Y + (v.Y * 3), 0));
                     GetViewport().WarpMouse(ort);
-                    Input.ParseInputEvent(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = v * 9 });
+                    ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = v * 9 });
                 }
                 break;
         }
@@ -229,13 +229,13 @@ public partial class LichtleiterSpiel
             // in der Pause tippt der Finger auf den ersten Knopf der Tafel (Weiter)
             ((InputEventScreenTouch)e).Position = weiter.Mitte;
         }
-        Input.ParseInputEvent(e);
+        ArkadeFesthalten.Senden(e);
     }
 
     private static void Stick(JoyAxis x, JoyAxis y, Vector2 v)
     {
-        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = x, AxisValue = v.X });
-        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = y, AxisValue = -v.Y });
+        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = x, AxisValue = v.X });
+        ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = y, AxisValue = -v.Y });
     }
 
     private void Daumen(string wo, Vector2 v, int nr)
@@ -243,12 +243,12 @@ public partial class LichtleiterSpiel
         var mitte = _anzeige.FingerOrt(wo);
         if (v == Vector2.Zero)
         {
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = false, Position = mitte });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = false, Position = mitte });
             return;
         }
         var ort = mitte + (new Vector2(v.X, -v.Y) * _anzeige.StickRadius * 0.95f);
-        Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = true, Position = mitte });
-        Input.ParseInputEvent(new InputEventScreenDrag { Index = nr, Position = ort, Relative = ort - mitte });
+        ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = true, Position = mitte });
+        ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = nr, Position = ort, Relative = ort - mitte });
     }
 
     private void ZielprobeEnde(string[] geraete)

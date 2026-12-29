@@ -17,7 +17,7 @@ public sealed partial class Schar : MultiMeshInstance3D
     {
         _platz = platz;
         MaterialOverride = stoff;
-        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = mitForm, Mesh = netz, InstanceCount = platz, VisibleInstanceCount = 0 };
+        Multimesh = ArkadeFesthalten.Halten(new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = mitForm, Mesh = netz, InstanceCount = platz, VisibleInstanceCount = 0 });
         // die Stuecke wandern mit der Kamera: nie nach dem Kasten des ersten Bildes wegblenden
         CustomAabb = new Aabb(new Vector3(-1e5f, -100, -100), new Vector3(2e5f, 200, 200));
         Visible = false;
@@ -51,7 +51,7 @@ public sealed partial class Schar : MultiMeshInstance3D
             }
         }
         alle.Index();
-        var sammel = new Schar(alle.Commit(), stoff, platz, mitForm: true);
+        var sammel = new Schar(ArkadeFesthalten.Halten(alle.Commit()), stoff, platz, mitForm: true);
         return [sammel, .. netze.Select((netz, n) => new Schar(netz, stoff, 0) { _gemeinsam = sammel, _nummer = n })];
     }
 

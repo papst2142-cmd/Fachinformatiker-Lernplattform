@@ -67,7 +67,7 @@ public sealed partial class Meereswelt
         Gemeinsam("waechterteile", _gemeinsamStoff, 12, "w_glied", "w_kern", "riss");
         if (_abschnitt.Kulisse.Landschaft == "stadt")
         {
-            Gemeinsam("stadtteile", (ShaderMaterial)KulissenStoff("st_tor").Duplicate(), 60, "st_trommel", "st_treppe", "st_tor", "st_haus");
+            Gemeinsam("stadtteile", ArkadeFesthalten.Halten((ShaderMaterial)KulissenStoff("st_tor").Duplicate()), 60, "st_trommel", "st_treppe", "st_tor", "st_haus");
         }
     }
 
@@ -94,7 +94,7 @@ public sealed partial class Meereswelt
         // Tinte der Krake: weiche, durchscheinende Wolken (eigener Stoff, ein Aufruf, keiner, solange keine Tinte da ist)
         if (!_scharen.ContainsKey("tinte"))
         {
-            _scharen["tinte"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("tinte"), 40, mitForm: true);
+            _scharen["tinte"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), Stoff("tinte"), 40, mitForm: true);
             AddChild(_scharen["tinte"]);
         }
         if (!_scharen.ContainsKey("welle"))
@@ -107,7 +107,7 @@ public sealed partial class Meereswelt
         // weicher Schatten am Grund (Weisung ARK-88): ein flaches Viereck mit eigenem Stoff statt einer schwarzen Scheibe
         if (!_scharen.ContainsKey("schatten"))
         {
-            _scharen["schatten"] = new Schar(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }, Stoff("schatten"), 12);
+            _scharen["schatten"] = new Schar(ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }), Stoff("schatten"), 12);
             AddChild(_scharen["schatten"]);
         }
         // das Ziel des Abschnitts: nur sein eigenes Modell
@@ -168,14 +168,14 @@ public sealed partial class Meereswelt
         st.AppendFrom(basis, 0, Transform3D.Identity);
         foreach (var (name, pfad) in dazu)
         {
-            var netz = GD.Load<Mesh>(pfad);
+            var netz = ArkadeFesthalten.Halten(GD.Load<Mesh>(pfad));
             netz = gold.Contains(name) ? Golden(netz) : netz;
             netz = leuchten.Contains(name) ? Leuchtend(netz) : netz;
             st.AppendFrom(netz, 0, Transform3D.Identity);
             // das eben gebaute Netz gehoert nur diesem Aufruf: bis hierher festhalten
             GC.KeepAlive(netz);
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
 
         string Pfad(string n) => lang && ResourceLoader.Exists($"{Ordner}modelle/anbau_{n}_lang{endung}.res")
             ? $"{Ordner}modelle/anbau_{n}_lang{endung}.res" : $"{Ordner}modelle/anbau_{n}{endung}.res";

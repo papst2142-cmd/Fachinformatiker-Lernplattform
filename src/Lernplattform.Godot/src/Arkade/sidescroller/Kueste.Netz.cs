@@ -19,12 +19,12 @@ public sealed partial class Kueste
     {
         AddChild(new MeshInstance3D
         {
-            Mesh = GD.Load<Mesh>(Ordner + "modelle/st_tempel.res"), MaterialOverride = stoff,
+            Mesh = ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/st_tempel.res")), MaterialOverride = stoff,
             Transform = new Transform3D(new Basis(Vector3.Up, 0.1f).Scaled(Vector3.One * 0.75f), Huegel),
         });
-        _scharen["w_koerper"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/w_koerper.res"), stoff, 1);
-        _scharen["w_glied"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/w_glied.res"), stoff, 4);
-        _scharen["w_faust"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/w_faust.res"), stoff, 2);
+        _scharen["w_koerper"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/w_koerper.res")), stoff, 1);
+        _scharen["w_glied"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/w_glied.res")), stoff, 4);
+        _scharen["w_faust"] = new Schar(ArkadeFesthalten.Halten(GD.Load<Mesh>(Ordner + "modelle/w_faust.res")), stoff, 2);
     }
 
     private void NetzZeigen()

@@ -69,7 +69,7 @@ public partial class LichtleiterSpiel
         for (var a = JoyAxis.LeftX; a <= JoyAxis.TriggerRight; a++)
         {
             // wie ein echter Controller: alle Achsen melden sich zuerst in Ruhe
-            Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = 0 });
+            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = a, AxisValue = 0 });
         }
         var zustaende = Zustaende();
         foreach (var (name, aufbau) in zustaende)
@@ -341,9 +341,9 @@ public partial class LichtleiterSpiel
         if (_knopfGeraet == "Controller" && stick)
         {
             var (achse, wert) = seite switch { Side.Left => (JoyAxis.LeftX, -1f), Side.Right => (JoyAxis.LeftX, 1f), Side.Top => (JoyAxis.LeftY, -1f), _ => (JoyAxis.LeftY, 1f) };
-            Input.ParseInputEvent(new InputEventJoypadMotion { Axis = achse, AxisValue = wert });
+            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = achse, AxisValue = wert });
             await Bilder(2);
-            Input.ParseInputEvent(new InputEventJoypadMotion { Axis = achse, AxisValue = 0 });
+            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = achse, AxisValue = 0 });
             await Bilder(2);
             return;
         }
@@ -355,7 +355,7 @@ public partial class LichtleiterSpiel
     {
         foreach (var an in new[] { true, false })
         {
-            Input.ParseInputEvent(_knopfGeraet == "Controller" ? new InputEventJoypadButton { ButtonIndex = knopf, Pressed = an } : new InputEventKey { Keycode = taste, PhysicalKeycode = taste, Pressed = an });
+            ArkadeFesthalten.Senden(_knopfGeraet == "Controller" ? new InputEventJoypadButton { ButtonIndex = knopf, Pressed = an } : new InputEventKey { Keycode = taste, PhysicalKeycode = taste, Pressed = an });
             await Bilder(2);
         }
     }
@@ -364,12 +364,12 @@ public partial class LichtleiterSpiel
     {
         if (_knopfGeraet == "Maus")
         {
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = new Vector2(9, 0) });
+            ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = ort, GlobalPosition = ort, Relative = new Vector2(9, 0) });
             await Bilder(2);
         }
         foreach (var an in new[] { true, false })
         {
-            Input.ParseInputEvent(_knopfGeraet == "Finger" ? new InputEventScreenTouch { Index = 0, Pressed = an, Position = ort }
+            ArkadeFesthalten.Senden(_knopfGeraet == "Finger" ? new InputEventScreenTouch { Index = 0, Pressed = an, Position = ort }
                 : new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = an ? MouseButtonMask.Left : 0, Pressed = an, Position = ort, GlobalPosition = ort });
             await Bilder(2);
         }

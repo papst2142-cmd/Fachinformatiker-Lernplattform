@@ -38,7 +38,7 @@ public sealed partial class Schilder : Node3D
     {
         foreach (var v in hinweise)
         {
-            var tafel = new MeshInstance3D { MaterialOverride = new ShaderMaterial { Shader = stoff } };
+            var tafel = new MeshInstance3D { MaterialOverride = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = stoff }) };
             ((ShaderMaterial)tafel.MaterialOverride).SetShaderParameter("pfosten", pfosten);
             _alle.Add(new Schild { Name = v.Text, Meter = v.Meter, Breite = texte[v.Text].Breite, Tafel = tafel });
             AddChild(tafel);
@@ -100,7 +100,7 @@ public sealed partial class Schilder : Node3D
         {
             Flaeche(new((s * breite * 0.36f) - 0.09f, -PfostenTief, 0.18f, PfostenTief), default, -0.1f, Colors.Black);
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
 
         void Flaeche(Rect2 r, Rect2 uv, float z, Color farbe)
         {

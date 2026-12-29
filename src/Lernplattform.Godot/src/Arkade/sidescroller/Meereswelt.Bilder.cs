@@ -10,7 +10,7 @@ public sealed partial class Meereswelt
 {
     private readonly Dictionary<string, ShaderMaterial> _oberflaechen = [];
 
-    private static Texture2D Bild(string name) => GD.Load<Texture2D>($"{Ordner}bilder/{name}.png");
+    private static Texture2D Bild(string name) => ArkadeFesthalten.Halten(GD.Load<Texture2D>($"{Ordner}bilder/{name}.png"));
 
     /// <summary>Boden und Fernsicht. Das Lichtnetz der Wellen gibt es nur, wo Tageslicht hinkommt; in der Stadt zeichnen eigene Lichtkegel die Strahlen.</summary>
     private static ShaderMaterial GrundStoff(Abschnitt a)

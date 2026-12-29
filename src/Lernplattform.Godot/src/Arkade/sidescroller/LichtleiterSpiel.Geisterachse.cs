@@ -102,7 +102,7 @@ public partial class LichtleiterSpiel
         {
             // Zittern um weniger als ein Hundertstel: so melden Empfaenger einen stehenden Wert immer wieder
             var zittern = 0.008f * Mathf.Sin((float)(zeit * 3.1) + (i++ * 1.7f));
-            Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = wert + zittern });
+            ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = achse, AxisValue = wert + zittern });
         }
     }
 
@@ -110,7 +110,7 @@ public partial class LichtleiterSpiel
     {
         if (InputMap.ActionGetEvents(aufgabe).OfType<InputEventKey>().FirstOrDefault() is { } k)
         {
-            Input.ParseInputEvent(new InputEventKey { Keycode = k.Keycode, PhysicalKeycode = k.PhysicalKeycode, Pressed = gedrueckt });
+            ArkadeFesthalten.Senden(new InputEventKey { Keycode = k.Keycode, PhysicalKeycode = k.PhysicalKeycode, Pressed = gedrueckt });
         }
     }
 
