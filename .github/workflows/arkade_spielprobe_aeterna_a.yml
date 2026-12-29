@@ -5,7 +5,7 @@ name: arkade_spielprobe_aeterna_a
 on:
   push:
     branches: ["claude/project-thread-fic0ch"]
-    paths: ["werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
+    paths: ["werkzeuge/arkade/windows_probe/**", "werkzeuge/arkade/windows/alle/**", ".github/workflows/arkade_spielprobe_aeterna_a.yml"]
 
 env:
   KENNUNG: arkade_aeterna_a
@@ -66,3 +66,20 @@ jobs:
         run: |
           & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Angaben '--rendering-driver d3d12 --rendering-method mobile'
           exit $LASTEXITCODE
+      - name: Ueber die Startdatei starten und mit dem Knopf im Spiel verlassen
+        if: always()
+        shell: powershell
+        run: |
+          $env:GODOT_ANGABEN = '--rendering-driver d3d12 --rendering-method mobile --resolution 640x360'
+          $ort = (Resolve-Path testprogramm).Path
+          $p = Start-Process -FilePath "$ort\Spiel starten.bat" -ArgumentList '--spielprobe verlassen --teil uebersicht' -PassThru -WindowStyle Minimized
+          $null = $p.Handle
+          $weg = $p.WaitForExit(300000)
+          Start-Sleep 5
+          Get-ChildItem "$ort\protokoll" | Format-Table Name, Length
+          foreach ($f in Get-ChildItem "$ort\protokoll\*.txt") { "== $($f.Name)"; Get-Content -Encoding UTF8 $f.FullName | Select-Object -First 40 }
+          $t = (Get-ChildItem "$ort\protokoll\spiel_*.log" | Get-Content -Encoding UTF8) -join "`n"
+          $t -split "`n" | Select-Object -Last 15
+          $gut = $weg -and $t -match 'WIRT Beendet 0' -and $t -match 'GODOTENDE geleert' -and (Test-Path "$ort\protokoll\spiel_*_ton.txt") -and (Get-Content "$ort\protokoll\ende.txt" -Raw) -match 'Ende mit Zahl 0'
+          "Startdatei und Verlassen: $(if ($gut) { 'gut' } else { 'FEHLER' })"
+          exit [int](-not $gut)

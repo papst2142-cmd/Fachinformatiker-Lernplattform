@@ -10,12 +10,33 @@ set DOTNET_DbgMiniDumpName=%~dp0protokoll\abbild_%%p.dmp
 set DOTNET_CreateDumpDiagnostics=1
 rem beim ersten Mal auch fruehere Abstuerze festhalten
 if not exist protokoll\windows.txt call :windows
+rem Ton-Diagnose (Weisung ARK-106), liest nur: laeuft noch ein altes ArkadeWirt, Audiodienst, Standardgeraet. Schreibt protokoll\spiel_<Zahl>_ton.txt neben das Protokoll desselben Laufs.
+rem Laeuft neben dem Start her, damit das Spiel nicht wartet. Ohne doppelte Anfuehrungszeichen und Prozentzeichen schreiben.
+set "TON=function Z($t) { Add-Content -Encoding UTF8 -LiteralPath ($env:SPIELLOG -replace '\.log$', '_ton.txt') -Value $t };"
+set "TON=%TON% function W { Get-Date -Format 'dd.MM.yyyy HH:mm:ss.fff' };"
+set "TON=%TON% $start = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $PID)).ParentProcessId;"
+set "TON=%TON% function Wirte { Get-CimInstance Win32_Process -Filter 'Name=''ArkadeWirt.exe''' };"
+set "TON=%TON% function Liste($alle) { if (-not $alle) { Z '  ArkadeWirt: keines laeuft' }; foreach ($p in $alle) { $wer = if ($p.ParentProcessId -eq $start) { 'dieser Start' } else { 'ANDERES, nicht von diesem Start' }; Z ('  ArkadeWirt: PID ' + $p.ProcessId + ', gestartet ' + $p.CreationDate.ToString('dd.MM.yyyy HH:mm:ss.fff') + ', Faeden ' + $p.ThreadCount + ', ' + $wer + ', ' + $p.ExecutablePath) } };"
+set "TON=%TON% function Dienst { foreach ($d in Get-CimInstance Win32_Service -Filter 'Name=''Audiosrv'' OR Name=''AudioEndpointBuilder''') { $seit = if ($d.ProcessId) { (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $d.ProcessId)).CreationDate }; Z ('  Dienst ' + $d.Name + ': ' + $d.State + ', PID ' + $d.ProcessId + ', seit ' + $seit) }; foreach ($p in Get-CimInstance Win32_Process -Filter 'Name=''audiodg.exe''') { Z ('  audiodg: PID ' + $p.ProcessId + ', seit ' + $p.CreationDate) } };"
+set "TON=%TON% function Geraet { try { $id = [Windows.Media.Devices.MediaDevice, Windows.Media.Devices, ContentType = WindowsRuntime]::GetDefaultAudioRenderId('Default') } catch { Z ('  Standardgeraet nicht lesbar: ' + $_.Exception.Message); return }; if ($id -notmatch '\}\.(\{[0-9a-fA-F-]+\})') { Z '  Standardgeraet: keines'; return }; $e = Get-ItemProperty -LiteralPath ('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render\' + $Matches[1] + '\Properties'); Z ('  Standardgeraet: ' + $e.'{a45c254e-df1c-4efd-8020-67d146a850e0},2' + ' (' + $e.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6' + '), Anschluss ' + $e.'{a45c254e-df1c-4efd-8020-67d146a850e0},24') };"
+set "TON=%TON% function Eintraege { $ab = (Get-Date).AddMinutes(-15); $n = 0;"
+set "TON=%TON% foreach ($f in @{LogName='System';ProviderName='Service Control Manager';StartTime=$ab}, @{LogName='Application';Id=1000,1001,1002;StartTime=$ab}, @{LogName='Microsoft-Windows-Audio/Operational';StartTime=$ab}) { foreach ($m in Get-WinEvent -FilterHashtable $f -MaxEvents 200 -ErrorAction SilentlyContinue) { if ($f.LogName -like '*Audio*' -or $m.Message -match 'audio|ArkadeWirt') { $n++; if ($n -le 40) { Z ('  ' + $m.TimeCreated.ToString('HH:mm:ss.fff') + ' ' + $m.ProviderName + ' ' + $m.Id + ': ' + ($m.Message -replace '\s+', ' ')) } } } }; Z ('  Windows-Eintraege zum Ton in den letzten 15 Minuten: ' + $n) };"
+rem Beim Start zweimal nachsehen: sofort und sobald das Spiel wirklich laeuft (Windows kann vorher noch nachfragen)
+set "TON=%TON% Z ''; Z ('=== ' + (W) + ' ' + $env:TONWANN + ', Startdatei PID ' + $start); $jetzt = @(Wirte); Liste $jetzt; Dienst; Geraet;"
+set "TON=%TON% if ($env:TONWANN -eq 'Start') { while (-not ($jetzt | Where-Object { $_.ParentProcessId -eq $start }) -and (Get-Process -Id $start -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 500; $jetzt = @(Wirte) }; Z (' ' + (W) + ' Spiel laeuft:'); Liste $jetzt };"
+set "TON=%TON% Eintraege"
 echo Das Spiel laeuft. Dieses Fenster bitte offen lassen, es schliesst sich von selbst.
 echo.>> protokoll\ende.txt
 >> protokoll\ende.txt echo %date% %time% Start %*
-start "" /wait /b ArkadeWirt.exe %GODOT_ANGABEN% --log-file "%~dp0protokoll\spiel_%random%%random%.log" -- --paket "%~dp0paket" %* 2>> protokoll\fehler.txt
+set "SPIELLOG=%~dp0protokoll\spiel_%random%%random%.log"
+set TONWANN=Start
+start "" /b /low powershell -NoProfile -NonInteractive -Command "%TON%" < nul 2>> protokoll\ton_fehler.txt
+start "" /wait /b ArkadeWirt.exe %GODOT_ANGABEN% --log-file "%SPIELLOG%" -- --paket "%~dp0paket" %* 2>> protokoll\fehler.txt
 set ENDE=%errorlevel%
 >> protokoll\ende.txt echo %date% %time% Ende mit Zahl %ENDE%
+rem Ton ausgefallen (Godot nahm den Dummy-Treiber): noch einmal nachsehen, was Windows dazu sagt
+set TONWANN=Tonausfall
+findstr /c:"falling back to the dummy driver" "%SPIELLOG%" > nul 2>&1 && powershell -NoProfile -NonInteractive -Command "%TON%" < nul 2>> protokoll\ton_fehler.txt
 if "%ENDE%"=="0" exit /b
 rem Absturz: was Windows selbst dazu notiert hat
 ping -n 4 127.0.0.1 > nul
