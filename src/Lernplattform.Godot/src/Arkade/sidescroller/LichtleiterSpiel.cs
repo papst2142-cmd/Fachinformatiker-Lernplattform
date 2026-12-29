@@ -21,6 +21,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private readonly Schilderbuch _buch = new();
     /// <summary>Erst wenn alle Schilder gemalt sind, werden Welt und Anzeige sichtbar und das Spiel laeuft.</summary>
     private bool _bereit;
+    private Startbild? _start;
     /// <summary>Alle Missionen des Pakets nach Dateiname: eine neue Mission braucht nur eine Datei im Paket.</summary>
     private List<(string Datei, Abschnitt Abschnitt)> _missionen = [];
     private int _mission;
@@ -48,6 +49,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     protected override void Beginnen()
     {
         _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Lesen("texte.json"))!;
+        // vom ersten Bild an sichtbar, nicht erst nach dem Laden (ARK-112)
+        _start = new Startbild(_texte["titel"], _texte["untertitel"], _texte["vorbereiten"]);
+        AddChild(_start);
         _werte = Werte.Lesen(Lesen("werte.json"));
         _ausbau = new Ausbau(Lesen("ausbau.json"), Lesen("werte.json"));
         _schilder = Schilder(Lesen("schilder.json"));
@@ -157,8 +161,76 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         Geraet.Gewechselt += SchilderZeigen;
         SchilderZeigen();
+        await WeltVorbereiten();
+        if (!IsInsideTree())
+        {
+            return;
+        }
         (_welt.Visible, _anzeige.Visible, _bereit) = (true, true, true);
         _anzeige.Bereit();
+        // erst weg, wenn Welt und Anzeige einmal fertig gezeichnet sind
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        _start?.QueueFree();
+        _start = null;
+        GD.Print($"START spielbar nach {Time.GetTicksMsec()} ms");
+    }
+
+    /// <summary>Ein Bild unter dieser Dauer (ms) zeigt: die Programme lagen schon im Vorrat, beim naechsten Mal doppelt so viele Teile aufdecken.</summary>
+    private const ulong SchnellesBild = 250;
+
+    /// <summary>
+    /// Weisung ARK-112: Beim allerersten Start muss der Grafiktreiber im ersten Bild mit der Welt die Programme aller Stoffe bauen. Vorher geschah das in
+    /// EINEM Bild (Software-Grafik rund 26 s, das Fenster stand so lange hellblau und reagierte nicht). Jetzt: die Welt wird einmal aufgebaut, Godot bekommt
+    /// alle Stoffe auf einmal zum Vorbereiten (Kamera sieht noch nichts), dann wird sie Teil fuer Teil hinter dem Startbild aufgedeckt. Jedes Bild baut nur
+    /// die Programme seiner Teile, das Fenster bleibt dazwischen bedienbar und der Balken waechst. Ab dem zweiten Start liegen die Programme im Vorrat des
+    /// Treibers, dann sind es wenige Bilder.
+    /// </summary>
+    private async Task WeltVorbereiten()
+    {
+        var t0 = Time.GetTicksMsec();
+        _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
+        _welt.Zeigen(_regeln!, 0, 0, _ziel);
+        // erst alles im Baum, aber die Kamera sieht nichts: Godot gibt dann die Programme aller Stoffe auf einmal an seine Hilfsstraenge
+        var maske = _welt.Kamera.CullMask;
+        _welt.Kamera.CullMask = 0;
+        _welt.Visible = true;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        GD.Print($"START im Hintergrund: Surface {Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSurface)} Spez {Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSpecialization)} nach {Time.GetTicksMsec() - t0} ms");
+        if (!IsInsideTree())
+        {
+            return;
+        }
+        var teile = _welt.GetChildren().OfType<Node3D>().Where(k => k.Visible).ToList();
+        foreach (var t in teile)
+        {
+            t.Visible = false;
+        }
+        _welt.Kamera.CullMask = maske;
+        // ein schnelles Bild (Programme schon im Vorrat): beim naechsten doppelt so viele Teile auf einmal, ein langsames faengt wieder mit einem an
+        for (var (i, schub) = (0, 1); i < teile.Count;)
+        {
+            var bis = Math.Min(teile.Count, i + schub);
+            for (var k = i; k < bis; k++)
+            {
+                teile[k].Visible = true;
+            }
+            var t1 = Time.GetTicksMsec();
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (!IsInsideTree())
+            {
+                return;
+            }
+            var dauer = Time.GetTicksMsec() - t1;
+            GD.Print($"START Teile {i + 1} bis {bis} von {teile.Count}: {dauer} ms");
+            i = bis;
+            schub = dauer < SchnellesBild ? schub * 2 : 1;
+            _start?.Fortschritt((float)i / (teile.Count + 1));
+        }
+        // die Anzeige unter dem Startbild einmal zeichnen
+        _anzeige.Visible = true;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        _start?.Fortschritt(1);
+        GD.Print($"START Welt vorbereitet in {Time.GetTicksMsec() - t0} ms, {teile.Count} Teile");
     }
 
     private void SchilderZeigen() => _welt.Schilder.Bebildern(_buch, Geraet.Jetzt);
