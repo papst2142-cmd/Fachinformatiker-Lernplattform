@@ -256,6 +256,8 @@ def paketinhalt(pfad):
 
 
 # im Ordner oben, im Velopack-Paket (.nupkg) und AppImage unter einem Vorsatz-Ordner
+# Mac-Fix A 1.68.1: Inhalt des einen Programms am Mac (Buendel Lernplattform.app, im Paket unter einem Vorsatz-Ordner)
+MAC_BUENDEL = re.compile(r"(^|/)Contents/")
 GODOT_OBEN = re.compile(r"(^|/)(data_(Lernplattform|Stadtbau)\.Godot_[^/]+/|arkade/|Spiel(\.exe|\.pck)?$)")
 STARTER_ASSETS = os.path.join(HIER, "..", "..", "src", "Lernplattform.Starter", "obj", "project.assets.json")
 
@@ -296,7 +298,11 @@ def starter_pakete(rid, bestand):
 
 def sammeln_desktop(rid, ordner, aus, paketdateien):
     bestand = lade_bestandteile()
-    if EIN_PROGRAMM:
+    # Mac-Fix A 1.68.1 (EE-W41): am Mac gibt es keinen Starter, das Programm ist das Godot-Buendel (mac_programm.sh)
+    mac_programm = EIN_PROGRAMM and rid.startswith("osx-")
+    if mac_programm:
+        karte, starter, starter_fehlend, starter_karte = {}, {}, [], {}
+    elif EIN_PROGRAMM:
         karte = {}
         starter, starter_fehlend, starter_karte = starter_pakete(rid, bestand)
     else:
@@ -315,6 +321,19 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
     for pfad in sorted(set(namen)):
         name = pfad.rsplit("/", 1)[-1].rsplit(":", 1)[-1]
         innen = pfad.rsplit(":", 1)[-1]
+        if mac_programm and MAC_BUENDEL.search(innen):
+            # Godot-Buendel Lernplattform.app: Programm und Projektdaten tragen den Namen des Programms statt "Spiel"
+            # (mac_programm.sh benennt sie um), es sind dieselben Godot-Dateien; Symbol, Lizenz und Velopack wie bisher
+            godot_name = {PROGRAMM: "Spiel", PROGRAMM + ".pck": "Spiel.pck"}.get(name, name)
+            if ARKADE_PAKET.search(innen) or name in eigen:
+                dateien[pfad] = "eigen"
+            elif name in fremd and name not in fremd_godot:
+                dateien[pfad] = fremd[name]
+            else:
+                art = fremd_godot.get(godot_name) or godot_bestandteil(godot_name, godot, pakete, bestand, ohne, pfad)
+                if art:
+                    dateien[pfad] = art
+            continue
         if EIN_PROGRAMM and name in (PROGRAMM, PROGRAMM + ".exe") and (":" in pfad or "/" not in pfad):
             # Starter (NativeAOT): eigene Programmdatei, die uebersetzten Pakete stehen als Bestandteile daneben
             dateien[pfad] = "eigen"

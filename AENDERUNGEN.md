@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.68.1
+Fehlerbehebung: auch am Mac sind Lernplattform und Spiel jetzt ein einziges Programm.
+
+- Am Mac, mit Apple-Chip und mit Intel-Prozessor, gibt es jetzt wie unter Windows, Linux und Android nur noch ein Programm: Lernen, Prüfungen und das Spiel laufen im selben Fenster. Die Seiten sehen aus wie auf den anderen Systemen.
+- Auf Macs mit Intel-Prozessor stürzte das Spiel beim ersten Start ab und startete erst beim zweiten Versuch mit der älteren Grafikschnittstelle OpenGL. Jetzt startet es dort gleich mit OpenGL, ohne Absturz.
+- Das Programm bleibt an seinem Platz im Ordner „Programme“ des Benutzers und behält seinen Namen „Fachinformatiker Lernplattform“.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.68.0
 Große Umstellung: Lernplattform und Spiel sind jetzt ein einziges Programm.
 

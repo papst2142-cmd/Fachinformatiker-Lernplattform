@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Phase 0, Spike D: baut die Pakete fuer ein System und prueft das Update.
-#   A 1.68.0 (Paketversion 1.0.0-a.1.68.0) -> A 1.68.1 -> B 0.1.0, danach muss
-#   ein Rueckschritt auf A 1.68.1 abgelehnt werden. Die Datenordner-Probe aus
+#   A 1.68.1 (Paketversion 1.0.0-a.1.68.1) -> A 1.68.2 -> B 0.1.0, danach muss
+#   ein Rueckschritt auf A 1.68.2 abgelehnt werden. Die Datenordner-Probe aus
 #   der ersten Version muss nach jedem Update unveraendert da sein.
 #   Phase 5 W3 (Weisung P5-8): jedes Update laeuft wie der Knopf "Jetzt aktualisieren"
 #   (Laden mit Pruefsumme, Kopie sicherungen/vor_update_*.db, Merker); nach jedem
@@ -51,9 +51,11 @@ case "$RID" in win-*) KANAL=win ;; linux-*) KANAL=linux ;; osx-x64) KANAL=osx-x6
 # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): mit LERNPLATTFORM_EIN_PROGRAMM=1 (ci.yml, Job pakete) unter Windows und
 # Linux Nicos echter Weg: die erste Version ist die alte App, die zwei Updates sind das EINE Programm wie im Release (Starter ohne
 # Fenster + Godot-Export, baue_release.sh). Der Godot-Teil liest Version und Stufe aus Directory.Build.props: das Skript setzt sie
-# fuer den Export und stellt die Datei danach wieder her (geprueft). Mac und ohne Schalter: alle drei die alte App wie bisher.
+# fuer den Export und stellt die Datei danach wieder her (geprueft). Ohne Schalter: alle drei die alte App wie bisher.
+# Mac-Fix A 1.68.1 (EE-W41/EE-W44): auch osx-arm64 und osx-x64, dort ohne Starter (GU-121) das fertige Buendel
+# Lernplattform.app aus werkzeuge/godot/mac_programm.sh.
 EIN_PROGRAMM=0
-if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then case "$RID" in win-x64|linux-x64) EIN_PROGRAMM=1 ;; esac; fi
+if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then case "$RID" in win-x64|linux-x64|osx-arm64|osx-x64) EIN_PROGRAMM=1 ;; esac; fi
 PROPS="$WURZEL/Directory.Build.props"
 PROPS_SICHER="$AUS/Directory.Build.props.sicher"
 props_zurueck() { if [ -f "$PROPS_SICHER" ]; then cp "$PROPS_SICHER" "$PROPS"; rm -f "$PROPS_SICHER"; fi; }
@@ -63,24 +65,38 @@ baue() { # Stufe Version [programm]
   local stufe="$1" version="$2" art="${3:-app}"
   local paket="1.0.0-$(echo "$stufe" | tr 'A-Z' 'a-z').$version"
   local pub="$AUS/pub-$stufe-$version" feed="$AUS/feed-$stufe-$version"
+  local packdir="$pub"
   if [ "$art" = programm ]; then
     rm -rf "$pub"
-    dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$RID" -p:Version="$version" -p:Stufe="$stufe" \
-      -p:DebugType=none -p:StripSymbols=true -o "$pub"
+    case "$RID" in
+      osx-*) mkdir -p "$pub" ;;
+      *) dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$RID" -p:Version="$version" -p:Stufe="$stufe" \
+           -p:DebugType=none -p:StripSymbols=true -o "$pub" ;;
+    esac
     cp "$PROPS" "$PROPS_SICHER"
-    # nur der erste Eintrag (Lernplattform); der zweite (Stufe S, Version des Werkzeugs) bleibt
-    sed -i -E "0,/<Version>[^<]*<\/Version>/s//<Version>$version<\/Version>/; 0,/<Stufe>[^<]*<\/Stufe>/s//<Stufe>$stufe<\/Stufe>/" "$PROPS"
+    # nur der erste Eintrag (Lernplattform); der zweite (Stufe S, Version des Werkzeugs) bleibt. perl statt sed -i: das sed
+    # des Mac (BSD) kennt weder "-i" ohne Endung noch "0,/muster/"
+    V="$version" S="$stufe" perl -0pi -e 's/<Version>[^<]*<\/Version>/<Version>$ENV{V}<\/Version>/; s/<Stufe>[^<]*<\/Stufe>/<Stufe>$ENV{S}<\/Stufe>/' "$PROPS"
     grep -m2 -E "<(Version|Stufe)>" "$PROPS"
-    case "$RID" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
+    case "$RID" in
+      win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;;
+      linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;;
+      osx-*) bash "$WURZEL/werkzeuge/godot/mac_programm.sh" "$RID" "$pub" "$paket" "$ICON"; packdir="$pub/$EXE.app" ;;
+    esac
     props_zurueck
-    test -f "$pub/$EXE" || { echo "FEHLER: Starter $EXE fehlt in $pub"; exit 1; }
-    test ! -e "$pub/Avalonia.Base.dll" || { echo "FEHLER: Avalonia im Programm $stufe $version"; exit 1; }
-    echo "gebaut als ein Programm (Starter + Godot): $stufe $version"
+    case "$RID" in
+      osx-*) test -x "$packdir/Contents/MacOS/$EXE" || { echo "FEHLER: Programm $EXE fehlt in $packdir"; exit 1; }
+             test ! -e "$packdir/Contents/MacOS/Avalonia.Base.dll" || { echo "FEHLER: Avalonia im Programm $stufe $version"; exit 1; }
+             echo "gebaut als ein Programm (Godot-Buendel ohne Starter): $stufe $version" ;;
+      *) test -f "$pub/$EXE" || { echo "FEHLER: Starter $EXE fehlt in $pub"; exit 1; }
+         test ! -e "$pub/Avalonia.Base.dll" || { echo "FEHLER: Avalonia im Programm $stufe $version"; exit 1; }
+         echo "gebaut als ein Programm (Starter + Godot): $stufe $version" ;;
+    esac
   else
   dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$RID" --self-contained \
     -p:Version="$version" -p:Stufe="$stufe" -p:DebugType=none -o "$pub"
   fi
-  vpk pack -u "$ID" -v "$paket" -p "$pub" -e "$EXE" \
+  vpk pack -u "$ID" -v "$paket" -p "$packdir" -e "$EXE" \
     -i "$ICON" --packTitle "Fachinformatiker Lernplattform" \
     --releaseNotes "$NOTIZEN" ${KANAL_ARG[@]+"${KANAL_ARG[@]}"} -o "$feed"
   # Weisung L-67 M2: Messung Pakete-Bau gegen Release-Bau (nur mit PRUEFSUMMEN_ORDNER, Liste je Stufe und Version)
@@ -109,14 +125,14 @@ baue() { # Stufe Version [programm]
   echo "gebaut: $stufe $version = $paket"
 }
 
-baue A 1.68.0
+baue A 1.68.1
 if [ "$EIN_PROGRAMM" = 1 ]; then
-  baue A 1.68.1 programm
+  baue A 1.68.2 programm
   baue B 0.1.0 programm
   git -C "$WURZEL" diff --quiet -- Directory.Build.props || { echo "FEHLER: Directory.Build.props nach den Exporten veraendert"; exit 1; }
-  echo "Update-Probe $RID: alte App A 1.68.0 -> ein Programm A 1.68.1 -> ein Programm B 0.1.0"
+  echo "Update-Probe $RID: alte App A 1.68.1 -> ein Programm A 1.68.2 -> ein Programm B 0.1.0"
 else
-  baue A 1.68.1
+  baue A 1.68.2
   baue B 0.1.0
 fi
 ls -la "$AUS"/feed-*
@@ -126,8 +142,8 @@ ls -la "$AUS"/feed-*
 case "$RID" in
   linux-*)
     mkdir -p "$AUS/appimage"
-    tar -C "$AUS/feed-A-1.68.0" -czf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.0-AppImage.tar.gz" "$ID.AppImage"
-    tar -tvzf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.0-AppImage.tar.gz"
+    tar -C "$AUS/feed-A-1.68.1" -czf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.1-AppImage.tar.gz" "$ID.AppImage"
+    tar -tvzf "$AUS/appimage/Fachinformatiker-Lernplattform-A-1.68.1-AppImage.tar.gz"
     ;;
 esac
 
@@ -138,7 +154,7 @@ export LERNPLATTFORM_UPDATE_BERICHT="$AUS/update_bericht.txt"
 rm -rf "$LERNPLATTFORM_DATEN" "$LERNPLATTFORM_UPDATE_BERICHT"
 case "$RID" in
   win-*)
-    "$AUS/feed-A-1.68.0/$ID-win-Setup.exe" --silent
+    "$AUS/feed-A-1.68.1/$ID-win-Setup.exe" --silent
     APP="$(cygpath -u "$LOCALAPPDATA")/$ID/current/$EXE"
     ;;
   linux-*)
@@ -146,15 +162,15 @@ case "$RID" in
     # neueres Paket beim naechsten Start selbst ein; fuer eine saubere Probe leeren.
     rm -rf /var/tmp/velopack/Fachinformatiker-Lernplattform
     mkdir -p "$AUS/installiert"
-    cp "$AUS/feed-A-1.68.0/$ID.AppImage" "$AUS/installiert/"
+    cp "$AUS/feed-A-1.68.1/$ID.AppImage" "$AUS/installiert/"
     APP="$AUS/installiert/$ID.AppImage"
     ;;
   osx-*)
     # Startprobe (Weisung P11-27): die fertige .pkg ohne Administrator in den Benutzerordner installieren,
     # wie es das Paket erlaubt (enable_currentUserHome) und wie es bei Nico landet (Sammelliste 201)
     if [ "${CI:-}" != "true" ]; then echo "FEHLER: die Mac-Probe installiert nach ~/Applications und laeuft nur in der CI (CI=true)"; exit 1; fi
-    PKGS=("$AUS/feed-A-1.68.0"/*.pkg)
-    if [ "${#PKGS[@]}" -ne 1 ] || [ ! -f "${PKGS[0]}" ]; then echo "FEHLER: nicht genau ein .pkg in feed-A-1.68.0"; exit 1; fi
+    PKGS=("$AUS/feed-A-1.68.1"/*.pkg)
+    if [ "${#PKGS[@]}" -ne 1 ] || [ ! -f "${PKGS[0]}" ]; then echo "FEHLER: nicht genau ein .pkg in feed-A-1.68.1"; exit 1; fi
     BUNDLE="$HOME/Applications/Fachinformatiker Lernplattform.app"
     if [ -e "$BUNDLE" ]; then echo "FEHLER: $BUNDLE besteht schon (keine frische Probe)"; exit 1; fi
     if ! installer -pkg "${PKGS[0]}" -target CurrentUserHomeDirectory; then
@@ -172,6 +188,8 @@ case "$RID" in
     sleep 3
     test -d "$BUNDLE" || { echo "FEHLER: .pkg hat nicht nach $BUNDLE installiert"; ls -la "$HOME/Applications" /Applications || true; exit 1; }
     APP="$BUNDLE/Contents/MacOS/$EXE"
+    ALT_KENNUNG="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$BUNDLE/Contents/Info.plist")"
+    echo "Mac-Startprobe $RID: Kennung der alten App $ALT_KENNUNG"
     echo "Mac-Startprobe $RID ($(uname -m)): installiert nach $BUNDLE"
     echo "--- codesign -dv (Bundle) ---"; codesign -dv "$BUNDLE" 2>&1 || true
     echo "--- codesign -dv (Programmdatei) ---"; codesign -dv "$APP" 2>&1 || true
@@ -252,8 +270,8 @@ pruefe_notizen() { # Weisung P8-53: das angebotene Paket hat Notizen, das Update
 }
 
 starte bericht "$AUS"
-grep -q "bericht: Version 1.0.0-a.1.68.0;" "$LERNPLATTFORM_UPDATE_BERICHT"
-case "$RID" in osx-*) echo "Mac-Startprobe $RID: installierte App gestartet, Version 1.0.0-a.1.68.0, Datenordner-Probe angelegt" ;; esac
+grep -q "bericht: Version 1.0.0-a.1.68.1;" "$LERNPLATTFORM_UPDATE_BERICHT"
+case "$RID" in osx-*) echo "Mac-Startprobe $RID: installierte App gestartet, Version 1.0.0-a.1.68.1, Datenordner-Probe angelegt" ;; esac
 letzte | grep -qx "bericht: Abschluss keiner; Kopien vor dem Update: 0"
 # Patch A 0.39.0 (Sammelliste 203, Probe (b)): Bundle, das der Benutzer nicht aendern darf (wie eine Installation
 # "fuer alle Benutzer" in /Applications, Dateien gehoeren root). Gegenprobe: der alte stille Weg muss scheitern
@@ -285,16 +303,16 @@ case "$RID" in
     echo "--- Probe (b) Gegenprobe: alter stiller Weg bei nicht beschreibbarem Bundle ---"
     ab="$(zeilen)"
     export LERNPLATTFORM_UPDATE_GEGENPROBE_STILL=1
-    starte suchen "$AUS/feed-A-1.68.1"
+    starte suchen "$AUS/feed-A-1.68.2"
     unset LERNPLATTFORM_UPDATE_GEGENPROBE_STILL
     warte_log "Not allowed to ask for elevated permissions" "$ab"
     aufraeumen
     starte version "$AUS"
-    tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version 1.0.0-a.1.68.0;" || { echo "FEHLER: Gegenprobe (b) hat doch aktualisiert"; exit 1; }
-    echo "Gegenprobe (b): still gescheitert wie bei Nico (Version bleibt 1.0.0-a.1.68.0)"
+    tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version 1.0.0-a.1.68.1;" || { echo "FEHLER: Gegenprobe (b) hat doch aktualisiert"; exit 1; }
+    echo "Gegenprobe (b): still gescheitert wie bei Nico (Version bleibt 1.0.0-a.1.68.1)"
     echo "--- Probe (b): mit Fix fragt der Updater nach dem Passwort ---"
     ab="$(zeilen)"
-    starte suchen "$AUS/feed-A-1.68.1"
+    starte suchen "$AUS/feed-A-1.68.2"
     warte_log "will attempt to elevate permissions" "$ab"
     # diese Zeile schreibt der Updater auch auf dem stillen Weg; entscheidend ist, dass danach kein "Not allowed" folgt
     sleep 8
@@ -315,11 +333,24 @@ case "$RID" in
     ZUSATZ=2
     ;;
 esac
-starte suchen "$AUS/feed-A-1.68.1"
+starte suchen "$AUS/feed-A-1.68.2"
 pruefe_notizen
-warte_auf 1.0.0-a.1.68.1
-pruefe_abschluss "A 1.68.1" $((1 + ZUSATZ))
+warte_auf 1.0.0-a.1.68.2
+pruefe_abschluss "A 1.68.2" $((1 + ZUSATZ))
 if [ "$EIN_PROGRAMM" = 1 ]; then
+  case "$RID" in
+    osx-*)
+      # Mac-Fix A 1.68.1: nach dem Update liegt im selben Buendel das eine Programm (Godot-Paket neben dem Programm, keine
+      # Avalonia), Kennung unveraendert (sonst saehe macOS ein anderes Programm: Rechte, Dock, Spotlight)
+      test -f "$BUNDLE/Contents/Resources/$EXE.pck" || { echo "FEHLER: nach dem Update kein Godot-Paket $EXE.pck im Buendel"; ls "$BUNDLE/Contents/Resources"; exit 1; }
+      test ! -e "$BUNDLE/Contents/MacOS/Avalonia.Base.dll" || { echo "FEHLER: nach dem Update noch Avalonia im Buendel"; exit 1; }
+      NEU_KENNUNG="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$BUNDLE/Contents/Info.plist")"
+      [ "$NEU_KENNUNG" = "$ALT_KENNUNG" ] || { echo "FEHLER: Kennung nach dem Update $NEU_KENNUNG statt $ALT_KENNUNG"; exit 1; }
+      # nur Angabe (vpk legt UpdateMac und sq.version ohne eigene Signatur dazu, wie bei der alten App); das Programm selbst lief
+      echo "Mac: Signatur des Buendels nach dem Update: $(codesign --verify --deep --strict "$BUNDLE" 2>&1 | tr '\n' ' ' | cut -c1-200 || true)"
+      echo "Mac: Update alte App A 1.68.1 -> ein Programm A 1.68.2 im selben Buendel, Kennung $NEU_KENNUNG"
+      ;;
+  esac
   # Gegenprobe (c) (Weisung EE-W37 Punkt 2): ein kaputter Weg muss rot sein. Das eine Programm ohne VelopackApp.Run (der Fund
   # dieser Probe, Meldung EE-32) kennt seinen Ort nicht: die Suche muss mit FEHLER enden, die Version bleiben, keine Kopie und
   # kein Installer dazukommen. Erst danach der echte Weg auf B 0.1.0.
@@ -327,17 +358,17 @@ if [ "$EIN_PROGRAMM" = 1 ]; then
   rot_c="$(letzte)"
   echo "$rot_c" | grep -q "^suchen: FEHLER .*VelopackLocator" || { echo "FEHLER: Gegenprobe (c) ohne Velopack-Ort nicht rot"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
   starte version "$AUS"
-  letzte | grep -q "Version 1.0.0-a.1.68.1;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
-  echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(echo "$rot_c" | cut -c1-90)), Version bleibt 1.0.0-a.1.68.1"
+  letzte | grep -q "Version 1.0.0-a.1.68.2;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
+  echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(echo "$rot_c" | cut -c1-90)), Version bleibt 1.0.0-a.1.68.2"
 fi
 starte suchen "$AUS/feed-B-0.1.0"
 pruefe_notizen
 warte_auf 1.0.0-b.0.1.0
 pruefe_abschluss "B 0.1.0" $((2 + ZUSATZ))
-starte suchen "$AUS/feed-A-1.68.1"
+starte suchen "$AUS/feed-A-1.68.2"
 grep -q "suchen: kein neueres Paket" "$LERNPLATTFORM_UPDATE_BERICHT"
 # Probe stammt immer noch aus der ersten Version
-test "$(grep -c "Probe: angelegt von 1.0.0-a.1.68.0" "$LERNPLATTFORM_UPDATE_BERICHT")" -eq "$(grep -c "Probe:" "$LERNPLATTFORM_UPDATE_BERICHT")"
+test "$(grep -c "Probe: angelegt von 1.0.0-a.1.68.1" "$LERNPLATTFORM_UPDATE_BERICHT")" -eq "$(grep -c "Probe:" "$LERNPLATTFORM_UPDATE_BERICHT")"
 # update.log im Datenordner: beide Kopien und beide Starts des Updaters stehen drin
 test "$(grep -c "| Programm | Installer wird gestartet: Velopack" "$LERNPLATTFORM_DATEN/update.log")" -eq $((2 + ZUSATZ))
 # T5 (Phase 6, Sammelliste 46): nur zaehlen, keine Wiederholung (sie wuerde eine Sperre verdecken,
@@ -394,7 +425,7 @@ case "$RID" in
     # als root uebergeht der Befehl die Auswahl der Distribution (voller Lauf 479: auch das bearbeitete Paket landete
     # in /Applications); der grafische Installer zeigt nur die erlaubten Orte. Gegenprobe: unbearbeitetes Paket.
     echo "--- Probe (a): erlaubte Installationsorte (installer -dominfo) ---"
-    orig="$(installer -dominfo -pkg "$AUS/pkg-original-A-1.68.0.pkg" 2>&1 || true)"
+    orig="$(installer -dominfo -pkg "$AUS/pkg-original-A-1.68.1.pkg" 2>&1 || true)"
     bearb="$(installer -dominfo -pkg "${PKGS[0]}" 2>&1 || true)"
     echo "unbearbeitetes Paket: $(echo $orig)"
     echo "bearbeitetes Paket:   $(echo $bearb)"

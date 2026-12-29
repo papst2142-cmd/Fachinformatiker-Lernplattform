@@ -2,9 +2,13 @@
 # Eine Engine, Weisung EE-W41 Punkt 2 / EE-W44 Punkt 3 (A 1.68.1): Ursache des Absturzes "Abort trap: 6" des EINEN Programms
 # beim ersten Start auf dem Intel-Mac der CI belegen (GU-121, Lauf 52276867844). Nur Messung, aendert nichts am Programm.
 # Je Startart N Starts des exportierten Programms ohne Starter (wie Velopack beim ersten Start), je Start hoechstens 45 s:
-#   vulkan        ohne Argumente (Vorgabe des Projekts: Mobile/Vulkan ueber MoltenVK) = Nicos erster Start
+#   ausgeliefert  ohne Argumente, wie Nicos erster Start (seit A 1.68.1 waehlt das Intel-Buendel ueber das Merkmal mac_intel
+#                 selbst OpenGL, Projekt-Einstellung renderer/rendering_method.mac_intel); muss in jedem Start leben
+#   vulkan        --rendering-method mobile --rendering-driver vulkan (MoltenVK wie bis A 1.68.0) = Gegenprobe: muss im
+#                 Intel-Mac der CI abstuerzen wie in Lauf 52428117931 (0 von 3), sonst sieht die Probe den Absturz nicht
 #   vulkan_ohne_ab  wie vulkan, MoltenVK ohne Metal-Argumentpuffer (MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0)
 #   opengl        --rendering-method gl_compatibility (OpenGL 4.1 von Apple)
+# Dazu einmal vulkan unter lldb: Stapel des abstuerzenden Fadens (der Absturzbericht des Systems fehlte in Lauf 52428117931).
 # Ergebnis je Start eine Zeile START <art> <n> ende=<rc|lebt> sekunden=<s> api=<Vulkan/OpenGL-Zeile>; bei Absturz der Stapel
 # des abstuerzenden Fadens aus dem Absturzbericht des Systems (*.ips). Gegenprobe: lebt ein Start nicht, MUSS diese Probe ihn
 # als Absturz zeigen (sie wertet die Rueckgabe des Prozesses aus, nicht ein Fenster).
@@ -43,14 +47,20 @@ PY
 
 fehler=0
 LEBT_LISTE=""   # macOS hat bash 3.2 (keine Felder mit Namen): eine Zeile je lebendem Start
-for art in vulkan vulkan_ohne_ab opengl; do
+ARTEN="ausgeliefert vulkan vulkan_ohne_ab opengl"
+for art in $ARTEN; do
   for i in $(seq 1 "$N"); do
     D="$AUS/daten_${art}_$i"; rm -rf "$D"; mkdir -p "$D"; log="$AUS/${art}_$i.log"
     vorher=$(ls "$BERICHTE" 2>/dev/null | sort)
     args=(); ab=1
-    case "$art" in opengl) args=(--rendering-method gl_compatibility) ;; vulkan_ohne_ab) ab=0 ;; esac
+    case "$art" in
+      opengl) args=(--rendering-method gl_compatibility) ;;
+      vulkan) args=(--rendering-method mobile --rendering-driver vulkan) ;;
+      vulkan_ohne_ab) args=(--rendering-method mobile --rendering-driver vulkan); ab=0 ;;
+    esac
     s=$SECONDS
-    LERNPLATTFORM_DATEN="$D" LERNPLATTFORM_TON=aus MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=$ab \
+    if [ "$art" = ausgeliefert ]; then umg=(env -u MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS); else umg=(env MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=$ab); fi
+    LERNPLATTFORM_DATEN="$D" LERNPLATTFORM_TON=aus "${umg[@]}" \
       "$PROG" ${args[@]+"${args[@]}"} --verbose > "$log" 2>&1 &
     pid=$!; ende=lebt
     for _ in $(seq 1 45); do sleep 1; kill -0 "$pid" 2>/dev/null || { wait "$pid"; ende=$?; break; }; done
@@ -67,12 +77,26 @@ for art in vulkan vulkan_ohne_ab opengl; do
     fi
   done
 done
+echo "--- vulkan unter lldb (Stapel beim Absturz) ---"
+D="$AUS/daten_lldb"; rm -rf "$D"; mkdir -p "$D"
+if command -v lldb > /dev/null; then
+  LERNPLATTFORM_DATEN="$D" LERNPLATTFORM_TON=aus bash "$(dirname "$0")/../ci/wachhund.sh" grenze 120 \
+    lldb --batch -o run -k "thread backtrace" -k "thread list" -k "kill" -- "$PROG" --rendering-method mobile --rendering-driver vulkan \
+    > "$AUS/lldb.log" 2>&1 || true
+  grep -aE "stop reason|frame #|^\* thread|thread #" "$AUS/lldb.log" | head -n 45 | cut -c1-220 | sed 's/^/  lldb | /'
+else
+  echo "  lldb fehlt"
+fi
 echo "BEFUND je Art (lebt nach 45 s / Starts):"
-for art in vulkan vulkan_ohne_ab opengl; do
+for art in $ARTEN; do
   echo "  $art: $(echo "$LEBT_LISTE" | tr ' ' '\n' | grep -cx "$art") von $N"
 done
-# Gegenprobe der Probe selbst: ein absichtlich abstuerzender Start (abort ueber die Shell) muss als Absturz erkannt werden
-( kill -ABRT $BASHPID ) 2>/dev/null; rc=$?
+n_aus=$(echo "$LEBT_LISTE" | tr ' ' '\n' | grep -cx ausgeliefert); n_vk=$(echo "$LEBT_LISTE" | tr ' ' '\n' | grep -cx vulkan)
+[ "$n_aus" = "$N" ] || { echo "FEHLER: das ausgelieferte Programm lebte nur in $n_aus von $N Starts"; fehler=1; }
+[ "$n_vk" = 0 ] || echo "HINWEIS: Gegenprobe Vulkan lebte in $n_vk von $N Starts (in Lauf 52428117931: 0 von 3)"
+# Gegenprobe der Probe selbst: ein absichtlich abstuerzender Start (abort ueber die Shell) muss als Absturz erkannt werden.
+# bash 3.2 des Mac kennt BASHPID nicht (Lauf 52428117931: Rueckgabe 1), darum eine eigene Shell
+bash -c 'kill -ABRT $$' 2>/dev/null; rc=$?
 [ "$rc" = 134 ] || { echo "FEHLER: Gegenprobe, ein Absturz ergab Rueckgabe $rc statt 134"; fehler=1; }
 echo "Gegenprobe: absichtlicher Absturz erkannt (Rueckgabe $rc = Abort trap: 6)"
 exit $fehler
