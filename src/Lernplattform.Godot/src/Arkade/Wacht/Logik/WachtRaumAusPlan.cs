@@ -30,19 +30,19 @@ public sealed partial record WachtRaum
     /// <summary>Hoehe des Podests ueber dem Boden (Meter).</summary>
     public const float Podest = 0.36f;
 
-    private static readonly Dictionary<string, (string Teil, float Groesse, float Radius)> Teile = new()
+    private static readonly Dictionary<string, (string Teil, float Groesse, float Radius, float[]? Halb)> Teile = new()
     {
-        ["schutt"] = ("schutt", 1.1f, 0),
-        ["gras"] = ("gras", 1.4f, 0),
-        ["stacheln"] = ("stacheln", 1.2f, 0),
-        ["grab"] = ("grab_a", 1.5f, 0.65f),
-        ["sarg"] = ("sarg", 1, 0.75f),
-        ["regal"] = ("regal", 1, 0.7f),
-        ["altar"] = ("altar", 1, 0.8f),
-        ["truhe"] = ("truhe", 1, 0.45f),
-        ["schnipsel"] = ("schnipsel", 1, 0),
-        ["abgang"] = ("abgang", 1, 0),
-        ["wachfeuer"] = ("wachfeuer", 1, 0.7f),
+        ["schutt"] = ("schutt", 1.1f, 0, null),
+        ["gras"] = ("gras", 1.4f, 0, null),
+        ["stacheln"] = ("stacheln", 1.2f, 0, null),
+        ["grab"] = ("grab_a", 1.5f, 0.65f, null),
+        ["sarg"] = ("sarg", 1, 0.75f, [0.5f, 1]),
+        ["regal"] = ("regal", 1, 0.7f, [0.8f, 0.25f]),
+        ["altar"] = ("altar", 1, 0.8f, [0.85f, 0.6f]),
+        ["truhe"] = ("truhe", 1, 0.45f, null),
+        ["schnipsel"] = ("schnipsel", 1, 0, null),
+        ["abgang"] = ("abgang", 1, 0, null),
+        ["wachfeuer"] = ("wachfeuer", 1, 0.7f, null),
     };
 
     /// <summary>Mitte einer Zelle in Metern.</summary>
@@ -169,9 +169,16 @@ public sealed partial record WachtRaum
         var kerzen = p.Dinge.Where(d => d.Art == "kerzen").Select(d => P(Mitte(d.I, d.J))).ToArray();
         var dinge = p.Dinge.Where(d => Teile.ContainsKey(d.Art)).Select(d =>
         {
-            var (teil, groesse, radius) = Teile[d.Art];
-            // an der Wand stehendes dreht sich zur Wand, alles andere nach der Zelle
-            return new Ding(teil, P(Mitte(d.I, d.J)), ((d.I * 7) + (d.J * 3)) % 8 * MathF.PI / 4, groesse, radius);
+            var (teil, groesse, radius, halb) = Teile[d.Art];
+            // ein Sarg ist so lang wie seine Zelle: schraeg ragte er in die Mauer und in das Ding daneben, darum liegt er laengs an seiner Wand
+            var dreh = ((d.I * 7) + (d.J * 3)) % 8;
+            if (d.Art == "sarg")
+            {
+                bool Wand(int i, int j) => !p.Innen(i, j) || p.Innenwand.Contains((i, j));
+                var (ns, ow) = (Wand(d.I, d.J - 1) || Wand(d.I, d.J + 1), Wand(d.I - 1, d.J) || Wand(d.I + 1, d.J));
+                dreh = (dreh & 4) + (ns == ow ? dreh & 2 : ns ? 2 : 0);
+            }
+            return new Ding(teil, P(Mitte(d.I, d.J)), dreh * MathF.PI / 4, groesse, radius, halb);
         }).ToArray();
         var saeulen = p.Saeulen.Select(s => new Saeule(P(Mitte(s.I, s.J)), s.Kaputt ? 0.7f + (((s.I * 5) + (s.J * 11)) % 9 / 10f) : 3.0f)).ToArray();
         var gruppen = p.Dinge.Where(d => d.Art is "aschling" or "fresser").GroupBy(d => (d.I * 2 / p.Breite, d.J * 2 / p.Tiefe))

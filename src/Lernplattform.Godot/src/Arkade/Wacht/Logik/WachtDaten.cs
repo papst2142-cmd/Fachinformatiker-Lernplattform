@@ -79,7 +79,41 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
     WachtRaum.Bogen[] BoegenHinten, WachtRaum.Bogen[] BoegenLinks, float[] Tor, float[][][] Gruppen, float NachschubPause, int[] Nachschub, float[][]? Kaesten = null)
 {
     public sealed record Saeule(float[] Ort, float Hoch);
-    public sealed record Ding(string Teil, float[] Ort, float Drehung, float Groesse, float Radius);
+
+    /// <param name="Radius">Womit man es erreicht und anklickt; ohne <paramref name="Halb"/> ist das auch die Sperrflaeche (0 = sperrt nichts).</param>
+    /// <param name="Halb">Halbe Breite und halbe Laenge, wenn das Ding eckig sperrt (Sarg, Regal, Altar): in einen Kreis liefe der Held an den Enden hinein.</param>
+    public sealed record Ding(string Teil, float[] Ort, float Drehung, float Groesse, float Radius, float[]? Halb = null);
+
+    /// <summary>Gedrehter Kasten eines Dings; <c>Quer</c> und <c>Laengs</c> sind seine Achsen (gleich gedreht wie das Bild in <c>WachtHalle.Ding</c>).</summary>
+    public readonly record struct Klotz(Vector2 Mitte, Vector2 Quer, Vector2 Laengs, Vector2 Halb)
+    {
+        public static Klotz Aus(Ding d)
+        {
+            var (s, c) = MathF.SinCos(d.Drehung);
+            return new(Punkt(d.Ort), new(c, -s), new(s, c), Punkt(d.Halb!));
+        }
+
+        public Vector2 Ecke(float quer, float laengs) => Mitte + (Quer * (Halb.X * quer)) + (Laengs * (Halb.Y * laengs));
+
+        /// <summary>Abstand eines Punkts; 0 = darin.</summary>
+        public float Abstand(Vector2 p) { var q = Lokal(p); return Vector2.Distance(q, Vector2.Clamp(q, -Halb, Halb)); }
+
+        /// <summary>Auf dem kuerzesten Weg heraus, bis <paramref name="radius"/> frei ist.</summary>
+        public Vector2 Heraus(Vector2 p, float radius)
+        {
+            var q = Lokal(p);
+            var nah = Vector2.Clamp(q, -Halb, Halb);
+            var ab = q - nah;
+            var weit = ab.Length();
+            if (weit >= radius) { return p; }
+            if (weit > 1e-4f) { q = nah + (ab / weit * radius); }
+            else if (Halb.X - MathF.Abs(q.X) < Halb.Y - MathF.Abs(q.Y)) { q.X = (q.X < 0 ? -1 : 1) * (Halb.X + radius); }
+            else { q.Y = (q.Y < 0 ? -1 : 1) * (Halb.Y + radius); }
+            return Mitte + (Quer * q.X) + (Laengs * q.Y);
+        }
+
+        private Vector2 Lokal(Vector2 p) => new(Vector2.Dot(p - Mitte, Quer), Vector2.Dot(p - Mitte, Laengs));
+    }
 
     /// <summary>Oeffnung in einer Mauer; <c>Art</c>: leer = Fenster ins Mondlicht, <c>gang</c> = dunkler Gang, <c>glut</c> = das rote Tor.</summary>
     public sealed record Bogen(float Bei, float Breite, float Hoch, float Ab = 0, string Art = "");
@@ -88,9 +122,13 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
 
     public static Vector2 Punkt(float[] p) => new(p[0], p[1]);
 
-    /// <summary>Alles, wogegen man laeuft, als Kreise.</summary>
+    /// <summary>Alles Runde, wogegen man laeuft.</summary>
     [JsonIgnore]
     public IReadOnlyList<(Vector2 Ort, float Radius)> Kreise { get; private init; } = [];
+
+    /// <summary>Alles Eckige, wogegen man laeuft (Dinge mit <see cref="Ding.Halb"/>).</summary>
+    [JsonIgnore]
+    public IReadOnlyList<Klotz> Kloetze { get; private init; } = [];
 
     public static WachtRaum Lesen(string json)
     {
@@ -104,10 +142,12 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
     }
 
     /// <summary>Kreise aus Saeulen, Feuern und Dingen (ein Ding mit Radius 0 sperrt nichts, z. B. Gras oder Stacheln).</summary>
-    private WachtRaum MitKreisen() => this with { Kreise = [.. Saeulen.Select(s => (Punkt(s.Ort), SaeulenRadius)), .. Feuer.Select(f => (Punkt(f), FeuerRadius)), .. Dinge.Where(d => d.Radius > 0).Select(d => (Punkt(d.Ort), d.Radius))] };
+    private WachtRaum MitKreisen() => this with { Kreise = [.. Saeulen.Select(s => (Punkt(s.Ort), SaeulenRadius)), .. Feuer.Select(f => (Punkt(f), FeuerRadius)), .. Dinge.Where(d => d.Radius > 0 && d.Halb is null).Select(d => (Punkt(d.Ort), d.Radius))],
+        Kloetze = [.. Dinge.Where(d => d.Halb is not null).Select(Klotz.Aus)] };
 
     public bool Frei(Vector2 p, float radius) =>
         p.X >= radius && p.Y >= radius && p.X <= Breite - radius && p.Y <= Tiefe - radius && Kreise.All(k => Vector2.Distance(k.Ort, p) >= k.Radius + radius)
+        && Kloetze.All(k => k.Abstand(p) >= radius)
         && (Kaesten is null || Kaesten.All(k => Abstand(k, p) >= radius));
 
     /// <summary>Abstand eines Punkts von einem Kasten (x0, y0, x1, y1); 0 = darin.</summary>
@@ -117,14 +157,14 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
     public bool FreieLinie(Vector2 von, Vector2 nach, float radius)
     {
         var d = nach - von;
-        if (Kaesten is { Length: > 0 })
+        if (Kaesten is { Length: > 0 } || Kloetze.Count > 0)
         {
             // in Schritten von hoechstens 0,2 m: duenner ist kein Kasten
             var n = (int)MathF.Ceiling(d.Length() / 0.2f);
             for (var i = 0; i <= n; i++)
             {
                 var p = von + (d * (n == 0 ? 0 : (float)i / n));
-                if (Kaesten.Any(k => Abstand(k, p) < radius)) { return false; }
+                if (Kaesten?.Any(k => Abstand(k, p) < radius) == true || Kloetze.Any(k => k.Abstand(p) < radius)) { return false; }
             }
         }
         foreach (var (ort, r) in Kreise)
@@ -175,6 +215,7 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
             var weit = ab.Length();
             if (weit < r + radius) { p = ort + ((weit < 1e-4f ? Vector2.UnitX : ab / weit) * (r + radius)); }
         }
+        foreach (var k in Kloetze) { p = k.Heraus(p, radius); }
         // aus Kaesten auf dem kuerzesten Weg heraus; zweimal, falls zwei Kaesten in einer Ecke zusammenstossen
         for (var runde = 0; runde < 2 && Kaesten is { Length: > 0 }; runde++)
         {

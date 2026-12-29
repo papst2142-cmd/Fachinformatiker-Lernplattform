@@ -916,7 +916,7 @@ public static class WachtHalle
     }
 }
 
-/// <summary>Wege um Saeulen und Schutt mit Godots Navigation (NavigationServer3D), gebacken aus <see cref="WachtRaum.Kreise"/>.</summary>
+/// <summary>Wege um Saeulen und Schutt mit Godots Navigation (NavigationServer3D), gebacken aus <see cref="WachtRaum.Kreise"/>, <see cref="WachtRaum.Kloetze"/> und Kaesten.</summary>
 public sealed class WachtWege : IWachtWege, IDisposable
 {
     private const float Feld = 0.1f, Platz = 0.4f;
@@ -938,6 +938,11 @@ public sealed class WachtWege : IWachtWege, IDisposable
         {
             var ring = Enumerable.Range(0, 12).Select(i => new Vector3(ort.X + (MathF.Cos(i * MathF.Tau / 12) * radius * 1.03f), 0, ort.Y + (MathF.Sin(i * MathF.Tau / 12) * radius * 1.03f))).ToArray();
             quelle.AddProjectedObstruction(ring, -0.5f, 2.5f, false);
+        }
+        foreach (var k in r.Kloetze)
+        {
+            var g = k with { Halb = k.Halb + new NVec(0.02f) };
+            quelle.AddProjectedObstruction([.. new[] { g.Ecke(-1, -1), g.Ecke(1, -1), g.Ecke(1, 1), g.Ecke(-1, 1) }.Select(e => new Vector3(e.X, 0, e.Y))], -0.5f, 2.5f, false);
         }
         NavigationServer3D.BakeFromSourceGeometryData(_netz, quelle);
         _karte = NavigationServer3D.MapCreate();
