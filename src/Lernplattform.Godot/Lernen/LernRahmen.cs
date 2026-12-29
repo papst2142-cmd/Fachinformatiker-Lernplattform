@@ -170,6 +170,10 @@ internal sealed partial class LernRahmen : HBoxContainer
             _untereLeiste.Visible = !breit;
             _logo.Visible = !breit;
             KrumenSetzen(breit ? _kopfBreit : _kopfSchmal);
+            if (BeendenOben is not null)
+            {
+                BeendenOben.Visible = BeendenAmGeraet && _beenden is not null && !breit;
+            }
             AufbauGewechselt?.Invoke();
         }
         KopfAnordnen(breite);
@@ -285,6 +289,12 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     /// <summary>A 1.67.6 (EE-W8 A2): "Programm beenden" (fuer die Emulator-Probe: Lage in Bildpunkten).</summary>
     public Button? BeendenKnopf { get; private set; }
+
+    /// <summary>A 1.68.2: X "Programm beenden" oben rechts (nur Android im schmalen Aufbau, wie MainView.BeendenOben der App).</summary>
+    public Button? BeendenOben { get; private set; }
+
+    /// <summary>Wie MainView._beendenAmGeraet der App: das X gibt es nur am Android-Geraet (Proben schalten es fuer den Test ein).</summary>
+    public static bool BeendenAmGeraet { get; set; } = OperatingSystem.IsAndroid();
 
     private Color F(string n) => AppStil.F(_p, n);
 
@@ -519,6 +529,16 @@ internal sealed partial class LernRahmen : HBoxContainer
         }
         zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe, "help"));
         zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search"));
+        // A 1.68.2 (EE-W49 "1:1 wie frueher", Bild alt|neu): am Handy im schmalen Aufbau das X "Programm beenden" oben rechts wie die App
+        // (MainView._beendenOben: sichtbar nur am Android-Geraet und nicht breit); es beendet wie der Eintrag der Seitenleiste
+        BeendenOben = Symbolknopf(LernSymbol.Pfad(LernSymbol.Schliessen, F("text_dim"), 24), Navigation.ProgrammBeenden, "programm_beenden", melden: false);
+        BeendenOben.Visible = false;
+        BeendenOben.Pressed += () =>
+        {
+            Godot.GD.Print("LERNPROBE knopf programm_beenden_oben");
+            _beenden?.Invoke();
+        };
+        zeile.AddChild(BeendenOben);
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
         _kopfUnten = new VBoxContainer { Visible = false };
         _kopfUnten.AddThemeConstantOverride("separation", 0);
@@ -604,7 +624,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         t.Wort.AddThemeColorOverride("font_color", F(aktiv ? "text" : "muted"));
     }
 
-    private Button Symbolknopf(Texture2D bild, string name, string id)
+    private Button Symbolknopf(Texture2D bild, string name, string id, bool melden = true)
     {
         var k = new Button
         {
@@ -619,7 +639,10 @@ internal sealed partial class LernRahmen : HBoxContainer
         var leer = new StyleBoxEmpty();
         leer.SetContentMarginAll(12);
         AppStil.Flaechen(k, leer);
-        k.Pressed += () => Oeffnen?.Invoke(id);
+        if (melden)
+        {
+            k.Pressed += () => Oeffnen?.Invoke(id);
+        }
         return k;
     }
 }
