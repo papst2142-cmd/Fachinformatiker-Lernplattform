@@ -1,7 +1,8 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2e (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2f (Windows)
 
 Neu gegenüber Testprogramm 2d
 - Das Spiel bleibt beim Schließen nicht mehr hängen, auch nicht, wenn du es gleich nach dem Start schließt.
+- "Spiel beenden" in der Pause beendet jetzt das ganze Programm (früher blieb ein graues Bild stehen).
 - Das Spiel braucht viel weniger Arbeit für die Grafikkarte: Anzeigen, Knöpfe und Schrift werden jeweils in einem Rutsch
   gezeichnet. Es sieht gleich aus, läuft aber auf schwächeren Geräten (Tablet) ruhiger.
 - Die Hallenwand mit den Fahnen und das Dachgerüst in der Werkstatt sind jetzt ein Bild statt vieler Einzelteile.
@@ -14,7 +15,7 @@ Aus Testprogramm 2d (gegenüber Testprogramm 1)
 - Ein leerer Waffenplatz am Arm schwebt nicht mehr, die Halterung sitzt fest.
 - Bestenliste neu: Alle Plätze sind in echten Kämpfen gemessen, mit Mechs, die man vor der jeweiligen Arena beim ersten Mal
   schon bezahlen kann. Platz 1 ist schwer, aber in jeder Arena zu schaffen.
-- In der Werkstatt gibt es oben links einen Knopf "Pause" (Lautstärke, Maus und Stick, Spiel beenden).
+- In der Werkstatt gibt es oben links einen Knopf "Pause" (Lautstärke, Maus und Stick, Hoch und runter, Spiel beenden).
 - Neue Arena: Tribüne und Tore stehen weiter hinten, hinter einer niedrigen Bande. Dadurch bleibt dein Mech auch mit dem
   Rücken an der Bande und vor einer Säule im Bild.
 - Säulen, die deinen Mech verdecken würden, werden durchsichtig. Schüsse halten sie trotzdem weiter auf.
@@ -44,8 +45,7 @@ Werkstatt und Tafeln     Maus                       Steuerkreuz wählt, A nimmt,
 Dieselbe Übersicht steht am Anfang auf der Tafel.
 
 Gut zu wissen
-- Beenden: einfach das Fenster schließen. "Spiel beenden" in der Pause führt hier nur zu einem grauen Bild, denn die Arkadehalle
-  gibt es noch nicht; von dort geht es mit "Noch einmal spielen" weiter.
+- Beenden: "Spiel beenden" in der Pause oder einfach das Fenster schließen. Beides beendet das Spiel, dein Stand ist gespeichert.
 - Geld, Teile, besiegte Gegner und Bestzeiten werden gespeichert. Mitten im Kampf wird nicht gespeichert.
 - Ein abgebrochener Kampf zählt mit seiner Zeit zum nächsten Sieg über denselben Gegner.
 - Der Spielstand von Testprogramm 1 wird nicht übernommen, du fängst neu an.

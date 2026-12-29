@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/project-thread-7lmwgy"]
-    paths: ["arkade/arkade_mechs/**", "arkade/wirt/**", "src/Lernplattform.Godot/src/Arkade/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_mech_spielprobe.yml"]
+    paths: ["arkade/arkade_mechs/**", "arkade/wirt/**", "src/Lernplattform.Godot/src/Arkade/**", "werkzeuge/arkade/windows/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_mech_spielprobe.yml"]
 
 env:
   KENNUNG: arkade_mechs
