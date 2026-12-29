@@ -163,7 +163,25 @@ internal sealed partial class PruefungsteilSeite : ScrollContainer, ISeiteGelade
         if (_sprung is { } sprung && _bereichKarten.TryGetValue(sprung, out var karte))
         {
             _sprung = null;
-            Callable.From(() => EnsureControlVisible(karte)).CallDeferred();
+            _ = ZurKarteAsync(karte);
+        }
+    }
+
+    /// <summary>
+    /// A 1.68.2 (Bild alt|neu, Seite "wiso" am Handy stand oben statt bei der WiSo-Karte): ein einzelnes CallDeferred kam vor dem
+    /// Anordnen der verschachtelten Container (jede Ebene ordnet ihre Kinder erst in einem eigenen, spaeter eingereihten Aufruf), die
+    /// Karte hatte noch Lage 0 und EnsureControlVisible rollte nicht. Darum erst nach dem naechsten Bild (alle Container angeordnet).
+    /// </summary>
+    private async Task ZurKarteAsync(Control karte)
+    {
+        if (!IsInsideTree())
+        {
+            await ToSignal(this, Node.SignalName.TreeEntered);   // Gezeigt kann vor dem Einhaengen kommen (Probe, Seitenwechsel)
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (IsInstanceValid(this) && IsInstanceValid(karte) && karte.IsInsideTree())
+        {
+            EnsureControlVisible(karte);
         }
     }
 

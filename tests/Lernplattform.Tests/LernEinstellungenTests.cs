@@ -62,10 +62,14 @@ public sealed partial class LernEinstellungenTests : IDisposable
     }
 
     [Fact]
-    public void OhneDatei_HellWieBisher()
+    public void OhneDatei_VorgabeDerApp()
     {
+        // EE-W49 (A 1.68.2, 1:1 wie die App): ohne einstellungen.json startet das Programm wie die App mit deren Vorgaben (Dunkel), vorher Hell
         var w = LernEinstellungen.Farbwahl([], null, _ordner);
-        Assert.Equal((Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund, "vorgabe"), (w.Darstellung, w.Grundfarbe, w.Hintergrund, w.Quelle));
+        var app = new System.Text.Json.Nodes.JsonObject();
+        Assert.Equal((Core.Daten.Einstellungen.Darstellung(app), Core.Daten.Einstellungen.Grundfarbe(app), Core.Daten.Einstellungen.Hintergrund(app), "vorgabe"),
+            (w.Darstellung, w.Grundfarbe, w.Hintergrund, w.Quelle));
+        Assert.Equal((Farbwelt.Dunkel, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund), (w.Darstellung, w.Grundfarbe, w.Hintergrund));
     }
 
     [Fact]
@@ -75,6 +79,7 @@ public sealed partial class LernEinstellungenTests : IDisposable
         var vorher = File.ReadAllBytes(pfad);
         var w = LernEinstellungen.Farbwahl([], null, _ordner);
         Assert.Equal("vorgabe", w.Quelle);
+        Assert.Equal(Farbwelt.Dunkel, w.Darstellung);   // wie die App bei defekter Datei (Vorgabe)
         Assert.Equal(vorher, File.ReadAllBytes(pfad));
         Assert.Equal(["einstellungen.json"], Directory.GetFiles(_ordner).Select(Path.GetFileName));
     }

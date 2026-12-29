@@ -95,8 +95,11 @@ public partial class LernStart : Control
         {
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         }
-        var skala = _appOrdner is not null ? GeraeteSkala() : double.Parse(Wert("--skala") ?? "1", CultureInfo.InvariantCulture);
+        // A 1.68.2 (EE-W46 b): auch das Programm rechnet auf Android mit der Dichte des Geraets (vorher immer 1, LernSkala)
+        var skala = LernSkala.Waehlen(_appOrdner is not null, OS.GetName(), DisplayServer.ScreenGetDpi(), Wert("--skala"));
+        _skala = (float)skala;
         GetWindow().ContentScaleFactor = (float)skala;
+        GD.Print("LERNPROBE skala " + skala.ToString("0.###", CultureInfo.InvariantCulture) + " dpi " + DisplayServer.ScreenGetDpi());
         LernSymbol.Skala = (float)skala;   // vor dem Thema: Schrift-Varianten und Symbole haengen an der Skala
         // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
         var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
@@ -144,6 +147,8 @@ public partial class LernStart : Control
             }
             // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
             LernVollbild.Starten();
+            // A 1.68.2 (EE-W49/49a): am Handy Hochformat, Systemleisten und sichere Flaeche wie die alte App (LernGeraet)
+            LernGeraet.Setzen(GodotTeil.Bereich.Lernen, this);
             // Fund GU 76 (28.12.): Fenstertitel wie die App (MainWindow.axaml), nicht der Projektname des Godot-Teils. Der Projektname
             // bleibt unveraendert, weil Godot aus ihm den Ordner user:// bildet (Daten des Spiels nie verschieben).
             if (!OperatingSystem.IsAndroid())
@@ -165,6 +170,12 @@ public partial class LernStart : Control
                     await SeitenProbe.BildAsync(this, rahmen, bild);
                     GodotEnde.Beenden(GetTree());
                 }
+                else
+                {
+                    // A 1.68.2 (EE-W49 Punkt 3): ohne --bild bleibt die Seite stehen; die Emulator-Probe macht nach dieser Zeile das
+                    // Bildschirmfoto des Geraets (mit Leisten und Aussparung) und liest die Zeile AUSSPARUNG dieser Seite
+                    await SeitenProbe.BereitAsync(this, rahmen, seitenId);
+                }
                 return;
             }
         }
@@ -175,6 +186,15 @@ public partial class LernStart : Control
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        if (programm && OS.GetName() == "Android")
+        {
+            // A 1.68.2 (EE-W49a Punkt 4): Waechter auf dem Startbildschirm, wenn Drehen und Leisten gesetzt sind (Emulator-Probe)
+            GetTree().CreateTimer(2.0, processAlways: true).Timeout += () =>
+            {
+                LernGeraet.Pruefen(this, "start");
+                GD.Print("STARTSEITE bereit");
+            };
+        }
         // EE-W27 (Plan EE-18 Abschnitt 2): erstes fertiges Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
         BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
@@ -618,15 +638,22 @@ public partial class LernStart : Control
     private int _tastaturMax;
     private bool _beendet;
 
-    /// <summary>Skala wie die App: Android rechnet mit der Dichte (dpi / 160, wie Avalonia), am PC dpi / 96 in Vierteln, mindestens 1.</summary>
-    private static double GeraeteSkala()
+    /// <summary>Skala der Lernseiten (<see cref="LernSkala.Waehlen"/>), gesetzt in <c>_Ready</c>.</summary>
+    private float _skala = 1;
+
+    /// <summary>
+    /// A 1.68.2 (EE-W46 b): die Stadt und die Arkade-Spiele liegen im selben Fenster, haben aber eigene Groessen und liefen bis A 1.68.1
+    /// immer mit Skala 1; nur die Lernseiten rechnen mit der Geraete-Skala. <paramref name="fremd"/> = Stadt oder Spiel beginnt.
+    /// </summary>
+    private void SkalaFuer(bool fremd)
     {
-        var dpi = DisplayServer.ScreenGetDpi();
-        if (OS.GetName() == "Android")
+        GetWindow().ContentScaleFactor = fremd ? 1f : _skala;
+        if (_appOrdner is null)
         {
-            return dpi > 0 ? dpi / 160.0 : 1;
+            // A 1.68.2 (EE-W49/49a): Stadt und Arkade quer im Vollbild, zurueck in der Lernplattform wieder wie die alte App
+            LernGeraet.Setzen(fremd ? GodotTeil.Bereich.Spiel : GodotTeil.Bereich.Lernen, this);
         }
-        return Math.Max(1, Math.Round(dpi / 96.0 * 4) / 4);
+        GD.Print("LERNPROBE skala_fenster " + GetWindow().ContentScaleFactor.ToString("0.###", CultureInfo.InvariantCulture) + (fremd ? " fremd" : " lernen"));
     }
 
     /// <summary>

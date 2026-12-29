@@ -19,6 +19,10 @@ import android.os.Build;
 import android.os.StatFs;
 import android.provider.Settings;
 import android.util.Log;
+import android.graphics.Rect;
+import android.view.DisplayCutout;
+import android.view.View;
+import android.view.WindowInsets;
 
 import org.godotengine.godot.Godot;
 import org.godotengine.godot.plugin.GodotPlugin;
@@ -31,6 +35,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.MessageDigest;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -277,5 +282,71 @@ public class LernUpdate extends GodotPlugin {
         } else {
             a.registerReceiver(empfaenger, filter);
         }
+    }
+
+    /**
+     * A 1.68.2 (Weisungen EE-W49/EE-W49a): Ausrichtung der Activity je Bereich, 1:1 wie die Activity der alten App
+     * (MainActivity.cs, Vollbild.Geraet): -1 = SCREEN_ORIENTATION_UNSPECIFIED (Lernplattform am Handy, folgt dem Geraet),
+     * 6 = SCREEN_ORIENTATION_SENSOR_LANDSCAPE (Spiel, Tablet). Godots eigenes ScreenSetOrientation kennt kein UNSPECIFIED
+     * (SENSOR wird dort FULL_USER, SENSOR_LANDSCAPE wird USER_LANDSCAPE), darum direkt hier.
+     */
+    @UsedByGodot
+    public void ausrichtung(int wert) {
+        final Activity a = getActivity();
+        if (a == null) {
+            return;
+        }
+        a.runOnUiThread(() -> a.setRequestedOrientation(wert));
+    }
+
+    /**
+     * A 1.68.2 (EE-W49a Punkte 3/4): was Android gerade zeigt, in Bildpunkten des Bildschirms, fuer den Waechter "kein Text unter
+     * Kamera-Aussparung oder Systemleisten": "gewuenscht=<RequestedOrientation> dreh=<0..3> bildschirm=0,0,b,h ansicht=x,y,b,h
+     * (Godots Bildflaeche) leisten=links,oben,rechts,unten (nur sichtbare Leisten) status=ja|nein navigation=ja|nein
+     * aussparung=x,y,b,h;..." (leer ohne Aussparung).
+     */
+    @UsedByGodot
+    public String flaeche() {
+        Activity a = getActivity();
+        if (a == null || a.getWindow() == null) {
+            return "fehlt=activity";
+        }
+        View dekor = a.getWindow().getDecorView();
+        View inhalt = dekor.findViewById(android.R.id.content);
+        if (inhalt == null) {
+            return "fehlt=inhalt";
+        }
+        StringBuilder s = new StringBuilder();
+        s.append("gewuenscht=").append(a.getRequestedOrientation());
+        s.append(" dreh=").append(a.getWindowManager().getDefaultDisplay().getRotation());
+        s.append(" bildschirm=0,0,").append(dekor.getWidth()).append(',').append(dekor.getHeight());
+        int[] lage = new int[2];
+        inhalt.getLocationOnScreen(lage);
+        s.append(" ansicht=").append(lage[0]).append(',').append(lage[1]).append(',').append(inhalt.getWidth()).append(',').append(inhalt.getHeight());
+        WindowInsets wi = dekor.getRootWindowInsets();
+        if (wi == null) {
+            return s.append(" fehlt=einsaetze").toString();
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets l = wi.getInsets(WindowInsets.Type.systemBars());
+            s.append(" leisten=").append(l.left).append(',').append(l.top).append(',').append(l.right).append(',').append(l.bottom);
+            s.append(" status=").append(wi.isVisible(WindowInsets.Type.statusBars()) ? "ja" : "nein");
+            s.append(" navigation=").append(wi.isVisible(WindowInsets.Type.navigationBars()) ? "ja" : "nein");
+        }
+        s.append(" aussparung=");
+        if (Build.VERSION.SDK_INT >= 28) {
+            DisplayCutout c = wi.getDisplayCutout();
+            if (c != null) {
+                List<Rect> rs = c.getBoundingRects();
+                for (int i = 0; i < rs.size(); i++) {
+                    Rect r = rs.get(i);
+                    if (i > 0) {
+                        s.append(';');
+                    }
+                    s.append(r.left).append(',').append(r.top).append(',').append(r.width()).append(',').append(r.height());
+                }
+            }
+        }
+        return s.toString();
     }
 }

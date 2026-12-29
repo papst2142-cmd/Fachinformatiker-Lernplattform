@@ -224,14 +224,17 @@ public partial class LernStart
             }
             _arkadeLaeuft = null;
             buehne.QueueFree();
+            SkalaFuer(fremd: false);
             _arkadeSeite!.Visible = true;
             GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=arkade");
         }
+        SkalaFuer(fremd: true);   // A 1.68.2: Arkade-Spiele wie bisher mit Skala 1 (eigene Mindestgroesse)
         if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
         {
             _arkadeLaeuft = (buehne, Rueckweg);
             return;
         }
+        SkalaFuer(fremd: false);
         buehne.QueueFree();
         _arkadeSeite.Visible = true;
         _arkadeHinweis!.Text = SpielStarten is null
