@@ -30,4 +30,36 @@ public sealed class GodotLernTextTests
         Assert.Equal(35, LernTextGroesse.Groesse("", 10, 35, 14, Breite));
         Assert.Equal(35, LernTextGroesse.Groesse(" \n ", 10, 35, 14, Breite));
     }
+
+    // Mac-Fix A 1.68.1: der Weg vom Schaetzwert aus liefert in jedem Fall dieselbe Groesse wie das schrittweise Verkleinern (Gegenstueck
+    // unten, Breiten mit Rundung wie Godot: nicht genau verhaeltnisgleich)
+    [Fact]
+    public void Schaetzweg_GleichDemSchrittweisenVerkleinern()
+    {
+        static float Gerundet(string w, int g) => MathF.Ceiling(w.Length * 0.57f * g + (g % 3));
+        static int Schrittweise(string text, float breite, int soll, int unten, Func<string, int, float> b)
+        {
+            var wort = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).MaxBy(w => b(w, soll))!;
+            var g = soll;
+            while (g > unten && b(wort, g) > breite)
+            {
+                g--;
+            }
+            return g;
+        }
+        var zaehler = 0;
+        foreach (var text in new[] { "Unterauftragsverarbeiter", "Eigenständiger Verantwortlicher", "AP1 · Prüfungsfragen", "SMTP" })
+        {
+            foreach (var (soll, unten) in new[] { (28, 14), (35, 14), (17, 14), (14, 14) })
+            {
+                for (var breite = 20f; breite <= 800; breite += 3.5f)
+                {
+                    Assert.Equal(Schrittweise(text, breite, soll, unten, Gerundet), LernTextGroesse.Groesse(text, breite, soll, unten, Gerundet));
+                    Assert.Equal(Schrittweise(text, breite, soll, unten, Breite), LernTextGroesse.Groesse(text, breite, soll, unten, Breite));
+                    zaehler++;
+                }
+            }
+        }
+        Assert.True(zaehler > 3000);
+    }
 }

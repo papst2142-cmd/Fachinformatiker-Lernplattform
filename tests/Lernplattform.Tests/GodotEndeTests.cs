@@ -95,6 +95,29 @@ public class GodotEndeTests
         Assert.Contains("GodotEnde.Beenden(GetTree())", block, StringComparison.Ordinal);
     }
 
+    /// <summary>Mac-Fix A 1.68.1 (Vorprobe 52430409642, osx-arm64): ein Fehler in <c>LernProgramm.Starten</c> (dort VelopackApp.Run,
+    /// waehrend Velopack das Buendel ersetzte) liess das Programm 30 Minuten ohne Inhalt laufen. Der Start steht darum in einem
+    /// try, dessen catch ins Fehlerprotokoll schreibt und ueber GodotEnde mit Rueckgabe 1 endet. Verhalten belegt die Update-Probe
+    /// (pakete_und_update.sh, Gegenprobe (d)).</summary>
+    [Fact]
+    public void LernStart_FehlerBeimStart_EndetUeberGodotEnde()
+    {
+        var code = File.ReadAllText(Path.Combine(Wurzel(), "src/Lernplattform.Godot/Lernen/LernStart.cs"));
+        var aufruf = code.IndexOf("LernProgramm.Starten();", StringComparison.Ordinal);
+        Assert.True(aufruf > 0, "LernProgramm.Starten fehlt in LernStart.cs");
+        Assert.Equal(-1, code.IndexOf("LernProgramm.Starten();", aufruf + 1, StringComparison.Ordinal));
+        var vorher = code[..aufruf];
+        Assert.EndsWith("try\n            {\n                ", vorher.Replace("\r\n", "\n"), StringComparison.Ordinal);
+        var c = code.IndexOf("catch (Exception fehler)", aufruf, StringComparison.Ordinal);
+        Assert.True(c > aufruf, "catch nach LernProgramm.Starten fehlt");
+        var block = code[c..code.IndexOf('}', c)];
+        Assert.Contains("Fehlerprotokoll.Schreiben(fehler);", block, StringComparison.Ordinal);
+        Assert.Contains("GodotEnde.Beenden(GetTree(), 1);", block, StringComparison.Ordinal);
+        Assert.Contains("return;", block, StringComparison.Ordinal);
+        var probe = File.ReadAllText(Path.Combine(Wurzel(), "werkzeuge/pakete/pakete_und_update.sh"));
+        Assert.Contains("LERNPLATTFORM_UPDATE_GEGENPROBE_STARTFEHLER=1", probe, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void LernProbe_FensterX_UeberGodotEnde()
     {

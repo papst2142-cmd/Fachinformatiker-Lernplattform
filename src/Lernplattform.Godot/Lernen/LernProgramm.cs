@@ -27,6 +27,13 @@ internal static class LernProgramm
         // Aufruf weg und zeigt so, dass die Probe einen kaputten Update-Weg rot meldet
         var ohneOrt = System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 }
             && System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_GEGENPROBE_OHNE_ORT") == "1";
+        // Gegenprobe (d) der Update-Probe (Mac-Fix A 1.68.1): nur im Ablauf ohne Oberflaeche der CI; ein Fehler genau an der Stelle von
+        // VelopackApp.Run muss das Programm beenden (LernStart), nie haengen lassen
+        if (System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 }
+            && System.Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_GEGENPROBE_STARTFEHLER") == "1")
+        {
+            throw new InvalidOperationException("Gegenprobe (d): Fehler beim Start an der Stelle von VelopackApp.Run");
+        }
         if (!OperatingSystem.IsAndroid() && !ohneOrt)
         {
             // Fund der Update-Probe alte App -> ein Programm (Meldung EE-32): ohne diesen Aufruf kennt Velopack im Godot-Programm

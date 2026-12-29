@@ -17,9 +17,24 @@ public static class LernTextGroesse
         {
             return soll;
         }
-        var laengstes = woerter.MaxBy(w => wortBreite(w, soll))!;
-        var g = soll;
-        while (g > untergrenze && wortBreite(laengstes, g) > breite)
+        var laengstes = woerter.Select(w => (Wort: w, Breite: wortBreite(w, soll))).MaxBy(x => x.Breite);
+        if (laengstes.Breite <= breite || soll <= untergrenze)
+        {
+            return soll;
+        }
+        // Mac-Fix A 1.68.1 (Antworten der Lernseite): Ergebnis wie das schrittweise Verkleinern (groesste Groesse, in der das Wort passt,
+        // nie unter untergrenze), aber vom Schaetzwert aus (Breite waechst etwa mit der Groesse): 2 bis 3 Messungen statt bis zu 14, jede
+        // neue Groesse kostet in Godot eine eigene Schrift (Messpunkt lernen_oeffnen)
+        var g = Math.Clamp((int)(soll * breite / laengstes.Breite), untergrenze, soll - 1);
+        if (wortBreite(laengstes.Wort, g) <= breite)
+        {
+            while (g + 1 < soll && wortBreite(laengstes.Wort, g + 1) <= breite)
+            {
+                g++;
+            }
+            return g;
+        }
+        while (g > untergrenze && wortBreite(laengstes.Wort, g) > breite)
         {
             g--;
         }

@@ -1,0 +1,104 @@
+name: eine_engine_mac_diagnose
+
+# Eine Engine, Weisung EE-W41 Punkt 2 / EE-W44 Punkt 3 (A 1.68.1): Ursache des Absturzes "Abort trap: 6" des EINEN Programms
+# beim ersten Start auf dem Intel-Mac belegen (GU-121). Nur Messung, nur von Hand (workflow_dispatch), nie im Tor; nichts
+# kommt ins Release-Buendel. Je Startart (Vulkan, Vulkan ohne Metal-Argumentpuffer, OpenGL) mehrere Starts, bei Absturz der
+# Stapel aus dem Absturzbericht des Systems. Ergebnisse im Job-Log (Zeilen START, BEFUND, FEHLER) und als Artefakt.
+# Push nur auf dem Mac-Zweig und nur bei Aenderung dieser Probe (workflow_dispatch braucht die Datei auf main).
+on:
+  push:
+    branches: ["claude/project-thread-j0yibo"]
+    paths: [".github/workflows/eine_engine_mac_diagnose.yml", "werkzeuge/godot/mac_grafik_diagnose.sh", "werkzeuge/godot/mac_programm.sh",
+      "werkzeuge/pakete/pakete_und_update.sh", "src/Lernplattform.Godot/Lernen/**"]
+  workflow_dispatch:
+    inputs:
+      starts:
+        description: "Starts je Startart (Streuung)"
+        default: "3"
+      rechner:
+        description: "Rechner"
+        type: choice
+        options: [macos-15-intel, macos-15]
+        default: macos-15-intel
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eine-engine-mac-diagnose-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  diagnose:
+    name: Mac-Grafik-Diagnose ${{ github.event.inputs.rechner || 'macos-15-intel' }}
+    runs-on: ${{ github.event.inputs.rechner || 'macos-15-intel' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot (Mac) zwischenspeichern
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot_lager/mac_*
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-${{ runner.arch }}-v1
+      - name: Export macOS
+        run: |
+          rid=osx-x64; [ "$(uname -m)" = arm64 ] && rid=osx-arm64
+          bash werkzeuge/ci/wachhund.sh still 5 bash werkzeuge/godot/export.sh $rid ausgabe/mac_diagnose/export
+      - name: Diagnose (Starts je Startart)
+        run: bash werkzeuge/godot/mac_grafik_diagnose.sh ausgabe/mac_diagnose/export/Spiel.app "$RUNNER_TEMP/mac_diagnose" "${{ github.event.inputs.starts || '3' }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mac-diagnose-${{ github.event.inputs.rechner || 'macos-15-intel' }}
+          path: ${{ runner.temp }}/mac_diagnose/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # Mac-Fix A 1.68.1 (EE-W41 Punkte 1 und 3): Vorprobe vor dem vollen Lauf, dieselben Schritte wie die Mac-Pakete in ci.yml
+  # (pakete_und_update.sh mit LERNPLATTFORM_EIN_PROGRAMM=1: alte App -> ein Programm -> ein Programm, dann baue_release.sh).
+  # Nur Vorprobe, nie Tor; das Merge-Tor bleibt der volle Lauf von ci.yml.
+  pakete:
+    name: Mac-Pakete Vorprobe ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: macos-15-intel, rid: osx-x64}, {os: macos-15, rid: osx-arm64}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Werkzeuge
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Pakete bauen und Update pruefen
+        env:
+          PYTHON: python
+          GITHUB_TOKEN: ${{ github.token }}
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: bash werkzeuge/ci/wachhund.sh 40 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
+      - name: Release-Dateien bauen (ohne Hochladen)
+        env:
+          PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          b=release/arbeit-${{ matrix.rid }}/pub/Lernplattform.app
+          test -x "$b/Contents/MacOS/Lernplattform" && test -f "$b/Contents/Resources/Lernplattform.pck"
+          test ! -e "$b/Contents/MacOS/Avalonia.Base.dll"
+          ls -la release/release-${{ matrix.rid }}/

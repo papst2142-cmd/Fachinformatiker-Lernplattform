@@ -861,17 +861,20 @@ jobs:
           key: godot-${{ env.GODOT_VERSION }}-mono-mac-${{ runner.arch }}-v1
       - name: Werkzeuge
         run: dotnet tool install -g vpk --version 1.2.161
-      - name: Release-Dateien bauen (ohne Hochladen)
+      - name: Release-Dateien bauen (ein Programm, ohne Hochladen)
         env:
           PYTHON: python
+          # Mac-Fix A 1.68.1 (EE-W41 Punkt 1, EE-W35 Punkt 2 "die CI baut nichts anderes als das Release"): auch am Mac das eine
+          # Programm wie release.yml und ci.yml (Godot-Buendel Lernplattform.app ohne Starter, mac_programm.sh)
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
           s=$SECONDS
           # Weisung L-77 (SL 592/597: Lauf 70 hing hier 54 Min stumm nach "ENDE"): nach 5 Minuten ohne Ausgabe Prozessbaum und
           # Faden-Stapel ins Protokoll, der Bau laeuft weiter bis zur Jobgrenze (keine Grenze geaendert)
           bash werkzeuge/ci/wachhund.sh still 5 bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
           echo "Bauteil ${{ matrix.rid }}: $((SECONDS - s)) s"; ls -la release/release-${{ matrix.rid }}/
-          python -I -c "import json,collections;d=json.load(open('release/release-${{ matrix.rid }}/lizenzen-${{ matrix.rid }}.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
-      - name: Paket installieren (Nur fuer mich), Godot-Teil aus der installierten App
+          python -I -c "import json,collections;d=json.load(open('release/release-${{ matrix.rid }}/lizenzen-${{ matrix.rid }}.json',encoding='utf-8'));print(collections.Counter(d['dateien'].values()).most_common(40))"
+      - name: Paket installieren (Nur fuer mich), das eine Programm aus der installierten App
         run: |
           set -euo pipefail
           app="$HOME/Applications/Fachinformatiker Lernplattform.app"
@@ -885,8 +888,15 @@ jobs:
           sleep 10; pkill -f "$app/Contents/MacOS/" || true; sleep 3
           test -d "$app"; echo "App: $app"
           codesign -dv "$app" 2>&1 | head -5 || true
-          codesign --verify --deep --strict "$app/Contents/MacOS/spiel/Spiel.app" && echo "Spiel.app im Paket: Signatur gueltig"
-          bash werkzeuge/godot/mac_probe.sh "$app/Contents/MacOS/spiel/Spiel.app" ausgabe/mac_paket kopflos
+          # Mac-Fix A 1.68.1: das installierte Buendel IST das Godot-Programm (kein spiel/Spiel.app, keine Avalonia-Datei mehr).
+          # Die Programmdatei selbst muss gueltig signiert sein (arm64 startet sonst nicht); das Siegel des ganzen Buendels
+          # aendert Velopack bei der Installation (UpdateMac, sq.version), wie schon bei der alten App: nur als Angabe
+          test -x "$app/Contents/MacOS/Lernplattform" && test -f "$app/Contents/Resources/Lernplattform.pck" || { echo "FEHLER: kein Godot-Buendel $app"; exit 1; }
+          test ! -e "$app/Contents/MacOS/spiel" || { echo "FEHLER: alter Ordner spiel/ im Buendel"; exit 1; }
+          ! find "$app" -iname "*avalonia*" | grep . || { echo "FEHLER: Avalonia-Datei im Buendel"; exit 1; }
+          codesign --verify --strict "$app/Contents/MacOS/Lernplattform" && echo "Programmdatei im Paket: Signatur gueltig"
+          echo "Angabe Siegel des Buendels: $(codesign --verify --deep --strict "$app" 2>&1 || true)"
+          bash werkzeuge/godot/mac_probe.sh "$app" ausgabe/mac_paket kopflos
       - uses: actions/upload-artifact@v7
         if: always()
         with:

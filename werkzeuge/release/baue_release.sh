@@ -55,18 +55,28 @@ desktop() {
   local ein_programm=0
   if [ "${LERNPLATTFORM_EIN_PROGRAMM:-0}" = 1 ]; then
     case "$rid" in
-      win-x64|linux-x64) ein_programm=1 ;;
-      *) echo "Release-Bau $rid: ein Programm gibt es noch nicht fuer den Mac (Spiel.app mit Starter offen), baue wie bisher" ;;
+      win-x64|linux-x64|osx-arm64|osx-x64) ein_programm=1 ;;
     esac
   fi
   if [ "$ein_programm" = 1 ]; then
     # Plan EE-28 Punkt 2 (Eine Engine, U6): das Programm ist der Starter ohne Fenster (Lernplattform.exe bzw. Lernplattform,
     # NativeAOT, src/Lernplattform.Starter) mit dem Godot-Export daneben (Spiel.exe/Spiel + data_Lernplattform.Godot_*), genau
     # der Aufbau der Velopack-Probe C (werkzeuge/godot/velopack_probe.sh). Keine Avalonia-App mehr im Paket.
+    # Mac-Fix A 1.68.1 (EE-W41/EE-W44): am Mac ohne Starter (GU-121), das Programm ist das Godot-Buendel Lernplattform.app
+    # (werkzeuge/godot/mac_programm.sh); vpk nimmt das fertige Buendel, Lizenzen liegen in dessen Resources.
     rm -rf "$pub"
-    dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$rid" -p:DebugType=none -p:StripSymbols=true -o "$pub"
-    case "$rid" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
-    test -f "$pub/$exe" || { echo "FEHLER: Starter $exe fehlt"; exit 1; }
+    case "$rid" in
+      osx-*)
+        mkdir -p "$pub"
+        bash "$WURZEL/werkzeuge/godot/mac_programm.sh" "$rid" "$pub" "$PAKET" "$icon"
+        test -x "$pub/$exe.app/Contents/MacOS/$exe" || { echo "FEHLER: Programm $exe fehlt im Buendel"; exit 1; }
+        ;;
+      *)
+        dotnet publish "$WURZEL/src/Lernplattform.Starter" -c Release -r "$rid" -p:DebugType=none -p:StripSymbols=true -o "$pub"
+        case "$rid" in win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub" ;; linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub" ;; esac
+        test -f "$pub/$exe" || { echo "FEHLER: Starter $exe fehlt"; exit 1; }
+        ;;
+    esac
   elif [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
     echo "Release-Bau $rid: Programm aus dem Pakete-Bau $(wert ANZEIGE) (L-67 M2, kein zweites dotnet publish)"
     rm -rf "$pub"; cp -a "$RELEASE_PUB_VON" "$pub"
@@ -87,18 +97,26 @@ desktop() {
     osx-arm64|osx-x64) bash "$WURZEL/werkzeuge/godot/export.sh" "$rid" "$pub/spiel" ;;
   esac
   # VE4: Lizenz und volle Lizenztexte liegen neben dem Programm (die Uebersicht ist im Programm eingebettet)
-  cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
+  # Mac-Fix A 1.68.1: im einen Programm am Mac liegen sie im Buendel (Contents/Resources), vpk packt nur das Buendel
+  local packdir="$pub" lizenzort="$pub"
+  case "$rid" in osx-*) [ "$ein_programm" = 0 ] || { packdir="$pub/$exe.app"; lizenzort="$packdir/Contents/Resources"; } ;; esac
+  cp "$WURZEL/LICENSE.txt" "$lizenzort/LICENSE.txt"
   local sammeln=desktop
   [ "$ein_programm" = 0 ] || sammeln=desktop-programm
   "${LIZENZEN[@]}" sammeln "$sammeln" "$rid" "$pub" "$ARBEIT/vorab.json"
-  "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"
+  "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$lizenzort/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"
+  if [ "$packdir" != "$pub" ]; then
+    # zwei Dateien dazu: Ad-hoc-Signatur des Buendels erneuern (sonst ist das Siegel gebrochen)
+    codesign --force --deep --sign - "$packdir" > /dev/null 2>&1
+    codesign --verify --deep --strict "$packdir" || { echo "FEHLER: Ad-hoc-Signatur von $packdir ungueltig"; exit 1; }
+  fi
   # Weisung P8-53: Notizen fuer das Update-Fenster (derselbe Abschnitt wie der Release-Text, Schnitt in release.py)
   "$PY" -I "$WURZEL/werkzeuge/release/release.py" notizen "$ARBEIT/notizen.md"
   # Phase 11 FW10 (Weisung P11-18): Kanal je Bauteil; Intel-Mac eigener Kanal osx-x64, sonst die
   # Vorgabe von vpk (win, linux, osx), damit die Namen der bisherigen Pakete gleich bleiben
   local kanal kanal_arg=()
   case "$rid" in win-*) kanal=win ;; linux-*) kanal=linux ;; osx-x64) kanal=osx-x64; kanal_arg=(-c osx-x64) ;; osx-*) kanal=osx ;; esac
-  vpk pack -u "$ID" -v "$PAKET" -p "$pub" -e "$exe" -i "$icon" --packTitle "Fachinformatiker Lernplattform" \
+  vpk pack -u "$ID" -v "$PAKET" -p "$packdir" -e "$exe" -i "$icon" --packTitle "Fachinformatiker Lernplattform" \
     --releaseNotes "$ARBEIT/notizen.md" ${kanal_arg[@]+"${kanal_arg[@]}"} -o "$feed"
   ls -la "$feed"
   # ohne Notizen im Feed kein Release (das Update-Fenster zeigte sonst "Keine Beschreibung vorhanden.")
