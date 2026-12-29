@@ -28,7 +28,7 @@ ende(){ for i in $(seq 40); do kill -0 $p 2>/dev/null || break; sleep 1; done; i
 start 1; b 1_start; xdotool key Return; sleep 8; b 2_werkstatt_a; sleep 10; b 2_werkstatt_b
 r=$(compare -metric RMSE -crop 520x380+480+70 /tmp/wh/w2_werkstatt_a.png /tmp/wh/w2_werkstatt_b.png null: 2>&1 | sed 's/.*(\(.*\)).*/\1/'); awk "BEGIN{exit !($r<0.06)}" && echo "GUT Mech steht 10 s ohne Eingabe, Unterschied $r" || echo "FEHLER Mech bewegt sich ohne Eingabe, Unterschied $r"
 k 1131 670; sleep 6; b 3_gegner; xdotool key Return; sleep 20; xdotool keydown w mousedown 1; sleep 8; b 4_kampf; xdotool keyup w mouseup 1; xdotool key Escape; sleep 8; b 5_pause
-for i in 1 2 3 4 5 6 7 8; do xdotool key Down; sleep 0.5; done; sleep 2; b 6_beenden; xdotool key Return; sleep 5; b 6a_halle; python3 /home/user/fachinformatiker-lernplattform/werkzeuge/godot/fenster_x.py altf4 $p || echo "FEHLER altf4 nicht gesendet"; ende
+for i in 1 2 3 4 5 6 7 8; do xdotool key Down; sleep 0.5; done; sleep 2; b 6_beenden; xdotool key Return; ende      # JR-37: "Spiel beenden" beendet das Programm selbst (kein grauer Endbildschirm mehr), darum hier kein Schliessen
 if [ -z "$KURZ" ]; then start 2; b 7_zweiter_start; xdotool key Return; sleep 6; xdotool key Escape; sleep 5; for i in 1 2 3 4 5 6 7; do xdotool key Down; sleep 0.5; done; b 8_pause; python3 /home/user/fachinformatiker-lernplattform/werkzeuge/godot/fenster_x.py altf4 $p || echo "FEHLER altf4 nicht gesendet"; ende; fi
 S
 timeout ${TO:-280} xvfb-run -a -s "-screen 0 1280x720x24 -noreset" bash /tmp/wh/s.sh | tee /tmp/wh/ablauf.txt; grep -q "^FEHLER" /tmp/wh/ablauf.txt && rot=1; [ "$(grep -c 'Ende mit Zahl 0' /tmp/wh/ablauf.txt)" = $([ -z "$KURZ" ] && echo 2 || echo 1) ] || rot=1
