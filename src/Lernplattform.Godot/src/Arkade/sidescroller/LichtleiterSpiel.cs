@@ -142,9 +142,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
                 GD.Print(_welt.EisErgebnis());
             }
             GetViewport().Msaa3D = _kantenVorher;
-            if (_kueste is not null)
+            if (_welt.GetParent() is null)
             {
-                // waehrend des Schlussbilds haengt die Meereswelt nicht im Baum: niemand sonst gibt sie frei, und Godot stuerzte beim Beenden ab
+                // waehrend des Schlussbilds und waehrend die anderen Meere vorbereitet werden haengt die Meereswelt nicht im Baum: niemand sonst gibt
+                // sie frei, und Godot stuerzte beim Beenden ab
                 _welt.Free();
             }
         }
@@ -162,7 +163,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         GD.Print($"START Schilder gemalt nach {Time.GetTicksMsec()} ms");
         Geraet.Gewechselt += SchilderZeigen;
         SchilderZeigen();
-        await WeltVorbereiten();
+        if (await WeltVorbereiten() && IsInsideTree())
+        {
+            await AndereMeereVorbereiten();
+        }
         if (!IsInsideTree())
         {
             return;
@@ -180,38 +184,99 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private const ulong SchnellesBild = 250;
 
     /// <summary>
+    /// Ein Bild ab dieser Dauer (ms) zeigt: der Treiber musste Programme bauen, sein Vorrat war leer. Gemessen auf Software-Grafik: mit leerem Vorrat
+    /// 4 bis 10 s je Stufe, mit vollem hoechstens 1,5 s; Windows ohne Grafikchip mit mitgebauten Programmen hoechstens 0,7 s.
+    /// </summary>
+    private const ulong LangesBild = 2000;
+
+    /// <summary>
     /// Weisung ARK-112: Beim allerersten Start muss der Grafiktreiber im ersten Bild mit der Welt die Programme aller Stoffe bauen. Vorher geschah das in
     /// EINEM Bild (Software-Grafik rund 26 s, das Fenster stand so lange hellblau und reagierte nicht). Jetzt: die Welt wird einmal aufgebaut, Godot bekommt
     /// alle Stoffe auf einmal zum Vorbereiten (Kamera sieht noch nichts), dann wird sie Teil fuer Teil hinter dem Startbild aufgedeckt. Jedes Bild baut nur
     /// die Programme seiner Teile, das Fenster bleibt dazwischen bedienbar und der Balken waechst. Ab dem zweiten Start liegen die Programme im Vorrat des
     /// Treibers, dann sind es wenige Bilder.
     /// </summary>
-    private async Task WeltVorbereiten()
+    private async Task<bool> WeltVorbereiten()
     {
         var t0 = Time.GetTicksMsec();
         _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
-        _welt.Zeigen(_regeln!, 0, 0, _ziel);
-        // erst alles im Baum, aber die Kamera sieht nichts: Godot gibt dann die Programme aller Stoffe auf einmal an seine Hilfsstraenge
-        var maske = _welt.Kamera.CullMask;
-        _welt.Kamera.CullMask = 0;
-        _welt.Visible = true;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        GD.Print($"START im Hintergrund: Surface {Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSurface)} Spez {Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSpecialization)} nach {Time.GetTicksMsec() - t0} ms");
+        var kalt = await Aufdecken(_welt, _regeln!, 0, Anteil);
         if (!IsInsideTree())
         {
-            return;
+            return false;
         }
-        var teile = _welt.GetChildren().OfType<Node3D>().Where(k => k.Visible).ToList();
+        // die Anzeige unter dem Startbild einmal zeichnen
+        _anzeige.Visible = true;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        _start?.Fortschritt(kalt ? Anteil : 1);
+        GD.Print($"START Welt vorbereitet in {Time.GetTicksMsec() - t0} ms, Vorrat {(kalt ? "leer" : "da")}");
+        return kalt;
+    }
+
+    /// <summary>Anteil des Balkens fuer die erste Welt; der Rest gehoert den anderen Meeren, wenn sie vorbereitet werden.</summary>
+    private const float Anteil = 0.3f;
+
+    /// <summary>
+    /// Fand der erste Abschnitt den Vorrat des Treibers leer (allererster Start, ein Bild ab <see cref="LangesBild"/>), stuende beim ersten Wechsel in ein anderes Meer wieder ein langes
+    /// Bild an (gemessen auf Software-Grafik: Nordmeer 5,5 s in einem Bild). Darum hier, noch hinter dem Startbild, je Landschaft, Fernsicht und
+    /// Tageszeit einen Abschnitt einmal aufbauen und zeichnen. Ab dem zweiten Start ist der Vorrat da, dann entfaellt dieser Schritt.
+    /// </summary>
+    private async Task AndereMeereVorbereiten()
+    {
+        var t0 = Time.GetTicksMsec();
+        var a = _regeln!.Abschnitt;
+        var vertreter = _missionen.Select(m => m.Abschnitt).GroupBy(x => (x.Kulisse.Landschaft, x.Kulisse.Ferne, x.Nacht))
+            .Where(g => g.Key != (a.Kulisse.Landschaft, a.Kulisse.Ferne, a.Nacht)).Select(g => g.First()).ToList();
+        var eigene = _welt;
+        // die eigene Welt geht kurz aus dem Baum: je Bild darf nur eine Kamera und eine Umgebung gelten (_ExitTree gibt sie frei, falls das Spiel jetzt endet)
+        RemoveChild(eigene);
+        for (var i = 0; i < vertreter.Count && IsInsideTree(); i++)
+        {
+            var probe = new Meereswelt(vertreter[i], Kontext.Grafik, _schilder) { Finger = Kontext.Touch, Helligkeit = _helligkeit };
+            AddChild(probe);
+            await Aufdecken(probe, new Regeln(vertreter[i], _werte, true), Anteil + ((1 - Anteil) * i / vertreter.Count), Anteil + ((1 - Anteil) * (i + 1) / vertreter.Count));
+            if (probe.IsInsideTree())
+            {
+                RemoveChild(probe);
+            }
+            probe.QueueFree();
+        }
+        if (IsInsideTree())
+        {
+            AddChild(eigene);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
+        _start?.Fortschritt(1);
+        GD.Print($"START andere Meere vorbereitet in {Time.GetTicksMsec() - t0} ms, {vertreter.Count} Welten");
+    }
+
+    /// <summary>
+    /// Baut eine Welt einmal auf und deckt sie Teil fuer Teil auf; Rueckgabe: ob ein Bild lang war (Programme fehlten im Vorrat des Treibers).
+    /// Ein schnelles Bild: beim naechsten doppelt so viele Teile auf einmal, ein langsames faengt wieder mit einem an.
+    /// </summary>
+    private async Task<bool> Aufdecken(Meereswelt welt, Regeln regeln, float von, float bis)
+    {
+        welt.Zeigen(regeln, 0, 0, _ziel);
+        // erst alles im Baum, aber die Kamera sieht nichts: Godot gibt dann die Programme aller Stoffe auf einmal an seine Hilfsstraenge
+        var maske = welt.Kamera.CullMask;
+        welt.Kamera.CullMask = 0;
+        welt.Visible = true;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!IsInsideTree())
+        {
+            return false;
+        }
+        var teile = welt.GetChildren().OfType<Node3D>().Where(k => k.Visible).ToList();
         foreach (var t in teile)
         {
             t.Visible = false;
         }
-        _welt.Kamera.CullMask = maske;
-        // ein schnelles Bild (Programme schon im Vorrat): beim naechsten doppelt so viele Teile auf einmal, ein langsames faengt wieder mit einem an
+        welt.Kamera.CullMask = maske;
+        var kalt = false;
         for (var (i, schub) = (0, 1); i < teile.Count;)
         {
-            var bis = Math.Min(teile.Count, i + schub);
-            for (var k = i; k < bis; k++)
+            var ende = Math.Min(teile.Count, i + schub);
+            for (var k = i; k < ende; k++)
             {
                 teile[k].Visible = true;
             }
@@ -219,19 +284,16 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (!IsInsideTree())
             {
-                return;
+                return kalt;
             }
             var dauer = Time.GetTicksMsec() - t1;
-            GD.Print($"START Teile {i + 1} bis {bis} von {teile.Count}: {dauer} ms");
-            i = bis;
+            GD.Print($"START {regeln.Abschnitt.Nummer}: Teile {i + 1} bis {ende} von {teile.Count}: {dauer} ms");
+            kalt |= dauer >= LangesBild;
+            i = ende;
             schub = dauer < SchnellesBild ? schub * 2 : 1;
-            _start?.Fortschritt((float)i / (teile.Count + 1));
+            _start?.Fortschritt(von + ((bis - von) * i / teile.Count));
         }
-        // die Anzeige unter dem Startbild einmal zeichnen
-        _anzeige.Visible = true;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        _start?.Fortschritt(1);
-        GD.Print($"START Welt vorbereitet in {Time.GetTicksMsec() - t0} ms, {teile.Count} Teile");
+        return kalt;
     }
 
     private void SchilderZeigen() => _welt.Schilder.Bebildern(_buch, Geraet.Jetzt);

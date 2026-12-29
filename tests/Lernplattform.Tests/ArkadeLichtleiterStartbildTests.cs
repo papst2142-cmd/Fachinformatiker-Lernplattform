@@ -38,9 +38,21 @@ public sealed class ArkadeLichtleiterStartbildTests
     public void Welt_WirdStueckweiseAufgedeckt()
     {
         var text = Spiel();
-        var vorbereiten = text[text.IndexOf("private async Task WeltVorbereiten()", StringComparison.Ordinal)..];
+        var vorbereiten = text[text.IndexOf("private async Task<bool> WeltVorbereiten()", StringComparison.Ordinal)..];
         Assert.Contains("teile[k].Visible = true", vorbereiten, StringComparison.Ordinal);
         Assert.Contains("FramePostDraw", vorbereiten, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AndereMeere_NurBeiLeeremVorrat_UndJeArtEinmal()
+    {
+        var text = Spiel();
+        Assert.Contains("if (await WeltVorbereiten() && IsInsideTree())", text, StringComparison.Ordinal);
+        var andere = text[text.IndexOf("private async Task AndereMeereVorbereiten()", StringComparison.Ordinal)..];
+        andere = andere[..andere.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("GroupBy(x => (x.Kulisse.Landschaft, x.Kulisse.Ferne, x.Nacht))", andere, StringComparison.Ordinal);
+        // die eigene Welt kommt zurueck in den Baum
+        Assert.Contains("AddChild(eigene)", andere, StringComparison.Ordinal);
     }
 
     [Fact]
