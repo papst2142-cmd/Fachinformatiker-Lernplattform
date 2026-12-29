@@ -25,7 +25,7 @@ Starten
    Das Programm ist nur ein Test und hat deshalb keine Signatur.
 4. Für einen stärkeren PC: "Hohe Grafik.bat" startet dasselbe Spiel mit der höheren Grafikstufe (echter Giftnebel, Leuchten).
    "Spiel starten.bat" nimmt die niedrige Stufe, die auch auf dem Tablet läuft.
-5. Zuerst steht "Die Drachen wird geladen" im Fenster. Der allererste Start dauert etwas länger, weil die Grafikkarte sich einrichtet.
+5. Zuerst zeigt das Fenster, dass "Die Drachen" geladen wird. Der allererste Start dauert etwas länger, weil die Grafikkarte sich einrichtet.
 
 Steuerung
                            Maus und Tastatur                 Controller
