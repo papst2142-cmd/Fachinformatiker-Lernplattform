@@ -1,0 +1,77 @@
+name: arkade_tonausfall
+
+# Weisung ARK-111: Nicos Tonausfall (ARK-102) auf einem echten Windows nachstellen, alter Stand (Testprogramm 8 = 119d35d) gegen neuen (kleiner Lauf).
+on:
+  push:
+    branches: ["claude/project-thread-d0ehi6"]
+    paths: ["werkzeuge/arkade/windows_probe/tonausfall.ps1", ".github/workflows/arkade_tonausfall.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    name: "arkade (bauen: ${{ matrix.name }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: &faelle
+      fail-fast: false
+      matrix:
+        include:
+          - { name: alt-laternenwacht, stand: 119d35dd494d776710706bd402994f70d568fa41, kennung: arkade_laternenwacht }
+          - { name: alt-neustart, stand: 119d35dd494d776710706bd402994f70d568fa41, kennung: arkade_neustart }
+          - { name: neu-laternenwacht, stand: "", kennung: arkade_laternenwacht }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.stand }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: bash werkzeuge/godot/holen.sh
+      - run: bash werkzeuge/arkade/arkade.sh windows "${{ matrix.kennung }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: /tmp/arkade/${{ matrix.kennung }}/windows/${{ matrix.kennung }}/
+          retention-days: 3
+
+  ton:
+    name: "arkade (Windows, Tonausfall: ${{ matrix.name }})"
+    needs: bauen
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy: *faelle
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.name }}
+          path: testprogramm
+      - name: Tongeraet einrichten (der Rechner hat keines)
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+          $z = "$env:RUNNER_TEMP\kabel"
+          Invoke-WebRequest -UseBasicParsing https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile "$z.zip"
+          Expand-Archive "$z.zip" $z
+          $c = (Get-AuthenticodeSignature "$z\vbaudio_cable64_win7.cat").SignerCertificate
+          $s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPublisher', 'LocalMachine'
+          $s.Open('ReadWrite'); $s.Add($c); $s.Close()
+          Start-Service Audiosrv
+          Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
+          Start-Sleep 5
+      - name: Tonausfall nachstellen
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/tonausfall.ps1 -Ordner testprogramm
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: protokoll-${{ matrix.name }}
+          path: testprogramm/ton_*.log
+          retention-days: 14

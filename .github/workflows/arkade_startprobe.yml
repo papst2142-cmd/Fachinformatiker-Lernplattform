@@ -4,7 +4,7 @@ name: arkade_startprobe
 # Dazu das fertige Testprogramm selbst: starten, Ton, nach wenigen Sekunden schliessen, endet es von selbst (spielprobe.ps1).
 on:
   push:
-    branches: ["claude/project-thread-kg0u76"]
+    branches: ["claude/project-thread-d0ehi6"]
     paths: ["werkzeuge/arkade/windows/alle/**", "werkzeuge/arkade/windows/arkade_laternenwacht/**", "arkade/wirt/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
 
 env:
