@@ -168,7 +168,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var soll = an ? SubViewport.UpdateMode.WhenVisible : SubViewport.UpdateMode.Disabled;
         if (_fenster.RenderTargetUpdateMode != soll) { _fenster.RenderTargetUpdateMode = soll; }
         // Figuren und Halle nie im selben Bild (Aufrufe)
-        soll = an ? SubViewport.UpdateMode.Disabled : SubViewport.UpdateMode.Always;
+        soll = an && !Hat("--wacht-startaufrufe-alt") ? SubViewport.UpdateMode.Disabled : SubViewport.UpdateMode.Always;
         foreach (var v in _vorschau) { if (!_ohneHalle && v.Bild.RenderTargetUpdateMode != soll) { v.Bild.RenderTargetUpdateMode = soll; } }
     }
 
@@ -569,6 +569,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_welt is null) { return; }
         FingerZeigen();
         HalleZeichnen();
+        StartaufrufeMessen();
         var zeit = MathF.Min((float)delta, 0.1f);
         _ton.Stimmung(WachtKlang.Stimmung(_welt));
         // die beiden Figuren der Wahl stehen wie im Spiel, leicht zur Seite gedreht
