@@ -50,7 +50,7 @@ internal static partial class Formen
         Dazu(st, new CylinderMesh { TopRadius = 0.09f, BottomRadius = 0.09f, Height = 0.04f, RadialSegments = 8, Rings = 1 }, Leucht(new("ffb040")), Lage(new(-0.6f, 1.42f, 0.5f), new(0, 0, 90)), Vector2.Zero);
         Dazu(st, new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.025f, Height = 0.45f, RadialSegments = 5, Rings = 1 }, Nacht, Lage(new(0.3f, 2.25f, -0.15f), new(0, 0, -20)), Vector2.Zero);
         Dazu(st, new SphereMesh { Radius = 0.04f, Height = 0.08f, RadialSegments = 6, Rings = 3 }, Leucht(new("ff3a20")), Lage(new(0.38f, 2.46f, -0.15f)), Vector2.Zero);
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ internal static partial class Formen
         var platte = Lage(new(-0.9f, -0.12f, 0));
         Dazu(st, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.05f, RadialSegments = 6, Rings = 1 }, new Color("3d86d6") with { A = 0.55f }, platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
         Dazu(st, new TorusMesh { InnerRadius = 0.58f, OuterRadius = 0.7f, Rings = 6, RingSegments = 4 }, Leucht(new("33c8ff")), platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Wie weit sich der Laeufer im Sprung nach vorn neigt (frueher 0,18: dann ragte die Kanone aus dem Umriss, ARK-55 Fund 4).</summary>
@@ -128,7 +128,7 @@ internal static partial class Formen
         }
         Dazu(st, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.03f, Height = 0.6f, RadialSegments = 5, Rings = 1 }, Nacht, L(new(0.15f, 0.6f, 0)));
         Dazu(st, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Leucht(new("ff3a20")), L(new(0.15f, 0.92f, 0)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ internal static partial class Formen
         Viereck(P(1, 0, -1), P(1, 0, 1), P(1, 1, 1), P(1, 1, -1), new(1, 0), new(1, 0), new(1, 1), new(1, 1));
         // Lichtfleck auf der Flaeche: UV.y = 2 macht ihn heller
         Viereck(P(0, 1, -1), P(1, 1, -1), P(1, 1, 1), P(0, 1, 1), new(0, 2), new(1, 2), new(1, 2), new(0, 2));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Rohr der Bewaesserung als fahrende Bahn (Art <c>rohr</c>): dickes blaues Rohr mit dunklen Flanschen, oben begehbar (Oberkante = 0).</summary>
@@ -169,7 +169,7 @@ internal static partial class Formen
         {
             Dazu(st, new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.55f, Height = 0.18f, RadialSegments = 12, Rings = 1 }, new Color("1d2436"), new(quer, new(x, -0.42f, 0)));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     private static void StabDazu(SurfaceTool st, Vector3 a, Vector3 b, float dick, Color farbe, Vector2 uv)

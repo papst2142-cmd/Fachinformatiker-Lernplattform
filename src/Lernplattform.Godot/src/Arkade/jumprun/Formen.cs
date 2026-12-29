@@ -26,7 +26,7 @@ internal static partial class Formen
         Dazu(st, new CylinderMesh { TopRadius = 0.008f, BottomRadius = 0.008f, Height = 0.12f, RadialSegments = 5, Rings = 1 }, Dunkel, new(Basis.Identity, new(0, 0.28f, 0)));
         Dazu(st, new SphereMesh { Radius = 0.026f, Height = 0.052f, RadialSegments = 8, Rings = 4 }, Leucht(Gelb), new(Basis.Identity, new(0, 0.35f, 0)));
         Dazu(st, new CylinderMesh { TopRadius = 0.06f, BottomRadius = 0.005f, Height = 0.2f, RadialSegments = 12, Rings = 1 }, Leucht(Tuerkis.Darkened(0.35f)), new(Basis.Identity, new(0, -0.33f, 0)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ internal static partial class Formen
                 Kasten(st, Leucht(new("bff7f1")), new(-0.47f + (laengen[i] / 2), 0.14f - (i * 0.12f), (d / 2) + 0.012f), new(laengen[i], 0.045f, 0.01f));
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Vier leuchtende Leisten vorn auf der Kante, bei runden Ecken nur die geraden Stuecke.</summary>
@@ -101,7 +101,7 @@ internal static partial class Formen
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.14f, Height = 0.36f, RadialSegments = 10, Rings = 1 }, Leucht(Gelb), Transform3D.Identity);
         Dazu(st, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 0.5f, RadialSegments = 8, Rings = 1 }, Weiss, Transform3D.Identity);
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Tor zwischen zwei Haelften eines Balkens, Ursprung unten in der Mitte; orange Lampen = Sicherungen halten es zu, sonst (Schott) ohne.</summary>
@@ -115,7 +115,7 @@ internal static partial class Formen
             Kasten(st, new("465a86"), new(0, y, 0.82f), new(breit * 0.86f, hoch * 0.2f, 0.06f));
             Kasten(st, gesperrt ? Leucht(Orange) : new Color("d8dfec"), new(0, y, 0.86f), new(breit * 0.7f, 0.16f, 0.04f));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Morsches Mauerwerk aus versetzten Bloecken, dazwischen schimmert es gelb durch. Ursprung unten in der Mitte.</summary>
@@ -134,7 +134,7 @@ internal static partial class Formen
                 Kasten(st, new Color("8a7f76").Darkened(0.35f * w), new(((s + 0.5f) * b) - (breit / 2), (z + 0.5f) * h, 0), new(b * (0.95f - (0.12f * w)), h * (0.8f + (0.13f * w)), tief * (1 + (0.12f * w))));
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Sicherung eines Tors, Ursprung in der Mitte: orange unter Strom, tuerkis ausgeschaltet.</summary>
@@ -151,7 +151,7 @@ internal static partial class Formen
         // Arm zum Balken dahinter
         Kasten(st, Dunkel, new(0.3f, 0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
         Kasten(st, Dunkel, new(0.3f, -0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Stempel einer Presse, Ursprung = Mitte der Unterkante; gelb und dunkel gestreift.</summary>
@@ -165,7 +165,7 @@ internal static partial class Formen
             Kasten(st, i % 2 == 0 ? new Color("e0a818") : Dunkel, new(((i + 0.5f) * breit / streifen) - (breit / 2), 0.2f, 1.31f), new(breit / streifen, 0.36f, 0.04f));
         }
         Kasten(st, new("9aa3b5"), new(0, (hoch + 0.9f) / 2, 0), new(breit * 0.42f, hoch - 0.9f, 0.9f));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Bewegliche Platte, Ursprung = Mitte der Oberkante.</summary>
@@ -179,7 +179,7 @@ internal static partial class Formen
             Dazu(st, new CylinderMesh { TopRadius = 0.34f, BottomRadius = 0.18f, Height = 0.3f, RadialSegments = 12, Rings = 1 }, Dunkel, new(Basis.Identity, new(s * breit * 0.3f, -0.44f, 0)));
             Dazu(st, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.05f, Height = 0.2f, RadialSegments = 12, Rings = 1 }, Leucht(Tuerkis), new(Basis.Identity, new(s * breit * 0.3f, -0.65f, 0)));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Container am Kran, Ursprung = Mitte der Oberkante; zwei Seile reichen weit nach oben aus dem Bild.</summary>
@@ -203,7 +203,7 @@ internal static partial class Formen
             Kasten(st, new("5e4416"), new(s * (breit - 0.2f) / 2, -hoch / 2, 0), new(0.2f, hoch, tief + 0.16f));
             Kasten(st, Dunkel, new(s * breit * 0.4f, 12, -0.95f), new(0.07f, 24, 0.07f));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Schalter auf dem Ruecken des Riesenkrabblers, Ursprung unten: orange, solange er noch Treffer braucht.</summary>
@@ -212,7 +212,7 @@ internal static partial class Formen
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.5f, Height = 0.16f, RadialSegments = 16, Rings = 1 }, Dunkel, new(Basis.Identity, new(0, 0.08f, 0)));
         Dazu(st, new CylinderMesh { TopRadius = 0.3f, BottomRadius = 0.34f, Height = 0.26f, RadialSegments = 16, Rings = 1 }, Leucht(Orange), new(Basis.Identity, new(0, 0.24f, 0)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Klappe oben auf dem Riesenauge: Deckel aus Blech mit gluehendem Rand, Ursprung wie beim Schalter.</summary>
@@ -226,7 +226,7 @@ internal static partial class Formen
             var w = (i * Mathf.Pi / 2) + 0.6f;
             Kasten(st, Dunkel, new(0.5f * MathF.Cos(w), 0.24f, 0.5f * MathF.Sin(w)), new(0.13f, 0.12f, 0.13f));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Kanzel des Wachkolosses, Ursprung = Mitte der Oberkante, vorn = +Z: gepanzerte Kabine mit gluehendem Sehschlitz und Kanone.</summary>
@@ -256,7 +256,7 @@ internal static partial class Formen
             // Auspuff
             Dazu(st, new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.13f, Height = 0.9f, RadialSegments = 10, Rings = 1 }, Dunkel, new(Basis.Identity, new(s * 0.8f, -0.25f, -1.3f)));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Ein Glied eines Beins oder Arms, einen Meter lang entlang y, Ursprung in der Mitte; wird auf seine Laenge gestreckt.</summary>
@@ -265,7 +265,7 @@ internal static partial class Formen
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.2f, Height = 1, RadialSegments = 10, Rings = 1, CapTop = false, CapBottom = false }, new("4a4552"), Transform3D.Identity);
         Kasten(st, new("8f8894"), new(0, 0.05f, 0.12f), new(0.26f, 0.62f, 0.3f));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Kugelgelenk mit leuchtendem Ring.</summary>
@@ -274,7 +274,7 @@ internal static partial class Formen
         var st = Neu();
         Dazu(st, new SphereMesh { Radius = 0.34f, Height = 0.68f, RadialSegments = 14, Rings = 7 }, new("9a93a2"), Transform3D.Identity);
         Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.72f, RadialSegments = 12, Rings = 1 }, Leucht(Orange.Darkened(0.2f)), new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), Vector3.Zero));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Fuß des Wachkolosses, Ursprung = Mitte der Sohle.</summary>
@@ -283,7 +283,7 @@ internal static partial class Formen
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = 0.34f, BottomRadius = 0.62f, Height = 0.34f, RadialSegments = 8, Rings = 1 }, new("5b5560"), new(Basis.Identity, new(0, 0.17f, 0)));
         Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.1f, RadialSegments = 8, Rings = 1 }, Gelb, new(Basis.Identity, new(0, 0.05f, 0)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Der Ring von NULL aus vierzehn Bloecken, Ursprung in der Mitte, vorn = +Z; an drei Stellen sitzen Fassungen fuer die Sicherungen.</summary>
@@ -316,7 +316,7 @@ internal static partial class Formen
                 Dazu(st, new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.1f, Height = (b - a).Length() + 0.08f, RadialSegments = 7, Rings = 1, CapTop = false, CapBottom = false }, new("17141e"), new(new Basis(x, y, x.Cross(y)), (a + b) / 2));
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Das Auge von NULL, Blick nach +Z: ein leuchtender Strich im Ring; nach dem Neustart tuerkis statt rot.</summary>
@@ -329,7 +329,7 @@ internal static partial class Formen
         Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.3f, RadialSegments = 24, Rings = 1 }, new("08070c"), new(vor, new(0, 0, 0.86f)));
         Dazu(st, new CapsuleMesh { Radius = 0.15f, Height = 0.84f, RadialSegments = 12, Rings = 3 }, Leucht(licht), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 1.01f)));
         Dazu(st, new CapsuleMesh { Radius = 0.06f, Height = 0.6f, RadialSegments = 8, Rings = 2 }, Leucht(Colors.White), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 1.06f)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Greifhand von NULL, Ursprung = Mitte der Unterkante; oben eine flache Platte, auf der man stehen kann.</summary>
@@ -349,7 +349,7 @@ internal static partial class Formen
             var x = y.Cross(Vector3.Back).Normalized();
             Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.02f, Height = (a - b).Length(), RadialSegments = 6, Rings = 1 }, new("3a3442"), new(new Basis(x, y, x.Cross(y)), (a + b) / 2));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Sicherung von NULL mit Halter zum Ring dahinter: offen, mit Griff zum Herausziehen oder unter einer Haube, die ein Stampfer zerbricht.</summary>
@@ -363,7 +363,7 @@ internal static partial class Formen
         {
             // leere Fassung
             Dazu(st, new CylinderMesh { TopRadius = 0.33f, BottomRadius = 0.33f, Height = 0.06f, RadialSegments = 16, Rings = 1 }, Leucht(Tuerkis), new(vor, new(0, 0, -0.03f)));
-            return st.Commit();
+            return ArkadeFesthalten.Halten(st.Commit());
         }
         Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.62f, RadialSegments = 14, Rings = 1 }, Leucht(Gelb), new(Basis.Identity, new(0, 0, 0.12f)));
         foreach (var s in new[] { -1, 1 })
@@ -385,7 +385,7 @@ internal static partial class Formen
                 Kasten(st, Dunkel, new(0.58f * MathF.Cos(w), 0.02f, 0.1f + (0.58f * MathF.Sin(w))), new(0.08f, 0.8f, 0.08f));
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Ein Truemmerstueck (Farbe je Stueck).</summary>
@@ -393,7 +393,7 @@ internal static partial class Formen
     {
         var st = Neu();
         Kasten(st, Colors.White, Vector3.Zero, new(0.26f, 0.2f, 0.24f));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Pings Schild: Kuppel aus Dreiecken nach +Z, Eckenfarbe = Lage im Dreieck (fuer die Kanten).</summary>
@@ -430,7 +430,7 @@ internal static partial class Formen
                 }
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     private static SurfaceTool Neu()

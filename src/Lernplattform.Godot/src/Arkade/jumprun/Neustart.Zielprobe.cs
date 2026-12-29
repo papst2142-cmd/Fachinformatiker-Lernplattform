@@ -65,7 +65,7 @@ public sealed partial class Neustart
             fehler += gut ? 0 : 1;
             GD.Print($"ZIEL {(gut ? "gut" : "FEHLER")}: {_zielprobe}, {was}");
         }
-        static void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = w });
+        static void Achse(JoyAxis a, float w) => ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = w });
         var finger = _zielprobe == "finger";
         var unten = new HashSet<bool>();
 
@@ -83,14 +83,14 @@ public sealed partial class Neustart
             if (v == Vector2.Zero)
             {
                 unten.Remove(rechts);
-                Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = false, Position = mitte });
+                ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = false, Position = mitte });
                 return;
             }
             if (unten.Add(rechts))
             {
-                Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = true, Position = mitte });
+                ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = true, Position = mitte });
             }
-            Input.ParseInputEvent(new InputEventScreenDrag { Index = nr, Position = mitte + (new Vector2(v.X, -v.Y) * r), Relative = new(1, 1) });
+            ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = nr, Position = mitte + (new Vector2(v.X, -v.Y) * r), Relative = new(1, 1) });
         }
         void Schiessen(bool an)
         {
@@ -111,8 +111,8 @@ public sealed partial class Neustart
         // ein echter Stick meldet sich zuerst aus der Ruhe, ein Finger tippt irgendwo hin
         if (finger)
         {
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
         }
         else
         {
@@ -205,7 +205,7 @@ public sealed partial class Neustart
         }
         else
         {
-            Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = JoyButton.LeftShoulder, Pressed = true });
+            ArkadeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = JoyButton.LeftShoulder, Pressed = true });
         }
         var hoch = 0f;
         var vorSprung = _abgefeuert;
@@ -214,7 +214,7 @@ public sealed partial class Neustart
             await Bilder(1);
             hoch = Math.Max(hoch, _lauf.Y);
         }
-        Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = JoyButton.LeftShoulder, Pressed = false });
+        ArkadeFesthalten.Senden(new InputEventJoypadButton { Device = 0, ButtonIndex = JoyButton.LeftShoulder, Pressed = false });
         Pruefen($"zugleich: laeuft {lief:0.0} m nach links, schaut und zielt nach rechts oben ({winkel:0} Grad), springt {hoch:0.0} m und schießt dabei ({_abgefeuert - vorSprung})",
             lief > 1 && blick == 1 && Math.Abs(winkel - 60) < 1 && hoch > 0.8f && _abgefeuert > vorSprung);
         Schiessen(false);
@@ -246,8 +246,8 @@ public sealed partial class Neustart
         else if (Kontext.Touch)
         {
             Pruefen("Controller am Tablet: Bildschirmknoepfe sind weg, Schießen wird gehalten", Geraet.Jetzt == ArkadeGeraet.Art.Controller && Halten && _anzeige.NurPause);
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
             await Bilder(3);
             Pruefen("Controller am Tablet: ein Finger bringt Sticks und Knoepfe zurueck", !_anzeige.NurPause && !Halten);
             // der Stick meldet seinen Ausschlag nur einmal; das Umschalten vom Finger zum Controller darf ihn nicht loslassen

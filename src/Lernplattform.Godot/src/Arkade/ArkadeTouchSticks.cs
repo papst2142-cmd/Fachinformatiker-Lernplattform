@@ -211,11 +211,11 @@ public sealed partial class ArkadeTouchSticks : Control
                 }
             }
         }
-        var bild = ImageTexture.CreateFromImage(Image.CreateFromData(weit, hoch, false, Image.Format.Rgba8, daten));
+        var bild = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(Image.CreateFromData(weit, hoch, false, Image.Format.Rgba8, daten))));
         for (var nr = 0; nr < teile.Length; nr++)
         {
             var halb = (teile[nr].Breit / 2) + 1;
-            var stil = new StyleBoxTexture { Texture = bild, RegionRect = new((nr % 2 * kachel) + (kachel / 2f) - halb, (nr / 2 * kachel) + (kachel / 2f) - halb, 2 * halb, 2 * halb) };
+            var stil = ArkadeFesthalten.Halten(new StyleBoxTexture { Texture = bild, RegionRect = new((nr % 2 * kachel) + (kachel / 2f) - halb, (nr / 2 * kachel) + (kachel / 2f) - halb, 2 * halb, 2 * halb) });
             stil.SetExpandMarginAll(1);
             _bilder[teile[nr].Name] = stil;
         }

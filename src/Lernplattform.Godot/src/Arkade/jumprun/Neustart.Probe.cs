@@ -134,7 +134,7 @@ public sealed partial class Neustart
         if (a.Contains("--controller"))
         {
             // Bilder mit den Schildern fuer den Controller
-            Callable.From(() => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
+            Callable.From(() => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
         }
         if (a.Contains("--muendungsprobe"))
         {
@@ -322,7 +322,7 @@ public sealed partial class Neustart
             if (_gedrueckt.GetValueOrDefault(k) != an)
             {
                 _gedrueckt[k] = an;
-                Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+                ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
             }
         }
         Taste(Key.D, g.X > 0);
@@ -335,7 +335,7 @@ public sealed partial class Neustart
         if (Halten ? _linkeMaustaste != g.Schiessen && _lauf.WaffeNr >= 0 : _linkeMaustaste || (_lauf.WaffeNr >= 0 && !_dauerfeuer))
         {
             _linkeMaustaste = !_linkeMaustaste;
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = _linkeMaustaste, Position = ort, GlobalPosition = ort });
+            ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = _linkeMaustaste, Position = ort, GlobalPosition = ort });
         }
         Input.FlushBufferedEvents();
         var seite = g.X != 0 ? Math.Sign(g.X) : _lauf.Blick;
@@ -636,10 +636,10 @@ public sealed partial class Neustart
         void Laufstick(bool an)
         {
             var (mitte, r) = _anzeige.StickOrt(false);
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 0, Pressed = an, Position = mitte });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 0, Pressed = an, Position = mitte });
             if (an)
             {
-                Input.ParseInputEvent(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(r, 0), Relative = new(r, 0) });
+                ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(r, 0), Relative = new(r, 0) });
             }
         }
         async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen, Action<bool> handeln, Action<bool> wechseln)
@@ -722,15 +722,15 @@ public sealed partial class Neustart
             Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Level ohne Stampfen, Aktion stampft noch nicht"), stampft == soll);
             await Warten(0.6);
         }
-        void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
-        void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
-        void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
-        void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
+        void Taste(Key k, bool an) => ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+        void Achse(JoyAxis a, float w) => ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = a, AxisValue = w });
+        void Knopf(JoyButton b, bool an) => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
+        void Finger(int nr, string aktion, bool an) => ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
         // braucht ein Fenster: der Zeiger wird wirklich bewegt (WarpMouse), die Knoepfe kommen als Ereignisse
         async Task Mausprobe()
         {
             var groesse = GetViewport().GetVisibleRect().Size;
-            void Maus(MouseButton b, bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = an, Position = GetViewport().GetMousePosition(), GlobalPosition = GetViewport().GetMousePosition() });
+            void Maus(MouseButton b, bool an) => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = b, Pressed = an, Position = GetViewport().GetMousePosition(), GlobalPosition = GetViewport().GetMousePosition() });
             async Task<float> Zielen(float x, float y)
             {
                 Input.WarpMouse(new(groesse.X * x, groesse.Y * y));
@@ -822,7 +822,7 @@ public sealed partial class Neustart
         {
             for (var i = 0; i < zahl; i++)
             {
-                Input.ParseInputEvent(new InputEventMouseMotion { Relative = new(1, 0), Position = GetViewport().GetMousePosition() + Vector2.Right });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Relative = new(1, 0), Position = GetViewport().GetMousePosition() + Vector2.Right });
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
@@ -843,8 +843,8 @@ public sealed partial class Neustart
         if (Kontext.Touch)
         {
             // der Controller war zuletzt dran: die erste Beruehrung bringt Sticks und Knoepfe
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
-            Input.ParseInputEvent(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
             await Warten(0.2);
             await Weg("Finger", Laufstick, an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
                 an => Finger(3, _level.Rutschen ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));

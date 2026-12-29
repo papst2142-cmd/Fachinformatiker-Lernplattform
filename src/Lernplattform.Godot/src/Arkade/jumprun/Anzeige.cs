@@ -270,7 +270,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _mausAuf = b;
         var mitte = b.GetGlobalRect().GetCenter();
         GetViewport().WarpMouse(mitte);
-        Input.ParseInputEvent(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
+        ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
     }
 
     /// <summary>Levelauswahl: Knoepfe, deren Schrift breiter ist als der Knopf (sie waere dort abgeschnitten).</summary>
@@ -312,7 +312,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private PanelContainer Tafelrahmen()
     {
         var p = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var s = new StyleBoxFlat { BgColor = Tafelgrund, BorderColor = Tuerkis };
+        var s = ArkadeFesthalten.Halten(new StyleBoxFlat { BgColor = Tafelgrund, BorderColor = Tuerkis });
         s.SetBorderWidthAll(2);
         s.SetCornerRadiusAll(12);
         s.SetContentMarginAll(TafelRand);
@@ -326,7 +326,7 @@ internal sealed partial class Anzeige : CanvasLayer
         var b = new Button();
         foreach (var (name, farbe, rand) in new[] { ("normal", "1a2846", "3a4d78"), ("hover", "24375f", "2fd6c8"), ("pressed", "0f6f68", "2fd6c8"), ("focus", "00000000", "ffb300"), ("disabled", "0c1322", "22304f") })
         {
-            var s = new StyleBoxFlat { BgColor = new(farbe), BorderColor = new(rand) };
+            var s = ArkadeFesthalten.Halten(new StyleBoxFlat { BgColor = new(farbe), BorderColor = new(rand) });
             s.SetBorderWidthAll(name == "focus" ? 4 : 2);
             s.SetCornerRadiusAll(8);
             s.SetContentMarginAll(10);
@@ -922,7 +922,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _rollRest -= (int)_rollRest;
     }
 
-    private static void Ausloesen(string aktion) => Input.ParseInputEvent(new InputEventAction { Action = aktion, Pressed = true });
+    private static void Ausloesen(string aktion) => ArkadeFesthalten.Senden(new InputEventAction { Action = aktion, Pressed = true });
 
     /// <summary>Laesst Bildschirmknoepfe und Sticks los (Tafel offen, Spiel zu Ende).</summary>
     public void AllesLos()

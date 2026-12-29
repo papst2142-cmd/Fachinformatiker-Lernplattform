@@ -30,9 +30,9 @@ public sealed partial class Neustart
             fehler += gut ? 0 : 1;
             GD.Print($"GEISTER {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.00}, y {_lauf.Y:0.00})");
         }
-        static void Achse(JoyAxis a, float wert) => Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = wert });
-        static void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
-        static void Maus(bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Device = 0 });
+        static void Achse(JoyAxis a, float wert) => ArkadeFesthalten.Senden(new InputEventJoypadMotion { Device = 0, Axis = a, AxisValue = wert });
+        static void Taste(Key k, bool an) => ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+        static void Maus(bool an) => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Device = 0 });
 
         await Warten(1);
         _einstellung = _einstellung with { Halten = true };

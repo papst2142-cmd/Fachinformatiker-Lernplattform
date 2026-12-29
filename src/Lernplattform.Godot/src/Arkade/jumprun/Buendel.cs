@@ -115,7 +115,7 @@ internal static class Buendel
             gleich.Netz.SurfaceSetMaterial(0, teile[0].Stoff);
             return Fertig[kennung] = gleich;
         }
-        var stoff = new ShaderMaterial { Shader = shader };
+        var stoff = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = shader });
         var schichten = teile.Select(_ => new[] { -1, -1, -1 }).ToList();
         foreach (var (i, name) in new[] { (0, "farbe"), (1, "normale"), (2, "orm") })
         {
@@ -124,7 +124,7 @@ internal static class Buendel
             {
                 continue;
             }
-            var reihe = new Texture2DArray();
+            var reihe = ArkadeFesthalten.Halten(new Texture2DArray());
             // Bilderliste bis nach dem Aufruf festhalten: Godots Anbindung tut es nicht (siehe NetzFelder)
             Godot.Collections.Array<Image> lagen = [.. bilder.Select(b => b.GetImage())];
             var fehler = reihe.CreateFromImages(lagen);

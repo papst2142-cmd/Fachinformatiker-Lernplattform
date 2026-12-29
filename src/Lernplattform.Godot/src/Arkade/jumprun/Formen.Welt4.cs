@@ -35,7 +35,7 @@ internal static partial class Formen
             Dazu(st, new CylinderMesh { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.2f, RadialSegments = 14, Rings = 1 }, Dunkel, new(Flach, new(x * breit, -0.55f, 1.05f)));
             Dazu(st, new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.14f, Height = 0.06f, RadialSegments = 10, Rings = 1 }, new("aab6d2"), new(Flach, new(x * breit, -0.55f, 1.18f)));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Hoehe eines Pakets.</summary>
@@ -53,7 +53,7 @@ internal static partial class Formen
             Kasten(st, licht, new(s * (h - 0.05f), -PaketHoch / 2, 1.12f), new(0.09f, PaketHoch, 0.06f));
             Rund(st, new(s * (h - 0.1f), -0.12f, 1.13f), new(0, -PaketHoch * 0.58f, 1.13f), 0.045f, 0.045f, licht, 6);
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Block aus einer Eins (fest, orange) oder Null (durchsichtig, blau), 2,2 m breit, Ursprung = Mitte der Oberkante. Fuer den Shader <c>glas</c> steht im Alpha der Null die Deckkraft.</summary>
@@ -86,7 +86,7 @@ internal static partial class Formen
         {
             Dazu(st, new TorusMesh { InnerRadius = 0.24f, OuterRadius = 0.34f, Rings = 20, RingSegments = 4 }, rand, new(Basis.FromScale(new(0.68f, 1, 0.3f)) * Flach, new(0, -d / 2, 1.1f)));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     public const float MeteoritHalb = 0.8f;
@@ -132,7 +132,7 @@ internal static partial class Formen
                 }
             }
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Tor, das zwei Bodenschalter zugleich braucht: Gussstahl mit einem blauen und einem roten Licht (Figur und Kopie).</summary>
@@ -151,7 +151,7 @@ internal static partial class Formen
         }
         Kasten(st, Leucht(new("38d8f0")), new(0, hoch * 0.8f, 1.32f), new(breit * 0.6f, 0.6f, 0.06f));
         Kasten(st, Leucht(new("ff4070")), new(0, hoch * 0.66f, 1.32f), new(breit * 0.6f, 0.6f, 0.06f));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Hand des großen Greifarms, Ursprung = Mitte der Unterkante (Fingerspitzen), oben eine flache Platte wie bei der Hand von NULL. Das Auge ist ein eigenes Netz.</summary>
@@ -170,7 +170,7 @@ internal static partial class Formen
             Dazu(st, new SphereMesh { Radius = 0.25f, Height = 0.5f, RadialSegments = 12, Rings = 6 }, Gelb, new(Basis.Identity, b));
             Rund(st, c, b, 0.04f, 0.2f, new("aab6d2"));
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 
     /// <summary>Auge in der Hand des Greifarms, Blick nach +Z.</summary>
@@ -180,6 +180,6 @@ internal static partial class Formen
         Dazu(st, new CylinderMesh { TopRadius = 0.44f, BottomRadius = 0.5f, Height = 0.24f, RadialSegments = 20, Rings = 1 }, Dunkel, new(Flach, new(0, 0, 0.6f)));
         Dazu(st, new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 16, Rings = 8 }, Leucht(new("ff3a24")), new(Basis.Identity, new(0, 0, 0.62f)));
         Dazu(st, new SphereMesh { Radius = 0.1f, Height = 0.2f, RadialSegments = 10, Rings = 5 }, Leucht(new("ffe0c0")), new(Basis.Identity, new(0, 0.04f, 0.88f)));
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
     }
 }

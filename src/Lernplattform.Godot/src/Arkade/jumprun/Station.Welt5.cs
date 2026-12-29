@@ -266,7 +266,7 @@ internal sealed partial class Station
         Kasten(Glimmen, c, new(mitte - 0.5f, y + 0.12f, -1.7f), new(mitte + 0.5f, y + 0.15f, 1.6f));
         var farbe = Shader("feuer");
         farbe.SetShaderParameter("farbe", c);
-        var n = new MeshInstance3D { Name = "Feuer", Mesh = new QuadMesh { Size = new(1.1f, h) }, MaterialOverride = farbe, Position = new(mitte, y + (h / 2), 0.3f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var n = new MeshInstance3D { Name = "Feuer", Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = new(1.1f, h) }), MaterialOverride = farbe, Position = new(mitte, y + (h / 2), 0.3f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(n);
         return n;
     }

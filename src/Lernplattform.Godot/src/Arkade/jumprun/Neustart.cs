@@ -339,7 +339,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 // bis dahin steht dieselbe Tafel mit dunklem Bildschirm da
                 var bild = schild.GetNode<MeshInstance3D>("Bild");
                 var dunkel = (MeshInstance3D)bild.Duplicate();
-                dunkel.MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new("08101f") };
+                dunkel.MaterialOverride = ArkadeFesthalten.Halten(new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new("08101f") });
                 schild.AddChild(dunkel);
                 _schilder.Add((s, bild, dunkel));
             }
@@ -413,7 +413,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _ping.AddChild(new MeshInstance3D { Name = "Schild", Mesh = Formen.Schild(), MaterialOverride = _schild, Position = new(0, 0, -0.12f) });
 
         Welt4Bauen(grafik);
-        _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new(2, 2) }, InstanceCount = 256 };
+        _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = new(2, 2) }), InstanceCount = 256 };
         _welt.AddChild(new Stapelbild { Multimesh = _schein, MaterialOverride = _station.Shader("schein"), CustomAabb = Ueberall });
         _brocken = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Formen.Brocken(), InstanceCount = 48, VisibleInstanceCount = 0 };
         _welt.AddChild(new Stapelbild { Multimesh = _brocken, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });

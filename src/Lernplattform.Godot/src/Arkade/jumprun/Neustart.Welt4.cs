@@ -45,7 +45,7 @@ public sealed partial class Neustart
             using Variant dach = daecher.Concat(Enumerable.Repeat(Vector3.Zero, 24 - daecher.Length)).ToArray();
             farbe.SetShaderParameter("dach", dach);
             farbe.SetShaderParameter("daecher", daecher.Length);
-            var n = new MeshInstance3D { Name = "Sturm", Mesh = new QuadMesh { Size = Vector2.One }, MaterialOverride = farbe, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            var n = new MeshInstance3D { Name = "Sturm", Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), MaterialOverride = farbe, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             _welt.AddChild(n);
             _stuerme.Add((s, n, farbe));
         }

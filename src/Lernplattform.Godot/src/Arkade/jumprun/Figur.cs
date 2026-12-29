@@ -51,7 +51,7 @@ internal sealed partial class Figur : Node3D
         if (koerper is null)
         {
             // Platzhalter, falls die App keine Figur liefert
-            AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.3f, Height = Lauf.Groesse }, Position = new(0, Lauf.Groesse / 2, 0) });
+            AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Halten(new CapsuleMesh { Radius = 0.3f, Height = Lauf.Groesse }), Position = new(0, Lauf.Groesse / 2, 0) });
             return;
         }
         AddChild(koerper);
@@ -64,7 +64,7 @@ internal sealed partial class Figur : Node3D
         {
             // der Import laesst die Endung „_Loop“ je nach Einstellung stehen oder weg
             var kurz = name.Replace("_Loop", "", StringComparison.Ordinal);
-            neu.AddAnimation(kurz, Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle"));
+            neu.AddAnimation(kurz, ArkadeFesthalten.Halten(Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle")));
         }
         quelle.Free();
         AddChild(_spieler);

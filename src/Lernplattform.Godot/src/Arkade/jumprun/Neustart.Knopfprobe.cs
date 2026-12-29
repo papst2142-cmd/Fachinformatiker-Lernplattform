@@ -66,14 +66,14 @@ public sealed partial class Neustart
         KnopfStand Jetzt() => new(_anzeige.Offen, _kennung, !ReferenceEquals(_lauf, alterLauf), _begonnen, _lauf.Geschafft, _einstellung.Ruhig, Halten, _anzeige.ReiterOffen, _anzeige.SeiteOffen, _verlassen);
 
         // ---------- Eingaben ----------
-        static void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
-        static void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
+        static void Taste(Key k, bool an) => ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+        static void Knopf(JoyButton b, bool an) => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
         static void Achse(JoyAxis a, float w)
         {
             // eine echte Hand schiebt den Stick durch die Mitte: erst damit gilt die Achse als lebendig (ArkadeEingabe.AchseGesehen)
             foreach (var wert in w == 0 ? new[] { 0f } : [0.1f * w, w])
             {
-                Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = wert });
+                ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = a, AxisValue = wert });
             }
         }
         void Zeiger(Vector2 ort)
@@ -82,11 +82,11 @@ public sealed partial class Neustart
             // zwei Schritte: erst der zweite ist fuer das Spiel eine Bewegung der Hand (ArkadeGeraet.MausWeg)
             foreach (var weg in new[] { new Vector2(-4, 0), Vector2.Zero })
             {
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = ort + weg, GlobalPosition = ort + weg, Relative = new(4, 0) });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = ort + weg, GlobalPosition = ort + weg, Relative = new(4, 0) });
             }
         }
-        static void Klick(Vector2 ort, bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = ort, GlobalPosition = ort, ButtonMask = an ? MouseButtonMask.Left : 0 });
-        static void Finger(Vector2 ort, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = 0, Pressed = an, Position = ort });
+        static void Klick(Vector2 ort, bool an) => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = ort, GlobalPosition = ort, ButtonMask = an ? MouseButtonMask.Left : 0 });
+        static void Finger(Vector2 ort, bool an) => ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 0, Pressed = an, Position = ort });
         async Task Druck(Action<bool> was)
         {
             was(true);
@@ -521,7 +521,7 @@ public sealed partial class Neustart
                                 Zeiger(mitte);
                                 foreach (var an in new[] { true, false })
                                 {
-                                    Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = runter ? MouseButton.WheelDown : MouseButton.WheelUp, Pressed = an, Position = mitte, GlobalPosition = mitte, Factor = 1 });
+                                    ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = runter ? MouseButton.WheelDown : MouseButton.WheelUp, Pressed = an, Position = mitte, GlobalPosition = mitte, Factor = 1 });
                                 }
                                 await Bilder(2);
                                 continue;
@@ -531,7 +531,7 @@ public sealed partial class Neustart
                             for (var i = 1; i <= 12; i++)
                             {
                                 await Bilder(1);
-                                Input.ParseInputEvent(new InputEventScreenDrag { Index = 0, Position = von + new Vector2(0, weit * i), Relative = new(0, weit), Velocity = new(0, weit * 60) });
+                                ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = 0, Position = von + new Vector2(0, weit * i), Relative = new(0, weit), Velocity = new(0, weit * 60) });
                             }
                             await Bilder(1);
                             Finger(von + new Vector2(0, weit * 12), false);
@@ -575,7 +575,7 @@ public sealed partial class Neustart
                         Finger(mitte, an);
                         if (an)
                         {
-                            Input.ParseInputEvent(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(0, r), Relative = new(0, r) });
+                            ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(0, r), Relative = new(0, r) });
                         }
                     }));
                 }

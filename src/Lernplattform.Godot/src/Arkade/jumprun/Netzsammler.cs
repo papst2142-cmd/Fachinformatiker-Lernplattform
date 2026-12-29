@@ -87,6 +87,6 @@ internal sealed class Netzsammler
         a.Eintragen(Mesh.ArrayType.Index, _ecken.ToArray());
         var m = new ArrayMesh();
         NetzFelder.Flaeche(m, Mesh.PrimitiveType.Triangles, a);
-        return m;
+        return ArkadeFesthalten.Halten(m);
     }
 }

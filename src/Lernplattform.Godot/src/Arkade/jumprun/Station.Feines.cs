@@ -94,7 +94,7 @@ internal sealed partial class Station
         {
             return;
         }
-        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = kegel.Count };
+        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), InstanceCount = kegel.Count };
         for (var i = 0; i < kegel.Count; i++)
         {
             m.SetInstanceTransform(i, kegel[i]);
@@ -109,6 +109,6 @@ internal sealed partial class Station
     private static ImageTexture Rauschen()
     {
         const int Kante = 64;
-        return ImageTexture.CreateFromImage(Image.CreateFromData(Kante, Kante, false, Image.Format.L8, [.. Enumerable.Range(0, Kante * Kante).Select(i => (byte)(255 * Wuerfel(i % Kante, i / Kante * 1.37f)))]));
+        return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(Image.CreateFromData(Kante, Kante, false, Image.Format.L8, [.. Enumerable.Range(0, Kante * Kante).Select(i => (byte)(255 * Wuerfel(i % Kante, i / Kante * 1.37f)))]))));
     }
 }

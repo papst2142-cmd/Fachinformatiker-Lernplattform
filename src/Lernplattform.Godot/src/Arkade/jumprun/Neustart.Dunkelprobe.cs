@@ -37,7 +37,7 @@ public sealed partial class Neustart
         };
         var festes = new ShaderMaterial { Shader = maske };
         // Pflanzenkarten sind nur dort, wo ihr Bild nicht durchsichtig ist
-        var karten = new ShaderMaterial { Shader = new() { Code = maske.Code.Replace("varying", "uniform sampler2D farbe : filter_linear_mipmap;\nvarying", StringComparison.Ordinal).Replace("fragment() {", "fragment() { if (texture(farbe, UV).a < 0.35) discard;", StringComparison.Ordinal) } };
+        var karten = new ShaderMaterial { Shader = ArkadeFesthalten.Halten(new Shader { Code = maske.Code.Replace("varying", "uniform sampler2D farbe : filter_linear_mipmap;\nvarying", StringComparison.Ordinal).Replace("fragment() {", "fragment() { if (texture(farbe, UV).a < 0.35) discard;", StringComparison.Ordinal) }) };
         karten.SetShaderParameter("farbe", Vorrat.Laden<Texture2D>(_ordner + "/grafik/kulisse/pflanzen_farbe.png"));
         var rot = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new(1, 0, 0) };
         foreach (var k in kennungen)

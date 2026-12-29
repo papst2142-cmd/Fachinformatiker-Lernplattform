@@ -44,7 +44,7 @@ internal sealed partial class Station : Node3D
         _grafik = grafik;
         _weltall = Shader("weltall");
         _weltall.SetShaderParameter("bild", Vorrat.Laden<Texture2D>($"{grafik}/weltall.webp"));
-        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45), Visible = !level.Orte.Any(o => Gedanken(o.Art)) });
+        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = new(160, 80), Material = _weltall }), Position = new(0, 0, -45), Visible = !level.Orte.Any(o => Gedanken(o.Art)) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
         (_boeden, _bewuchs) = (level.Boeden, level.Bewuchs);
@@ -252,7 +252,7 @@ internal sealed partial class Station : Node3D
         _weltall.SetShaderParameter("weg", kamera.X * 0.12f);
     }
 
-    public ShaderMaterial Shader(string name) => new() { Shader = Vorrat.Laden<Shader>($"{_grafik}/{name}.gdshader") };
+    public ShaderMaterial Shader(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = Vorrat.Laden<Shader>($"{_grafik}/{name}.gdshader") });
 
     /// <summary>Ein beweglicher Gegenstand (eigener Knoten).</summary>
     public Node3D Einzeln(string datei, float x, float y, float z, float grad, float skala = 1)
@@ -401,7 +401,7 @@ internal sealed partial class Station : Node3D
         Godot.Collections.Array<Image> bilder = [.. _vorlagen.Select(m => welche(m).GetImage())];
         var fehler = a.CreateFromImages(bilder);
         GC.KeepAlive(bilder);
-        return fehler == Error.Ok ? a : throw new InvalidOperationException("Texturen der Station passen nicht zusammen: " + fehler);
+        return fehler == Error.Ok ? ArkadeFesthalten.Halten(a) : throw new InvalidOperationException("Texturen der Station passen nicht zusammen: " + fehler);
     }
 
     private Netzsammler Stelle(float x)

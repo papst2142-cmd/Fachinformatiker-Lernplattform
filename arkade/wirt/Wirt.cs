@@ -142,7 +142,7 @@ public partial class Wirt : Control
         {
             for (var y = 10f; y < gross.Y; y += 20)
             {
-                GetViewport().PushInput(new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) }, true);
+                ArkadeFesthalten.Senden(GetViewport(), new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) });
                 alle++;
                 if (GetViewport().GuiGetHoveredControl() is { } c && (c == this || c == _schirm || _schirm.IsAncestorOf(c)))
                 {
@@ -172,13 +172,13 @@ public partial class Wirt : Control
             var mitte = b.GetGlobalRect().GetCenter();
             Action<bool> was = womit switch
             {
-                "Maus" => an => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = mitte, GlobalPosition = mitte, ButtonMask = an ? MouseButtonMask.Left : 0 }),
-                "Finger" => an => Input.ParseInputEvent(new InputEventScreenTouch { Pressed = an, Position = mitte }),
-                "Enter" => an => Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = an }),
-                "Leertaste" => an => Input.ParseInputEvent(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = an }),
-                _ => an => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = an }),
+                "Maus" => an => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = mitte, GlobalPosition = mitte, ButtonMask = an ? MouseButtonMask.Left : 0 }),
+                "Finger" => an => ArkadeFesthalten.Senden(new InputEventScreenTouch { Pressed = an, Position = mitte }),
+                "Enter" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = an }),
+                "Leertaste" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = an }),
+                _ => an => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = an }),
             };
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
+            ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
             await Warten(0.1);
             was(true);
             await Warten(0.1);
