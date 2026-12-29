@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Knopfprobe von „Lichtleiter“ (ARK-95): jeder Knopf jeder Tafel in jedem Auswahlzustand, mit Maus, Tasten und Controller am PC und mit Finger und
-# Controller am Tablet; am Ende geht es mit jedem Geraet wirklich zurueck zur Halle. Danach die Gegenprobe: ein Knopf, der nur in einem Zustand tot ist,
+# Controller am Tablet; am Ende geht es mit jedem Geraet wirklich zurueck zur Halle, und das Programm muss davon von selbst mit 0 enden. Danach die Gegenprobe: ein Knopf, der nur in einem Zustand tot ist,
 # muss mit jedem Geraet genau einen Fehler geben. Aufruf: knopfprobe.sh <Ordner mit programm/ und paket/> [Ordner fuer die Protokolle].
 # Braucht xvfb-run. Rueckgabe 0 = alles gruen.
 set -euo pipefail
@@ -16,9 +16,9 @@ lauf() { # Name, Groesse, Geraet, weitere Angaben
   if grep -qE "Unhandled|Exception|SCRIPT ERROR" "$aus/$name.log"; then ende=9; zeile="$zeile, AUSNAHME im Protokoll"; fi
   grep -q "^WIRT Beendet" "$aus/$name.log" || { ende=8; zeile="$zeile, NICHT zurueck in der Halle"; }
   if [[ $name == gegenprobe* ]]; then
-    if [ $ende = 1 ] && grep -q ", 1 Fehler," <<< "$zeile"; then echo "gruen $name: der tote Knopf faellt auf"; else echo "ROT $name: $zeile"; fi
+    if [ $ende = 0 ] && grep -q "^KNOPFPROBE ROT .*, 1 Fehler," <<< "$zeile"; then echo "gruen $name: der tote Knopf faellt auf"; else echo "ROT $name (Ende $ende): $zeile"; fi
   else
-    if [ $ende = 0 ]; then echo "gruen $name: ${zeile#KNOPFPROBE gruen }"; else echo "ROT $name (Ende $ende): $zeile"; grep "^KNOPFPROBE FEHLER" "$aus/$name.log" | head -40 || true; fi
+    if [ $ende = 0 ] && [[ $zeile == "KNOPFPROBE gruen "* ]]; then echo "gruen $name: ${zeile#KNOPFPROBE gruen }"; else echo "ROT $name (Ende $ende): $zeile"; grep "^KNOPFPROBE FEHLER" "$aus/$name.log" | head -40 || true; fi
   fi
 }
 export -f lauf

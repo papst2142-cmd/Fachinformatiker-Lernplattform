@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -95,10 +95,11 @@ public partial class Wirt : Control
             Touch = Hat("--touch") || (OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable()),
             Ton = Hat("--stumm") ? 0 : 1,
             Musik = Hat("--stumm") ? 0 : 1,
-            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
+            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeKontext.Grundstellung,
             Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag"),
             Protokoll = Protokoll,
         };
+        Protokoll($"WIRT Grafik {kontext.Grafik}, Darsteller {RenderingServer.GetCurrentRenderingMethod()}");
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
             s.ErfolgErreicht += e => GD.Print("WIRT Erfolg " + e);
@@ -127,6 +128,11 @@ public partial class Wirt : Control
         {
             _endprobe = true;
             Endprobe();
+        }
+        else if (Wert("--beendenprobe") is { } beenden && !_endprobe)
+        {
+            _endprobe = true;
+            Beendenprobe(beenden, Wert("--womit") ?? "Maus");
         }
     }
 
@@ -157,6 +163,52 @@ public partial class Wirt : Control
 
     private bool _endprobe;
 
+    private async Task Warten(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+
+    private Button? Suchen(string text) => GetTree().Root.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == text && b.IsVisibleInTree());
+
+    /// <summary>Einen Knopf mit echten Ereignissen durch Godots Eingabe druecken.</summary>
+    private async Task Druecken(string womit, Button b)
+    {
+        var mitte = b.GetGlobalRect().GetCenter();
+        Action<bool> was = womit switch
+        {
+            "Maus" => an => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = mitte, GlobalPosition = mitte, ButtonMask = an ? MouseButtonMask.Left : 0 }),
+            "Finger" => an => ArkadeFesthalten.Senden(new InputEventScreenTouch { Pressed = an, Position = mitte }),
+            "Enter" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = an }),
+            "Leertaste" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = an }),
+            _ => an => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = an }),
+        };
+        ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
+        await Warten(0.1);
+        was(true);
+        await Warten(0.1);
+        was(false);
+        await Warten(0.8);
+    }
+
+    /// <summary>
+    /// Chat 29.12.: der Beenden-Knopf des Spiels beendet das Testprogramm. Drueckt den Knopf mit diesem Text; endet das Programm danach nicht von selbst, kommt
+    /// nach 20 s die Zeile FEHLER. <c>--beenden-alt</c> = Gegenprobe (bisheriger Endbildschirm). Danach muss der Rueckgabewert 0 sein.
+    /// </summary>
+    private async void Beendenprobe(string text, string womit)
+    {
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        await Warten(2);
+        if (Suchen(text) is not { } knopf)
+        {
+            GD.Print($"BEENDENPROBE FEHLER: kein Knopf „{text}“ zu sehen");
+            ArkadeEnde.Beenden(GetTree());
+            return;
+        }
+        knopf.GrabFocus();
+        GD.Print($"BEENDENPROBE drueckt „{text}“ mit {womit}");
+        await Druecken(womit, knopf);
+        await Warten(20);
+        GD.Print("BEENDENPROBE FEHLER: das Programm laeuft nach 20 s noch");
+        ArkadeEnde.Beenden(GetTree());
+    }
+
     /// <summary>
     /// Weisung ARK-95: „Zurück zur Halle“ am Titel und danach „Noch einmal spielen“ auf dem Endbildschirm, mit Maus, Tastatur, Controller und Finger. Jedes Mal
     /// muss das Spiel wirklich enden und wirklich neu anfangen. Die Knoepfe bekommen echte Ereignisse durch Godots Eingabe.
@@ -165,26 +217,6 @@ public partial class Wirt : Control
     {
         ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
         var falsch = 0;
-        async Task Warten(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
-        Button? Suchen(string text) => GetTree().Root.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == text && b.IsVisibleInTree());
-        async Task Druecken(string womit, Button b)
-        {
-            var mitte = b.GetGlobalRect().GetCenter();
-            Action<bool> was = womit switch
-            {
-                "Maus" => an => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = an, Position = mitte, GlobalPosition = mitte, ButtonMask = an ? MouseButtonMask.Left : 0 }),
-                "Finger" => an => ArkadeFesthalten.Senden(new InputEventScreenTouch { Pressed = an, Position = mitte }),
-                "Enter" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = an }),
-                "Leertaste" => an => ArkadeFesthalten.Senden(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = an }),
-                _ => an => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = an }),
-            };
-            ArkadeFesthalten.Senden(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
-            await Warten(0.1);
-            was(true);
-            await Warten(0.1);
-            was(false);
-            await Warten(0.8);
-        }
         foreach (var womit in new[] { "Maus", "Enter", "Leertaste", "Controller A", "Finger" })
         {
             await Warten(1);
@@ -282,6 +314,13 @@ public partial class Wirt : Control
     private void Fertig(ArkadeSpiel spiel, int punkte)
     {
         GD.Print("WIRT Beendet " + punkte);
+        // In der App geht es hier zurueck in die Arkadehalle. Im Testprogramm gibt es sie nicht, also endet das Programm, auf demselben Weg wie beim
+        // Schliessen des Fensters (AEB-30a). Den Endbildschirm mit „Noch einmal spielen“ braucht nur die Endprobe (startet dasselbe Spiel mehrmals neu).
+        if (!Hat("--endprobe") && !Hat("--beenden-alt"))
+        {
+            ArkadeEnde.Beenden(GetTree());
+            return;
+        }
         spiel.QueueFree();
         Zeigen($"Spiel beendet. Punkte: {punkte}", true);
     }

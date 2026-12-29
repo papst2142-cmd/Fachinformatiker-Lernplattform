@@ -106,14 +106,14 @@ public partial class LichtleiterSpiel
             GD.Print("KNOPFPROBE FEHLER " + f);
         }
         GD.Print($"KNOPFPROBE {(gut ? "gruen" : "ROT")} {_knopfGeraet}: {zustaende.Count} Zustaende, {_knopfGut} Knopfdruecke richtig, {_knopfFehler.Count} Fehler, {_knopfSchritte} Schritte des Rahmens");
-        // jetzt wirklich zurueck zur Halle: der Wirt meldet dann „Beendet“, das prueft knopfprobe.sh
+        // jetzt wirklich zurueck zur Halle: der Wirt meldet dann „Beendet“ und beendet das Programm mit 0, das prueft knopfprobe.sh. Laeuft es nach 20 s noch, endet es mit 1
         RenderingServer.RenderLoopEnabled = true;
         Leeren();
         StartTafel();
         await Bilder(4);
         _knopfHalle = true;
         var baum = GetTree();
-        baum.CreateTimer(2).Timeout += () => GodotEnde.Beenden(baum, gut ? 0 : 1);
+        baum.CreateTimer(20).Timeout += () => GodotEnde.Beenden(baum, 1);
         await Betaetigen(_anzeige.KnopfKnoten().Last());
     }
 

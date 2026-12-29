@@ -18,6 +18,8 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
    `ArkadeTouchSticks` legt links und rechts einen Stick auf den Bildschirm (Godots `VirtualJoystick`), die dieselben Aktionen auslösen
    wie die Sticks des Controllers; `ZiehenLoestAus` = Aufgabe, die gedrückt ist, solange der rechte gezogen wird (Schießen).
    `ArkadeTouchKnoepfe` legt runde Knöpfe dazu. Beide sind nur beim Bedienen mit dem Finger zu sehen; in Pause und Tafeln `An = false`.
+   Godot macht aus dem ersten Finger zusätzlich eine linke Maustaste: diese am Tablet nicht belegen, sonst schießt schon der linke Daumen
+   (`MausSchiesst` nur ohne Touch), oder `Input.EmulateMouseFromTouch` ausschalten, solange die Sticks zu sehen sind.
    Einhängen: Sticks nach `Einrichten`, dann Knöpfe, dann Tafeln. Vorbild: `jumprun/Anzeige.cs`.
 4. Meldungen „invalid UID … using text path instead“ beim Laden aus dem Paket sind ohne Folge (Godot nimmt den Pfad).
 
@@ -32,6 +34,6 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
 `Kontext.Figur` liefert im Wirt den Mann aus der Stadt (`--kleidung alltag|ranger|peasant|anzug|hemd|jacke`). Seine Teile kommen aus
 `src/Lernplattform.Godot/figuren/`, bleiben unverändert und gehören nie in ein Spiel-Paket; Bewegungen bringt jedes Spiel selbst mit.
 
-Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch`, `--stumm`, `--kleidung <name>`,
-`--app <version>`, `--nur-pruefen`. Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.
+Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch` (ohne Angabe niedrig, wie in der App), `--stumm`, `--kleidung <name>`,
+`--app <version>`, `--nur-pruefen`, `--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger]`. Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.
 Protokoll: `WIRT Paket …`, `WIRT Erfolg …`, `WIRT Beendet …`.
