@@ -47,6 +47,9 @@ public sealed partial class Neustart
 
     /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
+
+    /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei nach rechts laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
+    private bool _schwenkLaufen;
     private float _bildSpaet;
 
     /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
@@ -89,6 +92,7 @@ public sealed partial class Neustart
         _frau = a.Contains("--frau");
         _tiefeAlt = a.Contains("--tiefe-alt");
         _schwenk = a.Contains("--schwenk");
+        _schwenkLaufen = a.Contains("--schwenk-laufen");
         _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
@@ -400,7 +404,7 @@ public sealed partial class Neustart
         {
             // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
             var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
-            return e with { X = 0, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
+            return e with { X = _schwenkLaufen ? 1 : 0, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
