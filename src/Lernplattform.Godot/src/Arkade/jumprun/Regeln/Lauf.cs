@@ -472,9 +472,7 @@ public sealed partial class Lauf
         _ziel = WaffeNr >= 0 && !e.Hoch ? e.Ziel : null;
         if (_ziel is { } z)
         {
-            // fast senkrecht ueber oder unter der Figur bleibt die Seite, sonst zappelt sie hin und her; der Schuss geht trotzdem genau dorthin
-            // (Nico 27.12.2026, ARK-86: auch gerade nach oben; frueher war bei 75 Grad Schluss)
-            Blick = Math.Abs(MathF.Cos(z)) < 0.1f ? Blick : Math.Sign(MathF.Cos(z));
+            Blick = BlickBei(z);
         }
 
         _kante = AmBoden ? Werte.KantenZeit : _kante - Dt;
@@ -1060,66 +1058,70 @@ public sealed partial class Lauf
             if (!g.Aus && dx > 0.5f && dx < beste && Math.Abs(dy) < dx * 0.85f)
             {
                 beste = dx;
-                gerade = MathF.Atan2(dy, dx * Blick);
+                gerade = RichtungZu(g.X, (g.Unten + g.Oben) / 2);
             }
         }
         return gerade;
     }
 
-    /// <summary>In dieser Hoehe haelt die Figur jede Waffe; um diesen Punkt dreht sich der Lauf beim Zielen.</summary>
+    /// <summary>In dieser Hoehe haelt die Figur jede Waffe, wenn sie geradeaus zielt.</summary>
     public const float Anschlag = 1.32f;
 
     /// <summary>
-    /// ARK-119/120: so weit (Meter) senkt die Frau die Waffe beim steilen Zielen. Sie ist kleiner als der Mann; mit der Waffe in derselben Hoehe laege ihr
-    /// linker Unterarm beim Zielen nach oben vor dem Gesicht.
+    /// Haltung der Figur beim Zielen (ARK-134): um die Schulter dreht sich der Lauf, und sie wandert, wenn sich der Oberkoerper zurueck- oder vorlehnt.
+    /// Ohne Angabe (Pruefungen der Regeln ohne Figur) dreht sich der Lauf fest um die Koerpermitte in Hoehe <see cref="Anschlag"/>.
     /// </summary>
-    public const float SenkungFrau = 0.34f;
+    public Zielhaltung? Haltung { get; set; }
 
     /// <summary>
-    /// ARK-133 F2: der Mann senkt nach derselben Regel, nur so weit wie noetig. Gemessen (Armprobe 4-1 mit Anzug, Maschinengewehr, 90 Grad): 0 und
-    /// 0,05 bis 0,24 m: 24 bis 30 mm Abstand linker Unterarm zum Kopf; 0,26 m: 33,7 mm in allen 20 Lagen (beide Welten, beide Waffen, stehen, laufen,
-    /// springen, beide Blickrichtungen).
+    /// Blick der Figur, wenn sie in diese Richtung (Bogenmaß, 0 = rechts) zielt: fast senkrecht ueber oder unter der Figur bleibt die Seite, sonst zappelt
+    /// sie hin und her; der Schuss geht trotzdem genau dorthin (Nico 27.12.2026, ARK-86: auch gerade nach oben; frueher war bei 75 Grad Schluss).
     /// </summary>
-    public const float SenkungMann = 0.26f;
+    private int BlickBei(float winkel) => Math.Abs(MathF.Cos(winkel)) < SeiteBleibt ? Blick : Math.Sign(MathF.Cos(winkel));
 
-    /// <summary>Ab dieser Hoehe der Zielrichtung (Grad, vom Koerper aus) beginnt das Senken, bei <see cref="SenkenVoll"/> ist es ganz da.</summary>
-    public const float SenkenAb = 45, SenkenVoll = 85;
-
-    /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen (<see cref="SenkungFrau"/> oder <see cref="SenkungMann"/>).</summary>
-    public float Senkung { get; set; }
-
-    /// <summary>
-    /// Um so viel liegt der Drehpunkt der Waffe tiefer als <see cref="Anschlag"/>, bei dieser Hoehe der Zielrichtung im Bogenmaß vom Koerper aus
-    /// (0 = geradeaus, nach oben positiv): sanft von <see cref="SenkenAb"/> bis <see cref="SenkenVoll"/> Grad. Regeln und Bild rechnen beide hiermit.
-    /// </summary>
-    public static float Gesenkt(float senkung, float hoehe)
-    {
-        var t = Math.Clamp(((hoehe * 180 / MathF.PI) - SenkenAb) / (SenkenVoll - SenkenAb), 0, 1);
-        return senkung * t * t * (3 - (2 * t));
-    }
+    private const float SeiteBleibt = 0.1f;
 
     /// <summary>Drehpunkt der Waffe in der Welt, wenn die Figur in diese Richtung (Bogenmaß, 0 = rechts) zielt.</summary>
-    public (float X, float Y) Drehpunkt(float winkel)
+    public (float X, float Y) Drehpunkt(float winkel) => Drehpunkt(winkel, BlickBei(winkel));
+
+    private (float X, float Y) Drehpunkt(float winkel, int blick)
     {
-        var hoehe = MathF.IEEERemainder(Blick > 0 ? winkel : MathF.PI - winkel, MathF.Tau);
-        var tiefer = Gesenkt(Senkung, Kopfueber ? -hoehe : hoehe);
-        return (X, Kopfueber ? Y + Hoehe - Anschlag + tiefer : Y + Anschlag - tiefer);
+        var hoehe = MathF.IEEERemainder(blick > 0 ? winkel : MathF.PI - winkel, MathF.Tau);
+        var (vorn, hoch) = Haltung?.Drehpunkt(Kopfueber ? -hoehe : hoehe) ?? (0, Anschlag);
+        return (X + (blick * vorn), Kopfueber ? Y + Hoehe - hoch : Y + hoch);
     }
 
     /// <summary>
-    /// Zielrichtung (Bogenmaß) zu einem Punkt der Welt, gerechnet vom Drehpunkt, der zu genau dieser Richtung gehoert: so trifft der Schuss den Punkt
-    /// auch, wenn die Figur die Waffe beim steilen Zielen senkt. Der Drehpunkt haengt nur sanft von der Richtung ab; wenige Schritte genuegen.
+    /// Zielrichtung (Bogenmaß) zu einem Punkt der Welt: der Drehpunkt haengt selbst von der Richtung ab, gesucht ist die Richtung, bei der die Schusslinie
+    /// durch den Punkt geht. Zuerst auf der Seite, zu der die Figur schaut, sonst auf der anderen. Dicht am Koerper, wohin keine der beiden Seiten zielen
+    /// kann, bleibt sie auf ihrer Seite und zielt so steil wie moeglich.
     /// </summary>
-    public float RichtungZu(float x, float y)
+    public float RichtungZu(float x, float y) => RichtungZu(x, y, Blick) ?? RichtungZu(x, y, -Blick) ?? (Blick > 0 ? 0 : MathF.PI) + (Blick * (y > Drehpunkt(Blick > 0 ? 0 : MathF.PI).Y ? 1 : -1) * MathF.PI / 2);
+
+    private float? RichtungZu(float x, float y, int blick)
     {
-        var (dx, dy) = Drehpunkt(Blick > 0 ? 0 : MathF.PI);
-        var winkel = MathF.Atan2(y - dy, x - dx);
-        for (var i = 0; i < 8; i++)
+        float Winkel(float hoehe) => blick > 0 ? hoehe : MathF.PI - hoehe;
+        // liegt der Punkt ueber (positiv) oder unter der Schusslinie dieser Richtung?
+        float Ueber(float hoehe)
         {
-            (dx, dy) = Drehpunkt(winkel);
-            winkel = MathF.Atan2(y - dy, x - dx);
+            var (px, py) = Drehpunkt(Winkel(hoehe), blick);
+            var (s, c) = MathF.SinCos(hoehe);
+            return (c * (y - py)) - (s * blick * (x - px));
         }
-        return winkel;
+        // die Seite wechselt erst jenseits der Senkrechten (siehe BlickBei); zur anderen Seite hin zaehlt nur, was wirklich dort liegt
+        var rand = (MathF.PI / 2) + (blick == Blick ? MathF.Asin(SeiteBleibt) - 0.001f : -MathF.Asin(SeiteBleibt) - 0.001f);
+        var hinauf = Ueber(0) > 0;
+        var (unten, oben) = hinauf ? (0f, rand) : (-rand, 0f);
+        if (hinauf ? Ueber(oben) > 0 : Ueber(unten) < 0)
+        {
+            return null;
+        }
+        for (var i = 0; i < 26; i++)
+        {
+            var mitte = (unten + oben) / 2;
+            (unten, oben) = Ueber(mitte) > 0 ? (mitte, oben) : (unten, mitte);
+        }
+        return Winkel((unten + oben) / 2);
     }
 
     /// <summary>Seit so vielen Sekunden ist der letzte Schuss heraus (fuer Rueckstoß und Muendungsblitz).</summary>
@@ -1130,7 +1132,8 @@ public sealed partial class Lauf
     {
         var (s, c) = MathF.SinCos(Zielwinkel());
         var lang = Werte.Waffen[WaffeNr].Muendung;
-        return (X + (c * lang), AnschlagY + (s * lang));
+        var (px, py) = Drehpunkt(Zielwinkel());
+        return (px + (c * lang), py + (s * lang));
     }
 
     private void Feuern(Eingabe e)
@@ -1146,10 +1149,11 @@ public sealed partial class Lauf
         SeitSchuss = 0;
         var ziel = Zielwinkel();
         var (x, y) = Muendung();
+        var (px, py) = Drehpunkt(ziel);
         for (var weg = Halb; weg < w.Muendung; weg += 0.1f)
         {
             // steckt der Lauf in einer Wand oder einem Gegner, trifft der Schuss schon dort und kommt nicht dahinter heraus
-            var (dort, hoch) = (X + (MathF.Cos(ziel) * weg), AnschlagY + (MathF.Sin(ziel) * weg));
+            var (dort, hoch) = (px + (MathF.Cos(ziel) * weg), py + (MathF.Sin(ziel) * weg));
             if (ImFesten(dort, hoch) || Gegner.Any(g => !g.Aus && Math.Abs(dort - g.X) < g.Halb && hoch > g.Unten && hoch < g.Oben))
             {
                 (x, y) = (dort, hoch);

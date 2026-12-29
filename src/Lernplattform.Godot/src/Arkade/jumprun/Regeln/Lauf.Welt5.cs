@@ -104,9 +104,6 @@ public sealed partial class Lauf
 
     private bool _gespiegelt;
 
-    /// <summary>Hoehe, in der die Figur die Waffe haelt (beim steilen Zielen der Frau tiefer, <see cref="Drehpunkt"/>).</summary>
-    private float AnschlagY => Drehpunkt(Zielwinkel()).Y;
-
     private void Gespiegelt(Action tun)
     {
         Umdrehen();

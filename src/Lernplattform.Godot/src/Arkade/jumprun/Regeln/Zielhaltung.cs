@@ -1,0 +1,70 @@
+namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
+
+/// <summary>
+/// Weisung ARK-134: so haelt die Figur ihre Waffe. Der Kolben liegt an der rechten Schulter, und beim Zielen nach oben lehnt sich der Oberkoerper zurueck;
+/// der Drehpunkt der Waffe wandert mit der Schulter. Regeln und Bild rechnen beide hiermit, darum kommt der Schuss genau
+/// aus der gezeichneten Muendung. Maße in Metern in der Spielebene: x nach vorn (Blickrichtung), y von den Fuessen nach oben. Die drei Gelenke des
+/// Rueckens misst <c>Figur</c> beim Laden an der eigenen Figur (Mann und Frau verschieden groß, eine Regel fuer beide).
+/// </summary>
+public sealed class Zielhaltung
+{
+    private readonly (float X, float Y) _unten, _erstes, _zweites, _schulter;
+    private readonly bool _starr;
+
+    /// <param name="unten">Unterstes Gelenk des Rueckens (steht beim Zielen fest).</param>
+    /// <param name="mitte">Mittleres Gelenk, aufrecht gemessen.</param>
+    /// <param name="oben">Oberes Gelenk, aufrecht gemessen.</param>
+    /// <param name="starr">Gegenprobe: Oberkoerper und Drehpunkt bleiben in jeder Richtung stehen (so lag der Arm vor dem Gesicht).</param>
+    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false)
+    {
+        _starr = starr;
+        _unten = unten;
+        _erstes = (mitte.X - unten.X, mitte.Y - unten.Y);
+        _zweites = (oben.X - mitte.X, oben.Y - mitte.Y);
+        // geradeaus liegt der Drehpunkt wie seit jeher in der Koerpermitte auf Lauf.Anschlag: daraus der Platz an der Schulter
+        var (x, y) = Ruecken(0);
+        _schulter = Gedreht((-x, Lauf.Anschlag - y), -Lehnen(0));
+    }
+
+    /// <summary>
+    /// Grad: geradeaus und nach unten leicht vorgebeugt (fester Stand), senkrecht nach oben zurueckgelehnt. Weiter vorbeugen darf er sich nach unten nicht:
+    /// dann laege der Drehpunkt vor den Fuessen, und genau darunter gaebe es Punkte, die weder von links noch von rechts zu treffen sind.
+    /// </summary>
+    public const float Gerade = -14, Hoch = 36;
+
+    /// <summary>So weit (Bogenmaß, nach hinten positiv) lehnt sich der Oberkoerper bei dieser Hoehe der Zielrichtung (0 = geradeaus, nach oben positiv, vom Koerper aus).</summary>
+    public float Lehnen(float hoehe)
+    {
+        var grad = _starr ? 0 : hoehe * 180 / MathF.PI;
+        return MathF.PI / 180 * (Gerade + ((Hoch - Gerade) * Sanft((grad - 5) / 80)));
+    }
+
+    /// <summary>Drehpunkt der Waffe (Platz des Kolbens an der Schulter): x nach vorn, y ueber den Fuessen.</summary>
+    public (float X, float Y) Drehpunkt(float hoehe)
+    {
+        var (x, y) = Ruecken(hoehe);
+        var (sx, sy) = Gedreht(_schulter, Lehnen(hoehe));
+        return (x + sx, y + sy);
+    }
+
+    /// <summary>Oberes Gelenk des Rueckens: jedes der drei Gelenke dreht um ein Drittel weiter.</summary>
+    private (float X, float Y) Ruecken(float hoehe)
+    {
+        var lehnen = Lehnen(hoehe);
+        var (ax, ay) = Gedreht(_erstes, lehnen / 3);
+        var (bx, by) = Gedreht(_zweites, lehnen * 2 / 3);
+        return (_unten.X + ax + bx, _unten.Y + ay + by);
+    }
+
+    private static (float X, float Y) Gedreht((float X, float Y) p, float zurueck)
+    {
+        var (s, c) = MathF.SinCos(zurueck);
+        return ((p.X * c) - (p.Y * s), (p.X * s) + (p.Y * c));
+    }
+
+    private static float Sanft(float t)
+    {
+        t = Math.Clamp(t, 0, 1);
+        return t * t * (3 - (2 * t));
+    }
+}

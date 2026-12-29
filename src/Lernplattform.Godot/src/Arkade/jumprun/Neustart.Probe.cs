@@ -42,8 +42,6 @@ public sealed partial class Neustart
     /// <summary>Probe-Schalter <c>--frau</c>: der Wirt des Testprogramms baut immer den Mann; in der App kann die Figur auch eine Frau sein.</summary>
     private bool _frau;
 
-    /// <summary>Gegenprobe zur Waffenlage mit Anzug (<see cref="Figur.AlteTiefe"/>).</summary>
-    private bool _tiefeAlt;
 
     /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
@@ -61,8 +59,6 @@ public sealed partial class Neustart
     /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
     protected override bool MeldetErstesBild => _bildSpaet > 0;
 
-    /// <summary><c>--senken-alt</c>: Gegenprobe zu ARK-120, die Frau haelt die Waffe wie vorher immer in derselben Hoehe (Unterarm vor dem Gesicht).</summary>
-    private bool _senkenAlt;
 
     /// <summary>Die Spielfigur aus dem Kontext, mit <c>--frau</c> die Frau aus der Stadt (wie der Wirt den Mann baut).</summary>
     private Node3D? Koerper()
@@ -96,15 +92,13 @@ public sealed partial class Neustart
         (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
         _dunkel = a.Contains("--dunkel");
         _frau = a.Contains("--frau");
-        _tiefeAlt = a.Contains("--tiefe-alt");
         _schwenk = a.Contains("--schwenk");
         _schwenkLaufen = a.Contains("--schwenk-laufen");
         _schwenkSpringen = a.Contains("--schwenk-springen");
         _schwenkLinks = a.Contains("--schwenk-links");
         _schwenkVersatz = a.Contains("--schwenk-versatz");
-        _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
-        _seiteAlt = a.Contains("--seite-alt");
+        _haltungStarr = a.Contains("--haltung-starr");
         _nahFolgen = a.Contains("--nah-folgen");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
@@ -485,7 +479,7 @@ public sealed partial class Neustart
                 {
                     foreach (var grad in richtungen)
                     {
-                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w, Senkung = _senkenAlt ? 0 : _figur.Senkung };
+                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w, Haltung = _figur.Zielt };
                         var ziel = grad is { } g ? (seite > 0 ? g : 180 - g) * MathF.PI / 180 : (float?)null;
                         for (var i = 0; i < 3 * Lauf.Takt; i++)
                         {
@@ -612,15 +606,16 @@ public sealed partial class Neustart
 
     /// <summary><c>--armprobe</c> (mit <c>--schwenk</c>): misst je Bild den Abstand linker Unterarm zu Kopf und Hals (ARK-119) und endet nach einem Schwenk.</summary>
     private bool _armprobe;
-    /// <summary>Gegenprobe <c>--seite-alt</c> (<see cref="Figur.SeiteAlt"/>).</summary>
-    private bool _seiteAlt;
+
+    /// <summary>Gegenprobe <c>--haltung-starr</c> (ARK-134): der Oberkoerper lehnt sich beim Zielen nicht mit.</summary>
+    private bool _haltungStarr;
 
     /// <summary><c>--nah-folgen</c> (mit <c>--nah</c>): die Nahkamera laeuft mit der Figur mit (Filme vom Laufen).</summary>
     private bool _nahFolgen;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [];
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _handFehler = [];
 
     private void ArmMessen(Lauf l)
     {
@@ -642,13 +637,16 @@ public sealed partial class Neustart
         _armAbstaende.Add(ab);
         var helm = _figur.LetztesHelmEindringen;
         _helmTief.Add(helm);
+        _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
+        _waffenAbstaende.Add(_figur.WaffeZumKopf);
+        _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
         static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
             var a = _armAbstaende;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffenAbstaende.Count(x => x <= 0)}; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }
