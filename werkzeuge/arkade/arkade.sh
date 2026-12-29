@@ -45,8 +45,17 @@ vorbereiten() {
    "$GODOT" --headless --path . --import > "$A/import.log" 2>&1 || { tail -30 "$A/import.log"; exit 1; })
   if grep -E "^(SCRIPT )?ERROR" "$A/import.log"; then echo "FEHLER: Import, siehe $A/import.log"; exit 1; fi
 }
+# ARK-112a: der Export baut Godots Grafik-Programme gleich mit (export_presets.cfg, shader_baker), sonst tut es jeder PC beim ersten Start.
+# Das kann der Editor nur mit einem echten Darsteller, nicht mit --headless: hier ein unsichtbarer Bildschirm und Vulkan ohne Grafikchip.
+ZEICHNER=(--headless)
+ICD=${VK_ICD_FILENAMES:-$(ls /opt/lavapipe/lvp_icd.json /usr/share/vulkan/icd.d/lvp_icd*.json 2> /dev/null | head -1 || true)}
+if [ -n "$ICD" ] && command -v xvfb-run > /dev/null; then ZEICHNER=(--audio-driver Dummy --rendering-method mobile); fi
+godot_zeichnend() {
+  if [ "${ZEICHNER[0]}" = --headless ]; then "$GODOT" "${ZEICHNER[@]}" "$@"
+  else VK_ICD_FILENAMES=$ICD xvfb-run -a -s "-screen 0 640x480x24" "$GODOT" "${ZEICHNER[@]}" "$@"; fi
+}
 export_godot() { # $1 Art, $2 Ziel, $3 Protokoll
-  (cd "$A/projekt" && "$GODOT" --headless --path . "$1" "$SYSTEM" "$2" > "$3" 2>&1) || { tail -30 "$3"; exit 1; }
+  (cd "$A/projekt" && godot_zeichnend --path . "$1" "$SYSTEM" "$2" > "$3" 2>&1) || { tail -30 "$3"; exit 1; }
   [ -s "$2" ] || { echo "FEHLER: $2 fehlt"; tail -30 "$3"; exit 1; }
 }
 
@@ -62,6 +71,9 @@ case "$WAS" in
     # das Programm enthaelt das Spiel nicht: es kommt nur ueber das Paket
     mv "$A/projekt/arkade" "$A/arkade_beiseite"; trap 'mv "$A/arkade_beiseite" "$A/projekt/arkade"' EXIT
     export_godot --export-release "$PROGRAMM" "$A/programm.log"
+    # belegt am fertigen Programm, nicht am Protokoll
+    if grep -qa "shader_cache/SceneForwardMobileShaderRD" "$PROGRAMM"; then echo "Grafik-Programme sind mitgebaut"
+    else echo "HINWEIS: Grafik-Programme NICHT mitgebaut (xvfb oder Vulkan fehlt), der erste Start dauert laenger; so nicht an Nico geben"; fi
     if [ "$WAS" = windows ]; then
       cp -r "$A/paket" "$ZIEL/paket"
       # Startdatei fuer alle Spiele, dazu je Spiel eigene Beigaben (LIESMICH.txt, weitere .bat), mit Windows-Zeilenenden

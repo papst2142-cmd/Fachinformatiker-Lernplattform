@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]] [--start-alt]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -19,6 +19,7 @@ public partial class Wirt : Control
     private string _kennung = "";
     private Label _text = null!;
     private CenterContainer _schirm = null!;
+    private ColorRect _grund = null!;
     private Button _knopf = null!;
     private string? _paket;
     private double _seitZeile;
@@ -35,7 +36,7 @@ public partial class Wirt : Control
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Protokoll("FEHLER ohne Fang: " + e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) => Protokoll("FEHLER in Aufgabe: " + e.Exception);
         _paket = Wert("--paket") ?? PaketDaneben();
-        _kennung = Wert("--kennung") ?? PaketKennung(_paket) ?? ErsteKennung() ?? "";
+        _kennung = Wert("--kennung") ?? PaketWert(_paket, "kennung") ?? ErsteKennung() ?? "";
         Protokoll($"Start {Time.GetDatetimeStringFromSystem()} {_kennung}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorName()}, "
             + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
             + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}, "
@@ -43,6 +44,10 @@ public partial class Wirt : Control
         // SetAnchorsPreset allein behaelt die Groesse 0: der Text laege oben links statt in der Mitte
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
+        // dunkel wie Godots Startfenster (project.godot, boot_splash), sonst stuende der Text vor Godots Grau
+        _grund = new ColorRect { Color = new(0.02f, 0.03f, 0.07f), MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        AddChild(_grund);
+        _grund.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _schirm = new CenterContainer();
         AddChild(_schirm);
         _schirm.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -65,7 +70,35 @@ public partial class Wirt : Control
         }
         // das Schliessen uebernimmt ArkadeEnde, siehe dort
         GetTree().AutoAcceptQuit = false;
-        Starten();
+        Startbild();
+    }
+
+    private bool _endet;
+
+    /// <summary>
+    /// Laden und das erste Bild eines Spiels (Godot baut dabei seine Grafik-Programme) dauern beim allerersten Start einige Sekunden. Solange bleibt das
+    /// zuletzt gezeigte Bild stehen, und das war bisher ein leeres (ARK-112). Darum zuerst dieses Startbild, und das Laden erst, wenn es auf dem
+    /// Bildschirm ist. <c>--start-alt</c> = Gegenprobe ohne Startbild.
+    /// </summary>
+    private async void Startbild()
+    {
+        if (!Hat("--start-alt") && !Hat("--nur-pruefen"))
+        {
+            Zeigen($"{PaketWert(_paket, "titel") ?? "Das Spiel"} wird geladen …\nDer erste Start dauert etwas länger.", false);
+            // zwei Bilder: nach dem zweiten ist das erste sicher ausgegeben
+            for (var i = 0; i < 2; i++)
+            {
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            }
+            Protokoll("Startbild steht");
+        }
+        if (!_endet)
+        {
+            Starten();
+            Protokoll("Spiel geladen");
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Protokoll("Erstes Bild des Spiels");
+        }
     }
 
     private void Starten()
@@ -108,6 +141,7 @@ public partial class Wirt : Control
         });
         // solange gespielt wird, ist der Startbildschirm weg: auch leer finge er sonst Klicks ab (Weisung ARK-10)
         _schirm.Visible = Hat("--klickprobe-alt");
+        _grund.Visible = false;
         _knopf.Visible = false;
         _text.Text = "";
         if (spiel?.GetNodeOrNull<ArkadeGeraet>("Geraet") is { } geraet)
@@ -276,6 +310,7 @@ public partial class Wirt : Control
         if (was == NotificationWMCloseRequest)
         {
             Protokoll("Fenster wird geschlossen");
+            _endet = true;
             ArkadeEnde.Beenden(GetTree());
         }
         else if (was == NotificationApplicationFocusOut || was == NotificationApplicationFocusIn)
@@ -327,7 +362,7 @@ public partial class Wirt : Control
 
     private void Zeigen(string text, bool nochmal)
     {
-        _schirm.Visible = true;
+        (_schirm.Visible, _grund.Visible) = (true, true);
         _text.Text = text;
         _knopf.Visible = nochmal;
         if (nochmal)
@@ -355,12 +390,12 @@ public partial class Wirt : Control
         return File.Exists(Path.Combine(ordner, ArkadePaket.KopfDatei)) ? ordner : null;
     }
 
-    private static string? PaketKennung(string? ordner)
+    private static string? PaketWert(string? ordner, string name)
     {
         try
         {
             using var kopf = ordner is null ? null : JsonDocument.Parse(File.ReadAllText(Path.Combine(ordner, ArkadePaket.KopfDatei)));
-            return kopf?.RootElement.GetProperty("kennung").GetString();
+            return kopf?.RootElement.GetProperty(name).GetString();
         }
         catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException)
         {
