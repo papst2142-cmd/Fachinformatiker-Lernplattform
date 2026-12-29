@@ -29,6 +29,19 @@ internal sealed partial class Figur : Node3D
     private readonly Vector3 _linksAmGriff;
     private readonly int _huefte = -1, _ruecken = -1;
     private readonly Quaternion _huefteZiel = Quaternion.Identity;
+    private readonly Vector3 _huefteOrtZiel, _rueckenOrt;
+
+    /// <summary>VERSUCH ARK-131 B: beim Zielen sitzt auch der Ort des Rueckens (spine_01) so, wie bei aufrechter Huefte (nicht nur seine Drehung).</summary>
+    public bool VersuchOrt { get; set; }
+
+    /// <summary>VERSUCH ARK-131 A: Waffe und Haende folgen dem Versatz der Brust gegen die Zielhaltung im Stand.</summary>
+    public bool VersuchBrust { get; set; }
+
+    /// <summary>VERSUCH ARK-131 C: beim Zielen steht der Oberkoerper (spine_01 und alles darueber) dort, wo er im Stand zielt; nur Huefte und Beine laufen.</summary>
+    public bool VersuchFest { get; set; }
+
+    /// <summary>VERSUCH ARK-131 D: im Blick nach links dreht sich die Figur in dieselbe Richtung wie nach rechts (Waffe zur Brust auf beiden Seiten gleich).</summary>
+    public bool VersuchSeite { get; set; }
     private float _drehung = 1, _zielt, _hoehe, _geduckt;
 
     /// <summary>So weit vor der Spielebene liegt die Waffe (rechte Hand), nach links gedreht dahinter.</summary>
@@ -147,6 +160,9 @@ internal sealed partial class Figur : Node3D
         (_huefte, _ruecken) = (_skelett.FindBone("pelvis"), _skelett.FindBone("spine_01"));
         var (gerade, hoch) = (neu.GetAnimation("Pistol_Aim_Neutral"), neu.GetAnimation("Pistol_Aim_Up"));
         _huefteZiel = Drehung(gerade, _huefte);
+        var ortSpur = gerade.FindTrack(".:pelvis", Animation.TrackType.Position3D);
+        _huefteOrtZiel = ortSpur < 0 ? _skelett.GetBoneRest(_huefte).Origin : gerade.PositionTrackInterpolate(ortSpur, 0);
+        _rueckenOrt = _skelett.GetBoneRest(_ruecken).Origin;
         for (var k = 0; k < _skelett.GetBoneCount(); k++)
         {
             for (var o = k; o >= 0; o = _skelett.GetBoneParent(o))
@@ -255,7 +271,7 @@ internal sealed partial class Figur : Node3D
         Gewendet = Mathf.MoveToward(Gewendet, l.Kopfueber ? 1 : 0, dt * 5);
         var wenden = Basis.FromEuler(new(Gewendet * Mathf.Pi, 0, 0));
         var mitte = new Vector3(0, l.Hoehe / 2, 0);
-        Transform = new(wenden * Basis.FromEuler(new(0, (_drehung * Mathf.Pi / 2) - (0.18f * _drehung), 0)), ort + mitte - (wenden * mitte));
+        Transform = new(wenden * Basis.FromEuler(new(0, (_drehung * Mathf.Pi / 2) - (0.18f * (VersuchSeite ? 1 : _drehung)), 0)), ort + mitte - (wenden * mitte));
         Visible = l.Sichtbar;
         if (_skelett is null)
         {
@@ -322,6 +338,16 @@ internal sealed partial class Figur : Node3D
                 }
                 _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(q.Normalized(), _zielt));
             }
+            if (VersuchFest)
+            {
+                var soll = new Transform3D(new Basis(_huefteZiel), _huefteOrtZiel) * _rueckenOrt;
+                var p = huefte.Inverse() * (soll - _skelett.GetBonePosePosition(_huefte));
+                _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp(p, _zielt));
+            }
+            else if (VersuchOrt)
+            {
+                _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp((huefte.Inverse() * _huefteZiel) * _rueckenOrt, _zielt));
+            }
         }
         foreach (var m in _greifen)
         {
@@ -343,6 +369,14 @@ internal sealed partial class Figur : Node3D
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var platz = new Vector3(0, Lauf.Anschlag - Lauf.Gesenkt(l.Senkung, _hoehe), 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe, WeitVorn))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
+        if (VersuchBrust && _zielt > 0)
+        {
+            // aus den Posen dieses Bildes gerechnet (die fertigen Lagen des Skeletts kommen erst spaeter)
+            var eltern = _skelett.GetBoneParent(_huefte) is var e and >= 0 ? _skelett.GetBoneGlobalPose(e) : Transform3D.Identity;
+            var soll = eltern * new Transform3D(new Basis(_huefteZiel), _huefteOrtZiel) * _rueckenOrt;
+            var jetzt = eltern * new Transform3D(new Basis(_skelett.GetBonePoseRotation(_huefte)), _skelett.GetBonePosePosition(_huefte)) * _skelett.GetBonePosePosition(_ruecken);
+            platz += wenden.Inverse() * Transform.Basis * (_skelettHier.Basis * (jetzt - soll) * _zielt);
+        }
         _griff.Transform = new Transform3D((wenden.Inverse() * Transform.Basis).Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {
@@ -431,9 +465,29 @@ internal sealed partial class Figur : Node3D
     {
         if (_skelett is not null)
         {
-            _skelett.SkeletonUpdated += () => LetzterArmAbstand = ArmAbstandZumKopf();
+            _skelett.SkeletonUpdated += () =>
+            {
+                LetzterArmAbstand = ArmAbstandZumKopf();
+                Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
+                LetzteLage = (Hier("Head"), Hier("spine_03"), Hier("pelvis"));
+                // liegt die Hand dort, wo der Griff sie haben will? (Probe ARK-131: Abstand Hand zum Ziel am Griff, im Raum)
+                Vector3 Welt(string name) => (_skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_skelett.FindBone(name))).Origin;
+                var rechts = _griff.GetNode<Node3D>("Rechts");
+                HandAmZiel = (Welt("hand_l").DistanceTo(_links.GlobalPosition), Welt("hand_r").DistanceTo(rechts.GlobalPosition));
+                var zuFigur = GlobalTransform.AffineInverse();
+                ZielLinksHier = (zuFigur * _links.GlobalPosition, zuFigur * Welt("hand_l"), zuFigur * Welt("upperarm_l"), zuFigur * rechts.GlobalPosition);
+            };
         }
     }
+
+    /// <summary>Probe ARK-131: wo Kopf, Brust (<c>spine_03</c>) und Huefte beim letzten Messen lagen, im Raum der Figur (in dem auch die Waffe steht).</summary>
+    public (Vector3 Kopf, Vector3 Brust, Vector3 Huefte) LetzteLage { get; private set; }
+
+    /// <summary>Probe ARK-131: Abstand (Meter) linke und rechte Hand zu ihrem Ziel am Griff beim letzten Messen.</summary>
+    public (float Links, float Rechts) HandAmZiel { get; private set; }
+
+    /// <summary>Probe ARK-131: Ziel der linken Hand, linke Hand, linke Schulter und Ziel der rechten Hand im Raum der Figur.</summary>
+    public (Vector3 Ziel, Vector3 Hand, Vector3 Schulter, Vector3 ZielRechts) ZielLinksHier { get; private set; }
 
     public float LetzterArmAbstand { get; private set; } = float.NaN;
 

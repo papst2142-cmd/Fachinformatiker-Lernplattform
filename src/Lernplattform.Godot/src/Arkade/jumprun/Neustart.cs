@@ -400,6 +400,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         _figur = new Figur(Koerper(), _werte.Waffen, grafik, anzug: Draussen);
         _figur.AlteTiefe = _tiefeAlt;
+        (_figur.VersuchOrt, _figur.VersuchBrust, _figur.VersuchFest, _figur.VersuchSeite) = (_versuchOrt, _versuchBrust, _versuchFest, _versuchSeite);
         _welt.AddChild(_figur);
 
         // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf

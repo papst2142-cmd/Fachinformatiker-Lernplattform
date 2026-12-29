@@ -50,6 +50,12 @@ public sealed partial class Neustart
 
     /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei hin und her laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
     private bool _schwenkLaufen;
+
+    /// <summary><c>--schwenk-springen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei immer wieder springen (ARK-131: auch im Sprung messen).</summary>
+    private bool _schwenkSpringen;
+
+    /// <summary><c>--schwenk-links</c> (mit <c>--schwenk</c>): derselbe Schwenk nach links gespiegelt (ARK-131: alle Funde aus JR-42 lagen im Blick nach links).</summary>
+    private bool _schwenkLinks, _schwenkVersatz;
     private float _bildSpaet;
 
     /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
@@ -93,8 +99,15 @@ public sealed partial class Neustart
         _tiefeAlt = a.Contains("--tiefe-alt");
         _schwenk = a.Contains("--schwenk");
         _schwenkLaufen = a.Contains("--schwenk-laufen");
+        _schwenkSpringen = a.Contains("--schwenk-springen");
+        _schwenkLinks = a.Contains("--schwenk-links");
+        _schwenkVersatz = a.Contains("--schwenk-versatz");
         _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
+        _versuchOrt = a.Contains("--versuch-ort");
+        _versuchBrust = a.Contains("--versuch-brust");
+        _versuchFest = a.Contains("--versuch-fest");
+        _versuchSeite = a.Contains("--versuch-seite");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
         {
@@ -405,9 +418,11 @@ public sealed partial class Neustart
             // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
             var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
             // im Laufen alle 1,2 s die Richtung wechseln (bleibt im Bild), nach links gespiegelt zielen
-            var links = _schwenkLaufen && (int)(_lauf.Schritte * Lauf.Dt / 1.2f) % 2 == 1;
+            // --schwenk-versatz: die Richtungswechsel um 1,2 s verschoben, damit die steilsten Bilder einmal im Blick nach rechts liegen
+            var links = _schwenkLinks || (_schwenkLaufen && (int)((_lauf.Schritte * Lauf.Dt / 1.2f) + (_schwenkVersatz ? 1 : 0)) % 2 == 1);
             w = links ? 180 - w : w;
-            return e with { X = !_schwenkLaufen ? 0 : links ? -1 : 1, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
+            var springen = _schwenkSpringen && (int)(_lauf.Schritte * Lauf.Dt / 0.5f) % 2 == 0;
+            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
@@ -599,6 +614,7 @@ public sealed partial class Neustart
 
     /// <summary><c>--armprobe</c> (mit <c>--schwenk</c>): misst je Bild den Abstand linker Unterarm zu Kopf und Hals (ARK-119) und endet nach einem Schwenk.</summary>
     private bool _armprobe;
+    private bool _versuchOrt, _versuchBrust, _versuchFest, _versuchSeite;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
@@ -624,7 +640,9 @@ public sealed partial class Neustart
         _armAbstaende.Add(ab);
         var helm = _figur.LetztesHelmEindringen;
         _helmTief.Add(helm);
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm Helm {helm * 1000:0.0} mm"));
+        var (kopf, brust, huefte) = _figur.LetzteLage;
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
             var a = _armAbstaende;
