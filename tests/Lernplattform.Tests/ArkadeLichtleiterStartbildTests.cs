@@ -1,0 +1,54 @@
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// Weisung ARK-112: Lichtleiter zeigt vom ersten eigenen Bild an sein Startbild, und die Welt wird beim ersten Start hinter ihm Teil fuer Teil
+/// aufgebaut, nie in einem einzigen Bild. Der Beleg im laufenden Spiel sind die Videos der Meldung SS-28 und die Zeilen „START“ im Protokoll.
+/// </summary>
+public sealed class ArkadeLichtleiterStartbildTests
+{
+    private static string Spiel() => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller", "LichtleiterSpiel.cs"));
+
+    /// <summary>Das Startbild haengt vor allem anderen Laden im Baum.</summary>
+    internal static bool StartbildZuerst(string text)
+    {
+        var beginnen = text[text.IndexOf("protected override void Beginnen()", StringComparison.Ordinal)..];
+        var start = beginnen.IndexOf("AddChild(_start)", StringComparison.Ordinal);
+        return start >= 0 && start < beginnen.IndexOf("werte.json", StringComparison.Ordinal) && start < beginnen.IndexOf("abschnitte", StringComparison.Ordinal);
+    }
+
+    /// <summary>Das Spiel wird erst bereit, wenn die Welt hinter dem Startbild aufgebaut ist, und das Startbild geht erst danach.</summary>
+    internal static bool WeltVorDemSpiel(string text)
+    {
+        var bereit = text[text.IndexOf("private async void Bereitmachen()", StringComparison.Ordinal)..];
+        bereit = bereit[..bereit.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var welt = bereit.IndexOf("await WeltVorbereiten()", StringComparison.Ordinal);
+        var spiel = bereit.IndexOf("_bereit) = (true, true, true)", StringComparison.Ordinal);
+        var weg = bereit.IndexOf("_start?.QueueFree()", StringComparison.Ordinal);
+        return welt >= 0 && welt < spiel && spiel < weg;
+    }
+
+    [Fact]
+    public void Startbild_KommtVorDemLaden() => Assert.True(StartbildZuerst(Spiel()));
+
+    [Fact]
+    public void Welt_WirdHinterDemStartbildAufgebaut() => Assert.True(WeltVorDemSpiel(Spiel()));
+
+    [Fact]
+    public void Welt_WirdStueckweiseAufgedeckt()
+    {
+        var text = Spiel();
+        var vorbereiten = text[text.IndexOf("private async Task WeltVorbereiten()", StringComparison.Ordinal)..];
+        Assert.Contains("teile[k].Visible = true", vorbereiten, StringComparison.Ordinal);
+        Assert.Contains("FramePostDraw", vorbereiten, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Gegenprobe_AlterStand()
+    {
+        // so sah Testprogramm 18 aus: kein Startbild, die Welt wurde sofort sichtbar
+        const string alt = "protected override void Beginnen()\n{\n _texte = Lesen(\"texte.json\"); _werte = Lesen(\"werte.json\"); abschnitte\n}\n"
+            + "    private async void Bereitmachen()\n    {\n        await _buch.Malen(_schilder);\n        (_welt.Visible, _anzeige.Visible, _bereit) = (true, true, true);\n    }\n";
+        Assert.False(StartbildZuerst(alt));
+        Assert.False(WeltVorDemSpiel(alt));
+    }
+}
