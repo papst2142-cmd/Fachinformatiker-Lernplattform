@@ -149,6 +149,22 @@ public sealed class GodotAusrichtungTests
     }
 
     [Fact]
+    public void Aussparung_NachBildpunktRundung_BeruehrenIstFrei_EinBildpunktDarunterRot()
+    {
+        // Lauf 52513240831 (S24, Navigationsleiste ab 1852): Inhalt einer Bildlaufflaeche endet rechnerisch bei 1852,0001 (Godot-
+        // Einheiten mal Skalierung); gezeichnet wird er nur bis 1851, er beruehrt die Leiste nur. Ein ganzer Bildpunkt darunter bleibt rot.
+        var bild = new Flaeche(0, 0, 1080, 1920);
+        var sperr = GeraetAnsicht.Sperrflaechen(bild, [new Flaeche(0, 0, 408, 408)], 0, 408, 0, 68);
+        var ansicht = new Flaeche(0, 408, 1080, 1444);
+        var beruehrt = new List<(string, Flaeche)> { ("HFlowContainer", new Flaeche(45, 897.0002, 990, 955.0001)) };
+        Assert.Empty(GeraetAnsicht.Schnitte(beruehrt, sperr, ansicht));
+        var darunter = new List<(string, Flaeche)> { ("HFlowContainer", new Flaeche(45, 897, 990, 956)) };
+        Assert.Equal(["HFlowContainer"], GeraetAnsicht.Schnitte(darunter, sperr, ansicht).Select(f => f.Name));
+        var halb = new List<(string, Flaeche)> { ("Button:Weiter", new Flaeche(45, 1800, 300, 52.6)) };
+        Assert.Single(GeraetAnsicht.Schnitte(halb, sperr, ansicht));
+    }
+
+    [Fact]
     public void Raender_ImVollbild_AusDerSicherenFlaeche_ImSpielNie()
     {
         var fenster = new Flaeche(0, 0, 1080, 2340);

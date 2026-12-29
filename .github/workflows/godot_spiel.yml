@@ -678,7 +678,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0 -skin 1080x2340
           script: bash werkzeuge/godot/handy_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator/handy
       - uses: actions/upload-artifact@v7
         if: always()

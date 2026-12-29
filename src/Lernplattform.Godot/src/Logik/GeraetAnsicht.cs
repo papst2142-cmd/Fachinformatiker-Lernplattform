@@ -16,6 +16,14 @@ public readonly record struct Flaeche(double X, double Y, double B, double H)
     public bool Schneidet(Flaeche o) => B > 0 && H > 0 && o.B > 0 && o.H > 0
         && X < o.X + o.B && o.X < X + B && Y < o.Y + o.H && o.Y < Y + H;
 
+    /// <summary>Auf ganze Bildpunkte gerundet (jede Kante fuer sich): Godot zeichnet nur ganze Bildpunkte; ein Teil, das rechnerisch
+    /// bei 1852,0001 endet, beruehrt eine Leiste ab 1852 nur (Lauf 52513240831, Regel Vergleiche nach Bildpunkt-Rundung).</summary>
+    public Flaeche Gerundet()
+    {
+        double l = Math.Round(X), o = Math.Round(Y), r = Math.Round(X + B), u = Math.Round(Y + H);
+        return new Flaeche(l, o, r - l, u - o);
+    }
+
     public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{X:0},{Y:0},{B:0},{H:0}");
 }
 
@@ -113,7 +121,8 @@ public static class GeraetAnsicht
             {
                 continue;   // Hintergrund des ganzen Fensters
             }
-            if (sperr.Any(teil.Schneidet))
+            var punkte = teil.Gerundet();
+            if (sperr.Any(f => punkte.Schneidet(f.Gerundet())))
             {
                 funde.Add((name, teil));
             }

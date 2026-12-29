@@ -17,6 +17,11 @@
 # Mit <alt.apk> (alte App A 1.67.x/1.68.0, Avalonia, Probe-Build) zusaetzlich die Bilder alt je Seite (Start mit --es alt_seite <id>,
 # Zeile "ALTSEITE bereit <id>") fuer die Bildpaare alt | neu; kein Tor, nur Beleg.
 # Bilder: <aus>/<geraet>_<neu|alt>_<seite>.png; jede Zeile FEHLER: steht am Ende noch einmal, Rueckgabe 1 bei einem Fehler.
+# Lehren Lauf 52513240831 (erster Lauf am Geraet): (1) Proben-Schalter wirken nur zusammen mit --lernstart (ohne ihn gibt
+# StartSzene.LernStartBleibt bei Benutzer-Argumenten an die Stadt weiter: alle Seiten "nicht bereit", Gegenproben ohne Zeile);
+# (2) wm size wird auf das Dreifache der laengsten Seite des Abbilds begrenzt (Haut 320x640 -> hoechstens 1920): der Emulator
+# startet darum mit -skin 1080x2340, die Groesse wird nach dem Setzen geprueft; (3) gedreht wird ueber "wm user-rotation lock",
+# die alte App wird auf dem S24 genauso gedreht (Bezug: was die alte App im selben Emulator tut).
 #   handy_emulator.sh <neu.apk> <neu-paket> <aus> [<alt.apk> <alt-paket>]
 set -uo pipefail
 apk=$1; pkg=$2; aus=$3; alt_apk=${4:-}; alt_pkg=${5:-}
@@ -47,6 +52,8 @@ adb shell cmd overlay enable-exclusive --category "$loch" > /dev/null 2>&1 || ad
 echo "== Aussparung: $loch"
 adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
 adb shell settings put system user_rotation 0 > /dev/null 2>&1 || true
+# drehen: <0|1>; wm user-rotation lock (Android 11+) wirkt sofort auf die Anzeige, settings nur als Ersatz
+drehen() { adb shell wm user-rotation lock "$1" > /dev/null 2>&1 || adb shell settings put system user_rotation "$1" > /dev/null 2>&1; }
 adb logcat -G 16M > /dev/null 2>&1 || true
 
 strom="$aus/strom.txt"
@@ -76,7 +83,8 @@ pruef_zeile() {   # pruef_zeile <name> <zeile> <hoch soll: ja|nein>
 for g in s24 lenovo; do
   case $g in s24) groesse=1080x2340; dichte=450; soll_hoch=ja; tab=nein ;; lenovo) groesse=800x1280; dichte=213; soll_hoch=nein; tab=ja ;; esac
   adb shell wm size "$groesse"; adb shell wm density "$dichte"; sleep 4
-  echo "== Geraet $g: $(adb shell wm size | tr -d '\r' | tail -n 1), $(adb shell wm density | tr -d '\r' | tail -n 1)"
+  echo "== Geraet $g: $(adb shell wm size | tr -d '\r' | tr '\n' ' '), $(adb shell wm density | tr -d '\r' | tail -n 1)"
+  adb shell wm size | tr -d '\r' | tail -n 1 | grep -q ": $groesse\$" || fehler "$g: Bildschirmgroesse nicht $groesse gesetzt (wm size begrenzt?)"
   soll_bild=$([ "$soll_hoch" = ja ] && echo hoch || echo quer)
 
   # A) Startbildschirm
@@ -90,12 +98,12 @@ for g in s24 lenovo; do
   if [ "$g" = s24 ]; then
     # Handy gedreht: die Lernplattform dreht mit wie die alte App (Unspecified folgt der Drehung des Geraets)
     vorher=$(zahl "AUSSPARUNG anlass=nachgefuehrt")
-    adb shell settings put system user_rotation 1; sleep 5
+    drehen 1; sleep 5
     warten "AUSSPARUNG anlass=nachgefuehrt" 20 $((vorher + 1)) || true
     set -- $(foto "$aus/${g}_neu_start_quer.png"); echo "$g gedreht: Bild $*"
     [ "$1" = quer ] || fehler "$g gedreht: Lernplattform dreht nicht mit (Bild $1)"
     pruef_zeile "$g gedreht" "$(letzte 'AUSSPARUNG anlass=nachgefuehrt')" nein
-    adb shell settings put system user_rotation 0; sleep 5
+    drehen 0; sleep 5
   fi
   stoppe_strom
 
@@ -122,7 +130,7 @@ for g in s24 lenovo; do
 
   # C) jede Lernseite
   for s in $SEITEN; do
-    neu_start "--seite,$s"
+    neu_start "--lernstart,--seite,$s"
     if warten "SEITENPROBE bereit $s" 120; then
       set -- $(foto "$aus/${g}_neu_${s}.png")
       [ "$1" = "$soll_bild" ] || fehler "$g Seite $s: Bild $1, soll $soll_bild"
@@ -135,13 +143,13 @@ for g in s24 lenovo; do
 
   # D) Gegenproben (nur Handy): der Stand bis A 1.68.1 muss rot sein
   if [ "$g" = s24 ]; then
-    neu_start "--ausrichtung-gegenprobe"
+    neu_start "--lernstart,--ausrichtung-gegenprobe"
     warten "STARTSEITE bereit" 180 || true; sleep 2
     set -- $(foto "$aus/${g}_gegenprobe_ausrichtung.png")
     z=$(letzte 'AUSSPARUNG anlass=start ')
     if [ "$1" = quer ] && echo "$z" | grep -q " hoch=nein "; then echo "GEGENPROBE ausrichtung: quer erkannt (rot wie verlangt)"; else fehler "Gegenprobe ausrichtung nicht erkannt (Bild $1, ${z:0:120})"; fi
     stoppe_strom
-    neu_start "--aussparung-gegenprobe"
+    neu_start "--lernstart,--aussparung-gegenprobe"
     warten "STARTSEITE bereit" 180 || true; sleep 2
     foto "$aus/${g}_gegenprobe_aussparung.png" > /dev/null
     z=$(letzte 'AUSSPARUNG anlass=start ')
@@ -153,7 +161,7 @@ for g in s24 lenovo; do
 
   # E) alte App (nur Bilder fuer alt | neu); Tablet quer gehalten wie bei Nico
   if [ -n "$alt_apk" ]; then
-    [ "$g" = lenovo ] && { adb shell settings put system user_rotation 1; sleep 3; }
+    [ "$g" = lenovo ] && { drehen 1; sleep 3; }
     for s in start $SEITEN; do
       adb shell am force-stop "$alt_pkg" > /dev/null 2>&1; sleep 2; starte_strom
       ziel=$s; [ "$s" = start ] && ziel=dashboard
@@ -164,9 +172,13 @@ for g in s24 lenovo; do
         echo "HINWEIS: alte App Seite $s nicht bereit"; foto "$aus/${g}_alt_${s}_nicht_bereit.png" > /dev/null
       fi
       stoppe_strom
+      if [ "$g" = s24 ] && [ "$s" = start ]; then
+        # Bezug zur Drehprobe der neuen App: dreht die alte App im selben Emulator mit?
+        drehen 1; sleep 5; set -- $(foto "$aus/${g}_alt_start_quer.png"); echo "$g alt gedreht: Bild $*"; drehen 0; sleep 3
+      fi
     done
     adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
-    adb shell settings put system user_rotation 0
+    drehen 0
   fi
 done
 adb shell wm size reset; adb shell wm density reset
