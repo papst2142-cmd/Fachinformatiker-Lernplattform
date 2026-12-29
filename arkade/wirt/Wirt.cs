@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]] [--start-alt]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]] [--start-alt] [--belegenprobe [--belegenprobe-alt taste|ohne-aufraeumen]]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -71,7 +71,68 @@ public partial class Wirt : Control
         }
         // das Schliessen uebernimmt ArkadeEnde, siehe dort
         GetTree().AutoAcceptQuit = false;
+        if (Hat("--belegenprobe"))
+        {
+            Belegenprobe(Wert("--belegenprobe-alt"));
+            return;
+        }
         Startbild();
+    }
+
+    /// <summary>
+    /// Weisung ARK-122: <see cref="ArkadeEingabe.Belegen"/> legt eine Aufgabe auf eine andere Taste oder Maustaste, die bisherigen Tasten und Maustasten liegen
+    /// beiseite, Controller-Knoepfe bleiben; <see cref="ArkadeEingabe.Aufraeumen"/> (Spiel verlassen) legt alles wieder wie vorher. Prueft das an einer Aufgabe nur
+    /// der Arkade (Schiessen) und an einer, die es vorher schon gab (Springen mit eigener Taste, wie in der App die Stadt). Laeuft auch ohne Bildschirm.
+    /// <c>--belegenprobe-alt taste</c> = Gegenprobe mit <see cref="ArkadeEingabe.Taste"/> statt Belegen fuer die Maustaste, <c>ohne-aufraeumen</c> = ohne Aufraeumen.
+    /// </summary>
+    private void Belegenprobe(string? alt)
+    {
+        static string[] Tasten(string a) => [.. InputMap.ActionGetEvents(a).OfType<InputEventKey>().Select(k => OS.GetKeycodeString(k.Keycode)).Order()];
+        static string[] Maus(string a) => [.. InputMap.ActionGetEvents(a).OfType<InputEventMouseButton>().Select(m => m.ButtonIndex.ToString()).Order()];
+        static string Controller(string a) => string.Join(", ", InputMap.ActionGetEvents(a).Where(e => e is InputEventJoypadButton or InputEventJoypadMotion).Select(e => e.AsText()).Order());
+        static string Alles() => string.Join("\n", InputMap.GetActions().Select(a => a.ToString()).Order()
+            .Select(a => a + ": " + string.Join(", ", InputMap.ActionGetEvents(a).Select(e => e.AsText()).Order())));
+        var falsch = 0;
+        void Pruefen(string was, bool gut, string ist)
+        {
+            falsch += gut ? 0 : 1;
+            GD.Print($"BELEGENPROBE {(gut ? "gut" : "FEHLER")}: {was} ({ist})");
+        }
+        string Liste(string[] l) => l.Length == 0 ? "nichts" : string.Join(" ", l);
+        const string schiessen = ArkadeBelegung.Schiessen, springen = ArkadeBelegung.Springen;
+        if (!InputMap.HasAction(springen))
+        {
+            InputMap.AddAction(springen);
+        }
+        InputMap.ActionAddEvent(springen, ArkadeFesthalten.Halten(new InputEventKey { Keycode = Key.Kp0, Device = -1 }));
+        var vorher = Alles();
+        ArkadeEingabe.Einrichten();
+        var (knopfSchiessen, knopfSpringen) = (Controller(schiessen), Controller(springen));
+        Pruefen("eingerichtet: Schiessen hat Taste und Controller", Tasten(schiessen).Length > 0 && knopfSchiessen.Length > 0, $"Tasten {Liste(Tasten(schiessen))}, Controller {knopfSchiessen}");
+        ArkadeEingabe.Belegen(schiessen, "P");
+        Pruefen("Schiessen auf P: nur noch P, keine Maustaste, Controller gleich", Tasten(schiessen) is ["P"] && Maus(schiessen).Length == 0 && Controller(schiessen) == knopfSchiessen,
+            $"Tasten {Liste(Tasten(schiessen))}, Maus {Liste(Maus(schiessen))}");
+        if (alt == "taste")
+        {
+            ArkadeEingabe.Taste(schiessen, "Maus rechts");
+        }
+        else
+        {
+            ArkadeEingabe.Belegen(schiessen, "Maus rechts");
+        }
+        Pruefen("Schiessen auf Maus rechts: keine Taste mehr, nur die rechte Maustaste, Controller gleich",
+            Tasten(schiessen).Length == 0 && Maus(schiessen) is ["Right"] && Controller(schiessen) == knopfSchiessen, $"Tasten {Liste(Tasten(schiessen))}, Maus {Liste(Maus(schiessen))}");
+        ArkadeEingabe.Belegen(springen, "K");
+        Pruefen("Springen (gab es vorher) auf K: nur noch K, Controller gleich", Tasten(springen) is ["K"] && Controller(springen) == knopfSpringen, $"Tasten {Liste(Tasten(springen))}");
+        if (alt != "ohne-aufraeumen")
+        {
+            ArkadeEingabe.Aufraeumen();
+        }
+        var nachher = Alles();
+        Pruefen("Spiel verlassen: alle Aufgaben wieder wie vorher (Springen wieder mit eigener Taste, Schiessen weg)", nachher == vorher,
+            $"{nachher.Split('\n').Except(vorher.Split('\n')).Count()} Zeilen anders");
+        GD.Print($"BELEGENPROBE fertig, {falsch} FEHLER");
+        ArkadeEnde.Beenden(GetTree());
     }
 
     private bool _endet;
@@ -186,6 +247,7 @@ public partial class Wirt : Control
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
             s.ErfolgErreicht += e => GD.Print("WIRT Erfolg " + e);
+            s.BildFertig += LadebildWeg;
             // erst nach dem laufenden Bild: ein Spiel darf sich auch schon beim Starten beenden
             s.Beendet += p => Callable.From(() => Fertig(s, p)).CallDeferred();
         });
@@ -194,6 +256,10 @@ public partial class Wirt : Control
         _grund.Visible = false;
         _knopf.Visible = false;
         _text.Text = "";
+        if (spiel is { ErstesBildDa: false })
+        {
+            LadebildHalten();
+        }
         if (spiel?.GetNodeOrNull<ArkadeGeraet>("Geraet") is { } geraet)
         {
             geraet.Gewechselt += () => Protokoll("Bedient mit " + geraet.Jetzt);
@@ -217,6 +283,38 @@ public partial class Wirt : Control
         {
             _endprobe = true;
             Beendenprobe(beenden, Wert("--womit") ?? "Maus");
+        }
+    }
+
+    private CanvasLayer? _ladebild;
+
+    /// <summary>
+    /// Weisung ARK-122a: ein Spiel, das sein erstes Bild selbst meldet (<see cref="ArkadeSpiel.ErstesBildDa"/>), bekommt bis dahin das Ladebild ueber alles
+    /// gelegt, auch ueber seine eigenen Tafeln (sonst saehe man z. B. eine Auswahl vor schwarzem Grund). Es faengt Klicks ab, solange es steht.
+    /// </summary>
+    private void LadebildHalten()
+    {
+        _ladebild = new CanvasLayer { Layer = 120, Name = "Ladebild" };
+        var grund = new ColorRect { Color = _grund.Color, MouseFilter = MouseFilterEnum.Stop };
+        _ladebild.AddChild(grund);
+        grund.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var mitte = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        grund.AddChild(mitte);
+        mitte.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var text = new Label { Text = Ladetext(PaketWert(_paket, "titel")), HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(560, 0) };
+        text.AddThemeFontSizeOverride("font_size", 26);
+        mitte.AddChild(text);
+        AddChild(_ladebild);
+        Protokoll("Ladebild bleibt, bis das Spiel sein erstes Bild meldet");
+    }
+
+    private void LadebildWeg()
+    {
+        if (_ladebild is not null)
+        {
+            _ladebild.QueueFree();
+            _ladebild = null;
+            Protokoll("Ladebild weg: das Spiel meldet sein erstes Bild");
         }
     }
 
@@ -406,6 +504,7 @@ public partial class Wirt : Control
             ArkadeEnde.Beenden(GetTree());
             return;
         }
+        LadebildWeg();
         spiel.QueueFree();
         Zeigen($"Spiel beendet. Punkte: {punkte}", true);
     }
