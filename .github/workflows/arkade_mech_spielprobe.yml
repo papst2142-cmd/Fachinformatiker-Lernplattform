@@ -28,6 +28,8 @@ jobs:
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
       - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - name: Pruefsummen aller Dateien (Vergleich mit der ZIP fuer Nico)
+        run: cd "/tmp/arkade/$KENNUNG/windows/$KENNUNG" && find . -type f -print0 | sort -z | xargs -0 sha256sum | tee /tmp/summen.txt | sha256sum
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
