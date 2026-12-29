@@ -1,6 +1,7 @@
-SCHWEISS, STAHL UND MECHS - Testprogramm 2f (Windows)
+SCHWEISS, STAHL UND MECHS - Testprogramm 2g (Windows)
 
 Neu gegenüber Testprogramm 2d
+- Beim Start steht sofort ein Ladebild mit dem Namen des Spiels statt eines leeren Fensters. Der allererste Start dauert etwas länger.
 - Das Spiel bleibt beim Schließen nicht mehr hängen, auch nicht, wenn du es gleich nach dem Start schließt.
 - "Spiel beenden" in der Pause beendet jetzt das ganze Programm (früher blieb ein graues Bild stehen).
 - Das Spiel braucht viel weniger Arbeit für die Grafikkarte: Anzeigen, Knöpfe und Schrift werden jeweils in einem Rutsch

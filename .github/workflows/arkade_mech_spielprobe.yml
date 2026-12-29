@@ -27,7 +27,10 @@ jobs:
           global-json-file: global.json
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - name: Vulkan ohne Grafikchip und unsichtbarer Bildschirm (ARK-112a, der Export baut damit die Grafik-Programme mit)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
+      - name: Testprogramm bauen (rot, wenn die Grafik-Programme nicht mitgebaut sind)
+        run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" | tee /tmp/bau.txt; grep -q "Grafik-Programme sind mitgebaut" /tmp/bau.txt
       - name: Lizenzen dazu wie in export.sh (gleiche Dateiliste wie die ZIP fuer Nico)
         run: Z="/tmp/arkade/$KENNUNG/windows/$KENNUNG"; cp "arkade/$KENNUNG/LIZENZEN.txt" "$Z/"; cp "arkade/$KENNUNG/schrift/OFL.txt" "$Z/Schrift_OFL.txt"
       - name: Pruefsummen aller Dateien (Vergleich mit der ZIP fuer Nico)
