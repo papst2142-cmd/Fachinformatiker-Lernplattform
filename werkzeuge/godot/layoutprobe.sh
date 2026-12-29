@@ -46,6 +46,19 @@ for s in "${STUFEN[@]}"; do
     echo "$n: frei, $(grep -c 'LERNPROBE layout .* frei' "$AUS/$n.log") Ansichten, $(grep -o 'seiten geprueft=.*' "$AUS/$n.log"), Messpunkte: $(grep -o 'messpunkt [a-z_]* [0-9.]* ms' "$AUS/$n.log" | sed 's/messpunkt //' | tr '\n' ' ')"
   fi
 done
+# Mac-Fix A 1.68.1 (Lauf 52463138201): die Frage der Laeufe oben ist zufaellig; eine Antwort mit einem Wort, das in schmal 384 bei Stufe
+# riesig nicht ganz passt ("Unterauftragsverarbeiter"), traf die Probe nur selten. Dieser Lauf zeigt sie immer (feste Frage, --fragen):
+# die Antwort muss ganz bleiben wie in der App (LernText), sonst Fund (1) Wort getrennt.
+n="riesig-langwort"
+lauf "$n" --schrift riesig --fragen "$(cd "$(dirname "$0")" && pwd)/layoutprobe_langwort.txt"
+grep -E "LERNPROBE (messpunkt|FEHLER)" "$AUS/$n.log" | cut -c1-220 > "$AUS/$n.funde.txt"
+if ! grep -q "LERNPROBE layout fertig funde=0" "$AUS/$n.log" || grep -q "LERNPROBE FEHLER" "$AUS/$n.log"; then
+  echo "FEHLER: $n: $(grep -c 'LERNPROBE FEHLER' "$AUS/$n.log") Funde, $(grep -o 'layout fertig funde=[0-9]*' "$AUS/$n.log" || echo 'kein Ende')"
+  grep "LERNPROBE FEHLER" "$AUS/$n.log" | cut -c1-220 | head -5
+  FEHLER=1
+else
+  echo "$n: frei, $(grep -c 'LERNPROBE layout .* frei' "$AUS/$n.log") Ansichten, Messpunkte: $(grep -o 'messpunkt [a-z_]* [0-9.]* ms' "$AUS/$n.log" | sed 's/messpunkt //' | tr '\n' ' ')"
+fi
 lauf gegenprobe --layout-gegenprobe
 BLIND=0
 for muster in "(1) Wort getrennt" "(2) Knopf ragt aus der Karte" "(11) ohne Namen" "(12) Nur-Lese-Feld"; do

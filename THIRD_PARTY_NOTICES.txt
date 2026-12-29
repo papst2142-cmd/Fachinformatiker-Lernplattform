@@ -16,19 +16,6 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Startteil jedes AppImage (Linux), von vpk vorangestellt
 - ARM Optimized Routines (f67e7da) | MIT (gewaehlt aus MIT OR Apache-2.0 WITH LLVM-exception) | https://github.com/ARM-software/optimized-routines | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   math/pow.c, pow_log_data.c, exp_data.c, nachgebaut in C# als Core/Mathe/PythonPow.cs
-- Avalonia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Desktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Fonts.Inter (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.FreeDesktop (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.FreeDesktop.AtSpi (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.HarfBuzz (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Native (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Remote.Protocol (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Skia (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Themes.Fluent (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.Win32 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- Avalonia.X11 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | osx-arm64, osx-x64
-- CommunityToolkit.Mvvm (8.4.2) | MIT | https://github.com/CommunityToolkit/dotnet | osx-arm64, osx-x64
 - Godot Android-Bauvorlage (4.8-stable) | MIT | https://github.com/godotengine/godot/tree/4.8-stable/platform/android/java (android_source.zip der Exportvorlagen 4.8) | android-arm64
   Nur die eine Godot-APK (Plan EE-28): Teile, die der Gradle-Bau aus Godots Android-Bauvorlage erzeugt (Manifest, Ressourcen, classes.dex mit Godots Java-Teil, dem eigenen Plugin LernUpdate und den Bibliotheken AndroidX und Kotlin, Bau-Kennzeichen, Startprofil)
 - Godot Engine (4.8-stable) | MIT | https://github.com/godotengine/godot (Tag 4.8-stable) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -76,20 +63,15 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Bewegungen der Figuren im Godot-Teil (21 von 120 Bewegungen unveraendert ausgewaehlt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren/bewegungen.glb, in den Projektdaten des Godot-Teils; dazu Bewegungen aus der Universal Animation Library 1 (Standard, gleiche Lizenz) im Arkade-Paket arkade_neustart (grafik/bewegungen.glb)
 - Grafik Quaternius Universal Base Characters (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/universal-base-characters (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Koerper Mann und Frau, Frisuren und Bart der Figuren im Godot-Teil (Haut unter der Kleidung weggeschnitten, Frisur unter der Kapuze angepasst, eigene Alltagskleidung nach dem Koerper geformt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils; dazu Koerper, Frisur und Bart von Dr. Nachtweih im Arkade-Paket arkade_neustart (festes Netz, gebaut von werkzeuge/arkade/nachtweih.py)
-- HarfBuzzSharp (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
-- HarfBuzzSharp.NativeAssets.macOS (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
 - Kotlin-Standardbibliothek und kotlinx.coroutines (Kotlin 2.1.21 (Godot-Bauvorlage 4.8)) | Apache-2.0 | https://github.com/JetBrains/kotlin (Tag v2.1.21), https://github.com/Kotlin/kotlinx.coroutines | android-arm64
   Laufzeit von Kotlin fuer Godots Android-Teil und AndroidX (in classes.dex, dazu kotlin/*.kotlin_builtins und Kennungen unter META-INF)
 - LibTessDotNet (1.1.15) | MIT | https://github.com/speps/LibTessDotNet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - LLVM libc++ (Android NDK) (aus godot-lib 4.8) | Apache-2.0 WITH LLVM-exception | https://github.com/llvm/llvm-project (libcxx), mitgeliefert im Android NDK | android-arm64
   C++-Standardbibliothek libc++_shared.so, die Godots Android-Bibliothek mitbringt
-- MicroCom.Runtime (0.11.6) | MIT | https://github.com/kekekeks/MicroCom | osx-arm64, osx-x64
 - Microsoft.Data.Sqlite (10.0.13) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
 - Microsoft.Data.Sqlite.Core (10.0.13) | MIT | https://github.com/dotnet/dotnet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Microsoft.DotNet.ILCompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
 - Microsoft.NET.ILLink.Tasks (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
-- Microsoft.NETCore.App.Host.osx-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-arm64
-- Microsoft.NETCore.App.Host.osx-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-x64
 - microsoft.netcore.app.runtime.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - Microsoft.NETCore.App.Runtime.linux-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
 - microsoft.netcore.app.runtime.linux-x64 (10.0.16) | MIT | https://github.com/dotnet/dotnet | linux-x64
@@ -114,8 +96,6 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Symbole der Oberflaeche (Teilschrift fisi_symbole.otf mit 37 Zeichen aus MaterialIcons-Regular.otf, erzeugt von werkzeuge/symbole/erzeuge_symbole.py), eingebettet in Lernplattform.App.dll
 - Schrift Roboto (2.138) | Apache-2.0 | https://github.com/googlefonts/roboto (Release v2.138, roboto-unhinted.zip) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll und (dieselben Dateien) im Spiel-Paket des Godot-Teils
-- SkiaSharp (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
-- SkiaSharp.NativeAssets.macOS (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
 - SoundFlow (1.4.1) | Datei LICENSE.md im Paket | https://github.com/LSXPrime/SoundFlow | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLite (in SQLitePCLRaw.lib.e_sqlite3 2.1.13) | gemeinfrei | https://sqlite.org/copyright.html | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Datenbank, in e_sqlite3
@@ -125,7 +105,6 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - SQLitePCLRaw.provider.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Texturen Poly Haven und ambientCG (Stand 02.12.2026) | CC0-1.0 | https://polyhaven.com/license und https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Oberflaechen der Stadt im Spiel (Waende, Daecher, Gehweg, Strasse, Wiese, Boeden innen, Kies am Ufer, Jahreszeiten, Wellen des Wassers, Nadeln der Tannen und Blattwerk der Laubbaeume; 15 Texturen von Poly Haven, 18 von ambientCG, eine Laub-Kachel aus Blaettern von ambientCG, vier eigene Werke), Quellbilder aus inhalte_csharp/texturen/quelle in den Projektdaten des Godot-Teils
-- Tmds.DBus.Protocol (0.94.1) | MIT | https://github.com/tmds/Tmds.DBus.git | osx-arm64, osx-x64
 - Toene Bird chirping sounds (syncopika) (OpenGameArt) | CC0-1.0 | https://opengameart.org/content/bird-chirping-sounds (syncopika) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Einzelne Vogelrufe in Parks im Spiel, umgewandelt von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene Kenney Impact Sounds (1.0) | CC0-1.0 | https://kenney.nl/assets/impact-sounds (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64

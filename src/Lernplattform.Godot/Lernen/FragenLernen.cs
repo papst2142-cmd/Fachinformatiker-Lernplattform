@@ -382,9 +382,36 @@ internal sealed partial class FragenLernen : ScrollContainer
         wahl.AddThemeIconOverride("radio_unchecked_disabled", AppStil.Auswahlkreis(_p, false));
         wahl.AddThemeIconOverride("radio_checked_disabled", AppStil.Auswahlkreis(_p, true));
         zeile.AddChild(wahl);
+        // App (Pillen.Option): der Text der Antwort ist ein LernText, sehr lange Woerter bleiben ganz (Fix A 0.14.2). Ohne diese Regel
+        // trennte Godot "Unterauftragsverarbeiter" in schmal 384 bei Stufe riesig mitten im Wort (Layoutprobe, Lauf 52463138201).
+        float? passt = null;   // Breite des laengsten Worts in Stufengroesse, einmal je Antwort gemessen
+        wahl.Resized += () => OptionGroesse(wahl, text, ref passt);
         FingerDurchlassen(zeile);
         _zeilen.Add((zeile, wahl, text));
         return zeile;
+    }
+
+    /// <summary>
+    /// Regel von LernText (<see cref="GodotTeil.LernTextGroesse"/>) fuer den Text eines Auswahlknopfs: passt das laengste Wort nicht in
+    /// die Breite neben dem Auswahlkreis, wird nur dieser Text verkleinert, nie unter Stufe Normal.
+    /// </summary>
+    private static void OptionGroesse(CheckBox wahl, string text, ref float? passt)
+    {
+        if (wahl.Size.X <= 0)
+        {
+            return;
+        }
+        var soll = AppStil.G(AppStil.Normal);
+        float Breite(string w, int n) => AppStil.Schrift(n, false).GetStringSize(w, HorizontalAlignment.Left, -1, n).X;
+        // fast jede Antwort passt: dann nur ein Vergleich je Groessenwechsel, gemessen wird nur einmal (Messpunkt lernen_oeffnen)
+        passt ??= text.Split((char[])[' ', '\u00a0', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries).Select(w => Breite(w, soll)).DefaultIfEmpty(0).Max();
+        var breite = wahl.Size.X - wahl.GetThemeIcon("radio_unchecked").GetWidth() - wahl.GetThemeConstant("h_separation");
+        var g = passt <= breite ? soll : GodotTeil.LernTextGroesse.Groesse(text, breite, soll, AppStil.Normal, Breite);
+        if (g != wahl.GetThemeFontSize("font_size"))
+        {
+            wahl.AddThemeFontOverride("font", AppStil.Schrift(g, false));
+            wahl.AddThemeFontSizeOverride("font_size", g);
+        }
     }
 
     private void Einreichen()

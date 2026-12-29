@@ -49,6 +49,9 @@ pointing/emulate_touch_from_mouse=false
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
+; Mac-Fix A 1.68.1 (EE-W41 Punkt 2): Intel-Mac mit OpenGL (Merkmal mac_intel nur im Export "macOS x86_64"). Beleg Lauf
+; 52428117931: Vulkan ueber MoltenVK endet dort 3 von 3 mit Abort trap 6 (Metal-Argumentpuffer), OpenGL lebt 3 von 3
+renderer/rendering_method.mac_intel="gl_compatibility"
 ; Vulkan auch unter Windows (Godot nimmt sonst Direct3D 12); GP-32 misst OpenGL gegen Vulkan
 rendering_device/driver.windows="vulkan"
 textures/vram_compression/import_etc2_astc=true
