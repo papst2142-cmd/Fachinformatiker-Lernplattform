@@ -36,16 +36,16 @@ public sealed partial class ArkadeSchild : Node3D
         var mitte = unterkante + (_groesse.Y / 2);
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
-        void Kasten(Vector3 ort, Vector3 groesse) => st.AppendFrom(new BoxMesh { Size = groesse }, 0, new(Basis.Identity, ort));
+        void Kasten(Vector3 ort, Vector3 groesse) => st.AppendFrom(ArkadeFesthalten.Halten(new BoxMesh { Size = groesse }), 0, new(Basis.Identity, ort));
         Kasten(new(0, mitte, -0.08f), new(_groesse.X + 0.16f, _groesse.Y + 0.16f, 0.12f));
         foreach (var s in new[] { -1, 1 })
         {
             Kasten(new(s * _groesse.X * 0.36f, unterkante / 2, -0.08f), new(0.12f, unterkante, 0.1f));
             Kasten(new(s * _groesse.X * 0.36f, 0.04f, 0), new(0.3f, 0.08f, 0.5f));
         }
-        AddChild(new MeshInstance3D { Name = "Gestell", Mesh = st.Commit(), MaterialOverride = new StandardMaterial3D { AlbedoColor = new("2a3654"), Roughness = 0.6f, Metallic = 0.3f } });
+        AddChild(new MeshInstance3D { Name = "Gestell", Mesh = ArkadeFesthalten.Halten(st.Commit()), MaterialOverride = ArkadeFesthalten.Halten(new StandardMaterial3D { AlbedoColor = new("2a3654"), Roughness = 0.6f, Metallic = 0.3f }) });
         _bild = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new("08101f"), TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic };
-        AddChild(new MeshInstance3D { Name = "Bild", Mesh = new QuadMesh { Size = _groesse }, MaterialOverride = _bild, Position = new(0, mitte, 0) });
+        AddChild(new MeshInstance3D { Name = "Bild", Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = _groesse }), MaterialOverride = _bild, Position = new(0, mitte, 0) });
     }
 
     public override void _Ready()

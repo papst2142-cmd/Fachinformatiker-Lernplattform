@@ -235,7 +235,7 @@ public sealed partial class AeSteuerung : Node
         // Das Spiel wird weiter mit dem Controller bedient: die Geraete-Anzeige soll diese Mausereignisse nicht fuer eine echte Maus halten.
         // (Godots Kennung fuer erzeugte Ereignisse geht dafuer nicht, Knoepfe der Oberflaeche nehmen sie nicht an.)
         Geraet?.SetProcessInput(false);
-        AeFesthalten.Senden(GetViewport(), e);
+        ArkadeFesthalten.Senden(GetViewport(), e);
         Geraet?.SetProcessInput(true);
         _alsMaus = false;
     }
