@@ -223,7 +223,7 @@ public static class Musik
             w.Write((short)(Mathf.Clamp(x, -1f, 1f) * 32767));
         }
         var ton = AudioStreamWav.LoadFromBuffer(m.ToArray(), new Godot.Collections.Dictionary { ["compress/mode"] = 2 });
-        (ton.LoopMode, ton.LoopBegin, ton.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, 0, s.Werte.Length);
+        (ton.LoopMode, ton.LoopBegin, ton.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, 0, s.Werte.Length - 1);
         return ton;
     }
 }

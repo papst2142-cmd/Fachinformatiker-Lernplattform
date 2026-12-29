@@ -106,7 +106,7 @@ public static class Toene
         return new AudioStreamWav
         {
             Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = b,
-            LoopMode = schleife ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled, LoopEnd = schleife ? zahl : 0,
+            LoopMode = schleife ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled, LoopEnd = schleife ? zahl - 1 : 0,
         };
     }
 }
