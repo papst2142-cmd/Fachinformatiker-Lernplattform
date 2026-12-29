@@ -43,12 +43,18 @@ function Starten($mehr = '') {
 function Warten($s, $muster, $sek = 90) { $u = [Diagnostics.Stopwatch]::StartNew(); while ($u.Elapsed.TotalSeconds -lt $sek -and -not $s.P.HasExited -and (Zeilen $s.Log) -notmatch $muster) { Start-Sleep -Milliseconds 100 } }
 function Urteil($s, $was, $alte) {
     $t = Zeilen $s.Log; $treiber = [regex]::Match($t, 'Ton ([A-Za-z]+) [0-9]+').Groups[1].Value
-    $w = (@($t -split "`n" | Where-Object { $_ -match 'WASAPI.*(fail|error)|falling back' }) -join ' | ') -replace "`r", ''
+    $w = @($t -split "\r?\n" | Where-Object { $_ -match 'WASAPI.*(fail|error)|falling back' }) -join ' | '
     if ($treiber -ne 'WASAPI' -or $w) { $script:funde += "$was, Start $($s.Nr): Treiber $treiber; $w" }
-    "  Start $($s.Nr) ($was): alte Programme $alte, Treiber $treiber, fremdes Programm $([TonTest]::Oeffnen()), Pegel $('{0:0.0000}' -f [TonTest]::Pegel(1500)) $(if ($w) { "MELDUNG $w" })"
+    $fremd = [TonTest]::Oeffnen(); $pegel = '{0:0.0000}' -f [TonTest]::Pegel(1500)
+    "  Start $($s.Nr) ($was): alte Programme $alte, Treiber $treiber, fremdes Programm $fremd, Pegel $pegel $w"
 }
-# schliessen; $true = haengt (nach 8 s noch da)
-function Schliessen($s) { $s.P.Refresh(); $g = $s.P.CloseMainWindow(); $weg = $s.P.WaitForExit(8000); "  geschlossen: gesendet $g, $(if ($weg) { "beendet, Zahl $($s.P.ExitCode)" } else { 'HAENGT' }); $((@((Zeilen $s.Log) -split "`n" | Where-Object { $_ -match 'GODOTENDE|Ende \(' }) -join ' / ') -replace "`r", '')" }
+# schliessen; haengt = nach 8 s noch da
+function Schliessen($s) {
+    $s.P.Refresh(); $g = $s.P.CloseMainWindow(); $weg = $s.P.WaitForExit(8000)
+    $wie = if ($weg) { 'beendet, Zahl ' + $s.P.ExitCode } else { 'HAENGT' }
+    $ende = @((Zeilen $s.Log) -split "\r?\n" | Where-Object { $_ -match 'GODOTENDE|Ende \(' }) -join ' / '
+    "  geschlossen: gesendet $g, $wie; $ende"
+}
 function Aufraeumen { Get-Process ArkadeWirt -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
 function Dienst { $a = Get-CimInstance Win32_Process -Filter "Name='audiodg.exe'"; "  Audiosrv $((Get-Service Audiosrv).Status), audiodg PID $($a.ProcessId -join ',')" }
 
@@ -88,7 +94,7 @@ $n = Starten; Warten $n 'Bilder/s'; Urteil $n 'Audiosrv wieder an' 0; Aufraeumen
 
 '=== Windows-Eintraege'
 foreach ($f in @{LogName = 'Application'; Id = 1000, 1002; StartTime = (Get-Date).AddHours(-1) }, @{LogName = 'System'; ProviderName = 'Service Control Manager'; StartTime = (Get-Date).AddHours(-1) }) {
-    Get-WinEvent -FilterHashtable $f -MaxEvents 100 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'audio|ArkadeWirt' } | ForEach-Object { "  $($_.TimeCreated.ToString('HH:mm:ss')) $($_.Id) $(($_.Message -replace '\s+', ' ').Substring(0, [Math]::Min(300, ($_.Message -replace '\s+', ' ').Length)))" }
+    Get-WinEvent -FilterHashtable $f -MaxEvents 100 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'audio|ArkadeWirt' } | ForEach-Object { $m = $_.Message -replace '\s+', ' '; '  ' + $_.TimeCreated.ToString('HH:mm:ss') + ' ' + $_.Id + ' ' + $m.Substring(0, [Math]::Min(300, $m.Length)) }
 }
 "=== FUNDE ($($script:funde.Count))"; $script:funde
 '=== Ton-Meldungen des ersten Starts'
