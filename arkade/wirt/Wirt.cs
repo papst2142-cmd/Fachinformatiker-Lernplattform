@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] (ohne Angabe niedrig; hoch auf Wunsch mit Godots Angabe <c>--rendering-method forward_plus</c> vor dem <c>--</c>) [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]] [--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger] [--beenden-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -95,10 +95,11 @@ public partial class Wirt : Control
             Touch = Hat("--touch") || (OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable()),
             Ton = Hat("--stumm") ? 0 : 1,
             Musik = Hat("--stumm") ? 0 : 1,
-            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
+            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeKontext.Grundstellung,
             Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag"),
             Protokoll = Protokoll,
         };
+        Protokoll($"WIRT Grafik {kontext.Grafik}, Darsteller {RenderingServer.GetCurrentRenderingMethod()}");
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
             s.ErfolgErreicht += e => GD.Print("WIRT Erfolg " + e);
