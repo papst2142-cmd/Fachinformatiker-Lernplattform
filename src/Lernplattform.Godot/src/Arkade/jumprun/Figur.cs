@@ -513,7 +513,7 @@ internal sealed partial class Figur : Node3D
     }
 
     private (Vector3[] Ort, Vector3[] Normale, int[] Knochen, float[] Gewicht, Transform3D[] Bind, int[] BindKnochen, int Je)[]? _hautTeile;
-    private List<(int Teil, int Ecke)> _unterarm = [], _rechterArm = [], _kopf = [], _helm = [];
+    private List<(int Teil, int Ecke)> _unterarm = [], _rechterArm = [], _kopf = [], _helm = [], _schulter = [];
 
     /// <summary>
     /// Probe: misst ab jetzt nach jedem fertigen Skelett (Godot meldet „skeleton_updated“ erst NACH den Haenden am Griff, vorher stuenden die Arme noch
@@ -583,6 +583,7 @@ internal sealed partial class Figur : Node3D
                     teile.Add((orte, normalen, kn, ge, bind, bindKnochen, je));
                     var (arm, hand, kopf, hals) = (_skelett.FindBone("lowerarm_l"), _skelett.FindBone("hand_l"), _skelett.FindBone("Head"), _skelett.FindBone("neck_01"));
                     var (armRechts, handRechts) = (_skelett.FindBone("lowerarm_r"), _skelett.FindBone("hand_r"));
+                    var (oberarm, schluesselbein, brust) = (_skelett.FindBone("upperarm_r"), _skelett.FindBone("clavicle_r"), _skelett.FindBone("spine_03"));
                     for (var e = 0; e < orte.Length; e++)
                     {
                         var best = 0;
@@ -611,6 +612,10 @@ internal sealed partial class Figur : Node3D
                         else if (k == kopf || k == hals || _skelett.GetBoneParent(k) == kopf)
                         {
                             _kopf.Add((nr, e));
+                        }
+                        else if (k == oberarm || k == schluesselbein || k == brust)
+                        {
+                            _schulter.Add((nr, e));
                         }
                     }
                 }
@@ -651,7 +656,9 @@ internal sealed partial class Figur : Node3D
             return punkte.Length == 0 || koepfe.Length == 0 ? 99 : MathF.Sqrt(nah);
         }
         RechterArmZumKopf = Nah([.. _rechterArm.Select(Ecke)]);
-        WaffeZumKopf = 99;
+        (WaffeZumKopf, KolbenZurSchulter) = (99, 99);
+        var zumGriff = _griff.GlobalTransform.AffineInverse();
+        var schulter = _schulter.Select(e => zumGriff * Ecke(e)).ToArray();
         foreach (var teil in _waffen.Where(n => n.Visible).SelectMany(n => n.FindChildren("*", "MeshInstance3D", true, false)).OfType<MeshInstance3D>())
         {
             var (hin, kasten) = (teil.GlobalTransform.AffineInverse(), teil.GetAabb());
@@ -659,6 +666,13 @@ internal sealed partial class Figur : Node3D
             {
                 var o = hin * k;
                 WaffeZumKopf = Math.Min(WaffeZumKopf, (o - o.Clamp(kasten.Position, kasten.End)).Length() * teil.GlobalTransform.Basis.Scale.X);
+            }
+            // der Kolben sind die hinteren sechs Zentimeter der Waffe
+            var amGriff = zumGriff * teil.GlobalTransform * kasten;
+            var ende = amGriff.Position + new Vector3(amGriff.Size.X, amGriff.Size.Y, 0.06f);
+            foreach (var o in schulter)
+            {
+                KolbenZurSchulter = Math.Min(KolbenZurSchulter, (o - o.Clamp(amGriff.Position, ende)).Length());
             }
         }
         // Unterarm im Helm: liegt eine Ecke der Unterarm-Haut hinter der naechsten Helm-Ecke (gegen deren Normale)? Wie tief (positiv = darin)
@@ -686,6 +700,9 @@ internal sealed partial class Figur : Node3D
 
     /// <inheritdoc cref="RechterArmZumKopf"/>
     public float WaffeZumKopf { get; private set; }
+
+    /// <summary>Probe ARK-134: Abstand (Meter) des Kolbens zur Haut (oder zum Anzug) von rechter Schulter und Brust beim letzten Messen; 0 = liegt an.</summary>
+    public float KolbenZurSchulter { get; private set; }
 
     /// <summary>Probe: wie tief (Meter) die Haut des linken Unterarms beim letzten Messen im Helm oder Halsring lag; 0 = nicht.</summary>
     public float LetztesHelmEindringen { get; private set; }

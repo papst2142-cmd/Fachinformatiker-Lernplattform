@@ -615,7 +615,7 @@ public sealed partial class Neustart
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _handFehler = [];
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _kolbenAbstaende = [], _handFehler = [];
 
     private void ArmMessen(Lauf l)
     {
@@ -639,14 +639,15 @@ public sealed partial class Neustart
         _helmTief.Add(helm);
         _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
         _waffenAbstaende.Add(_figur.WaffeZumKopf);
+        _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
         _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
         static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
             var a = _armAbstaende;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffenAbstaende.Count(x => x <= 0)}; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffenAbstaende.Count(x => x <= 0)}; Kolben zur Schulter Mittel {_kolbenAbstaende.Average() * 1000:0.0} mm, hoechstens {_kolbenAbstaende.Max() * 1000:0.0} mm; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }
