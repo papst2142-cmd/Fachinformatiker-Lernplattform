@@ -9,8 +9,8 @@ on:
 
 env:
   KENNUNG: arkade_aeterna_b
-  # genau der Stand, aus dem die ZIP von Testprogramm 2a gebaut ist
-  STAND: ab5f81dae7070a6a8a1fec8d086c15601f7798d2
+  # genau der Stand, aus dem die ZIP von Testprogramm 2b gebaut ist
+  STAND: 6614edf5a82bb2a98c642edaf21d99e4826ab284
 
 permissions:
   contents: read
@@ -33,11 +33,13 @@ jobs:
           DOTNET_INSTALL_DIR: /tmp/dotnet116
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2a
+      - name: Unsichtbarer Bildschirm und Vulkan ohne Grafikchip (baut die Grafik-Programme mit)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers
+      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" /tmp/arkade/tp2b | tee bau.txt && grep -q "Grafik-Programme sind mitgebaut" bau.txt
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
-          path: /tmp/arkade/tp2a/windows/${{ env.KENNUNG }}/
+          path: /tmp/arkade/tp2b/windows/${{ env.KENNUNG }}/
           retention-days: 3
 
   spiel:
@@ -67,11 +69,11 @@ jobs:
           Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
           Start-Sleep 5
           Get-CimInstance Win32_SoundDevice | Format-List Name, Status
-      - name: Mit der ZIP von Testprogramm 2a vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
+      - name: Mit der ZIP von Testprogramm 2b vergleichen (Programm und Paket tragen je Bau neue interne Nummern von Godot)
         shell: bash
         run: |
-          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2a.sha256 > ../vergleich.txt 2>/dev/null || true
-          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2a.sha256), Dateien hier $(find . -type f | wc -l)"
+          cd testprogramm && sha256sum -c ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2b.sha256 > ../vergleich.txt 2>/dev/null || true
+          echo "VERGLEICH gleich $(grep -c ': OK' ../vergleich.txt) von $(wc -l < ../werkzeuge/arkade/windows_probe/arkade_aeterna_b_TP2b.sha256), Dateien hier $(find . -type f | wc -l)"
           grep -v ': OK' ../vergleich.txt || true
       - name: Testprogramm starten und schliessen
         shell: powershell
