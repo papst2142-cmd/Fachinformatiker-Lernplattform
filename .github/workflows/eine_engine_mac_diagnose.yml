@@ -8,7 +8,8 @@ name: eine_engine_mac_diagnose
 on:
   push:
     branches: ["claude/project-thread-j0yibo"]
-    paths: [".github/workflows/eine_engine_mac_diagnose.yml", "werkzeuge/godot/mac_grafik_diagnose.sh", "werkzeuge/godot/mac_programm.sh"]
+    paths: [".github/workflows/eine_engine_mac_diagnose.yml", "werkzeuge/godot/mac_grafik_diagnose.sh", "werkzeuge/godot/mac_programm.sh",
+      "werkzeuge/pakete/pakete_und_update.sh", "src/Lernplattform.Godot/Lernen/**"]
   workflow_dispatch:
     inputs:
       starts:

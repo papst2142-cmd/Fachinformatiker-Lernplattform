@@ -122,7 +122,21 @@ public partial class LernStart : Control
         var programm = _appOrdner is null && Wert("--lernstand") is null;
         if (programm)
         {
-            LernProgramm.Starten();
+            // Mac-Fix A 1.68.1 (Vorprobe 52430409642, osx-arm64): startet das Programm, waehrend Velopack sein Buendel ersetzt, wirft
+            // VelopackApp.Run ("Could not determine process path"). In der alten App beendete eine Ausnahme beim Start den Prozess;
+            // hier fing Godot sie im async _Ready nur ab und das Programm lief ohne Inhalt weiter (Probe: 30 Minuten, Hauptfaden in
+            // CAMetalLayer nextDrawable). Jetzt wie dort: Fehler ins Fehlerprotokoll, dann Ende mit Rueckgabe 1 (nie haengen).
+            try
+            {
+                LernProgramm.Starten();
+            }
+            catch (Exception fehler)
+            {
+                GD.PrintErr("LERNPROGRAMM start_fehler " + fehler.GetType().Name + ": " + fehler.Message);
+                Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+                GodotEnde.Beenden(GetTree(), 1);
+                return;
+            }
             if (LernProgramm.ProbeFertig)
             {
                 GodotEnde.Beenden(GetTree(), LernProgramm.AutoRueckgabe);

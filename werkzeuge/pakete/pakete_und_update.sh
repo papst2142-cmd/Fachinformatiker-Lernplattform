@@ -360,6 +360,23 @@ if [ "$EIN_PROGRAMM" = 1 ]; then
   starte version "$AUS"
   letzte | grep -q "Version 1.0.0-a.1.68.2;" || { echo "FEHLER: Gegenprobe (c) hat doch aktualisiert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
   echo "Gegenprobe (c): ohne Velopack-Ort rot erkannt ($(echo "$rot_c" | cut -c1-90)), Version bleibt 1.0.0-a.1.68.2"
+  # Gegenprobe (d) (Mac-Fix A 1.68.1, Vorprobe 52430409642 osx-arm64): ein Fehler beim Start an der Stelle von VelopackApp.Run
+  # (dort: "Could not determine process path", als das Programm startete, waehrend Velopack das Buendel ersetzte) liess das
+  # Programm 30 Minuten ohne Inhalt weiterlaufen. Es muss enden (hoechstens 120 s), mit Eintrag in fehler.log.
+  tmp_d="$AUS/tmp/d$(date +%s)"; mkdir -p "$tmp_d"
+  TMPDIR="$tmp_d" LERNPLATTFORM_UPDATE_AUTO=version LERNPLATTFORM_UPDATE_ORDNER="$AUS" LERNPLATTFORM_UPDATE_GEGENPROBE_STARTFEHLER=1 \
+    "$APP" > "$AUS/gegenprobe_d.log" 2>&1 &
+  pid_d=$!; s_d=$SECONDS
+  while kill -0 "$pid_d" 2>/dev/null && [ $((SECONDS - s_d)) -lt 120 ]; do sleep 1; done
+  if kill -0 "$pid_d" 2>/dev/null; then
+    kill -9 "$pid_d" 2>/dev/null || true
+    echo "FEHLER: Gegenprobe (d): Programm nach Startfehler nach 120 s nicht beendet (haengt)"; tail -n 30 "$AUS/gegenprobe_d.log"; exit 1
+  fi
+  rc_d=0; wait "$pid_d" || rc_d=$?
+  grep -q "Gegenprobe (d)" "$LERNPLATTFORM_DATEN/fehler.log" 2>/dev/null || { echo "FEHLER: Gegenprobe (d): kein Eintrag in fehler.log"; tail -n 30 "$AUS/gegenprobe_d.log"; exit 1; }
+  starte version "$AUS"
+  letzte | grep -q "Version 1.0.0-a.1.68.2;" || { echo "FEHLER: Gegenprobe (d) hat die Version veraendert"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; exit 1; }
+  echo "Gegenprobe (d): Startfehler beendet das Programm nach $((SECONDS - s_d)) s (Rueckgabe $rc_d), Eintrag in fehler.log, Version bleibt"
 fi
 starte suchen "$AUS/feed-B-0.1.0"
 pruefe_notizen
