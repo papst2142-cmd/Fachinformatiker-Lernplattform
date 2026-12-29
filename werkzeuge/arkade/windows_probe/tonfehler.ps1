@@ -15,7 +15,8 @@ using System; using System.Collections.Generic; using System.Runtime.InteropServ
   [PreserveSig] int IsFormatSupported(int art, IntPtr f, out IntPtr c); [PreserveSig] int GetMixFormat(out IntPtr f);
   [PreserveSig] int GetDevicePeriod(out long a, out long b); [PreserveSig] int Start(); }
 public static class Schritt {
-  static object client; static IntPtr format; static List<object> offen = new List<object>();
+  // je Faden eigene Werte: die Schleife laeuft neben dem festen Fall
+  [ThreadStatic] static object client; [ThreadStatic] static IntPtr format; static List<object> offen = new List<object>();
   static string X(string s, int hr) { return s + " 0x" + hr.ToString("X8"); }
   public static string Vor() { IGeraet g; int hr = ((IAufzaehler)new Aufzaehler()).GetDefaultAudioEndpoint(0, 0, out g); if (hr != 0) return X("Geraet", hr);
     var iid = typeof(IClient).GUID; hr = g.Activate(ref iid, 23, IntPtr.Zero, out client); if (hr != 0) return X("Activate", hr);
