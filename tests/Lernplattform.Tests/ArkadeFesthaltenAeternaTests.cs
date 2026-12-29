@@ -11,7 +11,7 @@ public sealed class ArkadeFesthaltenAeternaTests
 {
     private static List<string> Funde(string text) => [.. text.Split('\n')
         .Select(z => Regex.Replace(z, @"//.*$", ""))
-        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\.PushInput\(|\b(Shader|Mesh|Material|MaterialOverride|Texture|Skin|Sky|Environment) = (new[ (]|GD\.Load)|(AppendFrom|Override|Stylebox|SetShaderParameter|SurfaceSetMaterial|CreateFromImage|AddNode)\((""\w+""( \+ \w+)?, )?(new [A-Z](?!ector|ect|olor)|GD\.Load|ImageTexture\.)|(return|=) \w+\.Commit\(\)"))
+        .Where(z => Regex.IsMatch(z, @"\bInput\.ParseInputEvent\(|\bActionAddEvent\([^,]+, new |\.PushInput\(|\b(Shader|Mesh|Material|MaterialOverride|Texture|Skin|Sky|Environment) = (new[ (]|GD\.Load)|(AppendFrom|Override|Stylebox|SetShaderParameter|SurfaceSetMaterial|CreateFromImage|AddNode)\((""\w+""( \+ \w+)?, )?(new [A-Z](?!ector|ect|olor)|GD\.Load|ImageTexture\.)|(return|=) \w+\.Commit\(\)"))
         .Select(z => z.Trim())];
 
     [Fact]
@@ -27,6 +27,8 @@ public sealed class ArkadeFesthaltenAeternaTests
 
     [Theory]
     [InlineData("        Input.ParseInputEvent(new InputEventKey());", 1)]
+    [InlineData("        InputMap.ActionAddEvent(\"ui_accept\", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });", 1)]
+    [InlineData("        InputMap.ActionAddEvent(\"ui_accept\", ArkadeFesthalten.Halten(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 }));", 0)]
     [InlineData("            Sky = new Sky { SkyMaterial = himmel },", 1)]
     [InlineData("        b.AddNode(\"nur_\" + name, new AnimationNodeAnimation { Animation = name });", 1)]
     [InlineData("        m.SetShaderParameter(\"rausch\", ImageTexture.CreateFromImage(bild));", 1)]

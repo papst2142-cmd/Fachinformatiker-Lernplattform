@@ -1,4 +1,4 @@
-DIE DRACHEN (Aeterna Teil B) - Testprogramm 2c (Windows), der erste spielbare Ausschnitt
+DIE DRACHEN (Aeterna Teil B) - Testprogramm 2d (Windows), der erste spielbare Ausschnitt
 
 Darum geht es
 Schatten-Wesen kommen über feste Wege und wollen zum Obelisken. Du baust Türme auf die Runen-Sockel neben den Wegen und führst
