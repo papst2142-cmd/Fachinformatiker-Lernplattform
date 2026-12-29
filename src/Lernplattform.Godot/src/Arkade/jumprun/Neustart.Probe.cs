@@ -31,7 +31,7 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private readonly int[] _hoechstSpiel = [0, 0], _hoechstTafel = [0, 0];
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _geisterprobe || _zielprobe.Length > 0;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0;
 
     /// <summary>ARK-80: Geisterprobe laeuft.</summary>
     private bool _geisterprobe;
@@ -169,6 +169,10 @@ public sealed partial class Neustart
         {
             var ordner = Wert("--fensterprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "";
             Callable.From(() => Fensterprobe(ordner, a.Contains("--fensterprobe-alt"))).CallDeferred();
+        }
+        if (_erstbildprobe = a.Contains("--erstbildprobe"))
+        {
+            Callable.From(() => Erstbildprobe(Wert("--erstbildprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "")).CallDeferred();
         }
         if (_geisterprobe = a.Contains("--geisterprobe"))
         {

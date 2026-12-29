@@ -37,4 +37,8 @@ internal sealed partial class Anzeige
     public Rect2 Rollfenster => _rolle.GetGlobalRect();
 
     public void Rollen(int wohin) => _rolle.ScrollVertical = wohin;
+
+    /// <summary>Lage und Groesse jedes sichtbaren Teils, bei Texten auch die Zeilenzahl (fuer die Erstbildprobe).</summary>
+    public Dictionary<string, string> Teile() => FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c.IsVisibleInTree())
+        .ToDictionary(c => GetPathTo(c).ToString(), c => $"{c.GetGlobalRect()}{(c is Label l ? $" {l.GetLineCount()} Zeilen „{l.Text[..Math.Min(12, l.Text.Length)]}“" : c is Button b ? $" „{b.Text}“" : "")}");
 }

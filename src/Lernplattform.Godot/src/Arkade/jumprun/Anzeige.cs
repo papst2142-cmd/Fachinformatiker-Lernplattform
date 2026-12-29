@@ -275,16 +275,18 @@ internal sealed partial class Anzeige : CanvasLayer
 
     /// <summary>Levelauswahl: Knoepfe, deren Schrift breiter ist als der Knopf (sie waere dort abgeschnitten).</summary>
     public IEnumerable<string> Abgeschnitten => _welche != Welche.Auswahl ? [] : _liste.GetChildren().OfType<Button>()
-        .Where(b => Breite(b, b.GetThemeFontSize("font_size")) > Platz(b)).Select(b => b.Text.Split('\n')[0]);
+        .Where(b => Breite(b, b.GetThemeFontSize("font_size")) > b.Size.X - b.GetThemeStylebox("normal").GetMinimumSize().X).Select(b => b.Text.Split('\n')[0]);
 
     private static float Breite(Button b, int schrift) => b.GetThemeFont("font").GetMultilineStringSize(b.Text, HorizontalAlignment.Left, -1, schrift).X;
 
-    private static float Platz(Button b) => b.Size.X - b.GetThemeStylebox("normal").GetMinimumSize().X;
+    /// <summary>Platz fuer den Namen auf einem Level-Knopf. Aus der Breite der Tafel gerechnet, nicht am Knopf gemessen: der kennt seine Breite im ersten Bild noch nicht.</summary>
+    private float Platz(Button b, float tafel) =>
+        MathF.Floor((tafel - (2 * TafelRand) - ((_liste.Columns - 1) * _liste.GetThemeConstant("h_separation"))) / _liste.Columns) - b.GetThemeStylebox("normal").GetMinimumSize().X;
 
     /// <summary>Die Knoepfe der Levelauswahl sind alle gleich breit; ein langer Name („4-Bonus Weltraumspaziergang“) wird kleiner geschrieben statt abgeschnitten.</summary>
-    private static int Passend(Button b, int schrift)
+    private int Passend(Button b, int schrift, float tafel)
     {
-        while (!OhneVorrat && schrift > 9 && Platz(b) > 0 && Breite(b, schrift) > Platz(b))
+        while (!OhneVorrat && schrift > 9 && Breite(b, schrift) > Platz(b, tafel))
         {
             schrift--;
         }
@@ -360,6 +362,8 @@ internal sealed partial class Anzeige : CanvasLayer
             _seite.Visible = w == Welche.Bilder;
         }
         (_titelVorrat, _textVorrat, _vorratStand) = ([], [], default);
+        // am Ende dieses Schritts, wenn auch die Texte stehen, aber noch vor dem Zeichnen
+        Callable.From(Anordnen).CallDeferred();
         _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen or Welche.Nachwort;
         _nochmal.Visible = w is Welche.Pause or Welche.Ende;
         _naechstes.Visible = w == Welche.Ende;
@@ -656,14 +660,10 @@ internal sealed partial class Anzeige : CanvasLayer
 
     public void Zeigen(Lauf l, bool feuer)
     {
-        var g = GetViewport().GetVisibleRect().Size;
-        _mass = Math.Min(g.X / 1280, g.Y / 720);
-        _bild.Size = g;
         (_bild.Lauf, _bild.Feuer) = (l, feuer);
-        _bild.QueueRedraw();
+        Anordnen();
+        var g = _bild.Size;
         SticksSetzen(g, l);
-        _knoepfe.An = !_tafel.Visible;
-        BilderSetzen(g);
         if (l.Level.Zielzeit > 0)
         {
             _titel = $"{l.Level.Name}   {Uhr(l.Zeit)} / {Uhr(l.Level.Zielzeit)}";
@@ -689,6 +689,20 @@ internal sealed partial class Anzeige : CanvasLayer
             _blasenPlatz = 0;
         }
         _spruchTafel.Visible = spricht;
+    }
+
+    /// <summary>
+    /// Masse, Lage und Schriftgroessen des offenen Fensters (und das Bild dahinter). Laeuft jedes Bild und zusaetzlich, sobald ein Fenster aufgeht (<see cref="Tafel"/>):
+    /// was erst nach dem Rechenschritt des Spiels aufgeht, stand sonst ein Bild lang ungeordnet da (Bildergeschichte: Text unter den Knoepfen; Probe <c>--erstbildprobe</c>).
+    /// </summary>
+    private void Anordnen()
+    {
+        var g = GetViewport().GetVisibleRect().Size;
+        _mass = Math.Min(g.X / 1280, g.Y / 720);
+        _bild.Size = g;
+        _bild.QueueRedraw();
+        _knoepfe.An = !_tafel.Visible && _welche != Welche.Bilder;
+        BilderSetzen(g);
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
         var tafel = Math.Min((_welche == Welche.Auswahl ? 1180 : 860) * _mass, g.X * 0.94f);
         Umbruch(_tafelText, tafel);
@@ -698,7 +712,7 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
             foreach (var c in new Control[] { _tafelText, _buchText, _bestenText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
             {
-                c.AddThemeFontSizeOverride("font_size", c.GetParent() == _liste ? Passend((Button)c, Groesse(17)) : Groesse(22));
+                c.AddThemeFontSizeOverride("font_size", c.GetParent() == _liste ? Passend((Button)c, Groesse(17), tafel) : Groesse(22));
             }
             // ARK-59: einmal je Fenster (und wenn sich Breite oder Schrift aendern) die Hoehe fuer den laengsten Inhalt, nie beim Ueberfahren
             var stand = (_welche, tafel, Groesse(22), _titelVorrat.Length, _textVorrat.Length);
@@ -725,7 +739,8 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafel.Size = new(tafel, 0);
             // in einem niedrigen Fenster waere die Pause hoeher als das Bild: dann schrumpft sie als Ganzes, bis alle Knoepfe zu sehen sind
             _tafel.Scale = Vector2.One * Math.Min(1, (g.Y - (16 * _mass)) / _tafel.Size.Y);
-            _tafel.Position = (g - (_tafel.Size * _tafel.Scale)) / 2;
+            // ganze Bildpunkte: auf einem halben rundete Godot je nach vorheriger Lage auf oder ab, die Tafel sprang um einen Punkt
+            _tafel.Position = ((g - (_tafel.Size * _tafel.Scale)) / 2).Round();
         }
     }
 

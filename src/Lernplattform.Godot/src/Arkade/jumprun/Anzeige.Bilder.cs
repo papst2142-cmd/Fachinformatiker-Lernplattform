@@ -67,6 +67,7 @@ internal sealed partial class Anzeige
         else
         {
             Seite();
+            Callable.From(Anordnen).CallDeferred();
         }
     }
 
