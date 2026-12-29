@@ -10,6 +10,13 @@ Gemeinsame Grundlage, die jedes Spiel bytegleich übernimmt (Weisung ARK-122: `A
 `ArkadeEnde.cs`, `ArkadeFenster.cs`, `ArkadeFlaeche.cs`, `ArkadeSchild.cs`, `ArkadeFesthalten.cs`, `ArkadeFadenkreuz.cs`, `ArkadeTouchKnoepfe.cs`,
 `ArkadeTouchSticks.cs`, und in `src/Lernplattform.Godot/src/Logik/` `ArkadeBelegung.cs`.
 
+Regel für Tests (ARK-125a, ARK-127a): Gemeinsame Tests prüfen nur gemeinsame Dateien (die Liste oben, `arkade/wirt/`), nie einen Spielordner
+(`jumprun/`, `sidescroller/` …) und nie Daten eines Spiels (`arkade/<kennung>/`). Was nur für ein Spiel gilt, steht in einer eigenen Testdatei des
+Spiels (z. B. `ArkadeNeustart*Tests`); dieselbe Prüfregel darf es dort wiederverwenden (z. B. `ArkadeFesthaltenTests.Funde`). Sonst wird der gemeinsame
+Test auf den Zweigen der anderen Spiele rot. Wer die Grundlage liefert, prüft das vor jeder Lieferung selbst
+(`grep -ln '"jumprun"\|"sidescroller"\|"arkade", "arkade_' tests/Lernplattform.Tests/Arkade*Tests.cs | grep -v ArkadeNeustart`
+muss leer sein; für weitere Spielordner deren Namen dazunehmen).
+
 ## Ein Spiel anlegen
 1. `arkade/<kennung>/arkade.json`:
    `{"kennung":"arkade_x","titel":"X","stand":1,"braucht_app":"1.67.3","startszene":"res://arkade/arkade_x/start.tscn","erfolge":["arkade_x_geschafft"]}`
