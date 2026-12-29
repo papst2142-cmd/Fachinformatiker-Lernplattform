@@ -81,7 +81,11 @@ public partial class LernStart
                 async () =>
                 {
                     await AusbildungAblauf.FrageAsync(this, _palette);
-                    wahl.Zeige(wahl.Aktuell);
+                    // A 1.68.3 wie die App (Neu nach der Frage): gewaehlte Fachrichtung gleich zeigen, sonst die Seite neu
+                    if (!wahl.SichtPruefen())
+                    {
+                        wahl.Zeige(wahl.Aktuell);
+                    }
                 },
                 async () =>
                 {

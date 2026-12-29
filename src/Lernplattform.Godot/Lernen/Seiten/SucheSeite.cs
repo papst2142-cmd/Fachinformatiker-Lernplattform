@@ -98,6 +98,9 @@ internal sealed partial class SucheSeite : ScrollContainer
         return feld;
     }
 
+    /// <summary>Das Suchfeld (Probe der Bildschirmtastatur).</summary>
+    public LineEdit Feld => _feld;
+
     /// <summary>Strg+F und das Suchsymbol: Feld fokussieren, Text markieren.</summary>
     public void Fokus() => Callable.From(() =>
     {

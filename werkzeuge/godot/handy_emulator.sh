@@ -11,7 +11,9 @@
 #   - Handy gedreht (user_rotation 1): die Lernplattform dreht mit (Bild quer) und bleibt frei (schnitt=0); zurueck hoch,
 #   - Stadt: quer (Bild breiter als hoch), Zeile "GERAET bereich=spiel ... leisten=aus"; Zurueck-Taste: wieder wie vorher
 #     (Handy hoch, Tablet quer), "AUSSPARUNG anlass=rueckweg schnitt=0", derselbe Prozess (keine neue pid),
-#   - jede Lernseite (--seite <id>): "AUSSPARUNG anlass=seite=<id> schnitt=0", Handy hoch,
+#   - jede Lernseite (--seite <id>): "AUSSPARUNG anlass=seite=<id> schnitt=0", Handy hoch; mit --ueberspringen (A 1.68.3) wie die
+#     Probe der alten App nach "Ueberspringen" der Frage "Deine Ausbildung" (Startseite mit der Karte "Fachrichtung wählen"),
+#   - Suche (A 1.68.3): Lupe antippen wie ein Mensch, Bildschirmtastatur offen (Godot-Zeile und Android mInputShown=true),
 #   - Gegenproben (Handy): --ausrichtung-gegenprobe (Lernplattform fest quer wie bis A 1.68.1) muss als quer erkannt werden,
 #     --aussparung-gegenprobe (Vollbild ohne sicheren Rand wie bis A 1.68.1) muss schnitt>0 melden.
 # Mit <alt.apk> (alte App A 1.67.x/1.68.0, Avalonia, Probe-Build) zusaetzlich die Bilder alt je Seite (Start mit --es alt_seite <id>,
@@ -130,16 +132,60 @@ for g in s24 lenovo; do
 
   # C) jede Lernseite
   for s in $SEITEN; do
-    neu_start "--lernstart,--seite,$s"
+    neu_start "--lernstart,--seite,$s,--ueberspringen"
     if warten "SEITENPROBE bereit $s" 120; then
       set -- $(foto "$aus/${g}_neu_${s}.png")
       [ "$1" = "$soll_bild" ] || fehler "$g Seite $s: Bild $1, soll $soll_bild"
       pruef_zeile "$g seite $s" "$(letzte "AUSSPARUNG anlass=seite=$s ")" "$soll_hoch"
+      # A 1.68.3 (EE-W50 Punkt 3): am Handy stehen die Brotkrumen in der alten App auf jeder Seite neben dem Logo (lange Teile wie
+      # "ABSCHLUSSPRÜFUNG FISI" brechen dort um); bis A 1.68.2 rutschten sie bei AP1/AP2/Bereichen unter die Zeile
+      if [ "$g" = s24 ]; then
+        k=$(letzte "SEITENPROBE krumen $s "); echo "  $k"
+        echo "$k" | grep -q "lage=neben" || fehler "$g Seite $s: Brotkrumen nicht neben dem Logo wie in der alten App (${k:-keine Zeile})"
+      fi
     else
       fehler "$g: Seite $s nicht bereit"; log | grep -E "SEITENPROBE|FEHLER|Exception" | tail -n 5
     fi
     stoppe_strom
   done
+
+  # F) A 1.68.3 (Weisung EE-W50 Punkt 2): Suche wie ein Mensch - Startseite, Lupe antippen (adb input tap in die Mitte der Lupe,
+  # Lage aus der Zeile "LUPE knopf x y b h ... lage x y"); die alte App oeffnet dabei die Bildschirmtastatur, die neue muss es auch
+  # (Tor: Zeile "SUCHE nach_lupe Tastatur: Hoehe >0" UND Android meldet die Tastatur offen, dumpsys input_method mInputShown=true)
+  tastatur_offen() { adb shell dumpsys input_method | tr -d '\r' | grep -oE "mInputShown=[a-z]+" | head -n 1; }
+  neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"
+  if warten "LUPE knopf" 150; then
+    z=$(letzte "LUPE knopf"); echo "$g $z"
+    set -- $(echo "$z" | sed -E 's/.*knopf ([0-9]+) ([0-9]+) ([0-9]+) ([0-9]+) fenster [0-9]+ [0-9]+ lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
+    lupe_x=$(( $1 + $3 / 2 + $5 )); lupe_y=$(( $2 + $4 / 2 + $6 ))
+    echo "$g: tippe Lupe bei $lupe_x $lupe_y"
+    adb shell input tap "$lupe_x" "$lupe_y"
+    if warten "SUCHE nach_lupe" 120; then
+      z=$(letzte "SUCHE nach_lupe"); echo "$g $z"
+      ime=$(tastatur_offen); echo "$g Android: $ime"
+      foto "$aus/${g}_neu_suche_lupe.png" > /dev/null
+      echo "$z" | grep -qE "Hoehe [1-9]" && [ "$ime" = "mInputShown=true" ] \
+        || fehler "$g Suche: nach dem Antippen der Lupe keine Bildschirmtastatur (${z:0:220}; $ime)"
+      echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
+    else
+      fehler "$g Suche: nach dem Antippen der Lupe keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5
+    fi
+  else
+    fehler "$g: Lupe nicht genannt"
+  fi
+  stoppe_strom
+  if [ -n "$alt_apk" ]; then
+    # Bezug: dieselbe Lage in der alten App antippen (gleicher Aufbau 1:1), Bild und Zustand der Tastatur
+    [ "$g" = lenovo ] && { drehen 1; sleep 3; }
+    adb shell am force-stop "$alt_pkg" > /dev/null 2>&1; sleep 2; starte_strom
+    adb shell am start -n "$alt_akt" --es alt_seite dashboard > /dev/null 2>&1
+    if warten "ALTSEITE bereit dashboard" 150; then
+      sleep 2; adb shell input tap "${lupe_x:-0}" "${lupe_y:-0}"; sleep 6
+      echo "$g alt Suche nach Lupe: Android $(tastatur_offen)"; foto "$aus/${g}_alt_suche_lupe.png" > /dev/null
+    fi
+    stoppe_strom; adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
+    [ "$g" = lenovo ] && { drehen 0; sleep 3; }
+  fi
 
   # D) Gegenproben (nur Handy): der Stand bis A 1.68.1 muss rot sein
   if [ "$g" = s24 ]; then

@@ -80,6 +80,12 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>Gezeigte Seite (fuer die Proben).</summary>
     public Control Seite => _seite;
 
+    /// <summary>A 1.68.3 (EE-W50 Punkt 3): stehen die Brotkrumen in der Zeile unter Logo und Symbolen (sonst daneben)?</summary>
+    public bool KrumenUnten => _krumenRand.GetParent() == _kopfUnten;
+
+    /// <summary>A 1.68.3: Fachrichtung, deren Teile die Seitenleiste zeigt (die Sicht beim Bau des Rahmens).</summary>
+    public string LeisteSicht { get; private set; } = "";
+
     private const string Dashboard = "dashboard";
     private Control _seite;
     private readonly VBoxContainer _rechts;
@@ -142,7 +148,8 @@ internal sealed partial class LernRahmen : HBoxContainer
     private Kopftitel _kopfBreit, _kopfSchmal;
     private readonly Control _seitenleiste, _untereLeiste;
     private Control _logo = null!;
-    private HFlowContainer _krumen = null!;
+    private KrumenFluss _krumen = null!;
+    private Label? _krumeBereich, _krumeSeite;
     private MarginContainer _krumenRand = null!;
     private HBoxContainer _kopfZeile = null!;
     private VBoxContainer _kopfUnten = null!;
@@ -254,8 +261,18 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     private const float LayoutRegelnToleranz = 0.5f;
 
+    /// <summary>
+    /// TitelNebenXZuLang der App (Weisung P11-35): nur mit dem X oben rechts (bzw. dem Godot-Knopf "Zurueck zur App") wird es neben
+    /// Logo und Symbolen eng; zu lang ist erst, wenn das laengste WORT von Bereich oder Seite dort nicht passt (die Teile brechen
+    /// sonst um wie die TextBlocks der App, A 1.68.3; vorher zaehlte der ganze Teil, "ABSCHLUSSPRÜFUNG FISI" rutschte darum unter
+    /// die Zeile). Platz auf ganze Bildpunkte abgerundet wie die App.
+    /// </summary>
     private bool KrumenZuLang(float breite)
     {
+        if (BeendenOben is not { Visible: true } && _zusatzHuelle is null)
+        {
+            return false;
+        }
         var belegt = 16f + 12f;
         foreach (var c in _kopfZeile.GetChildren().OfType<Control>())
         {
@@ -264,8 +281,9 @@ internal sealed partial class LernRahmen : HBoxContainer
                 belegt += c.GetCombinedMinimumSize().X;
             }
         }
-        var laengstes = _krumen.GetChildren().OfType<Control>().Select(c => c.GetCombinedMinimumSize().X).DefaultIfEmpty(0).Max();
-        return laengstes > breite - belegt;
+        var laengstes = new[] { _krumeBereich, _krumeSeite }.OfType<Label>().Select(KrumenFluss.LaengstesWort).DefaultIfEmpty(0).Max();
+        var skala = GetWindow()?.ContentScaleFactor is > 0 and var s ? s : 1f;
+        return laengstes > MathF.Floor((breite - belegt) * skala) / skala;
     }
 
     private void KrumenSetzen(Kopftitel kopf)
@@ -275,20 +293,25 @@ internal sealed partial class LernRahmen : HBoxContainer
             _krumen.RemoveChild(c);
             c.QueueFree();
         }
-        _krumen.AddChild(AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text")));
+        _krumeBereich = AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text"));
+        _krumen.AddChild(_krumeBereich);
         _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
         if (kopf.Mitte is { } mitte)
         {
             _krumen.AddChild(AppStil.Zeile(mitte, AppStil.Klein, true, F("text")));
             _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
         }
-        _krumen.AddChild(AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent")));
+        _krumeSeite = AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent"));
+        _krumen.AddChild(_krumeSeite);
     }
 
     private readonly Control? _kopfZusatz;
 
     /// <summary>A 1.67.6 (EE-W8 A2): "Programm beenden" (fuer die Emulator-Probe: Lage in Bildpunkten).</summary>
     public Button? BeendenKnopf { get; private set; }
+
+    /// <summary>A 1.68.3 (EE-W50 Punkt 2): die Lupe der Kopfleiste (die Emulator-Probe tippt sie an wie ein Mensch).</summary>
+    public Button? LupeKnopf { get; private set; }
 
     /// <summary>A 1.68.2: X "Programm beenden" oben rechts (nur Android im schmalen Aufbau, wie MainView.BeendenOben der App).</summary>
     public Button? BeendenOben { get; private set; }
@@ -321,7 +344,9 @@ internal sealed partial class LernRahmen : HBoxContainer
         var oben = Rand(12, 0, 12 - 6, 8, out var obenStapel);   // Scrollleiste 6 steht in Godot neben dem Inhalt (App: darueber)
         oben.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rollen.AddChild(oben);
-        foreach (var z in Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach("si")))
+        // A 1.68.3: Teile der gezeigten Fachrichtung wie Navigationsleisten.ZeilenBauen der App (bis A 1.68.2 fest FISI)
+        LeisteSicht = Lernplattform.Programm.Zustand.Sicht;
+        foreach (var z in Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach(LeisteSicht)))
         {
             // EE-W6 F6: wie die App (Navigationsleisten.Markiere) traegt der Hauptpunkt die Flaeche auch fuer seinen Unterpunkt, der
             // Unterpunkt selbst wird fett in text
@@ -505,9 +530,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         logo.AddChild(new LogoRing(_p, 30, 4, 10));
         _logo = logo;
         zeile.AddChild(logo);
-        _krumen = new HFlowContainer();
-        _krumen.AddThemeConstantOverride("h_separation", 7);
-        _krumen.AddThemeConstantOverride("v_separation", 1);
+        _krumen = new KrumenFluss(7, 1);   // A 1.68.3: WrapPanel der App mit umbrechenden Teilen (KrumenFluss)
         _krumenRand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         _krumenRand.AddThemeConstantOverride("margin_left", 16);
         _krumenRand.AddThemeConstantOverride("margin_right", 12);
@@ -528,7 +551,8 @@ internal sealed partial class LernRahmen : HBoxContainer
             zeile.AddChild(_zusatzHuelle);
         }
         zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe, "help"));
-        zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search"));
+        LupeKnopf = Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search");
+        zeile.AddChild(LupeKnopf);
         // A 1.68.2 (EE-W49 "1:1 wie frueher", Bild alt|neu): am Handy im schmalen Aufbau das X "Programm beenden" oben rechts wie die App
         // (MainView._beendenOben: sichtbar nur am Android-Geraet und nicht breit); es beendet wie der Eintrag der Seitenleiste
         BeendenOben = Symbolknopf(LernSymbol.Pfad(LernSymbol.Schliessen, F("text_dim"), 24), Navigation.ProgrammBeenden, "programm_beenden", melden: false);

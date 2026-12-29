@@ -120,6 +120,8 @@ internal sealed partial class Seitenwahl
         _rahmen = new LernRahmen(_p, KopfBreit(id), seite, id, null, beenden, KopfSchmal(id));
         _rahmen.Oeffnen += Zeige;
         _rahmen.AufbauGewechselt += MehrNeu;
+        Anmelden(this);    // A 1.68.3: Wechsel der Fachrichtung ohne Neustart (Seiten.Sicht.cs)
+        LeisteNachLaden();
         Core.Diagnose.Haenger.Seite(id);
         // wie MainView der App mit dem ersten Bild: Startzeile der Leistungsmessung, Bindung an das Hauptfenster
         _rahmen.Ready += () => Programm.Diagnosedienst.Verbinden(_rahmen);
@@ -224,8 +226,8 @@ internal sealed partial class Seitenwahl
     }
 
     /// <summary>
-    /// open_search_hit wie TrefferOeffnenAsync der App: Hilfe-Abschnitt aufklappen, Karteikarte anspringen. Pruefungsfragen, Szenarien
-    /// und Optionen folgen mit ihren Seiten (bis dahin Zeile "SEITEN fehlt").
+    /// open_search_hit wie TrefferOeffnenAsync der App: Hilfe-Abschnitt aufklappen, Optionen-Karte aufklappen (seit A 1.68.3, vorher
+    /// Zeile "SEITEN fehlt Treffer"), Karteikarte anspringen, Pruefungsfrage und Szenarien eingebettet.
     /// </summary>
     private void TrefferOeffnen(Core.Suche.SuchTreffer treffer, string anfrage)
     {
@@ -236,6 +238,15 @@ internal sealed partial class Seitenwahl
                 if (Core.Hilfe.HilfeTexte.Abschnitte.FirstOrDefault(a => a.Titel == treffer.Titel) is { } abschnitt && _seiten.GetValueOrDefault("help") is HilfeSeite h)
                 {
                     h.Oeffnen(abschnitt.Id);
+                }
+                break;
+            case Core.Texte.Optionen.SucheArt:
+                // A 1.68.3 wie die App: Optionen zeigen und die Karte des Treffers aufklappen (GlobaleSuche.Ziel)
+                var (bereich, vorlagen) = Core.Suche.GlobaleSuche.Ziel(treffer.Titel, anfrage);
+                if (bereich is not null)
+                {
+                    Zeige("settings");
+                    (_seiten.GetValueOrDefault("settings") as OptionenSeite)?.OeffneBereich(bereich, vorlagen);
                 }
                 break;
             case SucheTexte.ArtKarte:
@@ -360,7 +371,7 @@ internal sealed partial class Seitenwahl
         }
         seite = id switch
         {
-            "dashboard" => new DashboardSeite(_p, () => Zeige("dashboard"), Zeige),
+            "dashboard" => new DashboardSeite(_p, () => Zeige("dashboard"), Zeige, Neu),
             "cards" => new KarteikartenSeite(_p),
             "help" => new HilfeSeite(_p, () => RundgangStarten?.Invoke()),
             "search" => new SucheSeite(_p, TrefferOeffnen),
@@ -368,7 +379,7 @@ internal sealed partial class Seitenwahl
             "notebook" => new NotizblockSeite(_p, NotizblockUeben),
             "settings" => OptionenBauen(),
             "calc" => new RechnerSeite(_p),
-            // U3 (GU 70): AP1-/AP2-Szenarien und Testprojekt wie die App (Testprojekt "Als Vorlage" folgt mit dem Abschlussprojekt)
+            // U3 (GU 70): AP1-/AP2-Szenarien und Testprojekt wie die App (Testprojekt "Als Vorlage" seit GU 71 mit dem Abschlussprojekt)
             "ap1scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap1),
             "scenarios" => new SzenarioSeite(_p, Core.Lernen.Quellen.Ap2),
             "testproject" => new SzenarioSeite(_p, Core.Lernen.Quellen.Projekt, vorlage => AlsVorlage(vorlage)),

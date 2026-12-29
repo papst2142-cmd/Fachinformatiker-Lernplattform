@@ -161,6 +161,14 @@ public partial class LernStart : Control
                 await SeitenLayoutLauf();
                 return;
             }
+            // A 1.68.3 (EE-W50 Punkt 1): --ueberspringen wie die Probe der alten App (MainActivity.AltSeiteProbe schliesst die Frage
+            // "Deine Ausbildung" wie die Zurueck-Geste = Ueberspringen): Merker "noch keine Fachrichtung gewaehlt" setzen, dann die Seite
+            if (_args.Contains("--ueberspringen") && Wert("--seite") is not null)
+            {
+                var (_, _, merker) = Core.Hilfe.AusbildungFrage.FrageAntwort(Programm.Zustand.Schreiber, -1, null, DateOnly.FromDateTime(DateTime.Now));
+                Programm.Zustand.Aendere(merker);
+                Programm.Zustand.OffenNeu();
+            }
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {
@@ -175,6 +183,10 @@ public partial class LernStart : Control
                     // A 1.68.2 (EE-W49 Punkt 3): ohne --bild bleibt die Seite stehen; die Emulator-Probe macht nach dieser Zeile das
                     // Bildschirmfoto des Geraets (mit Leisten und Aussparung) und liest die Zeile AUSSPARUNG dieser Seite
                     await SeitenProbe.BereitAsync(this, rahmen, seitenId);
+                    if (_args.Contains("--lupe") && rahmen is LernRahmen r)
+                    {
+                        await TippProbe.LupeAsync(this, r);
+                    }
                 }
                 return;
             }

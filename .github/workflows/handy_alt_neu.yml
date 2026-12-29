@@ -7,7 +7,7 @@ name: handy_alt_neu
 # Die Bilder stehen verkleinert als Zeilen "BILD <name> <teil> <base64>" im Protokoll (Artefakte sind im Container nicht ladbar).
 on:
   push:
-    branches: ["claude/project-thread-7bxjvn"]
+    branches: ["claude/project-thread-i6lo9n"]
     paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Android/**", "werkzeuge/godot/handy_emulator.sh", ".github/workflows/handy_alt_neu.yml"]
   workflow_dispatch:
 

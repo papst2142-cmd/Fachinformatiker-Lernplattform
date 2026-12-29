@@ -71,6 +71,65 @@ internal static class TippProbe
             + ", frei bis " + frei + " px, Feld sichtbar " + (hoehe > 0 && r.End.Y <= frei && r.Position.Y >= 0 ? "ja" : "nein"));
     }
 
+    /// <summary>
+    /// A 1.68.3 (Weisung EE-W50 Punkt 2, Frage EE-35 F1 b): wie ein Mensch die Lupe antippen. Nennt die Lupe in Bildpunkten
+    /// (Zeile "LUPE knopf x y b h"), die Emulator-Probe tippt mit <c>adb shell input tap</c> hinein; dann hoechstens 60 s auf die
+    /// Suche und hoechstens 30 s auf die Bildschirmtastatur warten (die alte App oeffnet sie mit dem Antippen der Lupe). Zeile
+    /// "SUCHE nach_lupe Tastatur: Hoehe &lt;px&gt; ..., Fokus ja|nein, bearbeitet ja|nein" (Tor: Hoehe &gt; 0).
+    /// </summary>
+    public static async Task LupeAsync(Node knoten, LernRahmen rahmen)
+    {
+        if (rahmen.LupeKnopf is not { } lupe)
+        {
+            GD.Print("LUPE fehlt");
+            return;
+        }
+        for (var i = 0; i < 10; i++)
+        {
+            await Bild(knoten);
+        }
+        GD.Print("LUPE knopf " + Text(Bildpunkte(lupe)) + " fenster " + DisplayServer.WindowGetSize().X + " " + DisplayServer.WindowGetSize().Y
+            + " lage " + DisplayServer.WindowGetPosition().X + " " + DisplayServer.WindowGetPosition().Y);
+        var uhr = Stopwatch.StartNew();
+        while (uhr.Elapsed.TotalSeconds < 60 && rahmen.Seite is not Seiten.SucheSeite)
+        {
+            await Bild(knoten);
+        }
+        if (rahmen.Seite is not Seiten.SucheSeite suche)
+        {
+            GD.Print("SUCHE nach_lupe nicht gezeigt");
+            return;
+        }
+        var bisSuche = uhr.Elapsed.TotalMilliseconds;
+        var hoehe = 0;
+        uhr.Restart();
+        while (uhr.Elapsed.TotalSeconds < 30 && hoehe <= 0)
+        {
+            await Bild(knoten);
+            hoehe = DisplayServer.VirtualKeyboardGetHeight();
+        }
+        for (var i = 0; i < 30; i++)
+        {
+            await Bild(knoten);
+        }
+        hoehe = DisplayServer.VirtualKeyboardGetHeight();
+        GD.Print("SUCHE nach_lupe Tastatur: Hoehe " + hoehe + " px nach " + (int)uhr.Elapsed.TotalMilliseconds + " ms (Suche nach " + (int)bisSuche
+            + " ms), Fokus " + (suche.Feld.HasFocus() ? "ja" : "nein") + ", bearbeitet " + (suche.Feld.IsEditing() ? "ja" : "nein")
+            + ", Tastatur moeglich " + (DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) ? "ja" : "nein"));
+        if (hoehe > 0)
+        {
+            return;
+        }
+        // nur Ursachensuche (kein Tor, keine Wiederholung des Tors): zeigt Godot die Tastatur, wenn man sie direkt verlangt?
+        DisplayServer.VirtualKeyboardShow(suche.Feld.Text);
+        uhr.Restart();
+        while (uhr.Elapsed.TotalSeconds < 10 && DisplayServer.VirtualKeyboardGetHeight() <= 0)
+        {
+            await Bild(knoten);
+        }
+        GD.Print("SUCHE diagnose direkt Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
+    }
+
     /// <summary>Aehnlichkeit zweier Texte 0..1 (Zeichenpaare, Gross/klein und Leerraum egal), robust gegen Lesefehler.</summary>
     public static double Aehnlichkeit(string a, string b)
     {

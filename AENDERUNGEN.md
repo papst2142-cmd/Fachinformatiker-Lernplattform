@@ -1,5 +1,17 @@
 # Änderungen
 
+## A 1.68.3
+Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche am Handy und die Kopfzeile verhalten sich wieder wie früher in der App.
+
+- Wer beim ersten Start „Überspringen“ gewählt hat, sieht oben auf der Startseite wieder die Karte „Noch keine Fachrichtung gewählt“ mit dem Knopf „Fachrichtung wählen“. Fehlen die Inhalte der gewählten Fachrichtung, zeigt die Startseite wieder die Karte mit „Laden“, und ein neuer Stand eines Fachrichtungs-Pakets wird wieder oben gemeldet.
+- Nach der Wahl einer anderen Fachrichtung (beim ersten Start, über die Karte oder in den Optionen) zeigt das Programm gleich deren Inhalte und in der Seitenleiste deren Prüfungsteile, ohne Neustart.
+- Nach einem Abgleich mit dem PC oder Handy rechnet die gerade offene Seite ihre Werte gleich neu, wie früher.
+- Ein Treffer aus den Optionen in der Suche öffnet wieder die passende Karte in den Optionen.
+- Am Handy öffnet sich beim Antippen der Lupe die Bildschirmtastatur, damit man gleich tippen kann.
+- Am Handy steht die Kopfzeile bei langen Namen wie „ABSCHLUSSPRÜFUNG FISI“ wieder neben dem Logo und bricht dort um, statt in eine eigene Zeile darunter zu rutschen.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.68.2
 Fehlerbehebung: unser eigenes Symbol ist zurück, und am Handy läuft die Lernplattform wieder im Hochformat und groß genug wie früher.
 

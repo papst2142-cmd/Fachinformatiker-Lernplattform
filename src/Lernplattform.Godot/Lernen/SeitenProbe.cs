@@ -56,6 +56,11 @@ internal static class SeitenProbe
         }
         await wurzel.ToSignal(wurzel.GetTree().CreateTimer(2.0, processAlways: true), SceneTreeTimer.SignalName.Timeout);
         LernGeraet.Pruefen(wurzel, "seite=" + id);
+        if (rahmen is LernRahmen r)
+        {
+            // A 1.68.3 (EE-W50 Punkt 3): Lage der Brotkrumen fuer den Vergleich mit der alten App (Handy: immer neben dem Logo)
+            GD.Print("SEITENPROBE krumen " + id + " lage=" + (r.KrumenUnten ? "unten" : "neben"));
+        }
         GD.Print("SEITENPROBE bereit " + id);
     }
 
