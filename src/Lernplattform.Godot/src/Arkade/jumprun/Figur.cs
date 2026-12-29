@@ -26,12 +26,13 @@ internal sealed partial class Figur : Node3D
     private readonly IReadOnlyList<Waffe> _werte = [];
     private readonly List<Node3D> _waffen = [];
     private readonly Node3D _griff = new() { Name = "Griff" }, _links = new() { Name = "Links" };
-    private readonly Transform3D _handAmGriff = Transform3D.Identity, _skelettHier = Transform3D.Identity;
+    private readonly Transform3D _skelettHier = Transform3D.Identity, _rechtsGrund = Transform3D.Identity, _linksGrund = Transform3D.Identity;
+    private readonly Node3D _rechts = new() { Name = "Rechts" };
+    private readonly Greifen[] _haende = [];
+    private Transform3D _handAmGriff = Transform3D.Identity;
     private readonly SkeletonModifier3D[] _greifen = [];
     private readonly Node3D[] _ellenbogen = new Node3D[2];
     private readonly Quaternion _nachFigur = Quaternion.Identity;
-    private readonly Vector3 _linksAmGriff;
-    private readonly Basis _linksBasis;
     private readonly Transform3D _linksAmSchaft;
     private readonly int[] _schluesselbein = [];
     private readonly float _armLang;
@@ -60,6 +61,9 @@ internal sealed partial class Figur : Node3D
     public float SchussTiefe(float vx, bool kopfueber) => (Anzug ? WaffenTiefeAnzug : WaffenTiefe) * (vx < 0 != kopfueber ? -1 : 1);
 
     private const float HandVonUnten = -1.1f;
+
+    /// <summary>Gegenprobe <c>--haende-alt</c>: die Haende liegen wie bis JR-43 (Pistolenhaltung an jeder Waffe).</summary>
+    public bool HaendeAlt { get; set; }
 
     private const float Rueckstoss = 0.06f;
 
@@ -190,15 +194,13 @@ internal sealed partial class Figur : Node3D
         Transform3D Hand(string name) => (zuMir * _skelett.GetBoneGlobalPose(_skelett.FindBone(name))).Orthonormalized();
         // die Handflaeche liegt etwas hinter und unter den Fingerknochen
         var griff = Hand("middle_01_r").Origin - new Vector3(0, 0.025f, 0.04f);
-        var rechts = new Node3D { Name = "Rechts", Transform = Hand("hand_r").Translated(-griff) };
-        (_handAmGriff, _skelettHier, _nachFigur) = (rechts.Transform, zuMir, zuMir.Basis.Orthonormalized().GetRotationQuaternion());
-        _links.Transform = Hand("hand_l").Translated(-griff);
-        _linksAmGriff = _links.Position;
+        (_rechtsGrund, _linksGrund) = (Hand("hand_r").Translated(-griff), Hand("hand_l").Translated(-griff));
+        (_handAmGriff, _skelettHier, _nachFigur) = (_rechtsGrund, zuMir, zuMir.Basis.Orthonormalized().GetRotationQuaternion());
+        _haende = Greifen.Lesen(Godot.FileAccess.GetFileAsString($"{grafik}/haende.json"), IstFrau(koerper) ? "frau" : "mann", _skelett);
         // am Vorderschaft: die Handflaeche liegt von unten an, der Daumen links; der Ort meint die Mitte der Handflaeche, nicht das Handgelenk
         var drehen = Basis.FromEuler(new(0, 0, HandVonUnten));
-        _linksAmSchaft = new(drehen * _links.Basis, drehen * (_links.Position - Hand("middle_01_l").Translated(-griff).Origin + new Vector3(0.03f, 0, 0)));
-        _linksBasis = _links.Basis;
-        _griff.AddChild(rechts);
+        _linksAmSchaft = new(drehen * _linksGrund.Basis, drehen * (_linksGrund.Origin - Hand("middle_01_l").Translated(-griff).Origin + new Vector3(0.03f, 0, 0)));
+        _griff.AddChild(_rechts);
         _griff.AddChild(_links);
         var (oberarm, ellenbeuge, handgelenk) = (Hand("upperarm_l").Origin, Hand("lowerarm_l").Origin, Hand("hand_l").Origin);
         _armLang = 0.985f * (oberarm.DistanceTo(ellenbeuge) + ellenbeuge.DistanceTo(handgelenk));
@@ -219,7 +221,7 @@ internal sealed partial class Figur : Node3D
         _skelett.AddChild(haende);
         arme.SetSettingCount(2);
         haende.SetSettingCount(2);
-        foreach (var (i, seite, ziel) in new[] { (0, "r", rechts), (1, "l", _links) })
+        foreach (var (i, seite, ziel) in new[] { (0, "r", _rechts), (1, "l", _links) })
         {
             // Ellenbogen nach unten und etwas nach außen
             var ellenbogen = _ellenbogen[i] = new Node3D { Name = "Ellenbogen_" + seite, Position = new(i == 0 ? -0.7f : 0.7f, 0.3f, 0.1f) };
@@ -365,6 +367,14 @@ internal sealed partial class Figur : Node3D
             var hier = _skelett.GetBonePoseRotation(_huefte).Inverse() * (soll - _skelett.GetBonePosePosition(_huefte));
             _skelett.SetBonePosePosition(_ruecken, _rueckenOrt.Lerp(hier, _zielt));
         }
+        if (_zielt > 0 && mitWaffe && !HaendeAlt)
+        {
+            // die Finger schließen sich um diese Waffe
+            foreach (var (k, um) in _haende[l.WaffeNr].Finger)
+            {
+                _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(um, _zielt));
+            }
+        }
         foreach (var m in _greifen)
         {
             m.Active = _zielt > 0;
@@ -381,6 +391,8 @@ internal sealed partial class Figur : Node3D
         }
         // der Drehpunkt liegt an der Schulter, der Lauf genau auf der Schusslinie in der Spielebene; beim Umdrehen geht die Waffe mit dem Koerper
         var w = _werte[l.WaffeNr];
+        var haende = _haende[l.WaffeNr];
+        _handAmGriff = _rechts.Transform = HaendeAlt ? _rechtsGrund : haende.Rechts;
         var ebene = Basis.FromEuler(new(0, ZurKamera, 0));
         var dreh = ebene * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
@@ -393,7 +405,10 @@ internal sealed partial class Figur : Node3D
             var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
         }
-        _links.Transform = w.Stuetze is { } s ? _linksAmSchaft.Translated(new(0, s[1] * w.Groesse, s[0] * w.Groesse)) : new(_linksBasis, _linksAmGriff);
+        // die Pistole umfassen beide Haende: die linke liegt um die rechte wie in der Bewegung der Herstellerfigur
+        _links.Transform = HaendeAlt && w.Stuetze is { } s
+            ? _linksAmSchaft.Translated(new(0, s[1] * w.Groesse, s[0] * w.Groesse))
+            : haende.Links ?? _handAmGriff * _rechtsGrund.AffineInverse() * _linksGrund;
         Nachreichen();
     }
 
@@ -531,9 +546,9 @@ internal sealed partial class Figur : Node3D
                 // liegt die Hand dort, wo der Griff sie haben will? (Probe ARK-131: Abstand Hand zum Ziel am Griff, im Raum)
                 Vector3 Welt(string name) => (_skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_skelett.FindBone(name))).Origin;
                 var rechts = _griff.GetNode<Node3D>("Rechts");
-                HandAmZiel = (Welt("hand_l").DistanceTo(_links.GlobalPosition), Welt("hand_r").DistanceTo(rechts.GlobalPosition));
+                HandAmZiel = (Welt("hand_l").DistanceTo(_links.GlobalPosition), Welt("hand_r").DistanceTo(_rechts.GlobalPosition));
                 var zuFigur = GlobalTransform.AffineInverse();
-                ZielLinksHier = (zuFigur * _links.GlobalPosition, zuFigur * Welt("hand_l"), zuFigur * Welt("upperarm_l"), zuFigur * rechts.GlobalPosition);
+                ZielLinksHier = (zuFigur * _links.GlobalPosition, zuFigur * Welt("hand_l"), zuFigur * Welt("upperarm_l"), zuFigur * _rechts.GlobalPosition);
             };
         }
     }
