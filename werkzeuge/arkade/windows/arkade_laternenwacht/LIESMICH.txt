@@ -1,4 +1,4 @@
-﻿Laternenwacht - Testprogramm 9 für Windows
+﻿Laternenwacht - Testprogramm 10 für Windows
 ==========================================
 
 Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
@@ -11,7 +11,8 @@ Starten
 2. Im entpackten Ordner doppelt auf "Spiel starten.bat" klicken.
 3. Meldet Windows "Der Computer wurde durch Windows geschützt", ist das Programm nur
    nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
-Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
+Beim Start steht kurz „Laternenwacht“ wird geladen im Fenster, das dauert beim
+allerersten Mal etwas länger.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten (OpenGL).bat" nehmen.
 Das Spiel startet mit der niedrigen Grafik, die auch auf dem Tablet läuft. Auf einem
 schnellen PC lohnt sich "Hohe Grafik.bat": schärferes Bild, Schatten und Leuchten.
@@ -70,6 +71,9 @@ Neu gegenüber Nummer 8
   und zwei neue Gegnersorten. Die Gegner werden spürbar stärker.
 - "Spiel starten.bat" nimmt jetzt immer die niedrige Grafik, vorher die mittlere. Für
   den PC gibt es "Hohe Grafik.bat". Die eigene Datei für schwache Grafik entfällt.
+- Gleich nach dem Start zeigt das Fenster „Laternenwacht“ wird geladen statt eines leeren Bildes.
+- Särge liegen der Länge nach an ihrer Wand, und die Figur kann nicht mehr in einen
+  Sarg, ein Regal oder einen Altar hineinlaufen.
 - Särge, Regale, Altäre, Fenster, Nischen, Grabsteine und Schutt sind jetzt
   ausgearbeitete Bilder mit viel mehr Einzelheiten.
 - Die Knöpfe am Bildschirm sind neu gezeichnet. Das ganze Bild braucht viel weniger
