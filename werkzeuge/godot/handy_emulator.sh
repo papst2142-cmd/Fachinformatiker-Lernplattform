@@ -1,0 +1,177 @@
+#!/bin/bash
+# A 1.68.2 (Weisungen EE-W49/EE-W49a, Ursache Meldung EE-34a Abschnitt 4): Waechter "Handy wie die alte App" am echten Android-Bild.
+# Bis A 1.68.1 lief das eine Programm am Handy fest quer und im Vollbild (project.godot orientation=4, mode.android=3); keine Probe
+# pruefte das Handy im Hochformat, alle "Handy"-Bilder waren PC-Fenster. Diese Probe prueft im Emulator mit eingeschalteter
+# Kamera-Aussparung (Overlay "display.cutout.emulation"), je Geraet:
+#   s24    (Galaxy S24 Ultra FHD+: 1080 x 2340, 450 dpi = 384 x 832 Punkte, Handy)
+#   lenovo (Lenovo TB311FU: 800 x 1280, 213 dpi, Tablet)
+# Gruen, wenn
+#   - Startbildschirm: Handy hochkant (Bildschirmfoto hoeher als breit), Tablet quer; Zeile "GERAET bereich=lernen tablet=nein|ja
+#     leisten=an"; Waechter "AUSSPARUNG anlass=start schnitt=0" (kein Teil der Oberflaeche unter Aussparung oder sichtbarer Leiste),
+#   - Handy gedreht (user_rotation 1): die Lernplattform dreht mit (Bild quer) und bleibt frei (schnitt=0); zurueck hoch,
+#   - Stadt: quer (Bild breiter als hoch), Zeile "GERAET bereich=spiel ... leisten=aus"; Zurueck-Taste: wieder wie vorher
+#     (Handy hoch, Tablet quer), "AUSSPARUNG anlass=rueckweg schnitt=0", derselbe Prozess (keine neue pid),
+#   - jede Lernseite (--seite <id>): "AUSSPARUNG anlass=seite=<id> schnitt=0", Handy hoch,
+#   - Gegenproben (Handy): --ausrichtung-gegenprobe (Lernplattform fest quer wie bis A 1.68.1) muss als quer erkannt werden,
+#     --aussparung-gegenprobe (Vollbild ohne sicheren Rand wie bis A 1.68.1) muss schnitt>0 melden.
+# Mit <alt.apk> (alte App A 1.67.x/1.68.0, Avalonia, Probe-Build) zusaetzlich die Bilder alt je Seite (Start mit --es alt_seite <id>,
+# Zeile "ALTSEITE bereit <id>") fuer die Bildpaare alt | neu; kein Tor, nur Beleg.
+# Bilder: <aus>/<geraet>_<neu|alt>_<seite>.png; jede Zeile FEHLER: steht am Ende noch einmal, Rueckgabe 1 bei einem Fehler.
+#   handy_emulator.sh <neu.apk> <neu-paket> <aus> [<alt.apk> <alt-paket>]
+set -uo pipefail
+apk=$1; pkg=$2; aus=$3; alt_apk=${4:-}; alt_pkg=${5:-}
+mkdir -p "$aus"
+FEHLER=()
+fehler() { echo "FEHLER: $1"; FEHLER+=("$1"); }
+SEITEN="dashboard pruefung learn mehr teil1 b1 b2 wiso teil2 cards quiz notebook calc progress ap1scenarios scenarios testproject abschluss help search settings"
+
+adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
+grep -q "^Success" "$aus/install.txt" || { echo "FEHLER: APK nicht installiert"; exit 1; }
+akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n 1 | tr -d '\r')
+echo "Start-Activity neu: $akt"
+if [ -n "$alt_apk" ]; then
+  adb install -r "$alt_apk" > "$aus/install_alt.txt" 2>&1; cat "$aus/install_alt.txt"
+  alt_akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$alt_pkg" | tail -n 1 | tr -d '\r')
+  echo "Start-Activity alt: $alt_akt"
+fi
+# wie Nicos S24: Navigationsleiste mit drei Knoepfen; kein Vollbild-Hinweis; Kamera-Loch (Punch-hole) wie das S24 Ultra
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
+echo "== Aussparungen im Abbild:"; adb shell cmd overlay list | tr -d '\r' | grep -i cutout
+loch=""
+for o in com.android.internal.display.cutout.emulation.hole com.android.internal.display.cutout.emulation.emu01 com.android.internal.display.cutout.emulation.corner; do
+  if adb shell cmd overlay list | tr -d '\r' | grep -q "$o"; then loch=$o; break; fi
+done
+[ -n "$loch" ] || fehler "keine Aussparung im Emulator-Abbild (cmd overlay list)"
+adb shell cmd overlay enable-exclusive --category "$loch" > /dev/null 2>&1 || adb shell cmd overlay enable "$loch" > /dev/null 2>&1 || true
+echo "== Aussparung: $loch"
+adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
+adb shell settings put system user_rotation 0 > /dev/null 2>&1 || true
+adb logcat -G 16M > /dev/null 2>&1 || true
+
+strom="$aus/strom.txt"
+starte_strom() { adb logcat -c; adb logcat -v brief godot:I ALTSEITE:I '*:S' > "$strom" 2>/dev/null & strom_pid=$!; }
+stoppe_strom() { kill "$strom_pid" 2>/dev/null; wait "$strom_pid" 2>/dev/null; }
+log() { tr -d '\r' < "$strom" 2>/dev/null; }
+zahl() { log | grep -c -- "$1" || true; }
+warten() { local s=$SECONDS; until [ "$(zahl "$1")" -ge "${3:-1}" ]; do [ $((SECONDS - s)) -ge "$2" ] && return 1; sleep 1; done; }
+letzte() { log | grep -- "$1" | tail -n 1; }
+# Bildschirmfoto; Ausgabe "hoch" oder "quer" aus der Groesse des PNG (Bytes 16-23: Breite, Hoehe)
+foto() {
+  adb exec-out screencap -p > "$1" 2>/dev/null
+  python3 -I -c "import struct,sys; d=open(sys.argv[1],'rb').read(24); b,h=struct.unpack('>II',d[16:24]); print('hoch' if h>b else 'quer', b, h)" "$1" 2>/dev/null || echo "fehlt 0 0"
+}
+neu_start() {
+  adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 2; starte_strom
+  if [ -n "$1" ]; then adb shell am start -n "$akt" --es ee_args "$1" > /dev/null 2>&1; else adb shell am start -n "$akt" > /dev/null 2>&1; fi
+}
+pruef_zeile() {   # pruef_zeile <name> <zeile> <hoch soll: ja|nein>
+  local z=$2
+  echo "$1: ${z:0:400}"
+  [ -n "$z" ] || { fehler "$1: keine Zeile AUSSPARUNG"; return; }
+  echo "$z" | grep -q " schnitt=0 " || fehler "$1: Teile unter Aussparung/Leiste: $(echo "$z" | grep -oE 'schnitt=[0-9]+|fund=[^ ]+' | tr '\n' ' ')"
+  echo "$z" | grep -q " hoch=$3 " || fehler "$1: hoch soll $3: $(echo "$z" | grep -oE 'hoch=[a-z]+')"
+}
+
+for g in s24 lenovo; do
+  case $g in s24) groesse=1080x2340; dichte=450; soll_hoch=ja; tab=nein ;; lenovo) groesse=800x1280; dichte=213; soll_hoch=nein; tab=ja ;; esac
+  adb shell wm size "$groesse"; adb shell wm density "$dichte"; sleep 4
+  echo "== Geraet $g: $(adb shell wm size | tr -d '\r' | tail -n 1), $(adb shell wm density | tr -d '\r' | tail -n 1)"
+  soll_bild=$([ "$soll_hoch" = ja ] && echo hoch || echo quer)
+
+  # A) Startbildschirm
+  neu_start ""
+  warten "STARTSEITE bereit" 180 || fehler "$g: Startbildschirm nicht erreicht"
+  sleep 1; set -- $(foto "$aus/${g}_neu_start.png"); echo "$g start: Bild $*"
+  [ "$1" = "$soll_bild" ] || fehler "$g Start: Bild $1, soll $soll_bild"
+  letzte "GERAET bereich=lernen" | sed 's/^/  /'
+  letzte "GERAET bereich=lernen" | grep -q "tablet=$tab .*leisten=an" || fehler "$g: GERAET-Zeile ohne tablet=$tab/leisten=an"
+  pruef_zeile "$g start" "$(letzte 'AUSSPARUNG anlass=start ')" "$soll_hoch"
+  if [ "$g" = s24 ]; then
+    # Handy gedreht: die Lernplattform dreht mit wie die alte App (Unspecified folgt der Drehung des Geraets)
+    vorher=$(zahl "AUSSPARUNG anlass=nachgefuehrt")
+    adb shell settings put system user_rotation 1; sleep 5
+    warten "AUSSPARUNG anlass=nachgefuehrt" 20 $((vorher + 1)) || true
+    set -- $(foto "$aus/${g}_neu_start_quer.png"); echo "$g gedreht: Bild $*"
+    [ "$1" = quer ] || fehler "$g gedreht: Lernplattform dreht nicht mit (Bild $1)"
+    pruef_zeile "$g gedreht" "$(letzte 'AUSSPARUNG anlass=nachgefuehrt')" nein
+    adb shell settings put system user_rotation 0; sleep 5
+  fi
+  stoppe_strom
+
+  # B) Stadt quer, Rueckweg wie vorher, ein Prozess
+  neu_start "--lernstart,--stadt-runden,1,--rueckweg-warten,6"
+  if warten "LADEFOLGE fertig\|LADEFOLGE menue_gezeichnet" 600; then
+    sleep 4; pid=$(adb shell pidof "$pkg" | tr -d '\r')
+    set -- $(foto "$aus/${g}_neu_stadt.png"); echo "$g Stadt: Bild $*"
+    [ "$1" = quer ] || fehler "$g Stadt: Bild $1, soll quer"
+    letzte "GERAET bereich=spiel" | grep -q "leisten=aus" || fehler "$g Stadt: keine Zeile GERAET bereich=spiel ... leisten=aus"
+    adb shell input keyevent 4
+    if warten "LERNPROBE rueckweg bereit" 120; then
+      set -- $(foto "$aus/${g}_neu_rueckweg.png"); echo "$g Rueckweg: Bild $*"
+      [ "$1" = "$soll_bild" ] || fehler "$g Rueckweg: Bild $1, soll $soll_bild"
+      pruef_zeile "$g rueckweg" "$(letzte 'AUSSPARUNG anlass=rueckweg')" "$soll_hoch"
+      [ "$(adb shell pidof "$pkg" | tr -d '\r')" = "$pid" ] || fehler "$g Rueckweg: anderer Prozess (Neustart statt Wechsel)"
+    else
+      fehler "$g: Rueckweg aus der Stadt nicht erreicht"
+    fi
+  else
+    fehler "$g: Stadt nicht geladen"
+  fi
+  stoppe_strom
+
+  # C) jede Lernseite
+  for s in $SEITEN; do
+    neu_start "--seite,$s"
+    if warten "SEITENPROBE bereit $s" 120; then
+      set -- $(foto "$aus/${g}_neu_${s}.png")
+      [ "$1" = "$soll_bild" ] || fehler "$g Seite $s: Bild $1, soll $soll_bild"
+      pruef_zeile "$g seite $s" "$(letzte "AUSSPARUNG anlass=seite=$s ")" "$soll_hoch"
+    else
+      fehler "$g: Seite $s nicht bereit"; log | grep -E "SEITENPROBE|FEHLER|Exception" | tail -n 5
+    fi
+    stoppe_strom
+  done
+
+  # D) Gegenproben (nur Handy): der Stand bis A 1.68.1 muss rot sein
+  if [ "$g" = s24 ]; then
+    neu_start "--ausrichtung-gegenprobe"
+    warten "STARTSEITE bereit" 180 || true; sleep 2
+    set -- $(foto "$aus/${g}_gegenprobe_ausrichtung.png")
+    z=$(letzte 'AUSSPARUNG anlass=start ')
+    if [ "$1" = quer ] && echo "$z" | grep -q " hoch=nein "; then echo "GEGENPROBE ausrichtung: quer erkannt (rot wie verlangt)"; else fehler "Gegenprobe ausrichtung nicht erkannt (Bild $1, ${z:0:120})"; fi
+    stoppe_strom
+    neu_start "--aussparung-gegenprobe"
+    warten "STARTSEITE bereit" 180 || true; sleep 2
+    foto "$aus/${g}_gegenprobe_aussparung.png" > /dev/null
+    z=$(letzte 'AUSSPARUNG anlass=start ')
+    echo "Gegenprobe aussparung: ${z:0:600}"
+    if echo "$z" | grep -qE " schnitt=[1-9]"; then echo "GEGENPROBE aussparung: Teile unter der Aussparung erkannt (rot wie verlangt)"; else fehler "Gegenprobe aussparung nicht erkannt"; fi
+    stoppe_strom
+  fi
+  adb shell am force-stop "$pkg" > /dev/null 2>&1
+
+  # E) alte App (nur Bilder fuer alt | neu); Tablet quer gehalten wie bei Nico
+  if [ -n "$alt_apk" ]; then
+    [ "$g" = lenovo ] && { adb shell settings put system user_rotation 1; sleep 3; }
+    for s in start $SEITEN; do
+      adb shell am force-stop "$alt_pkg" > /dev/null 2>&1; sleep 2; starte_strom
+      ziel=$s; [ "$s" = start ] && ziel=dashboard
+      adb shell am start -n "$alt_akt" --es alt_seite "$ziel" > /dev/null 2>&1
+      if warten "ALTSEITE bereit $ziel" 150; then
+        set -- $(foto "$aus/${g}_alt_${s}.png"); echo "$g alt $s: Bild $*"
+      else
+        echo "HINWEIS: alte App Seite $s nicht bereit"; foto "$aus/${g}_alt_${s}_nicht_bereit.png" > /dev/null
+      fi
+      stoppe_strom
+    done
+    adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
+    adb shell settings put system user_rotation 0
+  fi
+done
+adb shell wm size reset; adb shell wm density reset
+
+echo "== Ergebnis Handy-Probe: ${#FEHLER[@]} Fehler"
+for f in "${FEHLER[@]}"; do echo "FEHLER: $f"; done
+[ "${#FEHLER[@]}" = 0 ] && echo "HANDY-PROBE GRUEN"
+[ "${#FEHLER[@]}" = 0 ]

@@ -1,0 +1,181 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// A 1.68.2 (Weisungen EE-W49/EE-W49a, Ursache Meldung EE-34a): Ausrichtung, Systemleisten und sichere Flaeche je Bereich am Handy und
+/// Tablet, 1:1 wie die Activity der alten App (<c>MainActivity.cs</c>, <c>Vollbild.Geraet</c>). Die Regeln stehen rein in C# in
+/// <see cref="GeraetAnsicht"/>; hier nur das Anwenden am Geraet (Plugin <c>LernUpdate</c>: <c>ausrichtung</c>, <c>flaeche</c>; Godot:
+/// <see cref="DisplayServer.WindowSetMode"/> blendet die Leisten aus oder ein, <see cref="DisplayServer.GetDisplaySafeArea"/> nennt die
+/// Flaeche ohne Kamera-Aussparung) und der Waechter "kein Text und kein Knopf unter Kamera-Aussparung oder Systemleisten" (Zeile
+/// <c>AUSSPARUNG ...</c>, ausgewertet von <c>werkzeuge/godot/handy_emulator.sh</c>).
+/// <para>Godot bietet: Fenstermodus (mit sichtbaren Leisten legt Godot sein Bild selbst neben Leisten und Aussparung, Godot.kt
+/// <c>enableEdgeToEdge(false)</c>), sichere Flaeche und Aussparungen. Godot bietet nicht: die Ausrichtung "Unspecified" der alten App
+/// (Godots <c>ScreenSetOrientation</c> macht aus SENSOR "fullUser" und aus SENSOR_LANDSCAPE "userLandscape"); darum ruft das Plugin
+/// <c>setRequestedOrientation</c> mit genau den Werten der alten App.</para>
+/// Gegenproben (nur Probe): <c>--ausrichtung-gegenprobe</c> = Lernplattform fest quer wie bis A 1.68.1; <c>--aussparung-gegenprobe</c> =
+/// Lernplattform im Vollbild ohne sicheren Rand wie bis A 1.68.1. Beide muss die Emulator-Probe als rot erkennen.
+/// </summary>
+internal static class LernGeraet
+{
+    public const string AusrichtungGegenprobe = "--ausrichtung-gegenprobe";
+    public const string AussparungGegenprobe = "--aussparung-gegenprobe";
+
+    /// <summary>Der Bereich, der gerade vorn ist.</summary>
+    public static Bereich Aktuell { get; private set; } = Bereich.Lernen;
+
+    private static Control? _wurzel;
+    private static bool? _tablet;
+    private static int _pruefung;
+
+    private static bool Android => OS.GetName() == "Android";
+
+    private static bool Arg(string s) => ProbeArgumente.Lesen().Contains(s) || OS.GetCmdlineArgs().Contains(s);
+
+    private static GodotObject? Plugin => Engine.HasSingleton(Programm.HandyGeraet.PluginName) ? Engine.GetSingleton(Programm.HandyGeraet.PluginName) : null;
+
+    /// <summary>Tablet nach der kleinsten Breite (einmal je Prozess; das Drehen aendert sie nicht).</summary>
+    public static bool Tablet
+    {
+        get
+        {
+            if (_tablet is null)
+            {
+                var g = DisplayServer.ScreenGetSize();
+                _tablet = GeraetAnsicht.IstTablet(g.X, g.Y, DisplayServer.ScreenGetDpi());
+            }
+            return _tablet.Value;
+        }
+    }
+
+    /// <summary>
+    /// Bereich wechseln: Ausrichtung und Leisten wie die alte App; in der Lernplattform den sicheren Rand setzen und danach pruefen.
+    /// <paramref name="wurzel"/> = die Lernplattform (LernStart), null aus der Stadt.
+    /// </summary>
+    public static void Setzen(Bereich bereich, Control? wurzel)
+    {
+        Aktuell = bereich;
+        if (wurzel is not null && _wurzel != wurzel)
+        {
+            _wurzel = wurzel;
+            wurzel.GetViewport().SizeChanged += () => Callable.From(Nachfuehren).CallDeferred();
+        }
+        if (!Android)
+        {
+            return;
+        }
+        var lernen = bereich == Bereich.Lernen;
+        var ausrichtung = lernen && Arg(AusrichtungGegenprobe) ? GeraetAnsicht.SensorLandscape : GeraetAnsicht.Ausrichtung(bereich, Tablet);
+        Plugin?.Call("ausrichtung", ausrichtung);
+        var aus = GeraetAnsicht.LeistenAus(bereich, LernVollbild.Dauerhaft) || (lernen && Arg(AussparungGegenprobe));
+        DisplayServer.WindowSetMode(aus ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        var g = DisplayServer.ScreenGetSize();
+        GD.Print("GERAET bereich=" + (lernen ? "lernen" : "spiel") + " tablet=" + (Tablet ? "ja" : "nein")
+            + " kleinste_dp=" + GeraetAnsicht.KleinsteDp(g.X, g.Y, DisplayServer.ScreenGetDpi()).ToString("0", CultureInfo.InvariantCulture)
+            + " ausrichtung=" + ausrichtung + " leisten=" + (aus ? "aus" : "an") + (Plugin is null ? " plugin=fehlt" : "")
+            + (Arg(AusrichtungGegenprobe) ? " gegenprobe=ausrichtung" : "") + (Arg(AussparungGegenprobe) ? " gegenprobe=aussparung" : ""));
+        Nachfuehren();
+    }
+
+    /// <summary>Nach Drehen, Leisten-Wechsel oder neuem Fenster: Rand neu setzen, dann (verzoegert) pruefen.</summary>
+    private static void Nachfuehren()
+    {
+        if (_wurzel is not { } w || !GodotObject.IsInstanceValid(w))
+        {
+            return;
+        }
+        RandSetzen(w);
+        if (!Android || !w.IsInsideTree())
+        {
+            return;
+        }
+        // Android setzt Drehung und Leisten nicht im selben Bild; nur die letzte Anforderung prueft (wie LeistenPruefen der Stadt)
+        var nr = ++_pruefung;
+        w.GetTree().CreateTimer(1.5, processAlways: true).Timeout += () =>
+        {
+            if (nr == _pruefung && GodotObject.IsInstanceValid(w))
+            {
+                RandSetzen(w);
+                Pruefen(w, "nachgefuehrt");
+            }
+        };
+    }
+
+    /// <summary>Sicherer Rand der Lernplattform (nur Lernen; im Spiel 0, damit Stadt und Arkade bis an den Rand reichen).</summary>
+    private static void RandSetzen(Control w)
+    {
+        var (l, o, r, u) = (0.0, 0.0, 0.0, 0.0);
+        if (Android && !Arg(AussparungGegenprobe))
+        {
+            var fenster = DisplayServer.WindowGetSize();
+            var s = DisplayServer.GetDisplaySafeArea();
+            (l, o, r, u) = GeraetAnsicht.Raender(Aktuell, new Flaeche(0, 0, fenster.X, fenster.Y), new Flaeche(s.Position.X, s.Position.Y, s.Size.X, s.Size.Y));
+        }
+        var k = Math.Max(0.01f, w.GetWindow().ContentScaleFactor);
+        w.OffsetLeft = (float)(l / k);
+        w.OffsetTop = (float)(o / k);
+        w.OffsetRight = -(float)(r / k);
+        w.OffsetBottom = -(float)(u / k);
+    }
+
+    /// <summary>
+    /// Waechter (EE-W49a Punkt 4): alle sichtbaren Teile der Lernplattform (auf ihre sichtbare Flaeche beschnitten) gegen Kamera-Aussparung
+    /// und sichtbare Systemleisten. Zeile <c>AUSSPARUNG anlass=... schnitt=&lt;n&gt; geprueft=&lt;m&gt; hoch=ja|nein ...</c>.
+    /// </summary>
+    public static void Pruefen(Control wurzel, string anlass)
+    {
+        if (!Android || Aktuell != Bereich.Lernen || Plugin is not { } plugin)
+        {
+            return;
+        }
+        var zeile = plugin.Call("flaeche").AsString();
+        var w = GeraetAnsicht.Lesen(zeile);
+        var bild = GeraetAnsicht.Rechtecke(w.GetValueOrDefault("bildschirm")).FirstOrDefault();
+        var ansicht = GeraetAnsicht.Rechtecke(w.GetValueOrDefault("ansicht")).FirstOrDefault();
+        var leisten = GeraetAnsicht.Rechtecke(w.GetValueOrDefault("leisten")).FirstOrDefault();
+        var sperr = GeraetAnsicht.Sperrflaechen(bild, GeraetAnsicht.Rechtecke(w.GetValueOrDefault("aussparung")),
+            leisten.X, leisten.Y, leisten.B, leisten.H);
+        var k = wurzel.GetWindow().ContentScaleFactor;
+        var fenster = wurzel.GetViewport().GetVisibleRect();
+        var teile = new List<(string, Flaeche)>();
+        Sammeln(wurzel, fenster, teile, ansicht, k);
+        var funde = GeraetAnsicht.Schnitte(teile, sperr, new Flaeche(ansicht.X, ansicht.Y, fenster.Size.X * k, fenster.Size.Y * k));
+        GD.Print("AUSSPARUNG anlass=" + anlass + " schnitt=" + funde.Count + " geprueft=" + teile.Count
+            + " hoch=" + (bild.H > bild.B ? "ja" : "nein") + " tablet=" + (Tablet ? "ja" : "nein") + " sperr=" + string.Join(";", sperr)
+            + " " + zeile + string.Concat(funde.Take(5).Select(f => " fund=" + f.Name + "@" + f.Teil)));
+    }
+
+    /// <summary>Sichtbare Teile in Bildpunkten des Bildschirms, beschnitten auf Eltern mit ClipContents und das Fenster.</summary>
+    private static void Sammeln(Control c, Rect2 sichtbar, List<(string, Flaeche)> teile, Flaeche ansicht, float k)
+    {
+        if (!c.IsVisibleInTree())
+        {
+            return;
+        }
+        var r = c.GetGlobalRect().Intersection(sichtbar);
+        if (r.Size.X <= 0.5f || r.Size.Y <= 0.5f)
+        {
+            if (c.ClipContents)
+            {
+                return;
+            }
+        }
+        else
+        {
+            var name = c.GetType().Name + (c is Label l ? ":" + Kurz(l.Text) : c is Button b ? ":" + Kurz(b.Text) : "");
+            teile.Add((name, new Flaeche(ansicht.X + r.Position.X * k, ansicht.Y + r.Position.Y * k, r.Size.X * k, r.Size.Y * k)));
+        }
+        var innen = c.ClipContents ? r : sichtbar;
+        foreach (var kind in c.GetChildren())
+        {
+            if (kind is Control k2)
+            {
+                Sammeln(k2, innen, teile, ansicht, k);
+            }
+        }
+    }
+
+    private static string Kurz(string s) => new string(s.Where(ch => !char.IsWhiteSpace(ch)).Take(16).ToArray());
+}

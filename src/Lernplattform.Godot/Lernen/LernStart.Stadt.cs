@@ -210,6 +210,15 @@ public partial class LernStart
         // zwei Bilder warten: die Stadt ist dann wirklich frei (QueueFree am Ende des Bilds)
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        // A 1.68.2 (EE-W49 Punkt 2, werkzeuge/godot/handy_emulator.sh): mit --rueckweg-warten <s> bleibt der Lern-Start nach der
+        // letzten Runde so lange stehen (Probe: wieder Hochformat, Leisten, Waechter AUSSPARUNG, Bildschirmfoto), dann das Ende
+        if (Wert("--rueckweg-warten") is { } warten)
+        {
+            await ToSignal(GetTree().CreateTimer(double.Parse(warten, System.Globalization.CultureInfo.InvariantCulture), processAlways: true), SceneTreeTimer.SignalName.Timeout);
+            LernGeraet.Pruefen(this, "rueckweg");
+            GD.Print("LERNPROBE rueckweg bereit pid=" + OS.GetProcessId());
+            await ToSignal(GetTree().CreateTimer(4.0, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+        }
         var staedte = GetTree().Root.GetChildren().Count(n => n is GodotSpiel.Haupt);
         GD.Print("LERNPROBE stadt_probe fertig runden=" + StadtImProzess.Runden + " pid=" + OS.GetProcessId() + " staedte_offen=" + staedte
             + " start_sichtbar=" + IsVisibleInTree() + " " + Speicher() + " net_nach_gc_mb=" + GC.GetTotalMemory(true) / 1048576);

@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel;
 /// <summary>
 /// Weisung GU-45cp Frage 1 a (Nico GP-56: im Spiel keine Systemleisten): Beleg "Systemleisten aus" im einen Programm. Frueher pruefte
 /// das die Activity <c>Spiel.java</c> der alten App im Prozess ":spiel"; heute blendet Godot selbst die Leisten aus
-/// (<c>window/size/mode.android=3</c> Vollbild, <c>screen/immersive_mode=true</c>). Dieser Teil liest am Handy, was Android wirklich
+/// (seit A 1.68.2 je Bereich ueber <c>LernGeraet.Setzen</c>: im Spiel Vollbild; bis A 1.68.1 fest <c>window/size/mode.android=3</c> und <c>screen/immersive_mode=true</c>). Dieser Teil liest am Handy, was Android wirklich
 /// zeigt (<c>WindowInsets.isVisible</c> der Navigations- und Statusleiste ueber Godots Bruecke <c>AndroidRuntime</c>), und schreibt je
 /// Anlass eine Zeile <c>LEISTEN nach=&lt;anlass&gt; sichtbar=ja|nein status=ja|nein [gegenprobe=ja] runde=&lt;r&gt; pid=&lt;p&gt;</c>:
 /// <c>startbild</c> (Stadt geoeffnet, Startbild vorn), <c>stadt</c> (fertig geladen), <c>fokus</c> (zurueck in den Vordergrund, z. B.

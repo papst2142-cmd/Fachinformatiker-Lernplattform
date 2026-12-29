@@ -147,6 +147,8 @@ public partial class LernStart : Control
             }
             // U4 (EE-W33): gemerktes Vollbild wie App.axaml.cs (vor dem ersten Bild); F11 kennt die App nicht, darum auch hier nicht
             LernVollbild.Starten();
+            // A 1.68.2 (EE-W49/49a): am Handy Hochformat, Systemleisten und sichere Flaeche wie die alte App (LernGeraet)
+            LernGeraet.Setzen(GodotTeil.Bereich.Lernen, this);
             // Fund GU 76 (28.12.): Fenstertitel wie die App (MainWindow.axaml), nicht der Projektname des Godot-Teils. Der Projektname
             // bleibt unveraendert, weil Godot aus ihm den Ordner user:// bildet (Daten des Spiels nie verschieben).
             if (!OperatingSystem.IsAndroid())
@@ -168,6 +170,12 @@ public partial class LernStart : Control
                     await SeitenProbe.BildAsync(this, rahmen, bild);
                     GodotEnde.Beenden(GetTree());
                 }
+                else
+                {
+                    // A 1.68.2 (EE-W49 Punkt 3): ohne --bild bleibt die Seite stehen; die Emulator-Probe macht nach dieser Zeile das
+                    // Bildschirmfoto des Geraets (mit Leisten und Aussparung) und liest die Zeile AUSSPARUNG dieser Seite
+                    await SeitenProbe.BereitAsync(this, rahmen, seitenId);
+                }
                 return;
             }
         }
@@ -178,6 +186,15 @@ public partial class LernStart : Control
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        if (programm && OS.GetName() == "Android")
+        {
+            // A 1.68.2 (EE-W49a Punkt 4): Waechter auf dem Startbildschirm, wenn Drehen und Leisten gesetzt sind (Emulator-Probe)
+            GetTree().CreateTimer(2.0, processAlways: true).Timeout += () =>
+            {
+                LernGeraet.Pruefen(this, "start");
+                GD.Print("STARTSEITE bereit");
+            };
+        }
         // EE-W27 (Plan EE-18 Abschnitt 2): erstes fertiges Bild fuer die Erststart-Probe, nur mit LERNPLATTFORM_BILD_PROBE
         BildProbe.Schreiben(startbild);
         KartenPruefen("start", _startKarten);
@@ -631,6 +648,11 @@ public partial class LernStart : Control
     private void SkalaFuer(bool fremd)
     {
         GetWindow().ContentScaleFactor = fremd ? 1f : _skala;
+        if (_appOrdner is null)
+        {
+            // A 1.68.2 (EE-W49/49a): Stadt und Arkade quer im Vollbild, zurueck in der Lernplattform wieder wie die alte App
+            LernGeraet.Setzen(fremd ? GodotTeil.Bereich.Spiel : GodotTeil.Bereich.Lernen, this);
+        }
         GD.Print("LERNPROBE skala_fenster " + GetWindow().ContentScaleFactor.ToString("0.###", CultureInfo.InvariantCulture) + (fremd ? " fremd" : " lernen"));
     }
 

@@ -37,6 +37,21 @@ internal static class SeitenProbe
         return rahmen;
     }
 
+    /// <summary>
+    /// A 1.68.2 (EE-W49 Punkt 3): wie <see cref="BildAsync"/> bis die Seite steht, dann (nach Drehen und Leisten, 2 s) die Zeilen
+    /// "AUSSPARUNG anlass=seite=&lt;id&gt; ..." und "SEITENPROBE bereit &lt;id&gt;"; das Bild macht die Emulator-Probe vom Geraet.
+    /// </summary>
+    public static async Task BereitAsync(Control wurzel, Control rahmen, string id)
+    {
+        foreach (var g in AlleSeiten(rahmen).OfType<ISeiteGeladen>())
+        {
+            await g.Geladen;
+        }
+        await wurzel.ToSignal(wurzel.GetTree().CreateTimer(2.0, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+        LernGeraet.Pruefen(wurzel, "seite=" + id);
+        GD.Print("SEITENPROBE bereit " + id);
+    }
+
     /// <summary>Nach dem Laden der Seite (Dashboard: Werte gerechnet) einige Bilder warten, dann das Bild speichern.</summary>
     public static async Task BildAsync(Node wirt, Control rahmen, string datei)
     {

@@ -641,7 +641,7 @@ jobs:
     name: android (Emulator, Runden der Godot-Programm-APK)
     needs: android
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -666,6 +666,20 @@ jobs:
           # (261)", schon in Lauf 42), Startbild, Menue und Tafel fehlten im Emulator-Bild
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
           script: bash werkzeuge/godot/programm_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
+      # A 1.68.2 (Weisungen EE-W49/EE-W49a, Zusage Meldung EE-34a Abschnitt 4): Handy wie die alte App am echten Android-Bild:
+      # Galaxy S24 Ultra hoch (und gedreht) und Lenovo-Tablet quer, Stadt quer, Rueckweg ohne Neustart, jede Lernseite frei von
+      # Kamera-Aussparung und Systemleisten; Gegenproben (fest quer, Vollbild ohne Rand wie bis A 1.68.1) muessen rot sein
+      - name: Handy-Probe (S24 hoch, Lenovo quer, Kamera-Aussparung, mit Gegenproben)
+        if: "!cancelled()"
+        timeout-minutes: 60
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          script: bash werkzeuge/godot/handy_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator/handy
       - uses: actions/upload-artifact@v7
         if: always()
         with:

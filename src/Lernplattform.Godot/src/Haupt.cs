@@ -89,6 +89,9 @@ public partial class Haupt : StadtBild
         // Weisung GU-45cp Frage 2 a: Beginn der Ladefolge dieser Stadt (Grenze der Bildfolge in werkzeuge/godot/ladefolge.py; frueher die
         // Zeile "LPSPIEL spiel_start" des eigenen Prozesses ":spiel"), Frage 1 a: Systemleisten beim Startbild
         GD.Print($"LADEFOLGE spiel_start ms={Time.GetTicksMsec()} uhr={DateTime.UtcNow:HH:mm:ss.fff} runde={StadtImProzess.Runden} pid={OS.GetProcessId()}");
+        // A 1.68.2 (EE-W49/49a): die Stadt laeuft am Handy und Tablet immer quer und ohne Systemleisten (wie die alte App im Spiel);
+        // auch wenn sie ohne den Lern-Start beginnt. Vor LeistenStart (die Gegenprobe dort zeigt die Leisten danach wieder).
+        GodotLernen.LernGeraet.Setzen(GodotTeil.Bereich.Spiel, null);
         LeistenStart();
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
     }

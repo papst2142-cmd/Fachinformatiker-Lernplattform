@@ -7,7 +7,7 @@ namespace Lernplattform.GodotLernen;
 /// <summary>
 /// U4 (EE-W33): Vollbild des Lernteils in Godot, Gegenstueck zu <c>Lernplattform.Spiel.Vollbild</c> der App (Schalter "Vollbild" der
 /// Optionen, Wahl "Bildschirm fuer Vollbild"). Godot bietet das fertig ueber <see cref="DisplayServer"/>: Fenstermodus und Bildschirme
-/// (Lage, Groesse, Hauptbildschirm). Am Handy bleibt es beim Fenstermodus der Activity (Systemleisten wie die App, GP-56).
+/// (Lage, Groesse, Hauptbildschirm). Am Handy blendet der Schalter in der Lernplattform die Systemleisten aus (A 1.68.2, <see cref="LernGeraet"/>).
 /// </summary>
 internal static class LernVollbild
 {
@@ -69,6 +69,11 @@ internal static class LernVollbild
     {
         if (OperatingSystem.IsAndroid())
         {
+            // A 1.68.2 (EE-W49a): am Handy blendet der Schalter in der Lernplattform die Systemleisten aus (wie Vollbild.Geraet der App)
+            if (LernGeraet.Aktuell == GodotTeil.Bereich.Lernen)
+            {
+                LernGeraet.Setzen(GodotTeil.Bereich.Lernen, null);
+            }
             return;
         }
         if (Dauerhaft)

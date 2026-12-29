@@ -102,10 +102,50 @@ public class MainActivity : AvaloniaMainActivity
         });
         // Phase 8 W8: Schalter "Vollbild" schon beim Start an
         Lernplattform.Spiel.Vollbild.GeraetAnwenden();
+#if UPDATEPROBE
+        AltSeiteProbe(Intent);
+#endif
 #if !PROBE
         UpdateEinrichten();
 #endif
     }
+
+#if UPDATEPROBE
+    /// <summary>A 1.68.2 (Weisung EE-W49 Punkt 3): Seite fuer die Bildpaare alt | neu im Emulator (nur Probe-APK der CI).</summary>
+    private static string? _altSeite;
+
+    /// <summary>
+    /// A 1.68.2 (Weisung EE-W49 Punkt 3, werkzeuge/godot/handy_emulator.sh): Start mit <c>--es alt_seite &lt;id&gt;</c> zeigt nach dem
+    /// Start die Seite (wie ein Druck in der Navigation, <c>MainView.ZeigeAsync</c>) und meldet "ALTSEITE bereit &lt;id&gt;"; die Probe
+    /// macht dann das Bildschirmfoto der alten App. Keine Update-Suche in diesem Start.
+    /// </summary>
+    private static void AltSeiteProbe(global::Android.Content.Intent? intent)
+    {
+        _altSeite = intent?.GetStringExtra("alt_seite");
+        if (string.IsNullOrEmpty(_altSeite))
+        {
+            return;
+        }
+        var id = _altSeite;
+        _ = Task.Run(async () =>
+        {
+            for (var i = 0; i < 120 && global::Lernplattform.Views.MainView.Zuletzt is null; i++)
+            {
+                await Task.Delay(500);
+            }
+            await Task.Delay(3000);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                if (global::Lernplattform.Views.MainView.Zuletzt is { } ansicht && id != global::Lernplattform.Views.Seiten.Dashboard)
+                {
+                    await ansicht.ZeigeAsync(id);
+                }
+            });
+            await Task.Delay(2500);
+            global::Android.Util.Log.Info("ALTSEITE", "ALTSEITE bereit " + id);
+        });
+    }
+#endif
 
 #if PROBE
     private void PaketProbeEinrichten()
@@ -176,7 +216,7 @@ public class MainActivity : AvaloniaMainActivity
             RegisterReceiver(_empfaenger, filter);
         }
 #if UPDATEPROBE
-        if (!KonfigProbe.An)
+        if (!KonfigProbe.An && string.IsNullOrEmpty(_altSeite))
         {
             UpdateProbe.Starten(installer);
         }
