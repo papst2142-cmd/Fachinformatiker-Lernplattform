@@ -8,13 +8,13 @@ D=/tmp/aus/Mechs_TP${1:?Nummer fehlt}; which xdotool >/dev/null || apt-get insta
 export WE="env -i HOME=/tmp/wh PATH=/usr/bin:/bin WINEPREFIX=/tmp/wh/p WINEDEBUG=-all WINEDLLOVERRIDES=dinput8= LD_PRELOAD=/lib/x86_64-linux-gnu/libm.so.6 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json GALLIVM_PERF=nopt"; mkdir -p /tmp/wh
 [ -d /tmp/wh/p/drive_c ] || xvfb-run -a $WE /usr/lib/wine/wine64 wineboot -i >/dev/null 2>&1; $WE /usr/lib/wine/wineserver64 -w      # warten, bis die Einrichtung fertig geschrieben ist: sonst findet der erste Start Vulkan nicht
 rm -f /tmp/wh/p_*.txt /tmp/wh/w*.png
-pruefe() { $WE timeout 170 /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket --start-alt --mx pruefen $1 > /tmp/wh/p_$1.txt 2>&1; }
+pruefe() { $WE timeout 170 /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket --mx pruefen $1 > /tmp/wh/p_$1.txt 2>&1; }
 pruefe klang      # misst echte Zeit, darum allein
 for q in geister,shader weg,text,abbruch; do
   pruefe $q &
 done; wait
 # Jeden Knopf im fertigen Export druecken (MX-W26): Maus, Controller, Finger, Controller am Tablet; hoechstens so viele nebeneinander wie Rechenkerne
-knopf() { t=""; g=$1; [ $g = finger ] && t=--touch; [ $g = tablet ] && { t=--touch; g=controller; }; timeout 170 $WE GERAET=$g ${3:+PLATZ=$3} /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket $t --start-alt --mx pruefen $2 > "/tmp/wh/p_knopf_$1_${2%%,*}_${3%%,*}.txt" 2>&1; }; export -f knopf
+knopf() { t=""; g=$1; [ $g = finger ] && t=--touch; [ $g = tablet ] && { t=--touch; g=controller; }; timeout 170 $WE GERAET=$g ${3:+PLATZ=$3} /usr/lib/wine/wine64 ArkadeWirt.exe --headless --fixed-fps 60 -- --paket paket $t --mx pruefen $2 > "/tmp/wh/p_knopf_$1_${2%%,*}_${3%%,*}.txt" 2>&1; }; export -f knopf
 for g in maus controller finger tablet; do echo "$g knopftafeln,knopfkampf"; echo "$g knopfarena,knopfkaempfe"; echo "$g knopfwerkstatt rahmen,unten,motor,steuerung,zielhilfe"; echo "$g knopfwerkstatt arm0,arm1,schulter0,schulter1,modul,panzer"; done > /tmp/wh/knopf.txt; echo "maus knopfgegen" >> /tmp/wh/knopf.txt
 xargs -P $(nproc) -L1 bash -c 'knopf $0 $1 $2' < /tmp/wh/knopf.txt
 cat /tmp/wh/p_*.txt | grep -aE "^GUT|^    |^FEHLER|PRUEFUNG|SCRIPT ERROR"; [ "$(cat /tmp/wh/p_*.txt | grep -acE 'PRUEFUNG .*: 0 Fehler')" = 20 ] || { echo "FEHLER Pruefungen im Export"; rot=1; }
