@@ -5,7 +5,7 @@ namespace Lernplattform.Tests;
 /// <summary>
 /// „Die Drachen“ (Aeterna Teil B), die gemeinsame Arkade-Grundlage und der Wirt uebergeben frisch angelegte Ereignisse, Netze, Stoffe und Rahmen nur ueber
 /// <c>ArkadeFesthalten</c> an Godot (Meldung JR-35a Abschnitt 4): sonst darf die Speicherbereinigung sie mitten im Aufruf wegraeumen.
-/// Neustart prueft sich im eigenen Test <c>ArkadeFesthaltenTests</c> auf seinem Zweig.
+/// Die gemeinsamen Dateien prueft auch der gemeinsame <c>ArkadeFesthaltenTests</c>, Neustart prueft sich auf seinem Zweig.
 /// </summary>
 public sealed class ArkadeFesthaltenAeternaTests
 {
