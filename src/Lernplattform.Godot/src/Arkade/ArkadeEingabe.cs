@@ -19,6 +19,9 @@ public static class ArkadeEingabe
     /// <summary>Das Spiel hat Sticks auf dem Bildschirm (<see cref="ArkadeTouchSticks"/>): Schilder nennen sie fuer den Finger.</summary>
     internal static bool TouchSticks { get; set; }
 
+    /// <summary>Eine Aufgabe hat mitten im Spiel eine andere Taste, einen anderen Knopf oder Namen bekommen: Schilder zeigen es sofort (ARK-137).</summary>
+    public static event Action? Umbelegt;
+
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
         Aufraeumen();
@@ -57,13 +60,18 @@ public static class ArkadeEingabe
     {
         BeiseiteLegen(aufgabe, e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight }));
         KnopfDazu(aufgabe, knopf);
+        Umbelegt?.Invoke();
     }
 
     /// <summary>
     /// Zweiter Controller-Knopf fuer dieselbe Aufgabe, nach <see cref="Einrichten"/> und <see cref="Knopf"/>. Wer mit dem rechten Stick zielt, hat
     /// keinen Daumen fuer A, B, X und Y frei: was er dabei tun koennen soll, liegt zusaetzlich auf LB oder LT (ARK-86).
     /// </summary>
-    public static void KnopfZusaetzlich(string aufgabe, string knopf) => KnopfDazu(aufgabe, knopf);
+    public static void KnopfZusaetzlich(string aufgabe, string knopf)
+    {
+        KnopfDazu(aufgabe, knopf);
+        Umbelegt?.Invoke();
+    }
 
     /// <summary>
     /// Andere Taste nur fuer dieses Spiel (Namen wie die Tastenbelegung), z. B. wenn zwei seiner Aufgaben ab Werk dieselbe haben; sonst wie
@@ -73,6 +81,7 @@ public static class ArkadeEingabe
     {
         BeiseiteLegen(aufgabe, e => e is InputEventKey);
         TasteDazu(aufgabe, taste);
+        Umbelegt?.Invoke();
     }
 
     /// <summary>
@@ -90,6 +99,7 @@ public static class ArkadeEingabe
         {
             TasteDazu(aufgabe, womit);
         }
+        Umbelegt?.Invoke();
     }
 
     private static void BeiseiteLegen(string aufgabe, Func<InputEvent, bool> welche)
@@ -121,10 +131,18 @@ public static class ArkadeEingabe
     public static IReadOnlyDictionary<string, string> FingerNamenJetzt => _fingerNamen;
 
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
-    public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
+    public static void FingerNamen(IReadOnlyDictionary<string, string> namen)
+    {
+        _fingerNamen = namen;
+        Umbelegt?.Invoke();
+    }
 
     /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), falls nicht mit dem rechten Stick; nach <see cref="Einrichten"/>.</summary>
-    public static void ControllerZielt(string womit) => _controllerZielt = womit;
+    public static void ControllerZielt(string womit)
+    {
+        _controllerZielt = womit;
+        Umbelegt?.Invoke();
+    }
 
     /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
     public static void MausTaste(string aufgabe, MouseButton taste) => Ereignis(aufgabe, new InputEventMouseButton { ButtonIndex = taste, Device = -1 });

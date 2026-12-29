@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
-/// Startbild (Weisung ARK-112): liegt vom ersten Bild des Spiels an ueber allem, solange die Schilder gemalt werden und die Welt zum ersten Mal
+/// Startbild (Weisung ARK-112): liegt vom ersten Bild des Spiels an ueber allem, solange die Welt zum ersten Mal
 /// gezeichnet wird. Beim allerersten Start baut der Grafiktreiber in dieser Zeit seine Programme fuer jeden Stoff (auf Software-Grafik viele Sekunden);
 /// die Welt wird dabei Stueck fuer Stueck hinter diesem Bild aufgedeckt, der Balken zeigt, wie weit. Feste Groessen (ARK-59): nur der Balken waechst.
 /// </summary>

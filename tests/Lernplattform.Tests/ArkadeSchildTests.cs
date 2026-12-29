@@ -1,0 +1,61 @@
+using System.Text.RegularExpressions;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// Weisung ARK-137: die Schilder aller Arkade-Spiele stehen ohne Zwischenbild in der Welt und zeigen eine neue Belegung sofort. Gemeinsamer Test: prueft nur
+/// gemeinsame Dateien (ARK-127a). Am laufenden Godot prueft es der Wirt mit <c>--belegenprobe</c>.
+/// </summary>
+public sealed class ArkadeSchildTests
+{
+    private static string Lesen(string datei) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", datei));
+
+    /// <summary>Alles, womit man in Godot ein Bild malt, zurueckliest und wieder als Textur anlegt.</summary>
+    private static List<string> Zwischenbild(string text) => [.. Regex.Matches(text, @"\b(SubViewport|CreateFromImage|GetImage|GenerateMipmaps|Msaa2D|FramePostDraw)\b").Select(m => m.Value)];
+
+    [Fact]
+    public void Schild_OhneZwischenbild() => Assert.Empty(Zwischenbild(Lesen("ArkadeSchild.cs")));
+
+    [Theory]
+    [InlineData("var flaeche = new SubViewport { Size = px, Msaa2D = Viewport.Msaa.Msaa4X };", 2)]
+    [InlineData("_bild.AlbedoTexture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)));", 1)]
+    [InlineData("_bild.Mesh = ArkadeFesthalten.Halten(Bauen(_zeilen, _geraet.Jetzt, _breite));", 0)]
+    public void Gegenprobe_Zwischenbild(string zeile, int anzahl) => Assert.Equal(anzahl, Zwischenbild(zeile).Count);
+
+    /// <summary>Jeder oeffentliche Weg, eine Aufgabe umzulegen oder umzubenennen, meldet es den Schildern.</summary>
+    [Theory]
+    [InlineData("Knopf")]
+    [InlineData("KnopfZusaetzlich")]
+    [InlineData("Taste")]
+    [InlineData("Belegen")]
+    [InlineData("FingerNamen")]
+    [InlineData("ControllerZielt")]
+    public void Umlegen_MeldetSichBeimSchild(string weg)
+    {
+        var eingabe = Lesen("ArkadeEingabe.cs");
+        var i = eingabe.IndexOf($"public static void {weg}(", StringComparison.Ordinal);
+        Assert.True(i >= 0, weg);
+        Assert.Contains("Umbelegt?.Invoke();", eingabe[i..eingabe.IndexOf("\n    }\n", i, StringComparison.Ordinal)], StringComparison.Ordinal);
+    }
+
+    /// <summary>Ein Schild meldet sich an und beim Verlassen wieder ab, sonst haelt das statische Ereignis weggeraeumte Schilder fest.</summary>
+    [Fact]
+    public void Schild_MeldetSichAnUndAb()
+    {
+        var schild = Lesen("ArkadeSchild.cs");
+        foreach (var ereignis in new[] { "_geraet.Gewechselt", "ArkadeEingabe.Umbelegt" })
+        {
+            Assert.Single(Regex.Matches(schild, Regex.Escape(ereignis + " += Beschriften;")));
+            Assert.Single(Regex.Matches(schild, Regex.Escape(ereignis + " -= Beschriften;")));
+        }
+    }
+
+    [Fact]
+    public void Wirt_PrueftDasSchildBeimUmlegen()
+    {
+        var wirt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "wirt", "Wirt.cs"));
+        Assert.Contains("new ArkadeSchild(geraet", wirt, StringComparison.Ordinal);
+        Assert.Contains("Schild(\"die rechte Maustaste\"", wirt, StringComparison.Ordinal);
+        Assert.Contains("Schild(\"Y am Controller\"", wirt, StringComparison.Ordinal);
+    }
+}

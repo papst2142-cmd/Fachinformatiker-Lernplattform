@@ -18,8 +18,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private IReadOnlyDictionary<string, string> _texte = null!;
     private Werte _werte = null!;
     private Dictionary<string, Schildtext> _schilder = null!;
-    private readonly Schilderbuch _buch = new();
-    /// <summary>Erst wenn alle Schilder gemalt sind, werden Welt und Anzeige sichtbar und das Spiel laeuft.</summary>
+    /// <summary>Erst wenn die Welt vorbereitet ist, werden Welt und Anzeige sichtbar und das Spiel laeuft.</summary>
     private bool _bereit;
     private Startbild? _start;
     /// <summary>Alle Missionen des Pakets nach Dateiname: eine neue Mission braucht nur eine Datei im Paket.</summary>
@@ -135,6 +134,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (_anzeige is not null)
         {
             Input.JoyConnectionChanged -= ControllerWechsel;
+            ArkadeEingabe.Umbelegt -= SchilderZeigen;
             _mitschrift?.Dispose();
             if (_pruefung is not null)
             {
@@ -154,15 +154,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private async void Bereitmachen()
     {
         (_welt.Visible, _anzeige.Visible) = (false, false);
-        AddChild(_buch);
-        await _buch.Malen(_schilder);
-        if (!IsInsideTree())
-        {
-            return;
-        }
-        GD.Print($"START Schilder gemalt nach {Time.GetTicksMsec()} ms");
         Geraet.Gewechselt += SchilderZeigen;
+        ArkadeEingabe.Umbelegt += SchilderZeigen;
         SchilderZeigen();
+        GD.Print($"START Schilder fertig nach {Time.GetTicksMsec()} ms");
         if (await WeltVorbereiten() && IsInsideTree())
         {
             await AndereMeereVorbereiten();
@@ -296,7 +291,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         return kalt;
     }
 
-    private void SchilderZeigen() => _welt.Schilder.Bebildern(_buch, Geraet.Jetzt);
+    private void SchilderZeigen() => _welt.Schilder.Beschriften(Geraet.Jetzt);
 
     private static string Lesen(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } t ? t : throw new FileNotFoundException(Ordner + datei);
 

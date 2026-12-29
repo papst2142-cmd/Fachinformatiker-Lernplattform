@@ -46,17 +46,6 @@ public sealed class ArkadeFesthaltenTests
     public void Gemeinsam_LiestKeinenSpielordner() =>
         Assert.All(Dateien(), d => Assert.True(Path.GetFileName(Path.GetDirectoryName(d)) is "Arkade" or "Logik" or "wirt", d));
 
-    /// <summary>Gegenprobe ARK-126: ArkadeSchild mit der alten Zeile (cf6da38) ist rot, mit der neuen gruen.</summary>
-    [Fact]
-    public void Gegenprobe_SchildAlteFassung()
-    {
-        var schild = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "ArkadeSchild.cs"));
-        Assert.Empty(Funde(schild));
-        var alt = schild.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)))", "ImageTexture.CreateFromImage(b)", StringComparison.Ordinal);
-        Assert.NotEqual(schild, alt);
-        Assert.Single(Funde(alt));
-    }
-
     [Theory]
     [InlineData("                _bild.AlbedoTexture = ImageTexture.CreateFromImage(b);", 1)]
     [InlineData("                _bild.AlbedoTexture = ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b));", 1)]

@@ -109,7 +109,19 @@ public partial class Wirt : Control
         ArkadeEingabe.Einrichten();
         var (knopfSchiessen, knopfSpringen) = (Controller(schiessen), Controller(springen));
         Pruefen("eingerichtet: Schiessen hat Taste und Controller", Tasten(schiessen).Length > 0 && knopfSchiessen.Length > 0, $"Tasten {Liste(Tasten(schiessen))}, Controller {knopfSchiessen}");
+        // ARK-137: ein Schild, das schon in der Welt steht, zeigt die neue Belegung sofort
+        var geraet = new ArkadeGeraet(false);
+        var schild = new ArkadeSchild(geraet, [new("Schießen", [schiessen]), new("Springen", [springen])]);
+        AddChild(geraet);
+        AddChild(schild);
+        var bild = schild.GetNode<MeshInstance3D>("Bild");
+        void Schild(string was, ArkadeZeichenForm form, string text, Mesh vor) => Pruefen("Schild zeigt sofort " + was,
+            schild.Gezeigt.Count > 0 && schild.Gezeigt[0].Form == form && schild.Gezeigt[0].Text == text && bild.Mesh != vor && bild.Mesh.GetSurfaceCount() > 0,
+            string.Join(", ", schild.Gezeigt.Select(z => $"{z.Form} {z.Text}")));
+        var netz = bild.Mesh;
         ArkadeEingabe.Belegen(schiessen, "P");
+        Schild("P", ArkadeZeichenForm.Taste, "P", netz);
+        netz = bild.Mesh;
         Pruefen("Schiessen auf P: nur noch P, keine Maustaste, Controller gleich", Tasten(schiessen) is ["P"] && Maus(schiessen).Length == 0 && Controller(schiessen) == knopfSchiessen,
             $"Tasten {Liste(Tasten(schiessen))}, Maus {Liste(Maus(schiessen))}");
         if (alt == "taste")
@@ -122,6 +134,14 @@ public partial class Wirt : Control
         }
         Pruefen("Schiessen auf Maus rechts: keine Taste mehr, nur die rechte Maustaste, Controller gleich",
             Tasten(schiessen).Length == 0 && Maus(schiessen) is ["Right"] && Controller(schiessen) == knopfSchiessen, $"Tasten {Liste(Tasten(schiessen))}, Maus {Liste(Maus(schiessen))}");
+        Schild("die rechte Maustaste", ArkadeZeichenForm.MausRechts, "rechte Maustaste", netz);
+        geraet._Input(ArkadeFesthalten.Halten(new InputEventJoypadButton { Pressed = true }));
+        netz = bild.Mesh;
+        ArkadeEingabe.Knopf(schiessen, "Y");
+        Schild("Y am Controller", ArkadeZeichenForm.Knopf, "Y", netz);
+        ArkadeEingabe.Knopf(schiessen, "RT");
+        schild.Free();
+        geraet.Free();
         ArkadeEingabe.Belegen(springen, "K");
         Pruefen("Springen (gab es vorher) auf K: nur noch K, Controller gleich", Tasten(springen) is ["K"] && Controller(springen) == knopfSpringen, $"Tasten {Liste(Tasten(springen))}");
         if (alt != "ohne-aufraeumen")

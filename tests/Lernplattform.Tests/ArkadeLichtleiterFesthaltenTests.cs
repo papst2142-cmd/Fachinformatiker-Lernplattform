@@ -42,7 +42,7 @@ public sealed class ArkadeLichtleiterFesthaltenTests
             .Select(z => $"{Path.GetFileName(d)}: {z.Trim()}")));
     }
 
-    /// <summary>Gegenprobe: Anzeige.cs mit der alten Zeile (ohne festgehaltenes Bild, Stand vor 3bd83e7) und ArkadeSchild mit der alten Zeile (cf6da38) sind rot.</summary>
+    /// <summary>Gegenprobe: Anzeige.cs mit der alten Zeile (ohne festgehaltenes Bild, Stand vor 3bd83e7) ist rot.</summary>
     [Fact]
     public void Gegenprobe_AlteFassungenRot()
     {
@@ -51,10 +51,6 @@ public sealed class ArkadeLichtleiterFesthaltenTests
         Assert.Empty(Funde(anzeige));
         var anzeigeAlt = anzeige.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild)))", "ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(bild))", StringComparison.Ordinal);
         Assert.Equal(2, Funde(anzeigeAlt).Count);
-        var schild = File.ReadAllText(Path.Combine(ordner, "ArkadeSchild.cs"));
-        Assert.Empty(OhneHaltenGemalt(schild));
-        var schildAlt = schild.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(b)))", "ImageTexture.CreateFromImage(b)", StringComparison.Ordinal);
-        Assert.Single(Funde(schildAlt));
     }
 
     [Fact]

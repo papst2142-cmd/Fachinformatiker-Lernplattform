@@ -72,7 +72,7 @@ public sealed partial class Meereswelt : Node3D
         public float Alter { get; set; }
     }
 
-    /// <param name="schilder">Hinweistafeln je Schluessel, ihr Bild kommt spaeter mit <see cref="Schilder.Bebildern"/>.</param>
+    /// <param name="schilder">Hinweistafeln je Schluessel, ihre Beschriftung kommt spaeter mit <see cref="Schilder.Beschriften"/>.</param>
     public Meereswelt(Abschnitt abschnitt, ArkadeGrafik grafik, IReadOnlyDictionary<string, Schildtext> schilder)
     {
         _abschnitt = abschnitt;
@@ -91,7 +91,7 @@ public sealed partial class Meereswelt : Node3D
         (_kabelStoff, _niedrig) = (kabelStoff, grafik == ArkadeGrafik.Niedrig);
         _grundStoff = GrundStoff(abschnitt);
         _kabel = new Kabelnetz(abschnitt, kabelStoff, _grundStoff);
-        Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, ArkadeFesthalten.Halten(GD.Load<Shader>(Ordner + "stoffe/schild.gdshader")), Wasser.Darkened(0.35f));
+        Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, Wasser.Darkened(0.35f));
         foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
         {
             _bueschel[v.Meter] = 0;
