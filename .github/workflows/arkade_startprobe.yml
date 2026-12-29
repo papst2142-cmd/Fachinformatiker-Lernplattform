@@ -5,7 +5,7 @@ name: arkade_startprobe
 on:
   push:
     branches: ["claude/project-thread-kg0u76"]
-    paths: ["werkzeuge/arkade/windows/alle/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
+    paths: ["werkzeuge/arkade/windows/alle/**", "werkzeuge/arkade/windows/arkade_laternenwacht/**", "arkade/wirt/**", "werkzeuge/arkade/windows_probe/**", ".github/workflows/arkade_startprobe.yml"]
 
 env:
   KENNUNG: arkade_laternenwacht

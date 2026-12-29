@@ -160,7 +160,12 @@ public sealed class ArkadeFlaeche
     }
 
     /// <summary>Tafel mit runden Ecken, auf Wunsch mit Rand (nach innen), wie <c>StyleBoxFlat</c>.</summary>
-    public void Tafel(Rect2 r, float ecke, Color grund, Color rand = default, float randBreit = 0)
+    public void Tafel(Rect2 r, float ecke, Color grund, Color rand = default, float randBreit = 0) => Tafel(r, ecke, (Color?)grund, rand, randBreit);
+
+    /// <summary>Nur der Rand einer Tafel, nach innen, ohne Grund.</summary>
+    public void Rahmen(Rect2 r, float ecke, Color rand, float breit) => Tafel(r, ecke, null, rand, breit);
+
+    private void Tafel(Rect2 r, float ecke, Color? grund, Color rand, float randBreit)
     {
         const int JeEcke = 9;
         Span<Vector2> a = stackalloc Vector2[4 * JeEcke], b = stackalloc Vector2[4 * JeEcke];
@@ -176,14 +181,21 @@ public sealed class ArkadeFlaeche
         Reihe(a, -FederTafel / 2);
         if (randBreit > 0)
         {
-            Reihe(b, -randBreit);
-            Vieleck(r.GetCenter(), b, grund);
-            Band(b, a, rand, rand, true);
+            // auch zwischen Rand und Grund eine weiche Kante, sonst sind die runden Ecken innen gezackt
+            Span<Vector2> c = stackalloc Vector2[4 * JeEcke];
+            Reihe(b, -randBreit - (FederTafel / 2));
+            Reihe(c, -randBreit + (FederTafel / 2));
+            if (grund is { } g)
+            {
+                Vieleck(r.GetCenter(), b, g);
+            }
+            Band(b, c, grund ?? Klar(rand), rand, true);
+            Band(c, a, rand, rand, true);
         }
         else
         {
-            Vieleck(r.GetCenter(), a, grund);
-            rand = grund;
+            rand = grund!.Value;
+            Vieleck(r.GetCenter(), a, rand);
         }
         Reihe(b, FederTafel / 2);
         Band(a, b, rand, Klar(rand), true);

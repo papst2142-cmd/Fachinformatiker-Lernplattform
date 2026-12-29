@@ -56,6 +56,7 @@ Was es gibt
 Neu gegenüber Nummer 8
 - Das Fenster lässt sich jederzeit schließen, auch gleich nach dem Start. Das
   Programm bleibt nicht mehr im Hintergrund hängen.
+- "Verlassen" in der Pause beendet das Programm. Vorher blieb ein graues Bild stehen.
 - Mit der Maus durch die Tür: Ein Klick auf die offene Tür führt hindurch.
 - Schritte klingen bei jedem Aufsetzen des Fußes, je nach Boden anders.
 - Die Figur geht aus dem Stand sauber in alle acht Richtungen und dreht sich dabei

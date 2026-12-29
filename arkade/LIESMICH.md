@@ -34,6 +34,6 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
 `Kontext.Figur` liefert im Wirt den Mann aus der Stadt (`--kleidung alltag|ranger|peasant|anzug|hemd|jacke`). Seine Teile kommen aus
 `src/Lernplattform.Godot/figuren/`, bleiben unverändert und gehören nie in ein Spiel-Paket; Bewegungen bringt jedes Spiel selbst mit.
 
-Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch`, `--stumm`, `--kleidung <name>`,
-`--app <version>`, `--nur-pruefen`. Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.
+Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch` (ohne Angabe niedrig, wie in der App), `--stumm`, `--kleidung <name>`,
+`--app <version>`, `--nur-pruefen`, `--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger]`. Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.
 Protokoll: `WIRT Paket …`, `WIRT Erfolg …`, `WIRT Beendet …`.

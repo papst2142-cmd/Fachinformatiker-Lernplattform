@@ -31,7 +31,10 @@ public sealed class ArkadeKontext
 
     public float Musik { get; init; } = 1;
 
-    public ArkadeGrafik Grafik { get; init; } = ArkadeGrafik.Mittel;
+    /// <summary>Weisung AE-66a (Nico): jedes Arkade-Spiel startet ueberall in der niedrigen Stufe (Lenovo); hoehere Stufen nur, wenn sie jemand waehlt.</summary>
+    public const ArkadeGrafik Grundstellung = ArkadeGrafik.Niedrig;
+
+    public ArkadeGrafik Grafik { get; init; } = Grundstellung;
 
     /// <summary>Eigene Tasten des Spielers je Aufgabe (in der App <c>Tastenbelegung.Aktuell.Tasten</c>); null = Vorgabe der Aufgabe.</summary>
     public Func<string, IReadOnlyList<string>?>? Tasten { get; init; }

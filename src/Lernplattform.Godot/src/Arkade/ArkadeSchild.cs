@@ -72,16 +72,25 @@ public sealed partial class ArkadeSchild : Node3D
         var flaeche = new SubViewport { Size = px, RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Disable3D = true, TransparentBg = false, Msaa2D = Viewport.Msaa.Msaa4X };
         flaeche.AddChild(new Blatt { Size = px, Zeilen = _zeilen, Art = _geraet.Jetzt });
         AddChild(flaeche);
+        // im ersten Bild das eben gemalte Blatt selbst: Godot malt es vor der Welt. Ohne das waere die Tafel ein Bild lang leer oder zeigte noch das alte Geraet
+        (_bild.AlbedoTexture, _bild.AlbedoColor) = (flaeche.GetTexture(), Colors.White);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (!IsInsideTree())
         {
             return;
         }
         // als feste Textur mit Verkleinerungsstufen, sonst flimmert die Schrift aus der Ferne
-        if (lauf == _lauf && flaeche.GetTexture().GetImage() is { } b && !b.IsEmpty())
+        if (lauf == _lauf)
         {
-            b.GenerateMipmaps();
-            (_bild.AlbedoTexture, _bild.AlbedoColor) = (ImageTexture.CreateFromImage(b), Colors.White);
+            if (flaeche.GetTexture().GetImage() is { } b && !b.IsEmpty())
+            {
+                b.GenerateMipmaps();
+                _bild.AlbedoTexture = ImageTexture.CreateFromImage(b);
+            }
+            else
+            {
+                (_bild.AlbedoTexture, _bild.AlbedoColor) = (null, new("08101f"));
+            }
         }
         flaeche.QueueFree();
     }
