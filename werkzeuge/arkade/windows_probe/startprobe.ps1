@@ -64,7 +64,7 @@ if ($Messung) {
     Soll ($t -match 'Ton-Messung nach Tonausfall') 'Ton-Messung nach dem Tonausfall'
     Soll ($t -match 'Wiedergabegeraete \(alle Zustaende\): 0x\w{8}, Anzahl \d+') 'Geraeteliste mit Zahl'
     Soll ($t -match 'Abfrage \(IAudioClient3, nur lesend') 'Abfrage gemacht'
-    $eigen = ($t -split 'Godot dazu \(')[0]
+    $eigen = (($t -split 'Ton-Messung nach Tonausfall')[1] -split 'Godot dazu \(')[0]   # nur der Teil des Messgeraets, nicht Windows-Eintraege
     Soll ($eigen -notmatch 'Initialize|SetClientProperties|Start\(') 'ARK-124: Messgeraet oeffnet keinen Tonstrom (nur lesend)'
     if ($Geraet) {
         Soll ($t -match 'GetMixFormat 0x00000000: Art \w{4}, Kanaele \d+, Rate \d+') 'Format des Geraets mit Zahlen'
