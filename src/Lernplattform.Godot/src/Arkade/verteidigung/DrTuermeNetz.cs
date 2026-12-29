@@ -1,5 +1,6 @@
 using Godot;
 using Godot.Collections;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.Verteidigung;
 
@@ -80,8 +81,8 @@ public sealed partial class DrTuermeNetz : Node3D
         if (!_teile.TryGetValue(name, out var t))
         {
             var f = _bild.Modell(name).SurfaceGetArrays(0);
-            t = _teile[name] = new Teil(f[(int)Mesh.ArrayType.Vertex].AsVector3Array(), f[(int)Mesh.ArrayType.Normal].AsVector3Array(), f[(int)Mesh.ArrayType.Color].AsColorArray(),
-                f[(int)Mesh.ArrayType.TexUV2].AsVector2Array(), f[(int)Mesh.ArrayType.Custom0].AsFloat32Array(), f[(int)Mesh.ArrayType.Index].AsInt32Array());
+            t = _teile[name] = new Teil(f.Hole<Vector3[]>(Mesh.ArrayType.Vertex), f.Hole<Vector3[]>(Mesh.ArrayType.Normal), f.Hole<Color[]>(Mesh.ArrayType.Color),
+                f.Hole<Vector2[]>(Mesh.ArrayType.TexUV2), f.Hole<float[]>(Mesh.ArrayType.Custom0), f.Hole<int[]>(Mesh.ArrayType.Index));
             if (t.Drehen.Length != t.Ort.Length * 3)
             {
                 throw new InvalidOperationException($"{name}: {t.Drehen.Length} Drehangaben fuer {t.Ort.Length} Ecken");
@@ -106,10 +107,6 @@ public sealed partial class DrTuermeNetz : Node3D
         _tuerme.Mesh = Zusammen([.. stand.Select((n, i) => Lesen(n + (fern[i] ? "_fern" : "")))]);
         _schatten.Mesh = Zusammen([.. stand.Select(n => Lesen(n + "_grob"))]);
     }
-
-    // fehlende Angaben legt die Godot-Anbindung bei jedem Aufruf als leere Felder an, die niemand festhaelt: einmal anlegen und behalten
-    private static readonly Godot.Collections.Array<Godot.Collections.Array> KeineFormen = [];
-    private static readonly Godot.Collections.Dictionary KeineFernstufen = [];
 
     private ArrayMesh Zusammen(Teil[] teile)
     {
@@ -140,19 +137,16 @@ public sealed partial class DrTuermeNetz : Node3D
                 (drehen[v * 4], drehen[(v * 4) + 1], drehen[(v * 4) + 2], drehen[(v * 4) + 3]) = (punkt.X, punkt.Z, t.Drehen[(e * 3) + 2], s);
             }
         }
-        // Jedes Feld in einer eigenen Variablen halten: raeumt C# es weg, waehrend Godot noch liest, stuerzt das Programm ab (Lehre EE-W35)
-        using Variant a = ort, b = normale, c = farbe, d = leuchten, f = drehen, g = index;
         using var alle = new Godot.Collections.Array();
         alle.Resize((int)Mesh.ArrayType.Max);
-        alle[(int)Mesh.ArrayType.Vertex] = a;
-        alle[(int)Mesh.ArrayType.Normal] = b;
-        alle[(int)Mesh.ArrayType.Color] = c;
-        alle[(int)Mesh.ArrayType.TexUV2] = d;
-        alle[(int)Mesh.ArrayType.Custom0] = f;
-        alle[(int)Mesh.ArrayType.Index] = g;
+        alle.Eintragen(Mesh.ArrayType.Vertex, ort);
+        alle.Eintragen(Mesh.ArrayType.Normal, normale);
+        alle.Eintragen(Mesh.ArrayType.Color, farbe);
+        alle.Eintragen(Mesh.ArrayType.TexUV2, leuchten);
+        alle.Eintragen(Mesh.ArrayType.Custom0, drehen);
+        alle.Eintragen(Mesh.ArrayType.Index, index);
         var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, alle, KeineFormen, KeineFernstufen, Format);
-        GC.KeepAlive(alle);
+        NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, alle, Format);
         return ArkadeFesthalten.Halten(netz);
     }
 }
