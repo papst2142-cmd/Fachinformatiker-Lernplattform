@@ -43,15 +43,17 @@ $faelle = [ordered]@{
     'Audiosrv angehalten'         = { Stop-Service Audiosrv -Force }
     'EndpointBuilder neu'         = { Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv }
     'Geraet abgeschaltet'         = { Disable-PnpDevice -InstanceId $treiber.InstanceId -Confirm:$false }
-    'Geraet ab- und angeschaltet' = { Disable-PnpDevice -InstanceId $treiber.InstanceId -Confirm:$false; Enable-PnpDevice -InstanceId $treiber.InstanceId -Confirm:$false }
 }
+'=== viele offene Stroeme in einem Programm'
+$z = [ordered]@{}; foreach ($i in 1..600) { $e = [Schritt]::Ganz($true); if (-not $z.Contains($e)) { $z[$e] = "ab Strom $i" } }; $z.GetEnumerator() | ForEach-Object { "  $($_.Key) $($_.Value)" }
+# neben 600 offenen Stroemen: ein Spiel, das hart endet, waehrend sie laufen
+"  audiodg: $((Get-Process audiodg -ErrorAction SilentlyContinue | ForEach-Object { '{0} Handles, {1} MB' -f $_.HandleCount, [int]($_.WorkingSet64/1MB) }) -join '; ')"
+[Schritt]::Loslassen(); "  danach: $([Schritt]::Ganz($false))"
 foreach ($n in $faelle.Keys) {
     "=== $n"
     foreach ($i in 1..3) { $v = [Schritt]::Vor(); if ($v) { "  fest ${i}: vorher schon $v"; Heil; continue }
         & $faelle[$n]; "  fest ${i}: $([Schritt]::Nach($false)), gleich danach $([Schritt]::Ganz($false))"; Heil }
+    if ($n -eq 'Geraet abgeschaltet') { continue } # Windows laesst schnelles Schalten hintereinander nicht zu
     [Schritt]::Los(); foreach ($i in 1..5) { Start-Sleep -Milliseconds 700; & $faelle[$n]; Start-Sleep -Milliseconds 300; Heil }; "  Schleife: $([Schritt]::Halt())"; Heil
 }
-'=== viele offene Stroeme in einem Programm'
-$z = [ordered]@{}; foreach ($i in 1..600) { $e = [Schritt]::Ganz($true); if (-not $z.Contains($e)) { $z[$e] = "ab Strom $i" } }; $z.GetEnumerator() | ForEach-Object { "  $($_.Key) $($_.Value)" }
-[Schritt]::Loslassen(); "  danach: $([Schritt]::Ganz($false))"
 exit 0
