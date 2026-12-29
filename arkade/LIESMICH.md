@@ -27,6 +27,7 @@ muss leer sein; für weitere Spielordner deren Namen dazunehmen).
    `ErstesBildFertig()` rufen, sobald es steht; bis dahin bleibt das Ladebild des Wirts über allem (ARK-122a). Ohne das: wie bisher sofort.
    Tasten umlegen (z. B. in der Pause): `ArkadeEingabe.Belegen(aufgabe, "P")` oder `"Maus links|rechts|Mitte"`; Controller-Knöpfe bleiben,
    beim Verlassen des Spiels kommt die alte Belegung zurück (ARK-122, Probe des Wirts `--belegenprobe`).
+   Jede Änderung der Belegung meldet `ArkadeEingabe.Umbelegt`; `ArkadeSchild` beschriftet sich daraufhin sofort selbst neu (ARK-137, dieselbe Probe).
 3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen mit dem rechten Stick über
    `ArkadeEingabe.ZielRichtung()` (rundum 360 Grad, Länge 1, `null` = losgelassen) oder `Ziel()` (mit Länge, für Zeiger und Kamera).
    Braucht ein Spiel einen anderen Controller-Knopf: `ArkadeEingabe.Knopf(aufgabe, "A")` nach `Einrichten`, einen zweiten dazu:
