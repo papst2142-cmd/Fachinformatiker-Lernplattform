@@ -118,6 +118,9 @@ public sealed partial class DrSpielprobe : Node
                 case "knoepfe":
                     await Knoepfe();
                     break;
+                case "beenden":
+                    await NurBeenden();
+                    return;   // ab hier darf nur noch der Wirt das Programm beenden
                 case "nebel":
                     await Nebel();
                     break;

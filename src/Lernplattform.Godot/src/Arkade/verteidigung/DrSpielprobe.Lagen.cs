@@ -175,6 +175,29 @@ public sealed partial class DrSpielprobe
         };
     }
 
+    /// <summary>
+    /// Drueckt „Beenden“ auf der Karte und tut danach nichts mehr: das Programm muss von selbst enden. Ob es das tut, misst der Aufrufer von
+    /// aussen (Gegenprobe: <c>--endbildschirm</c>, dann bleibt es offen). <c>--hand maus|controller|finger</c>, <c>--lage</c> = Name der Lage davor.
+    /// </summary>
+    private async Task NurBeenden()
+    {
+        var art = Angabe("--hand", "maus");
+        DrHand hand = art switch { "controller" => new DrControllerHand(_s, false), "finger" => new DrFingerHand(_s, false), _ => new DrMausHand(_s) };
+        await AusStart(new DrMausHand(_s));
+        ControllerRuht();
+        var davor = Angabe("--lage", "");
+        foreach (var l in Lagen().Where(l => l.Name == davor).Append(Lagen().First(l => l.Name == "Karte, Prolog")))
+        {
+            await Herstellen(l);
+            await Umschalten(hand);
+            await Bild(30);
+        }
+        _zuEnde = true;
+        RenderingServer.RenderLoopEnabled = true;
+        GD.Print($"SPIELPROBE druecke Beenden mit {art}, {_fehler} Fehler");
+        await hand.Knopf("beenden");
+    }
+
     private async Task Knoepfe()
     {
         var art = Angabe("--hand", "maus");

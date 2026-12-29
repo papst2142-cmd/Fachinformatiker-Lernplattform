@@ -284,8 +284,9 @@ public partial class Wirt : Control
     {
         GD.Print("WIRT Beendet " + punkte);
         // AEB-30a: in der App geht es hier zurueck in die Arkadehalle. Im Testprogramm gibt es sie nicht, also endet das Programm, auf demselben Weg wie
-        // beim Schliessen des Fensters. Den Endbildschirm mit "Noch einmal spielen" braucht nur noch die Endprobe (startet dasselbe Spiel mehrmals neu).
-        if (!Hat("--endprobe"))
+        // beim Schliessen des Fensters. Den Endbildschirm mit "Noch einmal spielen" braucht nur noch die Endprobe (startet dasselbe Spiel mehrmals neu);
+        // --endbildschirm zeigt ihn als Gegenprobe zur Beenden-Probe: dann bleibt das Programm offen.
+        if (!Hat("--endprobe") && !Hat("--endbildschirm"))
         {
             ArkadeEnde.Beenden(GetTree());
             return;
