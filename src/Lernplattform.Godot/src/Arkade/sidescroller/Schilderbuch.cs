@@ -63,7 +63,8 @@ public sealed partial class Schilderbuch : Node
 
     public Texture2D? Bild(string name, ArkadeGeraet.Art art) => _bilder.GetValueOrDefault((name, art)) ?? _bilder.GetValueOrDefault((name, default));
 
-    private static Texture2D? Bild(ArkadeSchild s) => ((StandardMaterial3D)s.GetNode<MeshInstance3D>("Bild").MaterialOverride).AlbedoTexture;
+    /// <summary>Das fertige Bild mit Verkleinerungsstufen. Vorher zeigt das Schild noch sein Blatt, und das wird gleich freigegeben.</summary>
+    private static ImageTexture? Bild(ArkadeSchild s) => ((StandardMaterial3D)s.GetNode<MeshInstance3D>("Bild").MaterialOverride).AlbedoTexture as ImageTexture;
 }
 
 /// <summary>Ein Schild aus <c>schilder.json</c>: zwei gleich grosse Zeilen und die Breite der Tafel.</summary>
