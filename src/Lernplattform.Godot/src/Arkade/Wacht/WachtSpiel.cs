@@ -127,6 +127,14 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private int _vorschauBilder;
     /// <summary>Figuren der Wahl und Halle haben je ein fertiges Bild (ARK-123: bis dahin bleibt das Ladebild).</summary>
     private bool _figurwahlSteht;
+    /// <summary>So oft lief <see cref="HalleZeichnen"/> schon (ab dem zweiten Mal ist das, was vorher eingestellt war, einmal gezeichnet).</summary>
+    private int _zeichenRunden;
+
+    /// <summary>
+    /// ARK-123: das Ladebild des Wirts bleibt, bis Figuren und Halle je ein Bild gezeichnet haben (nie beide im selben Bild, Aufrufe). Gegenprobe
+    /// <c>--wacht-ladebild-alt</c>: das Spiel meldet sofort wie vorher, hinter der Figurwahl ist der Grund dann noch eine Weile schwarz.
+    /// </summary>
+    protected override bool MeldetErstesBild => !Hat("--wacht-ladebild-alt");
 
     /// <summary>Nur Proben, die allein Tafeln pruefen: die Halle bleibt immer stehen.</summary>
     private bool _ohneHalle;
@@ -147,10 +155,15 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_hallenbilder > 0 && !erst) { _hallenbilder--; }
         // ARK-123: das erste Mal, dass die Halle nach den Figuren wieder anhaelt, haben Figuren und Halle je ein fertiges Bild (das letzte Bild
         // ist gezeichnet, bevor _Process wieder laeuft); erst dann darf das Ladebild weg
-        if (!_figurwahlSteht && _vorschauBilder >= 2 && !an && _fenster.RenderTargetUpdateMode != SubViewport.UpdateMode.Disabled)
+        // Ohne Figuren (Proben raeumen sie gleich nach dem Start weg) reicht ein fertiges Bild der Halle, ohne Halle (_ohneHalle) eines der Tafeln;
+        // so meldet das Spiel immer, und das Ladebild des Wirts liegt nie ueber einer Probe
+        _zeichenRunden++;
+        var ohneFiguren = _zeichenRunden >= 2 && (_ohneHalle || (_vorschau.Count == 0 && _fenster.RenderTargetUpdateMode != SubViewport.UpdateMode.Disabled));
+        if (!_figurwahlSteht && (ohneFiguren || (_vorschauBilder >= 2 && !an && _fenster.RenderTargetUpdateMode != SubViewport.UpdateMode.Disabled)))
         {
             _figurwahlSteht = true;
             Kontext.Protokoll?.Invoke("Figuren und Halle stehen");
+            ErstesBildFertig();
         }
         var soll = an ? SubViewport.UpdateMode.WhenVisible : SubViewport.UpdateMode.Disabled;
         if (_fenster.RenderTargetUpdateMode != soll) { _fenster.RenderTargetUpdateMode = soll; }
