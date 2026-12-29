@@ -230,6 +230,20 @@ starte() { # Modus Ordner
 warte_auf() { # Version, die erreicht sein muss (Update laeuft nach dem Beenden weiter)
   # Modus "version" laesst den Merker stehen; erst "bericht" prueft wie der Programmstart
   for _ in $(seq 1 30); do
+    # Mac-Fix A 1.68.1 (Vorproben 52430409642 und 52441430316, osx-arm64): am Mac ersetzt der Updater (UpdateMac) das ganze
+    # Buendel. Startete die Probe das Programm, waehrend er das tat, fehlten ihm danach Ordner und Paket (getcwd null, Godot-
+    # Fehlerfenster bzw. "Could not determine process path"), das Fenster wartete auf einen Klick. Wie Nico erst starten, wenn
+    # der Updater fertig ist (hoechstens 120 s, sonst rot).
+    case "$RID" in
+      osx-*)
+        local w=0
+        while pgrep -f "$BUNDLE/Contents/MacOS/UpdateMac" > /dev/null && [ "$w" -lt 120 ]; do sleep 1; w=$((w + 1)); done
+        if pgrep -f "$BUNDLE/Contents/MacOS/UpdateMac" > /dev/null; then
+          echo "FEHLER: Updater (UpdateMac) nach 120 s nicht fertig"; pgrep -fl UpdateMac; diagnose; return 1
+        fi
+        [ "$w" = 0 ] || echo "warte_auf $1: Updater nach $w s fertig, erst dann Start"
+        ;;
+    esac
     starte version "$AUS"
     if tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version $1;"; then return 0; fi
     sleep 4
