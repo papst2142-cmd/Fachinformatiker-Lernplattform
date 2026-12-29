@@ -288,8 +288,10 @@ public sealed partial class WachtAnzeige : Control
         var (b, h) = (Size.X, Size.Y);
         _z.Beginnen(this);
         _belegt.Clear();
-        KarteFlaeche = Lage is { } offen && Karte && (AlteKarte || TafelOffen?.Invoke() != true) ? KartenRahmen(offen) : null;
-        foreach (var z in _zahlen)
+        // hinter einer offenen Tafel steht das Spiel: Karte, Schadenszahlen und Titel warten, bis sie zu ist (zusammen mit der Tasche waeren es sonst ueber 32 Aufrufe)
+        var tafel = TafelOffen?.Invoke() == true;
+        KarteFlaeche = Lage is { } offen && Karte && (AlteKarte || !tafel) ? KartenRahmen(offen) : null;
+        foreach (var z in tafel ? [] : _zahlen)
         {
             var p = _bildpunkt(z.Ort) - new Vector2(0, 46 * _f * MathF.Sqrt(z.Alter / 0.9f));
             var platz = new Rect2(p - (new Vector2(60, 50) * _f), new Vector2(120, 70) * _f);
@@ -312,7 +314,7 @@ public sealed partial class WachtAnzeige : Control
         else if (_satzAlter < 4) { Schreiben(_schrift.Titel, new Vector2(b / 2, 60 * _f), _satz, 34, Knochen with { A = Math.Clamp(MathF.Min(_satzAlter * 3, 4 - _satzAlter), 0, 1) }, HorizontalAlignment.Center); }
         _tafel = null;
         if (Lage is { } l2 && KarteFlaeche is { } rahmen) { KarteZeichnen(l2, rahmen); }
-        if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
+        if (!tafel && Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
         // unten: die Leiste, durchsichtig, wenn eine Warnung darunter liegt (ARK-46 Fund 4)
         Belegen(LeisteFlaeche);
