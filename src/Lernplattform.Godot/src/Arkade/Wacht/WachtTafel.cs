@@ -153,7 +153,7 @@ public sealed partial class WachtTafel : Control
         }
         foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" }) { k.AddThemeColorOverride(n, gold ? Tinte : n == "font_color" ? Matt : Gold); }
         // die Maus waehlt mit aus, sonst leuchten zwei Eintraege zugleich
-        k.MouseEntered += () => { if (!k.Disabled) { k.GrabFocus(); } };
+        k.MouseEntered += () => { if (!k.Disabled && k.FocusMode == FocusModeEnum.All) { k.GrabFocus(); } };
         k.Pressed += tun;
         Erster ??= k;
         return k;

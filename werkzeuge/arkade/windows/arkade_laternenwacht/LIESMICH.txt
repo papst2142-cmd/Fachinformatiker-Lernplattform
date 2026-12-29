@@ -1,4 +1,4 @@
-﻿Laternenwacht - Testprogramm 8 für Windows
+﻿Laternenwacht - Testprogramm 9 für Windows
 ==========================================
 
 Das ist die ganze Laternenwacht zum Durchspielen: drei Abschnitte mit je zehn
@@ -13,7 +13,8 @@ Starten
    nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
 Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten (OpenGL).bat" nehmen.
-Ruckelt es: "Spiel starten (schwache Grafik).bat" nehmen.
+Das Spiel startet mit der niedrigen Grafik, die auch auf dem Tablet läuft. Auf einem
+schnellen PC lohnt sich "Hohe Grafik.bat": schärferes Bild, Schatten und Leuchten.
 
 Am Anfang wählst du, wer die Laterne trägt (Wächter oder Wächterin). Beide spielen
 sich gleich, nur das Aussehen ist anders.
@@ -52,22 +53,29 @@ Was es gibt
   Texte "Hast du schon gewusst?".
 - Karte (Tab) zeigt die Räume, wo du bist und wo noch Gegner sind.
 
-Neu gegenüber Nummer 7
-- Mehr Trümmer und Bewuchs in allen drei Abschnitten: Efeu, Gras und herabgefallene
-  Mauersteine in der Klosterruine, Wurzeln und blasse Pilze in der Gruft, verbrannte
-  Dornen und Asche im Glutschlund. Es ist nur Bild, kein Weg wird versperrt.
-- Die Figur läuft mit den echten Laufbewegungen, ohne seitliches Pendeln.
-- Das Schwert hängt beim Gehen und Laufen natürlich am Arm neben dem Körper, die
-  Spitze zeigt schräg nach unten.
-- Bestenliste: Platz 1 jeder Liste ist mit allem Eingesammelten wirklich erreichbar.
-- Tafeln: Nach dem Sieg führt die Zurück-Taste nicht mehr in die alte Welt. Bei
-  voller Tasche steht da, dass zum Ablegen kein Fach frei ist. "Tasten ändern" geht
-  auch mit dem Controller ganz, und wer mitten in einer Tafel das Gerät wechselt,
-  sieht sofort die passenden Zeichen und Knöpfe.
+Neu gegenüber Nummer 8
+- Das Fenster lässt sich jederzeit schließen, auch gleich nach dem Start. Das
+  Programm bleibt nicht mehr im Hintergrund hängen.
+- Mit der Maus durch die Tür: Ein Klick auf die offene Tür führt hindurch.
+- Schritte klingen bei jedem Aufsetzen des Fußes, je nach Boden anders.
+- Die Figur geht aus dem Stand sauber in alle acht Richtungen und dreht sich dabei
+  natürlich.
+- Bei vollem Leben kostet die Laterne keine Seelen mehr.
+- An Treppen bleibt niemand mehr hängen. Für alle Fälle gibt es in der Pause den
+  Knopf "Befreien".
+- Am Anfang: "Weiterspielen" (im selben Raum) oder "Dungeon wählen" (alle, die du
+  schon erreicht hast). Nach einem Boss geht es in den nächsten Abschnitt.
+- Jeder Abschnitt bringt Neues: neue Gaben, höhere Stärkungen, eine neue Seltenheit
+  und zwei neue Gegnersorten. Die Gegner werden spürbar stärker.
+- "Spiel starten.bat" nimmt jetzt immer die niedrige Grafik, vorher die mittlere. Für
+  den PC gibt es "Hohe Grafik.bat". Die eigene Datei für schwache Grafik entfällt.
+- Särge, Regale, Altäre, Fenster, Nischen, Grabsteine und Schutt sind jetzt
+  ausgearbeitete Bilder mit viel mehr Einzelheiten.
+- Die Knöpfe am Bildschirm sind neu gezeichnet. Das ganze Bild braucht viel weniger
+  Rechenarbeit, damit es auf dem Tablet flüssig läuft.
 
-Bekannt
-- Schließt man das Fenster in den ersten Sekunden nach dem Start, kann das Programm
-  im Hintergrund weiterlaufen. Dann im Task-Manager "ArkadeWirt" beenden. Ein paar
-  Sekunden nach dem Start schließt es sauber.
+Bitte einmal ausprobieren
+- Das Spiel etwa zehnmal starten und nach ein paar Sekunden wieder schließen. Jedes
+  Mal muss Ton da sein. Fehlt er einmal, reicht der Ordner "protokoll" als Beleg.
 
 Löschen: einfach den entpackten Ordner löschen.
