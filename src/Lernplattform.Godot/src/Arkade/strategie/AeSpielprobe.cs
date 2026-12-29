@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Proben im ECHTEN Spiel (Nico TP1, 27.12.2026: "im echten Spiel pruefen, nicht nur in der Probe"): das Spiel laeuft wie beim Spieler
 /// (Uhr, <c>_Process</c>, Steuerung), Befehle kommen nur als Maus-, Tasten- oder Controller-Ereignisse ueber <c>Input.ParseInputEvent</c>.
-/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|aufrufe|speicher_wege|speicher_bild|speicher_netze|speicher_eingaben|film|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
+/// Aufruf nach <c>--</c>: <c>--spielprobe riss|arbeiter|bauten|ruckeln|controller|finger|geisterachse|aufrufe|kulisse|rechenzeit|speicher_wege|speicher_bild|speicher_netze|speicher_eingaben|film|bestzeit|knoepfe [--gegenprobe]</c>. Zeilen beginnen mit <c>SPIELPROBE</c> oder <c>FEHLER:</c>.
 /// Nur das Vorbereiten (Vorrat, Anwerben) geht direkt an die Simulation, nie das Gepruefte.
 /// </summary>
 public sealed partial class AeSpielprobe : Node
@@ -150,6 +150,9 @@ public sealed partial class AeSpielprobe : Node
                 break;
             case "kulisse":
                 await Kulisse();
+                break;
+            case "rechenzeit":
+                await Rechenzeit();
                 break;
             case "verlassen":
                 await Verlassen();

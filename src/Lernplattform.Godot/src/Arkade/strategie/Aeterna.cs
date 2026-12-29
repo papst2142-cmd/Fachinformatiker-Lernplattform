@@ -28,21 +28,8 @@ public partial class Aeterna : ArkadeSpiel
     public bool Probe { get; private set; }
     public double Bestwert { get; set; } = 2400;
 
-    /// <summary>
-    /// Kleinstes Fenster am PC: die Oberflaeche ist fuer mindestens so viel Platz gebaut. Im kleineren Fenster lagen Knoepfe unter dem Rand
-    /// („Spiel verlassen“ war bei 640 x 360 nicht zu erreichen, gefunden auf echtem Windows).
-    /// </summary>
-    public static readonly Vector2I KleinstesFenster = new(1280, 720);
-    private Vector2I? _fensterVorher;
-
     protected override void Beginnen()
     {
-        // am Tablet und Handy bestimmt das Geraet die Groesse
-        if (!OS.HasFeature("mobile"))
-        {
-            _fensterVorher = GetWindow().MinSize;
-            GetWindow().MinSize = KleinstesFenster;
-        }
         var args = OS.GetCmdlineUserArgs();
         Probe = args.Any(a => a.StartsWith("--probe", StringComparison.Ordinal) || a == "--bild" || a == "--messen");
         ArkadeEingabe.Einrichten(Kontext.Tasten);
@@ -672,10 +659,6 @@ public partial class Aeterna : ArkadeSpiel
     public override void _ExitTree()
     {
         Sim?.Wege.Dispose();
-        if (_fensterVorher is { } kleinstes)
-        {
-            GetWindow().MinSize = kleinstes;
-        }
         // Schatten und Kantenglaettung gelten fuer das ganze Programm: zurueck auf die Einstellungen des Projekts
         RenderingServer.DirectionalShadowAtlasSetSize((int)ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/size", 4096), true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(int)ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", 2));

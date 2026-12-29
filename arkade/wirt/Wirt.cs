@@ -32,11 +32,12 @@ public partial class Wirt : Control
     {
         _angaben = OS.GetCmdlineUserArgs();
         // der Endbildschirm gehoert dem Wirt: das Spiel raeumt seine Belegung beim Beenden weg, dann waere A am Controller ohne Wirkung
-        InputMap.ActionAddEvent("ui_accept", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });
+        InputMap.ActionAddEvent("ui_accept", ArkadeFesthalten.Halten(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 }));
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Protokoll("FEHLER ohne Fang: " + e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) => Protokoll("FEHLER in Aufgabe: " + e.Exception);
         _paket = Wert("--paket") ?? PaketDaneben();
         _kennung = Wert("--kennung") ?? PaketWert(_paket, "kennung") ?? ErsteKennung() ?? "";
+        Mindestgroesse();
         Protokoll($"Start {Time.GetDatetimeStringFromSystem()} {_kennung}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorName()}, "
             + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
             + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}, "
@@ -75,6 +76,37 @@ public partial class Wirt : Control
 
     private bool _endet;
 
+    /// <summary>Kleinstes Fenster am PC, wenn das Spiel in <c>arkade.json</c> nichts anderes sagt (ARK-117).</summary>
+    internal static readonly Vector2I MindestfensterStandard = new(1280, 720);
+
+    /// <summary>Angabe <c>min_fenster</c> aus <c>arkade.json</c> („Breite x Hoehe“, z. B. „1600x900“); fehlt sie oder ist sie unlesbar, gilt der Standard.</summary>
+    internal static Vector2I Mindestfenster(string? angabe) => angabe?.Split('x') is [var b, var h]
+        && int.TryParse(b, NumberStyles.None, CultureInfo.InvariantCulture, out var breite) && int.TryParse(h, NumberStyles.None, CultureInfo.InvariantCulture, out var hoehe)
+        && breite > 0 && hoehe > 0 ? new(breite, hoehe) : MindestfensterStandard;
+
+    /// <summary>
+    /// Am PC laesst sich das Fenster nie kleiner ziehen als das Spiel es braucht (Fund AEA-14: bei 640 x 360 lag „Spiel verlassen“ unter dem Rand);
+    /// ist es schon kleiner, wird es so gross. Tablet und Handy fuellen den Bildschirm und bleiben unveraendert. <c>--fenster-alt</c> = Gegenprobe ohne.
+    /// </summary>
+    private void Mindestgroesse()
+    {
+        if (OS.HasFeature("mobile") || Hat("--fenster-alt") || !MitBildschirm(DisplayServer.GetName()))
+        {
+            return;
+        }
+        var min = Mindestfenster(PaketWert(_paket, "min_fenster"));
+        DisplayServer.WindowSetMinSize(min);
+        var jetzt = DisplayServer.WindowGetSize();
+        if (jetzt.X < min.X || jetzt.Y < min.Y)
+        {
+            DisplayServer.WindowSetSize(new(Math.Max(jetzt.X, min.X), Math.Max(jetzt.Y, min.Y)));
+        }
+        Protokoll($"Fenster mindestens {min.X} x {min.Y}");
+    }
+
+    /// <summary>Hat Godot einen Bildschirm, auf dem Bilder gezeichnet werden? Mit <c>--headless</c> heisst der Anzeige-Treiber „headless“.</summary>
+    internal static bool MitBildschirm(string anzeigeTreiber) => anzeigeTreiber != "headless";
+
     /// <summary>
     /// Text des Startbilds. Der Titel steht in Anfuehrungszeichen, damit der Satz auch bei Mehrzahl-Titeln stimmt
     /// („Die Drachen“ wird geladen, nicht „Die Drachen wird geladen“). Ohne Titel: „Das Spiel wird geladen“.
@@ -90,7 +122,13 @@ public partial class Wirt : Control
     /// </summary>
     private async void Startbild()
     {
-        if (!Hat("--start-alt") && !Hat("--nur-pruefen"))
+        // ohne Bildschirm (--headless) zeichnet Godot keine Bilder, FramePostDraw kommt nie: dann direkt laden (ARK-115)
+        var bildschirm = MitBildschirm(DisplayServer.GetName());
+        if (!bildschirm)
+        {
+            Protokoll("Ohne Bildschirm: kein Startbild");
+        }
+        if (bildschirm && !Hat("--start-alt") && !Hat("--nur-pruefen"))
         {
             Zeigen(Ladetext(PaketWert(_paket, "titel")), false);
             // zwei Bilder: nach dem zweiten ist das erste sicher ausgegeben
@@ -104,6 +142,10 @@ public partial class Wirt : Control
         {
             Starten();
             Protokoll("Spiel geladen");
+            if (!bildschirm)
+            {
+                return;
+            }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Protokoll("Erstes Bild des Spiels");
         }

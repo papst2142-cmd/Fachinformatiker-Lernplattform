@@ -21,6 +21,9 @@ public sealed partial class AeBild : Node3D
     private Image _nebelBild = null!;
     private ImageTexture _nebel = null!;
     private readonly List<ShaderMaterial> _mitNebel = [];
+
+    /// <summary>Alle Stoffe der Szene mit eigenem Shader (nur fuer die Probe <c>rechenzeit</c>).</summary>
+    internal IReadOnlyList<ShaderMaterial> MitNebel => _mitNebel;
     private ShaderMaterial _gelaendeMat = null!;
     private MeshInstance3D _natur = null!, _gebaeude = null!, _geist = null!, _effekte = null!, _vorschau = null!, _drache = null!;
     private MultiMeshInstance3D _baum0 = null!, _baum1 = null!, _felsen = null!, _leute = null!, _hand = null!, _kopf = null!;

@@ -22,20 +22,7 @@ public sealed partial class AeSpielprobe
 
     private async Task Kulisse()
     {
-        Sim.Aufdecken(new Vector3(0, 0, 0), 120);
-        _spiel.Pausiert = true;
-        var bruecke = Sim.Bauplan(GebArt.Bruecke, Vector3.Zero, 0, pruefen: false)!;
-        bruecke.Fortschritt = 1;
-        Sim.FertigFuerProbe(bruecke);
-        // eine kleine Siedlung um das Lager, damit jede Bauart zu sehen ist
-        foreach (var art in AeOberflaeche.BauGruppen.SelectMany(g => g.Arten).Where(a => a != GebArt.Bruecke))
-        {
-            if (Platz(art) is { } p && Sim.Bauplan(art, p, 0, pruefen: false) is { } g)
-            {
-                g.Fortschritt = 1;
-                Sim.FertigFuerProbe(g);
-            }
-        }
+        KulisseAufbauen();
         foreach (var (zeit, nacht) in new[] { (Sim.W.TagSekunden * 0.4f, false), (Sim.W.TagSekunden + (Sim.W.NachtSekunden * 0.5f), true) })
         {
             if (OS.GetCmdlineUserArgs().Contains(nacht ? "tag" : "nacht"))
@@ -59,6 +46,25 @@ public sealed partial class AeSpielprobe
             }
         }
         Pruefen("Kulisse aufgenommen", true, $"{Blicke.Length} Blicke bei Tag und Nacht", immer: true);
+    }
+
+    /// <summary>Karte aufgedeckt, Spiel steht, Bruecke und jede Bauart einmal um das Lager (auch fuer <c>rechenzeit</c>).</summary>
+    private void KulisseAufbauen()
+    {
+        Sim.Aufdecken(new Vector3(0, 0, 0), 120);
+        _spiel.Pausiert = true;
+        var bruecke = Sim.Bauplan(GebArt.Bruecke, Vector3.Zero, 0, pruefen: false)!;
+        bruecke.Fortschritt = 1;
+        Sim.FertigFuerProbe(bruecke);
+        // eine kleine Siedlung um das Lager, damit jede Bauart zu sehen ist
+        foreach (var art in AeOberflaeche.BauGruppen.SelectMany(g => g.Arten).Where(a => a != GebArt.Bruecke))
+        {
+            if (Platz(art) is { } p && Sim.Bauplan(art, p, 0, pruefen: false) is { } g)
+            {
+                g.Fortschritt = 1;
+                Sim.FertigFuerProbe(g);
+            }
+        }
     }
 
     /// <summary>Wer die Dreiecke im Bild braucht: jedes sichtbare Netz mit seinen Stuecken (ein Netz zaehlt ganz, auch wenn nur ein Teil im Bild ist).</summary>

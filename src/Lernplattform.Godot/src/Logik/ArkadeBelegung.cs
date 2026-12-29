@@ -18,6 +18,9 @@ public static class ArkadeBelegung
     public const string Stehen = "arkade_stehen", Ausruestung = "arkade_ausruestung", Kraefte = "arkade_kraefte", Karte = "arkade_karte";
     public const string ZielLinks = "arkade_ziel_links", ZielRechts = "arkade_ziel_rechts", ZielHoch = "arkade_ziel_hoch", ZielRunter = "arkade_ziel_runter";
 
+    /// <summary>Strategie-Spiele (Weisung ARK-86, Wunsch aus AEB-23): Kamera naeher und weiter, naechste Welle rufen, Spieltempo umschalten.</summary>
+    public const string ZoomRein = "arkade_zoom_rein", ZoomRaus = "arkade_zoom_raus", Welle = "arkade_welle", Tempo = "arkade_tempo";
+
     /// <summary>Nur fuer Schilder: „zielen“ ist keine Aktion, die Maus zielt mit ihrem Ort.</summary>
     public const string MausZielen = "maus_zielen";
 
@@ -50,6 +53,10 @@ public static class ArkadeBelegung
         (ZielRechts, ["Right"], ""),
         (ZielHoch, ["Up"], ""),
         (ZielRunter, ["Down"], ""),
+        (ZoomRein, ["OemPlus"], "Steuerkreuz hoch"),
+        (ZoomRaus, ["OemMinus"], "Steuerkreuz runter"),
+        (Welle, ["F"], "Y"),
+        (Tempo, ["Tab"], "Back"),
     ];
 
     /// <summary>Stick-Richtungen: Aktion, Godot <c>JoyAxis</c> (Zahl), Vorzeichen. Der linke Stick geht, der rechte zielt.</summary>
@@ -80,11 +87,11 @@ public static class ArkadeBelegung
     public static bool NenntTaste(string text, IEnumerable<string> namen) =>
         namen.Any(n => n.Length > 0 && Regex.IsMatch(text, $@"(?<!\w){Regex.Escape(n)}(?!\w)", RegexOptions.CultureInvariant));
 
-    /// <summary>Godot <c>JoyButton</c> (Zahl) zum Knopfnamen.</summary>
+    /// <summary>Godot <c>JoyButton</c> (Zahl) zum Knopfnamen; das Steuerkreuz auch mit vollem Namen, weil „Hoch“ allein ein gewoehnliches Wort ist (<see cref="NenntTaste"/>).</summary>
     public static int? Knopfnummer(string knopf) => knopf switch
     {
         "A" => 0, "B" => 1, "X" => 2, "Y" => 3, "Back" => 4, "Start" => 6, "LS" => 7, "RS" => 8, "LB" => 9, "RB" => 10,
-        "Hoch" => 11, "Runter" => 12, "Links" => 13, "Rechts" => 14, _ => null,
+        "Hoch" or "Steuerkreuz hoch" => 11, "Runter" or "Steuerkreuz runter" => 12, "Links" => 13, "Rechts" => 14, _ => null,
     };
 
     /// <summary>Knopfname zu Godots <c>JoyButton</c> (Umkehrung von <see cref="Knopfnummer"/>).</summary>
