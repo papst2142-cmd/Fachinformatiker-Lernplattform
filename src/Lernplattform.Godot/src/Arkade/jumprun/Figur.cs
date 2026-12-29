@@ -48,12 +48,12 @@ internal sealed partial class Figur : Node3D
     /// So weit neben der Koerpermitte (zur rechten Hand hin) liegt die Waffe: an der Schulter, der Kopf bleibt daneben. Mit Raumanzug weiter außen, der
     /// Helm ist breiter (Pruefprogramm P12-1112g). Die Schusslinie im Bild haengt nicht davon ab.
     /// </summary>
-    public const float WaffenTiefe = 0.205f, WaffenTiefeAnzug = 0.25f;
+    public const float WaffenTiefe = 0.205f, WaffenTiefeAnzug = 0.3f;
 
     /// <summary>So weit (Bogenmaß) steht bei Gewehr und Schrotflinte die linke Schulter vor: dann reicht der linke Arm an den Vorderschaft, ohne vor dem Gesicht zu liegen.</summary>
     private const float Seitlich = 0.25f;
 
-    /// <summary>Steiler (Bogenmaß) hebt und senkt sich der Kopf nicht; der Kopf neigt sich um <see cref="KopfZurWaffe"/> zur Waffe.</summary>
+    /// <summary>Steiler (Bogenmaß) hebt und senkt sich der Kopf nicht; der Kopf neigt sich um <see cref="KopfZurWaffe"/> zur Waffe, mit Helm ebenso weit von ihr weg: der Helm ist breiter und beruehrte sie sonst.</summary>
     private const float KopfHoch = 1.15f, KopfTief = 0.8f, KopfZurWaffe = 0.1f;
 
     /// <summary>Tiefe im Bild, in der ein Schuss aus der gezeichneten Muendung fliegt: vor der Spielebene beim Blick nach rechts, dahinter nach links (kopfueber umgekehrt).</summary>
@@ -353,7 +353,7 @@ internal sealed partial class Figur : Node3D
                 {
                     < 3 => Gelehnt(lehnen * (i + 1) / 3) * new Quaternion(Vector3.Up, seitlich * (i + 1) / 3),
                     3 => Gelehnt((lehnen + blick) / 2) * new Quaternion(Vector3.Up, seitlich / 2),
-                    _ => Gelehnt(blick) * new Quaternion(Vector3.Back, KopfZurWaffe),
+                    _ => Gelehnt(blick) * new Quaternion(Vector3.Back, Anzug ? -KopfZurWaffe : KopfZurWaffe),
                 };
                 ganz = (_nachFigur.Inverse() * ganz * _nachFigur * _rumpfZiel[i]).Normalized();
                 _skelett.SetBonePoseRotation(_rumpf[i], _skelett.GetBonePoseRotation(_rumpf[i]).Slerp((eltern.Inverse() * ganz).Normalized(), _zielt));
