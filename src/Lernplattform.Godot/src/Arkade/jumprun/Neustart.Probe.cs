@@ -31,13 +31,34 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private readonly int[] _hoechstSpiel = [0, 0], _hoechstTafel = [0, 0];
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0 || _schwenk;
 
     /// <summary>ARK-80: Geisterprobe laeuft.</summary>
     private bool _geisterprobe;
 
     /// <summary>ARK-59: Fensterprobe laeuft, nichts wird gespeichert.</summary>
     private bool _fensterprobe;
+
+    /// <summary>Probe-Schalter <c>--frau</c>: der Wirt des Testprogramms baut immer den Mann; in der App kann die Figur auch eine Frau sein.</summary>
+    private bool _frau;
+
+    /// <summary>Gegenprobe zur Waffenlage mit Anzug (<see cref="Figur.AlteTiefe"/>).</summary>
+    private bool _tiefeAlt;
+
+    /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen.</summary>
+    private bool _schwenk;
+
+    /// <summary>Die Spielfigur aus dem Kontext, mit <c>--frau</c> die Frau aus der Stadt (wie der Wirt den Mann baut).</summary>
+    private Node3D? Koerper()
+    {
+        if (!_frau)
+        {
+            return Kontext.Figur?.Invoke();
+        }
+        var f = Lernplattform.GodotSpiel.Figuren.FigurModell.Bauen("frau", "alltag", "kurz", false, fern: false);
+        f.Wurzel.Scale = Vector3.One * f.Skala;
+        return f.Wurzel;
+    }
 
     private void ProbeLesen()
     {
@@ -58,6 +79,9 @@ public sealed partial class Neustart
         _probeLevel = Wert("--level") ?? "";
         (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
         _dunkel = a.Contains("--dunkel");
+        _frau = a.Contains("--frau");
+        _tiefeAlt = a.Contains("--tiefe-alt");
+        _schwenk = a.Contains("--schwenk");
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -356,6 +380,12 @@ public sealed partial class Neustart
         if (_mitMaus)
         {
             return e;
+        }
+        if (_schwenk)
+        {
+            // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
+            var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
+            return e with { X = 0, Schiessen = true, Ziel = w * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {

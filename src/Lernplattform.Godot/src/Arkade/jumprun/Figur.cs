@@ -36,13 +36,19 @@ internal sealed partial class Figur : Node3D
     /// <summary>So weit neben der Koerpermitte (zur Kamera hin) liegt die Waffe, wenn sie steil nach unten zeigt: sonst steckte sie in den Beinen.</summary>
     private const float NebenDenBeinen = 0.36f;
 
+    /// <summary>
+    /// Mit Raumanzug liegt die Waffe weiter vor dem Koerper: mit <see cref="WaffenTiefe"/> steckte das Maschinengewehr im Helm (Pruefprogramm
+    /// P12-1112g: Mann 206, Frau 1 815 von 2 904 Bildern; mit 0,30 m keines). Entscheidung Chat zu JR-39.
+    /// </summary>
+    public const float WaffenTiefeAnzug = 0.30f;
+
     /// <summary>Tiefe von Waffe und Schuss. Die Schusslinie im Bild haengt nicht davon ab.</summary>
-    public static float Tiefe(float blick, float hoehe) => Mathf.Lerp(WaffenTiefe * (blick < 0 ? -1 : 1), NebenDenBeinen, Mathf.SmoothStep(0.6f, 1.3f, -hoehe));
+    public static float Tiefe(float blick, float hoehe, bool anzug = false) => Mathf.Lerp((anzug ? WaffenTiefeAnzug : WaffenTiefe) * (blick < 0 ? -1 : 1), NebenDenBeinen, Mathf.SmoothStep(0.6f, 1.3f, -hoehe));
 
     private const float Rueckstoss = 0.06f;
 
-    /// <summary>Frau oder Mann: die Figur kommt als Szene aus <c>koerper_frau.glb</c> bzw. <c>koerper_mann.glb</c>, Godot nennt die Wurzel danach.</summary>
-    internal static bool IstFrau(Node koerper) => koerper.Name.ToString().Contains("frau", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Frau oder Mann: die Wurzel der Figur heisst wie die Herstellerfigur (<c>Superhero_Female_FullBody</c> bzw. <c>Superhero_Male_FullBody</c>).</summary>
+    internal static bool IstFrau(Node koerper) => koerper.Name.ToString() is var n && (n.Contains("Female", StringComparison.OrdinalIgnoreCase) || n.Contains("frau", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Haengt das Netz des Anzugs an das Skelett der Spielfigur. Die Bindungen laufen ueber die Knochennamen (das Skelett der Datei ist das
@@ -78,6 +84,12 @@ internal sealed partial class Figur : Node3D
     /// <summary>Traegt die Figur den Raumanzug (draussen, Welt 4)?</summary>
     public bool Anzug { get; }
 
+    /// <summary>Gegenprobe <c>--tiefe-alt</c>: Waffe auch mit Anzug so nah am Koerper wie ohne (dann steckt sie im Helm).</summary>
+    public bool AlteTiefe { get; set; }
+
+    /// <summary>Liegt die Waffe weiter vor dem Koerper (<see cref="WaffenTiefeAnzug"/>)?</summary>
+    public bool WeitVorn => Anzug && !AlteTiefe;
+
     /// <param name="ueberzug">Der ganze Koerper bekommt danach einen einzigen Stoff.</param>
     /// <param name="anzug">Draussen: Raumanzug aus dem Pruefprogramm (P12-1112g) statt Kleidung, Koerper und Haar sind dann ausgeblendet.</param>
     public Figur(Node3D? koerper, IReadOnlyList<Waffe> waffen, string grafik, bool ueberzug = false, bool anzug = false)
@@ -106,7 +118,9 @@ internal sealed partial class Figur : Node3D
         if (anzug)
         {
             // erst nach dem Buendeln: der Anzug ist schon ein Netz mit einem Material (mit Leuchten, das der Buendel-Shader nicht kennt)
-            AnzugAnhaengen(skelett, $"{grafik}/raumanzug_{(IstFrau(koerper) ? "frau" : "mann")}.glb");
+            var welcher = IstFrau(koerper) ? "frau" : "mann";
+            AnzugAnhaengen(skelett, $"{grafik}/raumanzug_{welcher}.glb");
+            GD.Print($"FIGUR Raumanzug {welcher} (Wurzel {koerper.Name})");
         }
         var quelle = Vorrat.Laden<PackedScene>($"{grafik}/bewegungen.glb").Instantiate<Node3D>();
         var alt = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
@@ -320,7 +334,7 @@ internal sealed partial class Figur : Node3D
         var wende = Basis.FromEuler(new(0, (_drehung - l.Blick) * Mathf.Pi / 2, 0));
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
-        var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
+        var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe, WeitVorn))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
         _griff.Transform = new Transform3D((wenden.Inverse() * Transform.Basis).Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {
