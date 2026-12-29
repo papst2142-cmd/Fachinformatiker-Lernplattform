@@ -1072,7 +1072,9 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             // Aufnahme aus der Naehe: um den Punkt herum gedreht und geneigt
             var lage = _nah.Length == 5 ? Basis.FromEuler(new(-Mathf.DegToRad(_nah[4]), Mathf.DegToRad(_nah[3]), 0)) : Basis.Identity;
-            _kamera.Transform = new(lage, new Vector3(_nah[0], _nah[1], 0) + (lage * new Vector3(0, 0, _nah[2])));
+            // --nah-folgen: der Punkt wandert mit der Figur (x und y gelten dann von der Figur aus)
+            var punkt = _nahFolgen ? new Vector3(ort.X + _nah[0], ort.Y + _nah[1], 0) : new Vector3(_nah[0], _nah[1], 0);
+            _kamera.Transform = new(lage, punkt + (lage * new Vector3(0, 0, _nah[2])));
         }
         _station.Mitwandern(_kamera.Position);
 

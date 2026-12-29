@@ -105,6 +105,7 @@ public sealed partial class Neustart
         _senkenAlt = a.Contains("--senken-alt");
         _armprobe = a.Contains("--armprobe");
         _seiteAlt = a.Contains("--seite-alt");
+        _nahFolgen = a.Contains("--nah-folgen");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
         {
@@ -613,6 +614,9 @@ public sealed partial class Neustart
     private bool _armprobe;
     /// <summary>Gegenprobe <c>--seite-alt</c> (<see cref="Figur.SeiteAlt"/>).</summary>
     private bool _seiteAlt;
+
+    /// <summary><c>--nah-folgen</c> (mit <c>--nah</c>): die Nahkamera laeuft mit der Figur mit (Filme vom Laufen).</summary>
+    private bool _nahFolgen;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
