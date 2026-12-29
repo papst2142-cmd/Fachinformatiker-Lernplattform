@@ -26,6 +26,9 @@ public sealed class Zielhaltung
         _schulter = Gedreht((-x, Lauf.Anschlag - y), -Lehnen(0));
     }
 
+    /// <summary>Unterstes Gelenk des Rueckens; steht beim Zielen fest.</summary>
+    public (float X, float Y) Unten => _unten;
+
     /// <summary>
     /// Grad: geradeaus und nach unten leicht vorgebeugt (fester Stand), senkrecht nach oben zurueckgelehnt. Weiter vorbeugen darf er sich nach unten nicht:
     /// dann laege der Drehpunkt vor den Fuessen, und genau darunter gaebe es Punkte, die weder von links noch von rechts zu treffen sind.
@@ -48,7 +51,7 @@ public sealed class Zielhaltung
     }
 
     /// <summary>Oberes Gelenk des Rueckens: jedes der drei Gelenke dreht um ein Drittel weiter.</summary>
-    private (float X, float Y) Ruecken(float hoehe)
+    public (float X, float Y) Ruecken(float hoehe)
     {
         var lehnen = Lehnen(hoehe);
         var (ax, ay) = Gedreht(_erstes, lehnen / 3);

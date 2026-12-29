@@ -398,7 +398,7 @@ public sealed partial class Neustart : ArkadeSpiel
             }
             _gegner.Add((n, null, ""));
         }
-        _figur = new Figur(Koerper(), _werte.Waffen, grafik, anzug: Draussen, starr: _haltungStarr);
+        _figur = new Figur(Koerper(), _werte.Waffen, grafik, anzug: Draussen, starr: _haltungStarr) { HaendeAlt = _haendeAlt };
         _welt.AddChild(_figur);
 
         // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf
@@ -1570,7 +1570,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         foreach (var s in _lauf.Schuesse)
         {
-            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), s.Eigen ? _figur.SchussTiefe(s.Vx, _lauf.Kopfueber) : 0.3f);
+            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), s.Eigen ? _figur.SchussTiefe(s.Vx, _lauf.Kopfueber, _lauf.WaffeNr) : 0.3f);
             if (s.Eigen)
             {
                 Dazu(o, 0.5f, 0.13f, MathF.Atan2(s.Vy, s.Vx), tuerkis, 1);

@@ -1,0 +1,151 @@
+using System.Globalization;
+using System.Threading.Tasks;
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
+
+/// <summary>
+/// Probe ARK-139 (nur mit <c>--armprobe</c>): sitzen die Haende an der Waffe? Bis JR-43 wurde nur gemessen, ob das Handgelenk an seinem Ziel liegt;
+/// das Ziel selbst lag neben dem Griff. Hier zaehlt die Haut (oder der Handschuh), wie Godot sie zeichnet, gegen die Dreiecke der Waffe.
+/// </summary>
+public sealed class Handmessung
+{
+    /// <summary>Alle Maße in Millimetern. Finger: Daumen, Zeige-, Mittel-, Ringfinger, kleiner Finger (Abstand der vorderen zwei Glieder zur Waffe).</summary>
+    public sealed record Griff(Seite Rechts, Seite Links, float Abzug);
+
+    /// <param name="Flaeche">Abstand der Handflaeche.</param>
+    /// <param name="Tief">So tief steckt die Haut hoechstens in der Waffe.</param>
+    /// <param name="Herum">So viele der drei hinteren Finger enden auf der anderen Seite der Waffe (bei der linken Hand oberhalb der Unterkante).</param>
+    public sealed record Seite(float Flaeche, float[] Finger, float Tief, int Herum);
+
+    private static readonly string[] Namen = ["thumb", "index", "middle", "ring", "pinky"];
+
+    /// <summary>Vorderkante des Abzugs je Waffe, vom Griff aus (Hoehe, vorn).</summary>
+    private static readonly Vector3[] Abzuege = [new(0, 0.045f, 0.108f), new(0, 0.004f, 0.102f), new(0, 0.034f, 0.082f)];
+
+    /// <summary>Hoechstens so weit (mm) duerfen Handflaeche und Finger weg sein, so tief darf der weiche Handschuh eingedrueckt sein, so weit der Finger vom Abzug.</summary>
+    public const float Weg = 8, Eingedrueckt = 8, AmAbzug = 22;
+
+    private readonly Dictionary<int, Vector3[]> _dreiecke = [];
+
+    public Griff Messen(int waffe, Node3D griff, Node3D modell, (string Knochen, Vector3 Ort)[] haut)
+    {
+        if (!_dreiecke.TryGetValue(waffe, out var d))
+        {
+            var zu = griff.GlobalTransform.AffineInverse();
+            _dreiecke[waffe] = d = [.. modell.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().SelectMany(m => m.Mesh.GetFaces().Select(p => zu * m.GlobalTransform * p))];
+        }
+        var (weg, tief) = (new float[haut.Length], new float[haut.Length]);
+        Parallel.For(0, haut.Length, i =>
+        {
+            var (nah, rund) = (float.MaxValue, 0f);
+            var p = haut[i].Ort;
+            for (var t = 0; t < d.Length; t += 3)
+            {
+                nah = Math.Min(nah, Abstand2(p, d[t], d[t + 1], d[t + 2]));
+                rund += Raumwinkel(d[t] - p, d[t + 1] - p, d[t + 2] - p);
+            }
+            weg[i] = MathF.Sqrt(nah) * 1000;
+            tief[i] = MathF.Abs(rund) > Mathf.Tau ? weg[i] : 0;
+        });
+        Seite Hand(string s)
+        {
+            float Nah(Func<string, bool> welche, bool auchRechteHand)
+            {
+                var beste = float.MaxValue;
+                for (var i = 0; i < haut.Length; i++)
+                {
+                    if (welche(haut[i].Knochen))
+                    {
+                        beste = Math.Min(beste, weg[i]);
+                        if (auchRechteHand)
+                        {
+                            foreach (var (k, o) in haut)
+                            {
+                                beste = k.EndsWith("_r", StringComparison.Ordinal) ? Math.Min(beste, o.DistanceTo(haut[i].Ort) * 1000) : beste;
+                            }
+                        }
+                    }
+                }
+                return beste;
+            }
+            // an der Pistole liegt die linke Hand um die rechte
+            var umDieRechte = s == "_l" && waffe == 0;
+            bool Vorn(string k, string finger) => k.StartsWith(finger, StringComparison.Ordinal) && k.EndsWith(s, StringComparison.Ordinal) && !k.Contains("_01", StringComparison.Ordinal);
+            var herum = 0;
+            foreach (var f in Namen[2..])
+            {
+                var spitze = haut.Where(h => h.Knochen.StartsWith(f + "_03", StringComparison.Ordinal) && h.Knochen.EndsWith(s, StringComparison.Ordinal)).Select(h => h.Ort).Aggregate((Summe: Vector3.Zero, Zahl: 0), (a, o) => (a.Summe + o, a.Zahl + 1));
+                var mitte = spitze.Summe / Math.Max(1, spitze.Zahl);
+                herum += (s == "_r" ? mitte.X > 0.01f : umDieRechte || mitte.Y > -0.012f) ? 1 : 0;
+            }
+            return new(Nah(k => k == "hand" + s, umDieRechte), [.. Namen.Select(f => Nah(k => Vorn(k, f), umDieRechte))],
+                haut.Select((h, i) => h.Knochen.EndsWith(s, StringComparison.Ordinal) ? tief[i] : 0).Max(), herum);
+        }
+        var abzug = haut.Where(h => h.Knochen.StartsWith("index", StringComparison.Ordinal) && h.Knochen.EndsWith("_r", StringComparison.Ordinal)).Min(h => h.Ort.DistanceTo(Abzuege[waffe])) * 1000;
+        return new(Hand("_r"), Hand("_l"), abzug);
+    }
+
+    public static string Bericht(int waffe, IReadOnlyCollection<Griff> griffe)
+    {
+        if (griffe.Count == 0)
+        {
+            return "HAENDE FEHLER: nichts gemessen";
+        }
+        string Eine(string name, Func<Griff, Seite> s) => string.Create(CultureInfo.InvariantCulture,
+            $"{name} Flaeche {griffe.Max(g => s(g).Flaeche):0.0} mm, Finger {string.Join(" ", Enumerable.Range(0, 5).Select(i => griffe.Max(g => s(g).Finger[i]).ToString("0.0", CultureInfo.InvariantCulture)))} mm, eingedrueckt {griffe.Max(g => s(g).Tief):0.0} mm, herum {griffe.Min(g => s(g).Herum)} von 3");
+        var schlecht = griffe.Count(g => !Sitzt(g));
+        return string.Create(CultureInfo.InvariantCulture, $"HAENDE {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {griffe.Count} gemessenen Bildern sitzt eine Hand nicht; hoechstens {Eine("rechts", g => g.Rechts)}, Zeigefinger zum Abzug {griffe.Max(g => g.Abzug):0.0} mm; {Eine("links", g => g.Links)}");
+    }
+
+    /// <summary>Handflaeche und Mittel- und Ringfinger liegen an, die Finger greifen herum, der Zeigefinger ist am Abzug, nichts steckt in der Waffe.</summary>
+    public static bool Sitzt(Griff g) => g.Abzug <= AmAbzug && Sitzt(g.Rechts) && Sitzt(g.Links);
+
+    private static bool Sitzt(Seite s) => s.Flaeche <= Weg && s.Finger[2] <= Weg && s.Finger[3] <= Weg && s.Herum >= 2 && s.Tief <= Eingedrueckt;
+
+    private static float Raumwinkel(Vector3 a, Vector3 b, Vector3 c)
+    {
+        var (la, lb, lc) = (a.Length(), b.Length(), c.Length());
+        return 2 * MathF.Atan2(a.Dot(b.Cross(c)), (la * lb * lc) + (a.Dot(b) * lc) + (b.Dot(c) * la) + (c.Dot(a) * lb));
+    }
+
+    /// <summary>Quadrat des Abstands von einem Punkt zu einem Dreieck (naechster Punkt nach Ericson, Real-Time Collision Detection 5.1.5).</summary>
+    private static float Abstand2(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var (ab, ac, ap) = (b - a, c - a, p - a);
+        var (d1, d2) = (ab.Dot(ap), ac.Dot(ap));
+        if (d1 <= 0 && d2 <= 0)
+        {
+            return ap.LengthSquared();
+        }
+        var bp = p - b;
+        var (d3, d4) = (ab.Dot(bp), ac.Dot(bp));
+        if (d3 >= 0 && d4 <= d3)
+        {
+            return bp.LengthSquared();
+        }
+        var vc = (d1 * d4) - (d3 * d2);
+        if (vc <= 0 && d1 >= 0 && d3 <= 0)
+        {
+            return p.DistanceSquaredTo(a + (ab * (d1 / (d1 - d3))));
+        }
+        var cp = p - c;
+        var (d5, d6) = (ab.Dot(cp), ac.Dot(cp));
+        if (d6 >= 0 && d5 <= d6)
+        {
+            return cp.LengthSquared();
+        }
+        var vb = (d5 * d2) - (d1 * d6);
+        if (vb <= 0 && d2 >= 0 && d6 <= 0)
+        {
+            return p.DistanceSquaredTo(a + (ac * (d2 / (d2 - d6))));
+        }
+        var va = (d3 * d6) - (d5 * d4);
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0)
+        {
+            return p.DistanceSquaredTo(b + ((c - b) * ((d4 - d3) / (d4 - d3 + (d5 - d6)))));
+        }
+        var n = 1 / (va + vb + vc);
+        return p.DistanceSquaredTo(a + (ab * (vb * n)) + (ac * (vc * n)));
+    }
+}

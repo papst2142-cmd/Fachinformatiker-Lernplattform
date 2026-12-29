@@ -99,6 +99,7 @@ public sealed partial class Neustart
         _schwenkVersatz = a.Contains("--schwenk-versatz");
         _armprobe = a.Contains("--armprobe");
         _haltungStarr = a.Contains("--haltung-starr");
+        _haendeAlt = a.Contains("--haende-alt");
         _nahFolgen = a.Contains("--nah-folgen");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
@@ -610,12 +611,16 @@ public sealed partial class Neustart
     /// <summary>Gegenprobe <c>--haltung-starr</c> (ARK-134): der Oberkoerper lehnt sich beim Zielen nicht mit.</summary>
     private bool _haltungStarr;
 
+    /// <summary>Gegenprobe <c>--haende-alt</c> (ARK-139): Haende und Finger wie bis JR-43.</summary>
+    private bool _haendeAlt;
+
     /// <summary><c>--nah-folgen</c> (mit <c>--nah</c>): die Nahkamera laeuft mit der Figur mit (Filme vom Laufen).</summary>
     private bool _nahFolgen;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _kolbenAbstaende = [], _handFehler = [];
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
+    private readonly List<Handmessung.Griff> _handGriffe = [];
 
     private void ArmMessen(Lauf l)
     {
@@ -640,6 +645,11 @@ public sealed partial class Neustart
         _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
         _waffenAbstaende.Add(_figur.WaffeZumKopf);
         _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
+        _schulterFehler.Add(_figur.SchulterNebenRegel);
+        if (_figur.LetzterGriff is { } griff && !_handGriffe.Contains(griff))
+        {
+            _handGriffe.Add(griff);
+        }
         _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
@@ -648,6 +658,8 @@ public sealed partial class Neustart
         {
             var a = _armAbstaende;
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffenAbstaende.Count(x => x <= 0)}; Kolben zur Schulter Mittel {_kolbenAbstaende.Average() * 1000:0.0} mm, hoechstens {_kolbenAbstaende.Max() * 1000:0.0} mm; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHULTER {(_schulterFehler.Max() < 0.005f ? "gut" : "FEHLER")}: Rueckengelenke hoechstens {_schulterFehler.Max() * 1000:0.0} mm neben der Regel"));
+            GD.Print(Handmessung.Bericht(l.WaffeNr, _handGriffe));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }
