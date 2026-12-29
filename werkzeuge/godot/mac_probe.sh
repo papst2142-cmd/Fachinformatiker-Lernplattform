@@ -8,11 +8,13 @@
 #      schreibt den Grund nach waechter.txt und startet ihn genau einmal neu (Lauf 48291073166: OpenGL im Intel-Mac der CI ist
 #      ein Software-Renderer und blieb in der Messung stehen).
 # Gruen nur, wenn alles da ist; sonst die letzten Zeilen jeder Ausgabe zeigen.
-#   mac_probe.sh <Spiel.app> <ausgabeordner> [kopflos]
+#   mac_probe.sh <Spiel.app oder Lernplattform.app> <ausgabeordner> [kopflos]
 set -uo pipefail
 APP=$1; AUS=$2; NUR_KOPFLOS=${3:-}
 mkdir -p "$AUS"; AUS=$(cd "$AUS" && pwd)
-PROG=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f | head -n 1)
+# Mac-Fix A 1.68.1: das Programm nennt Info.plist (CFBundleExecutable); im installierten Buendel liegen in Contents/MacOS auch
+# Dateien von Velopack (UpdateMac, sq.version), "die erste Datei" waere dort nicht sicher das Programm
+PROG="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Contents/Info.plist" 2>/dev/null)"
 test -x "$PROG" || { echo "FEHLER: Programm im Buendel fehlt: $APP"; exit 1; }
 echo "Programm: $PROG ($(lipo -info "$PROG" 2>/dev/null | sed 's/.*: //'), Rechner $(uname -m))"
 A="$AUS/austausch/godot"; rm -rf "$AUS/austausch"; mkdir -p "$A"
