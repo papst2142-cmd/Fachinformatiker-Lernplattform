@@ -10,11 +10,11 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 internal sealed partial class Figur : Node3D
 {
     /// <summary>Alles, was das Bild ueber die Figur wissen muss; so kann auch die Sicherungskopie gezeichnet werden, von der die Regeln nur die Spur kennen.</summary>
-    internal readonly record struct Haltung(float Vx, float Vy, int Blick, bool AmBoden, bool Rutscht, bool Stampft, bool Haftet, bool Kopfueber, float Hoehe, int WaffeNr, float SeitSchuss, float Zielhoehe, bool Sichtbar)
+    internal readonly record struct Haltung(float Vx, float Vy, int Blick, bool AmBoden, bool Rutscht, bool Stampft, bool Haftet, bool Kopfueber, float Hoehe, int WaffeNr, float SeitSchuss, float Zielhoehe, bool Sichtbar, float Senkung)
     {
-        public static Haltung Von(Lauf l) => new(l.Vx, l.Vy, l.Blick, l.AmBoden, l.Rutscht, l.Stampft, l.Haftet, l.Kopfueber, l.Hoehe, l.WaffeNr, l.SeitSchuss, l.Zielhoehe(), l.Schutz <= 0 || l.Geschafft || Mathf.PosMod(l.Schutz * 10, 1) > 0.35f);
+        public static Haltung Von(Lauf l) => new(l.Vx, l.Vy, l.Blick, l.AmBoden, l.Rutscht, l.Stampft, l.Haftet, l.Kopfueber, l.Hoehe, l.WaffeNr, l.SeitSchuss, l.Zielhoehe(), l.Schutz <= 0 || l.Geschafft || Mathf.PosMod(l.Schutz * 10, 1) > 0.35f, l.Senkung);
 
-        public static Haltung Von(Spur s, float hoehe) => new(s.Vx, s.Vy, s.Blick, s.AmBoden, s.Rutscht, false, false, false, hoehe, -1, 100, 0, true);
+        public static Haltung Von(Spur s, float hoehe) => new(s.Vx, s.Vy, s.Blick, s.AmBoden, s.Rutscht, false, false, false, hoehe, -1, 100, 0, true, 0);
     }
 
     private readonly Skeleton3D? _skelett;
@@ -84,6 +84,12 @@ internal sealed partial class Figur : Node3D
     /// <summary>Traegt die Figur den Raumanzug (draussen, Welt 4)?</summary>
     public bool Anzug { get; }
 
+    /// <summary>Ist es die Frau? Sie senkt die Waffe beim steilen Zielen (<see cref="Lauf.SenkungFrau"/>), der Lauf erfaehrt es ueber <see cref="Senkung"/>.</summary>
+    public bool Frau { get; }
+
+    /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen; der Lauf rechnet den Schuss damit (<see cref="Lauf.Senkung"/>).</summary>
+    public float Senkung => Frau ? Lauf.SenkungFrau : 0;
+
     /// <summary>Gegenprobe <c>--tiefe-alt</c>: Waffe auch mit Anzug so nah am Koerper wie ohne (dann steckt sie im Helm).</summary>
     public bool AlteTiefe { get; set; }
 
@@ -103,6 +109,7 @@ internal sealed partial class Figur : Node3D
         AddChild(koerper);
         var skelett = koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().First();
         Anzug = anzug;
+        Frau = IstFrau(koerper);
         if (anzug)
         {
             // Der Anzug ist rundum geschlossen: Koerper und Haar aus, BEVOR gebuendelt wird (Buendel nimmt nur sichtbare Netze),
@@ -334,7 +341,7 @@ internal sealed partial class Figur : Node3D
         var wende = Basis.FromEuler(new(0, (_drehung - l.Blick) * Mathf.Pi / 2, 0));
         var dreh = wende * Basis.FromEuler(new(0, l.Blick * Mathf.Pi / 2, 0)) * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
-        var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe, WeitVorn))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
+        var platz = new Vector3(0, Lauf.Anschlag - Lauf.Gesenkt(l.Senkung, _hoehe), 0) + (wende * new Vector3(0, 0, Tiefe(l.Blick, _hoehe, WeitVorn))) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
         _griff.Transform = new Transform3D((wenden.Inverse() * Transform.Basis).Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
         if (_zielt < 0.99f)
         {
@@ -411,6 +418,136 @@ internal sealed partial class Figur : Node3D
         var hand = _skelett.FindBone("hand_r");
         Drehen(hand, hier.Inverse() * _handAmGriff.Basis.GetRotationQuaternion() * Jetzt(hand).Inverse());
     }
+
+    private (Vector3[] Ort, Vector3[] Normale, int[] Knochen, float[] Gewicht, Transform3D[] Bind, int[] BindKnochen, int Je)[]? _hautTeile;
+    private List<(int Teil, int Ecke)> _unterarm = [], _kopf = [], _helm = [];
+
+    /// <summary>
+    /// Probe ARK-119: kleinster Abstand (Meter) zwischen der Haut des linken Unterarms (mit Hand) und der Haut von Kopf und Hals, so wie Godot die
+    /// Figur gerade zeichnet (Ecken mit ihren Knochen-Gewichten hier nachgerechnet). Zuordnung einer Ecke nach ihrem staerksten Knochen.
+    /// </summary>
+    /// <summary>
+    /// Probe: misst ab jetzt nach jedem fertigen Skelett (Godot meldet „skeleton_updated“ erst NACH den Haenden am Griff, vorher stuenden die Arme noch
+    /// wie in der Bewegung) den Abstand <see cref="ArmAbstandZumKopf"/>; Ergebnis in <see cref="LetzterArmAbstand"/>.
+    /// </summary>
+    public void ArmMessungAn()
+    {
+        if (_skelett is not null)
+        {
+            _skelett.SkeletonUpdated += () => LetzterArmAbstand = ArmAbstandZumKopf();
+        }
+    }
+
+    public float LetzterArmAbstand { get; private set; } = float.NaN;
+
+    public float ArmAbstandZumKopf()
+    {
+        if (_skelett is null)
+        {
+            return 99;
+        }
+        if (_hautTeile is null)
+        {
+            var teile = new List<(Vector3[], Vector3[], int[], float[], Transform3D[], int[], int)>();
+            foreach (var m in _skelett.GetChildren().OfType<MeshInstance3D>().Where(m => m.Skin is not null))
+            {
+                var anzug = m.Name == "Raumanzug";
+                var bind = Enumerable.Range(0, m.Skin.GetBindCount()).Select(i => m.Skin.GetBindPose(i)).ToArray();
+                var bindKnochen = Enumerable.Range(0, m.Skin.GetBindCount()).Select(i => m.Skin.GetBindName(i) is { IsEmpty: false } n ? _skelett.FindBone(n) : m.Skin.GetBindBone(i)).ToArray();
+                for (var f = 0; f < m.Mesh.GetSurfaceCount(); f++)
+                {
+                    var a = m.Mesh.SurfaceGetArrays(f);
+                    var orte = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var normalen = a[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    var kn = a[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                    var ge = a[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                    if (orte.Length == 0 || kn.Length == 0)
+                    {
+                        continue;
+                    }
+                    var je = kn.Length / orte.Length;
+                    var nr = teile.Count;
+                    teile.Add((orte, normalen, kn, ge, bind, bindKnochen, je));
+                    var (arm, hand, kopf, hals) = (_skelett.FindBone("lowerarm_l"), _skelett.FindBone("hand_l"), _skelett.FindBone("Head"), _skelett.FindBone("neck_01"));
+                    for (var e = 0; e < orte.Length; e++)
+                    {
+                        var best = 0;
+                        for (var j = 1; j < je; j++)
+                        {
+                            best = ge[(e * je) + j] > ge[(e * je) + best] ? j : best;
+                        }
+                        var k = bindKnochen[kn[(e * je) + best]];
+                        if (anzug)
+                        {
+                            if (k == kopf || k == hals || _skelett.GetBoneParent(k) == kopf)
+                            {
+                                _helm.Add((nr, e));
+                            }
+                        }
+                        else if (k == arm || k == hand || _skelett.GetBoneParent(k) == arm)
+                        {
+                            _unterarm.Add((nr, e));
+                        }
+                        else if (k == kopf || k == hals || _skelett.GetBoneParent(k) == kopf)
+                        {
+                            _kopf.Add((nr, e));
+                        }
+                    }
+                }
+            }
+            _hautTeile = [.. teile];
+        }
+        var posen = Enumerable.Range(0, _skelett.GetBoneCount()).Select(_skelett.GetBoneGlobalPose).ToArray();
+        (Vector3 Ort, Vector3 Normale) EckeMit((int Teil, int Ecke) p)
+        {
+            var (orte, normalen, kn, ge, bind, bindKnochen, je) = _hautTeile![p.Teil];
+            var (v, n) = (Vector3.Zero, Vector3.Zero);
+            for (var j = 0; j < je; j++)
+            {
+                var w = ge[(p.Ecke * je) + j];
+                if (w > 0)
+                {
+                    var b = kn[(p.Ecke * je) + j];
+                    var t = posen[bindKnochen[b]] * bind[b];
+                    v += w * (t * orte[p.Ecke]);
+                    n += w * (t.Basis * normalen[p.Ecke]);
+                }
+            }
+            return (_skelett.GlobalTransform * v, (_skelett.GlobalTransform.Basis * n).Normalized());
+        }
+        Vector3 Ecke((int Teil, int Ecke) p) => EckeMit(p).Ort;
+        var arme = _unterarm.Select(Ecke).ToArray();
+        var koepfe = _kopf.Select(Ecke).ToArray();
+        var nah = float.MaxValue;
+        foreach (var a in arme)
+        {
+            foreach (var k in koepfe)
+            {
+                nah = Math.Min(nah, a.DistanceSquaredTo(k));
+            }
+        }
+        // Unterarm im Helm: liegt eine Ecke der Unterarm-Haut hinter der naechsten Helm-Ecke (gegen deren Normale)? Wie tief (positiv = darin)
+        var helm = _helm.Select(EckeMit).ToArray();
+        LetztesHelmEindringen = 0;
+        foreach (var a in arme)
+        {
+            var (bestAb, tief) = (float.MaxValue, 0f);
+            foreach (var (o, n) in helm)
+            {
+                var d = a.DistanceSquaredTo(o);
+                if (d < bestAb)
+                {
+                    (bestAb, tief) = (d, -(a - o).Dot(n));
+                }
+            }
+            // nur Ecken nahe der Helm-Haut zaehlen (das Vorzeichen der naechsten Ecke gilt nur dort; der Helm ist duenn)
+            LetztesHelmEindringen = Math.Max(LetztesHelmEindringen, helm.Length == 0 || bestAb > 0.04f * 0.04f ? 0 : tief);
+        }
+        return arme.Length == 0 || koepfe.Length == 0 ? 99 : MathF.Sqrt(nah);
+    }
+
+    /// <summary>Probe: wie tief (Meter) die Haut des linken Unterarms beim letzten Messen im Helm oder Halsring lag; 0 = nicht.</summary>
+    public float LetztesHelmEindringen { get; private set; }
 
     /// <summary>Wo das Bild die Muendung wirklich zeigt und wohin der Lauf zeigt (fuer die Probe): gerechnet aus dem gezeichneten Modell.</summary>
     public (Vector3 Ort, Vector3 Richtung) GezeichneteMuendung()

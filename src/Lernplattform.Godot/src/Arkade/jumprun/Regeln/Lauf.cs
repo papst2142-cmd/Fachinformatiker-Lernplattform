@@ -1056,7 +1056,7 @@ public sealed partial class Lauf
         var beste = Werte.Sicht;
         foreach (var g in Gegner)
         {
-            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - AnschlagY);
+            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - Drehpunkt(Blick > 0 ? 0 : MathF.PI).Y);
             if (!g.Aus && dx > 0.5f && dx < beste && Math.Abs(dy) < dx * 0.85f)
             {
                 beste = dx;
@@ -1068,6 +1068,52 @@ public sealed partial class Lauf
 
     /// <summary>In dieser Hoehe haelt die Figur jede Waffe; um diesen Punkt dreht sich der Lauf beim Zielen.</summary>
     public const float Anschlag = 1.32f;
+
+    /// <summary>
+    /// ARK-119/120: so weit (Meter) senkt die Frau die Waffe beim steilen Zielen. Sie ist kleiner als der Mann; mit der Waffe in derselben Hoehe laege ihr
+    /// linker Unterarm beim Zielen nach oben vor dem Gesicht. Der Mann senkt nicht (0).
+    /// </summary>
+    public const float SenkungFrau = 0.34f;
+
+    /// <summary>Ab dieser Hoehe der Zielrichtung (Grad, vom Koerper aus) beginnt das Senken, bei <see cref="SenkenVoll"/> ist es ganz da.</summary>
+    public const float SenkenAb = 45, SenkenVoll = 85;
+
+    /// <summary>So weit senkt diese Figur die Waffe beim steilen Zielen (<see cref="SenkungFrau"/> oder 0).</summary>
+    public float Senkung { get; set; }
+
+    /// <summary>
+    /// Um so viel liegt der Drehpunkt der Waffe tiefer als <see cref="Anschlag"/>, bei dieser Hoehe der Zielrichtung im Bogenmaß vom Koerper aus
+    /// (0 = geradeaus, nach oben positiv): sanft von <see cref="SenkenAb"/> bis <see cref="SenkenVoll"/> Grad. Regeln und Bild rechnen beide hiermit.
+    /// </summary>
+    public static float Gesenkt(float senkung, float hoehe)
+    {
+        var t = Math.Clamp(((hoehe * 180 / MathF.PI) - SenkenAb) / (SenkenVoll - SenkenAb), 0, 1);
+        return senkung * t * t * (3 - (2 * t));
+    }
+
+    /// <summary>Drehpunkt der Waffe in der Welt, wenn die Figur in diese Richtung (Bogenmaß, 0 = rechts) zielt.</summary>
+    public (float X, float Y) Drehpunkt(float winkel)
+    {
+        var hoehe = MathF.IEEERemainder(Blick > 0 ? winkel : MathF.PI - winkel, MathF.Tau);
+        var tiefer = Gesenkt(Senkung, Kopfueber ? -hoehe : hoehe);
+        return (X, Kopfueber ? Y + Hoehe - Anschlag + tiefer : Y + Anschlag - tiefer);
+    }
+
+    /// <summary>
+    /// Zielrichtung (Bogenmaß) zu einem Punkt der Welt, gerechnet vom Drehpunkt, der zu genau dieser Richtung gehoert: so trifft der Schuss den Punkt
+    /// auch, wenn die Figur die Waffe beim steilen Zielen senkt. Der Drehpunkt haengt nur sanft von der Richtung ab; wenige Schritte genuegen.
+    /// </summary>
+    public float RichtungZu(float x, float y)
+    {
+        var (dx, dy) = Drehpunkt(Blick > 0 ? 0 : MathF.PI);
+        var winkel = MathF.Atan2(y - dy, x - dx);
+        for (var i = 0; i < 8; i++)
+        {
+            (dx, dy) = Drehpunkt(winkel);
+            winkel = MathF.Atan2(y - dy, x - dx);
+        }
+        return winkel;
+    }
 
     /// <summary>Seit so vielen Sekunden ist der letzte Schuss heraus (fuer Rueckstoß und Muendungsblitz).</summary>
     public float SeitSchuss { get; private set; } = 100;

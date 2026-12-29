@@ -31,7 +31,7 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private readonly int[] _hoechstSpiel = [0, 0], _hoechstTafel = [0, 0];
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0 || _schwenk;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0 || _schwenk || _armprobe;
 
     /// <summary>ARK-80: Geisterprobe laeuft.</summary>
     private bool _geisterprobe;
@@ -45,8 +45,11 @@ public sealed partial class Neustart
     /// <summary>Gegenprobe zur Waffenlage mit Anzug (<see cref="Figur.AlteTiefe"/>).</summary>
     private bool _tiefeAlt;
 
-    /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen.</summary>
+    /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
+
+    /// <summary><c>--senken-alt</c>: Gegenprobe zu ARK-120, die Frau haelt die Waffe wie vorher immer in derselben Hoehe (Unterarm vor dem Gesicht).</summary>
+    private bool _senkenAlt;
 
     /// <summary>Die Spielfigur aus dem Kontext, mit <c>--frau</c> die Frau aus der Stadt (wie der Wirt den Mann baut).</summary>
     private Node3D? Koerper()
@@ -82,6 +85,8 @@ public sealed partial class Neustart
         _frau = a.Contains("--frau");
         _tiefeAlt = a.Contains("--tiefe-alt");
         _schwenk = a.Contains("--schwenk");
+        _senkenAlt = a.Contains("--senken-alt");
+        _armprobe = a.Contains("--armprobe");
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -385,7 +390,7 @@ public sealed partial class Neustart
         {
             // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
             var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
-            return e with { X = 0, Schiessen = true, Ziel = w * MathF.PI / 180 };
+            return e with { X = 0, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
@@ -450,7 +455,7 @@ public sealed partial class Neustart
                 {
                     foreach (var grad in richtungen)
                     {
-                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w };
+                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w, Senkung = _senkenAlt ? 0 : _figur.Senkung };
                         var ziel = grad is { } g ? (seite > 0 ? g : 180 - g) * MathF.PI / 180 : (float?)null;
                         for (var i = 0; i < 3 * Lauf.Takt; i++)
                         {
@@ -572,6 +577,43 @@ public sealed partial class Neustart
             var ab = (bezug * ort).DistanceTo(bezug * t.Soll);
             t = (t.Soll, t.Bilder + 1, t.Aussen + (koerper.Visible ? 0 : 1), t.Weg + (ab > 0.005f ? 1 : 0), t.Schwebt + (teil.IsVisibleInTree() && !koerper.Visible ? 1 : 0), Math.Max(t.Max, ab));
             _teile[name] = t;
+        }
+    }
+
+    /// <summary><c>--armprobe</c> (mit <c>--schwenk</c>): misst je Bild den Abstand linker Unterarm zu Kopf und Hals (ARK-119) und endet nach einem Schwenk.</summary>
+    private bool _armprobe;
+
+    private readonly List<float> _armAbstaende = [];
+    private bool _armMisst;
+    private readonly List<float> _helmTief = [];
+
+    private void ArmMessen(Lauf l)
+    {
+        if (l.WaffeNr < 0 || l.Schritte < 6)
+        {
+            return;
+        }
+        if (!_armMisst)
+        {
+            _figur.ArmMessungAn();
+            _armMisst = true;
+            return;
+        }
+        var ab = _figur.LetzterArmAbstand;
+        if (float.IsNaN(ab))
+        {
+            return;
+        }
+        _armAbstaende.Add(ab);
+        var helm = _figur.LetztesHelmEindringen;
+        _helmTief.Add(helm);
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm Helm {helm * 1000:0.0} mm"));
+        if (l.Schritte * Lauf.Dt > 8.1f)
+        {
+            var a = _armAbstaende;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm"));
+            _armprobe = false;
+            ArkadeEnde.Beenden(GetTree());
         }
     }
 

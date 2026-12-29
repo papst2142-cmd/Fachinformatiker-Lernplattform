@@ -450,7 +450,7 @@ public sealed partial class Neustart : ArkadeSpiel
             _laufKennung = _kennung;
         }
         (_gezaehlt, _ergebnis, _durchErgebnis) = (false, null, null);
-        _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen, Probe ? [] : _fortschritt.Waffen);
+        _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen, Probe ? [] : _fortschritt.Waffen) { Senkung = _senkenAlt ? 0 : _figur.Senkung };
         (_dauerfeuer, _angetippt) = (false, false);
         (_rest, _strom, _stromZiel) = (0, -30, -30);
         if (_level.Stimmung == "erinnerung")
@@ -742,7 +742,25 @@ public sealed partial class Neustart : ArkadeSpiel
     {
         var g = GetViewport().GetVisibleRect().Size;
         var rand = g.Y * 0.05f;
-        return _kamera.UnprojectPosition(new(_lauf.X + (richtung.X * KreuzWeit), _lauf.Y + Lauf.Anschlag + (richtung.Y * KreuzWeit), 0)).Clamp(new(rand, rand), g - new Vector2(rand, rand));
+        // vom Drehpunkt der Waffe aus, der zu genau dieser Richtung gehoert (die Frau senkt die Waffe beim steilen Zielen)
+        var (x, y) = _lauf.Drehpunkt(MathF.Atan2(richtung.Y, richtung.X));
+        return _kamera.UnprojectPosition(new(x + (richtung.X * KreuzWeit), y + (richtung.Y * KreuzWeit), 0)).Clamp(new(rand, rand), g - new Vector2(rand, rand));
+    }
+
+    /// <summary>
+    /// Zielrichtung der Maus (Bogenmaß): vom Drehpunkt der Waffe zum Mauspunkt in der Spielebene, so trifft der Schuss genau den Mauspunkt, auch
+    /// wenn die Frau die Waffe beim steilen Zielen senkt (<see cref="Lauf.RichtungZu"/>). Null, wenn die Maus auf dem Drehpunkt steht.
+    /// </summary>
+    private float? Mauswinkel()
+    {
+        var maus = GetViewport().GetMousePosition();
+        if (new Plane(Vector3.Back, 0).IntersectsRay(_kamera.ProjectRayOrigin(maus), _kamera.ProjectRayNormal(maus)) is not { } p)
+        {
+            return null;
+        }
+        var winkel = _lauf.RichtungZu(p.X, p.Y);
+        var (x, y) = _lauf.Drehpunkt(winkel);
+        return new Vector2(p.X - x, p.Y - y).Length() > 0.05f ? winkel : null;
     }
 
     private void Takten(float dt)
@@ -767,7 +785,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _lauf.Zielhilfe = finger;
         (_springen, _aktion, _waffe) = (frei && (steil > 0 || Input.IsActionPressed(ArkadeBelegung.Springen)), frei && (steil < 0 || Input.IsActionPressed(ArkadeBelegung.Handeln)), Input.IsActionPressed(ArkadeBelegung.Waffe) || _rad);
         var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, _altesZielen ? r.Y > 0.6f : stick is null && Input.IsActionPressed(ArkadeBelegung.Hoch), _springen, _dauerfeuer, _aktion, _waffe,
-            (stick ?? (_kreuz.An ? ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Anschlag, 0)) : null)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
+            stick is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : _kreuz.An ? Mauswinkel() : null);
         _rest += dt;
         while (_rest >= Lauf.Dt)
         {
@@ -1015,6 +1033,10 @@ public sealed partial class Neustart : ArkadeSpiel
         var l = _lauf;
         var ort = new Vector3(l.X + (l.Vx * _rest), l.Y + (l.AmBoden ? 0 : l.Vy * _rest), 0);
         _figur.Zeigen(l, ort, dt, _dauerfeuer && !l.FeuerRuht);
+        if (_armprobe)
+        {
+            ArmMessen(l);
+        }
 
         // Licht laeuft vom Pult aus durch die Halle
         if (_strom < _stromZiel)
