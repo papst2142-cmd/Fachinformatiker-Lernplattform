@@ -1,4 +1,4 @@
-DIE DRACHEN (Aeterna Teil B) - Testprogramm 2 (Windows), der erste spielbare Ausschnitt
+DIE DRACHEN (Aeterna Teil B) - Testprogramm 2a (Windows), der erste spielbare Ausschnitt
 
 Darum geht es
 Schatten-Wesen kommen über feste Wege und wollen zum Obelisken. Du baust Türme auf die Runen-Sockel neben den Wegen und führst
@@ -52,8 +52,7 @@ Gut zu wissen
 - Verkaufen bringt die Hälfte zurück.
 - Geschaffte Missionen, Sterne, Chronik und Bestzeiten werden gespeichert, mitten in einer Mission nicht.
 - Musik gibt es noch nicht.
-- Beenden: einfach das Fenster schließen. Der Knopf "Beenden" auf der Karte führt später zurück in die Arkadehalle. Die gibt es
-  noch nicht, deshalb kommt hier nur ein graues Bild; von dort geht es mit "Noch einmal spielen" weiter.
+- Beenden: auf der Karte den Knopf "Beenden" drücken oder einfach das Fenster schließen.
 
 Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
 
