@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+
+config/name="Lichtleiter Bau"
+run/main_scene="res://Bau.tscn"
+config/features=PackedStringArray("4.8", "C#")
+
+[dotnet]
+
+project/assembly_name="Lichtleiter.Bau"

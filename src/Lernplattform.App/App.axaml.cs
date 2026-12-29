@@ -33,10 +33,18 @@ public partial class App : Application
         Views.Fokusrahmen.Einrichten(this);
         // Phase 1: Einstellungen lesen, Farbwelt und Schriftstufe anwenden, Inhalte im Hintergrund laden
         Programm.Zustand.Starten();
+        // U1 Schritt 3 (EE-W31): Probe der CI "gleicher Lernstand ergibt bytegleiche Sicherung" gegen den Godot-Teil, danach Ende
+        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_SICHERUNG_PROBE") is { Length: > 0 } sicherungsProbe)
+        {
+            Programm.Zustand.SicherungsProbe(sicherungsProbe);
+            Environment.Exit(0);
+        }
         // Phase 5 W2 (BE7): Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
         Programm.Diagnosedienst.Starten(Programm.Zustand.Werte);
         // Phase 8 W8: Tastenbelegung, Toene und Vollbild aus den Einstellungen
         Core.Spiel.Probe.Tastenbelegung.Aktuell = Core.Spiel.Probe.Tastenbelegung.Lesen(Programm.Zustand.Werte);
+        // Patch 2a (Weisung GU-45ax): ein liegengebliebener Wunsch des Spiels (Absturz, vom System beendet) zuerst uebernehmen
+        Lernplattform.Spiel.ControllerUebernahme.Ausfuehren();
         Core.Spiel.Gehbedienung.AntippenAn = Core.Spiel.Gehbedienung.Lesen(Programm.Zustand.Werte);
         Core.Spiel.Umsehbedienung.Uebernehmen(Programm.Zustand.Werte);
         Core.Spiel.Ichwackeln.Uebernehmen(Programm.Zustand.Werte);

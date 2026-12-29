@@ -1,0 +1,94 @@
+{
+ "nummer": 25,
+ "name": "Der Lichtfänger",
+ "licht": "tiefsee",
+ "wissen": "wissen_25",
+ "erfolg": "arkade_lichtleiter_25",
+ "laenge": 205,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 39.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 44,
+   "art": "koeder",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 55.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 71.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 72,
+   "art": "qualle",
+   "hoehe": 5,
+   "farbe": "#ff6ad5"
+  },
+  {
+   "meter": 84.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 100.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 104,
+   "art": "koeder",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 115.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 126.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 160,
+   "art": "boss",
+   "sorte": "lichtfaenger"
+  },
+  {
+   "meter": 178,
+   "art": "bruch"
+  },
+  {
+   "meter": 192,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 225,
+  "wasser": "#04102a",
+  "sand": "#5a6478",
+  "dichte": {
+   "fels": 34,
+   "saeule": 18,
+   "kristall": 26,
+   "klippe": 40
+  },
+  "landschaft": "abgrund",
+  "ziel": "verteiler",
+  "stuecke": []
+ }
+}

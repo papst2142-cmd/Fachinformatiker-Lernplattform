@@ -10,6 +10,11 @@ werkzeuge/godot/bilderprobe.sh Bildpunkt fuer Bildpunkt (ohne Fremdbibliothek: P
                                                                               S 0.82.0 (Weisung P12-959): Ansicht des Werkzeugs gleich dem Spiel
                                                                               (--nur-stadt): jedes Bild 0 Bildpunkte verschieden, die Gegenprobe
                                                                               (Kamera 1 cm versetzt) weicht in jedem Bild ab; sonst Rueckgabe 1 (Tor)
+  python3 -I werkzeuge/godot/bilderprobe.py durchsicht <neu> <discard> <ohne> <ziel>
+                                                                              A 1.67.9 (Weisung GU-45br): Durchsicht ohne discard bildgleich zum
+                                                                              Weg bis A 1.67.8 (--durch-discard): jedes Bild 0 Bildpunkte verschieden;
+                                                                              Gegenprobe ohne Durchsicht: genau die Bilder mit durchsichtigem Haus
+                                                                              ("durch <n>" im Protokoll, n > 0) weichen ab; sonst Rueckgabe 1 (Tor)
   python3 -I werkzeuge/godot/bilderprobe.py liste <bilderprobe.txt>           Uhr in Spielminuten: Name _tag 7:00-19:59, _nacht ab 20:00
   python3 -I werkzeuge/godot/bilderprobe.py selbsttest                        feste Faelle mit Gegenprobe (auch die echte Liste)
 """
@@ -175,6 +180,40 @@ def werkzeug(spiel, werkzeug_, gegen, ziel):
     return 1 if funde else 0
 
 
+def durch_bilder(ordner):
+    """Bilder mit durchsichtigem Haus je Lauf (Zeilen "BILDERPROBE <bild> durch <n>" mit n > 0 im godot.log des Laufs)."""
+    mit = set()
+    for lauf in laeufe(ordner):
+        with open(os.path.join(ordner, lauf, "godot.log"), encoding="utf-8", errors="replace") as f:
+            for z in f:
+                t = z.split()
+                if len(t) >= 4 and t[0] == "BILDERPROBE" and t[2] == "durch" and t[3].isdigit() and int(t[3]) > 0:
+                    mit.add((lauf, t[1]))
+    return mit
+
+
+def durchsicht(neu, discard, ohne, ziel):
+    """A 1.67.9 (Weisung GU-45br, Abnahmesatz "Durchsicht sieht gleich aus"): Tor des Bildvergleichs ohne discard = mit discard."""
+    n = sum(len(bilder(neu, lauf)) for lauf in laeufe(neu)) if os.path.isdir(neu) else 0
+    mit = durch_bilder(neu) if n else set()
+    print("== Durchsicht ohne discard gegen den Weg bis A 1.67.8 (discard)")
+    gleich, abweichend, fehlen = vergleich(discard, neu, os.path.join(ziel, "vergleich"))
+    print("== Gegenprobe (ohne Durchsicht)")
+    _, g_abweichend, g_fehlen = vergleich(ohne, neu, os.path.join(ziel, "gegenprobe"))
+    funde = []
+    if n == 0 or not mit:
+        funde.append("keine Bilder (%d) oder kein Bild mit durchsichtigem Haus (%d)" % (n, len(mit)))
+    if gleich != n or abweichend or fehlen:
+        funde.append("ohne discard: %d von %d Bildern gleich, %d abweichend, %d ohne Vergleichsbild" % (gleich, n, abweichend, fehlen))
+    if g_abweichend != len(mit) or g_fehlen:
+        funde.append("Gegenprobe: %d Bilder abweichend, aber %d Bilder mit durchsichtigem Haus" % (g_abweichend, len(mit)))
+    for f in funde:
+        print("FEHLER: " + f)
+    if not funde:
+        print("DURCHSICHT GLEICH: %d Bilder, 0 Bildpunkte verschieden (%d mit durchsichtigem Haus); Gegenprobe %d abweichend" % (n, len(mit), g_abweichend))
+    return 1 if funde else 0
+
+
 def liste_funde(pfad):
     """Uhr (Feld 8) in Spielminuten wie Tageslicht.FesteUhr: Name _tag 420..1199, _nacht 1200..1439 (Lehre A 1.58.3: 12 war 00:12)."""
     funde = []
@@ -298,6 +337,8 @@ if __name__ == "__main__":
         sys.exit(gegenprobe(a[1]))
     if a[:1] == ["werkzeug"] and len(a) == 5:
         sys.exit(werkzeug(a[1], a[2], a[3], a[4]))
+    if a[:1] == ["durchsicht"] and len(a) == 5:
+        sys.exit(durchsicht(a[1], a[2], a[3], a[4]))
     if a[:1] == ["liste"] and len(a) == 2:
         f = liste_funde(a[1])
         for z in f:

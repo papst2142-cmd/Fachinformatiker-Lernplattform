@@ -165,9 +165,14 @@ public sealed class KameraFuehrung
     /// Taste gedrueckt (Name wie die Avalonia-Tasten, siehe <see cref="Tastenbelegung"/>); true = die Kamera hat sie genommen.
     /// „Hineingehen“ geht wie in der App an das Spiel (<see cref="StadtSpiel.Betreten"/>).
     /// </summary>
-    public bool Taste(string taste)
+    public bool Taste(string taste) => Aufgabe(Tastenbelegung.Aktuell.AufgabeFuer(taste));
+
+    /// <summary>
+    /// Patch 2a (SL 631): eine Aufgabe der Tastenbelegung ausfuehren, egal ob sie von einer Taste oder einem Controller-Knopf kommt
+    /// (gleicher Weg wie <see cref="Taste"/>); true = die Kamera hat sie genommen.
+    /// </summary>
+    public bool Aufgabe(string? aufgabe)
     {
-        var aufgabe = Tastenbelegung.Aktuell.AufgabeFuer(taste);
         if (aufgabe == Tastenbelegung.Hinein)
         {
             return Spiel.Betreten();
@@ -381,8 +386,11 @@ public sealed class KameraFuehrung
     /// </summary>
     public (double Vor, double Seit) StickGehen(double dt)
     {
-        var stick = _sticks.Links is { } links ? Empfindlichkeit.Gehen(links.Eingabe) : (0, 0);
-        if (_sticks.Links is null)
+        // Patch 2a (SL 631): ohne Daumen auf dem Bildschirm-Stick geht der Gehen-Stick des Controllers denselben Weg (Empfindlichkeit,
+        // Filter); der Daumen hat Vorrang (nie doppelt)
+        var pad = _sticks.Links is null && PadAktiv(PadGehen);
+        var stick = _sticks.Links is { } links ? Empfindlichkeit.Gehen(links.Eingabe) : pad ? Empfindlichkeit.Gehen(PadEingabe(PadGehen)) : (0, 0);
+        if (_sticks.Links is null && !pad)
         {
             _stickFilter.Loslassen();
         }
@@ -391,6 +399,29 @@ public sealed class KameraFuehrung
             stick = _stickFilter.Filtern(stick, dt);
         }
         return stick;
+    }
+
+    /// <summary>
+    /// Patch 2a (SL 631): Ausschlag des Controller-Sticks, der geht, wie Godot ihn meldet (X nach rechts, Y nach unten, je -1..1);
+    /// setzt der Godot-Teil je Bild. Er geht durch dieselbe Rechnung wie ein Daumen auf dem Bildschirm-Stick (<see cref="Steuerung.AusStick"/>:
+    /// Totzone, volles Tempo ab drei Vierteln, danach Empfindlichkeit und Filter).
+    /// </summary>
+    public (double X, double Y) PadGehen { get; set; }
+
+    /// <summary>Patch 2a: Ausschlag des Controller-Sticks, der die Kamera bewegt (wie <see cref="PadGehen"/>), wie der rechte Bildschirm-Stick.</summary>
+    public (double X, double Y) PadUmsehen { get; set; }
+
+    private static bool PadAktiv((double X, double Y) p) => PadEingabe(p) is var (v, s) && Math.Abs(v) + Math.Abs(s) > 1e-9;
+
+    /// <summary>Ausschlag als Eingabe (Vor, Seit), Rechnung wie der Bildschirm-Stick mit Radius 1.</summary>
+    public static (double Vor, double Seit) PadEingabe((double X, double Y) p) => Steuerung.AusStick(p.X, p.Y, 1);
+
+    /// <summary>Wie <see cref="Sticks.Drehen"/> fuer den Kamera-Stick des Controllers (gleiche Punkte je Sekunde).</summary>
+    private (double Dx, double Dy) PadDrehen(double sekunden)
+    {
+        var (vor, seit) = PadEingabe(PadUmsehen);
+        var weg = Sticks.PunkteJeSekunde * Math.Max(0, sekunden);
+        return (-seit * weg, vor * weg);
     }
 
     /// <summary>Blickrichtung fuer das freie Gehen in der Ich-Sicht (wie <c>StadtFlaeche.FreiTakt</c>), sonst null.</summary>
@@ -454,7 +485,8 @@ public sealed class KameraFuehrung
         dt = Math.Max(0, dt);
         _uhr += dt;
         var kamera = Aktuell;
-        var (dx, dy) = Empfindlichkeit.Umsehen(_sticks.Drehen(dt));
+        // Patch 2a (SL 631): ohne Daumen auf dem rechten Bildschirm-Stick dreht der Kamera-Stick des Controllers denselben Weg
+        var (dx, dy) = Empfindlichkeit.Umsehen(_sticks.Rechts is null && PadAktiv(PadUmsehen) ? PadDrehen(dt) : _sticks.Drehen(dt));
         if (Math.Abs(dx) + Math.Abs(dy) > 1e-9)
         {
             Kamerabedienung.RechteMaus(kamera, Fest, new Kameragriff.Schritt(Kameragriff.Art.Drehen, Dy: dy, Grad: (float)dx * Kameragriff.GradJePunkt));

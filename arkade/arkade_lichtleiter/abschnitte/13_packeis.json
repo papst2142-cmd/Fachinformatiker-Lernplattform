@@ -1,0 +1,185 @@
+{
+ "nummer": 12,
+ "name": "Packeis",
+ "licht": "tag",
+ "wissen": "wissen_12",
+ "erfolg": "arkade_lichtleiter_12",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.3,
+  24,
+  0.14,
+  9
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 40,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 40.8,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 56.8,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 62,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 72.8,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 85.6,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 88,
+   "art": "qualle",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 97.7,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 105,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 112.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 125.6,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 128,
+   "art": "krabbe"
+  },
+  {
+   "meter": 142.5,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 158.6,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 160,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 174.2,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 175,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 189.6,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 190,
+   "art": "qualle",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 205.5,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 215,
+   "art": "krabbe"
+  },
+  {
+   "meter": 218.4,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 230,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 233.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 245,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 246.0,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 263.5,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 275.8,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 285,
+   "art": "krabbe"
+  },
+  {
+   "meter": 292.7,
+   "art": "bruch",
+   "vereist": false
+  }
+ ],
+ "kulisse": {
+  "zufall": 212,
+  "wasser": "#2f86a8",
+  "sand": "#c8d4dc",
+  "dichte": {
+   "eisfels": 34,
+   "fels": 20,
+   "eisberg_fern": 7,
+   "gras": 6
+  },
+  "landschaft": "nordmeer",
+  "ziel": "eisbrecher",
+  "stuecke": []
+ }
+}

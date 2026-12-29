@@ -46,6 +46,10 @@
 # Stand Weisung GU-45g (A 1.67.0, altes Spiel geloescht, Spiel nur noch in Godot = godot_spiel.yml): Job tests (windows-latest,
 #   Spiel) gestrichen, ubuntu "Lernteil und Spiel" heisst "Lernteil". Jobzahlen: voll 22 (Lernplattform 17 + Werkzeug 5), vor
 #   Release 23 (18), ohne-mac 16 (11 + 5), werkzeug 6, schnell 4. Merge-Tor 17/17 oder 18/18; Release nur 18/18.
+# Stand Weisung EE-W35 Punkt 2 (A 1.67.10, Eine Engine "ein Schritt"): win-x64, linux-x64 und Android bauen das EINE Programm
+#   (LERNPLATTFORM_EIN_PROGRAMM=1 wie release.yml); der Job android baut die Godot-APK und prueft das Update im Programm (M3)
+#   statt der alten App-APK; neuer Job godot (Layoutpruefung und Messpunkte Lernseiten). Jobzahlen: voll 23 (Lernplattform 18 +
+#   Werkzeug 5), vor Release 24 (19), ohne-mac 17 (12 + 5), werkzeug 6, schnell 4. Merge-Tor 18/18 oder 19/19; Release nur 19/19.
 # Am Ende jedes Laufs sagt der Hinweis-Job "urteil (GitHub oder echt)" (immer gruen, zaehlt nicht mit), ob ein Rot nur
 #   von GitHub kommt; dann nur die roten Jobs neu starten (werkzeuge/starttest/urteil_github.py).
 # NuGet-Zwischenspeicher (actions/cache fuer ~/.nuget/packages) gemessen in Meldung P12-87: kein Gewinn (Laden so langsam
@@ -63,7 +67,7 @@ on:
   workflow_dispatch:
     inputs:
       stufe:
-        description: "Stufe: voll (22 Jobs, mit vor_release 23), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
+        description: "Stufe: voll (23 Jobs, mit vor_release 24), ohne-mac (17 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
         # emulator-ansicht (Weisung GU-45m 1b/45n): nur sollwerte und der Job werkzeug (android, APK und Update-Probe) mit der Probe Werkzeug -> 3D-Fenster
         #   (B1, B2), zum Nachsehen einzeln startbar; zaehlt nie als Merge-Tor oder fuer ein Release (die verlangen alle Jobs ihrer Stufe)
@@ -106,7 +110,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.67.3 -> A 1.67.4 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.68.0 -> A 1.68.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -152,10 +156,13 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.67.3, A 1.67.4 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.0, A 1.68.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.3 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.0 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
+          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.0 ->
+          #   ein Programm A 1.68.1 -> ein Programm B 0.1.0 (pakete_und_update.sh); der Mac bleibt bei der alten App
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
       - uses: actions/upload-artifact@v7
@@ -166,33 +173,46 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.67.3
-          path: pakete/feed-A-1.67.3/
+          name: paket-${{ matrix.rid }}-A-1.68.0
+          path: pakete/feed-A-1.68.0/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.67.4
-          path: pakete/feed-A-1.67.4/
+          name: updateprobe-${{ matrix.rid }}-A-1.68.1
+          path: pakete/feed-A-1.68.1/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.67.3-tar
+          name: appimage-linux-x64-A-1.68.0-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
+      # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): win-x64 und linux-x64 bauen wie release.yml das EINE
+      #   Programm (Starter ohne Fenster + Godot-Export, Lizenzliste desktop-programm); der Mac baut wie bisher, bis die Mac-Probe
+      #   (EE-W35 Punkt 3) entschieden ist (baue_release.sh faellt dort selbst auf den bisherigen Weg zurueck und sagt das).
+      #   Die Update-Probe oben (pakete_und_update.sh) prueft weiter die alte App, solange es sie gibt (Weisung EE-W36).
       - name: Release-Dateien bauen (ohne Hochladen)
         shell: bash
         env:
           PYTHON: python
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
           RELEASE_PUB_VON: ${{ github.workspace }}/pub-release
-        run: bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
-      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.3) und Release-Bau auf diesem System bytegleich?
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
+        run: |
+          set -euo pipefail
+          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          case "${{ matrix.rid }}" in
+            win-x64|linux-x64)
+              # das ausgelieferte Programm: keine Datei der alten App (Avalonia) im Paket
+              test ! -e release/arbeit-${{ matrix.rid }}/pub/Avalonia.Base.dll || { echo "FEHLER: Avalonia im Paket"; exit 1; }
+              echo "Release-Bau ${{ matrix.rid }}: ein Programm (Starter + Godot), ohne Avalonia" ;;
+          esac
+      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.10) und Release-Bau auf diesem System bytegleich?
       # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
       # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
       - name: Messung Pakete-Bau gegen Release-Bau (L-67 M2)
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.67.3.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.0.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -214,6 +234,8 @@ jobs:
           if [ -n "$FEHLERBERICHT_TOKEN" ]; then soll=0; else soll=2; fi
           if [ "$rc" != "$soll" ]; then echo "FEHLER: Bericht-Probe Rueckgabe $rc, erwartet $soll"; cat "$DATEN"/fehler.log 2>/dev/null; exit 1; fi
           if strings -a bericht-probe/Lernplattform.Core.dll | grep -q github_pat_; then echo "FEHLER: lesbarer Schluessel im Programm"; exit 1; fi
+          # Eine Engine, ein Schritt: auch das ausgelieferte Programm (Starter + Godot-Export) traegt den Schluessel nie lesbar
+          if grep -rlaF github_pat_ release/arbeit-linux-x64/pub > lesbar.txt; then echo "FEHLER: lesbarer Schluessel im Release-Bau:"; cat lesbar.txt; exit 1; fi
           echo "Bericht-Probe: Rueckgabe $rc wie erwartet"
 
   pakete-mac:
@@ -788,16 +810,26 @@ jobs:
     # Rechner, wurde android als Folgefehler rot (Lauf 887). Das Zusammenstellen steht jetzt im kleinen Job release-entwurf.
     # Weisung P12-835 A: nur noch die Lernplattform (Stufen voll und ohne-mac); Werkzeug-APK, Probe-APKs des Werkzeugs und
     # seine Emulator-Probe stehen unveraendert im Job werkzeug (android, APK und Update-Probe).
+    # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, Nico EE-29 Frage 1 = a, A 1.67.10): die Lernplattform auf Android ist
+    #   die EINE Godot-APK. Die Jobs der alten App-APK (APK, Update-APK, Probe-APK der 3D-Stichprobe, Emulator-Probe des Updates
+    #   mit der alten App und ihre Konfig-Probe) weichen:
+    #   1. Release-APK = baue_release.sh android mit LERNPLATTFORM_EIN_PROGRAMM=1 (wie release.yml), Testschluessel dieses Laufs;
+    #      Pruefungen wie bisher (Kennung, nur arm64-v8a, libminiaudio.so) und dazu die Teile, die wirklich fehlen koennen
+    #      (libgodot_android.so, libe_sqlite3.so, Plugin LernUpdate mit Erlaubnissen).
+    #   2. M3 (bis dahin eine_engine_u1.yml): heutige App A n-1 -> Godot-APK n -> n+1 -> n+2 mit dem Update IM Programm (Plugin
+    #      LernUpdate), Emulator x86_64, Probe-Schluessel dieses Laufs; Ablauf und Urteil werkzeuge/godot/update_probe_godot.sh.
+    #      Die Godot-APK n+1 ist die Update-APK (Versionscode n + 1).
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30, Frage 3a): Schluessel fuer "Bericht senden" nur im Dispatch-Lauf
     # (Stufe voll), nie in PR-Laeufen; der Bau maskiert ihn (Lernplattform.Core.csproj), keine Ausgabe nennt ihn.
     env:
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
+      GODOT_VERSION: "4.8"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
-        if: env.CI_STUFE == 'ohne-mac'
         with:
           python-version: "3.12"
       # Welle CI schneller 2 (Weisung P12-131, Nico Frage 2 = a): Waechter der Stufe ohne-mac; eine Datei, die die
@@ -812,96 +844,62 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-java@v5
         with:
-          python-version: "3.12"
-      - name: Android-Workload
-        run: dotnet workload install android --version 10.0.404
-      - name: APK bauen
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf); das Zusammenstellen und
+      # Pruefen aller Bauteile macht der Job release-entwurf. Ergebnis nur als Artefakt, nichts hochgeladen.
+      - name: Release-APK bauen (eine Godot-APK, Testschluessel)
         id: apkbau
-        run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.67.4 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.67.3 installierbar.
-      - name: Update-APK A 1.67.4 bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.67.4 -o apk-update
-      # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
-      # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
-      - name: Probe-APK 3D-Stichprobe bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Probe=true -o apk-probe
-      - name: Probe-APK pruefen (eigene Kennung, Testschluessel, nie Release-Schluessel)
-        run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          a=$(ls apk-probe/*-Signed.apk)
-          # erst in Dateien schreiben: head/grep -q beenden die Leitung frueh, mit pipefail waere das rot
-          "$BT/aapt2" dump badging "$a" > probe_badging.txt
-          head -n 1 probe_badging.txt
-          head -n 1 probe_badging.txt | grep -q "name='io.github.papst2142cmd.lernplattform.probe'"
-          grep -E "^(application-label|launchable-activity):" probe_badging.txt || true
-          grep -q "^application-label:'Lernplattform Probe'" probe_badging.txt
-          grep -q "^launchable-activity:.*label='Lernplattform Probe'" probe_badging.txt
-          "$BT/apksigner" verify --print-certs "$a" > probe_zert.txt
-          zert=$(grep "SHA-256" probe_zert.txt | head -n 1 | awk '{print $NF}')
-          echo "Probe-Zertifikat SHA-256: $zert"
-          release=$(grep -v '^#' werkzeuge/release/android_fingerabdruck.txt | tr -d ' \r\n')
-          test -n "$zert"
-          if [ "$zert" = "$release" ]; then echo "FEHLER: Probe-APK traegt den Release-Schluessel"; exit 1; fi
-          for b in apk/*-Signed.apk; do
-            "$BT/apksigner" verify --print-certs "$b" > test_zert.txt
-            grep -q "SHA-256.*$zert" test_zert.txt || { echo "FEHLER: Probe-APK nicht mit dem Testschluessel dieses Laufs"; exit 1; }
-          done
-          # Phase 8 W8: die Abspiel-Bibliothek (Toene) steckt in jeder APK
-          for b in "$a" apk/*-Signed.apk apk-update/*-Signed.apk; do
-            unzip -l "$b" > app_inhalt.txt
-            grep -q "lib/arm64-v8a/libminiaudio.so" app_inhalt.txt || { echo "FEHLER: $b ohne libminiaudio.so"; exit 1; }
-          done
-          mv "$a" apk-probe/Lernplattform-Probe-3D-arm64.apk
-      - uses: actions/upload-artifact@v7
-        with:
-          name: lernplattform-probe-3d-android
-          path: apk-probe/Lernplattform-Probe-3D-arm64.apk
-          if-no-files-found: error
-      - name: Versionscode und Schluessel pruefen
-        run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          for a in apk/*-Signed.apk apk-update/*-Signed.apk; do
-            "$BT/aapt2" dump badging "$a" | head -n 1
-            "$BT/apksigner" verify --print-certs "$a" | grep "SHA-256" | tee -a zertifikate.txt
-          done
-          # Phase 7 W1: die normale App behaelt ihre Kennung (die Probe-APK wird im selben Job gebaut)
-          for a in apk/*-Signed.apk apk-update/*-Signed.apk; do
-            "$BT/aapt2" dump badging "$a" > kennung.txt
-            head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
-            grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
-          done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016703'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016704'"
-          test "$(sort -u zertifikate.txt | wc -l)" -eq 1
-      - uses: actions/upload-artifact@v7
-        with:
-          name: lernplattform-android-A-1.67.3
-          path: apk/*-Signed.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        with:
-          name: updateprobe-android-A-1.67.4
-          path: apk-update/*-Signed.apk
-          if-no-files-found: error
-      # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),
-      # dann alle fuenf Bauteile zusammenstellen und pruefen. Ergebnis nur als Artefakt, nichts hochgeladen.
-      - name: Release-APK bauen (Testschluessel)
         env:
           PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
+          set -euo pipefail
+          s=$SECONDS
           bash werkzeuge/release/baue_release.sh android release
-          # Phase 7 W1: Release-APK nie mit der Kennung der Probe (gleicher obj-Ordner wie der Probe-Bau)
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          for a in release/release-android/*-android-arm64.apk; do
-            "$BT/aapt2" dump badging "$a" > kennung_release.txt
-            head -n 1 kennung_release.txt
-            head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
-            unzip -l "$a" > release_inhalt.txt
-            grep -q "lib/arm64-v8a/libminiaudio.so" release_inhalt.txt || { echo "FEHLER: $a ohne libminiaudio.so (Toene)"; exit 1; }
+          echo "Bauteil android (ein Programm): $((SECONDS - s)) s"
+          test -z "$(git status --short -- src/Lernplattform.Godot/export_presets.cfg Directory.Build.props)" \
+            || { echo "FEHLER: export_presets.cfg oder Directory.Build.props nach dem Bau veraendert"; exit 1; }
+          a=$(ls release/release-android/*-android-arm64.apk)
+          echo "== $a ($(stat -c %s "$a") Byte)"
+          # Listen erst in Dateien: grep -q beendet eine Leitung frueh, mit pipefail waere das rot
+          unzip -l "$a" | awk '{print $4}' > "$RUNNER_TEMP/apk_inhalt.txt"
+          grep -E "^lib/" "$RUNNER_TEMP/apk_inhalt.txt" | sort
+          if grep -E "^lib/" "$RUNNER_TEMP/apk_inhalt.txt" | grep -v "^lib/arm64-v8a/"; then echo "FEHLER: andere ABI als arm64-v8a"; exit 1; fi
+          # Phase 8 W8: die Abspiel-Bibliothek (Toene); dazu die Teile der Godot-APK, ohne die sie nicht laeuft (EE-28 Frage 1)
+          for t in lib/arm64-v8a/libminiaudio.so lib/arm64-v8a/libgodot_android.so lib/arm64-v8a/libe_sqlite3.so; do
+            grep -qx "$t" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: $a ohne $t"; exit 1; }
           done
+          bash werkzeuge/godot/plugin_pruefen.sh "$a"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/aapt2" dump badging "$a" > kennung_release.txt
+          head -n 1 kennung_release.txt
+          grep -E "^(application-label|launchable-activity):" kennung_release.txt || true
+          head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
+          head -n 1 kennung_release.txt | grep -q "versionCode='1016800'" || { echo "FEHLER: Versionscode in $a nicht 1016800"; exit 1; }
+          # Name in der App-Liste wie die App (Fund GU 76: bis dahin "Lernplattform Spiel" aus dem Preset des Spiels)
+          grep -q "^application-label:'Fachinformatiker Lernplattform'$" kennung_release.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
+          "$BT/apksigner" verify --print-certs "$a" > release_zert.txt
+          zert=$(grep "SHA-256" release_zert.txt | head -n 1 | awk '{print $NF}')
+          release=$(grep -v '^#' werkzeuge/release/android_fingerabdruck.txt | tr -d ' \r\n:' | tr 'A-F' 'a-f')
+          test -n "$zert"
+          if [ "$(echo "$zert" | tr -d ':' | tr 'A-F' 'a-f')" = "$release" ]; then echo "FEHLER: Test-APK traegt den Release-Schluessel"; exit 1; fi
+          echo "RELEASE-APK GRUEN"
       # Sammelliste 323: das Release-APK geht als Artefakt an den Job release-entwurf (nur Stufe voll)
       - uses: actions/upload-artifact@v7
         if: env.CI_STUFE == 'voll'
@@ -909,34 +907,93 @@ jobs:
           name: release-android
           path: release/release-android/
           if-no-files-found: error
-      # A 0.39.0 (Weisung P11-40 Frage 5a): Emulator-Probe des Updates im Programm (Android 14, x86_64). Drei
-      # Probe-APKs n, n+1, n+2 (-p:UpdateProbe=true, nur hier, nie ausgeliefert) mit dem Testschluessel dieses Laufs;
-      # die App sucht ueber einen Testserver auf dem Runner, laedt, prueft (Pruefsummen, Paket, Zertifikat, Versionscode)
-      # und uebergibt an Android wie auf dem echten Handy. Haelt fest, ob Android nachfragt. Ablauf und Urteil:
-      # werkzeuge/android/update_probe.sh. Kommt nach dem Release-Bau, damit dessen obj-Ordner unberuehrt bleibt.
-      - name: Emulator-Probe Update, APKs bauen (x86_64, Testschluessel)
-        id: probebau
-        if: "!cancelled() && steps.apkbau.outcome == 'success'"
+      # M3 (Eine Engine U6, EE-W33 Frage 1 = a, EE-W34; bis A 1.67.9 Job "M3 Android" in eine_engine_u1.yml): drei Godot-APKs n,
+      # n+1, n+2 mit App-Kennung, Probe-Schluessel dieses Laufs und Umgebung UpdateProbe=true (nie ausgeliefert); Version und
+      # Preset nur in dieser Kopie des Laufs geaendert (danach wiederhergestellt und geprueft). Kommt nach dem Release-Bau.
+      - name: M3, Godot-Import und Bau
+        id: m3bau
+        if: "!cancelled()"
         run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          fp=$("$BT/apksigner" verify --print-certs apk/*-Signed.apk | grep "SHA-256" | head -n 1 | awk '{print $NF}')
-          test -n "$fp"
-          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' Directory.Build.props | head -n 1)
-          basis=${v%.*}; fix=${v##*.}
-          for i in 0 1 2; do
-            dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$basis.$((fix + i)) \
-              -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$fp -o updateprobe-$i
-            "$BT/aapt2" dump badging updateprobe-$i/*-Signed.apk | head -n 1
+          set -euo pipefail
+          dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+          cd src/Lernplattform.Godot
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: M3, Export Godot-APKs n, n+1, n+2 (UpdateProbe, App-Kennung, Probe-Schluessel)
+        id: m3export
+        if: "!cancelled() && steps.m3bau.outcome == 'success'"
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ~/probe-schluessel ../../ausgabe/m3 ~/.config/godot
+          keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          fp=$(keytool -exportcert -alias godotspiel -keystore ~/probe-schluessel/probe.keystore -storepass godotspiel | sha256sum | cut -d' ' -f1)
+          echo "Fingerabdruck Probe-Schluessel $fp"
+          for t in RELEASE DEBUG; do
+            export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
           done
-      - name: Emulator-Probe Update, KVM freigeben
-        if: "!cancelled() && steps.probebau.outcome == 'success'"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.8.tres
+          # Bau-Vorlage wie export.sh einrichten, Plugin einlegen (Export danach ohne Neueinrichtung)
+          rm -rf android; mkdir -p android/build
+          cp ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/version.txt android/.build_version
+          : > android/build/.gdignore
+          unzip -q -o ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/android_source.zip -d android/build
+          bash ../../werkzeuge/godot/plugin_einbauen.sh .
+          v=$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' ../../Directory.Build.props | head -n 1)
+          basis=${v%.*}; fix=${v##*.}
+          export UpdateProbe=true UpdateProbeUrl=http://10.0.2.2:8765/latest.json UpdateProbeFingerabdruck=$fp
+          for i in 0 1 2; do
+            cp ../../Directory.Build.props /tmp/props.bak; cp export_presets.cfg /tmp/presets.bak
+            sed -i -E "s:<Version>[0-9.]+</Version>:<Version>$basis.$((fix + i))</Version>:" ../../Directory.Build.props
+            # Plan EE-28 Punkt 1: Kennung, Versionscode/-name aus Directory.Build.props, Symbol in der App-Liste (ein Werkzeug)
+            python3 -I ../../werkzeuge/godot/preset_programm.py export_presets.cfg ../../Directory.Build.props "Android Emulator"
+            timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../../ausgabe/m3/godot_$i.apk > ../../ausgabe/m3/export_$i.log 2>&1 || true
+            bash ../../werkzeuge/godot/fehlerzeilen.sh ../../ausgabe/m3/export_$i.log
+            test -f ../../ausgabe/m3/godot_$i.apk
+            bash ../../werkzeuge/godot/plugin_pruefen.sh ../../ausgabe/m3/godot_$i.apk
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2" dump badging ../../ausgabe/m3/godot_$i.apk | head -n 1
+            cp /tmp/props.bak ../../Directory.Build.props; cp /tmp/presets.bak export_presets.cfg
+          done
+          test -z "$(git -C ../.. status --short -- Directory.Build.props src/Lernplattform.Godot/export_presets.cfg)" \
+            || { echo "FEHLER: Directory.Build.props oder export_presets.cfg nach den Exporten veraendert"; exit 1; }
+          echo "FP=$fp" >> "$GITHUB_ENV"
+      - name: Android-Workload
+        if: "!cancelled() && steps.m3export.outcome == 'success'"
+        run: dotnet workload install android --version 10.0.404
+      - name: M3, heutige App als Ausgang (Version n-1, mit dem Probe-Schluessel neu signiert)
+        id: m3alt
+        if: "!cancelled() && steps.m3export.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion A 1.67.10 (Code 1016710). Frueher "Fix - 1": bei Fix 0 ergab das
+          # die ungueltige Version 1.68.-1. Der Versionssprung zieht ALT und die Codes unten mit.
+          ALT=1.67.10
+          dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$ALT \
+            -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
+            || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/apksigner" sign --ks ~/probe-schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel \
+            --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
+          "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
+          # Versionscodes fest wie bisher (Versionssprung zieht sie mit): heutige App n-1, Godot-APK n, Update-APK n+1, n+2
+          for p in "ausgabe/m3/app_alt.apk 1016710" "ausgabe/m3/godot_0.apk 1016800" "ausgabe/m3/godot_1.apk 1016801" "ausgabe/m3/godot_2.apk 1016802"; do
+            set -- $p
+            "$BT/aapt2" dump badging "$1" > m3_kennung.txt
+            head -n 1 m3_kennung.txt
+            head -n 1 m3_kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $1"; exit 1; }
+            head -n 1 m3_kennung.txt | grep -q "versionCode='$2'" || { echo "FEHLER: Versionscode in $1 nicht $2"; exit 1; }
+            grep -q "^application-label:'Fachinformatiker Lernplattform'$" m3_kennung.txt || { echo "FEHLER: falscher App-Name in $1"; exit 1; }
+          done
+      - name: M3, KVM freigeben
+        if: "!cancelled() && steps.m3alt.outcome == 'success'"
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # Weisung P12-835 A: die Probe des Werkzeugs (zweites Argument) laeuft im Job werkzeug (android, ...), hier "skipped"
-      - name: Emulator-Probe Update (n -> n+1 -> n+2, Android 14)
-        if: "!cancelled() && steps.probebau.outcome == 'success'"
+      - name: M3 im Emulator (heutige App -> n -> n+1 -> n+2, Update im Programm, Android 14)
+        if: "!cancelled() && steps.m3alt.outcome == 'success'"
         timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -944,13 +1001,77 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash werkzeuge/android/emulator_proben.sh ${{ steps.probebau.outcome }} skipped
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          script: bash werkzeuge/godot/update_probe_godot.sh ausgabe/m3/app_alt.apk ausgabe/m3/godot_0.apk ausgabe/m3/godot_1.apk ausgabe/m3/godot_2.apk emulator_probe_update.txt
       - uses: actions/upload-artifact@v7
-        if: "!cancelled() && steps.probebau.outcome == 'success'"
+        if: "!cancelled() && steps.m3alt.outcome == 'success'"
         with:
           name: emulator-probe-update
           path: emulator_probe_update.txt
+          if-no-files-found: warn
+
+  layoutprobe:
+    # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 1 und 2, Nico EE-28 Frage 2 = a): die Layoutpruefung der Lernseiten im
+    #   Godot-Baum (Regeln 1-14 wie die App, alle 5 Schriftstufen x Wege Lernen/AP1/Seiten x Groessen schmal/Grenze/PC) und die
+    #   Messpunkte 400 ms mit Gegenprobe (muss die absichtlichen Fehler finden) laufen im vollen Lauf mit (bis A 1.67.9 nur in
+    #   eine_engine_u1.yml). ZUSAETZLICH zu Start-Test, Lernteil und Layout 100/150 der App: nichts wird abgeschaltet, solange
+    #   es die alte App noch gibt (Weisung EE-W36). Stufen voll und ohne-mac wie der Job android (mit Waechter ohne_mac.py).
+    name: godot (Layoutpruefung und Messpunkte Lernseiten)
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Layoutpruefung und Messpunkte (alle Stufen, Gegenprobe)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb > /dev/null
+          # Bildschirm groesser als 1360 x 880, sonst meldet die Probe "Groesse nicht erreicht"
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/godot/layoutprobe.sh "$GODOT" src/Lernplattform.Godot ausgabe/layoutprobe 2>&1 | tee ausgabe_layoutprobe.txt || true
+          # das Urteil faellt unten an der Zeile LAYOUTPROBE OK (erst alle Funde ins Protokoll; Artefakte sind nicht ueberall lesbar)
+          for f in ausgabe/layoutprobe/*.funde.txt; do echo "== $(basename "$f"): $(grep -c 'FEHLER' "$f") Funde"; grep 'FEHLER' "$f" | cut -c1-220 | head -40 || true; done
+          grep -q "^LAYOUTPROBE OK" ausgabe_layoutprobe.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layoutprobe-funde
+          path: ausgabe/layoutprobe/
           if-no-files-found: warn
 
   android-werkzeug:
@@ -1142,6 +1263,13 @@ jobs:
           python -I werkzeuge/release/release.py zusammen release release/entwurf || rc=$?
           # Release-Text ins Protokoll (Entwurf fuer die Meldung, Artefakte sind nicht immer abrufbar)
           if [ -f release/release.md ]; then echo "===== ANFANG release.md ====="; cat release/release.md; echo "===== ENDE release.md ====="; fi
+          # Eine Engine, ein Schritt: weicht die Lizenzliste ab, beide neu erzeugten Dateien ganz ins Protokoll (zum Pruefen und
+          # Uebernehmen von Hand ins Repo; Artefakte sind nicht ueberall lesbar). Aendert kein Urteil.
+          if [ "$rc" != 0 ]; then
+            for f in THIRD_PARTY_NOTICES.txt THIRD_PARTY_LICENSES.txt; do
+              if [ -f "release/entwurf/$f" ]; then echo "===== ANFANG erzeugt $f ====="; cat "release/entwurf/$f"; echo "===== ENDE erzeugt $f ====="; fi
+            done
+          fi
           exit "$rc"
       - uses: actions/upload-artifact@v7
         if: always() && env.CI_STUFE == 'voll'
@@ -1236,7 +1364,7 @@ jobs:
     # Werkzeug-Jobs fuer die Lernplattform, mit ihnen fuer das Werkzeug), urteil.py selbsttest
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
-    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, android-werkzeug, release-werkzeug, godot-spiel]
+    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, layoutprobe, release-entwurf, werkzeug, android-werkzeug, release-werkzeug, godot-spiel]
     if: "inputs.stufe != 'emulator-ansicht' && (!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac'))"
     runs-on: ubuntu-latest
     timeout-minutes: 10

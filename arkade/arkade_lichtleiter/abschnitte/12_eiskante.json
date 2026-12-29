@@ -1,0 +1,201 @@
+{
+ "nummer": 11,
+ "name": "Eiskante",
+ "licht": "tag",
+ "wissen": "wissen_11",
+ "erfolg": "arkade_lichtleiter_11",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 18,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 40.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 47,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 55,
+   "art": "krabbe"
+  },
+  {
+   "meter": 56.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 63,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 73.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 74,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 88.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 92,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 103.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 118,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 119.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 130,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 132.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 141,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 147.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "krabbe"
+  },
+  {
+   "meter": 162.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 166,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 179.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 190,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 192.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 205,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 206.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 214,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 218.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 225,
+   "art": "krabbe"
+  },
+  {
+   "meter": 235.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 238,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 251.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 259,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 263.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 270,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 281,
+   "art": "faellt",
+   "sorte": "zapfen"
+  },
+  {
+   "meter": 281.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 299.6,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 211,
+  "wasser": "#2f86a8",
+  "sand": "#c8d4dc",
+  "dichte": {
+   "eisfels": 34,
+   "fels": 20,
+   "eisberg_fern": 7,
+   "gras": 6
+  },
+  "landschaft": "nordmeer",
+  "ziel": "station",
+  "stuecke": []
+ }
+}

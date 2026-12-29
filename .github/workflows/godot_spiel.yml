@@ -1,8 +1,12 @@
 # Phase 1 Welle 1 (Weisungen GP-31 B, GP-32): eigener Lauf fuer den Godot-Teil, solange er noch nicht in ci.yml/release.yml
 # steht (beide sind Stoppgrenzen; ihr Diff kommt einzeln an Chat, Plan GP-14 Schritt 10). Nur auf dem Phase-1-Zweig.
-# Baut den Godot-Teil (Erzeuger, Export Windows/Android), prueft ihn unter Linux (Start-Test mit Grafikweg-Messung) und
-# Windows (kopflos), baut die Lernplattform-APK mit Activity "Spiel" (Probe-Kennung ...lernplattform.probe, eigener
-# Probe-Schluessel, nie Nicos Release-Schluessel) und prueft im Emulator App -> Godot -> App.
+# Baut den Godot-Teil (Erzeuger, Export Windows/Linux), prueft ihn unter Linux (Start-Test mit Grafikweg-Messung) und
+# Windows (kopflos), baut die eine Godot-APK (Probe-Kennung ...lernplattform.probe, eigener Probe-Schluessel, nie Nicos
+# Release-Schluessel) und prueft im Emulator ihre Runden Lern-Start -> Stadt -> Lern-Start in einem Prozess.
+# Weisung EE-W35 Punkt 2 ("ein Programm": die CI baut nichts anderes als das Release): die Release-Bauteile win-x64, linux-x64 und
+#   android bauen mit LERNPLATTFORM_EIN_PROGRAMM=1 (baue_release.sh: Starter ohne Fenster + Godot-Export bzw. die eine Godot-APK,
+#   keine Avalonia-App mehr); die alte App-APK (Avalonia mit Activity "Spiel") und der Weg App -> Godot -> App im Emulator sind
+#   weg. Die Mac-Bauteile bleiben vorerst beim alten Weg (baue_release.sh faellt dort selbst zurueck, ein Programm fehlt am Mac).
 # Weisung GU-04 (Nico 17.12.2026 21:01 MEZ, GU-02 Frage 1 = a): ab dem Umstieg A 1.66.0 ruft ci.yml diese Datei im vollen Lauf
 #   als Job "godot_spiel" auf (workflow_call, Eingabe aus_ci): ein Lauf, ein Merge- und Release-Tor (Jobnamen dort
 #   "godot_spiel / <Name>", Listen soll in release.yml, paket_release.yml, stadtbau_release.yml; urteil.py selbsttest prueft sie).
@@ -40,7 +44,7 @@ env:
 
 jobs:
   godot:
-    name: godot (erzeugen, Start-Test Linux, Export Windows und Android)
+    name: godot (erzeugen, Start-Test Linux, Export Windows und Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -105,6 +109,33 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh "$GODOT" src/Lernplattform.Godot ausgabe/starttest
+      # Weisung EE-W18 Punkt 2 (EE-9 Frage 1 = a): Arkade-Start und -Rueckkehr schreiben den Lernstand nicht. Beide Spiele der
+      # Arkade-Liste aus ihren echten Paketen, dazu die Gegenprobe (Skript schreibt selbst in den Lernstand, Pruefung MUSS rot sein)
+      - name: Arkade-Lernstand-Probe (beide Spiele und Gegenprobe, EE-W18)
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          GODOT="$GODOT" bash werkzeuge/godot/arkade_pakete.sh "$RUNNER_TEMP/arkade_pakete"
+          echo "Arkade-Pakete: $(( $(date +%s) - s )) s"
+          for k in $(grep -oE 'new\("arkade_[a-z0-9_]+"' src/Lernplattform.Godot/src/Logik/ArkadeListe.cs | cut -d'"' -f2); do
+            echo "::group::Lernstand-Probe $k"
+            xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/arkade_lernstand.sh "$GODOT" src/Lernplattform.Godot "$RUNNER_TEMP/arkade_pakete" "$k"
+            echo "::endgroup::"
+          done
+          # Gegenprobe: das Skript endet nur mit 0, wenn es das eigene Schreiben erkennt (Zeile GEGENPROBE OK), sonst FEHLER
+          echo "::group::Gegenprobe arkade_lichtleiter (Schreiben muss erkannt werden)"
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/arkade_lernstand.sh "$GODOT" src/Lernplattform.Godot "$RUNNER_TEMP/arkade_pakete" arkade_lichtleiter --gegenprobe | tee "$RUNNER_TEMP/gegenprobe.log"
+          grep -q "^GEGENPROBE OK" "$RUNNER_TEMP/gegenprobe.log"
+          echo "::endgroup::"
+          echo "Arkade-Lernstand-Probe gesamt: $(( $(date +%s) - s )) s"
+      # Weisung EE-W22 Antwort 3 (Nico 23:57 "nicht in den Optionen suchen"): die Mess-Probe der App startet ohne Arkade-Karte,
+      # Gegenprobe mit dem CI-Schalter --arkade-in-mess-probe (Karte da) MUSS rot sein
+      - name: Mess-Probe ohne Arkade-Karte (mit Gegenprobe, EE-W22)
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/messprobe_ohne_arkade.sh "$GODOT" src/Lernplattform.Godot
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/messprobe_ohne_arkade.sh "$GODOT" src/Lernplattform.Godot --gegenprobe | tee "$RUNNER_TEMP/messprobe_gegen.log"
+          grep -q "^GEGENPROBE OK" "$RUNNER_TEMP/messprobe_gegen.log"
       - name: Spieltest im Godot-Prozess (Phase 2, Kurzplan GP-44 A1/A2)
         working-directory: src/Lernplattform.Godot
         run: |
@@ -130,38 +161,45 @@ jobs:
           bash werkzeuge/godot/export.sh linux ausgabe/godot/linux
           echo "Export Linux: $(( $(date +%s) - s )) s"
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_export
-      - name: Probe-Schluessel (nur fuer Probe-APKs dieses Laufs)
-        uses: actions/cache@v5
-        with:
-          path: ~/probe-schluessel
-          key: godotspiel-schluessel-v1
-      - name: Export Android (arm64 und x86_64 fuer den Emulator, Godot-Bibliothek)
-        working-directory: src/Lernplattform.Godot
+          # GU-45bl 2a: Gegenprobe der Leck-Pruefung (stderr je Runde getrennt, rot bei "ObjectDB ... leaked" / "resources still in use"):
+          # mit --ende-leck-probe laesst GodotEnde einen Knoten liegen, die Pruefung muss dann rot werden (sonst falsches Gruen)
+          python3 -I werkzeuge/godot/leckpruefung.py selbsttest
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_leck --leck-gegenprobe
+      # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Fenster-X 10 s nach dem Start unter Vulkan (llvmpipe), 12 Laeufe muessen
+      # enden; 3 Gegenproben mit --ende-ohne-leeren (Godot wie vor GodotEnde) muessen haengen, sonst trifft die Probe den Fall nicht.
+      # GU-45bk 1a: Gegenproben mit festem Blocker (--ende-blocker, Godots Haenger-Bedingung auf jedem Rechner), dazu 3 Laeufe GodotEnde
+      # mit Blocker, die enden muessen.
+      - name: Ende-Probe (Fenster-X unter Vulkan, GodotEnde)
         run: |
           set -euo pipefail
-          mkdir -p ~/probe-schluessel ../../ausgabe/godot/android ../../ausgabe/godot/emulator ~/.config/godot
-          if [ ! -f ~/probe-schluessel/probe.keystore ]; then
-            keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
-          fi
-          for t in RELEASE DEBUG; do
-            export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
+          # GU-45bj 1a: python-xlib aus dem System-Paket (pip als Benutzer runner legt es nach ~/.local, das python3 -I nicht sieht)
+          sudo apt-get install -y -q gdb python3-xlib > /dev/null
+          xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/endeprobe.sh ausgabe/godot/linux/Spiel ausgabe/endeprobe 12 10 3 3
+      # GU-45bj 3 (SL 643): bei Rot die letzten 200 Zeilen des Godot-Protokolls jeder Runde bzw. jedes roten Laufs direkt ins Job-Log
+      # (die Artefakte kann die Fachaufsicht nicht laden). Nur Ausgabe.
+      - name: Godot-Protokolle bei Rot ins Job-Log (SL 643)
+        if: failure()
+        run: |
+          for f in ausgabe/starttest_export/runde*.log ausgabe/starttest_export/runde*.err ausgabe/starttest/runde*.log ausgabe/starttest/runde*.err ausgabe/starttest_leck/runde*.err; do
+            [ -f "$f" ] || continue
+            echo "===== $f (letzte 200 Zeilen)"; tail -n 200 "$f" | cut -c1-400
           done
-          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
-            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.8.tres
-          rm -rf android
-          aus() { # $1 Vorlage, $2 Ziel, $3 Log, $4 Zusatz
-            local s=$(date +%s)
-            timeout 2400 "$GODOT" --headless $4 --export-release "$1" "$2" > "$3" 2>&1 || true
-            echo "Export $1: $(( $(date +%s) - s )) s, APK da: $(test -f "$2" && echo ja || echo nein)"
-            # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Job-Protokoll
-            bash ../../werkzeuge/godot/fehlerzeilen.sh "$3"
-            test -f "$2"
-          }
-          aus "Android" ../../ausgabe/godot/android/Spiel.apk ../../ausgabe/godot/android_export.log --install-android-build-template
-          aus "Android Emulator" ../../ausgabe/godot/emulator/Spiel_x86_64.apk ../../ausgabe/godot/emulator_export.log ""
-          cp android/build/libs/release/godot-lib.template_release.aar ../../ausgabe/godot/android/
-          echo "PRUEFSUMMEN:"; sha256sum ../../ausgabe/godot/android/* ../../ausgabe/godot/emulator/*.apk ../../ausgabe/godot/windows/*.exe; ls ../../ausgabe/godot/windows/data_*/ | head -5
+          for d in ausgabe/endeprobe/*/; do
+            [ -f "$d/godot.log" ] || continue
+            [ "$(basename "$d")" = vorlauf ] && continue
+            # gruene Laeufe auslassen: Schlange beim X voll und Probe endete bzw. Gegenprobe hing (stapel.txt nur bei Haengern)
+            case "$(basename "$d")" in probe_*|blockerprobe_*) [ -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;;
+              gegenprobe_*) [ ! -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;; esac
+            echo "===== $d/godot.log (letzte 200 Zeilen)"; tail -n 200 "$d/godot.log" | cut -c1-400
+            [ -f "$d/stapel.txt" ] && { echo "===== $d/stapel.txt"; head -n 120 "$d/stapel.txt" | cut -c1-300; }
+          done
+          true
+      # EE-W35 Punkt 2: der Export Android als Spender der alten App-APK (Presets "Android"/"Android Emulator" mit Kennung
+      # ...lernplattform.spiel, einbauen.sh) ist weg; die eine Godot-APK baut der Job android (export.sh wie das Release) und das
+      # Release-Bauteil android (baue_release.sh mit LERNPLATTFORM_EIN_PROGRAMM=1)
+      - name: Pruefsummen Export Windows
+        run: |
+          echo "PRUEFSUMMEN:"; sha256sum ausgabe/godot/windows/*.exe; ls ausgabe/godot/windows/data_*/ | head -5
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -178,16 +216,15 @@ jobs:
           path: ausgabe/starttest_export/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-endeprobe
+          path: ausgabe/endeprobe/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
         with:
           name: godot-windows
           path: ausgabe/godot/windows/
-      - uses: actions/upload-artifact@v7
-        with:
-          name: godot-android
-          path: |
-            ausgabe/godot/android/
-            ausgabe/godot/emulator/
-            ausgabe/godot/*.log
 
   startmessung:
     # A 1.67.1 (Weisung GU-45j Teil 2c, Sammelliste 612): Messpunkte des Godot-Spiels auf einem eigenen Rechner, gleichzeitig mit dem
@@ -493,8 +530,13 @@ jobs:
           }
 
   android:
-    name: android (Lernplattform-APK mit Godot-Teil)
-    needs: godot
+    # Weisung EE-W35 Punkt 2 ("ein Programm"): statt der alten App-APK (Avalonia, Activity "Spiel", einbauen.sh) die eine Godot-APK
+    # fuer den Emulator (x86_64), gebaut mit export.sh wie das Release-Bauteil android (Bau-Vorlage, Plugin LernUpdate, Arkade-Pakete,
+    # Pruefung plugin_pruefen.sh) und mit preset_programm.py als Programm eingestellt (Version, Symbol in der App-Liste). Nur in der
+    # Kopie dieses Laufs: Probe-Kennung ...lernplattform.probe und Name "Lernplattform Probe" (wie bisher die Probe-APK), danach mit
+    # dem Probe-Schluessel neu signiert (zipalign + apksigner wie baue_release.sh). arm64 baut und prueft das Release-Bauteil android.
+    # Wartet nicht auf den Job godot (baut selbst): die lange Kette android -> emulator beginnt gleich (GU-04 lange Ketten zuerst).
+    name: android (Godot-Programm-APK x86_64, Probe-Kennung)
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -506,54 +548,97 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Android-Workload
-        run: dotnet workload install android
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
       - name: Probe-Schluessel
         uses: actions/cache@v5
         with:
           path: ~/probe-schluessel
           key: godotspiel-schluessel-v1
-      - uses: actions/download-artifact@v8
-        with:
-          name: godot-android
-          path: godot
-      - name: Bauen (x86_64 fuer den Emulator, arm64 fuer Geraete), Godot einbauen
-        env:
-          EINBAU_ALIAS: godotspiel
-          EINBAU_PASSWORT: godotspiel
+      - name: Godot-Programm-APK bauen (export.sh android-x64, Probe-Kennung, Probe-Schluessel)
         run: |
           set -euo pipefail
-          mkdir -p aus
-          aar=$PWD/godot/android/godot-lib.template_release.aar
-          bauen() { # $1 rid
-            rm -rf src/*/obj src/*/bin
-            local s=$(date +%s) ridarg=""
-            [ "$1" = "android-arm64" ] || ridarg="-r $1 -p:GodotRid=$1"
-            dotnet publish src/Lernplattform.Android -c Release -p:Probe=true $ridarg -p:GodotAar=$aar -o bau_$1 > aus/bau_$1.log 2>&1 \
-              || { grep -E "error|Fehler" aus/bau_$1.log | sort -u | head -40; return 1; }
-            echo "Bau $1: $(( $(date +%s) - s )) s, lib-Ordner: $(unzip -l bau_$1/*-Signed.apk | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
-            # Lauf 48081822007: x64-Bau hatte nur lib/arm64-v8a (Emulator: libmonosgen fehlt) -> hier schon pruefen
-            local abi=arm64-v8a; [ "$1" = "android-x64" ] && abi=x86_64
-            unzip -l bau_$1/*-Signed.apk | grep -q "lib/$abi/libmonosgen-2.0.so" || { echo "FEHLER: lib/$abi/libmonosgen-2.0.so fehlt"; return 1; }
-            unzip -p bau_$1/*-Signed.apk 'classes*.dex' | grep -aq "Lio/github/papst2142cmd/lernplattform/spiel/SpielApp;" \
-              && echo "SpielApp in classes.dex: ja" || { echo "FEHLER: SpielApp fehlt in classes.dex"; return 1; }
-          }
-          bauen android-x64
-          bash werkzeuge/godot/einbauen.sh bau_android-x64/*-Signed.apk godot/emulator/Spiel_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore aus/Lernplattform_Godot_x86_64.apk
-          bauen android-arm64
-          bash werkzeuge/godot/einbauen.sh bau_android-arm64/*-Signed.apk godot/android/Spiel.apk arm64-v8a ~/probe-schluessel/probe.keystore aus/Lernplattform_Godot_arm64.apk
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BT/aapt2" dump badging aus/Lernplattform_Godot_arm64.apk | grep -E "package:|sdkVersion|targetSdk" || true
+          mkdir -p aus ~/probe-schluessel
+          if [ ! -f ~/probe-schluessel/probe.keystore ]; then
+            keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          fi
+          cfg=src/Lernplattform.Godot/export_presets.cfg
+          # wie EXPORT_PROGRAMM=1 in export.sh: Kennung, Versionscode/-name aus Directory.Build.props, Symbol in der App-Liste
+          python3 -I werkzeuge/godot/preset_programm.py "$cfg" Directory.Build.props "Android Emulator"
+          # nur hier: Probe-Kennung und Probe-Name (jeder alte Wert genau einmal im Preset, sonst rot)
+          python3 -I - "$cfg" <<'PY'
+          import re, sys
+          p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+          kopf = s.index('name="Android Emulator"'); teil = s.index("[preset.2.options]", kopf); ende = s.index("[preset.3]", teil)
+          o = s[teil:ende]
+          # der Name kommt von preset_programm.py (seit EE 41 "Fachinformatiker Lernplattform"), darum jede package/name-Zeile genau einmal
+          for muster, neu in [(r'^package/unique_name="io\.github\.papst2142cmd\.lernplattform"$', 'package/unique_name="io.github.papst2142cmd.lernplattform.probe"'),
+                              (r'^package/name=.*$', 'package/name="Lernplattform Probe"')]:
+              assert len(re.findall(muster, o, re.M)) == 1, muster
+              o = re.sub(muster, neu, o, flags=re.M)
+          open(p, "w", encoding="utf-8").write(s[:teil] + o + s[ende:])
+          print("PRESET Android Emulator: Probe-Kennung und Probe-Name gesetzt")
+          PY
+          s=$SECONDS
+          bash werkzeuge/godot/export.sh android-x64 ausgabe/godot/emulator
+          echo "Export android-x64 (ein Programm): $((SECONDS - s)) s"
+          git checkout -- "$cfg"
+          test -z "$(git status --short -- "$cfg")" || { echo "FEHLER: export_presets.cfg nach dem Bau veraendert"; exit 1; }
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$bt/zipalign" -p -f 4 ausgabe/godot/emulator/Spiel_x86_64.apk "$RUNNER_TEMP/ausgerichtet.apk"
+          "$bt/apksigner" sign --ks ~/probe-schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel \
+            --out aus/Lernplattform_Programm_x86_64.apk "$RUNNER_TEMP/ausgerichtet.apk"
+          "$bt/apksigner" verify --print-certs aus/Lernplattform_Programm_x86_64.apk | grep -m1 "SHA-256"
+      - name: Godot-Programm-APK pruefen (Inhalt, Kennung, keine Avalonia-Datei)
+        run: |
+          set -euo pipefail
+          a=aus/Lernplattform_Programm_x86_64.apk
+          echo "== $a ($(stat -c %s "$a") Byte)"
+          # Liste erst in eine Datei: grep -q beendet die Leitung frueh, unzip stirbt an SIGPIPE und pipefail meldet das als Fehlen
+          unzip -l "$a" | awk 'NR>3 {print $4}' | grep -v '^$' > "$RUNNER_TEMP/apk_inhalt.txt"
+          grep -E "^lib/" "$RUNNER_TEMP/apk_inhalt.txt" | sort
+          sed -E 's#/[^/]+$#/#' "$RUNNER_TEMP/apk_inhalt.txt" | sort | uniq -c | sort -rn | sed -n 1,40p
+          ! grep -E "^lib/" "$RUNNER_TEMP/apk_inhalt.txt" | grep -v "^lib/x86_64/" || { echo "FEHLER: andere ABI als x86_64"; exit 1; }
+          for t in lib/x86_64/libgodot_android.so lib/x86_64/libe_sqlite3.so lib/x86_64/libminiaudio.so; do
+            grep -qx "$t" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: $t fehlt"; exit 1; }
+          done
+          ! grep -i "avalonia" "$RUNNER_TEMP/apk_inhalt.txt" || { echo "FEHLER: Avalonia-Datei in der APK"; exit 1; }
+          bash werkzeuge/godot/plugin_pruefen.sh "$a"
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$bt/aapt2" dump badging "$a" > "$RUNNER_TEMP/badging.txt"
+          grep -E "^package:|application-label:|launchable-activity|sdkVersion|targetSdk" "$RUNNER_TEMP/badging.txt"
+          grep -q "^package: name='io.github.papst2142cmd.lernplattform.probe'" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: falsche Kennung"; exit 1; }
+          # Meldung GU-122: Godot 4.8 setzt LAUNCHER an ein activity-alias, badging zeigt dafuer kein launchable-activity
+          bash werkzeuge/godot/apk_symbol.sh "$a"
+          # Versionscode wie preset_programm.py (Stufe x 1 000 000 + Haupt x 10 000 + Neben x 100 + Fix aus Directory.Build.props)
+          code=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/godot'); import preset_programm as p; print(p.version('Directory.Build.props', 0)[0])")
+          grep -q "versionCode='$code'" "$RUNNER_TEMP/badging.txt" || { echo "FEHLER: versionCode ungleich $code"; exit 1; }
           echo "PRUEFSUMMEN:"; sha256sum aus/*.apk; stat -c "GROESSE %n %s" aus/*.apk
+          echo "PROGRAMM-APK (Probe) GRUEN"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: lernplattform-godot-apk
+          name: lernplattform-programm-apk
           path: aus/
           if-no-files-found: warn
 
   emulator:
-    name: android (Emulator, App -> Godot -> App)
+    # EE-W35 Punkt 2: Runden der einen Godot-APK im Emulator (werkzeuge/godot/programm_emulator.sh): der Lern-Start oeffnet n Mal die
+    # Stadt im selben Prozess, die Zurueck-Taste fuehrt zurueck; gruen nur mit allen Runden in einem Prozess, sauberem Ende,
+    # Release-Export und geladenem Update-Plugin. Der Weg App -> Godot -> App (emulator.sh) ist mit der alten App-APK weg.
+    name: android (Emulator, Runden der Godot-Programm-APK)
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -561,14 +646,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: lernplattform-godot-apk
+          name: lernplattform-programm-apk
           path: apk
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Drei Runden im Emulator
+      - name: Drei Runden im Emulator (Lern-Start -> Stadt -> Lern-Start, ein Prozess)
         timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -580,7 +665,7 @@ jobs:
           # 2D-Shader des Godot-Teils nie binden ("CanvasShaderGLES3: Program linking failed ... GL_MAX_FRAGMENT_UNIFORM_VECTORS
           # (261)", schon in Lauf 42), Startbild, Menue und Tafel fehlten im Emulator-Bild
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
-          script: bash werkzeuge/godot/emulator.sh apk/Lernplattform_Godot_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
+          script: bash werkzeuge/godot/programm_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -590,6 +675,8 @@ jobs:
 
   # Weisung GP-47 (Phase 1 fertigstellen): Probe der echten Release-Bauteile mit Godot-Teil ueber baue_release.sh, genau wie
   # ci.yml (pakete win-x64 "Release-Dateien bauen", android "Release-APK bauen") und release.yml; vor dem Diff an Chat
+  # Weisung EE-W35 Punkt 2 ("ein Programm"): win-x64, linux-x64 und android mit LERNPLATTFORM_EIN_PROGRAMM=1 (das eine Programm,
+  # wie die Jobs programm_desktop/programm_apk in eine_engine_u1.yml, gleiche Pruefungen); die Jobnamen bleiben (Listen soll)
   release-windows:
     name: release (win-x64 mit Godot-Teil, wie ci.yml)
     # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
@@ -608,15 +695,17 @@ jobs:
       - name: Werkzeuge
         shell: bash
         run: dotnet tool install -g vpk --version 1.2.161
-      - name: Release-Dateien bauen (ohne Hochladen)
+      - name: Release-Dateien bauen (ein Programm, ohne Hochladen)
         shell: bash
         env:
           PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
+          set -euo pipefail
           s=$SECONDS
           bash werkzeuge/release/baue_release.sh win-x64 release
-          echo "Bauteil win-x64: $((SECONDS - s)) s"; ls -la release/release-win-x64/
-          python -I -c "import json,collections;d=json.load(open('release/release-win-x64/lizenzen-win-x64.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
+          echo "Bauteil win-x64 (ein Programm): $((SECONDS - s)) s"; ls -la release/release-win-x64/
+          bash werkzeuge/godot/programm_pruefen.sh win-x64 release
 
   release-android:
     name: release (android mit Godot-Teil, wie ci.yml)
@@ -635,20 +724,23 @@ jobs:
           python-version: "3.12"
       - name: Android-Workload
         run: dotnet workload install android
-      - name: Release-APK bauen (Testschluessel)
+      - name: Release-APK bauen (ein Programm, Testschluessel)
         env:
           PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
           s=$SECONDS
           set +e
           bash werkzeuge/release/baue_release.sh android release; rc=$?
-          echo "Bauteil android: $((SECONDS - s)) s, Rueckgabe $rc"
-          for a in release/release-android/*-android-arm64.apk release/arbeit-android/mit_godot.apk; do
+          echo "Bauteil android (ein Programm): $((SECONDS - s)) s, Rueckgabe $rc"
+          for a in release/release-android/*-android-arm64.apk; do
             [ -f "$a" ] || continue
             echo "== $a"; unzip -l "$a" | awk '{print $4}' | grep -vE "^lib/arm64-v8a/libaot-|^res/|^assets/(texturen|inhalte)" | sed -E 's#/[^/]+$#/#' | sort | uniq -c | sort -rn | head -60
             unzip -l "$a" | awk '{print $4}' | grep -E "^lib/|^assets/[^/]*$|^assets/\.godot/mono" | grep -v libaot- | head -120
           done
-          exit $rc
+          [ "$rc" = 0 ] || exit $rc
+          set -euo pipefail
+          bash werkzeuge/godot/programm_pruefen.sh android release
 
   # Phase 1 Welle 2 (Weisung GP-58): Godot-Teil am Mac. Export auf dem Mac selbst (seit Godot 4.8 je Prozessor des
   # Pakets, Pruefung "nur dieser Prozessor", ad hoc signiert, wie baue_release.sh), danach zwei Runden kopflos und eine Runde mit Fenster
@@ -713,23 +805,30 @@ jobs:
         run: |
           dotnet tool install -g vpk --version 1.2.161
           sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools > /dev/null
-      - name: Release-Dateien bauen (ohne Hochladen)
+      - name: Release-Dateien bauen (ein Programm, ohne Hochladen)
         env:
           PYTHON: python
+          LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: |
+          set -euo pipefail
           s=$SECONDS
           bash werkzeuge/release/baue_release.sh linux-x64 release
-          echo "Bauteil linux-x64: $((SECONDS - s)) s"; ls -la release/release-linux-x64/
-          python -I -c "import json,collections;d=json.load(open('release/release-linux-x64/lizenzen-linux-x64.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
-      - name: Godot-Teil aus dem AppImage (ausfuehrbar, eine Runde kopflos)
+          echo "Bauteil linux-x64 (ein Programm): $((SECONDS - s)) s"; ls -la release/release-linux-x64/
+          bash werkzeuge/godot/programm_pruefen.sh linux-x64 release
+      - name: Godot-Programm aus dem AppImage (Starter und Spiel ausfuehrbar, keine Avalonia-Datei, eine Runde kopflos)
         run: |
           set -euo pipefail
           cd release && ./release-linux-x64/Fachinformatiker-Lernplattform.AppImage --appimage-extract > /dev/null
-          ls -la squashfs-root/usr/bin/spiel/
-          test -x squashfs-root/usr/bin/spiel/Spiel
+          ls -la squashfs-root/usr/bin/
+          # EE-W35 Punkt 2: das Programm ist der Starter (Lernplattform) mit dem Godot-Export daneben (kein Ordner spiel/ mehr)
+          test -x squashfs-root/usr/bin/Lernplattform
+          test -x squashfs-root/usr/bin/Spiel
+          test -d squashfs-root/usr/bin/data_Lernplattform.Godot_linuxbsd_x86_64
+          test ! -e squashfs-root/usr/bin/spiel || { echo "FEHLER: alter Ordner spiel/ im AppImage"; exit 1; }
+          ! find squashfs-root -iname "*avalonia*" | grep . || { echo "FEHLER: Avalonia-Datei im AppImage"; exit 1; }
           a=$PWD/austausch/godot; mkdir -p "$a"
           printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"ci"}' > "$a/uebergabe.json"
-          timeout 240 squashfs-root/usr/bin/spiel/Spiel --headless -- --austausch "$a" --ende-nach 5 > runde.log 2>&1 || true
+          timeout 240 squashfs-root/usr/bin/Spiel --headless -- --austausch "$a" --ende-nach 5 > runde.log 2>&1 || true
           grep -E "Stadt gerechnet|AUSTAUSCH|^BAU " runde.log | cut -c1-300
           grep -q "^BAU release " runde.log && test -f "$a/ende.txt" && cat "$a/rueckgabe.json"
 

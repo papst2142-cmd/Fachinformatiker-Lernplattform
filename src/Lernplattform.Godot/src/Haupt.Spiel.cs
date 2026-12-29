@@ -70,7 +70,6 @@ public partial class Haupt
             SpielBildTakt(dt);
         }
         BilderprobeSchritt();
-        GucklochProbeTakt(); // A 1.67.0 (GU-45f): Entwurfsbilder des Gucklochs, nur mit --guckloch-probe
         using (Zeitbuch.Abschnitt("Logik/Haken/Innenraum"))
         {
             InnenraumTakt(dt);
@@ -96,6 +95,11 @@ public partial class Haupt
     {
         // Luecke L4 Teil 2: im Bearbeiten-Modus „Knöpfe anordnen“ geht keine Eingabe ins Spiel (Escape = Abbrechen)
         if (AnordnenEingabe(e))
+        {
+            return true;
+        }
+        // Patch 2a (SL 631): Knoepfe und Abzuege des Controllers als Aufgaben (derselbe Weg wie die Tasten), nie an Karte oder Welt
+        if (ControllerEreignis(e))
         {
             return true;
         }
@@ -265,6 +269,21 @@ public partial class Haupt
             {
                 SpielKernGeoeffnet(k);
             }
+            if (_imProzess)
+            {
+                // Eine Engine U5 A3 (b): wo die Figur nach dem (Wieder-)Oeffnen der Stadt steht (Probe vergleicht mit "STADT ende")
+                if (StadtImProzess.Platz is { } platz && k.Spiel is { } sp)
+                {
+                    StadtImProzess.Platz = null;
+                    var zurueck = sp.PlatzWiederherstellen(platz);
+                    GD.Print("STADT figur_zurueck " + (zurueck ? "ja" : "nein") + " gemerkt=" + platz.Ort + "/" + platz.Flaeche);
+                    if (zurueck)
+                    {
+                        _ort = new Vector3(sp.FigurX, sp.ImInnenraum ? InnenAnsicht.FigurY : _d!.BodenAn(sp.FigurX, sp.FigurZ), sp.FigurZ);
+                    }
+                }
+                GD.Print("STADT figur_start runde=" + StadtImProzess.Runden + " " + FigurZeile());
+            }
         }
         return _kern?.Spiel is not null;
     }
@@ -349,6 +368,12 @@ public partial class Haupt
     /// <summary>Losgelassen wird immer gezaehlt (auch wenn die Tafel die Taste nimmt), sonst bliebe eine Gehtaste haengen.</summary>
     public override void _Input(InputEvent e)
     {
+        // Patch 2a (GU-45ax): wartet die Tafel „Controller“ auf einen Knopf, nimmt sie ihn vor der Oberflaeche
+        if (ControllerBelegenEingabe(e))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e is InputEventKey { Pressed: false } k && GehAufgabe(k) is { } a)
         {
             _gehTasten.Remove(a);
