@@ -75,6 +75,9 @@ public partial class Wirt : Control
 
     private bool _endet;
 
+    /// <summary>Hat Godot einen Bildschirm, auf dem Bilder gezeichnet werden? Mit <c>--headless</c> heisst der Anzeige-Treiber „headless“.</summary>
+    internal static bool MitBildschirm(string anzeigeTreiber) => anzeigeTreiber != "headless";
+
     /// <summary>
     /// Text des Startbilds. Der Titel steht in Anfuehrungszeichen, damit der Satz auch bei Mehrzahl-Titeln stimmt
     /// („Die Drachen“ wird geladen, nicht „Die Drachen wird geladen“). Ohne Titel: „Das Spiel wird geladen“.
@@ -90,7 +93,13 @@ public partial class Wirt : Control
     /// </summary>
     private async void Startbild()
     {
-        if (!Hat("--start-alt") && !Hat("--nur-pruefen"))
+        // ohne Bildschirm (--headless) zeichnet Godot keine Bilder, FramePostDraw kommt nie: dann direkt laden (ARK-115)
+        var bildschirm = MitBildschirm(DisplayServer.GetName());
+        if (!bildschirm)
+        {
+            Protokoll("Ohne Bildschirm: kein Startbild");
+        }
+        if (bildschirm && !Hat("--start-alt") && !Hat("--nur-pruefen"))
         {
             Zeigen(Ladetext(PaketWert(_paket, "titel")), false);
             // zwei Bilder: nach dem zweiten ist das erste sicher ausgegeben
@@ -104,6 +113,10 @@ public partial class Wirt : Control
         {
             Starten();
             Protokoll("Spiel geladen");
+            if (!bildschirm)
+            {
+                return;
+            }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Protokoll("Erstes Bild des Spiels");
         }
