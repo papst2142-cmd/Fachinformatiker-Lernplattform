@@ -27,7 +27,12 @@ jobs:
           global-json-file: global.json
       - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
         run: bash werkzeuge/godot/holen.sh
-      - run: bash werkzeuge/arkade/arkade.sh windows "$KENNUNG"
+      - name: Unsichtbarer Bildschirm und Vulkan ohne Grafikchip (damit der Bau Godots Grafik-Programme mitbaut, ARK-112a)
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers
+      - name: Testprogramm bauen
+        run: |
+          bash werkzeuge/arkade/arkade.sh windows "$KENNUNG" | tee bau.txt
+          grep -q "Grafik-Programme sind mitgebaut" bau.txt
       - uses: actions/upload-artifact@v7
         with:
           name: testprogramm
@@ -61,6 +66,13 @@ jobs:
           Start-Process "$z\VBCABLE_Setup_x64.exe" '-i -h' -Wait
           Start-Sleep 5
           Get-CimInstance Win32_SoundDevice | Format-List Name, Status
+      - name: Allererster Start bis spielbar (ARK-112, Startbild und Aufbau der Welt)
+        shell: powershell
+        run: |
+          & werkzeuge/arkade/windows_probe/spielprobe.ps1 -Ordner testprogramm -Laeufe 1 -Sekunden 120 -Angaben '--rendering-driver d3d12 --rendering-method mobile'
+          $e = $LASTEXITCODE
+          Select-String -Path testprogramm\spielprobe_1.log -Pattern 'Startbild steht|Spiel geladen|Erstes Bild|START ' | ForEach-Object { $_.Line }
+          exit $e
       - name: Testprogramm starten und schliessen
         shell: powershell
         run: |
