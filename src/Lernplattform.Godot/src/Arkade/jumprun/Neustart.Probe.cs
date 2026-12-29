@@ -48,7 +48,7 @@ public sealed partial class Neustart
     /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
 
-    /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei nach rechts laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
+    /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei hin und her laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
     private bool _schwenkLaufen;
     private float _bildSpaet;
 
@@ -404,7 +404,10 @@ public sealed partial class Neustart
         {
             // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
             var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
-            return e with { X = _schwenkLaufen ? 1 : 0, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
+            // im Laufen alle 1,2 s die Richtung wechseln (bleibt im Bild), nach links gespiegelt zielen
+            var links = _schwenkLaufen && (int)(_lauf.Schritte * Lauf.Dt / 1.2f) % 2 == 1;
+            w = links ? 180 - w : w;
+            return e with { X = !_schwenkLaufen ? 0 : links ? -1 : 1, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
