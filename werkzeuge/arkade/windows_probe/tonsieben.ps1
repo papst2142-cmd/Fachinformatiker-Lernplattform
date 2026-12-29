@@ -71,7 +71,8 @@ $f = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite'); $t = (New-Object IO.Str
 $t -split "\r?\n" | Where-Object { $_ -match 'WASAPI|Ton [A-Za-z]+ [0-9]+' }
 "  nach dem Spiel: $([Sieben]::Lesen())"
 
-& (Join-Path $PSScriptRoot 'tonausfall.ps1') -Ordner $Ordner -Laeufe $Laeufe
+# eigener Prozess: dieselben Windows-Klassen in zwei Add-Type-Bausteinen lassen sich in einem Prozess nicht ineinander umwandeln
+powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'tonausfall.ps1') -Ordner $Ordner -Laeufe $Laeufe
 $z = $LASTEXITCODE
 "=== Format am Ende: $([Sieben]::Lesen())"
 exit $z
