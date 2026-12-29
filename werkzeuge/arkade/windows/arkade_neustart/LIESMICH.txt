@@ -78,8 +78,7 @@ Nur mit Tastatur geht es auch: J schießt, W zielt schräg nach oben, K wechselt
 Am Anfang des ersten Levels steht eine kleine Tafel mit den wichtigsten Tasten. Die ganze Übersicht zeigt die Pause.
 
 Gut zu wissen
-- Beenden: einfach das Fenster schließen. "Zurück zur Halle" führt hier nur zu einem grauen Bild, denn die Halle gibt es noch
-  nicht; von dort geht es mit "Noch einmal spielen" weiter.
+- Beenden: "Zurück zur Halle" (am Anfang, in der Pause und nach einem Level) oder einfach das Fenster schließen.
 - Du startest ohne Waffe. Die Handpistole liegt in Level 1-2, die Schrotflinte in 2-1, das Maschinengewehr in 3-1.
 - In der Pause kannst du die Schwierigkeit ändern (Normal 3 Herzen, Ruhig 5 Herzen) und einstellen, ob Schießen gehalten oder
   einmal angetippt wird.
