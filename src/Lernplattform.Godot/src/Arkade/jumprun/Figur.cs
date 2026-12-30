@@ -362,7 +362,7 @@ internal sealed partial class Figur : Node3D
         var lang = _werte[_nr].Stuetze is not null;
         // beim Rutschen und Stampfen gehoeren die Arme zur Bewegung
         var frei = l.Rutscht || l.Stampft || l.Haftet;
-        _zielt = Mathf.MoveToward(_zielt, frei ? 0 : mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * (frei ? 14 : 6));
+        _zielt = Mathf.MoveToward(_zielt, frei ? 0 : mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * (l.Rutscht ? 10 : frei ? 14 : 6));
         if (l.SeitSchuss < Lauf.Dt)
         {
             _zielt = 1;
@@ -456,7 +456,7 @@ internal sealed partial class Figur : Node3D
             var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
             // auf dem Weg vom Tragen an die Schulter fuehrt der Arm sie seitlich am Kopf vorbei; geradewegs streifte sie den Helm (P12-1154c Frage 4)
-            _griff.Position += ebene * new Vector3(-AmKopfVorbei * 4 * _zielt * (1 - _zielt), 0, 0);
+            _griff.Position += ebene * (lang ? AmArmVorbei : new(-AmKopfVorbei, 0, 0)) * (4 * _zielt * (1 - _zielt));
             // weiter, als der rechte Arm reicht, geht sie dabei nicht weg: sonst laege die Hand neben dem Griff
             Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
             var streck = (_griff.Transform * _handAmGriff.Origin) - Hier("upperarm_r");
@@ -662,13 +662,25 @@ internal sealed partial class Figur : Node3D
         ("upperarm_l", "lowerarm_l", new(0.68f, 0, -0.73f)), ("lowerarm_l", "hand_l", new(0.35f, 0.25f, -0.9f)),
     ];
 
+    /// <summary>
+    /// Mit einer langen Waffe zeigt der rechte Ellenbogen beim Rutschen nach außen: ihr Schaft reicht 30 cm hinter die Hand und lag sonst die ganze Zeit im Unterarm
+    /// und im Oberarm (53 und 58 mm). So liegt er zwischen Arm und Koerper.
+    /// </summary>
+    private static readonly Dictionary<string, Vector3> RutschhaltungLang = new() { ["upperarm_r"] = new(-0.9f, -0.4f, 0.3f), ["lowerarm_r"] = new(0.75f, -0.15f, 0.65f) };
+
     private const float RutschHuefte = 0.36f;
 
     /// <summary>So weit (Meter) geht die Waffe auf halbem Weg zwischen Tragen und Zielen nach außen.</summary>
-    private const float AmKopfVorbei = 0.08f;
+    private const float AmKopfVorbei = 0.05f;
+
+    /// <summary>
+    /// Bei den langen Waffen geht sie stattdessen vor die Brust und nach vorn: ihr Schaft liegt sonst auf dem ganzen Weg im rechten Arm (bis 58 mm, Maschinengewehr
+    /// und Schrotflinte beim Rutschen und Stampfen, ARK-148).
+    /// </summary>
+    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.12f);
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
-    private const float EllenbogenVorbei = 0.6f;
+    private const float EllenbogenVorbei = 1.8f;
 
     private void Rutschen(float wieviel)
     {
@@ -684,7 +696,7 @@ internal sealed partial class Figur : Node3D
         var tief = _skelettHier.AffineInverse() * new Vector3(mitte.X, Mathf.Lerp(mitte.Y, RutschHuefte, wieviel), mitte.Z);
         _skelett.SetBonePosePosition(_huefte, _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_huefte)).AffineInverse() * tief);
         Drehen(_huefte, hier.Inverse() * new Quaternion(Vector3.Right, Mathf.DegToRad(40)) * hier);
-        foreach (var (knochen, ende, richtung) in Rutschhaltung)
+        foreach (var (knochen, ende, richtung) in Rutschhaltung.Select(r => Lang && RutschhaltungLang.TryGetValue(r.Item1, out var lang) ? (r.Item1, r.Item2, lang) : r))
         {
             var (k, e) = (_skelett.FindBone(knochen), _skelett.FindBone(ende));
             var ist = (_skelett.GetBoneGlobalPose(e).Origin - _skelett.GetBoneGlobalPose(k).Origin).Normalized();
