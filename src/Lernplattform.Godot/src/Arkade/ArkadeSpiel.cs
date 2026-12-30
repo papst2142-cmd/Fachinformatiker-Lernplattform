@@ -17,11 +17,27 @@ public abstract partial class ArkadeSpiel : Node
     [Signal]
     public delegate void ErfolgErreichtEventHandler(string kennung);
 
+    /// <summary>Das Spiel hat sein erstes fertiges Bild (<see cref="ErstesBildFertig"/>); kommt genau einmal.</summary>
+    [Signal]
+    public delegate void BildFertigEventHandler();
+
     private readonly HashSet<string> _erfolge = new(StringComparer.Ordinal);
     private bool _zuEnde;
     private ArkadeTon _ton = null!;
 
     protected ArkadeKontext Kontext { get; private set; } = null!;
+
+    /// <summary>
+    /// Weisung ARK-122a: hat das Spiel sein erstes fertiges Bild? Bis dahin laesst die App (im Testprogramm der Wirt) das Ladebild stehen. Ohne
+    /// <see cref="MeldetErstesBild"/> gilt das sofort nach <see cref="Beginnen"/>, wie bisher.
+    /// </summary>
+    public bool ErstesBildDa { get; private set; }
+
+    /// <summary>
+    /// Ein Spiel, das sein erstes Bild erst nach einigen Bildern fertig hat (z. B. Figuren und Halle nacheinander), gibt hier <c>true</c> zurueck und
+    /// ruft <see cref="ErstesBildFertig"/>, sobald es steht. Vorgabe <c>false</c>: fertig sofort nach <see cref="Beginnen"/>.
+    /// </summary>
+    protected virtual bool MeldetErstesBild => false;
 
     /// <summary>Womit gerade gespielt wird (ab <see cref="Beginnen"/>).</summary>
     protected ArkadeGeraet Geraet { get; private set; } = null!;
@@ -37,6 +53,20 @@ public abstract partial class ArkadeSpiel : Node
         AddChild(Geraet);
         AddChild(_ton = new ArkadeTon());
         Beginnen();
+        if (!MeldetErstesBild)
+        {
+            ErstesBildFertig();
+        }
+    }
+
+    /// <summary>Das erste Bild des Spiels ist fertig: das Ladebild darf weg (nur einmal wirksam).</summary>
+    protected void ErstesBildFertig()
+    {
+        if (!ErstesBildDa)
+        {
+            ErstesBildDa = true;
+            EmitSignal(SignalName.BildFertig);
+        }
     }
 
     /// <summary>Rufen, wenn das Spiel nach seiner Starttafel wirklich anfaengt: die Lautstaerke kommt dann noch einmal sanft hoch.</summary>

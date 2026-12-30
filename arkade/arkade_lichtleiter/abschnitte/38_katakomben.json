@@ -1,0 +1,299 @@
+{
+ "nummer": 37,
+ "name": "Katakomben",
+ "licht": "nacht",
+ "wissen": "wissen_37",
+ "erfolg": "arkade_lichtleiter_37",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 18.0,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 27,
+   "art": "bruch"
+  },
+  {
+   "meter": 36,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 5.5,
+   "fern": true
+  },
+  {
+   "meter": 50,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 4.6
+  },
+  {
+   "meter": 57,
+   "art": "bruch"
+  },
+  {
+   "meter": 65,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 73,
+   "art": "bruch"
+  },
+  {
+   "meter": 82,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 90,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 3.0
+  },
+  {
+   "meter": 97,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 103,
+   "art": "bruch"
+  },
+  {
+   "meter": 110,
+   "art": "gesicht",
+   "sorte": "rechts",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 120,
+   "art": "bruch"
+  },
+  {
+   "meter": 128,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 136,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 144,
+   "art": "krabbe"
+  },
+  {
+   "meter": 150,
+   "art": "bruch"
+  },
+  {
+   "meter": 158,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 166,
+   "art": "bruch"
+  },
+  {
+   "meter": 174,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 182,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 4.8
+  },
+  {
+   "meter": 190,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 196,
+   "art": "bruch"
+  },
+  {
+   "meter": 203,
+   "art": "gesicht",
+   "sorte": "rechts",
+   "hoehe": 3.0
+  },
+  {
+   "meter": 212,
+   "art": "bruch"
+  },
+  {
+   "meter": 220,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 228,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 3.2
+  },
+  {
+   "meter": 236,
+   "art": "krabbe"
+  },
+  {
+   "meter": 242,
+   "art": "bruch"
+  },
+  {
+   "meter": 250,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 259,
+   "art": "bruch"
+  },
+  {
+   "meter": 266,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 274,
+   "art": "gesicht",
+   "sorte": "links",
+   "hoehe": 4.0
+  },
+  {
+   "meter": 281,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 289,
+   "art": "bruch"
+  },
+  {
+   "meter": 297,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  }
+ ],
+ "kulisse": {
+  "ferne": "stadt",
+  "zufall": 337,
+  "wasser": "#0e1f30",
+  "sand": "#6f664f",
+  "dichte": {
+   "st_saeule": 10,
+   "st_stumpf": 12,
+   "st_trommel": 14,
+   "st_haus": 9,
+   "st_pflaster": 20,
+   "st_amphore": 26,
+   "st_koralle": 10,
+   "fels": 20
+  },
+  "landschaft": "stadt",
+  "ziel": "verteiler",
+  "stuecke": [
+   {
+    "modell": "st_statue",
+    "meter": 20,
+    "tiefe": -5.5,
+    "drehung": -12.3,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 54.8,
+    "tiefe": -5.2,
+    "drehung": 10.0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 88.9,
+    "tiefe": -5.6,
+    "drehung": -3.9,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 123.1,
+    "tiefe": -6.3,
+    "drehung": 5.5,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 157.8,
+    "tiefe": -6.1,
+    "drehung": -3.6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 193.4,
+    "tiefe": -5.8,
+    "drehung": 13.8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 230.6,
+    "tiefe": -5.2,
+    "drehung": -12.3,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 261.7,
+    "tiefe": -6.1,
+    "drehung": -4.2,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_statue",
+    "meter": 297.1,
+    "tiefe": -5.3,
+    "drehung": 1.9,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ]
+ }
+}

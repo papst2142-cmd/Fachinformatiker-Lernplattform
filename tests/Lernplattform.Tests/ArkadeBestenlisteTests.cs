@@ -96,6 +96,32 @@ public sealed class ArkadeBestenlisteTests
         Assert.Same(l, l.MitB(100, ArkadeWertung.Zeit));
     }
 
+    /// <summary>ARK-87: eigene Faktoren eines Spiels; die gemeinsamen bleiben. Eine herausgefallene Bestzeit kommt zurueck, wenn sie jetzt hineingehoert, aber nur einmal.</summary>
+    [Fact]
+    public void EigeneFaktoren_UndHerausgefalleneBestzeitKommtZurueck()
+    {
+        var (alt, e) = ArkadeBestenliste.Neu(29.4, ArkadeWertung.Zeit).Eintragen(156.4, "2026-12-26");
+        Assert.Equal(0, e.Platz);
+        Assert.DoesNotContain(alt.Eintraege, x => x.Eigen);
+        var neu = alt.MitB(156.999, ArkadeWertung.Zeit, (1, 2));
+        Assert.Equal((true, 156.4, 10), (neu.Eintraege[0].Eigen, neu.Eintraege[0].Wert, neu.Eintraege.Count));
+        Assert.Equal(156.999, neu.Eintraege[1].Wert, 6);
+        var nochmal = neu.MitB(156.999, ArkadeWertung.Zeit, (1, 2));
+        Assert.Equal(neu.Eintraege, nochmal.Eintraege);
+        Assert.Equal(125, ArkadeBestenliste.Neu(100, ArkadeWertung.Zeit).Eintraege[0].Wert, 6);
+        // Gegenprobe: gehoert sie weiter nicht hinein, bleibt sie draußen
+        Assert.DoesNotContain(alt.MitB(30, ArkadeWertung.Zeit).Eintraege, x => x.Eigen);
+    }
+
+    [Fact]
+    public void Spielzeit_WaechstUndBleibtInDerDatei_AltBeginntBeiNull()
+    {
+        var s = new ArkadeBestenstand().Gespielt(100.5).Gespielt(-3).Gespielt(20);
+        Assert.Equal(120.5, ArkadeBestenstand.Lesen(s.Schreiben()).Spielzeit);
+        Assert.Equal(0, ArkadeBestenstand.Lesen("{\"format\":1,\"listen\":{}}").Spielzeit);
+        Assert.Equal(("2 Min. 0 Sek.", "1 Std. 0 Min.", "11 Std. 9 Min."), (ArkadeBestenstand.Dauer(120.5), ArkadeBestenstand.Dauer(3600), ArkadeBestenstand.Dauer(40199)));
+    }
+
     [Fact]
     public void Text_ZeitUndPunkte()
     {

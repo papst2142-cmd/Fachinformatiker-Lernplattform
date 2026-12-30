@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://arkade/arkade_aeterna_a/grafik/wasser_normal.png"
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+compress/normal_map=2
+mipmaps/generate=true
+detect_3d/compress_to=0

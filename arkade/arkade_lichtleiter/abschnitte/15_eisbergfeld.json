@@ -33,6 +33,12 @@
    "hoehe": 6.6
   },
   {
+   "meter": 56.0,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
+  },
+  {
    "meter": 68.9,
    "art": "bruch"
   },
@@ -40,6 +46,12 @@
    "meter": 70,
    "art": "faellt",
    "sorte": "zapfen"
+  },
+  {
+   "meter": 73.7,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 85,
@@ -58,9 +70,20 @@
    "art": "bruch"
   },
   {
+   "meter": 120.0,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 125,
    "art": "kiste",
    "hoehe": 6.6
+  },
+  {
+   "meter": 131.9,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 137.0,
@@ -76,12 +99,28 @@
    "art": "bruch"
   },
   {
+   "meter": 163.0,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 170,
    "art": "kiel"
   },
   {
+   "meter": 175.2,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 181.0,
    "art": "bruch"
+  },
+  {
+   "meter": 192.5,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 196,
@@ -114,6 +153,12 @@
    "art": "bruch"
   },
   {
+   "meter": 252.3,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
+  },
+  {
    "meter": 262,
    "art": "kiste",
    "hoehe": 6.6
@@ -133,13 +178,13 @@
   }
  ],
  "kulisse": {
+  "ferne": "eis",
   "zufall": 214,
   "wasser": "#2f86a8",
   "sand": "#c8d4dc",
   "dichte": {
    "eisfels": 34,
    "fels": 20,
-   "eisberg_fern": 7,
    "gras": 6
   },
   "landschaft": "nordmeer",

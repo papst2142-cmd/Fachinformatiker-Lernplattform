@@ -22,6 +22,9 @@ internal sealed partial class Station
     private Color _ton = Colors.White;
     private float _lampe = Netzsammler.OhneLampe;
 
+    /// <summary>Fußboden des Ortes: darueber wird die Rueckwand nach unten hin dunkler.</summary>
+    private float _grund;
+
     /// <summary>So klar ist die Luft hier: 1 = klar, darunter versinkt alles weiter hinten im Nebel (Alpha der Eckenfarbe, Shader <c>station</c>).</summary>
     private float _klar = 1;
     private readonly bool _bewuchs;
@@ -59,11 +62,33 @@ internal sealed partial class Station
         "zimmer_falk" or "zimmer_tarek" or "zimmer_mira" or "zimmer_n" => (new("c9c2b6"), 6.4f),
         "kapseln" => (new("a3aec4"), 10),
         "leitstand" => (new("9c9ccf"), 5.6f),
+        "aufzugschacht" => (new("b9a46a"), 5),
+        "kabelschacht" => (new("7fa39a"), 4.5f),
+        "sortieranlage" => (new("c9a06a"), 5.4f),
+        "wurzelgrund" => (new("a8865e"), 2.7f),
+        "bewaesserung" => (new("6fa2c0"), 7),
+        "samenspeicher" => (new("c8d8e8"), 6),
+        "leitwarte" => (new("3a4258"), 0),
+        "rechenkern" => (new("8c98b0"), 4),
+        "a_arm" => (new("a8b0c4"), 0),
+        "a_solar" => (new("9fb4d8"), 0),
+        "a_antenne" => (new("b4b8c4"), 0),
+        "a_kapsel" => (new("b9c4d6"), 0),
+        "a_bahn" => (new("b0a890"), 0),
+        "a_meteor" => (new("a09aa8"), 0),
+        "a_schleuse" or "a_spazier" => (new("bac6da"), 0),
+        "k_bits" => (new("56689a"), 0),
+        "k_kopie" => (new("7a62a4"), 0),
+        "k_strom" => (new("4a7a9c"), 0),
+        "k_mauer" => (new("9a6250"), 0),
+        "k_kopf" => (new("8a9ab8"), 0),
+        "k_schleife" => (new("a89a80"), 0),
+        "k_start" => (new("d2b795"), 3.6f),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
     /// <summary>So weit steht die Kamera weg: in großen Raeumen weiter, damit man sie sieht.</summary>
-    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" or "kapseln" => 30.5f, _ => 27 };
+    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" or "kapseln" => 30.5f, var art when Aussen(art) => 30.5f, _ => 27 };
 
     private Ort OrtBei(float x) => _orte.FirstOrDefault(o => x < o.Bis) ?? _orte[^1];
 
@@ -72,7 +97,8 @@ internal sealed partial class Station
     {
         var o = OrtBei(x);
         (_ton, var lampen) = Stimmung(o.Art);
-        _lampe = lampen > 0 ? o.Boden + lampen : Netzsammler.OhneLampe;
+        _lampe = lampen > 0 ? o.Boden + lampen : Aussen(o.Art) || o.Art == "kran" ? Netzsammler.ImFreien : Netzsammler.OhneLampe;
+        _grund = o.Boden;
         _klar = o.Art switch { "nebel" => 0.12f, "tank" or "kuppel" => 0.72f, "glashaus" => 0.8f, _ => 1 };
         return o;
     }
@@ -96,25 +122,28 @@ internal sealed partial class Station
         {
             var o = Unter(x);
             Teil("Platform_Squares", x, b.Y, 0, breite: breit / 4);
-            for (var y = 1; y <= 4; y++)
-            {
-                // nach unten hin dunkler: der Schnitt durch den Boden tritt zurueck
-                Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breit / 4, ton: _ton.Darkened(0.18f * y));
-            }
             if (o.Art != "kran")
             {
                 Teil("Platform_DarkPlates", x, b.Y - 0.03f, -4, breite: breit / 4);
             }
         }
-        Unter((b.Von + b.Bis) / 2);
+        // jede Stirnseite im Licht des Ortes, in dem sie steht
+        Unter(b.Von + 0.1f);
         Quader(new(b.Von, b.Y - 8, -2), new(b.Von + 0.02f, b.Y - 0.01f, 2), new("232c42"));
+        Unter(b.Bis - 0.1f);
         Quader(new(b.Bis - 0.02f, b.Y - 8, -2), new(b.Bis, b.Y - 0.01f, 2), new("232c42"));
+        Schnitt(b);
         Leiste(new(b.Von, b.Y - 0.13f, 1.98f), new(b.Bis, b.Y - 0.01f, 2.06f));
     }
 
     /// <summary>Rahmen zwischen zwei Orten: Pfosten und Sturz hinter dem Weg, damit man durch eine Tuer in den naechsten Raum kommt.</summary>
     private void Durchgang(Ort links, Ort rechts)
     {
+        if (Aussen(links.Art) && Aussen(rechts.Art))
+        {
+            // draussen gibt es keine Tueren
+            return;
+        }
         var x = rechts.Von;
         Unter(x + 0.1f);
         var unten = Math.Min(links.Boden, rechts.Boden) - 1;
@@ -218,6 +247,15 @@ internal sealed partial class Station
             case "leitstand":
                 Leitstand(o, von, bis);
                 break;
+            case "aufzugschacht" or "kabelschacht" or "sortieranlage" or "wurzelgrund" or "bewaesserung" or "samenspeicher" or "leitwarte" or "rechenkern":
+                NeuerOrt(o, von, bis);
+                break;
+            case ['a', '_', ..]:
+                AussenOrt(o, von, bis);
+                break;
+            case ['k', '_', ..]:
+                GedankenOrt(o, von, bis);
+                break;
         }
         if (o.Decke > 0)
         {
@@ -247,7 +285,8 @@ internal sealed partial class Station
             {
                 Flaeche(x, y + (i * 2), 1.9f, breit, 2, _ton.Darkened(0.3f + (0.15f * i)));
             }
-            Quader(new(x - 0.25f, y - 0.35f, -5), new(x + 0.25f, y, 1.7f), Stahl.Darkened(0.2f));
+            // hinter der Spielebene: beim Springen kaeme der Kopf sonst in den Traeger
+            Quader(new(x - 0.25f, y - 0.35f, -5), new(x + 0.25f, y, -0.9f), Stahl.Darkened(0.2f));
         }
         Quader(new(von, y, -6.5f), new(bis, y + 0.05f, 1.9f), Stahl.Darkened(0.5f));
         Quader(new(von, y, 1.88f), new(bis, y + 0.22f, 2), Stahl);
@@ -478,7 +517,7 @@ internal sealed partial class Station
                 Quader(new(x - 1.2f + (i * 0.44f), o.Boden + 2.75f - lang, -5.85f), new(x - 1.08f + (i * 0.44f), o.Boden + 2.75f, -5.78f), i % 2 == 0 ? Hell : Gelb);
             }
             // auf der Bank: Teile von Robotern
-            Form(new SphereMesh { Radius = 0.32f, Height = 0.64f, RadialSegments = 12, Rings = 6 }, new(Basis.Identity, new(x - 0.8f + Wuerfel(x), o.Boden + 1.4f, -4.5f)), nr % 2 == 0 ? Hell : Stahl);
+            Form(new SphereMesh { Radius = 0.32f, Height = 0.64f, RadialSegments = 24, Rings = 6 }, new(Basis.Identity, new(x - 0.8f + Wuerfel(x), o.Boden + 1.4f, -4.5f)), nr % 2 == 0 ? Hell : Stahl);
             Quader(new(x + 0.6f, o.Boden + 1.1f, -4.8f), new(x + 1.3f, o.Boden + 1.45f, -4.2f), Bunt[nr % Bunt.Length]);
         }
     }
@@ -600,8 +639,8 @@ internal sealed partial class Station
     private void Zahnrad(Vector3 ort, float radius, Color farbe)
     {
         var flach = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
-        Form(new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = 0.3f, RadialSegments = 20, Rings = 1 }, new(flach, ort), farbe);
-        Form(new CylinderMesh { TopRadius = radius * 0.35f, BottomRadius = radius * 0.35f, Height = 0.45f, RadialSegments = 12, Rings = 1 }, new(flach, ort), Dunkel);
+        Form(new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = 0.3f, RadialSegments = 36, Rings = 1 }, new(flach, ort), farbe);
+        Form(new CylinderMesh { TopRadius = radius * 0.35f, BottomRadius = radius * 0.35f, Height = 0.45f, RadialSegments = 24, Rings = 1 }, new(flach, ort), Dunkel);
         for (var i = 0; i < 10; i++)
         {
             var w = i * Mathf.Tau / 10;
@@ -615,26 +654,22 @@ internal sealed partial class Station
         for (var x = von; x < bis - 0.001f;)
         {
             var ende = Math.Min(bis, (MathF.Floor((x + 0.001f) / Stueck) + 1) * Stueck);
-            Form(new CylinderMesh { TopRadius = dick, BottomRadius = dick, Height = ende - x, RadialSegments = 10, Rings = 1, CapTop = false, CapBottom = false }, new(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), new((x + ende) / 2, y, z)), farbe);
+            Form(new CylinderMesh { TopRadius = dick, BottomRadius = dick, Height = ende - x, RadialSegments = 24, Rings = 1, CapTop = false, CapBottom = false }, new(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), new((x + ende) / 2, y, z)), farbe);
             x = ende;
         }
         foreach (var (x, _, _) in Felder(von, bis, 4))
         {
-            Form(new CylinderMesh { TopRadius = dick * 1.25f, BottomRadius = dick * 1.25f, Height = 0.2f, RadialSegments = 10, Rings = 1 }, new(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), new(x, y, z)), Dunkel);
+            Form(new CylinderMesh { TopRadius = dick * 1.25f, BottomRadius = dick * 1.25f, Height = 0.2f, RadialSegments = 24, Rings = 1 }, new(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), new(x, y, z)), Dunkel);
         }
     }
 
     /// <summary>Senkrechte Roehre, Mitte bei <paramref name="ort"/>.</summary>
     private void Roehre(Vector3 ort, float dick, float hoch, bool deckel, Color farbe) =>
-        Form(new CylinderMesh { TopRadius = dick, BottomRadius = dick, Height = hoch, RadialSegments = 12, Rings = 1, CapTop = deckel, CapBottom = deckel }, new(Basis.Identity, ort), farbe);
-
-    /// <summary>Platte des Baukastens als Flaeche nach vorn; Mitte x, Unterkante y, Vorderseite bei z.</summary>
-    private void Flaeche(float x, float y, float z, float breit, float hoch, Color ton) =>
-        Teil("ShortWall_DarkMetal2_Straight", x, y, z + 2, 90, breit / 4, hoch / 2, ton.Lightened(0.25f));
+        Form(new CylinderMesh { TopRadius = dick, BottomRadius = dick, Height = hoch, RadialSegments = 24, Rings = 1, CapTop = deckel, CapBottom = deckel }, new(Basis.Identity, ort), farbe);
 
     /// <summary>Gedrehter Kasten: um x (nach vorn geneigt) und um z (in der Bildebene).</summary>
     private void Schraeg(Vector3 ort, Vector3 groesse, float gradX, float gradZ, Color farbe) =>
-        Form(new BoxMesh { Size = groesse }, new(Basis.FromEuler(new(Mathf.DegToRad(gradX), 0, Mathf.DegToRad(gradZ))), ort), farbe);
+        Koerper(groesse, new(Basis.FromEuler(new(Mathf.DegToRad(gradX), 0, Mathf.DegToRad(gradZ))), ort), farbe);
 
-    private void Form(PrimitiveMesh netz, Transform3D lage, Color farbe, int schicht = -1) => Stelle(lage.Origin.X).Dazu(netz.GetMeshArrays(), lage, schicht, farbe with { A = _klar }, _lampe);
+    private void Form(PrimitiveMesh netz, Transform3D lage, Color farbe, int schicht = -1) => Stelle(lage.Origin.X).Dazu(netz.GetMeshArrays(), lage, schicht, farbe with { A = _klar }, _lampe, _grund);
 }

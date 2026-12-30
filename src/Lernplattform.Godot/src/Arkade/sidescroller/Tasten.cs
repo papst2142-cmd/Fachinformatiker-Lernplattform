@@ -23,7 +23,17 @@ public static class Tasten
         _ => throw new ArgumentException("Schild: unbekannte Aufgabe " + name),
     };
 
-    /// <param name="ziel">Punkt unter dem Mauszeiger, wenn gerade mit der Maus gezielt wird.</param>
+    /// <summary>
+    /// Controller: rechts zielen und links steuern lassen fuer A und X keinen Daumen frei, darum liegt das Echolot auch auf dem rechten und der Greifarm
+    /// auch auf dem linken Abzug (ARK-86). Nach <see cref="ArkadeEingabe.Einrichten"/>.
+    /// </summary>
+    public static void Abzuege()
+    {
+        ArkadeEingabe.KnopfZusaetzlich(Echolot, "RT");
+        ArkadeEingabe.KnopfZusaetzlich(Greifarm, "LT");
+    }
+
+    /// <param name="ziel">Punkt, auf den Maus oder Zielstick zeigen, sonst null.</param>
     public static Eingabe Lesen((float X, float Y)? ziel)
     {
         var v = ArkadeEingabe.Richtung();

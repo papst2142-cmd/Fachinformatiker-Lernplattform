@@ -24,7 +24,7 @@ internal sealed partial class Klang : Node
         _laut = laut;
         foreach (var name in (string[])[Wind, Strahl])
         {
-            if (laut > 0 && ResourceLoader.Exists($"{ordner}/{name}.ogg") && GD.Load<AudioStream>($"{ordner}/{name}.ogg") is AudioStreamOggVorbis s)
+            if (laut > 0 && ResourceLoader.Exists($"{ordner}/{name}.ogg") && Vorrat.Laden<AudioStream>($"{ordner}/{name}.ogg") is AudioStreamOggVorbis s)
             {
                 s.Loop = true;
                 var p = new AudioStreamPlayer { Stream = s };
@@ -37,7 +37,7 @@ internal sealed partial class Klang : Node
             var pfad = $"{ordner}/{was}.ogg";
             if (laut > 0 && ResourceLoader.Exists(pfad))
             {
-                var p = new AudioStreamPlayer { Stream = GD.Load<AudioStream>(pfad), VolumeDb = Mathf.LinearToDb(laut), MaxPolyphony = 4 };
+                var p = new AudioStreamPlayer { Stream = Vorrat.Laden<AudioStream>(pfad), VolumeDb = Mathf.LinearToDb(laut), MaxPolyphony = 4 };
                 AddChild(p);
                 _toene[was] = p;
             }
@@ -47,6 +47,22 @@ internal sealed partial class Klang : Node
         {
             _musik = new AudioStreamPlayer { VolumeDb = Mathf.LinearToDb(musik * 0.5f) };
             AddChild(_musik);
+        }
+    }
+
+    public override void _EnterTree() => GetTree().ProcessFrame += Schliessen;
+
+    public override void _ExitTree() => GetTree().ProcessFrame -= Schliessen;
+
+    /// <summary>
+    /// Beim Schliessen nimmt <c>ArkadeEnde</c> jedem Spieler seinen Ton weg und wartet, bis er frei ist: dann haelt ihn auch der <see cref="Vorrat"/> nicht
+    /// mehr. Haengt am Bild und nicht an <c>_Process</c>, damit es auch in der Pause gilt.
+    /// </summary>
+    private void Schliessen()
+    {
+        if (_toene.Values.FirstOrDefault() is { Stream: null } || _stueck.Length > 0 && _musik is { Stream: null })
+        {
+            Vorrat.ToeneHergeben();
         }
     }
 
@@ -64,7 +80,7 @@ internal sealed partial class Klang : Node
         }
         _stueck = welt;
         _musik.Stop();
-        if (welt.Length > 0 && ResourceLoader.Exists(pfad) && GD.Load<AudioStream>(pfad) is AudioStreamOggVorbis m)
+        if (welt.Length > 0 && ResourceLoader.Exists(pfad) && Vorrat.Laden<AudioStream>(pfad) is AudioStreamOggVorbis m)
         {
             m.Loop = true;
             _musik.Stream = m;

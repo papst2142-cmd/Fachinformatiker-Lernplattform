@@ -29,6 +29,7 @@
     { "meter": 160, "art": "krabbe" },
     { "meter": 165, "art": "bruch" },
     { "meter": 165, "art": "netz", "hoehe": 3.3 },
+    { "meter": 169.0, "art": "tier", "sorte": "kugelfisch", "hoehe": 3.6 },
     { "meter": 175, "art": "qualle", "hoehe": 5.0 },
     { "meter": 182, "art": "bruch" },
     { "meter": 189, "art": "netz", "hoehe": 5.6 },
@@ -54,8 +55,9 @@
     { "meter": 298, "art": "bruch" }
   ],
   "kulisse": {
+    "ferne": "riff",
     "zufall": 4, "wasser": "#2a6d9c", "sand": "#c9c596",
-    "dichte": {"fels": 44, "saeule": 20, "tang": 75, "gras": 46, "fass": 2},
+    "dichte": {"fels": 44, "tang": 95, "gras": 46, "fass": 2},
     "stuecke": [
       { "modell": "fass", "meter": 4.4, "tiefe": -8.4, "drehung": 120, "farbe": "#7c4a2a" },
       { "modell": "fass", "meter": 16.9, "tiefe": -8.6, "drehung": 120, "farbe": "#b05c30" },

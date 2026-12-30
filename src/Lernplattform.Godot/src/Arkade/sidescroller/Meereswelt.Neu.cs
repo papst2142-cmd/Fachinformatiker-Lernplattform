@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
@@ -16,29 +17,68 @@ public sealed partial class Meereswelt
     /// <summary>So weit zieht sich die geschlagene Krake nach hinten zurueck: ihr Koerper (halb 2,2 tief) bleibt dann ganz hinter Stationsrohr und Boot.</summary>
     private const float KrakeZurueck = 4.2f;
 
+    /// <summary>Mittellinie der Schiffe ueber der Fahrrinne: hinter dem Boot, so dass weder Rumpf (halbe Breite 1,3) noch Schraube (1,5) es schneiden.</summary>
+    private const float SchiffZ = -2.6f;
+
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
-        ("zapfen", 10), ("kruste", 8), ("frost", 110), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
-        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 70), ("saugnapf", 60),
+        ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("schiffsschraube", 2), ("baggerkopf", 2),
+        ("eisberg", 1), ("riss", 5), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
+        // die 15 Tiere (ARK-62): so viele, wie davon gleichzeitig im Bild sein koennen (zwei Reihen Barrakudas, zwei Ketten Staatsquallen, zwei Zuege Krabben)
+        ("g_muraene", 3), ("g_muraenenfels", 3), ("g_kugelfisch", 3), ("g_barrakuda", 2 * Regeln.Barrakudas), ("g_robbe", 2), ("g_hai", 2), ("g_maehne", 3), ("g_maehne_faeden", 3),
+        ("g_glutaal", 3), ("g_eisenschnecke", 4), ("g_spuckfisch", 3), ("g_glutblase", 9), ("g_viperfisch", 3), ("g_schleimaal", 3), ("g_schleim", 12), ("g_staatsglied", 2 * Regeln.StaatsGlieder),
+        ("g_muell", 4), ("g_kormoran", 2), ("g_blase", 24), ("g_wollkrabbe", 2 * Regeln.Wollkrabben),
+        // versunkene Stadt (31 bis 40): was sich bewegt oder gegriffen wird, der Waechter, drei Tiere
+        ("st_faellt", 10), ("st_torplatte", 3), ("st_kugel", 4), ("st_spiegel", 3), ("st_gesicht", 4), ("st_waechter", 3), ("st_platte", 24), ("st_truemmer", 6),
+        ("w_koerper", 1), ("w_glied", 4), ("w_faust", 2), ("w_hand", 2), ("w_siegel", 4), ("w_kern", 1), ("g_krebshaus", 4), ("g_krebs", 4), ("g_feuerfisch", 4), ("g_rochen", 4),
     ];
 
     /// <summary>Kulisse der neuen Landschaften: bei Nacht so dunkel wie Fels und Klippen.</summary>
     private static readonly (string Name, int Zahl)[] NeueKulisse =
     [
-        ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
-        ("rumpf", 2), ("furche", 40), ("schatten", 4),
+        ("eisfels", 70), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
+        ("rumpf", 2), ("furche", 40),
+        ("st_saeule", 50), ("st_stumpf", 30), ("st_trommel", 36), ("st_tempel", 6), ("st_aquaedukt", 40), ("st_haus", 20), ("st_amphore", 40), ("st_statue", 10), ("st_koralle", 90), ("st_treppe", 6),
+        ("st_pflaster", 60), ("st_tor", 3),
     ];
+
+    /// <summary>Stuecke, die dasselbe Netz wie ein Bauwerk der Kulisse zeigen, aber als Spielfigur (bei Nacht nie ganz dunkel).</summary>
+    private static string NetzVon(string name) => name switch { "st_faellt" => "st_saeule", "st_truemmer" => "st_trommel", _ => name };
+
+    /// <summary>Bei Tag haben beide denselben Stoff: dann kommen die Stuecke in die Schar der Kulisse, das spart je einen Zeichenaufruf.</summary>
+    private Schar SpielSchar(string name) => _scharen[_abschnitt.Nacht ? name : NetzVon(name)];
 
     private readonly HashSet<string> _neueNamen = [];
     private string _neuerAnbau = "";
-    private MeshInstance3D _rumpf = null!;
+    private Einzeln _rumpf = null!;
     private Mesh? _rumpfLeuchtet, _armLeuchtet, _rumpfNormal, _armNormal;
     /// <summary>So viel laenger haengt der Arm mit dem Ausbauteil „Langer Arm“ (sieht man auch in Ruhe).</summary>
     private float _armZusatz;
     /// <summary>Wie dicht die Tinte der Krake gerade ist (0 bis 1) und wann zuletzt gerechnet.</summary>
     private float _tinte, _tintenUhr;
+
+    /// <summary>Kleine Modelle mit gleichem Stoff teilen sich je einen Zeichenaufruf; das Netz jeder Gruppe bleibt klein (<see cref="Schar.Gemeinsam"/>).</summary>
+    private void GemeinsameScharen()
+    {
+        Gemeinsam("kleinteile", _gemeinsamStoff, 100, "muffe", "funke");
+        Gemeinsam("kabelteile", _gemeinsamStoff, 20, "bruch", "ring", "kiste");
+        Gemeinsam("waechterteile", _gemeinsamStoff, 12, "w_glied", "w_kern", "riss");
+        if (_abschnitt.Kulisse.Landschaft == "stadt")
+        {
+            Gemeinsam("stadtteile", ArkadeFesthalten.Halten((ShaderMaterial)KulissenStoff("st_tor").Duplicate()), 60, "st_trommel", "st_treppe", "st_tor", "st_haus");
+        }
+    }
+
+    private void Gemeinsam(string gruppe, ShaderMaterial stoff, int platz, params string[] namen)
+    {
+        var scharen = Schar.Gemeinsam([.. namen.Select(Netz)], stoff, platz);
+        foreach (var (name, schar) in namen.Prepend(gruppe).Zip(scharen))
+        {
+            AddChild(_scharen[name] = schar);
+        }
+    }
 
     private void NeueScharen()
     {
@@ -46,7 +86,7 @@ public sealed partial class Meereswelt
         {
             if (!_scharen.ContainsKey(name))
             {
-                _scharen[name] = new Schar(Netz(name), NeueKulisse.Any(k => k.Name == name) ? _stoff : _spielStoff, zahl);
+                _scharen[name] = new Schar(Netz(NetzVon(name)), NeueKulisse.Any(k => k.Name == name) ? KulissenStoff(name) : _spielStoff, zahl);
                 AddChild(_scharen[name]);
                 _neueNamen.Add(name);
             }
@@ -54,8 +94,21 @@ public sealed partial class Meereswelt
         // Tinte der Krake: weiche, durchscheinende Wolken (eigener Stoff, ein Aufruf, keiner, solange keine Tinte da ist)
         if (!_scharen.ContainsKey("tinte"))
         {
-            _scharen["tinte"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("tinte"), 40, mitForm: true);
+            _scharen["tinte"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), UeberDemLicht("tinte"), 40, mitForm: true);
             AddChild(_scharen["tinte"]);
+        }
+        if (!_scharen.ContainsKey("welle"))
+        {
+            _wellenStoff = Stoff("welle");
+            _wellenStoff.SetShaderParameter("grund", Bild("grund"));
+            _scharen["welle"] = new Schar(Netz("welle"), _wellenStoff, 1);
+            AddChild(_scharen["welle"]);
+        }
+        // weicher Schatten am Grund (Weisung ARK-88): ein flaches Viereck mit eigenem Stoff statt einer schwarzen Scheibe
+        if (!_scharen.ContainsKey("schatten"))
+        {
+            _scharen["schatten"] = new Schar(ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }), UeberDemLicht("schatten"), 12);
+            AddChild(_scharen["schatten"]);
         }
         // das Ziel des Abschnitts: nur sein eigenes Modell
         if (!_scharen.ContainsKey(_abschnitt.Kulisse.Ziel))
@@ -70,35 +123,54 @@ public sealed partial class Meereswelt
     {
         "eisfels" or "lavastein" => (-3.5f - (w * w * 26f), 0.7f + (z.NextSingle() * 1.5f) + (w * w * 1.6f)),
         "roehrenwurm" => (w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f), 0.7f + (z.NextSingle() * 0.7f)),
-        "eisberg_fern" => (-24f - (w * 14f), 0.8f + (z.NextSingle() * 0.7f)),
+        "st_saeule" or "st_stumpf" => (-3.2f - (w * 20f), 0.85f + (z.NextSingle() * 0.4f)),
+        "st_trommel" => (-2.2f - (w * 12f), 0.8f + (z.NextSingle() * 0.4f)),
+        "st_haus" => (-11f - (w * 16f), 1f + (z.NextSingle() * 0.6f)),
+        "st_amphore" => (-1.3f - (w * 6f), 0.75f + (z.NextSingle() * 0.45f)),
+        "st_koralle" => (w < 0.15f ? 3f + (z.NextSingle() * 1.2f) : -1.6f - (w * 12f), w < 0.15f ? 0.6f + (z.NextSingle() * 0.3f) : 0.8f + (z.NextSingle() * 1.1f)),
+        "st_pflaster" => (-1.6f - (w * 5f), 1f),
         "reifen" or "poller" => (-1.8f - (w * 6f), 0.9f + (z.NextSingle() * 0.3f)),
         _ => null,
     };
+
+    /// <summary>
+    /// Ein durchsichtiger Stoff, der immer nach dem Schein der Lampen gezeichnet wird (Godots <see cref="Material.RenderPriority"/>). Alle Scharen liegen fuer Godot
+    /// gleich weit weg; ohne Rang entschied, welche zuletzt sichtbar wurde, und je nach Rechner lag das Licht ueber dem Warnschatten eines fallenden Containers.
+    /// </summary>
+    private static ShaderMaterial UeberDemLicht(string name)
+    {
+        var stoff = Stoff(name);
+        stoff.RenderPriority = 1;
+        return stoff;
+    }
 
     // ---------- Anbauten der Ausbauteile ----------
 
     /// <summary>
     /// Schmilzt die Anbauten der eingebauten Teile mit Godots <see cref="SurfaceTool.AppendFrom"/> in Rumpf und Arm (die Dateien bleiben unveraendert).
-    /// <paramref name="neu"/> = das zuletzt gewaehlte Teil: zu Beginn des Abschnitts dreht sich das Boot einmal, und dieser Anbau leuchtet auf.
+    /// <paramref name="neu"/> = das zuletzt gewaehlte Teil: zu Beginn des Abschnitts leuchtet dieser Anbau kurz auf.
     /// </summary>
     public void Ausbauen(IReadOnlyList<string> teile, string neu)
     {
         _neuerAnbau = neu;
-        var stufen = teile.GroupBy(t => t).Select(g => (Kennung: g.Key, Stufe: Math.Min(2, g.Count()))).ToList();
+        var stufen = teile.GroupBy(t => t).Select(g => (Kennung: g.Key, Stufe: Math.Min(2, g.Count()), Gold: g.Count() >= Ausbau.HoechsteStufe)).ToList();
         var namen = stufen.SelectMany(s => s.Stufe == 2 ? new[] { s.Kennung, s.Kennung + "_2" } : [s.Kennung]).ToList();
         var neuNamen = neu.Length == 0 ? [] : stufen.Where(s => s.Kennung == neu).Select(s => s.Stufe == 2 ? neu + "_2" : neu).ToList();
+        var gold = stufen.Where(s => s.Gold).SelectMany(s => new[] { s.Kennung, s.Kennung + "_2" }).ToHashSet();
         // wie weit der Arm mit Langem Arm tiefer haengt, wie in der Skizze SS-12a (dieselben Zahlen im Bau: Anbauten.ArmZusatz)
         _armZusatz = stufen.FirstOrDefault(s => s.Kennung == "langer_arm").Stufe switch { 1 => 0.9f, 2 => 1.6f, _ => 0f };
-        (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, []), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen) : null);
-        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, []), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen) : null);
+        (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, [], gold), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen, gold) : null);
+        // mit Langem Arm nehmen Teile am Arm ihre Fassung fuer das Teleskop (anbau_<teil>_lang_arm), wo es eine gibt: die Spule sitzt dann um das dicke Rohr
+        var lang = _armZusatz > 0;
+        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, [], gold, lang), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen, gold, lang) : null);
         _rumpf.Mesh = _rumpfNormal;
         _arm.Mesh = _armNormal;
     }
 
-    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten)
+    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten, HashSet<string> gold, bool lang = false)
     {
         var basis = Netz(grund);
-        var dazu = namen.Select(n => (Name: n, Pfad: $"{Ordner}modelle/anbau_{n}{endung}.res")).Where(n => ResourceLoader.Exists(n.Pfad)).ToList();
+        var dazu = namen.Select(n => (Name: n, Pfad: Pfad(n))).Where(n => ResourceLoader.Exists(n.Pfad)).ToList();
         if (dazu.Count == 0)
         {
             return basis;
@@ -107,9 +179,17 @@ public sealed partial class Meereswelt
         st.AppendFrom(basis, 0, Transform3D.Identity);
         foreach (var (name, pfad) in dazu)
         {
-            st.AppendFrom(leuchten.Contains(name) ? Leuchtend(GD.Load<Mesh>(pfad)) : GD.Load<Mesh>(pfad), 0, Transform3D.Identity);
+            var netz = ArkadeFesthalten.Laden<Mesh>(pfad);
+            netz = gold.Contains(name) ? Golden(netz) : netz;
+            netz = leuchten.Contains(name) ? Leuchtend(netz) : netz;
+            st.AppendFrom(netz, 0, Transform3D.Identity);
+            // das eben gebaute Netz gehoert nur diesem Aufruf: bis hierher festhalten
+            GC.KeepAlive(netz);
         }
-        return st.Commit();
+        return ArkadeFesthalten.Halten(st.Commit());
+
+        string Pfad(string n) => lang && ResourceLoader.Exists($"{Ordner}modelle/anbau_{n}_lang{endung}.res")
+            ? $"{Ordner}modelle/anbau_{n}_lang{endung}.res" : $"{Ordner}modelle/anbau_{n}{endung}.res";
     }
 
     /// <summary>Dasselbe Netz, ganz selbstleuchtend (UV.x = 1 im Stoff): so blinkt ein neuer Anbau einmal auf.</summary>
@@ -133,8 +213,24 @@ public sealed partial class Meereswelt
         return neu;
     }
 
-    /// <summary>Die ersten Sekunden eines Abschnitts nach der Wahl: Drehung des Boots (Bogenmass) und ob der neue Anbau gerade leuchtet.</summary>
-    private (float Dreh, bool Leuchtet) AnbauMoment(Regeln r)
+    /// <summary>Stufe Gold (Weisung ARK-88): dieselbe Form in Gold; Hell und Dunkel der alten Farben bleiben, damit man die Einzelheiten weiter sieht.</summary>
+    private static ArrayMesh Golden(Mesh m)
+    {
+        var f = m.SurfaceGetArrays(0);
+        var farben = f.Hole<Color[]>(Mesh.ArrayType.Color);
+        for (var i = 0; i < farben.Length; i++)
+        {
+            var hell = Mathf.Clamp(0.62f + (farben[i].Luminance * 0.5f), 0f, 1.08f);
+            farben[i] = farben[i].Lerp(new Color(hell, 0.76f * hell, 0.2f * hell), 0.85f);
+        }
+        f.Eintragen(Mesh.ArrayType.Color, farben);
+        var neu = new ArrayMesh();
+        NetzFelder.Flaeche(neu, Mesh.PrimitiveType.Triangles, f);
+        return neu;
+    }
+
+    /// <summary>Die ersten Sekunden eines Abschnitts nach der Wahl: der neue Anbau leuchtet kurz auf, das Boot bleibt ruhig (Nico 27.12.2026, ARK-85).</summary>
+    private void AnbauMoment(Regeln r)
     {
         const float Dauer = 1.6f;
         if (_neuerAnbau.Length == 0 || r.Zeit >= Dauer || _rumpfLeuchtet is null)
@@ -143,12 +239,10 @@ public sealed partial class Meereswelt
             {
                 (_rumpf.Mesh, _arm.Mesh) = (_rumpfNormal, _armNormal);
             }
-            return (0, false);
+            return;
         }
-        var t = r.Zeit / Dauer;
         var an = Mathf.PosMod(r.Zeit, 0.4f) < 0.24f;
         (_rumpf.Mesh, _arm.Mesh) = an ? (_rumpfLeuchtet, _armLeuchtet ?? _armNormal) : (_rumpfNormal, _armNormal);
-        return (Mathf.Tau * Mathf.SmoothStep(0f, 1f, t), an);
     }
 
     // ---------- Pruefung der Eisfinger (mit --zaehlen) ----------
@@ -175,7 +269,7 @@ public sealed partial class Meereswelt
         }
     }
 
-    /// <summary>Jeder gezeichnete Eisfinger muss oben in der gezeichneten Eisdecke stecken (oberstes Glied ueber ihrer Unterkante).</summary>
+    /// <summary>Jeder gezeichnete Eisfinger muss oben in der gezeichneten Eisdecke stecken (sein oberes Ende ueber ihrer Unterkante).</summary>
     private void EisPruefen(float oberstesGlied, float spitze, float grund)
     {
         _eisBilder++;
@@ -189,6 +283,61 @@ public sealed partial class Meereswelt
         }
     }
 
+    /// <summary>
+    /// Eiszapfen (ARK-52, ARK-57 Punkt 3): ein Netz, oben breit in der Eisdecke, spitz nach unten; in y auf seine Laenge gestreckt, so folgt die
+    /// Breite genau <see cref="Regeln.ZapfenHalb"/> (so weit macht er lahm). <paramref name="zerfall"/> 0 bis 1 = vom Schallring zerschlagen: er
+    /// bricht ab, kippt, sinkt und zerfaellt in Splitter.
+    /// </summary>
+    private void EiszapfenZeigen(Regeln r, float x, float oben, float spitze, float zerfall)
+    {
+        // der Kragen des Netzes reicht 0,12 ueber den Ursprung: oben = Eisdecke + 0,3 setzt den Ursprung genau an die Unterkante der Decke
+        var decke = oben - 0.3f;
+        var lang = Mathf.Max(0.3f, decke - spitze);
+        var drehen = new Basis(Vector3.Up, x * 0.7f);
+        var ort = new Vector3(x, decke, 0.1f);
+        var gross = Vector3.One;
+        if (zerfall > 0)
+        {
+            var seite = Mathf.Sin(x) < 0 ? -1f : 1f;
+            ort += new Vector3(seite * 0.6f * zerfall, -3f * zerfall * zerfall, 0);
+            drehen = new Basis(Vector3.Back, seite * 1.2f * zerfall) * drehen;
+            gross *= 1f - (0.8f * zerfall);
+            for (var i = 0; i < 6; i++)
+            {
+                var w = (i * 1.05f) + x;
+                var p = new Vector3(x + (Mathf.Cos(w) * 1.8f * zerfall), decke - (lang * (0.2f + (0.13f * i))) - (2f * zerfall * zerfall), 0.3f + (Mathf.Sin(w) * 0.4f));
+                _scharen["brocken"].Dazu(new Transform3D(new Basis(Vector3.Back, w + (zerfall * 6f)).Scaled(Vector3.One * 0.12f * (1f - zerfall)), p), Colors.White);
+            }
+        }
+        _scharen["frost"].Dazu(new Transform3D(drehen.Scaled(new Vector3(gross.X, lang * gross.Y, gross.Z)), ort), Colors.White);
+    }
+
+    /// <summary>
+    /// Ein Zapfen, der gleich faellt, haengt an der Eisdecke (ARK-108): er reicht von ihr bis zu seiner Spitze, die bleibt genau, wo die Regeln sie haben.
+    /// Reisst er ab, zerbricht der lange Schaft auf den ersten anderthalb Metern bis auf das Stueck, das trifft.
+    /// </summary>
+    private (Vector3 Ort, Vector3 Form) ZapfenLage(Regeln r, Faller f, Vector3 ort)
+    {
+        const float Lang = 1.6f;
+        if (f.Zustand == FallZustand.Zittert)
+        {
+            _hingAmEis[f] = f.Y;
+        }
+        if (_abschnitt.Kulisse.Landschaft != "nordmeer" || !_hingAmEis.TryGetValue(f, out var anfang))
+        {
+            return (ort, Vector3.One);
+        }
+        var fest = 1f - Mathf.Clamp((anfang - f.Y) / 1.5f, 0f, 1f);
+        var lang = Lang + ((r.Eisdecke - anfang) * fest);
+        return (ort + (Vector3.Up * (lang - Lang)), new Vector3(1f + (0.5f * fest), lang / Lang, 1f + (0.5f * fest)));
+    }
+
+    /// <summary>Ort neben dem grossen Zapfen, Dicke und Laenge (mal 1,6 m).</summary>
+    private static readonly (float X, float Z, float Dick, float Lang)[] KleineZapfen = [(-0.42f, -0.9f, 1.1f, 0.95f), (0.38f, 0.45f, 1f, 0.75f), (-0.8f, 0.7f, 0.8f, 0.55f), (0.85f, -1.4f, 0.95f, 0.7f), (1.2f, -0.4f, 0.65f, 0.45f)];
+
+    /// <summary>Hoehe, auf der ein Zapfen hing, bevor er abriss.</summary>
+    private readonly Dictionary<Faller, float> _hingAmEis = [];
+
     public string EisErgebnis() => $"EISFINGER Finger-Bilder {_eisBilder} lose unter der Decke {_eisLuecken} | bis zum Grund {_eisAmGrund}";
 
     // ---------- Landschaft und Ziel ----------
@@ -201,8 +350,9 @@ public sealed partial class Meereswelt
         switch (land)
         {
             case "nordmeer":
-                // Eisdecke ueber dem ganzen Abschnitt, Stuecke zu 20 m
-                for (var x = Mathf.Floor((mitte - _halb - 22f) / 20f) * 20f; x < mitte + _halb + 22f; x += 20f)
+                // Eisdecke ueber dem ganzen Abschnitt, Stuecke zu 40 m; ganz hinten sieht man viel weiter nach links und rechts als am Kabel
+                var weit = _halb * (_kamera.Position.Z + 44f) / Mathf.Max(1f, _kamera.Position.Z);
+                for (var x = Mathf.Round((mitte - weit) / 40f) * 40f; x - 20f < mitte + weit; x += 40f)
                 {
                     _scharen["eisdecke"].Dazu(new Transform3D(Basis.Identity, new Vector3(x, oben, 0)), Colors.White);
                 }
@@ -224,6 +374,9 @@ public sealed partial class Meereswelt
                     Licht(new Vector3(x, _abschnitt.Grund(x) - _abschnitt.Tiefer - 1.5f, -16f), Glutfarbe, 8f, 0.3f + (0.1f * Mathf.Sin((_zeit * 1.3f) + i)), ohneKern: true);
                 }
                 break;
+            case "stadt":
+                StadtLicht(mitte, oben);
+                break;
             case "hafen":
                 if (_abschnitt.Nacht)
                 {
@@ -233,12 +386,6 @@ public sealed partial class Meereswelt
                         var x = mitte - 24f + Mathf.PosMod((i * 7.1f) - (mitte * 0.15f), 48f);
                         Licht(new Vector3(x, oben + 0.5f, -12f), Color.FromHtml("#ffd890"), 2.6f, 0.65f, ohneKern: true);
                     }
-                }
-                else if (_abschnitt.Vorkommen.Any(v => v is { Art: "sog", Sorte: "schraube" }))
-                {
-                    // Schiffsruempfe ziehen oben vorbei
-                    var x = mitte + 30f - Mathf.PosMod(_zeit * 2.2f, 70f);
-                    _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, new Vector3(x, oben + 1.2f, -6f)), Colors.White);
                 }
                 break;
         }
@@ -259,7 +406,7 @@ public sealed partial class Meereswelt
                     for (var i = 0; i < 8; i++)
                     {
                         var w = i * 0.8f;
-                        _scharen[f.Container ? "blase" : "brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (f.Container ? 0.25f : 0.1f) * (1.2f - f.Liegt)), new Vector3(f.X + (Mathf.Cos(w) * f.Liegt * 1.6f), boden + 0.3f + (Mathf.Sin(w) * 0.4f * f.Liegt), 0.4f)), f.Container ? new Color(0.7f, 0.65f, 0.55f) : Colors.White);
+                        _scharen[f.Container ? "blase" : "brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (f.Container ? 0.25f : 0.1f) * (1.2f - f.Liegt)), new Vector3(f.X + (Mathf.Cos(w) * f.Liegt * 1.6f), boden + 0.3f + (Mathf.Sin(w) * 0.4f * f.Liegt), 0.4f)), f.Container ? new Color(0.7f, 0.65f, 0.55f) : f.Sorte == "stein" ? Steinfarbe : Colors.White);
                     }
                 }
                 if (f.Container)
@@ -279,22 +426,36 @@ public sealed partial class Meereswelt
                     Licht(ort + new Vector3(0, 0.6f, 0.5f), Kranlicht, 2.4f, 0.9f);
                 }
             }
+            else if (f.Sorte == "stein")
+            {
+                // ein Stueck Saeule aus dem Tempel, taumelt beim Fallen
+                SpielSchar("st_truemmer").Dazu(new Transform3D(new Basis(Vector3.Back, (f.X * 1.7f) + (f.Y * 0.5f) + (zittern * 2f)).Scaled(Vector3.One * 0.62f), ort), Colors.White);
+            }
             else
             {
-                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Back, zittern * 2f), ort), Colors.White);
+                var (lage, form) = ZapfenLage(r, f, ort);
+                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Back, zittern * 2f) * Basis.FromScale(form), lage), Colors.White);
                 if (f.Zustand == FallZustand.Zittert)
                 {
                     // Splitter rieseln
                     for (var i = 0; i < 3; i++)
                     {
                         var t = Mathf.PosMod((_zeit * 1.6f) + (i * 0.33f), 1f);
-                        _scharen["brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.05f), ort + new Vector3((i - 1) * 0.12f, -1.6f - (t * 3f), 0.1f)), Colors.White);
+                        _scharen["brocken"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.05f), ort + new Vector3((i - 1) * 0.12f, -1.6f - (t * 3f), 0.1f)), f.Sorte == "stein" ? Steinfarbe : Colors.White);
                     }
                 }
             }
             // dunkler Schatten am Grund zeigt, wo es aufschlaegt; je naeher, desto dunkler und kleiner
             var nah = Mathf.Clamp(1f - ((f.Y - boden) / 9f), 0.2f, 1f);
             _scharen["schatten"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * ((f.Container ? 1.3f : 0.55f) * (1.4f - (nah * 0.5f)))), new Vector3(f.X, boden + 0.04f, 0.4f)), new Color(1, 1, 1, nah));
+        }
+        // kleine Zapfen rings um den, der faellt: dort ist das Eis duenn; sie bleiben an der Decke, wenn er abreisst
+        foreach (var (f, _) in _hingAmEis.Where(h => _abschnitt.Kulisse.Landschaft == "nordmeer" && h.Key.Sorte == "zapfen" && Sichtbar(r, h.Key.X)))
+        {
+            foreach (var (x, z, dick, lang) in KleineZapfen)
+            {
+                _scharen["zapfen"].Dazu(new Transform3D(new Basis(Vector3.Up, f.X + x) * Basis.FromScale(new Vector3(dick, lang, dick)), new Vector3(f.X + (x * (Mathf.Sin(f.X) < 0 ? -1f : 1f)), r.Eisdecke, 0.2f + z)), Colors.White);
+            }
         }
         foreach (var f in r.Eisfinger.Where(f => f.Laenge > 0.05f && Sichtbar(r, f.X)))
         {
@@ -303,26 +464,13 @@ public sealed partial class Meereswelt
             var oben = r.Eisdecke + 0.3f - (EisFalsch ? 1.2f : 0f);
             EisPruefen(oben, spitze, r.FingerGrund(f));
             _fingerZuletzt[f.X] = (oben, spitze);
-            for (var y = oben; y > spitze; y -= 0.32f)
-            {
-                var w = Mathf.Sin((y * 7.1f) + f.X) * 0.18f;
-                _scharen["frost"].Dazu(new Transform3D(new Basis(Vector3.Up, y * 3f).Scaled(Vector3.One * 0.9f), new Vector3(f.X + w, y, 0.1f)), Colors.White);
-            }
-            if (!f.Fertig)
-            {
-                Licht(new Vector3(f.X, spitze, 0.6f), Eislicht, 1.4f, 0.4f + (0.2f * Mathf.Sin(_zeit * 21f)));
-            }
+            EiszapfenZeigen(r, f.X, oben, spitze, 0f);
+            // kein Licht an der Spitze: leuchtendes Weiss-Hellblau ist nach der Farbregel ein Minenziel (ARK-52)
         }
         // vom Schallring zerschlagen: die Glieder fallen auseinander, sinken und vergehen in einer Dreiviertelsekunde
         foreach (var (x, oben, spitze, seit) in _eisScherben)
         {
-            var t = Mathf.Clamp((_zeit - seit) / 0.75f, 0f, 1f);
-            for (var y = oben; y > spitze; y -= 0.64f)
-            {
-                var seite = Mathf.Sin((y * 5.3f) + x);
-                var ort = new Vector3(x + (seite * 1.4f * t), y - (3f * t * t), 0.1f + (Mathf.Cos(y * 3.7f) * 0.6f * t));
-                _scharen["frost"].Dazu(new Transform3D(new Basis(Vector3.Back, seite * 3f * t).Scaled(Vector3.One * 0.9f * (1f - t)), ort), Colors.White);
-            }
+            EiszapfenZeigen(r, x, oben, spitze, Mathf.Clamp((_zeit - seit) / 0.75f, 0f, 1f));
         }
         _eisScherben.RemoveAll(e => _zeit - e.Seit >= 0.75f);
         foreach (var k in r.Kiele.Where(k => k.Da && !k.Weg && Mathf.Abs(k.X - Mitte(r)) < _halb + 6f))
@@ -368,11 +516,61 @@ public sealed partial class Meereswelt
                 Licht(new Vector3(x, y, 0.3f), Koederfarbe, 1.8f + puls, 0.25f + (0.25f * puls), ohneKern: true);
             }
         }
+        WellenZeigen(r, Mitte(r));
         foreach (var s in r.Soege.Where(s => s.Laenge > 0))
         {
             SogZeigen(r, s);
         }
     }
+
+    /// <summary>
+    /// Wasseroberflaeche im Sturm (ARK-108): eine Flaeche ueber das ganze Bild statt einzelner Boegen. Der Stoff bekommt die beiden Stellen, an denen es
+    /// zieht: von, bis und wie hoch sich die Wellen dort gerade auftuermen.
+    /// </summary>
+    private void WellenZeigen(Regeln r, float mitte)
+    {
+        if (!r.Soege.Any(s => s.Welle) && !_wellenDa)
+        {
+            return;
+        }
+        _wellenDa = true;
+        var nah = r.Soege.Where(s => s.Welle && !s.Weg && s.Laenge > 0).OrderBy(s => Mathf.Max(0f, Mathf.Max(s.Meter - mitte, mitte - s.Meter - s.Laenge))).Take(2).ToList();
+        for (var i = 0; i < 2; i++)
+        {
+            var s = i < nah.Count ? nah[i] : null;
+            // sie waechst und faellt weich, auch wenn der Sog schlagartig einsetzt
+            var ziel = s is null ? 0f : s.An ? 1f : s.Warnt ? 0.45f + (0.15f * Mathf.Sin(_zeit * 6f)) : 0.15f;
+            if (s is not null)
+            {
+                _wellenHoch[s] = _wellenHoch.TryGetValue(s, out var war) ? Mathf.Lerp(war, ziel, 1f - Mathf.Exp(-6f * Mathf.Clamp(_zeit - _wellenUhr, 0f, 0.2f))) : ziel;
+            }
+            _wellenZug[i] = s is null ? Vector4.Zero : new Vector4(s.Meter, s.Meter + s.Laenge, _wellenHoch[s], 0f);
+            _wellenStoff.SetShaderParameter(i == 0 ? "zug_a" : "zug_b", _wellenZug[i]);
+        }
+        _wellenUhr = _zeit;
+        _wellenStoff.SetShaderParameter("zeit", _zeit);
+        // dieselbe Wasserfarbe wie Dunst und Fernsicht, auch wenn der Spieler das Bild heller stellt
+        _wellenStoff.SetShaderParameter("wasser", new Vector3(_wasserFarbe.R, _wasserFarbe.G, _wasserFarbe.B));
+        // das Netz rueckt in ganzen Maschen mit, die Wellen haengen am Ort in der Welt
+        _scharen["welle"].Dazu(new Transform3D(Basis.Identity, new Vector3(Mathf.Round(mitte / 4f) * 4f, r.Eisdecke, 0f)), Colors.White);
+    }
+
+    /// <summary>Hoehe der gezeichneten Wasseroberflaeche an einer Stelle: dieselbe Rechnung wie in <c>welle.gdshader</c>, damit schwimmt, was darauf treibt.</summary>
+    private float WellenHoehe(Regeln r, float x, float z)
+    {
+        var zug = Mathf.Max(Bereich(_wellenZug[0]), Bereich(_wellenZug[1]));
+        var h = Welle(0.23f, 0.11f, 1.1f, 0.34f) + Welle(0.41f, -0.29f, 1.6f, 0.2f) + Welle(-0.13f, 0.37f, 1.3f, 0.22f) + Welle(0.71f, 0.17f, 2.1f, 0.1f) + Welle(0.59f, 0.53f, 2.4f, 0.08f);
+        return r.Eisdecke + (h * (0.75f + (1.1f * zug)));
+
+        float Welle(float kx, float kz, float tempo, float hoch) => Mathf.Sin((x * kx) + (z * kz) + (_zeit * tempo)) * hoch;
+        float Bereich(Vector4 b) => b.Z * Mathf.SmoothStep(b.X - 5f, b.X + 3f, x) * (1f - Mathf.SmoothStep(b.Y - 3f, b.Y + 5f, x));
+    }
+
+    private readonly Vector4[] _wellenZug = new Vector4[2];
+    private readonly Dictionary<Sog, float> _wellenHoch = [];
+    private ShaderMaterial _wellenStoff = null!;
+    private float _wellenUhr;
+    private bool _wellenDa;
 
     private void SogZeigen(Regeln r, Sog s)
     {
@@ -382,12 +580,7 @@ public sealed partial class Meereswelt
             {
                 return;
             }
-            // die Oberflaeche hebt sich, es rauscht; zieht sie, dann wandern Schaumstriche nach oben
-            var heben = s.An ? 1.4f : s.Warnt ? 0.4f + (0.3f * Mathf.Sin(_zeit * 6f)) : 0f;
-            for (var x = Mathf.Max(s.Meter, Mitte(r) - _halb - 4f); x < Mathf.Min(s.Meter + s.Laenge, Mitte(r) + _halb + 4f); x += 8f)
-            {
-                _scharen["welle"].Dazu(new Transform3D(Basis.FromScale(new Vector3(1f, 0.6f + heben, 1f)), new Vector3(x + (Mathf.Sin(_zeit + x) * 0.4f), r.Decke + 1.6f + (heben * 0.5f), -0.5f)), Colors.White);
-            }
+            // wo es zieht, tuermt sich die Oberflaeche auf und schaeumt (WellenZeigen); hier wandern die Schaumstriche nach oben
             for (var i = 0; i < (s.An ? 24 : 0); i++)
             {
                 var t = Mathf.PosMod((_zeit * 1.2f) + (i * 0.137f), 1f);
@@ -396,15 +589,19 @@ public sealed partial class Meereswelt
             }
             return;
         }
-        if (!s.Da || s.Weg || !Sichtbar(r, s.X))
+        // ein Schiff ist sichtbar, sobald irgendein Teil von Bug bis Heck im Bild ist, nicht erst seine Schraube
+        var sichtbar = s.Sorte == "schraube" ? Mathf.Abs(s.X + ((Regeln.SchiffHeck - Regeln.SchiffBug) / 2f) - Mitte(r)) < _halb + 3f + ((Regeln.SchiffBug + Regeln.SchiffHeck) / 2f) : Sichtbar(r, s.X);
+        if (!s.Da || s.Weg || !sichtbar)
         {
             return;
         }
         var kopf = new Vector3(s.X, s.Y, -0.6f);
         if (s.Sorte == "schraube")
         {
-            _scharen["schiffsschraube"].Dazu(new Transform3D(new Basis(Vector3.Right, _zeit * (s.An ? 9f : 2f)), kopf), Colors.White);
-            _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, kopf + new Vector3(13.6f, 1.2f, -0.4f)), Colors.White);
+            // Schraube und Schiff teilen einen Ort: der Rumpf liegt vor der Schraube (das Schiff faehrt nach links), seine Mittellinie hinter dem Boot
+            var heck = new Vector3(s.X, s.Y, SchiffZ);
+            _scharen["schiffsschraube"].Dazu(new Transform3D(new Basis(Vector3.Right, _zeit * (s.An ? 9f : 2f)), heck), Colors.White);
+            _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, heck), Colors.White);
         }
         else
         {
@@ -448,6 +645,7 @@ public sealed partial class Meereswelt
             case "feuerberg": FeuerbergZeigen(r, b); break;
             case "lichtfaenger": FaengerZeigen(r, b); break;
             case "krake": KrakeZeigen(r, b); break;
+            case "waechter": WaechterZeigen(r, b); break;
         }
     }
 
@@ -468,6 +666,11 @@ public sealed partial class Meereswelt
             }
         }
     }
+
+    private const float SchlotZuDauer = 2f;
+
+    /// <summary>Schlote, die eben zugesetzt wurden (Ort des Steins, seit wann), fuer Dampfstoss und erloeschende Glut.</summary>
+    private readonly List<(float X, float Y, float Seit)> _schlotZu = [];
 
     /// <summary>Tiefe der Schlote am Feuerberg; ein Deckelstein darauf sitzt genau hier.</summary>
     private const float SchlotTiefe = -1.3f;
@@ -496,10 +699,26 @@ public sealed partial class Meereswelt
         }
         foreach (var d in b.Deckel)
         {
-            // auf dem Schlot sitzt er gerade auf der Muendung (gleiche Tiefe wie der Schlot), sonst liegt er schraeg vorn am Grund
+            // auf dem Schlot sitzt er gerade auf der Muendung (gleiche Tiefe wie der Schlot), dunkel und ohne Griffring: zu ist fertig (ARK-52);
+            // sonst liegt er schraeg vorn am Grund, mit gelbem Griffring
             var (dreh, tiefe) = d.Auf is not null ? (Basis.Identity, SchlotTiefe) : (new Basis(Vector3.Back, 0.15f), 0f);
-            _scharen["deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, tiefe)), Colors.White);
+            _scharen[d.Auf is not null ? "deckel_zu" : "deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, tiefe)), Colors.White);
         }
+        // eben zugesetzt: die Glut unter dem Stein erlischt, ein Dampfstoss zischt aus den Fugen und steigt auf
+        foreach (var (x, y, seit) in _schlotZu)
+        {
+            var t = (_zeit - seit) / SchlotZuDauer;
+            var ort = new Vector3(x, y, SchlotTiefe + 0.4f);
+            Licht(ort, Glutfarbe, 3f * (1f - t), 0.8f * (1f - t) * (1f - t));
+            for (var i = 0; i < 24; i++)
+            {
+                var a = Mathf.PosMod((t * 1.6f) + (i / 24f), 1f) * Mathf.Min(1f, t * 6f);
+                var seite = Mathf.Sin(i * 2.4f);
+                _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (0.08f + (0.22f * a))), ort + new Vector3((seite * 0.8f) + (seite * a * 0.6f), 0.2f + (a * 3f), Mathf.Cos(i * 1.7f) * 0.3f)),
+                    new Color(0.92f, 0.94f, 0.96f, 0.75f * (1f - a) * (1f - t)));
+            }
+        }
+        _schlotZu.RemoveAll(z => _zeit - z.Seit >= SchlotZuDauer);
         foreach (var bombe in b.Bomben.Where(x => !x.Weg))
         {
             var t = Mathf.Clamp(bombe.Geflogen / r.Werte.BombeFlug, 0f, 1f);
@@ -539,31 +758,59 @@ public sealed partial class Meereswelt
 
     private void KrakeZeigen(Regeln r, Boss b)
     {
-        // geschlagen zieht sich die Krake zuerst nach hinten zurueck (hinter Stationsrohr und Boot), dann sinkt sie ab: so geht sie durch nichts hindurch
+        // geschlagen zieht sich die Krake zuerst nach hinten zurueck (hinter Stationsrohr und Boot), dann stoesst sie sich nach oben rechts davon
         var zurueck = b.Zustand == BossZustand.Besiegt ? Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, b.Uhr / 1.2f)) : 0f;
-        var koerper = new Vector3(b.X, b.Y, -1.4f - (KrakeZurueck * zurueck));
-        _scharen["krake"].Dazu(new Transform3D(new Basis(Vector3.Back, Mathf.Sin(_zeit * 0.5f) * 0.05f), koerper), Colors.White);
-        var (ax, ay) = r.AugeOrt(b);
-        if (b.AugenAuf)
+        var hinten = KrakeZurueck * zurueck;
+        // nach einer Mine ins Auge zuckt sie kurz zusammen und schuettelt sich
+        var zuck = b.Zuckt < 1.2f ? (1.2f - b.Zuckt) / 1.2f : 0f;
+        var atem = 1f + (0.03f * Mathf.Sin(_zeit * 1.3f));
+        var koerper = new Vector3(b.X + (Mathf.Sin(_zeit * 40f) * 0.18f * zuck), b.Y, -1.4f - hinten);
+        var form = new Vector3(1f + (0.08f * zuck), atem * (1f - (0.12f * zuck)), 1f);
+        _scharen["krake"].Dazu(new Transform3D(new Basis(Vector3.Back, Mathf.Sin(_zeit * 0.5f) * 0.04f).Scaled(form), koerper), Colors.White);
+        if (b.AugenAuf && b.Zustand != BossZustand.Besiegt)
         {
-            foreach (var z in new[] { 0.1f, -2.6f })
+            // offen: zwei grosse, gelb leuchtende Augen zum Boot hin (Minenziel)
+            foreach (var x in new[] { -0.95f, 0.95f })
             {
-                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, new Vector3(ax, ay, z - (KrakeZurueck * zurueck))), new Color(1f, 0.84f, 0.2f, 1f));
+                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, koerper + new Vector3(x, 0.3f, 1.62f)), new Color(1f, 0.84f, 0.2f, 1f));
             }
-            Licht(new Vector3(ax, ay, 0.8f - (KrakeZurueck * zurueck)), Warngelb, 2.2f, 0.6f);
+            Licht(koerper + new Vector3(0, 0.3f, 2.4f), Warngelb, 2.4f, 0.6f + (0.15f * Mathf.Sin(_zeit * 3f)));
         }
-        var fuss = koerper + new Vector3(-1.2f, -1.8f, 0.6f);
+        // alle Arme setzen unten am Kopf an (unter dem Kranz), dick am Ansatz, spitz am Ende (Konzept SS-12 Bild 11)
+        Vector3 Ansatz(float x) => koerper + new Vector3(x, -1.6f, 0.9f);
+        // vier freie Arme: zwei seitlich hoch, zwei flach ueber den Grund, jede Spitze rollt sich ein; sie halten nichts, nur Gestalt
+        for (var i = 0; i < 4; i++)
+        {
+            var seite = i % 2 == 0 ? 1f : -1f;
+            var oben = i < 2;
+            var wiegt = Mathf.Sin((_zeit * 0.9f) + (i * 1.7f));
+            var (richtung, laenge, biegung, rollt) = oben ? (-0.35f, 6.5f, 0.28f, 2.0f) : (-1.0f, 5.5f, 0.32f, 1.8f);
+            FreierArm(Ansatz(seite * (oben ? 1.3f : 0.6f)), seite, richtung + (0.06f * Mathf.Sin((_zeit * 0.7f) + i)), laenge, biegung + (0.05f * wiegt), rollt, 1.5f);
+        }
+        // losgelassene Arme schwingen zurueck nach oben und rollen sich ein (die letzten zwei, mehr Arme hat sie nicht frei)
+        foreach (var arm in b.Arme.Where(a => a.Los || b.Zustand == BossZustand.Besiegt).TakeLast(2))
+        {
+            var w = Mathf.Sin(_zeit + arm.X);
+            FreierArm(Ansatz(-0.3f), -1f, 0.2f + (0.1f * w), 5f, 0.35f, 2.2f, 1.3f);
+        }
         foreach (var arm in b.Arme)
         {
-            var kabel = new Vector3(arm.X, _abschnitt.KabelHoehe(arm.X), 0.25f);
-            if (arm.Los)
+            if (arm.Los || b.Zustand == BossZustand.Besiegt)
             {
-                // losgelassen: der Arm schwingt zurueck nach oben
-                Arm(fuss, fuss + new Vector3(-1.5f, 2.4f + Mathf.Sin(_zeit + arm.X), 0.4f), 0.75f, false);
                 continue;
             }
+            var kabel = new Vector3(arm.X, _abschnitt.KabelHoehe(arm.X), 0.25f);
+            // ein Arm, der eben zugreift, schiesst erst heran (Da laeuft ab dem Zugriff)
+            var greift = Mathf.Clamp(arm.Da, 0f, 1f);
             var ruck = Mathf.Sin((_zeit * 2.2f) + arm.X) * 0.15f;
-            Arm(fuss, kabel + new Vector3(0.6f, 0.35f + ruck, 0), 0.8f, false);
+            var von = Ansatz(-0.3f);
+            var bis = von.Lerp(kabel + new Vector3(0.6f, 0.35f + ruck, 0), greift);
+            // erst nach unten aus dem Kranz, dann im Bogen zum Kabel
+            ArmKette(Bogen(von, von + new Vector3(-0.4f, -2.2f, 0), bis + new Vector3(1.6f, 1.2f, 0), bis), 1.4f, 0.55f);
+            if (greift < 1f)
+            {
+                continue;
+            }
             // das Ende wickelt sich ums Kabel; die Saugnaepfe darauf leuchten gelb (Schallziel)
             for (var i = 0; i < 4; i++)
             {
@@ -573,13 +820,15 @@ public sealed partial class Meereswelt
                 _scharen["saugnapf"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.12f), new Vector3(x, y + 0.08f, 0.5f)), Colors.White);
             }
         }
-        if (b.Schlag > 0)
+        if (b.Schlag > 0 && b.Zustand != BossZustand.Besiegt)
         {
             var warnung = r.Werte.SchlagWarnung;
             var boden = new Vector3(b.SchlagX, _abschnitt.KabelHoehe(b.SchlagX), 0.2f);
             var oben = boden + new Vector3(0.4f, 6.5f, 0);
             var spitze = b.Schlag < warnung ? oben + new Vector3(0, Mathf.Sin(_zeit * 10f) * 0.2f, 0) : boden.Lerp(oben, Mathf.Clamp((b.Schlag - warnung) * 1.4f, 0f, 1f));
-            Arm(fuss, spitze, 0.85f, true);
+            var ansatz = Ansatz(0.3f);
+            ArmKette(Bogen(ansatz, ansatz + new Vector3(-0.6f, -2.4f, 0), spitze + new Vector3(2.4f, -1.4f, 0), spitze), 1.4f, 0.15f);
+            Licht(spitze + new Vector3(0, 0, 0.5f), Warnrot, 2.6f, 0.6f + (0.35f * Mathf.Sin(_zeit * 14f)));
             if (b.Schlag < warnung)
             {
                 // sein Schatten am Grund zeigt, wo er gleich zuschlaegt
@@ -619,27 +868,66 @@ public sealed partial class Meereswelt
         }
     }
 
-    /// <summary>Fangarm aus Gliedern von <paramref name="von"/> nach <paramref name="bis"/>, leicht gebogen; mit roter Spitze, wenn er gleich zuschlaegt.</summary>
-    private void Arm(Vector3 von, Vector3 bis, float dick, bool rot)
+    private const int ArmGlieder = 18;
+
+    /// <summary>
+    /// Freier Fangarm: waechst ab <paramref name="ansatz"/> in <paramref name="richtung"/> (Bogenmass, fuer die rechte Seite; <paramref name="seite"/> -1
+    /// spiegelt), biegt sich gleichmaessig und rollt die Spitze ein (Kruemmung waechst zur Spitze hin mit der dritten Potenz). Glieder werden zur
+    /// Spitze hin kuerzer, damit auch die enge Rolle rund bleibt.
+    /// </summary>
+    private void FreierArm(Vector3 ansatz, float seite, float richtung, float laenge, float biegung, float rollt, float dick)
     {
-        var strecke = bis - von;
-        var glieder = Mathf.Clamp((int)(strecke.Length() / 0.8f), 3, 12);
-        var bogen = strecke.Cross(Vector3.Back).Normalized() * strecke.Length() * 0.12f;
-        var vorher = von;
-        for (var i = 1; i <= glieder; i++)
+        var punkte = new Vector3[ArmGlieder + 1];
+        punkte[0] = ansatz;
+        var summe = 0f;
+        for (var i = 0; i < ArmGlieder; i++)
         {
-            var t = i / (float)glieder;
-            var punkt = von + (strecke * t) + (bogen * Mathf.Sin(t * Mathf.Pi)) + (Vector3.Up * Mathf.Sin((_zeit * 2f) + (t * 5f)) * 0.15f * t);
+            summe += 0.25f + (0.75f * (1f - ((i + 0.5f) / ArmGlieder)));
+        }
+        var (w, weg) = (richtung, 0f);
+        for (var i = 0; i < ArmGlieder; i++)
+        {
+            var ds = laenge * (0.25f + (0.75f * (1f - ((i + 0.5f) / ArmGlieder)))) / summe;
+            var s = (weg + (ds / 2f)) / laenge;
+            w += (biegung + (rollt * s * s * s)) * ds;
+            weg += ds;
+            punkte[i + 1] = punkte[i] + new Vector3(Mathf.Cos(w) * seite * ds, Mathf.Sin(w) * ds, 0);
+        }
+        ArmKette(punkte, dick, 0.1f);
+    }
+
+    /// <summary>Punkte auf einer kubischen Bezier-Kurve (Arme mit festem Ziel: Halten am Kabel, Schlagen).</summary>
+    private static Vector3[] Bogen(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        var punkte = new Vector3[ArmGlieder + 1];
+        for (var i = 0; i <= ArmGlieder; i++)
+        {
+            var t = i / (float)ArmGlieder;
+            var u = 1f - t;
+            punkte[i] = (u * u * u * a) + (3f * u * u * t * b) + (3f * u * t * t * c) + (t * t * t * d);
+        }
+        return punkte;
+    }
+
+    /// <summary>Fangarm aus Gliedern entlang der Punkte: <paramref name="dick"/> am Ansatz, zur Spitze hin auf <paramref name="ende"/> davon; wiegt leicht.</summary>
+    private void ArmKette(Vector3[] punkte, float dick, float ende)
+    {
+        var n = punkte.Length - 1;
+        var vorher = punkte[0];
+        for (var i = 1; i <= n; i++)
+        {
+            var t = (i - 0.5f) / n;
+            var punkt = punkte[i] + (Vector3.Up * Mathf.Sin((_zeit * 2f) + (t * 5f)) * 0.12f * t);
             var stueck = punkt - vorher;
+            if (stueck.LengthSquared() < 1e-6f)
+            {
+                continue;
+            }
             var x = stueck.Normalized();
             var y = Vector3.Back.Cross(x).Normalized();
-            var gross = dick * (1.1f - (0.6f * t));
+            var gross = dick * (ende + ((1f - ende) * Mathf.Pow(1f - t, 1.1f)));
             _scharen["tentakel"].Dazu(new Transform3D(new Basis(x * stueck.Length(), y * gross, Vector3.Back * gross), vorher), Colors.White);
             vorher = punkt;
-        }
-        if (rot)
-        {
-            Licht(bis + new Vector3(0, 0, 0.5f), Warnrot, 2.6f, 0.6f + (0.35f * Mathf.Sin(_zeit * 14f)));
         }
     }
 

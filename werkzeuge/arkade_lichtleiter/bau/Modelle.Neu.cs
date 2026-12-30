@@ -35,6 +35,7 @@ public static partial class Modelle
         yield return ("feuerberg", Feuerberg());
         yield return ("schlot_gross", SchlotGross());
         yield return ("deckel", Deckel());
+        yield return ("deckel_zu", DeckelZu());
         yield return ("lavabombe", new Netz().Mit("#ff6a1a", 1f).Kugel(1f, 1, 0.18f, 3));
         yield return ("faenger", Faenger());
         yield return ("kiefer", Kiefer());
@@ -44,7 +45,6 @@ public static partial class Modelle
         yield return ("auge", Auge());
         // ---------- Kulisse ----------
         yield return ("eisfels", new Netz().Mit(EisBlau).Ort(gx: 1f, gy: 0.8f, gz: 0.9f).Kugel(1f, 1, 0.24f, 11));
-        yield return ("eisberg_fern", EisbergFern());
         yield return ("eisdecke", Eisdecke());
         yield return ("lavastein", Lavastein());
         yield return ("roehrenwurm", Roehrenwurm());
@@ -62,6 +62,14 @@ public static partial class Modelle
         // ---------- Schlussbilder nach 20 und 30 ----------
         yield return ("insel", Insel());
         yield return ("rechenzentrum_land", RechenzentrumLand());
+        foreach (var st in Stadt())
+        {
+            yield return st;
+        }
+        foreach (var g in Gegner())
+        {
+            yield return g;
+        }
     }
 
     private static Netz Zapfen()
@@ -86,17 +94,59 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Ein Glied des kriechenden Frosts: gezackte Eisnadeln, aneinandergehaengt bis zur Spitze.</summary>
+    /// <summary>
+    /// Der wachsende Eiszapfen (ARK-52, ARK-57 Punkt 3) als EIN Netz: Ursprung an der Eisdecke, die Spitze genau bei y = -1; die Meereswelt streckt
+    /// ihn in y auf seine Laenge. Der Halbmesser folgt <c>Regeln.ZapfenHalb(u)</c> = 1,1 * (1 - 0,88 * u^1,8) (u = 0 Decke bis 1 Spitze; so weit
+    /// macht er lahm) und bleibt immer innerhalb davon: oben breit in der Decke, unten spitz. Waagrechte Wuelste wie bei echtem Eis, oben
+    /// blauer und dichter, zur Spitze hin heller und klarer (leicht durchscheinend), ohne starkes Leuchten (Farbregel: leuchtendes Weiss-Hellblau =
+    /// Minenziel).
+    /// </summary>
     private static Netz Frost()
     {
-        var n = new Netz().Mit("#f2fbff", 0.35f);
+        var n = new Netz();
         var z = new Random(13);
-        for (var i = 0; i < 6; i++)
+        const int seiten = 9;
+        static float Halb(float u) => 1.1f * (1f - (0.88f * Mathf.Pow(Mathf.Clamp(u, 0f, 1f), 1.8f)));
+        // Kragen in der Decke, dann der Zapfen; der letzte Ring sitzt knapp ueber der Spitze
+        var stufen = new List<(float Y, float R)> { (0.12f, 1.5f), (0.05f, 1.3f) };
+        foreach (var u in new[] { 0f, 0.07f, 0.15f, 0.24f, 0.33f, 0.42f, 0.51f, 0.6f, 0.68f, 0.76f, 0.83f, 0.89f, 0.94f })
         {
-            var w = (z.NextSingle() - 0.5f) * 1.6f;
-            n.Ort((z.NextSingle() - 0.5f) * 0.3f, 0, (z.NextSingle() - 0.5f) * 0.3f, rz: 180 + Mathf.RadToDeg(w)).Saeule(4, 0.06f, 0.005f, 0.35f + (z.NextSingle() * 0.25f));
+            // Wuelste: jeder zweite Ring etwas eingezogen
+            var wulst = stufen.Count % 2 == 0 ? 1f : 0.86f;
+            stufen.Add((-u, Halb(u) * wulst));
         }
-        n.Ort(0, -0.25f, 0, gx: 0.16f).Kugel(1f, 0);
+        var ringe = new List<Vector3[]>();
+        foreach (var (y, r) in stufen)
+        {
+            var ring = new Vector3[seiten];
+            for (var i = 0; i < seiten; i++)
+            {
+                var w = Mathf.Tau * (i + (ringe.Count % 2 * 0.5f)) / seiten;
+                var rr = r * (0.86f + (z.NextSingle() * 0.12f));
+                ring[i] = new Vector3(Mathf.Cos(w) * rr, y, Mathf.Sin(w) * rr);
+            }
+            ringe.Add(ring);
+        }
+        for (var k = 0; k + 1 < ringe.Count; k++)
+        {
+            var (farbe, leuchtet) = k < 4 ? (k % 2 == 0 ? EisBlau : "#bfe0f2", 0f)
+                : k < 9 ? (k % 2 == 0 ? Eis : "#c8e6f6", 0.08f)
+                : (k % 2 == 0 ? "#f2faff" : "#d6eefa", 0.14f);
+            n.Mit(farbe, leuchtet).Haut([ringe[k], ringe[k + 1]], k);
+        }
+        // oben zu (in der Decke), unten die Spitze
+        var oben = ringe[0];
+        var unten = ringe[^1];
+        n.Mit(EisBlau);
+        for (var i = 0; i < seiten; i++)
+        {
+            n.Dreieck(Netz.Mitte(oben) + new Vector3(0, 0.05f, 0), oben[i], oben[(i + 1) % seiten], Netz.Mitte(oben) - new Vector3(0, 0.3f, 0));
+        }
+        n.Mit("#f2faff", 0.14f);
+        for (var i = 0; i < seiten; i++)
+        {
+            n.Dreieck(new Vector3(0, -1f, 0), unten[i], unten[(i + 1) % seiten], Netz.Mitte(unten));
+        }
         return n;
     }
 
@@ -106,7 +156,7 @@ public static partial class Modelle
         var n = new Netz();
         var ringe = new List<Vector3[]>();
         var z = new Random(21);
-        foreach (var (y, r) in new[] { (0f, 0.4f), (1.2f, 1.6f), (3f, 2.4f), (5.5f, 3f), (8f, 3.3f), (11f, 3.5f) })
+        foreach (var (y, r) in new[] { (0f, 0.4f), (1.2f, 1.6f), (3f, 2.4f), (5.5f, 3f), (8f, 3.3f), (10f, 3.7f), (11.2f, 5f), (15f, 6f) })
         {
             var ring = new Vector3[9];
             for (var i = 0; i < ring.Length; i++)
@@ -135,28 +185,28 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Brechende Sturmwelle an der Oberflaeche: weisser Kamm, 8 m breit.</summary>
+    /// <summary>
+    /// Wasseroberflaeche im Sturm von unten (ARK-108): eine ebene, feine Flaeche von vor dem Bild bis an die Fernsicht. Wellen, Farbe und Schaum
+    /// macht der Stoff <c>welle.gdshader</c>; vorn, wo man die Wellen gross sieht, sind die Dreiecke kleiner.
+    /// </summary>
     private static Netz Welle()
     {
         var n = new Netz();
-        var ringe = new List<Vector3[]>();
-        for (var k = 0; k <= 8; k++)
+        n.Ort().Mit("#ffffff");
+        float[] tiefen = [22f, 14f, 10f, 7f, 5f, 3f, 1f, -1f, -3f, -5f, -7f, -9.5f, -12f, -15f, -18f, -22f, -26f, -31f, -37f, -43.2f];
+        for (var i = 0; i + 1 < tiefen.Length; i++)
         {
-            var x = (k - 4) * 1f;
-            var hoch = Mathf.Cos(x / 4f * Mathf.Pi / 2) * 1.2f;
-            ringe.Add([new(x, -0.2f, -1.2f), new(x, hoch, -0.6f), new(x + 0.4f, hoch + 0.2f, 0.2f), new(x + 0.6f, hoch - 0.4f, 0.9f), new(x, -0.2f, 1f)]);
-        }
-        for (var k = 0; k + 1 < ringe.Count; k++)
-        {
-            for (var i = 0; i + 1 < ringe[k].Length; i++)
+            var schritt = tiefen[i] > -12f ? 2f : 4f;
+            var weit = tiefen[i] > -12f ? 48f : 84f;
+            for (var x = -weit; x < weit; x += schritt)
             {
-                n.Mit(i >= 2 ? "#f4fbff" : "#9fc8d4", i >= 2 ? 0.2f : 0);
-                n.Viereck(ringe[k][i], ringe[k + 1][i], ringe[k + 1][i + 1], ringe[k][i + 1], new Vector3(ringe[k][0].X + 0.5f, -1, 0));
+                n.Viereck(new(x, 0, tiefen[i]), new(x + schritt, 0, tiefen[i]), new(x + schritt, 0, tiefen[i + 1]), new(x, 0, tiefen[i + 1]), new Vector3(x, 20, tiefen[i]));
             }
         }
         return n;
     }
 
+    /// <summary>Schiffsschraube allein (Nabe und vier Fluegel um die x-Achse); die Welle gehoert zum Rumpf <see cref="Schiffsrumpf"/>.</summary>
     private static Netz Schiffsschraube()
     {
         var n = new Netz();
@@ -167,17 +217,79 @@ public static partial class Modelle
             var w = (i * 90f) + 20f;
             n.Ort(0, 0, 0, rx: w).Kasten(0.15f, 3.0f, 0.9f, 0.6f);
         }
-        n.Mit("#2a2f36").Ort(-2f, 0, 0, rz: 90).Saeule(6, 0.25f, 0.25f, 1.5f);
         return n;
     }
 
-    /// <summary>Rumpf eines Schiffs von unten, 26 m lang: man sieht ihn oben vorbeiziehen.</summary>
+    /// <summary>
+    /// Frachtschiff von der Seite unter Wasser, 28 m lang, faehrt nach links (-x): Wulstbug vorn, flacher Boden, hinten hochgezogen.
+    /// Ursprung = Mitte der Schraubennabe; Welle, Heckueberhang und Ruder sitzen fest am Rumpf, die Schraube (<see cref="Schiffsschraube"/>)
+    /// dreht sich genau im Ursprung. Unter der Wasserlinie (y 1,6) rot, darueber schwarz; der Rumpf reicht bis ueber die Oberflaeche.
+    /// </summary>
     private static Netz Schiffsrumpf()
     {
+        const float wasserlinie = 1.6f, deck = 3.6f;
+        // Spanten: (x, halbe Breite, Boden)
+        (float X, float B, float U)[] spanten =
+        [
+            (-27.6f, 0.12f, 0.9f), (-27.2f, 0.45f, -0.4f), (-26.2f, 0.95f, -1.4f), (-24.2f, 1.25f, -1.75f), (-21f, 1.3f, -1.8f),
+            (-8f, 1.3f, -1.8f), (-5.2f, 1.2f, -1.6f), (-3.4f, 0.85f, -0.9f), (-2.2f, 0.45f, -0.2f), (-1.7f, 0.3f, 0.25f),
+        ];
+        Vector3[] Ring((float X, float B, float U) s, float von, float bis)
+        {
+            var (mitte, halb) = ((von + bis) / 2, (bis - von) / 2);
+            var ring = new Vector3[12];
+            for (var i = 0; i < ring.Length; i++)
+            {
+                var w = Mathf.Tau * (i + 0.5f) / ring.Length;
+                var (c, si) = (Mathf.Cos(w), Mathf.Sin(w));
+                // kastenfoermiger Querschnitt mit runder Kimm (Superellipse)
+                ring[i] = new Vector3(s.X, mitte + (halb * Mathf.Sign(si) * Mathf.Pow(Mathf.Abs(si), 0.35f)), s.B * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.35f));
+            }
+            return ring;
+        }
+        var unten = spanten.Select(s => Ring(s, Mathf.Min(s.U, wasserlinie - 0.05f), wasserlinie)).ToList();
+        var ueber = spanten.Select(s => Ring(s, wasserlinie, deck)).ToList();
         var n = new Netz();
-        n.Mit("#20262c").Ort(0, 0, 0, gx: 13f, gy: 1.6f, gz: 3f).Kugel(1f, 1, 0, 1, p => p.Y > -0.5f);
-        n.Mit("#7a2a24").Ort(0, -0.55f, 0, gx: 12.4f, gy: 0.3f, gz: 2.6f).Kugel(1f, 1);
+        n.Mit("#7a2a24").Haut(unten);
+        n.Mit("#20262c").Haut(ueber);
+        // Heckspiegel: Deckel am letzten Spant (unten rot, oben schwarz)
+        n.Mit("#7a2a24");
+        Deckel(n, unten[^1], 1);
+        n.Mit("#20262c");
+        Deckel(n, ueber[^1], 1);
+        // Heckueberhang ueber der Schraube bis hinter das Ruder (Fluegelspitzen 1,5 m, Luft 0,3 m)
+        n.Mit("#20262c").Ort(0.4f, 2.7f, 0).Kasten(4.4f, 1.8f, 0.7f);
+        n.Mit("#7a2a24").Ort(0.1f, 1.95f, 0).Kasten(3.8f, 0.3f, 0.6f);
+        // Wulstbug vorn unten
+        n.Mit("#7a2a24").Ort(0, -1.05f, 0, gx: 1f, gy: 1f, gz: 0.8f).Gedreht(8, (-28.4f, 0f), (-28f, 0.45f), (-27f, 0.6f), (-25.4f, 0.45f));
+        // Stevenrohr und Welle vom Rumpf bis in die Nabe
+        n.Mit("#7a2a24").Ort().Gedreht(8, (-2.6f, 0.55f), (-1.6f, 0.38f), (-1.2f, 0.3f));
+        n.Mit("#2a2f36").Gedreht(6, (-1.25f, 0.2f), (-0.5f, 0.2f));
+        // Ruder hinter der Schraube, oben am Ueberhang
+        n.Mit("#6a2420").Ort(1.55f, 0.4f, 0).Kasten(1.1f, 3.0f, 0.22f);
+        n.Mit("#2a2f36").Ort(1.55f, -1.15f, 0).Kasten(0.5f, 0.12f, 0.3f);
+        // weisse Tiefgangmarken an Bug und Heck, beide Seiten
+        n.Mit("#e8e8e0");
+        foreach (var (x, b) in new[] { (-26.6f, 0.85f), (-3.9f, 0.98f) })
+        {
+            for (var k = 0; k < 4; k++)
+            {
+                foreach (var seite in new[] { -1f, 1f })
+                {
+                    n.Ort(x, -0.6f + (k * 0.55f), seite * (b + 0.03f)).Kasten(0.5f, 0.12f, 0.04f);
+                }
+            }
+        }
         return n;
+    }
+
+    private static void Deckel(Netz n, Vector3[] ring, float innen)
+    {
+        var mitte = Netz.Mitte(ring);
+        for (var i = 0; i < ring.Length; i++)
+        {
+            n.Dreieck(mitte, ring[i], ring[(i + 1) % ring.Length], mitte + new Vector3(-innen, 0, 0));
+        }
     }
 
     /// <summary>Saugkopf eines Baggers am Rohr: wandert ueber den Grund und zieht Sand und Boot an.</summary>
@@ -199,7 +311,7 @@ public static partial class Modelle
         var n = new Netz();
         var z = new Random(15);
         var ringe = new List<Vector3[]>();
-        foreach (var (y, r) in new[] { (0f, 1.2f), (1.5f, 3.2f), (4f, 4.6f), (7f, 5f), (10f, 5.2f), (12.6f, 5.6f), (14f, 4.8f) })
+        foreach (var (y, r) in new[] { (0f, 1.2f), (1.5f, 3.2f), (4f, 4.6f), (7f, 5f), (10f, 5.2f), (11.6f, 5.6f), (13f, 6.8f), (18f, 7.5f) })
         {
             var ring = new Vector3[12];
             for (var i = 0; i < ring.Length; i++)
@@ -261,6 +373,15 @@ public static partial class Modelle
     }
 
     /// <summary>Deckelstein mit gelbem Griffring wie an den Minen.</summary>
+    /// <summary>Zugesetzter Deckelstein (ARK-52): ohne Griffring (fertig, nicht mehr greifen), dunkel abgekuehlt, mit grauer Aschekruste am Rand.</summary>
+    private static Netz DeckelZu()
+    {
+        var n = new Netz();
+        n.Mit("#3a3634").Ort(0, 0, 0, gx: 1.05f, gy: 0.38f, gz: 0.9f).Kugel(1f, 1, 0.12f, 9);
+        n.Mit("#8a8680").Ort(0, -0.12f, 0, gx: 1.18f, gy: 0.16f, gz: 1.02f).Kugel(1f, 1, 0.2f, 12);
+        return n;
+    }
+
     private static Netz Deckel()
     {
         var n = new Netz();
@@ -314,63 +435,115 @@ public static partial class Modelle
 
     // ---------- Krake (Abschnitt 30) ----------
 
-    /// <summary>Kopf und Mantel der Krake, 6 m hoch; die Augen setzt die Meereswelt einzeln darauf.</summary>
+    /// <summary>
+    /// Kopf und Mantel der Krake, gut 6 m hoch, von vorn gesehen wie im Konzept (SS-12 Bild 11): aufrechter Mantel, darunter der breite Kopf mit
+    /// zwei grossen Augenhoehlen, die zum Boot (+z) schauen, unten der Kranz, aus dem die Arme wachsen. Geschlossene Lider sitzen im Netz;
+    /// offen legt die Meereswelt die leuchtenden Augen (Modell <c>auge</c>) davor.
+    /// </summary>
     private static Netz Krake()
     {
         var n = new Netz();
-        n.Mit(Haut).Ort(0.6f, 1.6f, 0, rz: -25, gx: 2.4f, gy: 3.2f, gz: 2.1f).Kugel(1f, 2, 0.05f, 30);
-        n.Mit("#8c4656").Ort(-0.4f, -0.6f, 0, gx: 2.3f, gy: 1.4f, gz: 2f).Kugel(1f, 1, 0.05f, 31);
-        n.Mit("#a8566a");
-        foreach (var (x, y, g) in new[] { (1.2f, 3.4f, 0.35f), (0.2f, 2.6f, 0.28f), (1.8f, 1.6f, 0.3f), (-0.6f, 0.4f, 0.25f), (0.8f, 0.2f, 0.3f) })
+        // Mantel: aufrecht, leicht nach hinten geneigt, oben rund
+        n.Mit(Haut).Ort(0.25f, 2.2f, -0.5f, rx: -12, rz: -6, gx: 2.2f, gy: 2.7f, gz: 1.9f).Kugel(1f, 2, 0.04f, 30);
+        // Kopf mit den Augen, breiter als der Mantel
+        n.Ort(0, 0.2f, 0.1f, gx: 2.45f, gy: 1.55f, gz: 1.85f).Kugel(1f, 2, 0.03f, 31);
+        // Kranz, aus dem die Arme wachsen (unten 2,0 unter der Mitte, damit er ueber dem Stationsrohr bleibt)
+        n.Mit("#6a3040").Ort(0, -1.25f, 0.2f, gx: 2.0f, gy: 0.75f, gz: 1.6f).Kugel(1f, 1, 0.04f, 32);
+        // Augen zum Boot hin: dunkler Rand, mattgelber Augapfel ohne Leuchten, darueber das schwere Lid in Hautfarbe (halb geschlossen),
+        // darunter ein Stueck des waagrechten Schlitzes; offen legt die Meereswelt das leuchtende Auge davor
+        foreach (var x in new[] { -0.95f, 0.95f })
         {
-            n.Ort(x, y, 1.9f, gx: g).Kugel(1f, 0);
+            n.Mit("#5a2836").Ort(x, 0.3f, 1.36f, gx: 0.72f, gy: 0.6f, gz: 0.4f).Kugel(1f, 1);
+            n.Mit("#b8a24a").Ort(x, 0.3f, 1.5f, gx: 0.6f, gy: 0.5f, gz: 0.38f).Kugel(1f, 1);
+            n.Mit("#1a1214").Ort(x, 0.1f, 1.83f, gx: 0.28f, gy: 0.06f, gz: 0.06f).Kugel(1f, 0);
+            n.Mit("#9a5060").Ort(x, 0.47f, 1.53f, gx: 0.66f, gy: 0.42f, gz: 0.4f).Kugel(1f, 1);
         }
-        // Lider ueber den Augen
-        n.Mit("#5a2a36").Ort(-1.5f, 0.75f, 1.4f, gx: 0.6f, gy: 0.28f, gz: 0.5f).Kugel(1f, 0);
-        n.Ort(-1.5f, 0.75f, -1.4f, gx: 0.6f, gy: 0.28f, gz: 0.5f).Kugel(1f, 0);
+        // Wuelste ueber den Augen
+        n.Mit("#8c4656");
+        foreach (var x in new[] { -1f, 1f })
+        {
+            n.Ort(x * 0.95f, 0.88f, 1.3f, rz: x * -14f, gx: 0.75f, gy: 0.22f, gz: 0.42f).Kugel(1f, 1);
+        }
         return n;
     }
 
-    /// <summary>Ein Glied eines Fangarms, 1 m lang entlang x, mit Saugnapf-Reihe unten (deren Farbe setzt die Meereswelt mit dem Saugnapf-Modell).</summary>
+    /// <summary>
+    /// Ein Glied eines Fangarms, 1 m lang entlang x, Halbmesser 0,34, mit gerundeten Enden (die Glieder greifen auch in engen Biegungen ohne Luecke
+    /// ineinander) und einem hellen Saugnapf-Punkt vorn zum Betrachter (Konzept SS-12 Bild 11). Gelb leuchtende Saugnaepfe (Schallziel) setzt die
+    /// Meereswelt nur an Armen, die das Kabel halten.
+    /// </summary>
     private static Netz Tentakel()
     {
         var n = new Netz();
-        n.Mit(Haut).Gedreht(7, (-0.05f, 0.34f), (0.5f, 0.31f), (1.05f, 0.28f));
-        n.Mit("#c87a86").Ort(0.5f, -0.24f, 0, gx: 0.52f, gy: 0.12f, gz: 0.22f).Kugel(1f, 0);
+        n.Mit(Haut).Gedreht(6, (-0.16f, 0f), (-0.08f, 0.27f), (0.5f, 0.31f), (1.08f, 0.26f), (1.16f, 0f));
+        n.Mit("#d6aab2").Ort(0.5f, -0.08f, 0.27f, gx: 0.12f, gy: 0.12f, gz: 0.06f).Kugel(1f, 0);
         return n;
     }
 
+    /// <summary>Auge der Krake, offen: gelb leuchtender Ball (Farbe setzt die Meereswelt) mit waagrechtem, schwarzem Schlitz zum Boot hin.</summary>
     private static Netz Auge()
     {
         var n = new Netz();
-        n.Mit("#ffffff", 1f).Kugel(0.42f, 1);
-        n.Mit("#0a0a0a").Ort(0, 0, 0.32f, gx: 0.12f, gy: 0.3f, gz: 0.12f).Kugel(1f, 0);
+        n.Mit("#ffffff", 1f).Ort(gx: 0.6f, gy: 0.5f, gz: 0.4f).Kugel(1f, 1);
+        n.Mit("#0a0a0a").Ort(0, 0, 0.36f, gx: 0.36f, gy: 0.09f, gz: 0.08f).Kugel(1f, 0);
         return n;
     }
 
     // ---------- Kulisse ----------
 
-    /// <summary>Eisberg in der Ferne, 12 m hoch, nur als Umriss im Dunst.</summary>
-    private static Netz EisbergFern()
-    {
-        var n = new Netz();
-        n.Mit(EisTief).Ort(0, 0, 0, gx: 1f, gy: 1f, gz: 0.6f).Saeule(7, 5.5f, 2.2f, 12f);
-        n.Mit(EisBlau).Ort(1, 8, 2, gx: 2f, gy: 3.2f, gz: 0.6f).Kugel(1f, 0, 0.25f, 4);
-        return n;
-    }
-
-    /// <summary>Eisdecke ueber dem Nordmeer: 20 m breite, unregelmaessige Platte mit Schollen nach unten, Ursprung an der Unterseite.</summary>
+    /// <summary>
+    /// Eisdecke ueber dem Nordmeer von unten gesehen (ARK-108): ein Stueck von 40 m Breite, das links und rechts nahtlos an das naechste passt. Sie
+    /// reicht von vor dem Bild bis an die Fernsicht; Buckel und Presseisruecken werden nach hinten tiefer, so endet sie nie in einer geraden Kante.
+    /// Ursprung = Unterkante am Kabel: dort liegt die Decke nie hoeher, alles, was am Eis haengt, steckt darin. Duennes Eis laesst Licht durch.
+    /// </summary>
     private static Netz Eisdecke()
     {
-        var n = new Netz();
+        const float breit = 40f;
+        const int spalten = 16;
+        float[] tiefen = [22f, 14f, 9f, 6f, 3.5f, 1.5f, -0.5f, -2.5f, -5f, -7.5f, -10.5f, -13.5f, -17f, -21f, -25.5f, -30.5f, -36f, -43.2f];
         var z = new Random(31);
-        n.Mit("#d8ecf8").Ort(0, 0.6f, -6f).Kasten(20.2f, 1.2f, 30f);
-        n.Mit(EisBlau);
-        for (var i = 0; i < 16; i++)
+        var ecken = new Vector3[tiefen.Length, spalten + 1];
+        for (var i = 0; i < tiefen.Length; i++)
         {
-            n.Ort((z.NextSingle() - 0.5f) * 20f, 0.1f, -14f + (z.NextSingle() * 16f), gx: 0.8f + (z.NextSingle() * 1.6f), gy: 0.35f + (z.NextSingle() * 0.5f), gz: 1f).Kugel(1f, 0, 0.3f, i);
+            for (var k = 0; k < spalten; k++)
+            {
+                var rand = i == 0 || i == tiefen.Length - 1;
+                var x = ((k + (i % 2 * 0.5f) + ((z.NextSingle() - 0.5f) * 0.5f)) * breit / spalten) - (breit / 2);
+                var t = tiefen[i] + (rand ? 0f : (z.NextSingle() - 0.5f) * 0.4f * (tiefen[i - 1] - tiefen[i]));
+                ecken[i, k] = new Vector3(x, Hoehe(x, t) - (z.NextSingle() * 0.25f * Kraft(t)), t);
+            }
+            ecken[i, spalten] = ecken[i, 0] + new Vector3(breit, 0, 0);
         }
+        var n = new Netz();
+        n.Ort().Mit(Eis);
+        for (var i = 0; i + 1 < tiefen.Length; i++)
+        {
+            for (var k = 0; k < spalten; k++)
+            {
+                var (a, b, c, d) = (ecken[i, k], ecken[i, k + 1], ecken[i + 1, k + 1], ecken[i + 1, k]);
+                var innen = ((a + b + c + d) / 4f) + (Vector3.Up * 20f);
+                n.Viereck(a, b, c, d, innen);
+            }
+        }
+        var (duenn, dick) = (Color.FromHtml("#d6f0fb"), Color.FromHtml("#6fa9c8"));
+        n.Bunt(0, p =>
+        {
+            var dicke = Mathf.Clamp(-p.Y / (1.6f * Kraft(p.Z)), 0f, 1f);
+            return (duenn.Lerp(dick, dicke), 0.3f * (1f - dicke));
+        });
         return n;
+
+        // wie weit die Decke dort hoechstens herabreicht: vorn und am Kabel flach, damit nichts vor dem Boot haengt
+        static float Kraft(float t) => t > 0 ? 0.28f : 0.28f + (1.15f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp((-t - 2f) / 16f, 0f, 1f)));
+
+        // Presseisruecken laufen schraeg durch die Decke, dazwischen flache Buckel; nur ganze Wellen auf 40 m, sonst passt das Nachbarstueck nicht
+        static float Hoehe(float x, float t)
+        {
+            var w = Mathf.Tau * x / breit;
+            var ruecken = Mathf.Pow(1f - Mathf.Abs(Mathf.Sin(w + (t * 0.16f) + (0.7f * Mathf.Sin(2f * w)))), 3f) + (0.8f * Mathf.Pow(1f - Mathf.Abs(Mathf.Sin((1.5f * w) - (t * 0.11f) + 1f + (0.5f * Mathf.Sin(w)))), 3f));
+            var buckel = 0.25f + (0.25f * Mathf.Sin((3f * w) + (t * 0.5f)));
+            return -Kraft(t) * (buckel + ruecken);
+        }
     }
 
     private static Netz Lavastein()

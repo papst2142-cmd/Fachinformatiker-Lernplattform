@@ -1,8 +1,8 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist das ganze Automaten-Spiel zum Ausprobieren: die Reise durch dreißig Abschnitte in
-drei Meeren, vom Riff bis zum Heimathafen, dazu die Endlosfahrt.
+Das ist das ganze Automaten-Spiel zum Ausprobieren: die Reise durch vierzig Abschnitte in
+vier Meeren, vom Riff bis zur versunkenen Stadt, dazu die Endlosfahrt und Bestenlisten.
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -11,9 +11,12 @@ Starten
 2. Im entpackten Ordner doppelt auf "Spiel starten.bat" klicken.
 3. Meldet Windows "Der Computer wurde durch Windows geschützt", ist das Programm nur
    nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
-Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
+Beim allerersten Start zeigt das Spiel sein Startbild mit "Grafik wird vorbereitet …" und
+einem Balken. Das dauert nur dieses eine Mal etwas länger, ab dem zweiten Start geht es schnell.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten mit OpenGL.bat" nehmen.
 Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
+
+Beenden: "Zurück zur Halle" auf der Starttafel oder das X am Fenster.
 
 Geht das Spiel einmal von selbst aus
 Neben dem Spiel öffnet sich ein kleines schwarzes Fenster. Es hält fest, wie das Spiel zu
@@ -34,8 +37,9 @@ Tastatur und Maus
 
 Controller (vor dem Start anschließen)
   Linker Stick       schweben
-  X (halten)         Echolot
-  A (halten)         Greifarm, in den Menüs: auswählen
+  Rechter Stick      zielen, in alle Richtungen
+  RT oder X (halten) Echolot
+  LT oder A (halten) Greifarm; A in den Menüs: auswählen
   Start              Pause
   B                  in der Pause: weiterspielen
 
@@ -69,10 +73,16 @@ Danach öffnet sich die Endlosfahrt. Sie wird mit jeder Etappe schneller.
 Weiter geht es ins Nordmeer und in den Feuergrund (11 bis 20), dann in den Abgrund und
 zum Heimathafen (21 bis 30). Dort erklärt dir niemand mehr etwas: Schau, hör hin und finde
 selbst heraus, was zu tun ist. Ab 11 kannst du ein Teil, das du schon hast, ein zweites Mal
-wählen; es wirkt dann noch einmal halb so stark, und man sieht es am Boot. Startest du 11
-oder 21 ohne laufende Reise, rüstest du dein Boot vorher in der Werft aus. Die Endlosfahrt
+wählen; es wirkt dann noch einmal halb so stark, und man sieht es am Boot. Startest du 11,
+21 oder 31 ohne laufende Reise, rüstest du dein Boot vorher in der Werft aus. Die Endlosfahrt
 nimmt jede Landschaft auf, die du schon erreicht hast.
-Hast du mit Testprogramm 10 schon die Küste erreicht, ist 11 auf der Seekarte offen.
+
+Neu ist die versunkene Stadt (31 bis 40) mit eigenen Fallen, neuen Tieren und dem größten
+Gegner der Reise am Ende. Nach 31 bis 39 veredelst du je ein Teil: Es wird golden.
+Hast du mit Testprogramm 14 schon Abschnitt 30 geschafft, ist 31 auf der Seekarte offen.
+
+Bestenliste (Knopf auf der Starttafel): nach Punkten und nach Zeit, für jeden Abschnitt
+und die ganze Reise, getrennt nach "Ruhig" und "Normal", dazu eine für die Endlosfahrt.
 
 Ist es dir zu dunkel, stelle auf der Starttafel oder in der Pause die Helligkeit um.
 

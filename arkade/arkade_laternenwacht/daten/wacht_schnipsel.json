@@ -1,0 +1,221 @@
+{
+ "hinweis": "Story-Schnipsel (Schritt 7): Steintafeln und Seiten, in der Reihenfolge der Geschichte. Je Lauf kommt jeder Schnipsel hoechstens einmal; die Reihenfolge bleibt, damit sich die Geschichte langsam aufklaert. Texte und Wissen prueft Chat.",
+ "schnipsel": [
+  {
+   "id": "k1_01", "abschnitt": 0,
+   "titel": "Eine Seite aus dem Wachbuch",
+   "text": "„Dritte Nacht, in der die Glocke zur falschen Stunde schlägt. Bruder Anselm sagt, mit jedem Schlag fällt mehr Asche, jetzt auch drinnen. Wir halten die Laterne am Brennen, wie es die Regel verlangt.“",
+   "gewusst": "In mittelalterlichen Klöstern schrieben Mönche Bücher von Hand ab. Für ein großes Buch brauchte ein Schreiber oft Monate, manchmal Jahre."
+  },
+  {
+   "id": "k1_02", "abschnitt": 0,
+   "titel": "Eingeritzt in den Türsturz",
+   "text": "„Wer die Wacht hält, schläft nicht, wenn das Licht klein wird.“ Darunter, krumm und später dazugesetzt: „Und wenn es ausgeht?“",
+   "gewusst": "Pergament ist keine Pflanzenfaser wie Papier: Es wurde aus Tierhaut gemacht, gereinigt, gespannt und dünn geschabt."
+  },
+  {
+   "id": "k1_03", "abschnitt": 0,
+   "titel": "Die Stundenliste",
+   "text": "Eine Tafel mit den Gebetszeiten. Neben „Komplet“ hat jemand jede Nacht einen Strich gemacht. Die Striche hören mitten in einer Woche auf.",
+   "gewusst": "Die Klosterglocke war die Uhr der Gegend: Sie läutete zu festen Gebetszeiten, etwa Laudes am Morgen, Vesper am Abend und Komplet vor der Nacht."
+  },
+  {
+   "id": "k1_04", "abschnitt": 0,
+   "titel": "Ein Zettel im Gesangbuch",
+   "text": "„Der Glöckner hört nicht mehr auf die Stundenliste. Er läutet, wann er will, auch mitten in der Nacht. Und jedes Mal kommt mehr Asche.“",
+   "gewusst": "Mit Glocken gab man auch Nachrichten weiter: schnelles Läuten bei Feuer oder Gefahr, langsames bei einem Todesfall. Jeder im Dorf kannte die Zeichen."
+  },
+  {
+   "id": "k1_05", "abschnitt": 0,
+   "titel": "Die Rechnung des Schreibers",
+   "text": "„Seite 212 gezählt: 31 Zeilen, wie die Vorlage. Keine vergessen.“ Am Rand: „Prüfe immer, bevor du weitergibst.“",
+   "gewusst": "Abschreiber zählten Zeilen, Wörter oder sogar Buchstaben, um Fehler zu finden. Heute machen Computer das mit Prüfsummen: Stimmt die Zahl nicht, ist etwas verändert."
+  },
+  {
+   "id": "k1_06", "abschnitt": 0,
+   "titel": "Rußige Kreidezeichen",
+   "text": "Pfeile an der Wand, alle zeigen nach unten. Neben dem letzten steht nur ein Wort: „Glut“.",
+   "gewusst": "Vor Uhren aus Metall gab es Kerzenuhren: Striche auf der Kerze zeigten, wie viel Zeit vergangen war, während sie abbrannte."
+  },
+  {
+   "id": "k1_07", "abschnitt": 0,
+   "titel": "Brief an den Abt",
+   "text": "„Ehrwürdiger Vater, die Brüder im Westflügel antworten nicht. Ihre Laterne sehen wir nicht mehr im Fenster. Soll ich das Feuer auf dem Turm entzünden?“",
+   "gewusst": "Signalfeuer auf Hügeln oder Türmen konnten eine Nachricht weit tragen: Sah man das eine Feuer, entzündete man das nächste. So lief eine Warnung in kurzer Zeit über viele Kilometer."
+  },
+  {
+   "id": "k1_08", "abschnitt": 0,
+   "titel": "Aus dem Verzeichnis der Bibliothek",
+   "text": "„Regal drei, das Buch der Wacht: entfernt.“ Die Handschrift ist zittrig, die Tinte frisch.",
+   "gewusst": "Ein Buch mit Seiten (Kodex) hatte einen großen Vorteil gegenüber der Schriftrolle: Man konnte direkt zu einer Stelle blättern, statt alles abzurollen. Computer kennen den Unterschied als wahlfreien und der Reihe nach erfolgenden Zugriff."
+  },
+  {
+   "id": "k1_09", "abschnitt": 0,
+   "titel": "Ein Gebet, halb verbrannt",
+   "text": "„… und schütze das kleine Licht, denn es ist das letzte zwischen uns und …“ Der Rest ist Asche.",
+   "gewusst": "Der Leuchtturm von Alexandria, der Pharos, galt als eines der sieben Weltwunder der Antike. Sein Feuer zeigte den Schiffen den Weg in den Hafen."
+  },
+  {
+   "id": "k1_10", "abschnitt": 0,
+   "titel": "Der Plan des Klosters",
+   "text": "Ein Bauplan auf Pergament. Der Glockenturm ist rot umkreist. Daneben: „Nicht hinaufgehen. Er hört es.“",
+   "gewusst": "Der Klosterplan von St. Gallen aus dem 9. Jahrhundert ist einer der ältesten erhaltenen Baupläne Europas. Er zeigt Kirche, Schreibstube, Küche und sogar den Kräutergarten."
+  },
+  {
+   "id": "k1_11", "abschnitt": 0,
+   "titel": "Die letzte Seite des Wachbuchs",
+   "text": "„Ich bin allein. Die Laterne gebe ich weiter an den, der nach mir kommt. Wer das liest: Du bist jetzt die Wacht.“",
+   "gewusst": "Der optische Telegraf von Claude Chappe verband ab 1794 Paris und Lille: Türme mit beweglichen Armen gaben Zeichen von Turm zu Turm weiter, schneller als jeder Reiter."
+  },
+  {
+   "id": "k1_12", "abschnitt": 0,
+   "titel": "Unter dem Glockenseil",
+   "text": "In den Stein gekratzt, viele Male übereinander: „Läuten, läuten, läuten.“ Das Seil ist frisch gerissen.",
+   "gewusst": "Das Notzeichen SOS ist kurz-kurz-kurz, lang-lang-lang, kurz-kurz-kurz. Es wurde 1906 international vereinbart, weil man es leicht senden und kaum verwechseln kann."
+  },
+  {
+   "id": "k2_01", "abschnitt": 1,
+   "titel": "Steinplatte am Abgang",
+   "text": "„Hier ruht der Fürst, der dieses Kloster stiftete. Weckt ihn nicht.“ Jemand hat das „nicht“ mit Ruß übermalt.",
+   "gewusst": "Benjamin Franklin schlug um 1750 den Blitzableiter vor: Eine Metallstange auf dem Dach leitet den Blitz über einen Draht in die Erde, statt dass er durch das Haus fährt."
+  },
+  {
+   "id": "k2_02", "abschnitt": 1,
+   "titel": "Wachbuch, zweiter Band",
+   "text": "„Die Glocke schweigt endlich. Aber unten im Gewölbe donnert es, obwohl draußen kein Gewitter ist.“",
+   "gewusst": "Zwischen Blitz und Donner kann man zählen: Der Schall braucht etwa drei Sekunden für einen Kilometer. Neun Sekunden heißt also: Das Gewitter ist rund drei Kilometer entfernt."
+  },
+  {
+   "id": "k2_03", "abschnitt": 1,
+   "titel": "Eiserne Ringe an der Wand",
+   "text": "Rostige Ringe, an denen einmal Ketten hingen. Die Ketten liegen zerrissen am Boden, die Bruchstellen sind geschmolzen.",
+   "gewusst": "Alessandro Volta baute um 1800 die erste Batterie: Zink- und Kupferscheiben übereinander, dazwischen Pappe, die mit Salzwasser getränkt war. Nach ihm heißt die Einheit Volt."
+  },
+  {
+   "id": "k2_04", "abschnitt": 1,
+   "titel": "Eine Grabinschrift",
+   "text": "„Er rief den Blitz, um das Tor zu schließen. Möge er es geschlossen halten.“ Welches Tor, steht nicht da.",
+   "gewusst": "Georg Simon Ohm beschrieb 1827, wie Spannung, Strom und Widerstand zusammenhängen: U = R · I. Mit diesem ohmschen Gesetz rechnet man bis heute jeden Stromkreis."
+  },
+  {
+   "id": "k2_05", "abschnitt": 1,
+   "titel": "Ein Zettel in einer Urne",
+   "text": "„Der Glöckner war nicht verrückt. Er hat Sturm geläutet. Er hat gesehen, was aus der Tiefe heraufkommt.“",
+   "gewusst": "1844 schickte Samuel Morse die erste Nachricht über eine lange Telegrafenleitung, von Washington nach Baltimore. Sie lautete: „What hath God wrought“ („Was hat Gott gewirkt“)."
+  },
+  {
+   "id": "k2_06", "abschnitt": 1,
+   "titel": "Kupferdraht im Mauerwerk",
+   "text": "Ein Draht läuft vom Gewölbe durch die Mauer nach oben, bis zum Glockenturm. Er ist schwarz verbrannt.",
+   "gewusst": "Steckdosen mit Schutzkontakt haben einen eigenen Leiter zur Erde. Kommt durch einen Fehler Strom auf ein Metallgehäuse, fließt er dort ab, und die Sicherung schaltet aus."
+  },
+  {
+   "id": "k2_07", "abschnitt": 1,
+   "titel": "Brief eines Bruders",
+   "text": "„Der Fürst hat das Kloster auf das Tor gebaut, damit wir es bewachen. Jetzt steht er wieder auf, und der Blitz gehorcht ihm nicht mehr.“",
+   "gewusst": "Bei Gewitter ist man in einem Auto mit Metallkarosserie recht sicher: Der Strom fließt außen über die Hülle ab. Nach dem gleichen Prinzip, dem faradayschen Käfig, schirmen Metallgehäuse Geräte gegen Störungen ab."
+  },
+  {
+   "id": "k2_08", "abschnitt": 1,
+   "titel": "Abschrift einer Urkunde",
+   "text": "„Von dieser Ordnung gibt es zwei Abschriften: eine im Turm, eine in der Gruft. Geht eine verloren, gilt die andere.“",
+   "gewusst": "Wichtige Urkunden ließ man früher abschreiben und an einem anderen Ort aufbewahren. Dieselbe Idee steckt in der 3-2-1-Regel für Datensicherungen: drei Kopien, auf zwei verschiedenen Speichern, eine davon außer Haus."
+  },
+  {
+   "id": "k2_09", "abschnitt": 1,
+   "titel": "Die Namen der Wache",
+   "text": "Eine lange Liste von Namen, neben jedem eine kleine gezeichnete Laterne. Bei den letzten Namen fehlt die Flamme.",
+   "gewusst": "Im alten Sparta gab es schon Geheimschrift: Man wickelte einen Lederstreifen um einen Stab und schrieb darauf. Abgewickelt war es Buchstabensalat. Lesen konnte es nur, wer einen Stab gleicher Dicke hatte."
+  },
+  {
+   "id": "k2_10", "abschnitt": 1,
+   "titel": "Kerbe in einem Sarg",
+   "text": "„Die Asche dringt durch jede Fuge. Nur wo eine Laterne brennt, bleibt sie liegen.“",
+   "gewusst": "Julius Caesar soll Nachrichten verschlüsselt haben, indem er jeden Buchstaben um drei Stellen im Alphabet verschob: Aus A wurde D. Heute knackt ein Computer das sofort, darum nutzt man lange Schlüssel."
+  },
+  {
+   "id": "k2_11", "abschnitt": 1,
+   "titel": "Ein Gebet an der Gruftwand",
+   "text": "„Herr des Donners, du hast uns beschützt. Jetzt müssen wir dich vor dem beschützen, was aus dir geworden ist.“",
+   "gewusst": "Ein Blitz in der Nähe kann über Strom- und Netzwerkleitungen Geräte zerstören. Ein Überspannungsschutz, etwa in der Steckdosenleiste oder im Verteilerkasten, leitet solche Spitzen ab."
+  },
+  {
+   "id": "k2_12", "abschnitt": 1,
+   "titel": "Spuren am letzten Tor",
+   "text": "Hinter der letzten Kammer führt ein Gang abwärts. Die Luft wird warm. An der Decke glimmt es rot.",
+   "gewusst": "1858 verband das erste Telegrafenkabel durch den Atlantik Europa und Amerika. Es hielt nur wenige Wochen. Erst ab 1866 lief eine Verbindung dauerhaft."
+  },
+  {
+   "id": "k3_01", "abschnitt": 2,
+   "titel": "Glühende Schrift",
+   "text": "In den Fels gebrannt, die Buchstaben noch warm: „Hier fiel das erste Licht.“",
+   "gewusst": "Computerchips bestehen vor allem aus Silizium. Man gewinnt es aus Quarzsand, schmilzt es bei über 1400 Grad und zieht daraus sehr reine Kristalle."
+  },
+  {
+   "id": "k3_02", "abschnitt": 2,
+   "titel": "Wachbuch, letzter Band",
+   "text": "„Wir haben herausgefunden, woher die Laternen kommen. Sie wurden nicht gemacht. Ihr Licht wurde genommen.“",
+   "gewusst": "Prozessoren werden heiß, weil durch ihre Milliarden Transistoren ständig Strom fließt. Kühlkörper und Lüfter führen die Wärme ab. Wird es zu heiß, bremst sich der Prozessor selbst."
+  },
+  {
+   "id": "k3_03", "abschnitt": 2,
+   "titel": "Eine Feder aus Stein",
+   "text": "Eine Feder, so lang wie ein Arm, zu Stein geworden und noch immer warm. Ihr Kiel schimmert golden.",
+   "gewusst": "Gottfried Wilhelm Leibniz beschrieb 1703 das Rechnen mit nur zwei Ziffern, 0 und 1. Mit diesem Dualsystem rechnet heute jeder Computer."
+  },
+  {
+   "id": "k3_04", "abschnitt": 2,
+   "titel": "Ritzung an einem Felsen",
+   "text": "„Er wachte über den Schlund, lange bevor es ein Kloster gab. Als die Glut stieg, stürzte er hinein, um sie aufzuhalten.“",
+   "gewusst": "Ada Lovelace schrieb 1843 eine Rechenvorschrift für die Rechenmaschine, die Charles Babbage plante. Sie gilt als erste Programmiererin, obwohl die Maschine nie fertig gebaut wurde."
+  },
+  {
+   "id": "k3_05", "abschnitt": 2,
+   "titel": "Ein zerbrochener Ring",
+   "text": "Ein Stück eines goldenen Rings, viel zu groß für einen Menschen. Wer ihn berührt, sieht für einen Augenblick helles Licht.",
+   "gewusst": "Konrad Zuse stellte 1941 in Berlin die Z3 fertig. Sie gilt als erster funktionsfähiger, frei programmierbarer Rechner und rechnete schon mit Dualzahlen."
+  },
+  {
+   "id": "k3_06", "abschnitt": 2,
+   "titel": "Der erste Laternenträger",
+   "text": "„Ich nahm einen Funken aus seinem Ring und trug ihn hinauf. So begann die Wacht.“",
+   "gewusst": "Der Großrechner ENIAC von 1946 hatte rund 17 500 Elektronenröhren. Sie glühten wie Glühbirnen, wurden heiß und fielen immer wieder aus."
+  },
+  {
+   "id": "k3_07", "abschnitt": 2,
+   "titel": "Notiz am Rand einer Karte",
+   "text": "„Er ist nicht böse. Er brennt seit tausend Jahren. Die Asche ist das, was von ihm übrig bleibt.“",
+   "gewusst": "1947 bauten Forscher der Bell Labs in den USA den ersten Transistor. Er schaltet wie eine Röhre, ist aber viel kleiner und wird kaum warm. Heutige Chips haben Milliarden davon."
+  },
+  {
+   "id": "k3_08", "abschnitt": 2,
+   "titel": "Eine Waage aus Basalt",
+   "text": "Auf der einen Schale liegt Asche, auf der anderen eine erloschene Laterne. Die Waage steht genau gerade.",
+   "gewusst": "Richard Hamming entwickelte um 1950 Codes, die Fehler in Daten nicht nur erkennen, sondern auch selbst berichtigen. ECC-Arbeitsspeicher in Servern nutzt diese Idee."
+  },
+  {
+   "id": "k3_09", "abschnitt": 2,
+   "titel": "Worte im Gestein",
+   "text": "„Bring das Licht zurück, wenn die Wacht endet. Nicht um ihn zu besiegen, sondern damit er ruhen kann.“",
+   "gewusst": "Gordon Moore sagte 1965 voraus, dass sich die Zahl der Bauteile auf einem Chip regelmäßig verdoppelt. Ab 1975 nannte er dafür etwa zwei Jahre. Man spricht vom mooreschen Gesetz."
+  },
+  {
+   "id": "k3_10", "abschnitt": 2,
+   "titel": "Wachbuch, eingelegte Seite",
+   "text": "„Ich bin bis an den Rand gegangen. Unten singt es, so wie oben die Glocke.“",
+   "gewusst": "In Rechenzentren löscht man Brände oft nicht mit Wasser, sondern mit Gas wie Stickstoff oder Argon. Es senkt den Sauerstoff im Raum, das Feuer erstickt, und die Geräte bleiben trocken."
+  },
+  {
+   "id": "k3_11", "abschnitt": 2,
+   "titel": "Eine leere Nische",
+   "text": "Eine Nische mit einer leeren Halterung für eine Laterne. Darunter steht: „Für die Wacht, die zuletzt kommt.“",
+   "gewusst": "Licht legt in einer Sekunde rund 300 000 Kilometer zurück. In einer Glasfaser ist es etwa ein Drittel langsamer, rund 200 000 Kilometer in der Sekunde."
+  },
+  {
+   "id": "k3_12", "abschnitt": 2,
+   "titel": "Am Grund des Schlunds",
+   "text": "„Wenn du das liest, bist du fast unten. Die Wacht war nie dazu da, ihn zu bekämpfen. Sie war da, um ihm sein Licht zurückzubringen.“",
+   "gewusst": "Das Wort „Bug“ für einen Fehler ist älter als der Computer. Berühmt ist eine Motte, die 1947 in einem Relais des Rechners Mark II gefunden und ins Logbuch geklebt wurde."
+  }
+ ]
+}

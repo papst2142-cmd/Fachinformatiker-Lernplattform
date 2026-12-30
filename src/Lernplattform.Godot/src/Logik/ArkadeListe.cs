@@ -15,16 +15,26 @@ public sealed record ArkadeSpielEintrag(string Kennung, string Titel, string Art
 /// <summary>
 /// Weisung EE-W11 (Nico 25.12.2026 14:55, Abnahmesaetze 3 und 4): die Liste der FERTIGEN Arkade-Spiele, die der Startbildschirm unter
 /// "Arkade" zeigt. Ein neues Spiel braucht nur einen Eintrag in <see cref="Spiele"/> (Freigabe durch Chat, Test
-/// <c>ArkadeListeTests.Liste_NurFreigegebeneSpiele</c>). Laternenwacht und Aeterna fehlen bewusst, bis Chat sie freigibt.
+/// <c>ArkadeListeTests.Liste_NurFreigegebeneSpiele</c>). Seit A 1.68.4 (EE-W54a) stehen alle sechs Spiele als Testfassung darin.
 /// Spaeter startet der Automat in der Arkadehalle (Stadt 3) dieselben Spiele aus derselben Liste. Reines C#, damit die Tests es pruefen.
 /// </summary>
 public static partial class ArkadeListe
 {
-    /// <summary>Freigegebene Spiele in der Reihenfolge der Liste.</summary>
+    /// <summary>Text auf jeder Karte der Liste (A 1.68.4, Weisung EE-W54a, Nico 30.12. 17:08: alle Spiele zum Testen, auch unfertig).</summary>
+    public const string Testfassung = "Testfassung";
+
+    /// <summary>
+    /// Spiele in der Reihenfolge der Liste. A 1.68.4 (EE-W54a): die NEUESTE Fassung ALLER Arkade-Spiele als Testfassung, die Karte zeigt
+    /// nur Name und "Testfassung" (keine Bedienungstafeln, keine Beschreibung).
+    /// </summary>
     public static readonly IReadOnlyList<ArkadeSpielEintrag> Spiele =
     [
-        new("arkade_neustart", "Neustart", "Jump and Run", "Die Raumstation über der Stadt ist dunkel: bring das Licht zurück.", "NEUSTART"),
-        new("arkade_lichtleiter", "Lichtleiter", "Side-Scroller", "Unter Wasser das Kabel flicken, bevor das Signal kommt.", "LICHTLEITER"),
+        new("arkade_neustart", "Neustart", Testfassung, "", "NEUSTART"),
+        new("arkade_lichtleiter", "Lichtleiter", Testfassung, "", "LICHTLEITER"),
+        new("arkade_laternenwacht", "Laternenwacht", Testfassung, "", "LATERNENWACHT"),
+        new("arkade_mechs", "Schweiß, Stahl und Mechs", Testfassung, "", "MECHS"),
+        new("arkade_aeterna_a", "Pfade von Aeterna", Testfassung, "", "AETERNA_A"),
+        new("arkade_aeterna_b", "Die Drachen", Testfassung, "", "AETERNA_B"),
     ];
 
     /// <summary>

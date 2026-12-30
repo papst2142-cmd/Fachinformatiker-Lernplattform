@@ -36,7 +36,7 @@ public sealed partial class Lauf
             {
                 continue;
             }
-            if (d.Warnt(Zeit) && !d.Warnt(Zeit - Dt))
+            if (d.Warnt(Zeit) && !d.Warnt(ZeitDavor))
             {
                 Melden(Was.Dampf, d.X, d.Y);
             }

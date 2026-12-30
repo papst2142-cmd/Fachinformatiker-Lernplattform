@@ -1,6 +1,6 @@
 shader_type spatial;
 // Kabel: hinter dem Signal leuchtet es, davor ist es dunkel.
-render_mode specular_disabled, diffuse_lambert, cull_back;
+render_mode specular_disabled, diffuse_lambert, shadows_disabled, cull_back;
 
 uniform float signal = 0.0;
 uniform float grundlicht = 0.0;

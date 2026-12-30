@@ -1,0 +1,63 @@
+{
+ "name": "5-6 Endlosschleife", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -10, "ping": true, "rutschen": true, "stampfen": true,
+ "orte": [
+  {"art": "reaktorgang", "von": -10, "bis": 14, "boden": 0, "decke": 8},
+  {"art": "k_schleife", "von": 14, "bis": 104, "boden": 0, "decke": 0},
+  {"art": "k_bits", "von": 104, "bis": 130, "boden": 0, "decke": 0},
+  {"art": "k_schleife", "von": 130, "bis": 220, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 220, "bis": 262, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 110, "y": 0},
+  {"von": 114, "bis": 262, "y": 0}
+ ],
+ "schleifen": [
+  {"von": 41, "bis": 77, "endet": "blume1"},
+  {"von": 157, "bis": 193, "endet": "blume2"}
+ ],
+ "kisten": [
+  {"x": 8, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 122, "y": 0, "breit": 1, "hoch": 2},
+  {"x": 232, "y": 0, "breit": 1, "hoch": 1}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 20, "bis": 24.5, "y": 0, "salve": 2},
+  {"art": "krabbler", "von": 98, "bis": 103, "y": 0, "salve": 3},
+  {"art": "auge", "von": 106, "bis": 112, "y": 5.4},
+  {"art": "laeufer", "von": 115, "bis": 121, "y": 0},
+  {"art": "laeufer", "von": 215, "bis": 226, "y": 0},
+  {"art": "krabbler", "von": 238, "bis": 246, "y": 0, "salve": 3},
+  {"art": "schilddrohne", "von": 238, "bis": 246, "y": 3.2}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 2, "y": 0},
+  {"art": "blume", "x": 57.9, "y": 0},
+  {"art": "karte", "x": 100.5, "y": 2},
+  {"art": "pult", "x": 106, "y": 0},
+  {"art": "wissen", "x": 122.5, "y": 2},
+  {"art": "pult", "x": 126, "y": 0},
+  {"art": "blume", "x": 173.9, "y": 0},
+  {"art": "karte", "x": 176.4, "y": 2.3},
+  {"art": "karte", "x": 232.5, "y": 1},
+  {"art": "truhe", "x": 210, "y": 0},
+  {"art": "pult", "x": 222, "y": 0},
+  {"art": "schalter", "x": 252, "y": 0}
+ ],
+ "zellen": [
+  {"x": 15, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 21, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 58.6, "y": 0.8, "anzahl": 3, "dx": 0.9, "dy": 0},
+  {"x": 94, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 106, "y": 1.8, "anzahl": 3, "dx": 2, "dy": 0},
+  {"x": 134, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 137.5, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 174.6, "y": 0.8, "anzahl": 2, "dx": 0.9, "dy": 0},
+  {"x": 212, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 226, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 247, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 4, "nach": "runde1"},
+  {"dauer": 3.8, "nach": "pult3", "holo": 130}
+ ]
+}

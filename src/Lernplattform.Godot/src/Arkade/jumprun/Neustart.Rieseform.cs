@@ -61,7 +61,7 @@ public sealed partial class Neustart
 
         MeshInstance3D Flaeche(Color farbe)
         {
-            var m = new MeshInstance3D { MaterialOverride = new StandardMaterial3D { AlbedoColor = farbe, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled } };
+            var m = new MeshInstance3D { MaterialOverride = ArkadeFesthalten.Halten(new StandardMaterial3D { AlbedoColor = farbe, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled }) };
             _welt.AddChild(m);
             return m;
         }

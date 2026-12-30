@@ -53,7 +53,7 @@ public static class ArkadeLader
     /// </summary>
     public static ArkadeSpiel? Starten(Node eltern, string startszene, ArkadeKontext kontext, Action<ArkadeSpiel>? vorStart = null)
     {
-        if (!ResourceLoader.Exists(startszene) || GD.Load<PackedScene>(startszene)?.Instantiate() is not { } wurzel)
+        if (!ResourceLoader.Exists(startszene) || ArkadeFesthalten.Laden<PackedScene>(startszene)?.Instantiate() is not { } wurzel)
         {
             return null;
         }
@@ -65,6 +65,8 @@ public static class ArkadeLader
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(kontext.Speicherort));
         ArkadeEingabe.Einrichten(kontext.Tasten);
         spiel.TreeExited += ArkadeEingabe.Aufraeumen;
+        // erst wenn das Spiel ganz weg ist: bis dahin darf es seine Dateien noch benutzen
+        spiel.TreeExited += () => Callable.From(ArkadeFesthalten.Loslassen).CallDeferred();
         vorStart?.Invoke(spiel);
         eltern.AddChild(spiel);
         spiel.Starten(kontext);

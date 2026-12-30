@@ -1229,7 +1229,10 @@ public partial class LernStart : Control
         var texte = AppStil.Stapel(2);
         texte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         texte.AddChild(AppStil.Text(titel, AppStil.Mittel, true, F("text")));
-        texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
+        if (zeile.Length > 0)   // A 1.68.4: Arkade-Karten tragen nur Name und "Testfassung" (im Kopf), keine zweite Zeile
+        {
+            texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
+        }
         zeileOben.AddChild(texte);
         inhalt.AddChild(zeileOben);
         // EE-W12 Fund 1: Luecke schiebt den Knopf an den unteren Rand; die Karten einer Reihe sind gleich hoch (Umbruch fuellt die

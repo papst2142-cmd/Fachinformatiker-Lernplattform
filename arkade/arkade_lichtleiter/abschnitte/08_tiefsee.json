@@ -2,8 +2,10 @@
   "nummer": 7, "name": "Tiefsee", "licht": "tiefsee", "wissen": "wissen_tiefsee", "erfolg": "arkade_lichtleiter_tiefsee", "laenge": 300, "tempo_ruhig": 1.7, "tempo_normal": 2.0, "kettenknall": true, "wellen": [0.42, 29, 0.16, 10],
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_dunkel" },
+    { "meter": 19.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 26, "art": "bruch" },
     { "meter": 35, "art": "hinweis", "text": "hinweis_erloschen" },
+    { "meter": 38.5, "art": "tier", "sorte": "kugelfisch", "hoehe": 3.6 },
     { "meter": 43, "art": "bruch", "verdeckt": true },
     { "meter": 50, "art": "krabbe" },
     { "meter": 60, "art": "bruch" },
@@ -23,6 +25,7 @@
     { "meter": 150, "art": "kiste", "hoehe": 7 },
     { "meter": 153, "art": "krabbe" },
     { "meter": 160, "art": "bruch" },
+    { "meter": 164.0, "art": "tier", "sorte": "kugelfisch", "hoehe": 3.6 },
     { "meter": 168, "art": "mine", "hoehe": 6 },
     { "meter": 170, "art": "mine", "hoehe": 4.9 },
     { "meter": 176, "art": "bruch", "verdeckt": true },
@@ -35,6 +38,7 @@
     { "meter": 222, "art": "krabbe" },
     { "meter": 224, "art": "kiste", "hoehe": 6.6 },
     { "meter": 232, "art": "bruch" },
+    { "meter": 236.0, "art": "tier", "sorte": "barrakuda" },
     { "meter": 240, "art": "mine", "hoehe": 5.2 },
     { "meter": 243, "art": "krabbe", "panzer": true },
     { "meter": 250, "art": "bruch", "verdeckt": true },
@@ -46,7 +50,8 @@
     { "meter": 293, "art": "bruch", "verdeckt": true }
   ],
   "kulisse": {
-    "zufall": 77, "wasser": "#040d1c", "sand": "#7f8ea0", "dichte": {"fels": 38, "saeule": 12, "tang": 16, "gras": 10},
+    "ferne": "graben",
+    "zufall": 77, "wasser": "#040d1c", "sand": "#7f8ea0", "dichte": {"fels": 38, "tang": 28, "gras": 10},
     "stuecke": [
       { "modell": "rohr", "meter": 22, "tiefe": -5.247665529666325, "drehung": -9.776223130113946, "kippen": 1.20747578431883, "hoehe": -0.2, "farbe": "#8a99a6" },
       { "modell": "rohr", "meter": 64, "tiefe": -4.744872573335085, "drehung": 1.0046961205872975, "kippen": -1.0744886646993157, "hoehe": -0.2, "farbe": "#8a99a6" },

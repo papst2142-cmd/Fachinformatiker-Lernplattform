@@ -1,11 +1,13 @@
 using Godot;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Kabel und Meeresboden. Das Kabel liegt in Stuecken von <see cref="Stueck"/> Metern; nur ein Stueck mit einem neuen oder geflickten
 /// Bruch wird neu gerechnet. Der Boden ist ein kantiges Netz, das in denselben Stuecken mitwandert. Alle sichtbaren Stuecke zusammen sind je
-/// ein Netz (ein Zeichenaufruf fuer das Kabel, einer fuer den Boden).
+/// ein Netz (ein Zeichenaufruf fuer das Kabel, einer fuer den Boden). Hinter dem Boden steht im selben Netz die Fernsicht: eine Flaeche, die ihr Bild
+/// im Stoff bekommt (Weisung ARK-104).
 /// </summary>
 public sealed partial class Kabelnetz : Node3D
 {
@@ -14,9 +16,11 @@ public sealed partial class Kabelnetz : Node3D
     private const float Luecke = 0.62f;
     private const float Hinten = -44f;
     private const float Vorn = 16f;
+    /// <summary>Fernsicht: so weit reicht sie unter und ueber den Grund und so weit steht sie links und rechts ueber die Bodenstuecke hinaus.</summary>
+    private const float FerneUnten = -3f, FerneOben = 44f, FerneRand = 48f;
 
     private readonly Dictionary<int, (Ecken Kabel, Ecken Boden, string Luecken)> _stuecke = [];
-    private readonly MeshInstance3D _kabel = new(), _boden = new();
+    private readonly Einzeln _kabel, _boden;
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _kabelStoff;
 
@@ -25,7 +29,7 @@ public sealed partial class Kabelnetz : Node3D
     public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff)
     {
         (_abschnitt, _kabelStoff) = (abschnitt, kabelStoff);
-        (_kabel.MaterialOverride, _boden.MaterialOverride) = (kabelStoff, bodenStoff);
+        (_kabel, _boden) = (new Einzeln(null, kabelStoff), new Einzeln(null, bodenStoff));
         AddChild(_kabel);
         AddChild(_boden);
     }
@@ -69,13 +73,38 @@ public sealed partial class Kabelnetz : Node3D
         }
         if (bodenNeu)
         {
-            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml(_abschnitt.Kulisse.Sand));
+            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml(_abschnitt.Kulisse.Sand), Fernsicht((von * Stueck) - FerneRand, ((bis + 1f) * Stueck) + FerneRand));
         }
     }
 
-    private static ArrayMesh? Zusammen(IEnumerable<Ecken> teile, Color? farbe)
+    /// <summary>Senkrechte Flaeche hinter dem Boden; sie folgt der Hoehe des Grundes. Zweite Angabe = Bildkoordinate (1, Meter ueber dem Grund).</summary>
+    private (Ecken Ecken, Vector2[] Bild) Fernsicht(float links, float rechts)
+    {
+        const float Schritt = 12f;
+        var (ort, bild) = (new List<Vector3>(), new List<Vector2>());
+        for (var x = links; x < rechts - 0.01f; x += Schritt)
+        {
+            var (a, b) = (Grund(x), Grund(x + Schritt));
+            foreach (var (vx, grund, h) in new[] { (x, a, FerneUnten), (x, a, FerneOben), (x + Schritt, b, FerneOben), (x, a, FerneUnten), (x + Schritt, b, FerneOben), (x + Schritt, b, FerneUnten) })
+            {
+                ort.Add(new Vector3(vx, grund + h, Hinten + 0.6f));
+                bild.Add(new Vector2(1, h));
+            }
+        }
+        return (new Ecken([.. ort], [.. ort.Select(_ => Vector3.Back)]), [.. bild]);
+
+        // ohne die Huegel: sonst wackelte das Bild mit ihnen
+        float Grund(float x) => _abschnitt.KabelHoehe(x) + (Hinten * 0.012f * -1f);
+    }
+
+    private static ArrayMesh? Zusammen(IEnumerable<Ecken> teile, Color? farbe, (Ecken Ecken, Vector2[] Bild)? ferne = null)
     {
         var alle = teile.ToList();
+        var boden = alle.Sum(t => t.Ort.Length);
+        if (ferne is { } hinten)
+        {
+            alle.Add(hinten.Ecken);
+        }
         Vector3[] ort = [.. alle.SelectMany(t => t.Ort)];
         if (ort.Length == 0)
         {
@@ -90,7 +119,9 @@ public sealed partial class Kabelnetz : Node3D
             var farben = new Color[ort.Length];
             Array.Fill(farben, c);
             f.Eintragen(Mesh.ArrayType.Color, farben);
-            f.Eintragen(Mesh.ArrayType.TexUV, new Vector2[ort.Length]);
+            var bild = new Vector2[ort.Length];
+            ferne?.Bild.CopyTo(bild, boden);
+            f.Eintragen(Mesh.ArrayType.TexUV, bild);
         }
         var netz = new ArrayMesh();
         NetzFelder.Flaeche(netz, Mesh.PrimitiveType.Triangles, f);
@@ -169,12 +200,14 @@ public sealed partial class Kabelnetz : Node3D
 
         void Dreieck(Vector3 p, Vector3 q, Vector3 r)
         {
-            var n = (r - p).Cross(q - p).Normalized();
             foreach (var v in new[] { p, q, r })
             {
                 ecken.Add(v);
-                richtung.Add(n);
+                richtung.Add(Richtung(v.X, v.Z));
             }
         }
+
+        // weiche Duenen: die Richtung kommt aus der Hoehe selbst, nicht aus dem Dreieck
+        Vector3 Richtung(float x, float z) => new Vector3(Boden(x - 0.5f, z) - Boden(x + 0.5f, z), 1f, Boden(x, z - 0.5f) - Boden(x, z + 0.5f)).Normalized();
     }
 }

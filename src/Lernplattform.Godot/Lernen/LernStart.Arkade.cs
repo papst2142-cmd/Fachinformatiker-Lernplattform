@@ -229,18 +229,61 @@ public partial class LernStart
             GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=arkade");
         }
         SkalaFuer(fremd: true);   // A 1.68.2: Arkade-Spiele wie bisher mit Skala 1 (eigene Mindestgroesse)
-        if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
+        string? ausnahme = null;
+        try
         {
-            _arkadeLaeuft = (buehne, Rueckweg);
-            return;
+            if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
+            {
+                _arkadeLaeuft = (buehne, Rueckweg);
+                return;
+            }
+        }
+        catch (Exception fehler)
+        {
+            // A 1.68.4 (EE-W54b Punkt 2): ein Fehler beim Aufbau des Spiels laesst kein halbes Spiel stehen, die Liste kommt zurueck
+            ausnahme = fehler.GetType().Name + ": " + fehler.Message;
+            GD.PushError("Arkade " + spiel.Kennung + " Aufbau: " + fehler);
         }
         SkalaFuer(fremd: false);
         buehne.QueueFree();
         _arkadeSeite.Visible = true;
-        _arkadeHinweis!.Text = SpielStarten is null
+        var text = SpielStarten is null
             ? spiel.Titel + " startet, sobald die Arkade-Grundlage in der App ist."
-            : LernArkadeStart.LetzterBefund is { Status: not ArkadeStatus.Bereit } befund ? befund.Text : spiel.Titel + " konnte nicht starten.";
+            : ausnahme is null && LernArkadeStart.LetzterBefund is { Status: not ArkadeStatus.Bereit } befund ? befund.Text : spiel.Titel + " konnte nicht starten.";
+        _arkadeHinweis!.Text = text;
         _arkadeHinweis.Visible = true;
-        GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start"));
+        var grund = ausnahme ?? LernArkadeStart.LetzterGrund ?? "ohne Grund";
+        StartFehlerZeigen(spiel, text, grund);
+        GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start") + " tafel=sichtbar");
+    }
+
+    /// <summary>Die Tafel des letzten gescheiterten Starts (fuer die Probe), null = keine offen.</summary>
+    private AcceptDialog? _startFehlerTafel;
+
+    /// <summary>
+    /// A 1.68.4 (EE-W54b Punkt 2, Nico 30.12. 20:06 "kurz geflackert, das war's"): ein Startfehler bleibt nie still. Statt nur einer
+    /// kleinen Zeile unter der Liste erscheint mitten auf dem Bildschirm Godots eigene Hinweistafel (<see cref="AcceptDialog"/>) mit dem
+    /// Grund in Klartext und "OK"; Grund, Kennung und Pfad gehen zusaetzlich ins Fehlerprotokoll der App (fehler.log im Datenordner).
+    /// </summary>
+    private void StartFehlerZeigen(ArkadeSpielEintrag spiel, string text, string grund)
+    {
+        Lernplattform.Core.Diagnose.Fehlerprotokoll.Schreiben("Arkade: " + spiel.Kennung + " startet nicht: " + grund);
+        GD.PrintErr("ARKADE STARTFEHLER " + spiel.Kennung + ": " + grund);
+        _startFehlerTafel?.QueueFree();
+        var tafel = new AcceptDialog
+        {
+            Title = spiel.Titel,
+            DialogText = text + "\n\nGrund: " + grund + "\n\nDer Grund steht auch im Fehlerprotokoll der App.",
+            OkButtonText = "OK",
+            Exclusive = true,
+            Unresizable = true,
+        };
+        tafel.GetLabel().AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        tafel.GetLabel().CustomMinimumSize = new Vector2(Mathf.Min(520, GetViewportRect().Size.X - 48), 0);
+        tafel.Confirmed += () => GD.Print("LERNPROBE arkade tafel=ok");
+        AddChild(tafel);
+        tafel.PopupCentered();
+        _startFehlerTafel = tafel;
+        GD.Print("LERNPROBE arkade tafel kennung=" + spiel.Kennung + " grund=" + grund);
     }
 }

@@ -1,0 +1,66 @@
+SCHWEISS, STAHL UND MECHS - Testprogramm 2h (Windows)
+
+Neu gegenüber Testprogramm 2d
+- Beim Start steht sofort ein Ladebild mit dem Namen des Spiels statt eines leeren Fensters. Der allererste Start dauert etwas länger.
+- Das Spiel bleibt beim Schließen nicht mehr hängen, auch nicht, wenn du es gleich nach dem Start schließt.
+- "Spiel beenden" in der Pause beendet jetzt das ganze Programm (früher blieb ein graues Bild stehen).
+- Das Spiel braucht viel weniger Arbeit für die Grafikkarte: Anzeigen, Knöpfe und Schrift werden jeweils in einem Rutsch
+  gezeichnet. Es sieht gleich aus, läuft aber auf schwächeren Geräten (Tablet) ruhiger.
+- Die Hallenwand mit den Fahnen und das Dachgerüst in der Werkstatt sind jetzt ein Bild statt vieler Einzelteile.
+  Sie sehen gleich aus, kosten aber weniger Rechenarbeit. Pfeiler und Träger, an denen man die Tiefe sieht, sind echt geblieben.
+- Am Tablet: Die Knöpfe und Sticks auf dem Bildschirm sind dieselben, werden aber ebenfalls in einem Rutsch gezeichnet.
+
+Aus Testprogramm 2d (gegenüber Testprogramm 1)
+- Der Mech dreht sich nicht mehr von selbst, auch wenn der Controller aus ist oder ein anderes Gerät falsche Werte meldet.
+- Die Lichtstrahlen in der Halle haben keinen schwarzen Strich mehr und blenden nicht.
+- Ein leerer Waffenplatz am Arm schwebt nicht mehr, die Halterung sitzt fest.
+- Bestenliste neu: Alle Plätze sind in echten Kämpfen gemessen, mit Mechs, die man vor der jeweiligen Arena beim ersten Mal
+  schon bezahlen kann. Platz 1 ist schwer, aber in jeder Arena zu schaffen.
+- In der Werkstatt gibt es oben links einen Knopf "Pause" (Lautstärke, Maus und Stick, Hoch und runter, Spiel beenden).
+- Neue Arena: Tribüne und Tore stehen weiter hinten, hinter einer niedrigen Bande. Dadurch bleibt dein Mech auch mit dem
+  Rücken an der Bande und vor einer Säule im Bild.
+- Säulen, die deinen Mech verdecken würden, werden durchsichtig. Schüsse halten sie trotzdem weiter auf.
+- Alle zehn Mechs sind spielbar, dazu zehn Gegner in der Leiter und viele neue Waffen.
+- Die Hauptwaffe jedes Mechs lässt sich frei tauschen.
+- Der Controller kann alles, was die Maus kann: rechter Stick zielt rundum, RT schießt.
+
+Starten
+1. Die Zip-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
+2. Im entpackten Ordner "Spiel starten.bat" doppelklicken.
+3. Warnt Windows vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
+   Das Programm ist nur ein Test und hat deshalb keine Signatur.
+
+Steuerung
+                         Maus und Tastatur          Controller
+Zielen                   Maus                       rechter Stick
+Laufen                   W A S D                    linker Stick
+Armwaffen                linke Maustaste            RT
+Schulterwaffe            rechte Maustaste           LT
+Schulter wechseln        Mausrad                    RB
+Ausweichen               Leertaste                  A
+Frontschild halten       Umschalt                   LB
+Einheit auslösen         F                          X
+Sicht wechseln           V                          Y
+Pause                    Esc                        Start
+Werkstatt und Tafeln     Maus                       Steuerkreuz wählt, A nimmt, B zurück, rechter Stick dreht den Mech
+Dieselbe Übersicht steht am Anfang auf der Tafel.
+
+Gut zu wissen
+- Beenden: "Spiel beenden" in der Pause oder einfach das Fenster schließen. Beides beendet das Spiel, dein Stand ist gespeichert.
+- Geld, Teile, besiegte Gegner und Bestzeiten werden gespeichert. Mitten im Kampf wird nicht gespeichert.
+- Ein abgebrochener Kampf zählt mit seiner Zeit zum nächsten Sieg über denselben Gegner.
+- Der Spielstand von Testprogramm 1 wird nicht übernommen, du fängst neu an.
+
+Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
+
+Wenn das Spiel ausgeht oder hakt
+Im Ordner "protokoll" steht dann, was zuletzt geschah und wie das Programm endete. Bitte den ganzen Ordner "protokoll"
+schicken (Rechtsklick, "In ZIP-Datei komprimieren"). Es wird nichts von selbst verschickt. Darin stehen die Schritte im Spiel,
+Angaben zu Grafikkarte und Prozessor und die Einträge von Windows zu diesem Programm und zum Grafiktreiber.
+
+Entfernen
+Es wird nichts installiert. Die Lernplattform und dein Lernstand werden nicht berührt. Zum Entfernen den Ordner löschen.
+Der Spielstand liegt getrennt davon unter %APPDATA%\Godot\app_userdata\Arkade Wirt (diese Zeile in die Adresszeile des
+Explorers kopieren). Wer auch ihn loswerden oder ganz neu anfangen will, löscht dort den Ordner "arkade\arkade_mechs".
+
+Lizenzen: LIZENZEN.txt und Schrift_OFL.txt.

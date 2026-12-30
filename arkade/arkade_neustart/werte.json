@@ -11,10 +11,21 @@
  "pingLadungen": 2, "pingLadungenRuhig": 3, "pingLaden": 4,
  "rutschHoehe": 0.9, "rutschZeit": 0.55, "rutschTempo": 9, "rutschPause": 0.2,
  "stampfAnlauf": 0.12, "stampfTempo": 20, "stampfHaften": 0.18,
+ "laeuferLeben": 4, "laeuferTempo": 2.6, "laeuferSprung": 1.9, "laeuferPause": 3.2,
+ "schildLeben": 4, "schildTempo": 2.5, "schildWende": 1.2,
+ "spaeherLeben": 2, "spaeherTempo": 1.1, "kegelBreite": 0.36, "alarmWeite": 10, "alarmZeit": 4,
  "minenRadius": 2.2, "minenKette": 0.15, "sicherungLeben": 4, "wandLeben": 6,
  "waffen": [
   {"name": "Handpistole", "modell": "Gun_Pistol", "griff": 0.42, "groesse": 1.15, "lauf": [0.372, 0.105], "jeSekunde": 2, "schaden": 2, "tempo": 24, "weite": 10, "winkel": [0]},
   {"name": "Schrotflinte", "modell": "Gun_Revolver", "griff": 0.33, "groesse": 1.15, "lauf": [0.452, 0.075], "stuetze": [0.24, -0.02], "jeSekunde": 1.5, "schaden": 2, "tempo": 24, "weite": 6, "winkel": [0, 14, -14], "bricht": true},
-  {"name": "Maschinengewehr", "modell": "Gun_Rifle", "griff": 0.3, "groesse": 0.95, "lauf": [0.752, 0.1], "stuetze": [0.36, 0.0], "jeSekunde": 6, "schaden": 1, "tempo": 24, "weite": 10, "winkel": [0], "bremst": true}
- ]
+  {"name": "Maschinengewehr", "modell": "Gun_Rifle", "griff": 0.3, "groesse": 0.95, "lauf": [0.752, 0.1], "stuetze": [0.27, -0.02], "jeSekunde": 6, "schaden": 1, "tempo": 24, "weite": 10, "winkel": [0], "bremst": true}
+ ],
+
+  "haftLeben": 3,
+  "haftTempo": 1.4,
+  "haftWende": 0.7,
+
+  "greiferAuge": 12,
+  "greiferSteckt": 2.8,
+  "greiferTempo": 5.2
 }
