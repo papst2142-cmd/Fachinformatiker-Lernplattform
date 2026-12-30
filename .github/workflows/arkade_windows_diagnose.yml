@@ -1,0 +1,57 @@
+# Weisung EE-W54 Punkt 2 (nur Diagnose, kein Merge-Inhalt): Arkade-Spiele aus dem INSTALLIERTEN Windows-Paket vA1.68.2 starten.
+# Setup.exe des Releases still installieren, dann Spiel.exe aus dem Installationsordner wie die Probe arkade_lernstand.sh
+# (Austausch mit Uebergabe arkade, Knopf "Spielen" ueber --arkade-start) OHNE --arkade-pakete, also mit dem Ordner neben dem Programm.
+name: arkade_windows_diagnose
+on:
+  push:
+    branches: ["claude/project-thread-jxqp5i"]
+    paths: [".github/workflows/arkade_windows_diagnose.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Release vA1.68.2 laden und installieren
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download vA1.68.2 -R $env:GITHUB_REPOSITORY -p 'Fachinformatiker-Lernplattform-win-Setup.exe' -D $env:RUNNER_TEMP
+          $p = Start-Process "$env:RUNNER_TEMP\Fachinformatiker-Lernplattform-win-Setup.exe" -ArgumentList '--silent' -PassThru -Wait
+          "Setup rc=$($p.ExitCode)"
+          Start-Sleep 20
+          Get-Process | Where-Object { $_.Name -match 'Spiel|Lernplattform' } | ForEach-Object { "laeuft: $($_.Name) $($_.Id)"; Stop-Process -Id $_.Id -Force }
+          $ziel = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current"
+          Get-ChildItem $ziel | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200
+          Get-ChildItem "$ziel\arkade" -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+      - name: Arkade-Spiele aus der installierten App starten
+        shell: pwsh
+        run: |
+          $ziel = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current"
+          $fehler = 0
+          foreach ($k in 'arkade_neustart','arkade_lichtleiter') {
+            foreach ($weg in 'austausch','direkt') {
+              $d = Join-Path $env:RUNNER_TEMP "d_${k}_$weg"
+              New-Item -ItemType Directory -Force "$d\daten\godot" | Out-Null
+              '{"darstellung":"hell"}' | Set-Content -Encoding ascii "$d\daten\einstellungen.json"
+              '{"format":1,"stufe":"mittel","datum":"2026-12-25","geraet":"PC","app_version":"1.68.2","lern_probe":"hell|blau|weiss","arkade":true}' | Set-Content -Encoding ascii "$d\daten\godot\uebergabe.json"
+              $log = "$d\godot.log"
+              $env:LERNPLATTFORM_DATEN = "$d\daten"
+              $env:LERNPLATTFORM_TON = 'aus'
+              if ($weg -eq 'austausch') {
+                $a = @('--log-file', $log, '--', '--austausch', "$d\daten\godot", '--arkade-start', $k, '--arkade-sekunden', '5', '--arkade-zurueck', '--arkade-in-mess-probe')
+              } else {
+                $a = @('--log-file', $log, '--', '--arkade', '--arkade-start', $k, '--arkade-sekunden', '5')
+              }
+              "== $k weg=$weg"
+              $p = Start-Process "$ziel\Spiel.exe" -ArgumentList $a -WorkingDirectory $ziel -PassThru
+              if (-not $p.WaitForExit(120000)) { "Zeitgrenze 120 s, beende"; Stop-Process -Id $p.Id -Force }
+              "rc=$($p.ExitCode)"
+              if (Test-Path $log) { Get-Content $log | Select-String -Pattern 'LERNPROBE|ARKADE|ERROR|FEHLER|SCRIPT|Exception|res://arkade' | Select-Object -First 60 | ForEach-Object { $_.Line } }
+              else { "kein Protokoll $log" }
+              if (-not (Test-Path $log) -or -not (Select-String -Path $log -SimpleMatch "LERNPROBE arkade laeuft=$k" -Quiet)) { "FEHLER: $k startet nicht (weg=$weg)"; $fehler = 1 }
+            }
+          }
+          exit $fehler
