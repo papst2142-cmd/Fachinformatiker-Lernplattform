@@ -1,6 +1,7 @@
 # Weisung EE-W54 Punkt 2 (nur Diagnose, kein Merge-Inhalt): Arkade-Spiele aus dem INSTALLIERTEN Windows-Paket vA1.68.2 starten.
-# Setup.exe des Releases still installieren, dann Spiel.exe aus dem Installationsordner wie die Probe arkade_lernstand.sh
-# (Austausch mit Uebergabe arkade, Knopf "Spielen" ueber --arkade-start) OHNE --arkade-pakete, also mit dem Ordner neben dem Programm.
+# Lauf 1 (52791614501): ueber den Probe-Weg (Austausch, --arkade-start) starten beide Spiele auch aus der installierten App.
+# Lauf 2: wie ein Mensch: Lernplattform.exe starten, echte Mausklicks (SendInput) auf "Arkade" und "Spielen", Bilder ins Protokoll
+# (Zeilen "BILD <name> <base64>"), Godot-Protokoll des Programms (user://logs) danach ausgeben.
 name: arkade_windows_diagnose
 on:
   push:
@@ -23,35 +24,59 @@ jobs:
           "Setup rc=$($p.ExitCode)"
           Start-Sleep 20
           Get-Process | Where-Object { $_.Name -match 'Spiel|Lernplattform' } | ForEach-Object { "laeuft: $($_.Name) $($_.Id)"; Stop-Process -Id $_.Id -Force }
-          $ziel = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current"
-          Get-ChildItem $ziel | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200
-          Get-ChildItem "$ziel\arkade" -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
-      - name: Arkade-Spiele aus der installierten App starten
+      - name: Wie ein Mensch klicken
         shell: pwsh
         run: |
-          $ziel = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current"
-          $fehler = 0
-          foreach ($k in 'arkade_neustart','arkade_lichtleiter') {
-            foreach ($weg in 'austausch','direkt') {
-              $d = Join-Path $env:RUNNER_TEMP "d_${k}_$weg"
-              New-Item -ItemType Directory -Force "$d\daten\godot" | Out-Null
-              '{"darstellung":"hell"}' | Set-Content -Encoding ascii "$d\daten\einstellungen.json"
-              '{"format":1,"stufe":"mittel","datum":"2026-12-25","geraet":"PC","app_version":"1.68.2","lern_probe":"hell|blau|weiss","arkade":true}' | Set-Content -Encoding ascii "$d\daten\godot\uebergabe.json"
-              $log = "$d\godot.log"
-              $env:LERNPLATTFORM_DATEN = "$d\daten"
-              $env:LERNPLATTFORM_TON = 'aus'
-              if ($weg -eq 'austausch') {
-                $a = @('--log-file', $log, '--', '--austausch', "$d\daten\godot", '--arkade-start', $k, '--arkade-sekunden', '5', '--arkade-zurueck', '--arkade-in-mess-probe')
-              } else {
-                $a = @('--log-file', $log, '--', '--arkade', '--arkade-start', $k, '--arkade-sekunden', '5')
-              }
-              "== $k weg=$weg"
-              $p = Start-Process "$ziel\Spiel.exe" -ArgumentList $a -WorkingDirectory $ziel -PassThru
-              if (-not $p.WaitForExit(120000)) { "Zeitgrenze 120 s, beende"; Stop-Process -Id $p.Id -Force }
-              "rc=$($p.ExitCode)"
-              if (Test-Path $log) { Get-Content $log | Select-String -Pattern 'LERNPROBE|ARKADE|ERROR|FEHLER|SCRIPT|Exception|res://arkade' | Select-Object -First 60 | ForEach-Object { $_.Line } }
-              else { "kein Protokoll $log" }
-              if (-not (Test-Path $log) -or -not (Select-String -Path $log -SimpleMatch "LERNPROBE arkade laeuft=$k" -Quiet)) { "FEHLER: $k startet nicht (weg=$weg)"; $fehler = 1 }
-            }
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class Maus {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            public static void Klick(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(150); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(80); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
           }
-          exit $fehler
+          '@
+          function Bild($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $klein = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width/2)), ([int]($b.Height/2))
+            $ms = New-Object System.IO.MemoryStream; $klein.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+            "BILD $name $($b.Width)x$($b.Height) $([Convert]::ToBase64String($ms.ToArray()))"
+          }
+          # Pixel im Bildschirm suchen: hellste Stelle des rosa Verlaufs der Knoepfe (R>200, G<80, B>80) in einem Bereich
+          function Knopf($x0, $x1, $y0, $y1) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $xs = @(); $ys = @()
+            for ($y = $y0; $y -lt [Math]::Min($y1, $b.Height); $y += 2) { for ($x = $x0; $x -lt [Math]::Min($x1, $b.Width); $x += 2) {
+              $c = $bmp.GetPixel($x, $y); if ($c.R -gt 120 -and $c.G -lt 90 -and $c.B -gt 150) { $xs += $x; $ys += $y } } }
+            if ($xs.Count -eq 0) { return $null }
+            return @([int](($xs | Measure-Object -Average).Average), [int](($ys | Measure-Object -Average).Average))
+          }
+          $ziel = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current"
+          $env:LERNPLATTFORM_TON = 'aus'
+          Start-Process "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current\Lernplattform.exe" -WorkingDirectory $ziel
+          Start-Sleep 45
+          $sp = Get-Process Spiel -ErrorAction SilentlyContinue | Select-Object -First 1
+          "Spiel laeuft: $($sp.Id) Fenster $($sp.MainWindowHandle)"
+          $r = New-Object Maus+RECT; [Maus]::GetWindowRect($sp.MainWindowHandle, [ref]$r) | Out-Null; [Maus]::SetForegroundWindow($sp.MainWindowHandle) | Out-Null
+          "Fenster $($r.L) $($r.T) $($r.R) $($r.B)"
+          Bild "1_start"
+          $w = $r.R - $r.L
+          $k = Knopf ($r.L + [int]($w*2/3)) $r.R $r.T $r.B
+          "Knopf Arkade bei $k"
+          if ($k) { [Maus]::Klick($k[0], $k[1]) }
+          Start-Sleep 6
+          Bild "2_liste"
+          $k = Knopf $r.L ($r.L + [int]($w/2)) $r.T $r.B
+          "Knopf Spielen (Neustart) bei $k"
+          if ($k) { [Maus]::Klick($k[0], $k[1]) }
+          foreach ($s in 5, 15, 30) { Start-Sleep ($s - $(if ($s -eq 5) {0} elseif ($s -eq 15) {5} else {15})); Bild "3_nach_${s}s" }
+          "Spiel laeuft noch: $((Get-Process Spiel -ErrorAction SilentlyContinue) -ne $null)"
+          Get-ChildItem "$env:APPDATA\Godot\app_userdata" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== Protokoll $($_.FullName)"; Get-Content $_.FullName | Select-String -Pattern 'LERNPROBE|ARKADE|ERROR|SCRIPT|Exception|arkade' | Select-Object -Last 60 | ForEach-Object { $_.Line } }
+          Get-ChildItem "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform","$env:APPDATA\Fachinformatiker-Lernplattform" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== Protokoll $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
