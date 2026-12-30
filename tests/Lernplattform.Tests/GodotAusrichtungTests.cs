@@ -118,6 +118,27 @@ public sealed class GodotAusrichtungTests
         // A 1.68.3 (EE-W51 Fund 1): durchscheinend je Bereich aus GeraetAnsicht, ueber das Plugin (Activity.setTranslucent)
         Assert.Contains("Plugin?.Call(\"durchscheinend\", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe))", geraet, StringComparison.Ordinal);
         Assert.Contains("a.setTranslucent(an)", java, StringComparison.Ordinal);
+        // Lauf 52677209037: dazu Fenster-Grund leer und Navigationsfarbe deckend schwarz wie das Thema der alten App
+        Assert.Contains("w.setBackgroundDrawable(null);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setNavigationBarColor(0xFF000000);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setBackgroundDrawable(_hintergrund);", java, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tastatur_ErreichtDenRahmen_InDerAppUndInDerSeitenProbe()
+    {
+        // EE-W51 Fund 2 (Lauf 52677209037): die Bildschirmtastatur wirkt nur ueber _lernSeite (LernRahmen.TastaturSetzen); die
+        // Seiten-Probe und ein neu gebauter Rahmen (Schrift/Farbe) muessen dort stehen, sonst prueft die Probe einen anderen Weg als die App
+        var start = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.cs");
+        Assert.Contains("if (_lernSeite is LernRahmen rahmen)", start, StringComparison.Ordinal);
+        Assert.Contains("rahmen.TastaturSetzen(hoehe / GetWindow().ContentScaleFactor);", start, StringComparison.Ordinal);
+        var probe = start.IndexOf("SeitenProbe.Bauen(seitenId", StringComparison.Ordinal);
+        Assert.True(probe > 0);
+        var zuweisung = start.IndexOf("_lernSeite = rahmen;", probe, StringComparison.Ordinal);
+        Assert.True(zuweisung > probe && zuweisung < start.IndexOf("AddChild(rahmen);", probe, StringComparison.Ordinal));
+        var hauptweg = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Hauptweg.cs");
+        Assert.Contains("_lernSeite = neu;", hauptweg, StringComparison.Ordinal);
+        Assert.Contains("_tastatur = -1;", hauptweg, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -128,6 +149,8 @@ public sealed class GodotAusrichtungTests
         // Bezug: die Activity der alten App ist ab Android 12 durchscheinend (Thema MyTheme.Main)
         var stil = Lies("src", "Lernplattform.Android", "Resources", "values-v31", "styles.xml");
         Assert.Contains("<item name=\"android:windowIsTranslucent\">true</item>", stil, StringComparison.Ordinal);
+        Assert.Contains("<item name=\"android:windowBackground\">@null</item>", stil, StringComparison.Ordinal);
+        Assert.Contains("parent=\"@style/Theme.AppCompat.NoActionBar\"", stil, StringComparison.Ordinal);
     }
 
     // S24 Ultra hoch: 1080 x 2340, Kamera-Loch oben in der Mitte, Statusleiste 110, Navigationsleiste 132

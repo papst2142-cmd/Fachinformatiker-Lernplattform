@@ -189,7 +189,7 @@ for g in s24 lenovo; do
   pruef_zeile "$g start" "$(letzte 'AUSSPARUNG anlass=start ')" "$soll_hoch"
   # EE-W51 Fund 1: die Lernplattform ist durchscheinend wie die Activity der alten App (Android 12+)
   k=$(letzte "LEISTEN durchscheinend"); echo "  $k"
-  echo "$k" | grep -q "durchscheinend=ja umgestellt=ja" || fehler "$g: Fenster nicht durchscheinend wie die alte App (${k:-keine Zeile LEISTEN})"
+  echo "$k" | grep -q "durchscheinend=ja umgestellt=ja navigation=#FF000000 .*hintergrund=null" || fehler "$g: Fenster nicht durchscheinend wie die alte App (Grund leer, Navigation schwarz) (${k:-keine Zeile LEISTEN})"
   if [ "$g" = s24 ]; then
     # Handy gedreht: die Lernplattform dreht mit wie die alte App (Unspecified folgt der Drehung des Geraets)
     vorher=$(zahl "AUSSPARUNG anlass=nachgefuehrt")

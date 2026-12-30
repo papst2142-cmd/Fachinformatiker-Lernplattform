@@ -309,6 +309,10 @@ public class LernUpdate extends GodotPlugin {
      * (Activity.setTranslucent, wie die alte App ab Android 12; das Thema bleibt deckend, die gewuenschte Ausrichtung gilt weiter). Im Spiel deckend
      * (die alte App startete das Spiel in einer eigenen deckenden Activity). Ergebnis als Zeile "LEISTEN ..." im Protokoll (godot).
      */
+    private android.graphics.drawable.Drawable _hintergrund;
+    private int _navigation;
+    private boolean _hintergrundGemerkt;
+
     @UsedByGodot
     public void durchscheinend(boolean an) {
         final Activity a = getActivity();
@@ -319,11 +323,31 @@ public class LernUpdate extends GodotPlugin {
         a.runOnUiThread(() -> {
             String ok = "sdk" + Build.VERSION.SDK_INT;
             // wie die alte App nur ab Android 12 (ihr Thema ist erst in values-v31 durchscheinend); setTranslucent gibt es ab 11
+            android.view.Window w = a.getWindow();
             if (Build.VERSION.SDK_INT >= 31) {
                 ok = a.setTranslucent(an) ? "ja" : "nein";
+                // A 1.68.3 (EE-W51, Lauf 52677209037): setTranslucent allein reicht nicht. Das Thema der alten App setzt dazu
+                // windowBackground @null (der Streifen neben der Aussparung zeigt den Starter dahinter, weiss) und erbt von
+                // Theme.AppCompat die deckend schwarze Navigationsfarbe (die Taskleiste des Tablets zeigt im Starter-Zustand diese
+                // Farbe). Godots Thema hat windowBackground #000000 und Navigationsfarbe durchsichtig; beides hier wie alt, beim
+                // Zuruecksetzen (Spiel) wieder Godots Werte.
+                if (w != null) {
+                    if (an) {
+                        if (!_hintergrundGemerkt) {
+                            _hintergrund = w.getDecorView().getBackground();
+                            _navigation = w.getNavigationBarColor();
+                            _hintergrundGemerkt = true;
+                        }
+                        w.setBackgroundDrawable(null);
+                        w.setNavigationBarColor(0xFF000000);
+                    } else if (_hintergrundGemerkt) {
+                        w.setBackgroundDrawable(_hintergrund);
+                        w.setNavigationBarColor(_navigation);
+                    }
+                }
             }
-            android.view.Window w = a.getWindow();
-            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X", w.getNavigationBarColor(), w.getStatusBarColor());
+            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X hintergrund=%s", w.getNavigationBarColor(),
+                w.getStatusBarColor(), w.getDecorView().getBackground() == null ? "null" : "gesetzt");
             Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " umgestellt=" + ok + farben);
         });
     }

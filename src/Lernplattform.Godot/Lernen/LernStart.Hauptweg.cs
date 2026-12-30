@@ -52,7 +52,13 @@ public partial class LernStart
             return;
         }
         RundgangEbene.Anbinden(wahl, this, _palette);
-        wahl.Neugebaut += neu => _lernSeite = neu;   // Schrift/Farbe: der Rahmen wird an derselben Stelle neu gebaut
+        wahl.Neugebaut += neu =>
+        {
+            // Schrift/Farbe: der Rahmen wird an derselben Stelle neu gebaut; eine offene Bildschirmtastatur gilt auch fuer den neuen
+            // Rahmen (EE-W51 Fund 2: _Process setzt sie im naechsten Bild neu)
+            _lernSeite = neu;
+            _tastatur = -1;
+        };
         FachrichtungsPaketDienst.Anzeige = (titel, text, knoepfe) => Dialoge.Zeigen(this, _palette, titel, text, knoepfe);
         FachrichtungsPaketDienst.DialogOffen = () => Dialoge.Offen > 0;
         // U6 (EE-W34): Linux-Verknuepfung wie die App (Rueckfrage beim Start, Knopf in der Karte Updates)

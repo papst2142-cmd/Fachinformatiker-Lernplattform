@@ -199,6 +199,10 @@ public partial class LernStart : Control
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {
+                // EE-W51 Fund 2 (Lauf 52677209037): die Seiten-Probe nimmt denselben Weg wie die App (_lernSeite), sonst erreicht die
+                // Bildschirmtastatur (_Process -> LernRahmen.TastaturSetzen) den Rahmen der Probe nicht (bis A 1.68.2 wurde LernStart
+                // selbst verschoben, das traf auch die Probe)
+                _lernSeite = rahmen;
                 AddChild(rahmen);
                 if (Wert("--bild") is { } bild)
                 {
