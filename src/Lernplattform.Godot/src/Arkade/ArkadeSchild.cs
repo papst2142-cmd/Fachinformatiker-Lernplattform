@@ -6,8 +6,9 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Steuerungshinweis als leuchtende Tafel IN der Spielwelt (Nico 24.12.2026: keine eingeblendeten Fenster). Zeigt je Zeile einen Text und die
 /// Tasten dazu, passend zum Geraet, das gerade benutzt wird, und zur echten Belegung. Vorderseite nach +Z, Ursprung = Boden unter der Mitte.
-/// Weisung ARK-137: kein Zwischenbild mehr. Die Tafel ist EIN Rechteck in der Welt (<see cref="Bauen"/>): Tasten, Rahmen und Schrift zeichnet der Stoff, die Schrift
-/// aus Godots eigenem Schriftbild. Sie kostet einen Zeichenaufruf, zwei Dreiecke und ein Gestell; je Taste und je Text ein <c>Label3D</c> waeren bis zu zehn.
+/// Die Tafel ist EIN Rechteck in der Welt (<see cref="Bauen"/>): ein Zeichenaufruf, zwei Dreiecke und ein Gestell. Was darauf steht, rechnet die Grafikkarte nur bei
+/// einer Aenderung einmal in Godots <see cref="DrawableTexture2D"/> (Weisung ARK-144), danach kostet die Tafel so viel wie ein fertiges Bild. Es gibt dafuer keinen
+/// Knoten, keine Malflaeche und kein Zuruecklesen: das war der Weg, auf dem Godot abstuerzte (ARK-121, ARK-137).
 /// </summary>
 public sealed partial class ArkadeSchild : Node3D
 {
@@ -86,7 +87,7 @@ public sealed partial class ArkadeSchild : Node3D
         new(breite, (2 * Rand) + zeilen.Sum(z => HochText(z) + (z.Klein.Length > 0 ? HochKlein : 0)));
 
     /// <summary>
-    /// Die Tafel als Netz mit fertigem Stoff, Mitte im Ursprung, Vorderseite nach +Z: ein Zeichenaufruf (je weitere Seite des Schriftbilds einer mehr).
+    /// Die Tafel als Netz mit fertigem Stoff, Mitte im Ursprung, Vorderseite nach +Z: ein Zeichenaufruf.
     /// </summary>
     /// <param name="nebel">Der Nebel der Welt gilt auch fuer die Tafel.</param>
     /// <param name="dahinter">Einfarbige Flaechen hinter der Tafel (Rahmen, Pfosten) in Metern, y nach oben, die hinterste zuerst; sie gehoeren zum selben Aufruf, je zwei Dreiecke.</param>
@@ -109,15 +110,33 @@ public sealed partial class ArkadeSchild : Node3D
     }
 
     /// <summary>
-    /// Die Tafel ist EIN Rechteck aus zwei Dreiecken, wie frueher das Bild (Weisung ARK-141: nie mehr Dreiecke). Was darauf steht, liest der Stoff je Bildpunkt aus
-    /// der Tabelle der Tafel (<see cref="Tafel.Tabelle"/>): je Feld von <see cref="Feld"/> Bildpunkten, welche Teile hineinreichen, erst die Formen, dann die Schrift.
-    /// Eine Form sind drei Eintraege: Ort und Groesse, dann Farbe und Art (1 Rechteck mit runden Ecken, 2 Pfeilspitze nach rechts, 3 nach links), dann die Ecken (links
-    /// oben, rechts oben, rechts unten, links unten). Ein Schriftzeichen sind zwei: Ort und Groesse, dann Ort und Massstab im Schriftbild und die Nummer der Farbe.
-    /// Die Farben sind schon so umgerechnet, wie der Darsteller sie braucht. UV = Ort auf der Tafel in Bildpunkten (160 je Meter), UV2.x = 1: einfarbige Flaeche dahinter.
+    /// Die Tafel in der Welt: ein fertiges Bild, wie frueher. UV = Ort im Bild, UV2.x = 1: einfarbige Flaeche dahinter.
     /// </summary>
     private const string Stoff = """
         shader_type spatial;
         render_mode unshaded, shadows_disabled NEBEL;
+        uniform sampler2D bild : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+
+        // OpenGL gibt Farben so aus, wie sie hier stehen, Vulkan und Direct3D rechnen mit Licht
+        void vertex() {
+            COLOR.rgb = OUTPUT_IS_SRGB ? COLOR.rgb : mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), COLOR.rgb));
+        }
+
+        void fragment() {
+            ALBEDO = mix(texture(bild, UV).rgb, COLOR.rgb, UV2.x);
+        }
+        """;
+
+    /// <summary>
+    /// Rechnet das Bild der Tafel, nur bei einer Aenderung und in einem Durchgang (Weisung ARK-144). Was wo steht, liest er je Bildpunkt aus der Tabelle der Tafel
+    /// (<see cref="Tafel.Tabelle"/>): je Feld von <see cref="Feld"/> Bildpunkten, welche Teile hineinreichen, erst die Formen, dann die Schrift.
+    /// Eine Form sind drei Eintraege: Ort und Groesse, dann Farbe und Art (1 Rechteck mit runden Ecken, 2 Pfeilspitze nach rechts, 3 nach links), dann die Ecken (links
+    /// oben, rechts oben, rechts unten, links unten). Ein Schriftzeichen sind zwei: Ort und Groesse, dann Ort und Massstab im Schriftbild und die Nummer der Farbe.
+    /// Liegt die Schrift auf mehreren Seiten des Schriftbilds, kommt je weitere Seite ein Durchgang darueber (<c>darueber</c>).
+    /// </summary>
+    private const string Rechnung = """
+        shader_type texture_blit;
+        render_mode blend_premul_alpha;
         uniform sampler2D schrift : filter_linear, repeat_disable;
         uniform highp sampler2D tabelle : filter_nearest, repeat_disable;
         uniform vec2 tafel;
@@ -126,32 +145,26 @@ public sealed partial class ArkadeSchild : Node3D
         uniform vec3 rahmen;
         uniform float reichweite;
         uniform vec3 farben[8];
+        uniform bool darueber;
+        // Bildpunkte der Tafel je Bildpunkt der Verkleinerungsstufe
+        uniform float weich;
 
         vec4 eintrag(int nr) {
             return texelFetch(tabelle, ivec2(nr & (BREIT - 1), nr / BREIT), 0);
         }
 
-        float voll(float abstand, float weich) {
+        float voll(float abstand) {
             return clamp(0.5 - abstand / weich, 0.0, 1.0);
         }
 
-        // OpenGL gibt Farben so aus, wie sie hier stehen, Vulkan und Direct3D rechnen mit Licht (die Farben der Tabelle sind schon umgerechnet)
-        void vertex() {
-            COLOR.rgb = OUTPUT_IS_SRGB ? COLOR.rgb : mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), COLOR.rgb));
-        }
-
-        void fragment() {
-            vec2 schritt = fwidth(UV);
-            float weich = max(max(schritt.x, schritt.y), 0.0001);
-            vec2 innen = min(UV, tafel - UV);
+        void blit() {
+            vec2 hier = UV * tafel;
+            vec2 innen = min(hier, tafel - hier);
             float vom_rand = min(innen.x, innen.y);
-            vec4 bild = vec4(UV2.x > 0.5 ? COLOR.rgb : mix(grund, rahmen, voll(2.0 - vom_rand, weich) * voll(vom_rand - 8.0, weich)), 1.0);
-            if (NUR_SCHRIFT) {
-                bild = vec4(0.0);
-            }
+            vec4 bild = darueber ? vec4(0.0) : vec4(mix(grund, rahmen, voll(2.0 - vom_rand) * voll(vom_rand - 8.0)), 1.0);
             // wo die Teile dieses Felds stehen, wie viele Formen und wie viele Schriftzeichen; zwei Schleifen, damit jeder Bildpunkt nur rechnet, was dort liegt
-            ivec2 feld = clamp(ivec2(UV / FELD), ivec2(0), felder - 1);
-            vec4 liste = UV2.x > 0.5 ? vec4(0.0) : eintrag(feld.y * felder.x + feld.x);
+            ivec2 feld = clamp(ivec2(hier / FELD), ivec2(0), felder - 1);
+            vec4 liste = eintrag(feld.y * felder.x + feld.x);
             int nr = int(liste.x);
             int formen = nr + int(liste.y);
             int ende = formen + int(liste.z);
@@ -160,64 +173,55 @@ public sealed partial class ArkadeSchild : Node3D
                 vec4 farbe = eintrag(nr + 1);
                 vec4 ecken = eintrag(nr + 2);
                 vec2 halb = wo.zw * 0.5 - SAUM;
-                vec2 p = UV - wo.xy - wo.zw * 0.5;
+                vec2 p = hier - wo.xy - wo.zw * 0.5;
                 float deckt;
                 if (farbe.a < 1.5) {
                     float r = p.x < 0.0 ? (p.y < 0.0 ? ecken.x : ecken.w) : (p.y < 0.0 ? ecken.y : ecken.z);
                     vec2 q = abs(p) - halb + r;
-                    deckt = voll(min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - r, weich);
+                    deckt = voll(min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - r);
                 } else {
                     p.x *= farbe.a < 2.5 ? 1.0 : -1.0;
                     vec2 n = normalize(vec2(halb.y, 2.0 * halb.x));
-                    deckt = voll(max(-halb.x - p.x, dot(vec2(p.x - halb.x, abs(p.y)), n)), weich);
+                    deckt = voll(max(-halb.x - p.x, dot(vec2(p.x - halb.x, abs(p.y)), n)));
                 }
-                vec2 drin = step(abs(p), wo.zw * 0.5);
-                bild = mix(bild, vec4(farbe.rgb, 1.0), deckt * drin.x * drin.y);
+                bild = mix(bild, vec4(farbe.rgb, 1.0), deckt);
             }
-            float fern = 2.0 / dot(1.0 / max(schritt, vec2(0.0001)), vec2(1.0));
             for (; nr < ende; nr += 2) {
                 vec4 wo = eintrag(nr);
                 vec4 bildort = eintrag(nr + 1);
-                vec2 ort = UV - wo.xy;
+                vec2 ort = hier - wo.xy;
                 vec3 f = textureLod(schrift, bildort.xy + ort * bildort.z, 0.0).rgb;
                 float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
                 vec2 drin = step(vec2(0.0), ort) * step(ort, wo.zw);
-                float deckt = clamp(d * max(reichweite / (bildort.z * fern), 1.0) + 0.5, 0.0, 1.0) * drin.x * drin.y;
-                bild = mix(bild, vec4(farben[int(bildort.w)], 1.0), deckt);
+                bild = mix(bild, vec4(farben[int(bildort.w)], 1.0), clamp(d * max(reichweite / (bildort.z * weich), 1.0) + 0.5, 0.0, 1.0) * drin.x * drin.y);
             }
-            ALBEDO = bild.rgb;
-            if (NUR_SCHRIFT) {
-                DECKT
-            }
+            COLOR0 = bild;
         }
         """;
 
     /// <summary>Kantenlaenge eines Felds der Tabelle in Bildpunkten der Tafel und Eintraege je Zeile der Tabelle.</summary>
     private const int Feld = 8, Breit = 128;
 
-    /// <summary>So weit reicht ein Teil ueber seine Form hinaus: Platz fuer die weiche Kante auch aus der Ferne.</summary>
+    /// <summary>So weit reicht ein Teil ueber seine Form hinaus: Platz fuer die weiche Kante.</summary>
     private const float Saum = 4;
+
+    /// <summary>
+    /// So viele Verkleinerungsstufen rechnet die Rechnung selbst (bis zu einem Achtel, kleiner ist nichts mehr zu lesen): Godots eigene Stufen sind unter Vulkan und
+    /// Direct3D weichgezeichnet, die Schrift waere aus der Ferne blass.
+    /// </summary>
+    private const int Scharf = 3;
 
     /// <summary>Breite des Abstandsfelds im Schriftbild in Bildpunkten (Einstellung von Godots Schrift).</summary>
     private const float Reichweite = 12;
 
-    private static readonly Dictionary<(bool, bool), Shader> Programme = [];
+    private static readonly Dictionary<string, Shader> Programme = [];
 
-    /// <summary>
-    /// Ein Programm fuer alle Tafeln. Die Tafel ist undurchsichtig, wie frueher ihr Bild: was dahinter liegt (Gestell, Pfosten, Welt), malt die Grafikkarte dort gar
-    /// nicht erst. Nur weitere Seiten des Schriftbilds (<paramref name="nurSchrift"/>) sind durchsichtig, das braucht ein zweites Programm.
-    /// </summary>
-    private static Shader Programm(bool nebel, bool nurSchrift)
+    /// <summary>Je Programm eines fuer alle Tafeln.</summary>
+    private static Shader Programm(string code)
     {
-        if (!Programme.TryGetValue((nebel, nurSchrift), out var programm))
+        if (!Programme.TryGetValue(code, out var programm))
         {
-            Programme[(nebel, nurSchrift)] = programm = new Shader
-            {
-                Code = Stoff.Replace(" NEBEL", nebel ? "" : ", fog_disabled", StringComparison.Ordinal).Replace("BREIT", $"{Breit}", StringComparison.Ordinal)
-                    .Replace("FELD", $"{Feld}.0", StringComparison.Ordinal).Replace("SAUM", $"{(int)Saum}.0", StringComparison.Ordinal)
-                    .Replace("NUR_SCHRIFT", nurSchrift ? "true" : "false", StringComparison.Ordinal)
-                    .Replace("DECKT", nurSchrift ? "ALBEDO = bild.rgb / max(bild.a, 0.0001); ALPHA = bild.a;" : "", StringComparison.Ordinal),
-            };
+            Programme[code] = programm = new Shader { Code = code };
         }
         return programm;
     }
@@ -387,39 +391,72 @@ public sealed partial class ArkadeSchild : Node3D
             }
         }
 
-        /// <summary>Die Flaechen dahinter und die Tafel mit allen Formen und der Schrift der ersten Seite, jede weitere Seite des Schriftbilds als eigene Flaeche.</summary>
+        /// <summary>Die Tafel mit ihrem Bild und die Flaechen dahinter: ein Netz, ein Stoff.</summary>
         public ArrayMesh Fertig(bool nebel)
         {
-            var netz = new ArrayMesh();
+            var st = new SurfaceTool();
+            st.Begin(Mesh.PrimitiveType.Triangles);
+            var nr = 0;
+            Viereck(st, ref nr, new(Vector2.Zero, size), Colors.White, false);
+            // von vorn nach hinten, jede einen Zentimeter tiefer: verdeckte Bildpunkte malt die Grafikkarte dann nicht
+            foreach (var (wo, farbe) in _dahinter)
+            {
+                Viereck(st, ref nr, wo, farbe, true);
+            }
+            var stoff = new ShaderMaterial { Shader = Programm(Stoff.Replace(" NEBEL", nebel ? "" : ", fog_disabled", StringComparison.Ordinal)) };
+            stoff.SetShaderParameter("bild", Bild());
+            st.SetMaterial(ArkadeFesthalten.Halten(stoff));
+            return ArkadeFesthalten.Halten(st.Commit());
+        }
+
+        /// <summary>
+        /// Das Bild der Tafel mit Verkleinerungsstufen (sonst flimmert die Schrift aus der Ferne). Es entsteht auf der Grafikkarte und bleibt dort: Godot rechnet jeden
+        /// Durchgang sofort beim Aufruf, danach braucht es Tabelle und Rechnung nicht mehr.
+        /// </summary>
+        private DrawableTexture2D Bild()
+        {
+            var bild = ArkadeFesthalten.Halten(new DrawableTexture2D());
+            var mass = new Vector2I((int)size.X, (int)size.Y);
+            bild.Setup(mass.X, mass.Y, DrawableTexture2D.DrawableFormat.Rgba8, Grund, true);
             var seiten = _zeichen.GroupBy(z => z.Seite).ToList();
+            var rechnungen = new List<ShaderMaterial>();
             for (var i = 0; i < Math.Max(1, seiten.Count); i++)
             {
-                var st = new SurfaceTool();
-                st.Begin(Mesh.PrimitiveType.Triangles);
-                var nr = 0;
-                Viereck(st, ref nr, new(Vector2.Zero, size), Colors.White, false);
-                // von vorn nach hinten, jede einen Zentimeter tiefer: verdeckte Bildpunkte malt die Grafikkarte dann nicht
-                foreach (var (wo, farbe) in i == 0 ? _dahinter : [])
+                var rechnung = ArkadeFesthalten.Halten(new ShaderMaterial
                 {
-                    Viereck(st, ref nr, wo, farbe, true);
-                }
-                var stoff = new ShaderMaterial { Shader = Programm(nebel, i > 0) };
-                stoff.SetShaderParameter("tafel", size);
-                stoff.SetShaderParameter("felder", Felder);
-                stoff.SetShaderParameter("grund", new Vector3(Licht(Grund).R, Licht(Grund).G, Licht(Grund).B));
-                stoff.SetShaderParameter("rahmen", new Vector3(Licht(Tuerkis).R, Licht(Tuerkis).G, Licht(Tuerkis).B));
-                stoff.SetShaderParameter("reichweite", Reichweite / _schriftbild);
-                stoff.SetShaderParameter("farben", _farben.Select(c => new Vector3(Licht(c).R, Licht(c).G, Licht(c).B)).ToArray());
-                stoff.SetShaderParameter("tabelle", Tabelle([.. i == 0 ? _formen : [], .. seiten.Count > 0 ? seiten[i].Select(z => z.Teil) : []]));
+                    Shader = Programm(Rechnung.Replace("BREIT", $"{Breit}", StringComparison.Ordinal).Replace("FELD", $"{Feld}.0", StringComparison.Ordinal)
+                        .Replace("SAUM", $"{(int)Saum}.0", StringComparison.Ordinal)),
+                });
+                rechnung.SetShaderParameter("darueber", i > 0);
+                rechnung.SetShaderParameter("tafel", size);
+                rechnung.SetShaderParameter("felder", Felder);
+                rechnung.SetShaderParameter("grund", new Vector3(Grund.R, Grund.G, Grund.B));
+                rechnung.SetShaderParameter("rahmen", new Vector3(Tuerkis.R, Tuerkis.G, Tuerkis.B));
+                rechnung.SetShaderParameter("reichweite", Reichweite / _schriftbild);
+                rechnung.SetShaderParameter("farben", _farben.Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
+                rechnung.SetShaderParameter("tabelle", Tabelle([.. i == 0 ? _formen : [], .. seiten.Count > 0 ? seiten[i].Select(z => z.Teil) : []]));
                 if (seiten.Count > 0)
                 {
                     // das Schriftbild gehoert Godots Schrift, C# bekommt nur seine Kennung (so macht es auch Label3D)
-                    RenderingServer.MaterialSetParam(stoff.GetRid(), "schrift", seiten[i].Key);
+                    RenderingServer.MaterialSetParam(rechnung.GetRid(), "schrift", seiten[i].Key);
                 }
-                st.SetMaterial(ArkadeFesthalten.Halten(stoff));
-                st.Commit(netz);
+                rechnungen.Add(rechnung);
             }
-            return netz;
+            void Rechnen(int stufe)
+            {
+                foreach (var rechnung in rechnungen)
+                {
+                    rechnung.SetShaderParameter("weich", (float)(1 << stufe));
+                    bild.BlitRect(new(Vector2I.Zero, mass), null, null, stufe, rechnung);
+                }
+            }
+            Rechnen(0);
+            bild.GenerateMipmaps();
+            for (var stufe = 1; stufe <= Scharf; stufe++)
+            {
+                Rechnen(stufe);
+            }
+            return bild;
         }
 
         private void Viereck(SurfaceTool st, ref int nr, Rect2 wo, Color farbe, bool dahinter)
@@ -428,7 +465,7 @@ public sealed partial class ArkadeSchild : Node3D
             {
                 var p = wo.Position + (e * wo.Size);
                 st.SetColor(farbe);
-                st.SetUV(p);
+                st.SetUV(e);
                 st.SetUV2(new(dahinter ? 1 : 0, 0));
                 st.AddVertex(new((p.X - (size.X / 2)) / JeMeter, ((size.Y / 2) - p.Y) / JeMeter, nr / 4 * -0.01f));
             }
@@ -438,9 +475,6 @@ public sealed partial class ArkadeSchild : Node3D
             }
             nr += 4;
         }
-
-        /// <summary>OpenGL gibt Farben so aus, wie sie im Stoff stehen, Vulkan und Direct3D rechnen mit Licht. Einmal hier statt je Bildpunkt.</summary>
-        private static Color Licht(Color c) => RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? c : c.SrgbToLinear();
 
         private Vector2I Felder => new((int)Math.Ceiling(size.X / Feld), (int)Math.Ceiling(size.Y / Feld));
 
@@ -473,11 +507,10 @@ public sealed partial class ArkadeSchild : Node3D
                     verschiedene[name] = ab = listen.Length + folge.Count;
                     foreach (var (wo, farbe, art, ecken) in l.Select(t => teile[t]))
                     {
-                        var licht = Licht(farbe);
                         folge.Add(new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y));
                         if (art > 0)
                         {
-                            folge.Add(new(licht.R, licht.G, licht.B, art));
+                            folge.Add(new(farbe.R, farbe.G, farbe.B, art));
                         }
                         folge.Add(ecken);
                     }

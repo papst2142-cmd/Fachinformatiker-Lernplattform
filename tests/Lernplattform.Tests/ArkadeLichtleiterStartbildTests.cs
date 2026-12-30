@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Lernplattform.Tests;
 
 /// <summary>
@@ -88,6 +90,32 @@ public sealed class ArkadeLichtleiterStartbildTests
 
     [Fact]
     public void Gegenprobe_VorbereitungLiefNachDemXWeiter() => Assert.False(SchliessenHaeltAn(Spiel().Replace("if (!DarfVorbereiten)", "if (!IsInsideTree())", StringComparison.Ordinal)));
+
+    /// <summary>
+    /// Weisung ARK-144: Godot baut je Stoff erst eine Fassung fuer alle Lagen; was das Spiel nie braucht (Schatten), sagt der Stoff ab, sonst haelt sein erstes Bild
+    /// das X laenger auf. Gilt nur, solange kein Licht des Spiels Schatten wirft.
+    /// </summary>
+    internal static bool OhneSchatten(string spiel, IEnumerable<string> stoffe) => !Regex.IsMatch(spiel, @"ShadowEnabled\s*=\s*true")
+        && Regex.Count(spiel, @"new (DirectionalLight3D|OmniLight3D|SpotLight3D)\b") == Regex.Count(spiel, @"ShadowEnabled\s*=\s*false")
+        && stoffe.All(s => Regex.Match(s, @"render_mode ([^;]*);").Groups[1].Value.Split(", ") is var m && (m.Contains("unshaded") || m.Contains("shadows_disabled")));
+
+    private static string AlleQuellen() => string.Concat(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller"), "*.cs").Select(File.ReadAllText));
+
+    private static string[] AlleStoffe() => [.. Directory.GetFiles(Path.Combine(Pfade.Wurzel, "arkade", "arkade_lichtleiter", "stoffe"), "*.gdshader").Select(File.ReadAllText).Where(s => s.Contains("shader_type spatial", StringComparison.Ordinal))];
+
+    [Fact]
+    public void Stoffe_BauenKeineSchatten()
+    {
+        Assert.NotEmpty(AlleStoffe());
+        Assert.True(OhneSchatten(AlleQuellen(), AlleStoffe()));
+    }
+
+    [Fact]
+    public void Gegenprobe_StoffeMitSchatten()
+    {
+        Assert.False(OhneSchatten(AlleQuellen(), AlleStoffe().Select(s => s.Replace(", shadows_disabled", "", StringComparison.Ordinal))));
+        Assert.False(OhneSchatten(AlleQuellen().Replace("ShadowEnabled = false", "ShadowEnabled = true", StringComparison.Ordinal), AlleStoffe()));
+    }
 
     [Fact]
     public void Gegenprobe_AlterStand()

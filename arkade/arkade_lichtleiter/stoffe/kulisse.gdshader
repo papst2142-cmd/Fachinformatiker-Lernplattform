@@ -2,7 +2,7 @@ shader_type spatial;
 // Kulisse (nie Spielfiguren oder Gegner, Weisung ARK-104): Farben je Ecke wie stoff.gdshader, dazu Fels, Haustein, Metall oder Eis aus einem
 // gemeinsamen Bild (bilder/stoffe.png, je Kanal eine Oberflaeche). Alle Netze sind kantig: die Richtung der Flaeche sagt, von wo das Bild daraufliegt,
 // so braucht kein Modell eigene Bildkoordinaten und ein Blick ins Bild genuegt. UV.x = leuchtet selbst, UV.y = schwingt im Wasser.
-render_mode specular_disabled, diffuse_lambert, cull_back;
+render_mode specular_disabled, diffuse_lambert, shadows_disabled, cull_back;
 
 uniform sampler2D bild : filter_linear_mipmap, repeat_enable;
 // welcher Kanal gilt, wie viele Meter das Bild breit ist und wie kraeftig es ist

@@ -2,7 +2,7 @@ shader_type spatial;
 // Meeresboden und Fernsicht in einem Netz, also ein Zeichenaufruf (Weisung ARK-104).
 // Boden: Rippeln oder Asche, grobe Flecken und das wandernde Lichtnetz der Wellen aus einem Bild (bilder/grund.png, je Kanal eine Oberflaeche).
 // Fernsicht (UV.x = 1, UV.y = Meter ueber dem Grund): zwei Bildebenen aus bilder/ferne_*.png; die weite wandert langsamer mit als die nahe.
-render_mode specular_disabled, diffuse_lambert, cull_back;
+render_mode specular_disabled, diffuse_lambert, shadows_disabled, cull_back;
 
 uniform sampler2D grund : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ferne : filter_linear_mipmap, repeat_enable;

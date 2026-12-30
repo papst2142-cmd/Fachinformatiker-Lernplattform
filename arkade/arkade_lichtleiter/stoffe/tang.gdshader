@@ -1,7 +1,7 @@
 shader_type spatial;
 // Tang: Farben wie stoff.gdshader, dazu neigt sich der ganze Halm um den Fuss. Der Fuss bleibt fest, Blaetter bleiben am Stiel.
 // INSTANCE_CUSTOM.x = Winkel der Spitze (positiv nach rechts).
-render_mode specular_disabled, diffuse_lambert, cull_disabled;
+render_mode specular_disabled, diffuse_lambert, shadows_disabled, cull_disabled;
 
 void vertex() {
 	vec3 ort = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;

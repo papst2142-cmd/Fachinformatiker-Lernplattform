@@ -261,6 +261,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     /// Baut eine Welt einmal auf und deckt sie Teil fuer Teil auf; Rueckgabe: ob Programme im Vorrat des Treibers fehlten (<paramref name="kalt"/>: das ist schon bekannt).
     /// Weisung ARK-141: der Treiber baut ein Programm erst, wenn es zum ersten Mal zeichnet (Software-Grafik rund 4 s), und solange wirkt kein X. Darum zeigt
     /// jedes Bild hoechstens ein neues Programm, dazu alle Teile, deren Programme schon liefen. Nur mit vollem Vorrat werden es jedes Mal doppelt so viele.
+    /// Weisung ARK-144, gemessen: Godot zeichnet einen Stoff zuerst mit einer Fassung fuer alle Lagen (jede Art Licht, Schatten, Umgebung), waehrend es die passende
+    /// baut; auf Software-Grafik kostet die erste rund 4 s, die passende 0,5 s. Darum nennen die Stoffe des Spiels, was sie nie brauchen (<c>shadows_disabled</c>).
     /// </summary>
     private async Task<bool> Aufdecken(Meereswelt welt, Regeln regeln, float von, float bis, bool kalt = false)
     {
@@ -274,7 +276,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return kalt;
         }
-        List<GeometryInstance3D> teile = [.. welt.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(k => k.IsVisibleInTree())];
+        // Stoffe ohne Lichtrechnung zuerst: ihre Programme sind auf Software-Grafik in rund 0,1 s gebaut, die anderen brauchen 3 s
+        List<GeometryInstance3D> teile = [.. welt.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(k => k.IsVisibleInTree()).OrderBy(MitLicht)];
         foreach (var t in teile)
         {
             t.Visible = false;
@@ -310,11 +313,19 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     }
 
     /// <summary>Womit ein Teil gezeichnet wird: je Flaeche der Shader seines Stoffs, bei Godots eigenen Stoffen der Stoff selbst.</summary>
-    private static HashSet<ulong> Programme(GeometryInstance3D teil)
+    private static HashSet<ulong> Programme(GeometryInstance3D teil) => [.. Stoffe(teil).Select(s => s is ShaderMaterial { Shader: { } p } ? p.GetInstanceId() : s?.GetInstanceId() ?? 0)];
+
+    private static bool MitLicht(GeometryInstance3D teil) => Stoffe(teil).Any(s => s switch
+    {
+        ShaderMaterial { Shader: { } p } => !p.Code.Contains("render_mode unshaded", StringComparison.Ordinal),
+        BaseMaterial3D b => b.ShadingMode != BaseMaterial3D.ShadingModeEnum.Unshaded,
+        _ => true,
+    });
+
+    private static IEnumerable<Material?> Stoffe(GeometryInstance3D teil)
     {
         var netz = teil switch { MeshInstance3D m => m.Mesh, MultiMeshInstance3D m => m.Multimesh?.Mesh, _ => null };
-        return [.. Enumerable.Range(0, netz?.GetSurfaceCount() ?? 0).Select(i => teil.MaterialOverride ?? (teil as MeshInstance3D)?.GetSurfaceOverrideMaterial(i) ?? netz!.SurfaceGetMaterial(i))
-            .Select(s => s is ShaderMaterial { Shader: { } p } ? p.GetInstanceId() : s?.GetInstanceId() ?? 0)];
+        return Enumerable.Range(0, netz?.GetSurfaceCount() ?? 0).Select(i => teil.MaterialOverride ?? (teil as MeshInstance3D)?.GetSurfaceOverrideMaterial(i) ?? netz!.SurfaceGetMaterial(i));
     }
 
     private void SchilderZeigen() => _welt.Schilder.Beschriften(Geraet.Jetzt);
