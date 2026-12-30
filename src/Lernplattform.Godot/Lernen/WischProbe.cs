@@ -15,12 +15,21 @@ namespace Lernplattform.GodotLernen;
 /// </summary>
 internal static class WischProbe
 {
-    public static async Task Async(Node knoten, LernRahmen rahmen, string id)
+    public static async Task Async(Node knoten, LernRahmen rahmen, string id, bool tastaturLassen = false)
     {
+        // A 1.68.3 (EE-W52 Punkt 2, Lauf 52752673632): die Suche fokussiert ihr Feld, die Bildschirmtastatur ist offen und liegt ueber
+        // der Ergebnisliste; ein Zug dort landet auf der Tastatur (in der alten App genauso). Wie ein Mensch erst die Tastatur
+        // schliessen (alte App: MainActivity alt_seite gleich), dann ueber der Liste wischen. Gegenprobe --tastatur-lassen: sie bleibt offen.
+        if (!tastaturLassen)
+        {
+            rahmen.GetViewport().GuiReleaseFocus();
+            DisplayServer.VirtualKeyboardHide();
+        }
         for (var i = 0; i < 20; i++)
         {
             await Bild(knoten);
         }
+        GD.Print("WISCH tastatur " + id + " hoehe " + DisplayServer.VirtualKeyboardGetHeight() + (tastaturLassen ? " gegenprobe" : ""));
         var rollen = Nachfahren(rahmen).OfType<ScrollContainer>()
             .Where(s => s.IsVisibleInTree() && s.VerticalScrollMode != ScrollContainer.ScrollMode.Disabled && s.GetVScrollBar().MaxValue > s.Size.Y + 1)
             .OrderByDescending(s => s.Size.X * s.Size.Y).FirstOrDefault();

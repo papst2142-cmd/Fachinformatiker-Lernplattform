@@ -200,7 +200,7 @@ jobs:
           for f in handy/*.png; do
             [ -f "$f" ] || continue
             n=$(basename "$f" .png)
-            case "$n" in s24_neu_start|s24_alt_start|s24_gegenprobe_aussparung) q=92; z=100 ;; *) q=80; z=50 ;; esac
+            case "$n" in s24_neu_start|s24_alt_start|s24_gegenprobe_aussparung|lenovo_alt_suche_lupe|lenovo_neu_suche_lupe|lenovo_alt_search|lenovo_neu_search) q=92; z=100 ;; *) q=80; z=50 ;; esac
             convert "$f" -resize "${z}%" -quality "$q" "/tmp/$n.jpg"
             base64 -w 0 "/tmp/$n.jpg" | fold -w 8000 | awk -v n="$n" '{print "BILD " n " " NR " " $0}'
           done

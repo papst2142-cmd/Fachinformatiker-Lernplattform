@@ -119,7 +119,7 @@ public class MainActivity : AvaloniaMainActivity
     /// Start die Seite (wie ein Druck in der Navigation, <c>MainView.ZeigeAsync</c>) und meldet "ALTSEITE bereit &lt;id&gt;"; die Probe
     /// macht dann das Bildschirmfoto der alten App. Keine Update-Suche in diesem Start.
     /// </summary>
-    private static void AltSeiteProbe(global::Android.Content.Intent? intent)
+    private void AltSeiteProbe(global::Android.Content.Intent? intent)
     {
         _altSeite = intent?.GetStringExtra("alt_seite");
         if (string.IsNullOrEmpty(_altSeite))
@@ -155,6 +155,12 @@ public class MainActivity : AvaloniaMainActivity
                         {
                             await Task.Delay(50);
                         }
+                        // wie in der neuen App (WischProbe): Bildschirmtastatur schliessen, sonst liegt der Zug auf ihr (Lauf 52752673632)
+                        RunOnUiThread(() =>
+                        {
+                            var imm = GetSystemService(InputMethodService) as global::Android.Views.InputMethods.InputMethodManager;
+                            imm?.HideSoftInputFromWindow(Window?.DecorView?.WindowToken, global::Android.Views.InputMethods.HideSoftInputFlags.None);
+                        });
                     }
                 }
             });

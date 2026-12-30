@@ -299,8 +299,13 @@ for g in s24 lenovo; do
     video_pid=$!; sleep 1
   }
   wisch_video_holen() { wait "$video_pid" 2>/dev/null; sleep 1; adb pull /sdcard/wisch.mp4 "$1" > /dev/null 2>&1 || echo "HINWEIS: Video $1 fehlt"; }
-  for gp in "" ",--wischen-alt"; do
-    seiten="dashboard learn mehr quiz progress settings search:such=Subnetz"; [ -n "$gp" ] && seiten="dashboard"
+  # Suche (Lauf 52752673632: Zug und Tippen kamen in BEIDEN Apps nicht an): das Suchfeld hat den Fokus, die Bildschirmtastatur liegt
+  # ueber der Ergebnisliste. Beide Apps schliessen sie vor dem Zug (wie ein Mensch); vor jedem Zug Zeile "WISCH ime <geraet> <app> <seite>
+  # mInputShown=..." (Tor: false). Gegenprobe (Handy) ",--tastatur-lassen": Tastatur bleibt offen -> mInputShown=true, nichts rollt.
+  ime_zustand() { adb shell dumpsys input_method | tr -d '\r' | grep -oE "mInputShown=[a-z]+" | head -n 1; }
+  for gp in "" ",--wischen-alt" ",--tastatur-lassen"; do
+    seiten="dashboard learn mehr quiz progress settings search:such=Subnetz"; [ "$gp" = ",--wischen-alt" ] && seiten="dashboard"
+    [ "$gp" = ",--tastatur-lassen" ] && seiten="search:such=Subnetz"
     [ -n "$gp" ] && [ "$g" != s24 ] && continue
     for s in $seiten; do
       sd=${s//[:=]/_}   # Dateiname ohne : und = (Artefakte), Suche mit Treffern: search:such=Subnetz (SeitenProbe/alt_seite)
@@ -314,14 +319,20 @@ for g in s24 lenovo; do
       wx=$(( $1 + $3 / 2 + $5 )); wy=$(( $2 + $4 / 2 + $6 )); bis=$(( wy - schirm_h / 4 ))
       # steht der Bildlauf schon am Ende (Zeile "richtung runter"), zieht der Finger nach unten
       echo "$k" | grep -q " richtung runter" && bis=$(( wy + schirm_h / 4 ))
+      ime=$(ime_zustand); echo "WISCH ime $g neu $s$gp ${ime:-mInputShown=?}"
+      if [ "$gp" = ",--tastatur-lassen" ]; then
+        [ "$ime" = "mInputShown=true" ] || fehler "Gegenprobe Tastatur: Tastatur nicht offen (${ime:-keine Zeile})"
+      elif [ "$ime" != "mInputShown=false" ]; then
+        fehler "$g Wischen $s: Bildschirmtastatur vor dem Zug offen (${ime:-keine Zeile})"
+      fi
       [ -z "$gp" ] && wisch_video
       adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350
-      warten "WISCH ergebnis $s " 40 || fehler "$g Wischen $s$gp: keine Zeile WISCH ergebnis"
+      warten "WISCH ergebnis $s " 80 || fehler "$g Wischen $s$gp: keine Zeile WISCH ergebnis"
       [ -z "$gp" ] && wisch_video_holen "$aus/${g}_neu_${sd}_wischen.mp4"
       e=$(letzte "WISCH ergebnis $s "); echo "  $e"
       if [ -n "$gp" ]; then
-        if echo "$e" | grep -q " gerollt 0 "; then echo "GEGENPROBE wischen: ueber dem Knopf rollt nichts (rot wie verlangt)"
-        else fehler "Gegenprobe wischen nicht erkannt (${e:-keine Zeile})"; fi
+        if echo "$e" | grep -q " gerollt 0 "; then echo "GEGENPROBE wischen$gp: es rollt nichts (rot wie verlangt)"
+        else fehler "Gegenprobe wischen$gp nicht erkannt (${e:-keine Zeile})"; fi
         stoppe_strom; continue
       fi
       echo "$e" | grep -qE " gerollt [1-9]" || fehler "$g Wischen $s: die Seite rollt beim Wischen ueber ${k#* $s } nicht (${e:-keine Zeile})"
@@ -347,6 +358,8 @@ for g in s24 lenovo; do
         adb shell am start -n "$alt_akt" --es alt_seite "$s" > /dev/null 2>&1
         if warten "ALTSEITE bereit $s" 150; then
           sleep 2; foto "$aus/${g}_alt_${sd}_vor_wischen.png" > /dev/null
+          ime=$(ime_zustand); echo "WISCH ime $g alt $s ${ime:-mInputShown=?}"
+          [ "$ime" = "mInputShown=false" ] || fehler "$g Wischen alt $s: Bildschirmtastatur vor dem Zug offen (${ime:-keine Zeile})"
           wisch_video; adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350; sleep 3
           foto "$aus/${g}_alt_${sd}_nach_wischen.png" > /dev/null; wisch_video_holen "$aus/${g}_alt_${sd}_wischen.mp4"
           python3 -I - "$aus/${g}_alt_${sd}_vor_wischen.png" "$aus/${g}_alt_${sd}_nach_wischen.png" "$g alt $s" <<'PY'

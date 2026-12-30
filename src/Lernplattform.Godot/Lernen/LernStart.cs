@@ -224,7 +224,7 @@ public partial class LernStart : Control
                     }
                     if (_args.Contains("--wischen") && rahmen is LernRahmen w)
                     {
-                        await WischProbe.Async(this, w, seitenId);   // A 1.68.3 (EE-W52): Wischen wie ein Mensch
+                        await WischProbe.Async(this, w, seitenId, _args.Contains("--tastatur-lassen"));   // A 1.68.3 (EE-W52): Wischen wie ein Mensch
                     }
                 }
                 return;
