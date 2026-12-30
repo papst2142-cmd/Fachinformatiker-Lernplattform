@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+# A 1.68.4 (Weisungen EE-W56, EE-W56c, EE-W56d, EE-W56e): Belege aus der INSTALLIERTEN App, nur Belege (kein Tor).
+# Bedient die App wie ein Mensch: Bild ansehen (Texterkennung tesseract, Knoepfe in Akzentfarbe), tippen bzw. klicken, Tasten.
+#   arkade_belege.py android <geraet> <paket> <aus>     Emulator per adb (Geraet s24 = Handy hoch, lenovo = Tablet quer)
+#   arkade_belege.py pc <programm> <aus>                Linux-Export unter Xvfb (xdotool, import, ffmpeg)
+# Ablauf je Geraet:
+#   X) Start, kleines X oben rechts auf der Startuebersicht: Zeile "knopf programm_beenden", danach kein Prozess mehr.
+#   S) je Spiel der Arkade-Liste: Arkade -> Karte suchen (rollen) -> Spielen -> Ladehinweis -> 10 s -> Zurueck/Esc (Pause) ->
+#      Verlassen -> wieder die Liste. Video je Spiel.
+#   G) Gegenprobe Absturz-Marke: nach sauberem Ende Programm hart beenden, Neustart: KEIN Hinweis.
+#   A) absichtlicher Absturz: Spiel laeuft, Programm hart beenden (am force-stop bzw. kill -9), Neustart: Hinweis, "Später".
+#   F) Fehlerweg: Paket des Spiels Neustart nach dem Oeffnen der Liste veraendert -> Tafel mit dem neuen Satz; danach repariert.
+# Ins Protokoll: Zeilen "BELEG ...", "LERNPROBE ..."-Zeilen der App, Bilder und kleine Videos als base64 ("BILD"/"VIDEO" in Stuecken),
+# weil die Artefakte im Container nicht ladbar sind.
+import base64, difflib, io, os, re, shutil, signal, subprocess, sys, time
+
+ART = sys.argv[1]
+SPIELE = [("arkade_neustart", "Neustart"), ("arkade_lichtleiter", "Lichtleiter"), ("arkade_laternenwacht", "Laternenwacht"),
+          ("arkade_mechs", "Mechs"), ("arkade_aeterna_a", "Aeterna"), ("arkade_aeterna_b", "Drachen")]
+if ART == "android":
+    GERAET, PKG, AUS = sys.argv[2], sys.argv[3], sys.argv[4]
+else:
+    GERAET, PROGRAMM, AUS = "pc", sys.argv[2], sys.argv[3]
+os.makedirs(AUS, exist_ok=True)
+LOG = os.path.join(AUS, f"log_{GERAET}.txt")
+_prozess = None
+_lese = 0
+
+
+def sh(*a, **k):
+    return subprocess.run(list(a), capture_output=True, text=True, **k).stdout
+
+
+def beleg(*t):
+    print("BELEG", GERAET, *t, flush=True)
+
+
+def adb(*a):
+    return sh("adb", "shell", *a)
+
+
+# ---------- Geraet ----------
+def log_start():
+    global _prozess, _lese
+    if ART == "android":
+        if _prozess is not None:
+            _prozess.kill()
+        sh("adb", "logcat", "-c")
+        time.sleep(0.5)
+        _lese = len(zeilen())
+        _prozess = subprocess.Popen(["adb", "logcat", "-v", "time", "-s", "godot:*"], stdout=open(LOG, "a"), stderr=subprocess.DEVNULL)
+
+
+def app_start(zusatz=()):
+    global _prozess, _lese
+    log_start()
+    if ART == "android":
+        adb("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    else:
+        daten = os.path.join(AUS, "daten_pc")
+        os.makedirs(daten, exist_ok=True)
+        _lese = len(zeilen())
+        env = dict(os.environ, XDG_DATA_HOME=daten, HOME=daten, LERNPLATTFORM_TON="aus")
+        _prozess = subprocess.Popen([PROGRAMM, "--resolution", "1280x800", "--position", "0,0", *zusatz], stdout=open(LOG, "a"),
+                                    stderr=subprocess.STDOUT, env=env)
+    return warte(r"LERNPROBE bereit seite=start", 90)
+
+
+def app_hart_beenden():
+    if ART == "android":
+        adb("am", "force-stop", PKG)
+    elif _prozess and _prozess.poll() is None:
+        _prozess.send_signal(signal.SIGKILL)
+        _prozess.wait()
+    time.sleep(2)
+
+
+def laeuft():
+    if ART == "android":
+        return bool(adb("pidof", PKG).strip())
+    return _prozess is not None and _prozess.poll() is None
+
+
+def bild_holen(name):
+    pfad = os.path.join(AUS, f"{GERAET}_{name}.png")
+    if ART == "android":
+        with open(pfad, "wb") as d:
+            d.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+    else:
+        sh("import", "-window", "root", pfad)
+    return pfad
+
+
+def tippen(x, y):
+    if ART == "android":
+        adb("input", "tap", str(int(x)), str(int(y)))
+    else:
+        sh("xdotool", "mousemove", str(int(x)), str(int(y)))
+        time.sleep(0.2)
+        sh("xdotool", "click", "1")
+
+
+def zurueck():   # Zurueck-Taste des Handys bzw. Esc am PC
+    if ART == "android":
+        adb("input", "keyevent", "4")
+    else:
+        sh("xdotool", "key", "Escape")
+
+
+def rollen(hoch=True):
+    from PIL import Image
+    w, h = Image.open(bild_holen("rollen")).size
+    a, b = (int(h * 0.72), int(h * 0.38)) if hoch else (int(h * 0.38), int(h * 0.72))
+    if ART == "android":
+        adb("input", "swipe", str(w // 2), str(a), str(w // 2), str(b), "900")
+    else:
+        sh("xdotool", "mousemove", str(w // 2), str(a))
+        sh("xdotool", "mousedown", "1")
+        for i in range(1, 21):
+            sh("xdotool", "mousemove", str(w // 2), str(a + (b - a) * i // 20))
+            time.sleep(0.04)
+        sh("xdotool", "mouseup", "1")
+    time.sleep(1.5)
+
+
+class Video:
+    def __init__(self, name):
+        self.name = f"{GERAET}_{name}"
+        self.ziel = os.path.join(AUS, self.name + ".mp4")
+        if ART == "android":
+            self.p = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "120", "--bit-rate", "2000000", f"/sdcard/{self.name}.mp4"])
+        else:
+            self.p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "x11grab", "-framerate", "15", "-video_size", "1280x800",
+                                       "-i", os.environ.get("DISPLAY", ":99"), "-pix_fmt", "yuv420p", self.ziel], stdin=subprocess.PIPE)
+
+    def ende(self):
+        if ART == "android":
+            adb("pkill", "-INT", "screenrecord")
+            self.p.wait(timeout=30)
+            time.sleep(2)
+            sh("adb", "pull", f"/sdcard/{self.name}.mp4", self.ziel)
+        else:
+            try:
+                self.p.communicate(b"q", timeout=20)
+            except Exception:
+                self.p.kill()
+        klein = self.ziel.replace(".mp4", "_klein.mp4")
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", self.ziel, "-vf", "scale='if(gt(iw,ih),480,-2)':'if(gt(iw,ih),-2,480)',fps=10",
+           "-c:v", "libx264", "-crf", "34", "-preset", "veryslow", "-an", "-movflags", "+faststart", klein)
+        ausgeben("VIDEO", klein)
+
+
+def ausgeben(art, pfad):
+    if not os.path.exists(pfad):
+        print(art, os.path.basename(pfad), "fehlt", flush=True)
+        return
+    if art == "BILD":
+        from PIL import Image
+        b = Image.open(pfad).convert("RGB")
+        k = b.resize((max(1, b.width // 3), max(1, b.height // 3)))
+        f = io.BytesIO()
+        k.save(f, "PNG", optimize=True)
+        daten = f.getvalue()
+    else:
+        daten = open(pfad, "rb").read()
+    t = base64.b64encode(daten).decode()
+    stuecke = [t[i:i + 60000] for i in range(0, len(t), 60000)]
+    for i, s in enumerate(stuecke):
+        print(art, os.path.basename(pfad), f"{i + 1}/{len(stuecke)}", s, flush=True)
+
+
+# ---------- Protokoll der App ----------
+def zeilen():
+    if ART == "android":
+        return open(LOG, errors="replace").read().splitlines() if os.path.exists(LOG) else []
+    return open(LOG, errors="replace").read().splitlines() if os.path.exists(LOG) else []
+
+
+def merken():
+    global _lese
+    _lese = len(zeilen())
+
+
+def warte(muster, sek):
+    ende = time.time() + sek
+    while time.time() < ende:
+        for z in zeilen()[_lese:]:
+            if re.search(muster, z):
+                return z
+        time.sleep(0.5)
+    return None
+
+
+def neue_probezeilen():
+    return [z[z.index("LERNPROBE"):] for z in zeilen()[_lese:] if "LERNPROBE" in z]
+
+
+# ---------- Sehen ----------
+def woerter(pfad):
+    tsv = sh("tesseract", pfad, "stdout", "-l", "deu", "--psm", "11", "tsv")
+    aus = []
+    for z in tsv.splitlines()[1:]:
+        t = z.split("\t")
+        if len(t) == 12 and t[11].strip() and float(t[10]) > 30:
+            x, y, w, h = map(int, t[6:10])
+            aus.append((re.sub(r"[^\wÄÖÜäöüß]", "", t[11]), x + w // 2, y + h // 2))
+    return aus
+
+
+def finde(ws, wort, schwelle=0.8):
+    treffer = [(x, y) for t, x, y in ws if t and difflib.SequenceMatcher(None, t.lower(), wort.lower()).ratio() >= schwelle]
+    return treffer
+
+
+def knoepfe(pfad):   # Mitten der Knoepfe in Akzentfarbe (wie arkade_android_ursache.sh)
+    from PIL import Image
+    b = Image.open(pfad).convert("RGB")
+    w, h = b.size
+    p = b.load()
+    treffer = set((x, y) for y in range(0, h, 3) for x in range(0, w, 3) if p[x, y][0] > 120 and p[x, y][1] < 90 and p[x, y][2] > 150)
+    gesehen, teile = set(), []
+    for s in sorted(treffer, key=lambda t: (t[1], t[0])):
+        if s in gesehen:
+            continue
+        stapel, pkt = [s], []
+        gesehen.add(s)
+        while stapel:
+            x, y = stapel.pop()
+            pkt.append((x, y))
+            for n in ((x + 3, y), (x - 3, y), (x, y + 3), (x, y - 3)):
+                if n in treffer and n not in gesehen:
+                    gesehen.add(n)
+                    stapel.append(n)
+        if len(pkt) >= 40:
+            xs = [q[0] for q in pkt]
+            ys = [q[1] for q in pkt]
+            teile.append(((min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2))
+    return teile
+
+
+def x_oben_rechts(pfad):   # das kleine X: dunkle bzw. abweichende Bildpunkte im Feld oben rechts (rechts 12 %, oben 9 %)
+    from PIL import Image
+    b = Image.open(pfad).convert("RGB")
+    w, h = b.size
+    x0, y1 = int(w * 0.88), int(h * 0.09)
+    feld = b.crop((x0, 0, w, y1))
+    grund = max(feld.getcolors(feld.width * feld.height), key=lambda c: c[0])[1]
+    pkt = [(x, y) for y in range(feld.height) for x in range(feld.width)
+           if sum(abs(a - c) for a, c in zip(feld.getpixel((x, y)), grund)) > 60]
+    if not pkt:
+        return None
+    xs = [q[0] for q in pkt]
+    ys = [q[1] for q in pkt]
+    # das X ist der rechteste Haufen: nur Punkte im rechten Drittel des Felds
+    rechts = [q for q in pkt if q[0] > max(xs) - feld.width // 3]
+    xs = [q[0] for q in rechts]
+    ys = [q[1] for q in rechts]
+    return x0 + (min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2
+
+
+# ---------- Schritte ----------
+def zur_arkade():
+    p = bild_holen("start")
+    ws = woerter(p)
+    t = finde(ws, "Arkade")
+    k = knoepfe(p)
+    ziel = t[-1] if t else (k[-1] if k else None)
+    if not ziel:
+        beleg("FEHLER Knopf Arkade nicht gefunden")
+        return False
+    merken()
+    tippen(*ziel)
+    ok = warte(r"LERNPROBE seite=arkade", 60)
+    time.sleep(3)
+    return bool(ok)
+
+
+def karte_suchen(wort):
+    for richtung in (True, False):
+        for _ in range(9):
+            p = bild_holen("liste")
+            ws = woerter(p)
+            t = finde(ws, wort, 0.75)
+            if t:
+                tx, ty = t[0]
+                unten = [k for k in knoepfe(p) if k[1] > ty - 20]
+                sp = [q for q in finde(ws, "Spielen") if q[1] > ty - 20]
+                kand = sorted(unten + sp, key=lambda q: q[1] - ty)
+                if kand:
+                    return kand[0]
+            rollen(hoch=richtung)
+    return None
+
+
+def verlassen(kennung):
+    zurueck()
+    time.sleep(2)
+    for versuch in range(3):
+        p = bild_holen(f"{kennung}_pause{versuch}")
+        ws = woerter(p)
+        for wort in ("Verlassen", "Beenden", "Hauptmenü", "Aufgeben", "Ja"):
+            t = finde(ws, wort, 0.85)
+            if t:
+                beleg("verlassen", kennung, "tippe", wort)
+                tippen(*t[0])
+                if warte(r"LERNPROBE arkade ende=" + kennung, 10):
+                    return p, wort
+                break
+        else:
+            beleg("verlassen", kennung, "kein Knopf erkannt, Woerter:", " ".join(w for w, _, _ in ws)[:300])
+            zurueck()
+        time.sleep(2)
+    return p, None
+
+
+def spiel_probe(kennung, wort):
+    v = Video(kennung)
+    time.sleep(1)
+    ziel = karte_suchen(wort)
+    if not ziel:
+        beleg("spiel", kennung, "FEHLER Karte nicht gefunden")
+        v.ende()
+        return
+    merken()
+    tippen(*ziel)
+    time.sleep(0.4)
+    lade = bild_holen(f"{kennung}_1_ladehinweis")
+    start = warte(r"LERNPROBE arkade start=", 20)
+    weg = warte(r"lade_hinweis=weg kennung=" + kennung, 90)
+    time.sleep(10)
+    zehn = bild_holen(f"{kennung}_2_nach_10s")
+    pause, wort_v = verlassen(kennung)
+    time.sleep(3)
+    liste = bild_holen(f"{kennung}_3_liste")
+    v.ende()
+    for z in neue_probezeilen():
+        if "arkade" in z:
+            print(GERAET, "probe:", z[:220], flush=True)
+    beleg("spiel", kennung, "start=" + (start.split("start=")[-1].strip() if start else "nein"),
+          "ladehinweis_weg=" + ("ja" if weg else "nein"), "verlassen=" + (wort_v or "nein"), "prozess=" + ("ja" if laeuft() else "nein"))
+    for b in (lade, zehn, pause, liste):
+        ausgeben("BILD", b)
+
+
+def main():
+    # X) kleines X oben rechts
+    if not app_start():
+        beleg("FEHLER App nicht bereit")
+    time.sleep(3)
+    p = bild_holen("x_vorher")
+    ausgeben("BILD", p)
+    x = x_oben_rechts(p)
+    beleg("x gefunden", x)
+    if x:
+        merken()
+        tippen(*x)
+        z = warte(r"LERNPROBE knopf programm_beenden seite=start", 10)
+        time.sleep(6)
+        beleg("x zeile=" + ("ja" if z else "nein"), "prozess_danach=" + ("laeuft" if laeuft() else "weg"))
+    app_hart_beenden()
+    # S) je Spiel
+    app_start()
+    time.sleep(2)
+    zur_arkade()
+    for kennung, wort in SPIELE:
+        spiel_probe(kennung, wort)
+    # G) Gegenprobe: sauberes Ende vorher, jetzt hart beenden ausserhalb eines Spiels -> kein Hinweis
+    app_hart_beenden()
+    app_start()
+    z = warte(r"absturz_erkannt", 15)
+    beleg("gegenprobe absturz_hinweis=" + ("JA (falsch)" if z else "nein"))
+    # A) absichtlicher Absturz waehrend ein Spiel laeuft
+    zur_arkade()
+    ziel = karte_suchen("Lichtleiter")
+    merken()
+    if ziel:
+        tippen(*ziel)
+    warte(r"lade_hinweis=weg kennung=arkade_lichtleiter", 90)
+    time.sleep(5)
+    beleg("absturz: Spiel laeuft, Programm wird hart beendet")
+    app_hart_beenden()
+    app_start()
+    z = warte(r"absturz_erkannt=", 30)
+    time.sleep(2)
+    p = bild_holen("absturz_hinweis")
+    ausgeben("BILD", p)
+    beleg("absturz hinweis=" + (z.split("absturz_erkannt=")[-1].strip() if z else "nein"))
+    t = finde(woerter(p), "Später", 0.8)
+    if t:
+        merken()
+        tippen(*t[0])
+        w = warte(r"absturz_hinweis wahl=", 10)
+        beleg("absturz wahl=" + (w.split("wahl=")[-1].strip() if w else "nein"))
+    # F) Fehlerweg: Paket nach dem Oeffnen der Liste veraendert -> Tafel
+    zur_arkade()
+    if ART == "android":
+        pfad = f"/data/data/{PKG}/files/arkade_pakete/arkade_neustart/spiel.pck"
+        adb("sh", "-c", f"printf 'Z' | dd of={pfad} bs=1 seek=4096 count=1 conv=notrunc 2>/dev/null; sha256sum {pfad}")
+        beleg("fehlerweg: ein Byte von spiel.pck (Neustart) im Datenordner veraendert")
+    else:
+        pfad = os.path.join(os.path.dirname(PROGRAMM), "arkade", "arkade_neustart", "spiel.pck")
+        shutil.copy(pfad, pfad + ".sicher")
+        with open(pfad, "r+b") as d:
+            d.seek(4096)
+            d.write(b"Z")
+        beleg("fehlerweg: ein Byte von spiel.pck (Neustart) im Programmordner veraendert")
+    ziel = karte_suchen("Neustart")
+    merken()
+    if ziel:
+        tippen(*ziel)
+    z = warte(r"LERNPROBE arkade tafel kennung=arkade_neustart", 30)
+    time.sleep(2)
+    p = bild_holen("fehlerweg_tafel")
+    ausgeben("BILD", p)
+    beleg("fehlerweg tafel=" + ("ja " + z.split("grund=")[-1].strip() if z else "nein"))
+    beleg("fehlerweg text:", " ".join(w for w, _, _ in woerter(p))[:400])
+    for z in neue_probezeilen():
+        if "arkade" in z:
+            print(GERAET, "probe:", z[:220], flush=True)
+    app_hart_beenden()
+    if ART != "android":
+        shutil.move(pfad + ".sicher", pfad)
+    else:
+        # Reparatur: beim naechsten Oeffnen der Liste stimmt die Kopie nicht mehr (Groesse gleich, SHA-256 anders) -> neu kopiert
+        app_start()
+        zur_arkade()
+        r = [z for z in neue_probezeilen() if "apk arkade_neustart" in z]
+        beleg("fehlerweg reparatur:", r[-1] if r else "keine Zeile")
+        app_hart_beenden()
+    if _prozess is not None and ART == "android":
+        _prozess.kill()
+    beleg("fertig")
+
+
+main()
