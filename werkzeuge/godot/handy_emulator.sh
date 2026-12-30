@@ -289,7 +289,7 @@ for g in s24 lenovo; do
   # zieht mit adb input swipe von dort ein Viertel der Bildschirmhoehe nach oben (350 ms; "richtung runter": nach unten). Tor: "WISCH ergebnis ... gerollt >0
   # ausgeloest nein seite_gleich ja"; danach den Knopf antippen: "WISCH getippt ja" (ein Tippen bleibt ein Tippen). Bis A 1.68.2
   # rollte die Seite nur ueber Text (Godot gibt den Finger an Karten und Knoepfe mit Filter Stop, nur das Fragen-Lernen liess ihn
-  # durch, EE-W8). Gegenprobe (Handy): --wischen-alt (Stand A 1.68.2) rollt ueber dem Knopf nicht. Videos neu (und mit der alten App
+  # durch, EE-W8). Suche-Ergebnisliste (EE-W52 Punkt 2): "search:such=Subnetz" zeigt die Suche mit Treffern in beiden Apps. Gegenprobe (Handy): --wischen-alt (Stand A 1.68.2) rollt ueber dem Knopf nicht. Videos neu (und mit der alten App
   # alt, gleicher Zug an derselben Stelle) klein fuer das Handy: <geraet>_<neu|alt>_<seite>_wischen.mp4.
   set -- $(foto "$aus/${g}_wisch_groesse.png"); schirm_h=$3; rm -f "$aus/${g}_wisch_groesse.png"
   video_groesse=$([ "$g" = s24 ] && echo 480x1040 || echo 640x400)
@@ -300,9 +300,10 @@ for g in s24 lenovo; do
   }
   wisch_video_holen() { wait "$video_pid" 2>/dev/null; sleep 1; adb pull /sdcard/wisch.mp4 "$1" > /dev/null 2>&1 || echo "HINWEIS: Video $1 fehlt"; }
   for gp in "" ",--wischen-alt"; do
-    seiten="dashboard learn mehr quiz progress settings"; [ -n "$gp" ] && seiten="dashboard"
+    seiten="dashboard learn mehr quiz progress settings search:such=Subnetz"; [ -n "$gp" ] && seiten="dashboard"
     [ -n "$gp" ] && [ "$g" != s24 ] && continue
     for s in $seiten; do
+      sd=${s//[:=]/_}   # Dateiname ohne : und = (Artefakte), Suche mit Treffern: search:such=Subnetz (SeitenProbe/alt_seite)
       neu_start "--lernstart,--seite,$s,--ueberspringen,--wischen$gp"
       if ! warten "WISCH ziel $s \|WISCH fehlt $s" 150; then
         fehler "$g Wischen $s$gp: keine Zeile WISCH ziel"; log | grep -E "WISCH|SEITENPROBE|Exception" | tail -n 5; stoppe_strom; continue
@@ -316,7 +317,7 @@ for g in s24 lenovo; do
       [ -z "$gp" ] && wisch_video
       adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350
       warten "WISCH ergebnis $s " 40 || fehler "$g Wischen $s$gp: keine Zeile WISCH ergebnis"
-      [ -z "$gp" ] && wisch_video_holen "$aus/${g}_neu_${s}_wischen.mp4"
+      [ -z "$gp" ] && wisch_video_holen "$aus/${g}_neu_${sd}_wischen.mp4"
       e=$(letzte "WISCH ergebnis $s "); echo "  $e"
       if [ -n "$gp" ]; then
         if echo "$e" | grep -q " gerollt 0 "; then echo "GEGENPROBE wischen: ueber dem Knopf rollt nichts (rot wie verlangt)"
@@ -345,10 +346,10 @@ for g in s24 lenovo; do
         adb shell am force-stop "$alt_pkg" > /dev/null 2>&1; sleep 2; starte_strom
         adb shell am start -n "$alt_akt" --es alt_seite "$s" > /dev/null 2>&1
         if warten "ALTSEITE bereit $s" 150; then
-          sleep 2; foto "$aus/${g}_alt_${s}_vor_wischen.png" > /dev/null
+          sleep 2; foto "$aus/${g}_alt_${sd}_vor_wischen.png" > /dev/null
           wisch_video; adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350; sleep 3
-          foto "$aus/${g}_alt_${s}_nach_wischen.png" > /dev/null; wisch_video_holen "$aus/${g}_alt_${s}_wischen.mp4"
-          python3 -I - "$aus/${g}_alt_${s}_vor_wischen.png" "$aus/${g}_alt_${s}_nach_wischen.png" "$g alt $s" <<'PY'
+          foto "$aus/${g}_alt_${sd}_nach_wischen.png" > /dev/null; wisch_video_holen "$aus/${g}_alt_${sd}_wischen.mp4"
+          python3 -I - "$aus/${g}_alt_${sd}_vor_wischen.png" "$aus/${g}_alt_${sd}_nach_wischen.png" "$g alt $s" <<'PY'
 import sys
 from PIL import Image, ImageChops
 a, b = (Image.open(p).convert("L") for p in sys.argv[1:3])
@@ -358,7 +359,7 @@ d = ImageChops.difference(a.crop(box), b.crop(box)).point(lambda v: 255 if v > 4
 anteil = sum(1 for v in d.getdata() if v) / (d.width * d.height)
 print("WISCH %s bewegt=%s anteil=%.3f" % (sys.argv[3], "ja" if anteil > 0.02 else "nein", anteil))
 PY
-          rm -f "$aus/${g}_alt_${s}_vor_wischen.png" "$aus/${g}_alt_${s}_nach_wischen.png"
+          rm -f "$aus/${g}_alt_${sd}_vor_wischen.png" "$aus/${g}_alt_${sd}_nach_wischen.png"
         else
           echo "HINWEIS: alte App Seite $s nicht bereit (Wischen)"
         fi

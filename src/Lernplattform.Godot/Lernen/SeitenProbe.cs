@@ -54,6 +54,7 @@ internal static class SeitenProbe
         {
             await g.Geladen;
         }
+        await SuchenAsync(wurzel, rahmen);
         await wurzel.ToSignal(wurzel.GetTree().CreateTimer(2.0, processAlways: true), SceneTreeTimer.SignalName.Timeout);
         LernGeraet.Pruefen(wurzel, "seite=" + id);
         KrumenZeile(rahmen, id);
@@ -95,6 +96,26 @@ internal static class SeitenProbe
             GD.Print("SEITENPROBE grund " + id + " gleich=" + (_palette is { } pal && RenderingServer.GetDefaultClearColor().IsEqualApprox(AppStil.F(pal, "bg")) ? "ja" : "nein"));
             GD.Print("SEITENPROBE krumen " + id + " lage=" + (r.KrumenUnten ? "unten" : "neben") + " symbole_rechts="
                 + Mathf.RoundToInt(r.SymboleAbstandRechts));
+        }
+    }
+
+    /// <summary>
+    /// Zusatz "such=&lt;Begriff&gt;" (Suche-Seite mit Treffern): sucht wie ein Druck auf die Eingabetaste und wartet, bis alle Zeilen
+    /// stehen. A 1.68.3 (EE-W52 Punkt 2): auch in der Emulator-Probe (BereitAsync), damit das Wischen ueber der Ergebnisliste laeuft.
+    /// </summary>
+    private static async Task SuchenAsync(Node wirt, Control rahmen)
+    {
+        var baum = wirt.GetTree();
+        if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
+        {
+            foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
+            {
+                await s.SuchenAsync(_zusatz[5..]);
+                while (!s.Fertig)
+                {
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                }
+            }
         }
     }
 
@@ -150,17 +171,7 @@ internal static class SeitenProbe
                 knopf.ButtonPressed = true;
             }
         }
-        if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
-        {
-            foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
-            {
-                await s.SuchenAsync(_zusatz[5..]);
-                while (!s.Fertig)
-                {
-                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
-                }
-            }
-        }
+        await SuchenAsync(wirt, rahmen);
         // U3 (GU 71): "reiter=<schluessel>" zeigt im Abschlussprojekt den Reiter (wie ein Klick), "hinweis" dazu den Hinweis der Frage
         if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("reiter=", StringComparison.Ordinal)) is { } reiter
             && AlleSeiten(rahmen).OfType<Seiten.AbschlussprojektSeite>().FirstOrDefault() is { } abschluss)
