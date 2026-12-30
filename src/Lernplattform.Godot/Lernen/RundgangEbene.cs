@@ -96,6 +96,7 @@ internal sealed partial class RundgangEbene : Control
         rundgang._schicht = new CanvasLayer { Layer = 40 };
         rundgang._schicht.AddChild(rundgang);
         wirt.GetTree().Root.AddChild(rundgang._schicht);
+        FingerWischen.Anmelden(rundgang._schicht);   // EE-W52: auch im Rundgang ueberall wischen
         rundgang.Zeigen();
         return rundgang;
     }

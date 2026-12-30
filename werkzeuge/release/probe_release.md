@@ -11,6 +11,7 @@ Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche und die Kop
 - Am Handy ist der feine helle Strich unter der Kopfzeile weg.
 - Am Tablet ist die Leiste von Android unten wieder schwarz wie früher; neben der Kamera-Aussparung (Handy quer) sieht es wieder aus wie früher.
 - Öffnet sich die Bildschirmtastatur, bleibt die untere Leiste wie früher unter der Tastatur, und am Tablet bleibt die Seitenleiste stehen; nur die Seite selbst rückt über die Tastatur, damit ein Eingabefeld unten sichtbar bleibt.
+- Am Handy und am Tablet lässt sich jede Seite wieder an jeder Stelle mit dem Finger hoch und runter wischen, auch über Karten, Knöpfen und Listen, wie früher. Ein kurzes Tippen löst weiter den Knopf aus, ein Wischen über einem Knopf nicht.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 

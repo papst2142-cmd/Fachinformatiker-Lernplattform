@@ -403,7 +403,7 @@ internal sealed class Wiso2026Teil
         {
             rahmen.GuiInput += e =>
             {
-                if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+                if (FingerWischen.Tippen(e))   // EE-W52: Wischen ist kein Tippen
                 {
                     _bogen.Waehlen(a.Nummer, option);
                     Geaendert?.Invoke(_bogen);
@@ -531,7 +531,7 @@ internal sealed class Wiso2026Teil
             // die Kaestchen fangen ihren Klick selbst (TextBox der App: e.Source is TextBox)
             rahmen.GuiInput += e =>
             {
-                if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+                if (FingerWischen.Tippen(e))   // EE-W52: Wischen ist kein Tippen
                 {
                     Callable.From(() => Zeigen(ReiterAufgaben, a.Nummer)).CallDeferred();
                 }

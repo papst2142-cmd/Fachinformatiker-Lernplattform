@@ -804,6 +804,7 @@ internal sealed partial class SkizzenFlaeche : EchtBild
             // PreventGestureRecognition (Finger: zeichnen statt Seite wischen)
             MouseDefaultCursorShape = CursorShape.Cross;
             MouseFilter = MouseFilterEnum.Stop;
+            FingerWischen.Halten(this);   // EE-W52: Zeichenflaeche, der Finger zeichnet (nicht die Seite)
             GuiInput += e =>
             {
                 switch (e)

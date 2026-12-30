@@ -102,7 +102,7 @@ internal sealed partial class Schalter : VBoxContainer
         // wie die App: auch ein Klick auf den Kopf schaltet um
         GuiInput += e =>
         {
-            if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } m && m.Position.Y < _feld.Position.Y)
+            if (e is InputEventMouseButton m && FingerWischen.Tippen(e) && m.Position.Y < _feld.Position.Y)   // EE-W52: Wischen ist kein Tippen
             {
                 _feld.ButtonPressed = !_feld.ButtonPressed;
             }

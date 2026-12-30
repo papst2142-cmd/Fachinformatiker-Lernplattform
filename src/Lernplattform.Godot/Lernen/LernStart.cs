@@ -112,6 +112,9 @@ public partial class LernStart : Control
         AppStil.LeisteAltFuerGegenprobe = _args.Contains("--leiste-alt");   // EE-W50a Fund 4b, Gegenprobe
         LernRahmen.LeisteRollenAusFuerGegenprobe = _args.Contains("--leiste-oben");   // EE-W50a Fund 5, Gegenprobe
         LernRahmen.LeisteUeberTastaturFuerGegenprobe = _args.Contains("--leiste-ueber-tastatur");   // EE-W51 Fund 2, Gegenprobe
+        // A 1.68.3 (EE-W52): EINE Stelle fuer das Wischen auf allen Lernseiten (auch spaeter gebaute); --wischen-alt = Stand A 1.68.2
+        FingerWischen.AusFuerGegenprobe = _args.Contains("--wischen-alt");
+        FingerWischen.Anmelden(this);
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -218,6 +221,10 @@ public partial class LernStart : Control
                     if (_args.Contains("--lupe") && rahmen is LernRahmen r)
                     {
                         await TippProbe.LupeAsync(this, r);
+                    }
+                    if (_args.Contains("--wischen") && rahmen is LernRahmen w)
+                    {
+                        await WischProbe.Async(this, w, seitenId);   // A 1.68.3 (EE-W52): Wischen wie ein Mensch
                     }
                 }
                 return;
@@ -706,6 +713,7 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Input(InputEvent e)
     {
+        FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
         if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;

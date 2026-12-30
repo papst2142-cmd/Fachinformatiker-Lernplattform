@@ -159,7 +159,7 @@ internal sealed partial class LernenSeite : ScrollContainer
                 case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }:
                     gedrueckt = true;
                     break;
-                case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when gedrueckt:
+                case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when gedrueckt && FingerWischen.Tippen(e):   // EE-W52: Wischen ist kein Tippen
                     gedrueckt = false;
                     kachel.AcceptEvent();
                     _oeffnen(eintrag.Id);

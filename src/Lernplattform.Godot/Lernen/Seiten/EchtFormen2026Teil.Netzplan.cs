@@ -76,6 +76,7 @@ internal sealed partial class EchtNetzplanTeil : GD.VBoxContainer, IEchtEingabe2
             AddChild(_hinweis);
             _bild.MouseDefaultCursorShape = GD.Control.CursorShape.PointingHand;
             _bild.MouseFilter = GD.Control.MouseFilterEnum.Stop;
+            FingerWischen.Halten(_bild);   // EE-W52: Zeichenflaeche, der Finger zieht Knoten (nicht die Seite)
             _bild.GuiInput += Zeiger;
         }
         AddChild(new Bildkasten(p, _bild));

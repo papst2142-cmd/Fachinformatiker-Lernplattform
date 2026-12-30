@@ -280,6 +280,88 @@ for g in s24 lenovo; do
     stoppe_strom
   done
 
+  # G) A 1.68.3 (Weisung EE-W52, Nico 30.12.: "egal wo mit dem Finger hoch oder runter wischen"): Wischen wie ein Mensch. Die neue
+  # App nennt einen Knopf mitten im sichtbaren Teil der Seite (Zeile "WISCH ziel <id> knopf|flaeche ... x y b h lage x y"), die Probe
+  # zieht mit adb input swipe von dort ein Viertel der Bildschirmhoehe nach oben (350 ms). Tor: "WISCH ergebnis ... gerollt >0
+  # ausgeloest nein seite_gleich ja"; danach den Knopf antippen: "WISCH getippt ja" (ein Tippen bleibt ein Tippen). Bis A 1.68.2
+  # rollte die Seite nur ueber Text (Godot gibt den Finger an Karten und Knoepfe mit Filter Stop, nur das Fragen-Lernen liess ihn
+  # durch, EE-W8). Gegenprobe (Handy): --wischen-alt (Stand A 1.68.2) rollt ueber dem Knopf nicht. Videos neu (und mit der alten App
+  # alt, gleicher Zug an derselben Stelle) klein fuer das Handy: <geraet>_<neu|alt>_<seite>_wischen.mp4.
+  set -- $(foto "$aus/${g}_wisch_groesse.png"); schirm_h=$3; rm -f "$aus/${g}_wisch_groesse.png"
+  video_groesse=$([ "$g" = s24 ] && echo 480x1040 || echo 640x400)
+  wisch_video() {   # wisch_video <datei> ; im Hintergrund, 6 s
+    adb shell rm -f /sdcard/wisch.mp4 > /dev/null 2>&1
+    adb shell screenrecord --time-limit 6 --bit-rate 800000 --size "$video_groesse" /sdcard/wisch.mp4 > /dev/null 2>&1 &
+    video_pid=$!; sleep 1
+  }
+  wisch_video_holen() { wait "$video_pid" 2>/dev/null; sleep 1; adb pull /sdcard/wisch.mp4 "$1" > /dev/null 2>&1 || echo "HINWEIS: Video $1 fehlt"; }
+  for gp in "" ",--wischen-alt"; do
+    seiten="dashboard learn mehr quiz progress settings"; [ -n "$gp" ] && seiten="dashboard"
+    [ -n "$gp" ] && [ "$g" != s24 ] && continue
+    for s in $seiten; do
+      neu_start "--lernstart,--seite,$s,--ueberspringen,--wischen$gp"
+      if ! warten "WISCH ziel $s \|WISCH fehlt $s" 150; then
+        fehler "$g Wischen $s$gp: keine Zeile WISCH ziel"; log | grep -E "WISCH|SEITENPROBE|Exception" | tail -n 5; stoppe_strom; continue
+      fi
+      k=$(letzte "WISCH ziel $s \|WISCH fehlt $s"); echo "$g wischen$gp: $k"
+      if echo "$k" | grep -q "WISCH fehlt"; then echo "HINWEIS: $g $s ohne Bildlauf (Inhalt passt ganz)"; stoppe_strom; continue; fi
+      set -- $(echo "$k" | sed -E 's/.* (-?[0-9]+) (-?[0-9]+) ([0-9]+) ([0-9]+) lage (-?[0-9]+) (-?[0-9]+) rollen .*/\1 \2 \3 \4 \5 \6/')
+      wx=$(( $1 + $3 / 2 + $5 )); wy=$(( $2 + $4 / 2 + $6 )); bis=$(( wy - schirm_h / 4 ))
+      [ -z "$gp" ] && wisch_video
+      adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350
+      warten "WISCH ergebnis $s " 40 || fehler "$g Wischen $s$gp: keine Zeile WISCH ergebnis"
+      [ -z "$gp" ] && wisch_video_holen "$aus/${g}_neu_${s}_wischen.mp4"
+      e=$(letzte "WISCH ergebnis $s "); echo "  $e"
+      if [ -n "$gp" ]; then
+        if echo "$e" | grep -q " gerollt 0 "; then echo "GEGENPROBE wischen: ueber dem Knopf rollt nichts (rot wie verlangt)"
+        else fehler "Gegenprobe wischen nicht erkannt (${e:-keine Zeile})"; fi
+        stoppe_strom; continue
+      fi
+      echo "$e" | grep -qE " gerollt [1-9]" || fehler "$g Wischen $s: die Seite rollt beim Wischen ueber ${k#* $s } nicht (${e:-keine Zeile})"
+      echo "$e" | grep -q " ausgeloest nein " || fehler "$g Wischen $s: Wischen hat den Knopf ausgeloest (${e:-keine Zeile})"
+      echo "$e" | grep -q " seite_gleich ja " || fehler "$g Wischen $s: Wischen hat die Seite gewechselt (${e:-keine Zeile})"
+      if echo "$k" | grep -q " knopf "; then
+        if warten "WISCH tippen $s " 40; then
+          t=$(letzte "WISCH tippen $s ")
+          set -- $(echo "$t" | sed -E 's/.* (-?[0-9]+) (-?[0-9]+) ([0-9]+) ([0-9]+) lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
+          adb shell input tap $(( $1 + $3 / 2 + $5 )) $(( $2 + $4 / 2 + $6 ))
+          warten "WISCH getippt $s " 40 || true
+          t=$(letzte "WISCH getippt $s "); echo "  $t"
+          echo "$t" | grep -q "getippt $s ja" || fehler "$g Wischen $s: Tippen auf den Knopf loest ihn nicht mehr aus (${t:-keine Zeile})"
+        else
+          fehler "$g Wischen $s: keine Zeile WISCH tippen"
+        fi
+      fi
+      stoppe_strom
+      if [ -n "$alt_apk" ]; then
+        # Bezug: derselbe Zug an derselben Stelle in der alten App (gleicher Aufbau 1:1), Video und ob sich das Bild bewegt
+        [ "$g" = lenovo ] && { drehen 1; sleep 3; }
+        adb shell am force-stop "$alt_pkg" > /dev/null 2>&1; sleep 2; starte_strom
+        adb shell am start -n "$alt_akt" --es alt_seite "$s" > /dev/null 2>&1
+        if warten "ALTSEITE bereit $s" 150; then
+          sleep 2; foto "$aus/${g}_alt_${s}_vor_wischen.png" > /dev/null
+          wisch_video; adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350; sleep 3
+          foto "$aus/${g}_alt_${s}_nach_wischen.png" > /dev/null; wisch_video_holen "$aus/${g}_alt_${s}_wischen.mp4"
+          python3 -I - "$aus/${g}_alt_${s}_vor_wischen.png" "$aus/${g}_alt_${s}_nach_wischen.png" "$g alt $s" <<'PY'
+import sys
+from PIL import Image, ImageChops
+a, b = (Image.open(p).convert("L") for p in sys.argv[1:3])
+w, h = a.size
+box = (0, int(h * 0.15), w, int(h * 0.85))   # ohne Leisten und Uhr
+d = ImageChops.difference(a.crop(box), b.crop(box)).point(lambda v: 255 if v > 40 else 0)
+anteil = sum(1 for v in d.getdata() if v) / (d.width * d.height)
+print("WISCH %s bewegt=%s anteil=%.3f" % (sys.argv[3], "ja" if anteil > 0.02 else "nein", anteil))
+PY
+          rm -f "$aus/${g}_alt_${s}_vor_wischen.png" "$aus/${g}_alt_${s}_nach_wischen.png"
+        else
+          echo "HINWEIS: alte App Seite $s nicht bereit (Wischen)"
+        fi
+        stoppe_strom; adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
+        [ "$g" = lenovo ] && { drehen 0; sleep 3; }
+      fi
+    done
+  done
+
   # F) A 1.68.3 (Weisung EE-W50 Punkt 2): Suche wie ein Mensch - Startseite, Lupe antippen (adb input tap in die Mitte der Lupe,
   # Lage aus der Zeile "LUPE knopf x y b h ... lage x y", lage = Fensterlage auf dem Bildschirm aus dem Plugin, S24 0 136 unter der
   # Statusleiste; Lauf 52633285943 tippte mit lage 0 0 in die Statusleiste, darum ging die Suche nie auf); die alte App oeffnet dabei die Bildschirmtastatur, die neue muss es auch
