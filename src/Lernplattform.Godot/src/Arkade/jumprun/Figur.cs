@@ -415,8 +415,11 @@ internal sealed partial class Figur : Node3D
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
             // auf dem Weg vom Tragen an die Schulter fuehrt der Arm sie seitlich am Kopf vorbei; geradewegs streifte sie den Helm (P12-1154c Frage 4)
             _griff.Position += ebene * new Vector3(-AmKopfVorbei * 4 * _zielt * (1 - _zielt), 0, 0);
-            // solange er sie nur traegt, bleibt der rechte Ellenbogen, wo die Bewegung ihn hat
+            // weiter, als der rechte Arm reicht, geht sie dabei nicht weg: sonst laege die Hand neben dem Griff
             Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
+            var streck = (_griff.Transform * _handAmGriff.Origin) - Hier("upperarm_r");
+            _griff.Position += streck.LimitLength(_armLang) - streck;
+            // solange er sie nur traegt, bleibt der rechte Ellenbogen, wo die Bewegung ihn hat
             var ellenbogen = Hier("lowerarm_r");
             var weg = ellenbogen - ((Hier("upperarm_r") + hand.Origin) / 2);
             _ellenbogen[0].Position = (ellenbogen + (weg.Normalized() * 0.5f)).Lerp(_ellenbogen[0].Position, _zielt);
