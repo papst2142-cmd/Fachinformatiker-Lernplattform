@@ -100,6 +100,11 @@ fenster_diag() {   # fenster_diag <name> <paket>
     | head -n 12 | sed "s/^ */DIAG $1 fenster: /"
   adb shell dumpsys activity top 2>/dev/null | tr -d '\r' | grep -E "DecorView|statusBarBackground|navigationBarBackground|action_mode_bar_stub|android:id/content|GodotRenderView|GLSurfaceView|SurfaceView|AvaloniaView" \
     | head -n 12 | sed "s/^ */DIAG $1 ansicht: /"
+  # Taskleiste (Tablet): sieht der Starter sich als sichtbar (dann zeichnet die Taskleiste keinen eigenen Grund)?
+  adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -A25 "NexusLauncherActivity" | grep -E "mVisibleRequested|visible=|nowVisible|state=" \
+    | head -n 4 | sed "s/^ */DIAG $1 starter: /"
+  adb shell dumpsys activity service TouchInteractionService 2>/dev/null | tr -d '\r' | grep -iE "inlauncher|bgalpha|backgroundalpha|launcherstate|isresumed|taskbarbg|mstate=" \
+    | head -n 10 | sed "s/^ */DIAG $1 taskleiste: /"
 }
 neu_start() {
   adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 2; starte_strom
@@ -198,7 +203,7 @@ for g in s24 lenovo; do
   pruef_zeile "$g start" "$(letzte 'AUSSPARUNG anlass=start ')" "$soll_hoch"
   # EE-W51 Fund 1: die Lernplattform ist durchscheinend wie die Activity der alten App (Android 12+)
   k=$(letzte "LEISTEN durchscheinend"); echo "  $k"
-  echo "$k" | grep -q "durchscheinend=ja umgestellt=ja navigation=#FF000000 status=#FF000000 hintergrund=durchsichtig format=-3" || fehler "$g: Fenster nicht durchscheinend wie die alte App (Grund leer, Navigation schwarz) (${k:-keine Zeile LEISTEN})"
+  echo "$k" | grep -q "durchscheinend=ja umgestellt=ja navigation=#FF000000 status=#FF000000 hintergrund=leisten format=-3" || fehler "$g: Fenster nicht durchscheinend wie die alte App (Grund Leisten schwarz und Rest weiss, Navigation schwarz) (${k:-keine Zeile LEISTEN})"
   if [ "$g" = s24 ]; then
     # Handy gedreht: die Lernplattform dreht mit wie die alte App (Unspecified folgt der Drehung des Geraets)
     vorher=$(zahl "AUSSPARUNG anlass=nachgefuehrt")

@@ -118,9 +118,13 @@ public sealed class GodotAusrichtungTests
         // A 1.68.3 (EE-W51 Fund 1): durchscheinend je Bereich aus GeraetAnsicht, ueber das Plugin (Activity.setTranslucent)
         Assert.Contains("Plugin?.Call(\"durchscheinend\", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe))", geraet, StringComparison.Ordinal);
         Assert.Contains("a.setTranslucent(an)", java, StringComparison.Ordinal);
-        // Lauf 52677209037: dazu Fenster-Grund leer und Navigationsfarbe deckend schwarz wie das Thema der alten App
-        Assert.Contains("w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));", java, StringComparison.Ordinal);
+        // Lauf 52702738235 (DIAG): Godots Einsatz-Behandlung verhindert die Farb-Views des DecorView; der Fenstergrund zeichnet darum die
+        // Leisten schwarz und den Rest weiss wie die alte App (nie leer: Ersatzgrund #1A1B21, nie durchsichtig: Starter scheint durch)
+        Assert.Contains("w.setBackgroundDrawable(new LeistenGrund(w.getDecorView()));", java, StringComparison.Ordinal);
+        Assert.Contains("WindowInsets.Type.statusBars()", java, StringComparison.Ordinal);
+        Assert.Contains("WindowInsets.Type.navigationBars()", java, StringComparison.Ordinal);
         Assert.DoesNotContain("w.setBackgroundDrawable(null);", java, StringComparison.Ordinal);
+        Assert.DoesNotContain("ColorDrawable(0x00000000)", java, StringComparison.Ordinal);
         Assert.Contains("w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);", java, StringComparison.Ordinal);
         Assert.Contains("w.setNavigationBarColor(0xFF000000);", java, StringComparison.Ordinal);
         Assert.Contains("w.setStatusBarColor(0xFF000000);", java, StringComparison.Ordinal);

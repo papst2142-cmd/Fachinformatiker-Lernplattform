@@ -317,8 +317,58 @@ public class LernUpdate extends GodotPlugin {
         if (d == null) {
             return "null";
         }
+        if (d instanceof LeistenGrund) {
+            return "leisten";
+        }
         return d instanceof android.graphics.drawable.ColorDrawable && ((android.graphics.drawable.ColorDrawable) d).getAlpha() == 0
             ? "durchsichtig" : "gesetzt";
+    }
+
+    /**
+     * A 1.68.3 (EE-W51 Fund 1): Fenstergrund wie die alte App (siehe durchscheinend): weiss (Ersatzgrund des alten Themas), darueber
+     * schwarz die Flaechen der Status- und Navigationsleiste, je Seite aus den Einsaetzen des Fensters wie die Farb-Views des
+     * DecorView (unten, quer auch links oder rechts). Wird bei jedem Neuzeichnen des DecorView gelesen (Drehung, Taskleiste).
+     */
+    private static final class LeistenGrund extends android.graphics.drawable.Drawable {
+        private final View _decor;
+        private final android.graphics.Paint _farbe = new android.graphics.Paint();
+
+        LeistenGrund(View decor) {
+            _decor = decor;
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas c) {
+            Rect b = getBounds();
+            _farbe.setColor(0xFFFFFFFF);
+            c.drawRect(b, _farbe);
+            WindowInsets e = _decor.getRootWindowInsets();
+            if (e == null || Build.VERSION.SDK_INT < 30) {
+                return;
+            }
+            android.graphics.Insets s = e.getInsets(WindowInsets.Type.statusBars());
+            android.graphics.Insets n = e.getInsets(WindowInsets.Type.navigationBars());
+            _farbe.setColor(0xFF000000);
+            int oben = Math.max(s.top, n.top), unten = Math.max(s.bottom, n.bottom);
+            int links = Math.max(s.left, n.left), rechts = Math.max(s.right, n.right);
+            if (oben > 0) c.drawRect(b.left, b.top, b.right, b.top + oben, _farbe);
+            if (unten > 0) c.drawRect(b.left, b.bottom - unten, b.right, b.bottom, _farbe);
+            if (links > 0) c.drawRect(b.left, b.top, b.left + links, b.bottom, _farbe);
+            if (rechts > 0) c.drawRect(b.right - rechts, b.top, b.right, b.bottom, _farbe);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter filter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.OPAQUE;
+        }
     }
 
     private android.graphics.drawable.Drawable _hintergrund;
@@ -355,7 +405,13 @@ public class LernUpdate extends GodotPlugin {
                             _hintergrundGemerkt = true;
                         }
                         w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
-                        w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+                        // A 1.68.3 (EE-W51, Lauf 52702738235 DIAG): die alte App zeichnet die Leisten mit den Farb-Views des DecorView
+                        // (statusBarBackground/navigationBarBackground, schwarz), den Rest ausserhalb des Inhalts (Streifen neben der
+                        // Kamera-Aussparung) mit dem Ersatzgrund ihres Themas (gemessen #FFFFFF). Godot ersetzt die Einsatz-Behandlung des
+                        // DecorView (Godot.enableEdgeToEdge: eigener OnApplyWindowInsetsListener, Rueckgabe CONSUMED, Polster am DecorView);
+                        // der DecorView legt darum keine Farb-Views an (DIAG neu: keine), und die gepolsterte Flaeche zeigt den Fenstergrund.
+                        // Darum zeichnet der Fenstergrund genau das, was alt dort liegt: Status- und Navigationsleiste schwarz, Rest weiss.
+                        w.setBackgroundDrawable(new LeistenGrund(w.getDecorView()));
                         w.setNavigationBarColor(0xFF000000);
                         w.setStatusBarColor(0xFF000000);
                     } else if (_hintergrundGemerkt) {
