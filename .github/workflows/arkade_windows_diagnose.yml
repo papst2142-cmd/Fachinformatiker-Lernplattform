@@ -69,12 +69,13 @@ jobs:
           "Fenster $($r.L) $($r.T) $($r.R) $($r.B)"
           Bild "1_start"
           $w = $r.R - $r.L
-          $k = Knopf ($r.L + [int]($w*2/3)) $r.R $r.T $r.B
+          $h = $r.B - $r.T
+          $k = Knopf ($r.L + [int]($w*2/3)) $r.R ($r.T + [int]($h*0.3)) $r.B
           "Knopf Arkade bei $k"
           if ($k) { [Maus]::Klick($k[0], $k[1]) }
           Start-Sleep 6
           Bild "2_liste"
-          $k = Knopf $r.L ($r.L + [int]($w/2)) $r.T $r.B
+          $k = Knopf $r.L ($r.L + [int]($w/2)) ($r.T + [int]($h*0.2)) $r.B
           "Knopf Spielen (Neustart) bei $k"
           if ($k) { [Maus]::Klick($k[0], $k[1]) }
           foreach ($s in 5, 15, 30) { Start-Sleep ($s - $(if ($s -eq 5) {0} elseif ($s -eq 15) {5} else {15})); Bild "3_nach_${s}s" }
