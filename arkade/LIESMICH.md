@@ -53,6 +53,7 @@ muss leer sein; für weitere Spielordner deren Namen dazunehmen).
 
 `Kontext.Figur` liefert im Wirt den Mann aus der Stadt (`--kleidung alltag|ranger|peasant|anzug|hemd|jacke`). Seine Teile kommen aus
 `src/Lernplattform.Godot/figuren/`, bleiben unverändert und gehören nie in ein Spiel-Paket; Bewegungen bringt jedes Spiel selbst mit.
+Ausnahme (ARK-142): Liegt in `arkade/wirt/figuren/` eine gleichnamige `.glb`, nimmt `arkade.sh` sie nur für das Testprogramm; Herkunft im LIESMICH dort.
 
 Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch` (ohne Angabe niedrig, wie in der App), `--stumm`, `--kleidung <name>`,
 `--app <version>`, `--nur-pruefen`, `--start-alt` (ohne Startbild, nur Gegenprobe; ohne Bildschirm, also mit `--headless`, laedt der Wirt immer direkt ohne Startbild), `--fenster-alt` (Gegenprobe ohne Mindestgroesse des Fensters; sonst am PC mindestens `min_fenster` aus `arkade.json`, z. B. "1600x900", ohne Angabe 1280 x 720), `--beendenprobe "Text des Knopfs" [--womit Maus|Enter|Leertaste|Controller|Finger]`, `--belegenprobe [--belegenprobe-alt taste|ohne-aufraeumen]` (Tasten umlegen und zurücklegen, ARK-122, auch ohne Bildschirm). Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.

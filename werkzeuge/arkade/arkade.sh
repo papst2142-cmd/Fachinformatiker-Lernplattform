@@ -38,6 +38,16 @@ vorbereiten() {
   cp "$q/src/Figuren/"{FigurModell,FigurNetz,FigurWimpern}.cs "$p/src/Figuren/"
   cp "$q/src/Logik/FigurTabelle.cs" "$p/src/Logik/"
   cp -r "$q/figuren/"{*_mann*.glb*,*_frau*.glb*,fusshoehe.json,materialien,texturen} "$p/figuren/"
+  # Weisung ARK-142: neuere Fassungen nur fuer das Testprogramm (arkade/wirt/figuren/, Herkunft im LIESMICH dort) ersetzen die gleichnamige Datei
+  rm -f "$p/figuren/LIESMICH.md"
+  local neu
+  for neu in "$WURZEL/arkade/wirt/figuren/"*.glb; do
+    [ -e "$neu" ] || continue
+    [ -f "$q/figuren/$(basename "$neu")" ] || { echo "FEHLER: arkade/wirt/figuren/$(basename "$neu") ersetzt keine Datei in src/Lernplattform.Godot/figuren"; exit 1; }
+    cp "$neu" "$p/figuren/"
+    cmp -s "$neu" "$p/figuren/$(basename "$neu")" || { echo "FEHLER: $(basename "$neu") nicht uebernommen"; exit 1; }
+    echo "FIGUR aus arkade/wirt/figuren: $(basename "$neu") $(sha256sum < "$neu" | cut -c1-12)"
+  done
   # eigene global.json: die Arbeitskopie nimmt das vorhandene .NET-10-SDK (die des Repos bleibt unberuehrt)
   echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > "$p/global.json"
   (cd "$p" && { [ -f ArkadeWirt.sln ] || { dotnet new sln -n ArkadeWirt --format sln && dotnet sln ArkadeWirt.sln add ArkadeWirt.csproj; }; } > /dev/null
