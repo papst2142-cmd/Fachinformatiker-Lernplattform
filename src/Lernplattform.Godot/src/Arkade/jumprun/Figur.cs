@@ -243,7 +243,7 @@ internal sealed partial class Figur : Node3D
         }
         _starr = starr;
         _haltung = [.. waffen.Select((_, nr) => Waffenhaltung.Fuer(IstFrau(koerper), anzug, nr))];
-        Zielt = [.. _haltung.Select(h => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn))];
+        Zielt = [.. _haltung.Select((h, nr) => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn, waffen[nr].Kolben))];
         _skelett.ResetBonePoses();
         // je Seite eigene Haende am Griff: die rechte haelt die Waffe immer, die linke nur beim Zielen
         var greifen = new List<SkeletonModifier3D>();
@@ -528,7 +528,7 @@ internal sealed partial class Figur : Node3D
     }
 
     /// <summary>So viel weiter als der Oberkoerper rollt die Waffe mit: die Schultern greifen um den Rest vor. Mit weniger lag beim Zielen senkrecht nach unten die linke Hand im Bauch.</summary>
-    private const float Mitrollen = 2.5f, MitrollenLang = 2.8f;
+    private const float Mitrollen = 2.5f, MitrollenLang = 3.2f;
 
     /// <summary>Hat die gezeigte Waffe einen Schaft und einen Vorderschaft (alles außer der Pistole)?</summary>
     private bool Lang => _werte[_nr].Stuetze is not null;
@@ -539,7 +539,7 @@ internal sealed partial class Figur : Node3D
     /// </summary>
     private float Hinter => _starr ? 0 : Math.Clamp((-Mathf.RadToDeg(_hoehe) - 86) / 10, 0, 1);
 
-    private const float HinterZu = 0.2f;
+    private const float HinterZu = 0.3f;
 
     /// <summary>Zurueckgelehnt (Bogenmaß, vor = negativ) in der Spielebene, im Raum der Figur.</summary>
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);

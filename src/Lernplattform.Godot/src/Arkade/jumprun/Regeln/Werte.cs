@@ -150,10 +150,11 @@ public sealed record Werte
 /// <param name="Groesse">Vergroesserung des Modells.</param>
 /// <param name="Lauf">Vorderes Ende des Laufs im Modell, vom Griff aus: nach vorn, nach oben (die Tests vergleichen es mit dem Modell).</param>
 /// <param name="Stuetze">Hier fasst die linke Hand an, vom Griff aus; null = beide Haende am Griff.</param>
+/// <param name="Kolben">So weit (m) liegt die Mitte des Kolbens unter dem Lauf; 0, wenn beide auf einer Linie liegen.</param>
 /// <param name="Bricht">Bricht morsche Waende auf.</param>
 /// <param name="Bremst">Schießt schnell genug, um die Beine des Wachkolosses lahmzulegen.</param>
 public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel,
-    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false, bool Bremst = false)
+    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false, bool Bremst = false, float Kolben = 0)
 {
     /// <summary>Von der Koerpermitte bis zur Muendung.</summary>
     public float Muendung => Griff + (Lauf[0] * Groesse);

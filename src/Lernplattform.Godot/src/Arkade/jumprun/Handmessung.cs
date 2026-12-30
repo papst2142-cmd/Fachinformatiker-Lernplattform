@@ -21,7 +21,7 @@ public sealed class Handmessung
     private static readonly string[] Namen = ["thumb", "index", "middle", "ring", "pinky"];
 
     /// <summary>Vorderkante des Abzugs je Waffe, vom Griff aus (Hoehe, vorn).</summary>
-    private static readonly Vector3[] Abzuege = [new(0, 0.045f, 0.108f), new(0, 0.004f, 0.102f), new(0, 0.034f, 0.082f)];
+    private static readonly Vector3[] Abzuege = [new(0, 0.045f, 0.108f), new(0, 0.034f, 0.082f), new(0, 0.034f, 0.082f)];
 
     /// <summary>Hoechstens so weit (mm) duerfen Handflaeche und Finger weg sein, so tief darf der weiche Handschuh eingedrueckt sein, so weit der Finger vom Abzug.</summary>
     public const float Weg = 8, Eingedrueckt = 8, AmAbzug = 22;
