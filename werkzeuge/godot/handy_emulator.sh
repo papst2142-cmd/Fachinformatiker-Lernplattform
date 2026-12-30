@@ -396,6 +396,18 @@ PY
     fi
     stoppe_strom
   fi
+  # Tablet (Tor UEBER_TASTATUR lenovo 4,62 %, Lauf 52738716710): bis 35cc41c endete die Seite an der Oberkante der Tastatur, der Inhalt
+  # lief ueber, Godot zeigte die Scrollleiste, die alte App nicht (ihre Seite laeuft unter der Tastatur weiter). Gegenprobe: mit
+  # --leiste-ueber-tastatur schrumpft die Seite wieder (Platzhalter), das Band ueber der Tastatur muss sich als anders zeigen
+  if [ "$g" = lenovo ]; then
+    if lupe_tippen ",--leiste-ueber-tastatur"; then
+      echo "$g gegenprobe seite ueber tastatur: ${z:0:400}"
+      foto "$aus/${g}_gegenprobe_lupe.png" > /dev/null
+    else
+      fehler "$g Gegenprobe Seite ueber Tastatur: keine Lupe oder keine Suche"
+    fi
+    stoppe_strom; adb shell am force-stop "$pkg" > /dev/null 2>&1
+  fi
   if lupe_tippen ""; then
     echo "$g $z"
     ime=$(tastatur_offen); echo "$g Android: $ime"
@@ -503,8 +515,10 @@ PY
     drehen 0
     # EE-W51 Fund 1: Leistenfarben und Raender neu = alt je Geraet und Lage (Handy hoch: Startseite; Handy quer: gedrehter Start;
     # Tablet quer: Startseite), Gegenprobe Tablet deckend muss abweichen
-    # Diagnose (Lauf 52729526711: Taskleiste alt mImeBgTaskbar=0.0, neu 1.0; alt wird erst NACH der Tastatur-Probe der neuen App
-    # aufgenommen): neue App noch einmal mit derselben Vorgeschichte wie die alte, Zeile LEISTEN <g>-dashboard-nach (noch kein Tor)
+    # Tablet: Taskleiste des Emulators (Launcher3) haengt von der Vorgeschichte ab, nicht von der App (Lauf 52738716710: neu beim
+    # ersten Start mImeBgTaskbar=1.0 und unten f9f9ff, alt 0.0/000000; alt wird erst NACH der Tastatur-Probe der neuen App aufgenommen;
+    # die neue App mit derselben Vorgeschichte (Zeile LEISTEN lenovo-dashboard-nach): mImeBgTaskbar=0.0 und 000000 wie alt). Darum
+    # vergleicht das Tor am Tablet die neue App mit derselben Vorgeschichte wie die alte; der erste Start bleibt als Auskunft
     if [ "$g" = lenovo ]; then
       drehen 1; sleep 3; neu_start ""
       if warten "STARTSEITE bereit" 180; then
@@ -515,7 +529,13 @@ PY
     fi
     paare="dashboard:dashboard"; [ "$g" = s24 ] && paare="$paare start_quer:start_quer"
     for pr in $paare; do
-      k=$(leisten_vergleich "$g-${pr%%:*}" "$aus/${g}_neu_${pr%%:*}.png" "$aus/${g}_alt_${pr##*:}.png" 2>&1); echo "$k"
+      neu_bild="$aus/${g}_neu_${pr%%:*}.png"
+      if [ "$g" = lenovo ] && [ "$pr" = dashboard:dashboard ]; then
+        leisten_vergleich "$g-dashboard-erster-start" "$neu_bild" "$aus/${g}_alt_dashboard.png" 2>&1 | sed 's/^/AUSKUNFT /'
+        neu_bild="$aus/${g}_neu_dashboard_nach.png"
+        [ -f "$neu_bild" ] || fehler "$g dashboard: Bild der neuen App mit gleicher Vorgeschichte fehlt"
+      fi
+      k=$(leisten_vergleich "$g-${pr%%:*}" "$neu_bild" "$aus/${g}_alt_${pr##*:}.png" 2>&1); echo "$k"
       echo "$k" | grep -q "gleich=ja" || fehler "$g ${pr%%:*}: Systemleisten oder Raender anders als in der alten App ($k)"
     done
     if [ "$g" = lenovo ]; then
@@ -539,9 +559,11 @@ for y in range(0, h, max(1, h // 40)):
     print("DIAG %s tastatur zeile %d neu=%s alt=%s anders=%d/32" % (sys.argv[3], y, m(za), m(zb), anders))
 PY
     echo "$k" | grep -q "gleich=ja" || fehler "$g Suche: ueber der Tastatur anders als in der alten App ($k)"
-    if [ "$g" = s24 ]; then
+    if [ -f "$aus/${g}_gegenprobe_lupe.png" ]; then
       k=$(tastatur_vergleich "$g-gegenprobe" "$aus/${g}_gegenprobe_lupe.png" "$aus/${g}_alt_suche_lupe.png" 2>&1); echo "$k"
-      echo "$k" | grep -q "gleich=nein" && echo "GEGENPROBE ueber tastatur: Leiste erkannt (rot wie verlangt)" || fehler "Gegenprobe ueber Tastatur nicht erkannt ($k)"
+      echo "$k" | grep -q "gleich=nein" && echo "GEGENPROBE ueber tastatur: Leiste erkannt (rot wie verlangt)" || fehler "$g Gegenprobe ueber Tastatur nicht erkannt ($k)"
+    else
+      fehler "$g Gegenprobe ueber Tastatur: Bild fehlt"
     fi
   fi
 done

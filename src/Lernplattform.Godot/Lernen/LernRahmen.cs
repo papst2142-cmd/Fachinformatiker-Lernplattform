@@ -244,30 +244,30 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     /// <summary>
     /// A 1.68.3 (Weisung EE-W51 Fund 2): offene Bildschirmtastatur wie in der alten App. Avalonia verkleinert das Fenster nicht, die
-    /// Tastatur deckt den unteren Teil zu: am Handy die untere Leiste, am Tablet das untere Ende der Seitenleiste. Bis A 1.68.2 schob
-    /// das Programm den ganzen Rahmen ueber die Tastatur (untere Leiste ueber der Tastatur, Seitenleiste verschoben). Jetzt bleiben
-    /// Kopf, Seitenleiste und untere Leiste stehen (die untere Leiste ist bei offener Tastatur verdeckt, also unsichtbar); nur die
-    /// Seite selbst endet an der Oberkante der Tastatur (Platzhalter <paramref name="hoehe"/> unter ihr), damit ein Feld unten
-    /// sichtbar bleibt. Gegenprobe <see cref="LeisteUeberTastaturFuerGegenprobe"/>: Leiste ueber der Tastatur wie bis A 1.68.2.
+    /// Tastatur deckt den unteren Teil zu: am Handy die untere Leiste, am Tablet das untere Ende der Seitenleiste und der Seite. Bis
+    /// A 1.68.2 schob das Programm den ganzen Rahmen ueber die Tastatur (untere Leiste ueber der Tastatur, Seitenleiste verschoben).
+    /// Jetzt aendert die Tastatur am Rahmen nichts mehr: Kopf, Seitenleiste, Seite und untere Leiste behalten Groesse und Lage, die
+    /// Tastatur liegt darueber. Bis 35cc41c endete die Seite an der Oberkante der Tastatur (Platzhalter unter ihr); dadurch war der
+    /// Inhalt am Tablet hoeher als der Bildlauf und Godot zeigte rechts die Scrollleiste, die alte App nicht (Tor UEBER_TASTATUR
+    /// lenovo 4,62 %, Lauf 52738716710; die alte App zeigt die Leiste nur bei Ueberlauf, Fortschritt-Seite, also lief ihre Seite
+    /// unter der Tastatur weiter). Gegenprobe <see cref="LeisteUeberTastaturFuerGegenprobe"/>: Leiste ueber der Tastatur wie bis
+    /// A 1.68.2 (Platzhalter <paramref name="hoehe"/> unter der Leiste).
     /// </summary>
     public void TastaturSetzen(float hoehe)
     {
-        _tastaturOffen = hoehe > 0;
         _tastaturPlatz.CustomMinimumSize = new Vector2(0, Math.Max(0, hoehe));
-        _tastaturPlatz.Visible = _tastaturOffen;
-        UntereLeisteSetzen();
+        _tastaturPlatz.Visible = hoehe > 0 && LeisteUeberTastaturFuerGegenprobe;
     }
 
     /// <summary>Nur Probe (<c>--leiste-ueber-tastatur</c>): die untere Leiste bleibt ueber der Tastatur wie bis A 1.68.2.</summary>
     public static bool LeisteUeberTastaturFuerGegenprobe { get; set; }
 
-    /// <summary>Untere Leiste gerade sichtbar (fuer die Proben).</summary>
-    public bool UntereLeisteSichtbar => _untereLeiste.Visible;
+    /// <summary>Die untere Leiste (fuer die Proben: liegt sie ueber oder unter der Oberkante der Tastatur).</summary>
+    public Control UntereLeisteKnoten => _untereLeiste;
 
-    private bool _tastaturOffen;
     private readonly Control _tastaturPlatz = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
 
-    private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit && (!_tastaturOffen || LeisteUeberTastaturFuerGegenprobe);
+    private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit;
 
     /// <summary>MainView.BreitGrenze der App: 720 x Schriftfaktor.</summary>
     public static double BreitGrenze => 720 * AppStil.Faktor;

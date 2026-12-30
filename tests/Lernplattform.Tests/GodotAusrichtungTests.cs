@@ -150,6 +150,20 @@ public sealed class GodotAusrichtungTests
     }
 
     [Fact]
+    public void Tastatur_DecktZu_RahmenBleibtWieInDerAltenApp()
+    {
+        // EE-W51 Fund 2 (Lauf 52738716710, Tor UEBER_TASTATUR lenovo 4,62 %): die alte App verkleinert bei offener Bildschirmtastatur
+        // nichts, die Tastatur deckt Seite und untere Leiste zu. Bis 35cc41c endete die Seite an der Oberkante der Tastatur
+        // (Platzhalter), der Inhalt lief ueber und Godot zeigte am Tablet die Scrollleiste. Der Platzhalter wirkt nur noch in der
+        // Gegenprobe --leiste-ueber-tastatur, die untere Leiste haengt nur am Aufbau (schmal), nie an der Tastatur
+        var rahmen = Lies("src", "Lernplattform.Godot", "Lernen", "LernRahmen.cs");
+        Assert.Contains("_tastaturPlatz.Visible = hoehe > 0 && LeisteUeberTastaturFuerGegenprobe;", rahmen, StringComparison.Ordinal);
+        Assert.Contains("private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit;", rahmen, StringComparison.Ordinal);
+        // keine zweite Stelle, die den Platzhalter einschaltet
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(rahmen, @"_tastaturPlatz\.Visible\s*="));
+    }
+
+    [Fact]
     public void Durchscheinend_NurInDerLernplattform_WieDieAlteApp()
     {
         Assert.True(GeraetAnsicht.Durchscheinend(Bereich.Lernen));

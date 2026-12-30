@@ -12,6 +12,13 @@ namespace Lernplattform.GodotLernen;
 /// </summary>
 internal static class TippProbe
 {
+    /// <summary>EE-W51 Fund 2: liegt ein Teil der unteren Leiste ueber der Oberkante der Bildschirmtastatur (Hoehe in Bildpunkten)?</summary>
+    private static bool LeisteUeberTastatur(LernRahmen rahmen, int tastatur)
+    {
+        var leiste = rahmen.UntereLeisteKnoten;
+        return leiste.IsVisibleInTree() && Bildpunkte(leiste).Position.Y < DisplayServer.WindowGetSize().Y - Math.Max(0, tastatur) - 0.5f;
+    }
+
     /// <summary>Rechteck eines Controls in Bildpunkten des Fensters (mit der Skala des Fensters).</summary>
     public static Rect2 Bildpunkte(Control c)
     {
@@ -122,7 +129,9 @@ internal static class TippProbe
             + ", hw_tastatur " + (DisplayServer.HasHardwareKeyboard() ? "ja" : "nein")
             // EE-W51 Fund 2: untere Leiste unter der Tastatur wie alt (Tor leiste_unten nein); Unterkante der Seite und Fenster in
             // Bildpunkten nur zur Auskunft (freier Inhalt)
-            + ", leiste_unten " + (rahmen.UntereLeisteSichtbar ? "ja" : "nein") + ", seite_unten " + (int)Bildpunkte(rahmen.Seite).End.Y
+            // seit 35cc41c+1: die Leiste bleibt im Rahmen stehen wie in der alten App, "ja" heisst ein Teil von ihr liegt ueber der
+            // Oberkante der Tastatur (sichtbar), "nein" verdeckt oder ausgeblendet
+            + ", leiste_unten " + (LeisteUeberTastatur(rahmen, hoehe) ? "ja" : "nein") + ", seite_unten " + (int)Bildpunkte(rahmen.Seite).End.Y
             + " px, fenster " + DisplayServer.WindowGetSize().Y + " px");
         if (hoehe > 0)
         {
