@@ -165,6 +165,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         (_welt.Visible, _anzeige.Visible) = (false, false);
         Geraet.Gewechselt += SchilderZeigen;
         ArkadeEingabe.Umbelegt += SchilderZeigen;
+        // ein X, das waehrend des Ladens kam, erfaehrt das Spiel erst im naechsten Bild: vorher weder Schilder malen noch die Welt aufbauen, sonst wartet das Ende darauf
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!DarfVorbereiten)
+        {
+            return;
+        }
         SchilderZeigen();
         GD.Print($"START Schilder fertig nach {Time.GetTicksMsec()} ms");
         if (await WeltVorbereiten() && DarfVorbereiten)
@@ -188,7 +194,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private const ulong SchnellesBild = 250;
 
     /// <summary>
-    /// Ab dieser Dauer je neuem Programm (ms) musste der Treiber es erst bauen, sein Vorrat war leer. Gemessen auf Software-Grafik mit Vorboten: 210 bis 340 ms
+    /// Ab dieser Dauer je neuem Programm (ms, im Mittel) musste der Treiber es erst bauen, sein Vorrat war leer. Gemessen auf Software-Grafik mit Vorboten: 210 bis 340 ms
     /// je Programm mit leerem Vorrat, hoechstens 30 ms mit vollem.
     /// </summary>
     private const ulong LangesProgramm = 100;
@@ -212,7 +218,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private async Task<bool> WeltVorbereiten()
     {
         var t0 = Time.GetTicksMsec();
-        _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
+        // auch wenn schon eine Tafel offen ist: hinter dem Startbild sieht sie niemand, und ihr Grafik-Programm wird jetzt mit gebaut
+        _welt.Schilder.Verdeckt = false;
         var kalt = await Aufdecken(_welt, _regeln!, 0, Anteil);
         if (!DarfVorbereiten)
         {
@@ -293,6 +300,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return kalt;
         }
+        var (bekannt, zeit, zahl) = (kalt, 0UL, 0UL);
         for (var (i, schub) = (0, 1); i < teile.Count;)
         {
             var (anfang, neue) = (i, 0);
@@ -315,7 +323,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             }
             var dauer = Time.GetTicksMsec() - t1;
             GD.Print($"START {regeln.Abschnitt.Nummer}: Teile {anfang + 1} bis {i} von {teile.Count}, {neue} neue Programme: {dauer} ms");
-            kalt |= neue > 0 && dauer >= LangesProgramm * (ulong)neue;
+            // im Mittel ueber alle bisherigen Programme: ein einzelnes zaehes Bild heisst noch nicht, dass der Vorrat leer ist
+            (zeit, zahl) = neue > 0 ? (zeit + dauer, zahl + (ulong)neue) : (zeit, zahl);
+            kalt = bekannt || (zahl > 0 && zeit >= LangesProgramm * zahl);
             schub = !kalt && dauer < SchnellesBild ? schub * 2 : 1;
             _start?.Fortschritt(von + ((bis - von) * i / teile.Count));
         }
