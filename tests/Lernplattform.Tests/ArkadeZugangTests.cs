@@ -52,7 +52,9 @@ public sealed class ArkadeZugangTests
             Assert.DoesNotContain("ArkadeKnopf", text, StringComparison.Ordinal);
             Assert.DoesNotContain("Arkade = ", text, StringComparison.Ordinal);
         }
-        Assert.Equal(["arkade_neustart", "arkade_lichtleiter"], ArkadeListe.Spiele.Select(s => s.Kennung));
+        // A 1.68.4 (EE-W54a): alle sechs Arkade-Spiele als Testfassung
+        Assert.Equal(["arkade_neustart", "arkade_lichtleiter", "arkade_laternenwacht", "arkade_mechs", "arkade_aeterna_a", "arkade_aeterna_b"],
+            ArkadeListe.Spiele.Select(s => s.Kennung));
     }
 
     [Fact]
