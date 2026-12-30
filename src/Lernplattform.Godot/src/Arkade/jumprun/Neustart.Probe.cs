@@ -698,11 +698,8 @@ public sealed partial class Neustart
             GD.Print(Handmessung.BerichtFrei(l.WaffeNr, _handGriffeFrei));
             string Rumpf(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.Eingedrueckt)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
             GD.Print($"RUMPF {(_linksImRumpf.Concat(_rechtsImRumpf).Max() * 1000 <= Handmessung.Eingedrueckt ? "gut" : "FEHLER")}: Unterarm oder Hand steckt im Oberkoerper (ueber 8 mm), links {Rumpf(_linksImRumpf)}; rechts {Rumpf(_rechtsImRumpf)}");
-            // rechts liegt die weiche Manschette am Griff und in der Schulterstuetze immer an (geradeaus bis 13 mm), darum eine eigene Grenze;
-            // weiter als 90 Grad knickt kein Handgelenk
-            const float manschette = 25, knick = 90;
-            var gut = _linksInWaffe.Max() * 1000 <= Handmessung.Eingedrueckt && _rechtsInWaffe.Max() * 1000 <= manschette && _knickRechts.Max() <= knick;
-            GD.Print($"UNTERARM {(gut ? "gut" : "FEHLER")}: Unterarm steckt in der Waffe (ueber 8 mm), links {Rumpf(_linksInWaffe)}; rechts {Rumpf(_rechtsInWaffe)}; Handgelenk rechts geknickt bis {_knickRechts.Max():0} Grad");
+            string Unterarm(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.UnterarmFrei)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
+            GD.Print($"UNTERARM {(_linksInWaffe.Concat(_rechtsInWaffe).Max() * 1000 <= Handmessung.UnterarmFrei ? "gut" : "FEHLER")}: Unterarm und Waffe stecken ineinander (ueber 0,5 mm), links {Unterarm(_linksInWaffe)}; rechts {Unterarm(_rechtsInWaffe)}");
             GD.Print(Handmessung.BerichtGelenk(_linksDreh, _linksKnick, _rechtsDreh, _knickRechts, _rumpfGrade));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());

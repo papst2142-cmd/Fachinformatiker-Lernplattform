@@ -365,8 +365,9 @@ internal sealed partial class Figur : Node3D
             // der Oberkoerper lehnt sich mit (je Rueckengelenk ein Drittel), die linke Schulter steht vor, der Kopf blickt am Lauf entlang
             var lehnen = Zielt!.Lehnen(_hoehe);
             var blick = Math.Clamp(_hoehe, -KopfTief, KopfHoch);
-            // die Pistole halten beide Haende gerade vor dem Koerper, bei den langen Waffen steht die linke Schulter vor
-            var seitlich = _seitlich = -Mathf.Lerp(mitWaffe && _werte[l.WaffeNr].Stuetze is null ? 0 : Seitlich, UntenGedreht, Unten);
+            // die Pistole halten beide Haende gerade vor dem Koerper, bei den langen Waffen steht die linke Schulter vor; nach unten dreht er sich erst
+            // allmaehlich zu: schon bei 30 Grad weit gedreht, lag das hintere Ende der Schrotflinte 5 mm im rechten Unterarm
+            var seitlich = _seitlich = -Mathf.Lerp(mitWaffe && _werte[l.WaffeNr].Stuetze is null ? 0 : Seitlich, UntenGedreht, Unten * Unten);
             var eltern = _skelett.GetBoneGlobalPose(_huefte).Basis.GetRotationQuaternion();
             for (var i = 0; i < _rumpf.Length; i++)
             {
@@ -478,7 +479,7 @@ internal sealed partial class Figur : Node3D
     private float Unten => _starr ? 0 : MathF.Pow(Math.Clamp(-_hoehe * 180 / MathF.PI / UntenGanz, 0, 1), 0.8f);
 
     /// <summary>Ganz zugewandt ist sie ab so viel Grad nach unten; dann ist der Oberkoerper so weit (Bogenmaß) gedreht und die Waffe so weit (Meter) neben der Koerpermitte.</summary>
-    private const float UntenGanz = 80, UntenGedreht = 0.9f, UntenAussen = 0.35f;
+    private const float UntenGanz = 80, UntenGedreht = 0.7f, UntenAussen = 0.33f;
 
     /// <summary>
     /// So weit (Bogenmaß) rollt die Waffe um ihren Lauf, wenn die Figur nach unten zielt. Oberkoerper und Arme sind der Waffe dann zugewandt; bliebe sie
@@ -498,7 +499,7 @@ internal sealed partial class Figur : Node3D
     }
 
     /// <summary>So viel weiter als der Oberkoerper rollt die Waffe mit: die Schultern greifen um den Rest vor.</summary>
-    private const float Mitrollen = 1.75f;
+    private const float Mitrollen = 2.2f;
 
     /// <summary>Zurueckgelehnt (Bogenmaß, vor = negativ) in der Spielebene, im Raum der Figur.</summary>
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);
@@ -518,11 +519,12 @@ internal sealed partial class Figur : Node3D
         {
             return;
         }
-        // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor. Der rechte geht
-        // auf Schulterhoehe nach außen, der Unterarm kommt von oben an den Griff: von hinten unten knickte das Handgelenk bis zu 118 Grad, und der Griff stach durch den Ärmel
-        // (an der Pistole etwas ueber die Schulter, sonst laege das Griffende in der Manschette)
-        var rechts = amSchaft ? new Vector3(-1, 0, -0.1f) : new Vector3(-0.8f, 0.5f, 0.4f);
-        _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + rechts, Unten);
+        // der rechte Ellenbogen steht immer seitlich neben der Waffe, etwas hoeher als sie: haengt er darunter, liegt ihr hinteres Ende im Unterarm (bis
+        // 22 mm an Schrotflinte und Pistole, P12-1154e). Er rollt mit ihr mit
+        // (ganz steil nach unten läge er damit an der Pistole im Rumpf: dort bleibt er neben der Schulter)
+        var neben = amSchaft ? new Vector3(-1, 0, -0.1f) : new Vector3(-0.8f, 0.5f, 0.4f);
+        _ellenbogen[0].Position = mitte + (dreh * new Vector3(-1, 0.3f, 0)).Lerp(neben, Math.Clamp((-_hoehe * 180 / MathF.PI - 50) / 25, 0, 1));
+        // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor
         // an der Pistole liegt die linke Hand um die rechte: der Unterarm kommt flacher von vorn, von unten steckte er bis 19 mm im Griff
         var links = amSchaft ? new Vector3(-0.75f, -0.2f, 0.4f) : new Vector3(-0.17f, -0.33f, 0.85f);
         _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + links, Math.Min(1, 2 * Unten));
@@ -662,6 +664,9 @@ internal sealed partial class Figur : Node3D
     private List<(int Teil, int Ecke)> _unterarm = [], _rechterArm = [], _kopf = [], _helm = [], _schulter = [];
     private readonly List<(int Teil, int Ecke)> _rumpfDreiecke = [];
 
+    /// <summary>Probe: Dreiecke des linken und des rechten Arms (Oberarm bis Finger, ein geschlossener Koerper) und zu welchem Teil jedes gehoert.</summary>
+    private readonly (List<(int Teil, int Ecke)> Dreiecke, List<Handmessung.ArmTeil> Teile)[] _armKoerper = [([], []), ([], [])];
+
     /// <summary>
     /// Probe: misst ab jetzt nach jedem fertigen Skelett (Godot meldet „skeleton_updated“ erst NACH den Haenden am Griff, vorher stuenden die Arme noch
     /// wie in der Bewegung) den Abstand <see cref="ArmAbstandZumKopf"/>; Ergebnis in <see cref="LetzterArmAbstand"/>.
@@ -772,6 +777,7 @@ internal sealed partial class Figur : Node3D
                     }
                     var je = kn.Length / orte.Length;
                     var stamm = new bool[orte.Length];
+                    var staerkster = new int[orte.Length];
                     var nr = teile.Count;
                     teile.Add((orte, normalen, kn, ge, bind, bindKnochen, je));
                     var (arm, hand, kopf, hals) = (_skelett.FindBone("lowerarm_l"), _skelett.FindBone("hand_l"), _skelett.FindBone("Head"), _skelett.FindBone("neck_01"));
@@ -784,7 +790,7 @@ internal sealed partial class Figur : Node3D
                         {
                             best = ge[(e * je) + j] > ge[(e * je) + best] ? j : best;
                         }
-                        var k = bindKnochen[kn[(e * je) + best]];
+                        var k = staerkster[e] = bindKnochen[kn[(e * je) + best]];
                         stamm[e] = (!Anzug || anzug) && _skelett.GetBoneName(k) is "pelvis" or "spine_01" or "spine_02" or "spine_03";
                         if (Anzug && !anzug)
                         {
@@ -825,8 +831,26 @@ internal sealed partial class Figur : Node3D
                         }
                     }
                     var folge = a.Hole<int[]>(Mesh.ArrayType.Index);
+                    bool Unter(int knochen, int oben)
+                    {
+                        while (knochen >= 0 && knochen != oben)
+                        {
+                            knochen = _skelett.GetBoneParent(knochen);
+                        }
+                        return knochen >= 0;
+                    }
                     for (var i = 0; i + 2 < folge.Length; i += 3)
                     {
+                        for (var s = 0; s < 2 && Anzug == anzug; s++)
+                        {
+                            var (ab, unten) = s == 0 ? (_skelett.FindBone("upperarm_l"), arm) : (oberarm, armRechts);
+                            if (Enumerable.Range(i, 3).All(x => Unter(staerkster[folge[x]], ab)))
+                            {
+                                _armKoerper[s].Dreiecke.AddRange([(nr, folge[i]), (nr, folge[i + 1]), (nr, folge[i + 2])]);
+                                int Zahl(int knochen) => Enumerable.Range(i, 3).Count(x => staerkster[folge[x]] == knochen);
+                                _armKoerper[s].Teile.Add(Zahl(unten) >= 2 ? Handmessung.ArmTeil.Unterarm : Zahl(ab) >= 2 ? Handmessung.ArmTeil.Oberarm : Handmessung.ArmTeil.Hand);
+                            }
+                        }
                         if (stamm[folge[i]] && stamm[folge[i + 1]] && stamm[folge[i + 2]])
                         {
                             _rumpfDreiecke.AddRange([(nr, folge[i]), (nr, folge[i + 1]), (nr, folge[i + 2])]);
@@ -922,7 +946,11 @@ internal sealed partial class Figur : Node3D
         if (_waffen.FindIndex(n => n.Visible) is >= 0 and var gezeigt)
         {
             float Tief(List<(int Teil, int Ecke)> arm) => arm.Count == 0 ? 0 : _handmessung.Kopf(gezeigt, _griff, _waffen[gezeigt], [.. arm.Select(e => zumGriff * Ecke(e))]).Tief;
-            UnterarmInWaffe = (Tief(_nurUnterarm.Links), Tief(_nurUnterarm.Rechts));
+            // beide Richtungen: der Arm in der Waffe und die Waffe im Arm
+            (float Unterarm, float Oberarm) WaffeDrin(int s) => _armKoerper[s].Teile.Count == 0 ? (0, 0) : _handmessung.WaffeImArm(gezeigt, _griff, _waffen[gezeigt], [.. _armKoerper[s].Dreiecke.Select(e => zumGriff * Ecke(e))], [.. _armKoerper[s].Teile]);
+            var (links, rechts) = (WaffeDrin(0), WaffeDrin(1));
+            UnterarmInWaffe = (Math.Max(Tief(_nurUnterarm.Links), links.Unterarm), Math.Max(Tief(_nurUnterarm.Rechts), rechts.Unterarm));
+            WaffeImOberarm = (links.Oberarm, rechts.Oberarm);
         }
         ArmImRumpf = (Handmessung.Tief(rumpf, arme), Handmessung.Tief(rumpf, [.. _rechterArm.Select(Ecke)]));
         return Nah(arme);
@@ -931,8 +959,11 @@ internal sealed partial class Figur : Node3D
     /// <summary>So tief (Meter) steckt der linke und der rechte Unterarm samt Hand beim letzten Messen in Brust, Bauch oder Becken.</summary>
     public (float Links, float Rechts) ArmImRumpf { get; private set; }
 
-    /// <summary>So tief (Meter) stecken linker und rechter Unterarm (ohne Hand) in der Waffe; 0 = gar nicht.</summary>
+    /// <summary>So tief (Meter) stecken linker und rechter Unterarm (ohne Hand) in der Waffe oder sie in ihnen; 0 = gar nicht.</summary>
     public (float Links, float Rechts) UnterarmInWaffe { get; private set; }
+
+    /// <summary>So tief (Meter) steckt die Waffe im linken und im rechten Oberarm; 0 = gar nicht.</summary>
+    public (float Links, float Rechts) WaffeImOberarm { get; private set; }
 
     /// <summary>Probe ARK-134: kleinster Abstand (Meter) des rechten Unterarms und des Kastens um die Waffe zu Kopf (oder Helm) und Hals beim letzten Messen.</summary>
     public float RechterArmZumKopf { get; private set; }

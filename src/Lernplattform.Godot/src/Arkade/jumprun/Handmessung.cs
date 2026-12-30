@@ -26,6 +26,9 @@ public sealed class Handmessung
     /// <summary>Hoechstens so weit (mm) duerfen Handflaeche und Finger weg sein, so tief darf der weiche Handschuh eingedrueckt sein, so weit der Finger vom Abzug.</summary>
     public const float Weg = 8, Eingedrueckt = 8, AmAbzug = 22;
 
+    /// <summary>So tief (mm) duerfen Unterarm und Waffe hoechstens ineinander liegen (wie beim Pruefprogramm, P12-1167).</summary>
+    public const float UnterarmFrei = 0.5f;
+
     private readonly Dictionary<int, Vector3[]> _dreiecke = [];
 
     private Vector3[] Dreiecke(int waffe, Node3D griff, Node3D modell)
@@ -47,6 +50,70 @@ public sealed class Handmessung
 
     /// <summary>So tief (Meter) liegt einer der Punkte hoechstens in dem Koerper aus diesen Dreiecken; 0 = keiner. Offene Raender (Aermel, Kragen) schaden nicht.</summary>
     public static float Tief(Vector3[] dreiecke, Vector3[] punkte) => dreiecke.Length == 0 || punkte.Length == 0 ? 0 : Abstaende(dreiecke, punkte).Tief.Max() / 1000;
+
+    public enum ArmTeil
+    {
+        Oberarm,
+        Unterarm,
+        Hand,
+    }
+
+    private readonly Dictionary<int, Vector3[]> _flaeche = [];
+
+    /// <summary>
+    /// So tief (Meter) liegt die Waffe hoechstens im Unterarm und im Oberarm. Nur Ecken des Arms gegen die Waffe zu messen genuegt nicht: geht ein flacher Schaft quer durch
+    /// den Arm, ist jede Ecke hoechstens seine halbe Dicke tief (18 statt 58 mm, P12-1154e). Darum hier die Waffe (Punkte alle 8 mm) gegen Haut oder Ärmel;
+    /// es zaehlen Punkte, deren naechstes Dreieck zum Unterarm oder zum Oberarm gehoert (die Hand muss anliegen).
+    /// </summary>
+    public (float Unterarm, float Oberarm) WaffeImArm(int waffe, Node3D griff, Node3D modell, Vector3[] arm, ArmTeil[] teile)
+    {
+        if (!_flaeche.TryGetValue(waffe, out var punkte))
+        {
+            var (d, dicht) = (Dreiecke(waffe, griff, modell), new HashSet<Vector3>());
+            for (var i = 0; i < d.Length; i += 3)
+            {
+                var (ab, ac) = (d[i + 1] - d[i], d[i + 2] - d[i]);
+                var n = Math.Max(1, (int)MathF.Ceiling(MathF.Max(MathF.Max(ab.Length(), ac.Length()), (ac - ab).Length()) / 0.008f));
+                for (var u = 0; u <= n; u++)
+                {
+                    for (var v = 0; v <= n - u; v++)
+                    {
+                        dicht.Add(d[i] + (ab * u / n) + (ac * v / n));
+                    }
+                }
+            }
+            _flaeche[waffe] = punkte = [.. dicht];
+        }
+        var kasten = new Aabb();
+        for (var (i, erster) = (0, true); i < arm.Length; i++)
+        {
+            if (teile[i / 3] != ArmTeil.Hand)
+            {
+                (kasten, erster) = (erster ? new(arm[i], Vector3.Zero) : kasten.Expand(arm[i]), false);
+            }
+        }
+        var (unten, oben) = (0f, 0f);
+        var schloss = new object();
+        Parallel.ForEach(punkte.Where(kasten.HasPoint), p =>
+        {
+            var (nah, rund, welches) = (float.MaxValue, 0f, 0);
+            for (var t = 0; t < arm.Length; t += 3)
+            {
+                rund += Raumwinkel(arm[t] - p, arm[t + 1] - p, arm[t + 2] - p);
+                var ab = Abstand2(p, arm[t], arm[t + 1], arm[t + 2]);
+                (nah, welches) = ab < nah ? (ab, t / 3) : (nah, welches);
+            }
+            if (MathF.Abs(rund) > Mathf.Tau && teile[welches] != ArmTeil.Hand)
+            {
+                lock (schloss)
+                {
+                    var tief = MathF.Sqrt(nah);
+                    (unten, oben) = teile[welches] == ArmTeil.Unterarm ? (Math.Max(unten, tief), oben) : (unten, Math.Max(oben, tief));
+                }
+            }
+        });
+        return (unten, oben);
+    }
 
     /// <summary>Je Punkt der Abstand (mm) zur Waffe und, falls er in ihr liegt, wie tief.</summary>
     private static (float[] Weg, float[] Tief) Abstaende(Vector3[] d, Vector3[] punkte)
