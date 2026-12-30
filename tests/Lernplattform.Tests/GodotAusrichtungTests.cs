@@ -119,8 +119,11 @@ public sealed class GodotAusrichtungTests
         Assert.Contains("Plugin?.Call(\"durchscheinend\", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe))", geraet, StringComparison.Ordinal);
         Assert.Contains("a.setTranslucent(an)", java, StringComparison.Ordinal);
         // Lauf 52677209037: dazu Fenster-Grund leer und Navigationsfarbe deckend schwarz wie das Thema der alten App
-        Assert.Contains("w.setBackgroundDrawable(null);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));", java, StringComparison.Ordinal);
+        Assert.DoesNotContain("w.setBackgroundDrawable(null);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);", java, StringComparison.Ordinal);
         Assert.Contains("w.setNavigationBarColor(0xFF000000);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setStatusBarColor(0xFF000000);", java, StringComparison.Ordinal);
         Assert.Contains("w.setBackgroundDrawable(_hintergrund);", java, StringComparison.Ordinal);
     }
 

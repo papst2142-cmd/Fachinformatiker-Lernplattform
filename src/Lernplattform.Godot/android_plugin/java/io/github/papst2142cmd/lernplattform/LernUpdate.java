@@ -309,8 +309,22 @@ public class LernUpdate extends GodotPlugin {
      * (Activity.setTranslucent, wie die alte App ab Android 12; das Thema bleibt deckend, die gewuenschte Ausrichtung gilt weiter). Im Spiel deckend
      * (die alte App startete das Spiel in einer eigenen deckenden Activity). Ergebnis als Zeile "LEISTEN ..." im Protokoll (godot).
      */
+    /** Grund des Fensters fuer die Zeile LEISTEN (DecorView kann ihn in eine InsetDrawable huellen). */
+    private static String grundText(android.graphics.drawable.Drawable d) {
+        if (d instanceof android.graphics.drawable.InsetDrawable) {
+            d = ((android.graphics.drawable.InsetDrawable) d).getDrawable();
+        }
+        if (d == null) {
+            return "null";
+        }
+        return d instanceof android.graphics.drawable.ColorDrawable && ((android.graphics.drawable.ColorDrawable) d).getAlpha() == 0
+            ? "durchsichtig" : "gesetzt";
+    }
+
     private android.graphics.drawable.Drawable _hintergrund;
     private int _navigation;
+    private int _status;
+    private int _format;
     private boolean _hintergrundGemerkt;
 
     @UsedByGodot
@@ -326,28 +340,34 @@ public class LernUpdate extends GodotPlugin {
             android.view.Window w = a.getWindow();
             if (Build.VERSION.SDK_INT >= 31) {
                 ok = a.setTranslucent(an) ? "ja" : "nein";
-                // A 1.68.3 (EE-W51, Lauf 52677209037): setTranslucent allein reicht nicht. Das Thema der alten App setzt dazu
-                // windowBackground @null (der Streifen neben der Aussparung zeigt den Starter dahinter, weiss) und erbt von
-                // Theme.AppCompat die deckend schwarze Navigationsfarbe (die Taskleiste des Tablets zeigt im Starter-Zustand diese
-                // Farbe). Godots Thema hat windowBackground #000000 und Navigationsfarbe durchsichtig; beides hier wie alt, beim
-                // Zuruecksetzen (Spiel) wieder Godots Werte.
+                // A 1.68.3 (EE-W51, Laeufe 52677209037/52688361355): setTranslucent allein reicht nicht. Die alte App ist vom
+                // Start an durchscheinend (Fensterformat TRANSLUCENT, windowBackground @null) und hat von Theme.AppCompat deckend
+                // schwarze Status- und Navigationsfarben. Godots Thema: Grund #000000, Format deckend, beide Farben durchsichtig.
+                // Grund hier als durchsichtige Farbe, nicht null: bei null malt Android den Ersatzgrund des Themas
+                // (windowBackgroundFallback, PhoneWindow.setBackgroundDrawable; gemessen #1A1B21 statt Starter). Im Spiel Godots Werte.
                 if (w != null) {
                     if (an) {
                         if (!_hintergrundGemerkt) {
                             _hintergrund = w.getDecorView().getBackground();
                             _navigation = w.getNavigationBarColor();
+                            _status = w.getStatusBarColor();
+                            _format = w.getAttributes().format;
                             _hintergrundGemerkt = true;
                         }
-                        w.setBackgroundDrawable(null);
+                        w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+                        w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
                         w.setNavigationBarColor(0xFF000000);
+                        w.setStatusBarColor(0xFF000000);
                     } else if (_hintergrundGemerkt) {
+                        w.setFormat(_format);
                         w.setBackgroundDrawable(_hintergrund);
                         w.setNavigationBarColor(_navigation);
+                        w.setStatusBarColor(_status);
                     }
                 }
             }
-            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X hintergrund=%s", w.getNavigationBarColor(),
-                w.getStatusBarColor(), w.getDecorView().getBackground() == null ? "null" : "gesetzt");
+            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X hintergrund=%s format=%d", w.getNavigationBarColor(),
+                w.getStatusBarColor(), grundText(w.getDecorView().getBackground()), w.getAttributes().format);
             Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " umgestellt=" + ok + farben);
         });
     }
