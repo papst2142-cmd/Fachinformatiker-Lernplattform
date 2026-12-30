@@ -467,7 +467,48 @@ internal sealed partial class KartenKopf : Container
         var schrift = _titel.GetThemeFont("font");
         var text = schrift.GetStringSize(_titel.Text, HorizontalAlignment.Left, -1, _titel.GetThemeFontSize("font_size")).X;
         var bt = Math.Min(rest * 3 / 5 - Abstand, Mathf.Ceil(text));
-        return (bt, rest - 2 * Abstand - bt);
+        // A 1.68.3 (EE-W50a Fund 4a): das Unter hoechstens so breit wie die 2/5-Spalte der App (2* abzueglich Rand 8). Bis A 1.68.2 bekam
+        // es den ganzen Rest neben dem Titel und brach anders um als die App ("bewertete Aufgaben, Tagesziel als | Linie" statt
+        // "bewertete Aufgaben, | Tagesziel als Linie"); der Titel behaelt seine Zugabe (s. o.)
+        var ganz = rest - 2 * Abstand - bt;
+        return (bt, UnterAltFuerGegenprobe ? ganz : Math.Min(ganz, rest * 2 / 5 - Abstand));
+    }
+
+    /// <summary>Nur Gegenprobe (Schalter --unter-alt): das Unter bekommt wie bis A 1.68.2 den ganzen Rest neben dem Titel.</summary>
+    public static bool UnterAltFuerGegenprobe { get; set; }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 4a, Waechter): steht das Unter neben dem Titel und ist breiter als die 2/5-Spalte der App (dann bricht
+    /// es anders um als alt)? Gerechnet mit der Breite der letzten Anordnung.
+    /// </summary>
+    public bool UnterZuBreit => _unter is { Visible: true } && !_zuletztUntereinander && Size.X > 0
+        && _unter.Size.X > (Size.X - _strich.CustomMinimumSize.X) * 2 / 5 - Abstand + 0.5f;
+
+    private bool _zuletztUntereinander;
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 4a, Waechter): Text der letzten Zeile des Unters, wenn sie nur aus einem Wort besteht und das Unter
+    /// umbricht (eine "Waise" wie "Linie"); sonst null. Umbruch wie Godots Autowrap (Wort fuer Wort, solange es passt).
+    /// </summary>
+    public string? Waise()
+    {
+        if (_unter is null || !_unter.Visible || _unter.Size.X <= 0)
+        {
+            return null;
+        }
+        var schrift = _unter.GetThemeFont("font");
+        var groesse = _unter.GetThemeFontSize("font_size");
+        var zeilen = new List<List<string>> { new() };
+        foreach (var w in _unter.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var probe = string.Join(' ', zeilen[^1].Append(w));
+            if (zeilen[^1].Count > 0 && schrift.GetStringSize(probe, HorizontalAlignment.Left, -1, groesse).X > _unter.Size.X)
+            {
+                zeilen.Add(new());
+            }
+            zeilen[^1].Add(w);
+        }
+        return zeilen.Count > 1 && zeilen[^1].Count == 1 ? _unter.Text : null;
     }
 
     private static float Hoehe(Control k, float breite)
@@ -500,7 +541,7 @@ internal sealed partial class KartenKopf : Container
         var h2 = Hoehe(_unter, bu);
         var hoehe = Math.Max(14, Math.Max(h1, h2));
         // wie die App (Bild Dashboard "Erfolgsquote"): bricht nur das Unter um, steht der Titel auf Hoehe der ersten Zeile
-        return (new Rect2(links, 0, bt, Math.Max(14, h1)), new Rect2(links + bt + Abstand, 0, bu, hoehe), hoehe, false);
+        return (new Rect2(links, 0, bt, Math.Max(14, h1)), new Rect2(links + rest - Abstand - bu, 0, bu, hoehe), hoehe, false);
     }
 
     public override Vector2 _GetMinimumSize() => Size.X <= 0 ? new Vector2(0, 14) : new Vector2(0, Rechnen(Size.X).Hoehe);
@@ -512,6 +553,7 @@ internal sealed partial class KartenKopf : Container
             return;
         }
         var (titel, unter, hoehe, untereinander) = Rechnen(Size.X);
+        _zuletztUntereinander = untereinander;
         var obenBuendig = untereinander || _oben;
         _titel.VerticalAlignment = obenBuendig ? VerticalAlignment.Top : VerticalAlignment.Center;
         FitChildInRect(_titel, titel);

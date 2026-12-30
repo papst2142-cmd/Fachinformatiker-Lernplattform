@@ -44,6 +44,7 @@ internal sealed partial class KarteikartenSeite : ScrollContainer, ISeiteGeladen
         _liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
         _liste.AddChild(AppStil.Text(FarbenTexte.Laden, AppStil.Normal, false, F("text_dim")));
         Geladen = LadenAsync();
         _beimBeenden = () => _k?.Beenden();

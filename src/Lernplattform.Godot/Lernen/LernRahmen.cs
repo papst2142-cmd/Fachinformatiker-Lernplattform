@@ -83,6 +83,24 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>A 1.68.3 (EE-W50 Punkt 3): stehen die Brotkrumen in der Zeile unter Logo und Symbolen (sonst daneben)?</summary>
     public bool KrumenUnten => _krumenRand.GetParent() == _kopfUnten;
 
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 3, Waechter): Abstand des letzten sichtbaren Kopf-Symbols (X, sonst Lupe) zum rechten Rand der Kopfleiste
+    /// in Bildpunkten der Oberflaeche. Wie in der App stehen die Symbole rechts: Abstand = der feste Rand 6 (bis A 1.68.2 bei Brotkrumen
+    /// unter der Zeile mehrere hundert, die Symbole standen links neben dem Logo).
+    /// </summary>
+    public float SymboleAbstandRechts
+    {
+        get
+        {
+            var letztes = BeendenOben is { Visible: true } x ? (Control)x : LupeKnopf;
+            if (letztes is null)
+            {
+                return -1;
+            }
+            return _kopfZeile.GetGlobalRect().End.X - letztes.GetGlobalRect().End.X;
+        }
+    }
+
     /// <summary>A 1.68.3: Fachrichtung, deren Teile die Seitenleiste zeigt (die Sicht beim Bau des Rahmens).</summary>
     public string LeisteSicht { get; private set; } = "";
 
@@ -113,6 +131,68 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             UntenStil(kennung, teile, kennung == unten);
         }
+        // A 1.68.3 (EE-W50a Fund 5): wie Navigationsleisten.Hervorheben der App (Sidebar.set_active, B-D-09) den aktiven Eintrag ganz
+        // ins Bild rollen, erst den Hauptpunkt, dann den Unterpunkt (bis A 1.68.2 stand die Leiste immer oben: am Tablet war der
+        // aktive Eintrag von Karteikarten, Rechner, Fortschritt, Mehr usw. nicht zu sehen)
+        _aktivEintraege = [.. new[] { haupt, seite }.Distinct().Where(k => k.Length > 0 && _seitenTeile.ContainsKey(k)).Select(k => (Control)_seitenTeile[k].Knopf)];
+        if (_leisteRolle is not null && !LeisteRollenAusFuerGegenprobe)
+        {
+            Callable.From(AktivInsBild).CallDeferred();
+        }
+    }
+
+    private List<Control> _aktivEintraege = [];
+    private ScrollContainer? _leisteRolle;
+
+    /// <summary>Nur Gegenprobe (Schalter --leiste-oben): die Seitenleiste rollt nicht mit wie bis A 1.68.2.</summary>
+    public static bool LeisteRollenAusFuerGegenprobe { get; set; }
+
+    /// <summary>Rollt die Seitenleiste, bis die aktiven Eintraege ganz zu sehen sind (Knopf.BringIntoView der App).</summary>
+    private async void AktivInsBild()
+    {
+        if (_leisteRolle is not { } rolle || !IsInsideTree())
+        {
+            return;
+        }
+        // erst nach dem Anordnen (Groessen stehen nach dem naechsten Bild fest)
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        foreach (var k in _aktivEintraege)
+        {
+            if (IsInstanceValid(k) && k.IsInsideTree() && rolle.IsAncestorOf(k))
+            {
+                rolle.EnsureControlVisible(k);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 5, Waechter): Zeile fuer die Probe - aktiver Eintrag der Seitenleiste, ganz im sichtbaren Teil des
+    /// Bildlaufs (ja/nein; nur Eintraege im Bildlauf, Hilfe/Optionen/Beenden stehen fest unten), dazu die Eintraege der Leiste, die
+    /// gegenueber der Liste des Core fehlen (dieselbe Liste baut die App, Navigationsleisten.ZeilenBauen).
+    /// </summary>
+    public string LeisteZeile()
+    {
+        var aktiv = _aktivEintraege.Where(k => _leisteRolle?.IsAncestorOf(k) == true).ToList();
+        string sichtbar;
+        if (!_seitenleiste.IsVisibleInTree() || _leisteRolle is null)
+        {
+            sichtbar = "-";
+        }
+        else if (aktiv.Count == 0)
+        {
+            sichtbar = "fest";
+        }
+        else
+        {
+            var feld = _leisteRolle.GetGlobalRect();
+            sichtbar = aktiv.All(k => feld.Grow(0.5f).Encloses(k.GetGlobalRect())) ? "ja" : "nein";
+        }
+        var soll = Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach(LeisteSicht)).Where(z => z.Art != LeistenArt.Gruppe)
+            .Concat(Pruefungsteile.SeitenleisteUnten).Select(z => z.Id!).Append(Pruefungsteile.Beenden);
+        var fehlt = soll.Where(k => !_seitenTeile.ContainsKey(k) && k != Pruefungsteile.Beenden).ToList();
+        return "aktiv=" + string.Join(",", _aktivEintraege.Select(k => _seitenTeile.First(e => e.Value.Knopf == k).Key)) + " sichtbar=" + sichtbar
+            + " eintraege=" + _seitenTeile.Count + " fehlt=" + (fehlt.Count == 0 ? "-" : string.Join(",", fehlt));
     }
 
     /// <summary>SeitenZiel bzw. UntenZiel der App (Navigationsleisten): die Kennung selbst, sonst die Herkunft, sonst ihr Eltern-Eintrag.</summary>
@@ -154,6 +234,7 @@ internal sealed partial class LernRahmen : HBoxContainer
     private HBoxContainer _kopfZeile = null!;
     private VBoxContainer _kopfUnten = null!;
     private MarginContainer? _zusatzHuelle;
+    private Control _kopfFueller = null!;
     private bool? _breit;
 
     /// <summary>Schmaler Aufbau wie die App (MainView.AufbauWaehlen): unter 720 x Schriftfaktor keine Seitenleiste, dafuer die untere
@@ -199,6 +280,7 @@ internal sealed partial class LernRahmen : HBoxContainer
     {
         var unten = !Breit && (AppStil.Faktor >= 1.6 || KrumenZuLang(breite));
         ZusatzAnordnen(breite, unten);
+        _kopfFueller.Visible = unten && !KopfFuellerAusFuerGegenprobe;
         if (unten == (_krumenRand.GetParent() == _kopfUnten))
         {
             _kopfUnten.Visible = _kopfUnten.GetChildCount() > 0;
@@ -319,6 +401,9 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>Wie MainView._beendenAmGeraet der App: das X gibt es nur am Android-Geraet (Proben schalten es fuer den Test ein).</summary>
     public static bool BeendenAmGeraet { get; set; } = OperatingSystem.IsAndroid();
 
+    /// <summary>Nur Gegenprobe (Schalter --kopf-fueller-aus): Kopfzeile ohne Fueller wie bis A 1.68.2.</summary>
+    public static bool KopfFuellerAusFuerGegenprobe { get; set; }
+
     private Color F(string n) => AppStil.F(_p, n);
 
     /// <summary>Anzeige wie die App ("A 1.67.2"): Stufe aus den Metadaten des Core, Version ohne Zusatz nach '+'.</summary>
@@ -341,6 +426,14 @@ internal sealed partial class LernRahmen : HBoxContainer
         aufbau.AddChild(LogoZeile());
         var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
         aufbau.AddChild(rollen);
+        _leisteRolle = rollen;
+        rollen.Resized += () =>
+        {
+            if (!LeisteRollenAusFuerGegenprobe)
+            {
+                Callable.From(AktivInsBild).CallDeferred();
+            }
+        };
         var oben = Rand(12, 0, 12 - 6, 8, out var obenStapel);   // Scrollleiste 6 steht in Godot neben dem Inhalt (App: darueber)
         oben.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rollen.AddChild(oben);
@@ -530,6 +623,11 @@ internal sealed partial class LernRahmen : HBoxContainer
         logo.AddChild(new LogoRing(_p, 30, 4, 10));
         _logo = logo;
         zeile.AddChild(logo);
+        // A 1.68.3 (EE-W50a Fund 3): Fueller hinter dem Logo, sichtbar nur wenn die Brotkrumen unter der Zeile stehen. Bis A 1.68.2
+        // fuellte nur der Rand der Brotkrumen (ExpandFill) die Zeile; ohne ihn rutschten Wegweiser, Lupe und X nach links neben das
+        // Logo (alt: die Symbole bleiben rechts, MainView.KopfAnordnen setzt sie in eine eigene rechte Spalte)
+        _kopfFueller = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        zeile.AddChild(_kopfFueller);
         _krumen = new KrumenFluss(7, 1);   // A 1.68.3: WrapPanel der App mit umbrechenden Teilen (KrumenFluss)
         _krumenRand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         _krumenRand.AddThemeConstantOverride("margin_left", 16);

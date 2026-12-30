@@ -54,6 +54,7 @@ internal sealed partial class SucheSeite : ScrollContainer
         liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
 
         _feld = Suchfeld(p);
         _feld.TextSubmitted += text =>

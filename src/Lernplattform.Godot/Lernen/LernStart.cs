@@ -40,6 +40,17 @@ public partial class LernStart : Control
     private static bool _prozessGestartet;
     private static bool _weiterZurStadt;
 
+    private Color? _alteLoeschfarbe;
+
+    public override void _ExitTree()
+    {
+        // die Stadt und die Arkade behalten ihre eigene Loeschfarbe
+        if (_alteLoeschfarbe is { } farbe)
+        {
+            RenderingServer.SetDefaultClearColor(farbe);
+        }
+    }
+
     public override async void _Ready()
     {
         // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
@@ -90,6 +101,16 @@ public partial class LernStart : Control
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");
         AppStil.KopfAltFuerGegenprobe = _args.Contains("--kopf-alt");
+        // A 1.68.3 (EE-W50a Fund 3): --x-oben zeigt das X wie am Handy auch am PC (lokale Probe der Kopfzeile), --kopf-fueller-aus ist
+        // die Gegenprobe zum Stand A 1.68.2 (ohne Fueller rutschen die Symbole nach links, Tor symbole_rechts muss rot werden)
+        if (_args.Contains("--x-oben"))
+        {
+            LernRahmen.BeendenAmGeraet = true;
+        }
+        LernRahmen.KopfFuellerAusFuerGegenprobe = _args.Contains("--kopf-fueller-aus");
+        Seiten.KartenKopf.UnterAltFuerGegenprobe = _args.Contains("--unter-alt");   // EE-W50a Fund 4a, Gegenprobe
+        AppStil.LeisteAltFuerGegenprobe = _args.Contains("--leiste-alt");   // EE-W50a Fund 4b, Gegenprobe
+        LernRahmen.LeisteRollenAusFuerGegenprobe = _args.Contains("--leiste-oben");   // EE-W50a Fund 5, Gegenprobe
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -104,6 +125,11 @@ public partial class LernStart : Control
         // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
         var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
         _palette = Farbwelt.Berechne(wahl.Darstellung, wahl.Grundfarbe, wahl.Hintergrund);
+        // A 1.68.3 (EE-W50a Fund 6): hinter der Lernplattform die Hintergrundfarbe der App (Fenster-Hintergrund bg wie in der App).
+        // Godot rundet Lagen bei der Geraeteskala nicht auf ganze Bildpunkte (S24: Kopfleiste 56 x 2,8125 = 157,5): an der halben Kante
+        // schien Godots graue Standard-Loeschfarbe (0,3) als heller Strich unter der Kopfleiste durch; die App rundet auf ganze Punkte
+        _alteLoeschfarbe = RenderingServer.GetDefaultClearColor();
+        RenderingServer.SetDefaultClearColor(AppStil.F(_palette, "bg"));
         // EE-W11 U1: Schriftstufe wie die Option "Schriftgroesse" der App (Schalter --schrift, sonst einstellungen.json, nur lesen),
         // vor dem Bau der Oberflaeche: alle Bausteine rechnen ihre Groessen ueber AppStil.G/M um
         var schrift = LernEinstellungen.Schriftwahl(_args, Core.Daten.Ablage.Datenordner());
@@ -176,6 +202,7 @@ public partial class LernStart : Control
                 if (Wert("--bild") is { } bild)
                 {
                     await SeitenProbe.BildAsync(this, rahmen, bild);
+                    SeitenProbe.KrumenZeile(rahmen, seitenId);
                     GodotEnde.Beenden(GetTree());
                 }
                 else

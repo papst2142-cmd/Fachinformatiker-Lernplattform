@@ -143,6 +143,29 @@ for g in s24 lenovo; do
         k=$(letzte "SEITENPROBE krumen $s "); echo "  $k"
         echo "$k" | grep -q "lage=neben" || fehler "$g Seite $s: Brotkrumen nicht neben dem Logo wie in der alten App (${k:-keine Zeile})"
       fi
+      # EE-W50a Fund 3: Wegweiser, Lupe und X stehen wie in der alten App rechts (Abstand zum rechten Rand = fester Rand 6)
+      # EE-W50a Fund 4a: die Unterschrift eines Kartenkopfs ist nie breiter als die 2/5-Spalte der alten App (sonst bricht sie anders
+      # um, bis A 1.68.2 "bewertete Aufgaben, Tagesziel als | Linie"); die Waisen der Zeile nur zur Auskunft
+      k=$(letzte "SEITENPROBE unter $s "); echo "  $k"
+      echo "$k" | grep -q " zu_breit=0 " || fehler "$g Seite $s: Unterschrift breiter als in der alten App (${k:-keine Zeile})"
+      # EE-W50a Fund 4b: Fortschritt am Tablet (quer) drei Kacheln in einer Reihe wie die alte App, am Handy untereinander
+      if [ "$s" = progress ]; then
+        k=$(letzte "SEITENPROBE raster progress "); echo "  $k"
+        soll=$([ "$g" = lenovo ] && echo 3 || echo 1)
+        echo "$k" | grep -q " spalten=$soll\b" || fehler "$g Fortschritt: Kacheln nicht $soll nebeneinander wie alt (${k:-keine Zeile})"
+      fi
+      # EE-W50a Fund 6: hinter der Oberflaeche die Farbe bg (bis A 1.68.2 Godots Grau: heller Strich unter der Kopfleiste am S24)
+      k=$(letzte "SEITENPROBE grund $s ")
+      echo "$k" | grep -q " gleich=ja" || fehler "$g Seite $s: Loeschfarbe nicht bg (${k:-keine Zeile})"
+      # EE-W50a Fund 5: am Tablet zeigt die Seitenleiste den aktiven Eintrag ganz (alt: BringIntoView), und alle Eintraege des Core
+      # (wie die alte App) sind da
+      if [ "$g" = lenovo ]; then
+        k=$(letzte "SEITENPROBE leiste $s "); echo "  $k"
+        echo "$k" | grep -qE " sichtbar=(ja|fest) " && echo "$k" | grep -q " fehlt=-" \
+          || fehler "$g Seite $s: Seitenleiste zeigt den aktiven Eintrag nicht oder Eintraege fehlen (${k:-keine Zeile})"
+      fi
+      k=$(letzte "SEITENPROBE krumen $s ")
+      echo "$k" | grep -q " symbole_rechts=6\b" || fehler "$g Seite $s: Kopf-Symbole nicht rechts wie in der alten App (${k:-keine Zeile})"
     else
       fehler "$g: Seite $s nicht bereit"; log | grep -E "SEITENPROBE|FEHLER|Exception" | tail -n 5
     fi
@@ -202,6 +225,38 @@ for g in s24 lenovo; do
     z=$(letzte 'AUSSPARUNG anlass=start ')
     echo "Gegenprobe aussparung: ${z:0:600}"
     if echo "$z" | grep -qE " schnitt=[1-9]"; then echo "GEGENPROBE aussparung: Teile unter der Aussparung erkannt (rot wie verlangt)"; else fehler "Gegenprobe aussparung nicht erkannt"; fi
+    stoppe_strom
+    # EE-W50a Fund 3: Brotkrumen unter der Zeile (Schrift extra gross) - die Symbole bleiben rechts; Gegenprobe ohne Fueller (Stand
+    # A 1.68.2) muss rot sein
+    for gp in "" ",--kopf-fueller-aus"; do
+      neu_start "--lernstart,--seite,wiso,--ueberspringen,--schrift,extra_gross$gp"
+      warten "SEITENPROBE bereit wiso" 120 || true
+      k=$(letzte "SEITENPROBE krumen wiso "); echo "Probe Kopf gross${gp}: $k"
+      if [ -z "$gp" ]; then
+        echo "$k" | grep -q "lage=unten symbole_rechts=6\b" || fehler "$g Kopf gross: Symbole nicht rechts (${k:-keine Zeile})"
+      elif echo "$k" | grep -qE "symbole_rechts=([0-57-9]|[0-9]{2,})"; then echo "GEGENPROBE kopf: Symbole links erkannt (rot wie verlangt)"
+      else fehler "Gegenprobe kopf nicht erkannt (${k:-keine Zeile})"; fi
+      stoppe_strom
+    done
+    # EE-W50a Fund 4b: Gegenprobe Rand fest neben der Scrollleiste (Stand A 1.68.2) laeuft am Tablet (unten, Geraet lenovo)
+    # EE-W50a Fund 4a: Gegenprobe Unterschrift mit dem ganzen Rest (Stand A 1.68.2) muss auf dem Fortschritt rot sein
+    neu_start "--lernstart,--seite,progress,--ueberspringen,--unter-alt"
+    warten "SEITENPROBE bereit progress" 120 || true
+    k=$(letzte "SEITENPROBE unter progress "); echo "Gegenprobe unter: $k"
+    if echo "$k" | grep -qE " zu_breit=[1-9]"; then echo "GEGENPROBE unter: zu breite Unterschrift erkannt (rot wie verlangt)"; else fehler "Gegenprobe unter nicht erkannt (${k:-keine Zeile})"; fi
+    stoppe_strom
+  fi
+  if [ "$g" = lenovo ]; then
+    neu_start "--lernstart,--seite,progress,--ueberspringen,--leiste-alt"
+    warten "SEITENPROBE bereit progress" 120 || true
+    k=$(letzte "SEITENPROBE raster progress "); echo "Gegenprobe leiste: $k"
+    if echo "$k" | grep -q " spalten=2\b"; then echo "GEGENPROBE leiste: zwei Kacheln je Reihe erkannt (rot wie verlangt)"; else fehler "Gegenprobe leiste nicht erkannt (${k:-keine Zeile})"; fi
+    stoppe_strom
+    # EE-W50a Fund 5: Gegenprobe Seitenleiste ohne Mitrollen (Stand A 1.68.2) muss bei Mehr rot sein
+    neu_start "--lernstart,--seite,mehr,--ueberspringen,--leiste-oben"
+    warten "SEITENPROBE bereit mehr" 120 || true
+    k=$(letzte "SEITENPROBE leiste mehr "); echo "Gegenprobe leiste oben: $k"
+    if echo "$k" | grep -q " sichtbar=nein "; then echo "GEGENPROBE leiste oben: aktiver Eintrag unsichtbar erkannt (rot wie verlangt)"; else fehler "Gegenprobe leiste oben nicht erkannt (${k:-keine Zeile})"; fi
     stoppe_strom
   fi
   adb shell am force-stop "$pkg" > /dev/null 2>&1

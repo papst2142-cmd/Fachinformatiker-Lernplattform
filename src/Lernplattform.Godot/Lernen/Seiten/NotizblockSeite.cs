@@ -57,6 +57,7 @@ internal sealed partial class NotizblockSeite : ScrollContainer, ISeiteGeladen
         _seite.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_seite);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
         _seite.AddChild(AppStil.Text(FarbenTexte.Laden, AppStil.Normal, false, F("text_dim")));
         _sucheSpaeter.Timeout += SucheAnwenden;
         AddChild(_sucheSpaeter);

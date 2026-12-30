@@ -136,4 +136,34 @@ public class GodotWirtGleichTests
         Assert.True(VerschobenOhneNummer("/// und Optionen folgen mit ihren Seiten (bis dahin Zeile \"SEITEN fehlt\")."));
         Assert.False(VerschobenOhneNummer("// folgt mit Sammelliste 654"));
     }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 4b): die App legt die Scrollleiste einer Seite ueber den rechten Rand, Godot daneben. Jede Lernseite, die
+    /// selbst ein ScrollContainer mit einem Rand ("rand") ist, gleicht das aus (AppStil.RandNebenLeiste bzw. das aeltere RandRechts);
+    /// bis A 1.68.2 fehlte es auf neun Seiten (Karten 6 schmaler, Fortschritt am Tablet zwei statt drei Kacheln je Reihe).
+    /// </summary>
+    [Fact]
+    public void JedeRollendeSeite_GleichtDieScrollleisteAus()
+    {
+        var seiten = RollendeSeiten(d => Lesen(d));
+        Assert.True(seiten.Count >= 14, "zu wenige rollende Seiten gefunden: " + seiten.Count);
+        var fehlt = seiten.Where(s => !Ausgeglichen(s.Text)).Select(s => s.Datei).ToList();
+        Assert.True(fehlt.Count == 0, "Seiten ohne Ausgleich der Scrollleiste: " + string.Join(", ", fehlt));
+    }
+
+    [Fact]
+    public void Gegenprobe_FortschrittOhneAusgleich_WirdErkannt()
+    {
+        var seiten = RollendeSeiten(d => d.EndsWith("FortschrittSeite.cs", StringComparison.Ordinal)
+            ? Lesen(d).Replace("AppStil.RandNebenLeiste(this, rand);", "", StringComparison.Ordinal) : Lesen(d));
+        Assert.Equal(["FortschrittSeite.cs"], seiten.Where(s => !Ausgeglichen(s.Text)).Select(s => s.Datei));
+    }
+
+    private static List<(string Datei, string Text)> RollendeSeiten(Func<string, string> lesen) =>
+        [.. Directory.GetFiles(Path.Combine(Wurzel(), "src/Lernplattform.Godot/Lernen"), "*.cs", SearchOption.AllDirectories)
+            .Select(d => (Datei: Path.GetFileName(d), Text: lesen(Path.GetRelativePath(Wurzel(), d))))
+            .Where(s => Regex.IsMatch(s.Text, @"class \w+ : ScrollContainer") && s.Text.Contains("AddChild(rand);", StringComparison.Ordinal))];
+
+    private static bool Ausgeglichen(string text) =>
+        text.Contains("RandNebenLeiste(this, rand", StringComparison.Ordinal) || text.Contains("void RandRechts()", StringComparison.Ordinal);
 }

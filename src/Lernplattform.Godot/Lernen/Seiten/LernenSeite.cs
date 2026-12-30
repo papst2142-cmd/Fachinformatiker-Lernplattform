@@ -54,6 +54,7 @@ internal sealed partial class LernenSeite : ScrollContainer
         liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
 
         var laden = Programm.Zustand.Inhalte;
         var inhalte = laden.IsCompletedSuccessfully ? laden.Result : null;

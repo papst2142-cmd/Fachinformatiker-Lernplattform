@@ -18,6 +18,9 @@ internal sealed partial class SpaltenRaster(float mindestens, float abstand = 12
 
     private List<Control> Kinder => [.. GetChildren().OfType<Control>().Where(k => k.Visible)];
 
+    /// <summary>A 1.68.3 (EE-W50a Fund 4b, Waechter): Spalten bei der jetzigen Breite (Zeile "SEITENPROBE raster").</summary>
+    public int SpaltenJetzt => Spalten(Size.X, Kinder.Count);
+
     private int Spalten(float breite, int anzahl) =>
         Math.Clamp((int)((breite + abstand) / (mindestens * (float)AppStil.Faktor + abstand)), 1, Math.Max(1, anzahl));
 

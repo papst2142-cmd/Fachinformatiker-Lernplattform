@@ -44,6 +44,7 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
         _liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
         DefektKarte();
         FachrichtungsKarte();
         _liste.AddChild(AppStil.Text(FarbenTexte.Laden, 14, false, AppStil.F(p, "text_dim")));
