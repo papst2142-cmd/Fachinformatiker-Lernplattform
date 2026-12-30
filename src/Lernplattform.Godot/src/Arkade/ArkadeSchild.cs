@@ -433,8 +433,8 @@ public sealed partial class ArkadeSchild : Node3D
             {
                 (zahlen[4 * i], zahlen[(4 * i) + 1], zahlen[(4 * i) + 2], zahlen[(4 * i) + 3]) = (werte[i].R, werte[i].G, werte[i].B, werte[i].A);
             }
-            using var daten = Image.CreateFromData(Breit, zeilen, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<float>(zahlen));
-            return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(daten));
+            var daten = Image.CreateFromData(Breit, zeilen, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<float>(zahlen));
+            return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)));
         }
     }
 }

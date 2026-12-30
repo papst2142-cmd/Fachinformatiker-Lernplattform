@@ -14,7 +14,7 @@ public sealed class ArkadeSchildTests
     /// Alles, womit man in Godot ein Bild malt, zurueckliest und wieder als Textur anlegt. Erlaubt ist nur die Zahlentabelle der Tafel (ARK-141): sie entsteht aus
     /// Zahlen in C#, nichts wird gemalt oder zurueckgelesen.
     /// </summary>
-    private static List<string> Zwischenbild(string text) => [.. Regex.Matches(text.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(daten))", "", StringComparison.Ordinal),
+    private static List<string> Zwischenbild(string text) => [.. Regex.Matches(text.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)))", "", StringComparison.Ordinal),
         @"\b(SubViewport|CreateFromImage|GetImage|GenerateMipmaps|Msaa2D|FramePostDraw)\b").Select(m => m.Value)];
 
     /// <summary>
