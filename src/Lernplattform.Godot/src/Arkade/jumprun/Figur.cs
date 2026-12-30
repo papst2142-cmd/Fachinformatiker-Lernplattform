@@ -66,6 +66,9 @@ internal sealed partial class Figur : Node3D
     /// <summary>Gegenprobe <c>--haende-alt</c>: die Haende liegen wie bis JR-43 (Pistolenhaltung an jeder Waffe).</summary>
     public bool HaendeAlt { get; set; }
 
+    /// <summary>Gegenprobe <c>--ellenbogen-alt</c>: die Ellenbogen haengen beim Zielen nach unten wie zuvor an der Unterseite der Waffe.</summary>
+    public bool EllenbogenAlt { get; set; }
+
     private const float Rueckstoss = 0.06f;
 
     /// <summary>Frau oder Mann: die Wurzel der Figur heisst wie die Herstellerfigur (<c>Superhero_Female_FullBody</c> bzw. <c>Superhero_Male_FullBody</c>).</summary>
@@ -411,7 +414,7 @@ internal sealed partial class Figur : Node3D
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var (vorn, hoch) = Zielt!.Drehpunkt(_hoehe);
         _griff.Transform = new(dreh, (ebene * new Vector3(-Mathf.Lerp(Anzug ? WaffenTiefeAnzug : WaffenTiefe, UntenAussen, Math.Min(1, 2 * Unten)), hoch, vorn)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck)));
-        Ellenbogen(vorn, hoch, dreh);
+        Ellenbogen(vorn, hoch, dreh, w.Stuetze is not null);
         if (_zielt < 0.99f)
         {
             // wer nicht zielt (rutschen, stampfen), traegt die Waffe in der Hand, sonst schwebte sie ueber der liegenden Figur
@@ -464,17 +467,25 @@ internal sealed partial class Figur : Node3D
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);
 
     /// <summary>Die Ellenbogen zeigen nach unten und etwas nach außen, steil nach oben oder unten mit der Waffe nach vorn oder hinten statt durch den Koerper.</summary>
-    private void Ellenbogen(float vorn, float hoch, Basis dreh)
+    private void Ellenbogen(float vorn, float hoch, Basis dreh, bool amSchaft)
     {
         var mitte = new Vector3(0, hoch, vorn);
         for (var i = 0; i < 2; i++)
         {
             _ellenbogen[i].Position = mitte + (Vector3.Down * 0.6f) + (dreh * new Vector3(i == 0 ? -0.5f : 0.35f, -0.5f, 0.1f));
         }
+        if (EllenbogenAlt)
+        {
+            return;
+        }
         // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor. Der rechte geht
         // auf Schulterhoehe nach außen, der Unterarm kommt von oben an den Griff: von hinten unten knickte das Handgelenk bis zu 118 Grad, und der Griff stach durch den Ärmel
-        _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + new Vector3(-0.8f, -0.2f, 0), Unten);
-        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + new Vector3(-0.35f, -0.7f, 1), Math.Min(1, 2 * Unten));
+        // (an der Pistole etwas ueber die Schulter, sonst laege das Griffende in der Manschette)
+        var rechts = amSchaft ? new Vector3(-1, 0, -0.1f) : new Vector3(-0.8f, 0.5f, 0.4f);
+        _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + rechts, Unten);
+        // an der Pistole liegt die linke Hand um die rechte: der Unterarm kommt flacher von vorn, von unten steckte er bis 19 mm im Griff
+        var links = amSchaft ? new Vector3(-0.25f, -0.7f, 1) : new Vector3(-0.35f, 0, 1);
+        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + links, Math.Min(1, 2 * Unten));
     }
 
     /// <summary>
