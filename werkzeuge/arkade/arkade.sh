@@ -27,6 +27,9 @@ vorbereiten() {
   mkdir -p "$p/src/Logik" "$p/arkade"
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
   cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
+  # A 1.68.4 (EE-W56e): der Arkade-Bericht gehoert nur der App (braucht Lernplattform.Core fuer Datenschutz und Geraet), nie dem Spiel-Wirt;
+  # ohne diese Zeile bricht der Bau jedes Arkade-Pakets ab (Lauf 52843719224: CS0234 'Core' in ArkadeBericht.cs)
+  rm -f "$p/src/Logik/ArkadeBericht.cs"
   # Weisung EE-W16: Programmende nur ueber GodotEnde (wie in der App), dazu seine drei Hilfsklassen; NetzFelder (EE-W35 Punkt 4) fuer Figuren und Arkade-Netze
   mkdir -p "$p/src/GodotEngine/Logik"
   cp "$WURZEL/src/Lernplattform.GodotEngine/"{GodotEnde,NetzFelder}.cs "$p/src/GodotEngine/"
