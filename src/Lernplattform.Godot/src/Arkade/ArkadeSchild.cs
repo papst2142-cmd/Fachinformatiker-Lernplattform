@@ -110,7 +110,8 @@ public sealed partial class ArkadeSchild : Node3D
     }
 
     /// <summary>
-    /// Die Tafel in der Welt: ein fertiges Bild, wie frueher. UV = Ort im Bild, UV2.x = 1: einfarbige Flaeche dahinter.
+    /// Die Tafel mit Flaechen dahinter: ein fertiges Bild, wie frueher. UV = Ort im Bild, COLOR.a = 0: einfarbige Flaeche dahinter. Ohne solche Flaechen reicht Godots
+    /// eigener Stoff (<see cref="Tafel.Fertig"/>).
     /// </summary>
     private const string Stoff = """
         shader_type spatial;
@@ -123,7 +124,7 @@ public sealed partial class ArkadeSchild : Node3D
         }
 
         void fragment() {
-            ALBEDO = mix(texture(bild, UV).rgb, COLOR.rgb, UV2.x);
+            ALBEDO = mix(COLOR.rgb, texture(bild, UV).rgb, COLOR.a);
         }
         """;
 
@@ -403,10 +404,24 @@ public sealed partial class ArkadeSchild : Node3D
             {
                 Viereck(st, ref nr, wo, farbe, true);
             }
+            st.SetMaterial(ArkadeFesthalten.Halten<Material>(_dahinter.Count == 0 ? Allein(nebel) : MitGestell(nebel)));
+            return ArkadeFesthalten.Halten(st.Commit());
+        }
+
+        /// <summary>Genau der Stoff, den die Tafel hatte, als sie noch gemalt wurde: Godots eigener, also dieselbe Zeichenzeit (Weisung ARK-144).</summary>
+        private StandardMaterial3D Allein(bool nebel) => new()
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            AlbedoTexture = Bild(),
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
+            DisableFog = !nebel,
+        };
+
+        private ShaderMaterial MitGestell(bool nebel)
+        {
             var stoff = new ShaderMaterial { Shader = Programm(Stoff.Replace(" NEBEL", nebel ? "" : ", fog_disabled", StringComparison.Ordinal)) };
             stoff.SetShaderParameter("bild", Bild());
-            st.SetMaterial(ArkadeFesthalten.Halten(stoff));
-            return ArkadeFesthalten.Halten(st.Commit());
+            return stoff;
         }
 
         /// <summary>
@@ -464,9 +479,8 @@ public sealed partial class ArkadeSchild : Node3D
             foreach (var e in new Vector2[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1) })
             {
                 var p = wo.Position + (e * wo.Size);
-                st.SetColor(farbe);
+                st.SetColor(new(farbe, dahinter ? 0 : 1));
                 st.SetUV(e);
-                st.SetUV2(new(dahinter ? 1 : 0, 0));
                 st.AddVertex(new((p.X - (size.X / 2)) / JeMeter, ((size.Y / 2) - p.Y) / JeMeter, nr / 4 * -0.01f));
             }
             foreach (var k in new[] { 0, 1, 2, 0, 2, 3 })

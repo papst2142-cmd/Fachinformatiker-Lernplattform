@@ -66,7 +66,7 @@ public sealed class ArkadeSchildTests
 
     [Theory]
     [InlineData("render_mode unshaded,", "render_mode unshaded, depth_draw_never,")]
-    [InlineData("COLOR.rgb, UV2.x);\n", "COLOR.rgb, UV2.x);\n            ALPHA = texture(bild, UV).a;\n")]
+    [InlineData(".rgb, COLOR.a);\n", ".rgb, COLOR.a);\n            ALPHA = texture(bild, UV).a;\n")]
     public void Gegenprobe_Durchsichtig(string alt, string neu)
     {
         var text = Lesen("ArkadeSchild.cs").Replace(alt, neu, StringComparison.Ordinal);
@@ -86,9 +86,11 @@ public sealed class ArkadeSchildTests
         beschriften = beschriften[..beschriften.IndexOf("\n    }\n", StringComparison.Ordinal)];
         var bild = text.IndexOf("private DrawableTexture2D Bild()", StringComparison.Ordinal);
         return bild > 0 && Regex.Count(welt, @"\btexture\(") == 1 && !welt.Contains("texelFetch", StringComparison.Ordinal) && !Regex.IsMatch(welt, @"\b(for|while)\b")
-            && Regex.Count(text, @"\bBild\(\)") == 2 && Regex.Count(text, @"\bBlitRect\(") == 1 && text.IndexOf("BlitRect(", StringComparison.Ordinal) > bild
+            && Regex.Count(text, @"\bBild\(\)") == 3 && Regex.Count(text, @"\bBlitRect\(") == 1 && text.IndexOf("BlitRect(", StringComparison.Ordinal) > bild
             && Regex.Count(text, @"(?<!Arr)\bBauen\(_zeilen") == 1 && beschriften.Contains("if (_bild.Mesh is not ArrayMesh || !jetzt.SequenceEqual(Gezeigt))\n        {", StringComparison.Ordinal)
             && beschriften.IndexOf("Bauen(_zeilen", StringComparison.Ordinal) > beschriften.IndexOf("SequenceEqual", StringComparison.Ordinal)
+            // ohne Flaechen dahinter Godots eigener Stoff, derselbe wie vor dem Umbau: gleiche Zeichenzeit
+            && text.Contains("_dahinter.Count == 0 ? Allein(nebel) : MitGestell(nebel)", StringComparison.Ordinal) && text.Contains("StandardMaterial3D Allein(bool nebel) => new()", StringComparison.Ordinal)
             && !Regex.IsMatch(text, @"override void _(Process|PhysicsProcess|Draw)\(");
     }
 
@@ -97,6 +99,7 @@ public sealed class ArkadeSchildTests
 
     [Theory]
     [InlineData("if (_bild.Mesh is not ArrayMesh || !jetzt.SequenceEqual(Gezeigt))", "if (true)")]
+    [InlineData("_dahinter.Count == 0 ? Allein(nebel) : MitGestell(nebel)", "MitGestell(nebel)")]
     [InlineData("ALBEDO = mix(", "for (int i = 0; i < 3; i++) { }\n            ALBEDO = mix(")]
     [InlineData("    public override void _ExitTree()", "    public override void _Process(double delta) => Beschriften();\n\n    public override void _ExitTree()")]
     public void Gegenprobe_RechnetImmer(string alt, string neu)
