@@ -43,7 +43,7 @@ public sealed partial class Neustart
     private bool _frau;
 
 
-    /// <summary><c>--schwenk</c>: stehend zielen von -45 bis 90 Grad und zurueck (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
+    /// <summary><c>--schwenk</c>: stehend zielen von -90 bis 90 Grad und zurueck (mit der Maus geht beides; bis JR-43b erst ab -45) (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
 
     /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei hin und her laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
@@ -51,6 +51,9 @@ public sealed partial class Neustart
 
     /// <summary><c>--schwenk-springen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei immer wieder springen (ARK-131: auch im Sprung messen).</summary>
     private bool _schwenkSpringen;
+
+    /// <summary><c>--schwenk-aktion</c> (mit <c>--schwenk</c>): dabei immer wieder die Aktionstaste, also rutschen (mit <c>--schwenk-laufen</c>) oder stampfen (mit <c>--schwenk-springen</c>).</summary>
+    private bool _schwenkAktion;
 
     /// <summary><c>--schwenk-links</c> (mit <c>--schwenk</c>): derselbe Schwenk nach links gespiegelt (ARK-131: alle Funde aus JR-42 lagen im Blick nach links).</summary>
     private bool _schwenkLinks, _schwenkVersatz;
@@ -95,6 +98,7 @@ public sealed partial class Neustart
         _schwenk = a.Contains("--schwenk");
         _schwenkLaufen = a.Contains("--schwenk-laufen");
         _schwenkSpringen = a.Contains("--schwenk-springen");
+        _schwenkAktion = a.Contains("--schwenk-aktion");
         _schwenkLinks = a.Contains("--schwenk-links");
         _schwenkVersatz = a.Contains("--schwenk-versatz");
         _armprobe = a.Contains("--armprobe");
@@ -408,14 +412,14 @@ public sealed partial class Neustart
         }
         if (_schwenk)
         {
-            // Probe zur Waffenlage mit Anzug: langsam von schraeg unten bis senkrecht nach oben schwenken und dabei schießen
-            var w = -45 + (67.5f * (1 - MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4)));
+            // Probe zur Waffenlage mit Anzug: langsam von senkrecht nach unten bis senkrecht nach oben schwenken und dabei schießen
+            var w = -90 * MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4);
             // im Laufen alle 1,2 s die Richtung wechseln (bleibt im Bild), nach links gespiegelt zielen
             // --schwenk-versatz: die Richtungswechsel um 1,2 s verschoben, damit die steilsten Bilder einmal im Blick nach rechts liegen
             var links = _schwenkLinks || (_schwenkLaufen && (int)((_lauf.Schritte * Lauf.Dt / 1.2f) + (_schwenkVersatz ? 1 : 0)) % 2 == 1);
             w = links ? 180 - w : w;
             var springen = _schwenkSpringen && (int)(_lauf.Schritte * Lauf.Dt / 0.5f) % 2 == 0;
-            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
+            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Aktion = _schwenkAktion && _lauf.Schritte * Lauf.Dt % (_schwenkLaufen ? 1.2f : 1) is > 0.35f and < 0.45f, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
@@ -619,8 +623,8 @@ public sealed partial class Neustart
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
-    private readonly List<Handmessung.Griff> _handGriffe = [];
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
+    private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
 
     private void ArmMessen(Lauf l)
     {
@@ -644,11 +648,13 @@ public sealed partial class Neustart
         _helmTief.Add(helm);
         _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
         _waffenAbstaende.Add(_figur.WaffeZumKopf);
+        _waffeImKopf.Add(_figur.WaffeImKopf);
         _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
         _schulterFehler.Add(_figur.SchulterNebenRegel);
-        if (_figur.LetzterGriff is { } griff && !_handGriffe.Contains(griff))
+        var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
+        if (_figur.LetzterGriff is { } griff && !griffe.Contains(griff))
         {
-            _handGriffe.Add(griff);
+            griffe.Add(griff);
         }
         _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
@@ -657,9 +663,10 @@ public sealed partial class Neustart
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
             var a = _armAbstaende;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffenAbstaende.Count(x => x <= 0)}; Kolben zur Schulter Mittel {_kolbenAbstaende.Average() * 1000:0.0} mm, hoechstens {_kolbenAbstaende.Max() * 1000:0.0} mm; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffeImKopf.Count(x => x > 0)} bis {_waffeImKopf.Max() * 1000:0.0} mm; Kolben zur Schulter Mittel {_kolbenAbstaende.Average() * 1000:0.0} mm, hoechstens {_kolbenAbstaende.Max() * 1000:0.0} mm; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHULTER {(_schulterFehler.Max() < 0.005f ? "gut" : "FEHLER")}: Rueckengelenke hoechstens {_schulterFehler.Max() * 1000:0.0} mm neben der Regel"));
             GD.Print(Handmessung.Bericht(l.WaffeNr, _handGriffe));
+            GD.Print(Handmessung.BerichtFrei(l.WaffeNr, _handGriffeFrei));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }

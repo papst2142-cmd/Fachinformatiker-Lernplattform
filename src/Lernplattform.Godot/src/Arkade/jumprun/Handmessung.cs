@@ -28,26 +28,62 @@ public sealed class Handmessung
 
     private readonly Dictionary<int, Vector3[]> _dreiecke = [];
 
-    public Griff Messen(int waffe, Node3D griff, Node3D modell, (string Knochen, Vector3 Ort)[] haut)
+    private Vector3[] Dreiecke(int waffe, Node3D griff, Node3D modell)
     {
         if (!_dreiecke.TryGetValue(waffe, out var d))
         {
             var zu = griff.GlobalTransform.AffineInverse();
             _dreiecke[waffe] = d = [.. modell.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().SelectMany(m => m.Mesh.GetFaces().Select(p => zu * m.GlobalTransform * p))];
         }
-        var (weg, tief) = (new float[haut.Length], new float[haut.Length]);
-        Parallel.For(0, haut.Length, i =>
+        return d;
+    }
+
+    /// <summary>Kleinster Abstand (Meter) von Ecken des Kopfes (oder Helms) zur Waffe und wie tief eine davon in ihr liegt.</summary>
+    public (float Nah, float Tief) Kopf(int waffe, Node3D griff, Node3D modell, Vector3[] ecken)
+    {
+        var (weg, tief) = Abstaende(Dreiecke(waffe, griff, modell), ecken);
+        return (weg.Min() / 1000, tief.Max() / 1000);
+    }
+
+    /// <summary>Je Punkt der Abstand (mm) zur Waffe und, falls er in ihr liegt, wie tief.</summary>
+    private static (float[] Weg, float[] Tief) Abstaende(Vector3[] d, Vector3[] punkte)
+    {
+        // an Naht und Kante liegen mehrere Ecken der Haut auf demselben Ort: jeder Ort nur einmal
+        var orte = punkte.Distinct().ToArray();
+        var (weg, tief) = (new float[orte.Length], new float[orte.Length]);
+        var kasten = d.Aggregate(new Aabb(d[0], Vector3.Zero), (k, o) => k.Expand(o)).Grow(0.001f);
+        // je 32 Dreiecke ein Kasten: liegt er weiter weg als der bisher naechste Punkt, kann keins davon naeher sein (gleiches Ergebnis, viel schneller)
+        const int Gruppe = 96;
+        var kaesten = d.Chunk(Gruppe).Select(g => g.Aggregate(new Aabb(g[0], Vector3.Zero), (k, o) => k.Expand(o))).ToArray();
+        Parallel.For(0, orte.Length, i =>
         {
             var (nah, rund) = (float.MaxValue, 0f);
-            var p = haut[i].Ort;
-            for (var t = 0; t < d.Length; t += 3)
+            var p = orte[i];
+            // ausserhalb des Kastens um die Waffe kann der Punkt nicht in ihr liegen
+            var drin = kasten.HasPoint(p);
+            for (var g = 0; g < kaesten.Length; g++)
             {
-                nah = Math.Min(nah, Abstand2(p, d[t], d[t + 1], d[t + 2]));
-                rund += Raumwinkel(d[t] - p, d[t + 1] - p, d[t + 2] - p);
+                var weit = p.DistanceSquaredTo(p.Clamp(kaesten[g].Position, kaesten[g].End)) >= nah;
+                if (weit && !drin)
+                {
+                    continue;
+                }
+                for (var t = g * Gruppe; t < Math.Min(d.Length, (g + 1) * Gruppe); t += 3)
+                {
+                    nah = weit ? nah : Math.Min(nah, Abstand2(p, d[t], d[t + 1], d[t + 2]));
+                    rund += drin ? Raumwinkel(d[t] - p, d[t + 1] - p, d[t + 2] - p) : 0;
+                }
             }
             weg[i] = MathF.Sqrt(nah) * 1000;
             tief[i] = MathF.Abs(rund) > Mathf.Tau ? weg[i] : 0;
         });
+        var platz = orte.Select((o, i) => (o, i)).ToDictionary(x => x.o, x => x.i);
+        return ([.. punkte.Select(p => weg[platz[p]])], [.. punkte.Select(p => tief[platz[p]])]);
+    }
+
+    public Griff Messen(int waffe, Node3D griff, Node3D modell, (string Knochen, Vector3 Ort)[] haut)
+    {
+        var (weg, tief) = Abstaende(Dreiecke(waffe, griff, modell), [.. haut.Select(h => h.Ort)]);
         Seite Hand(string s)
         {
             float Nah(Func<string, bool> welche, bool auchRechteHand)
@@ -84,6 +120,14 @@ public sealed class Handmessung
         }
         var abzug = haut.Where(h => h.Knochen.StartsWith("index", StringComparison.Ordinal) && h.Knochen.EndsWith("_r", StringComparison.Ordinal)).Min(h => h.Ort.DistanceTo(Abzuege[waffe])) * 1000;
         return new(Hand("_r"), Hand("_l"), abzug);
+    }
+
+    /// <summary>Beim Rutschen, Stampfen und Haften traegt nur die rechte Hand die Waffe: sie muss dabei genauso sitzen (Fund P12-1154c Frage 3).</summary>
+    public static string BerichtFrei(int waffe, IReadOnlyCollection<Griff> griffe)
+    {
+        var schlecht = griffe.Count(g => !Sitzt(g.Rechts));
+        return griffe.Count == 0 ? "HAND FREI: kam nicht vor" : string.Create(CultureInfo.InvariantCulture,
+            $"HAND FREI {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {griffe.Count} Bildern sitzt die rechte Hand nicht; hoechstens Flaeche {griffe.Max(g => g.Rechts.Flaeche):0.0} mm, eingedrueckt {griffe.Max(g => g.Rechts.Tief):0.0} mm, herum mindestens {griffe.Min(g => g.Rechts.Herum)} von 3");
     }
 
     public static string Bericht(int waffe, IReadOnlyCollection<Griff> griffe)
