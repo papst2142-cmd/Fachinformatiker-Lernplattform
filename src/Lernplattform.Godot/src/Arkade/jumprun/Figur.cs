@@ -394,7 +394,7 @@ internal sealed partial class Figur : Node3D
             var hinauf = MathF.Max(0, MathF.Sin(_hoehe));
             // steil nach unten haengen Waffe und linke Hand dicht vor der Huefte: schwingt die Bewegung sie im Sprung 4 cm vor, steckte die Hand bis 42 mm darin.
             // Dort bleibt die Huefte waagerecht, wo sie im Stand ist, und kippt nicht; auf und ab geht sie weiter mit (ARK-148)
-            var ruhig = _zielt * Math.Clamp((-Mathf.RadToDeg(_hoehe) - 60) / 20, 0, 1);
+            var ruhig = Math.Max(0, (_zielt - 0.7f) / 0.3f) * (1 - _geduckt) * Math.Clamp((-Mathf.RadToDeg(_hoehe) - 60) / 20, 0, 1);
             if (ruhig > 0)
             {
                 var vater = _skelettHier * _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_huefte));
