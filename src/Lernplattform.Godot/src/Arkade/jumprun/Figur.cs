@@ -458,7 +458,7 @@ internal sealed partial class Figur : Node3D
     private float Unten => _starr ? 0 : MathF.Pow(Math.Clamp(-_hoehe * 180 / MathF.PI / UntenGanz, 0, 1), 0.8f);
 
     /// <summary>Ganz zugewandt ist sie ab so viel Grad nach unten; dann ist der Oberkoerper so weit (Bogenmaß) gedreht und die Waffe so weit (Meter) neben der Koerpermitte.</summary>
-    private const float UntenGanz = 80, UntenGedreht = 1.1f, UntenAussen = 0.32f;
+    private const float UntenGanz = 80, UntenGedreht = 1.1f, UntenAussen = 0.33f;
 
     /// <summary>Zurueckgelehnt (Bogenmaß, vor = negativ) in der Spielebene, im Raum der Figur.</summary>
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);
@@ -619,11 +619,26 @@ internal sealed partial class Figur : Node3D
                 LetzteLage = (Hier("Head"), Hier("spine_03"), Hier("pelvis"));
                 // liegt die Hand dort, wo der Griff sie haben will? (Probe ARK-131: Abstand Hand zum Ziel am Griff, im Raum)
                 Vector3 Welt(string name) => (_skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_skelett.FindBone(name))).Origin;
+                Handgelenk = (Verdreht("hand_l"), Verdreht("hand_r"));
                 HandAmZiel = (Welt("hand_l").DistanceTo(_links.GlobalPosition), Welt("hand_r").DistanceTo(_rechts.GlobalPosition));
                 var zuFigur = GlobalTransform.AffineInverse();
                 ZielLinksHier = (zuFigur * _links.GlobalPosition, zuFigur * Welt("hand_l"), zuFigur * Welt("upperarm_l"), zuFigur * _rechts.GlobalPosition);
             };
         }
+    }
+
+    /// <summary>
+    /// Probe: so weit (Grad) ist die Hand um die Laengsachse des Unterarms gegen die Grundhaltung (Arm haengt schraeg, Handflaeche nach unten) verdreht und so
+    /// weit geknickt. Verdreht zaehlt von -270 bis 90; ein Mensch kommt links von etwa 20 (ganz einwaerts) bis -160 (ganz auswaerts), rechts gespiegelt.
+    /// </summary>
+    public ((float Dreh, float Knick) Links, (float Dreh, float Knick) Rechts) Handgelenk { get; private set; }
+
+    private (float Dreh, float Knick) Verdreht(string hand)
+    {
+        var k = _skelett!.FindBone(hand);
+        var q = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion().Inverse() * (_skelett.GetBoneGlobalPose(_skelett.GetBoneParent(k)).Basis.GetRotationQuaternion().Inverse() * _skelett.GetBoneGlobalPose(k).Basis.GetRotationQuaternion());
+        var dreh = Mathf.RadToDeg(2 * MathF.Atan2(q.Y, q.W)) * (hand.EndsWith("_l", StringComparison.Ordinal) ? 1 : -1);
+        return (Mathf.PosMod(dreh + 270, 360) - 270, Mathf.RadToDeg(2 * MathF.Acos(Math.Min(1, new Vector2(q.Y, q.W).Length()))));
     }
 
     private readonly List<(int Teil, int Ecke, string Knochen)> _handHaut = [];
