@@ -13,7 +13,8 @@
 #     (Handy hoch, Tablet quer), "AUSSPARUNG anlass=rueckweg schnitt=0", derselbe Prozess (keine neue pid),
 #   - jede Lernseite (--seite <id>): "AUSSPARUNG anlass=seite=<id> schnitt=0", Handy hoch; mit --ueberspringen (A 1.68.3) wie die
 #     Probe der alten App nach "Ueberspringen" der Frage "Deine Ausbildung" (Startseite mit der Karte "Fachrichtung wählen"),
-#   - Suche (A 1.68.3): Lupe antippen wie ein Mensch, Bildschirmtastatur offen (Godot-Zeile und Android mInputShown=true),
+#   - Suche (A 1.68.3): Lupe antippen wie ein Mensch, Bildschirmtastatur offen (Godot-Zeile und Android mInputShown=true), ohne
+#     Hardware-Tastatur wie am echten Geraet (Emulator-Tastatur abgenommen, Konfiguration "nokeys"; Gegenprobe mit Tastatur),
 #   - Gegenproben (Handy): --ausrichtung-gegenprobe (Lernplattform fest quer wie bis A 1.68.1) muss als quer erkannt werden,
 #     --aussparung-gegenprobe (Vollbild ohne sicheren Rand wie bis A 1.68.1) muss schnitt>0 melden.
 # Mit <alt.apk> (alte App A 1.67.x/1.68.0, Avalonia, Probe-Build) zusaetzlich die Bilder alt je Seite (Start mit --es alt_seite <id>,
@@ -57,6 +58,28 @@ adb shell settings put system user_rotation 0 > /dev/null 2>&1 || true
 # drehen: <0|1>; wm user-rotation lock (Android 11+) wirkt sofort auf die Anzeige, settings nur als Ersatz
 drehen() { adb shell wm user-rotation lock "$1" > /dev/null 2>&1 || adb shell settings put system user_rotation "$1" > /dev/null 2>&1; }
 adb logcat -G 16M > /dev/null 2>&1 || true
+# EE-W50a Fund 2 (Ursache belegt in Lauf 52644829830): das Emulator-Abbild hat eine eingebaute PC-Tastatur ("AT Translated Set 2
+# keyboard", Klassen KEYBOARD|ALPHAKEY). Android meldet darum eine Hardware-Tastatur (Konfiguration "qwerty" statt "nokeys"), und
+# Godot 4.8 oeffnet dann keine Bildschirmtastatur (GodotEditText.showKeyboard: "if (hasHardwareKeyboard()) return"). Ein Handy
+# oder Tablet ohne angesteckte Tastatur (S24, Lenovo TB311FU) meldet "nokeys". Die Probe nimmt die Emulator-Tastatur darum vom
+# Treiber ab (adb root, atkbd unbind) und prueft wie am echten Geraet; die Gegenprobe in F) haengt sie wieder an (Godot: keine
+# Bildschirmtastatur, wie verlangt rot).
+konfig_tastatur() { adb shell am get-config 2>/dev/null | tr -d '\r' | grep -m1 -oE -- "-keys(exposed|hidden|soft)-(nokeys|qwerty|12key)" || echo "-unbekannt"; }
+emu_tastatur() {   # emu_tastatur <an|aus>
+  local d
+  for d in $emu_serio; do
+    if [ "$1" = aus ]; then adb shell "echo -n $d > /sys/bus/serio/drivers/atkbd/unbind" > /dev/null 2>&1
+    else adb shell "echo -n $d > /sys/bus/serio/drivers/atkbd/bind" > /dev/null 2>&1; fi
+  done
+  sleep 3
+  echo "TASTATUR emulator $1: geraete_alphakey=$(adb shell dumpsys input | tr -d '\r' | grep -c 'ALPHAKEY' || true) konfig$(konfig_tastatur)"
+}
+echo "== Tastatur vorher: konfig$(konfig_tastatur)"
+adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
+emu_serio=$(adb shell ls /sys/bus/serio/drivers/atkbd/ 2>/dev/null | tr -d '\r' | tr ' ' '\n' | grep -E '^serio[0-9]+$' | tr '\n' ' ')
+echo "== Emulator-Tastatur am Treiber atkbd: ${emu_serio:-keine}"
+emu_tastatur aus
+konfig_tastatur | grep -q -- "-nokeys$" || fehler "Emulator meldet nach dem Abnehmen der Tastatur weiter eine Hardware-Tastatur (konfig$(konfig_tastatur))"
 
 strom="$aus/strom.txt"
 starte_strom() { adb logcat -c; adb logcat -v brief godot:I ALTSEITE:I '*:S' > "$strom" 2>/dev/null & strom_pid=$!; }
@@ -177,6 +200,27 @@ for g in s24 lenovo; do
   # Statusleiste; Lauf 52633285943 tippte mit lage 0 0 in die Statusleiste, darum ging die Suche nie auf); die alte App oeffnet dabei die Bildschirmtastatur, die neue muss es auch
   # (Tor: Zeile "SUCHE nach_lupe Tastatur: Hoehe >0" UND Android meldet die Tastatur offen, dumpsys input_method mInputShown=true)
   tastatur_offen() { adb shell dumpsys input_method | tr -d '\r' | grep -oE "mInputShown=[a-z]+" | head -n 1; }
+  # Gegenprobe Fund 2 (nur Handy): mit angehaengter Emulator-Tastatur meldet Godot hw_tastatur ja und zeigt keine Bildschirmtastatur
+  if [ "$g" = s24 ]; then
+    emu_tastatur an
+    neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"
+    if warten "LUPE knopf" 150; then
+      z=$(letzte "LUPE knopf")
+      set -- $(echo "$z" | sed -E 's/.*knopf ([0-9]+) ([0-9]+) ([0-9]+) ([0-9]+) fenster [0-9]+ [0-9]+ lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
+      adb shell input tap "$(( $1 + $3 / 2 + $5 ))" "$(( $2 + $4 / 2 + $6 ))"
+      if warten "SUCHE nach_lupe" 120; then
+        z=$(letzte "SUCHE nach_lupe"); echo "$g gegenprobe tastatur: ${z:0:300}; Android $(tastatur_offen)"
+        echo "$z" | grep -q "hw_tastatur ja" && echo "$z" | grep -q "Hoehe 0 px" && echo "$g gegenprobe tastatur: rot wie verlangt" \
+          || fehler "$g Gegenprobe Tastatur: mit Emulator-Tastatur nicht hw_tastatur ja / Hoehe 0 (${z:0:220})"
+      else
+        fehler "$g Gegenprobe Tastatur: keine Suche"
+      fi
+    else
+      fehler "$g Gegenprobe Tastatur: Lupe nicht genannt"
+    fi
+    stoppe_strom; adb shell am force-stop "$pkg" > /dev/null 2>&1
+    emu_tastatur aus
+  fi
   neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"
   if warten "LUPE knopf" 150; then
     z=$(letzte "LUPE knopf"); echo "$g $z"
@@ -188,7 +232,7 @@ for g in s24 lenovo; do
       z=$(letzte "SUCHE nach_lupe"); echo "$g $z"
       ime=$(tastatur_offen); echo "$g Android: $ime"
       foto "$aus/${g}_neu_suche_lupe.png" > /dev/null
-      echo "$z" | grep -qE "Hoehe [1-9]" && [ "$ime" = "mInputShown=true" ] \
+      echo "$z" | grep -qE "Hoehe [1-9]" && echo "$z" | grep -q "hw_tastatur nein" && [ "$ime" = "mInputShown=true" ] \
         || fehler "$g Suche: nach dem Antippen der Lupe keine Bildschirmtastatur (${z:0:220}; $ime)"
       echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
       # Ursachensuche Fund 2: welche Tastaturen meldet Android (Godot zeigt bei Hardware-Tastatur keine Bildschirmtastatur)
