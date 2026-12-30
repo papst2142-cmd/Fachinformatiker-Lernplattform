@@ -102,6 +102,8 @@ public sealed partial class Neustart
         _schwenkLinks = a.Contains("--schwenk-links");
         _schwenkVersatz = a.Contains("--schwenk-versatz");
         _armprobe = a.Contains("--armprobe");
+        // die Armprobe rechnet nur am Skelett, das Bild dazu braucht niemand (Filme laufen ohne sie)
+        RenderingServer.RenderLoopEnabled = !_armprobe;
         _haltungStarr = a.Contains("--haltung-starr");
         _haendeAlt = a.Contains("--haende-alt");
         _nahFolgen = a.Contains("--nah-folgen");
