@@ -39,9 +39,27 @@ public sealed class ArkadeLichtleiterStartbildTests
     {
         var text = Spiel();
         var vorbereiten = text[text.IndexOf("private async Task<bool> WeltVorbereiten()", StringComparison.Ordinal)..];
-        Assert.Contains("teile[k].Visible = true", vorbereiten, StringComparison.Ordinal);
+        Assert.Contains("teile[i].Visible = true", vorbereiten, StringComparison.Ordinal);
         Assert.Contains("FramePostDraw", vorbereiten, StringComparison.Ordinal);
+        Assert.True(EinProgrammJeBild(text));
     }
+
+    /// <summary>
+    /// Weisung ARK-141: der Treiber baut ein Programm beim ersten Zeichnen, solange wirkt kein X. Darum endet ein Bild vor dem naechsten neuen Programm, und mit
+    /// leerem Vorrat werden es nie mehr je Bild.
+    /// </summary>
+    internal static bool EinProgrammJeBild(string text)
+    {
+        var bild = text.IndexOf("if (neue > 0 && neue + programme.Count > schub)", StringComparison.Ordinal);
+        var zeigen = text.IndexOf("teile[i].Visible = true", StringComparison.Ordinal);
+        return bild >= 0 && bild < zeigen && text.Contains("(i, schub) = (0, 1)", StringComparison.Ordinal)
+            && text.Contains("schub = !kalt && dauer < SchnellesBild ? schub * 2 : 1;", StringComparison.Ordinal);
+    }
+
+    /// <summary>So war es bis 0349611: nach einem schnellen Bild zwei Teile auf einmal, beim ersten Start also drei Programme in einem Bild (8 s).</summary>
+    [Fact]
+    public void Gegenprobe_MehrereProgrammeJeBild() => Assert.False(EinProgrammJeBild(
+        "for (var (i, schub) = (0, 1); i < teile.Count;) { for (var k = i; k < ende; k++) { teile[k].Visible = true; } schub = dauer < SchnellesBild ? schub * 2 : 1; }"));
 
     [Fact]
     public void AndereMeere_NurBeiLeeremVorrat_UndJeArtEinmal()

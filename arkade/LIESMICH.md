@@ -28,6 +28,7 @@ muss leer sein; für weitere Spielordner deren Namen dazunehmen).
    Tasten umlegen (z. B. in der Pause): `ArkadeEingabe.Belegen(aufgabe, "P")` oder `"Maus links|rechts|Mitte"`; Controller-Knöpfe bleiben,
    beim Verlassen des Spiels kommt die alte Belegung zurück (ARK-122, Probe des Wirts `--belegenprobe`).
    Jede Änderung der Belegung meldet `ArkadeEingabe.Umbelegt`; `ArkadeSchild` beschriftet sich daraufhin sofort selbst neu (ARK-137, dieselbe Probe).
+   Eine Tafel kostet zwei Dreiecke, egal wie viel darauf steht (ARK-141); eigene Schilder mit `ArkadeSchild.Bauen`, nie je Zeichen ein Rechteck.
    Dateien des Spiels nur über `ArkadeFesthalten.Laden<T>(pfad)` laden (nie `GD.Load`), große wechselnde Bilder über `LadenAnstatt` (ARK-137).
 3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen mit dem rechten Stick über
    `ArkadeEingabe.ZielRichtung()` (rundum 360 Grad, Länge 1, `null` = losgelassen) oder `Ziel()` (mit Länge, für Zeiger und Kamera).

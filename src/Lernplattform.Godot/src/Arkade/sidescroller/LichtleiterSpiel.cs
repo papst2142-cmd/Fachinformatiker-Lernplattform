@@ -175,20 +175,23 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         GD.Print($"START spielbar nach {Time.GetTicksMsec()} ms");
     }
 
-    /// <summary>Ein Bild unter dieser Dauer (ms) zeigt: die Programme lagen schon im Vorrat, beim naechsten Mal doppelt so viele Teile aufdecken.</summary>
+    /// <summary>Ein Bild unter dieser Dauer (ms) zeigt: die Programme lagen schon im Vorrat, beim naechsten Mal doppelt so viele neue Programme.</summary>
     private const ulong SchnellesBild = 250;
 
     /// <summary>
-    /// Ein Bild ab dieser Dauer (ms) zeigt: der Treiber musste Programme bauen, sein Vorrat war leer. Gemessen auf Software-Grafik: mit leerem Vorrat
-    /// 4 bis 10 s je Stufe, mit vollem hoechstens 1,5 s; Windows ohne Grafikchip mit mitgebauten Programmen hoechstens 0,7 s.
+    /// Ab dieser Dauer je neuem Programm (ms) musste der Treiber es erst bauen, sein Vorrat war leer. Gemessen auf Software-Grafik: rund 4 s je Programm mit
+    /// leerem Vorrat, hoechstens 0,2 s mit vollem.
     /// </summary>
-    private const ulong LangesBild = 2000;
+    private const ulong LangesProgramm = 1000;
+
+    /// <summary>Programme (Shader), die Godot in diesem Spiel schon einmal gezeichnet hat.</summary>
+    private readonly HashSet<ulong> _gezeichnet = [];
 
     /// <summary>
     /// Weisung ARK-112: Beim allerersten Start muss der Grafiktreiber im ersten Bild mit der Welt die Programme aller Stoffe bauen. Vorher geschah das in
     /// EINEM Bild (Software-Grafik rund 26 s, das Fenster stand so lange hellblau und reagierte nicht). Jetzt: die Welt wird einmal aufgebaut, Godot bekommt
     /// alle Stoffe auf einmal zum Vorbereiten (Kamera sieht noch nichts), dann wird sie Teil fuer Teil hinter dem Startbild aufgedeckt. Jedes Bild baut nur
-    /// die Programme seiner Teile, das Fenster bleibt dazwischen bedienbar und der Balken waechst. Ab dem zweiten Start liegen die Programme im Vorrat des
+    /// EIN Programm, das Fenster bleibt dazwischen bedienbar und der Balken waechst. Ab dem zweiten Start liegen die Programme im Vorrat des
     /// Treibers, dann sind es wenige Bilder.
     /// </summary>
     private async Task<bool> WeltVorbereiten()
@@ -212,7 +215,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private const float Anteil = 0.3f;
 
     /// <summary>
-    /// Fand der erste Abschnitt den Vorrat des Treibers leer (allererster Start, ein Bild ab <see cref="LangesBild"/>), stuende beim ersten Wechsel in ein anderes Meer wieder ein langes
+    /// Fand der erste Abschnitt den Vorrat des Treibers leer (allererster Start, ein Programm ab <see cref="LangesProgramm"/>), stuende beim ersten Wechsel in ein anderes Meer wieder ein langes
     /// Bild an (gemessen auf Software-Grafik: Nordmeer 5,5 s in einem Bild). Darum hier, noch hinter dem Startbild, je Landschaft, Fernsicht und
     /// Tageszeit einen Abschnitt einmal aufbauen und zeichnen. Ab dem zweiten Start ist der Vorrat da, dann entfaellt dieser Schritt.
     /// </summary>
@@ -229,7 +232,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             var probe = new Meereswelt(vertreter[i], Kontext.Grafik, _schilder) { Finger = Kontext.Touch, Helligkeit = _helligkeit };
             AddChild(probe);
-            await Aufdecken(probe, new Regeln(vertreter[i], _werte, true), Anteil + ((1 - Anteil) * i / vertreter.Count), Anteil + ((1 - Anteil) * (i + 1) / vertreter.Count));
+            await Aufdecken(probe, new Regeln(vertreter[i], _werte, true), Anteil + ((1 - Anteil) * i / vertreter.Count), Anteil + ((1 - Anteil) * (i + 1) / vertreter.Count), true);
             if (probe.IsInsideTree())
             {
                 RemoveChild(probe);
@@ -246,10 +249,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     }
 
     /// <summary>
-    /// Baut eine Welt einmal auf und deckt sie Teil fuer Teil auf; Rueckgabe: ob ein Bild lang war (Programme fehlten im Vorrat des Treibers).
-    /// Ein schnelles Bild: beim naechsten doppelt so viele Teile auf einmal, ein langsames faengt wieder mit einem an.
+    /// Baut eine Welt einmal auf und deckt sie Teil fuer Teil auf; Rueckgabe: ob Programme im Vorrat des Treibers fehlten (<paramref name="kalt"/>: das ist schon bekannt).
+    /// Weisung ARK-141: der Treiber baut ein Programm erst, wenn es zum ersten Mal zeichnet (Software-Grafik rund 4 s), und solange wirkt kein X. Darum zeigt
+    /// jedes Bild hoechstens ein neues Programm, dazu alle Teile, deren Programme schon liefen. Nur mit vollem Vorrat werden es jedes Mal doppelt so viele.
     /// </summary>
-    private async Task<bool> Aufdecken(Meereswelt welt, Regeln regeln, float von, float bis)
+    private async Task<bool> Aufdecken(Meereswelt welt, Regeln regeln, float von, float bis, bool kalt = false)
     {
         welt.Zeigen(regeln, 0, 0, _ziel);
         // erst alles im Baum, aber die Kamera sieht nichts: Godot gibt dann die Programme aller Stoffe auf einmal an seine Hilfsstraenge
@@ -259,21 +263,27 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (!IsInsideTree())
         {
-            return false;
+            return kalt;
         }
-        var teile = welt.GetChildren().OfType<Node3D>().Where(k => k.Visible).ToList();
+        List<GeometryInstance3D> teile = [.. welt.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(k => k.IsVisibleInTree())];
         foreach (var t in teile)
         {
             t.Visible = false;
         }
         welt.Kamera.CullMask = maske;
-        var kalt = false;
         for (var (i, schub) = (0, 1); i < teile.Count;)
         {
-            var ende = Math.Min(teile.Count, i + schub);
-            for (var k = i; k < ende; k++)
+            var (anfang, neue) = (i, 0);
+            for (; i < teile.Count; i++)
             {
-                teile[k].Visible = true;
+                var programme = Programme(teile[i]).Where(p => !_gezeichnet.Contains(p)).ToList();
+                if (neue > 0 && neue + programme.Count > schub)
+                {
+                    break;
+                }
+                neue += programme.Count;
+                _gezeichnet.UnionWith(programme);
+                teile[i].Visible = true;
             }
             var t1 = Time.GetTicksMsec();
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -282,13 +292,20 @@ public partial class LichtleiterSpiel : ArkadeSpiel
                 return kalt;
             }
             var dauer = Time.GetTicksMsec() - t1;
-            GD.Print($"START {regeln.Abschnitt.Nummer}: Teile {i + 1} bis {ende} von {teile.Count}: {dauer} ms");
-            kalt |= dauer >= LangesBild;
-            i = ende;
-            schub = dauer < SchnellesBild ? schub * 2 : 1;
+            GD.Print($"START {regeln.Abschnitt.Nummer}: Teile {anfang + 1} bis {i} von {teile.Count}, {neue} neue Programme: {dauer} ms");
+            kalt |= neue > 0 && dauer >= LangesProgramm * (ulong)neue;
+            schub = !kalt && dauer < SchnellesBild ? schub * 2 : 1;
             _start?.Fortschritt(von + ((bis - von) * i / teile.Count));
         }
         return kalt;
+    }
+
+    /// <summary>Womit ein Teil gezeichnet wird: je Flaeche der Shader seines Stoffs, bei Godots eigenen Stoffen der Stoff selbst.</summary>
+    private static HashSet<ulong> Programme(GeometryInstance3D teil)
+    {
+        var netz = teil switch { MeshInstance3D m => m.Mesh, MultiMeshInstance3D m => m.Multimesh?.Mesh, _ => null };
+        return [.. Enumerable.Range(0, netz?.GetSurfaceCount() ?? 0).Select(i => teil.MaterialOverride ?? (teil as MeshInstance3D)?.GetSurfaceOverrideMaterial(i) ?? netz!.SurfaceGetMaterial(i))
+            .Select(s => s is ShaderMaterial { Shader: { } p } ? p.GetInstanceId() : s?.GetInstanceId() ?? 0)];
     }
 
     private void SchilderZeigen() => _welt.Schilder.Beschriften(Geraet.Jetzt);

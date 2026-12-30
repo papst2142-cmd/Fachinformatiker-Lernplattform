@@ -10,8 +10,36 @@ public sealed class ArkadeSchildTests
 {
     private static string Lesen(string datei) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", datei));
 
-    /// <summary>Alles, womit man in Godot ein Bild malt, zurueckliest und wieder als Textur anlegt.</summary>
-    private static List<string> Zwischenbild(string text) => [.. Regex.Matches(text, @"\b(SubViewport|CreateFromImage|GetImage|GenerateMipmaps|Msaa2D|FramePostDraw)\b").Select(m => m.Value)];
+    /// <summary>
+    /// Alles, womit man in Godot ein Bild malt, zurueckliest und wieder als Textur anlegt. Erlaubt ist nur die Zahlentabelle der Tafel (ARK-141): sie entsteht aus
+    /// Zahlen in C#, nichts wird gemalt oder zurueckgelesen.
+    /// </summary>
+    private static List<string> Zwischenbild(string text) => [.. Regex.Matches(text.Replace("ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(daten))", "", StringComparison.Ordinal),
+        @"\b(SubViewport|CreateFromImage|GetImage|GenerateMipmaps|Msaa2D|FramePostDraw)\b").Select(m => m.Value)];
+
+    /// <summary>
+    /// Weisung ARK-141 (Nico: nie mehr Dreiecke): die Tafel ist ein Rechteck, egal wie viel darauf steht. Nur die Flaechen dahinter (Rahmen, Pfosten) bekommen
+    /// eigene, wie frueher; Schrift und Tasten stehen in der Tabelle.
+    /// </summary>
+    internal static bool EinRechteck(string text)
+    {
+        var i = text.IndexOf("public ArrayMesh Fertig(", StringComparison.Ordinal);
+        if (i < 0)
+        {
+            return false;
+        }
+        var fertig = text[i..text.IndexOf("\n        }\n", i, StringComparison.Ordinal)];
+        return Regex.Count(text, @"\bAddVertex\(") == 1 && Regex.Count(fertig, @"\bViereck\(") == 2 && Regex.Count(text, @"\bViereck\(") == 3
+            && fertig.Contains("in i == 0 ? _dahinter : []", StringComparison.Ordinal) && fertig.Contains("Tabelle([.. i == 0 ? _formen : []", StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tafel_IstEinRechteck() => Assert.True(EinRechteck(Lesen("ArkadeSchild.cs")));
+
+    /// <summary>So war es in 0349611: je Schriftzeichen und Taste ein eigenes Rechteck, 74 bis 146 Dreiecke mehr.</summary>
+    [Fact]
+    public void Gegenprobe_EinRechteckJeZeichen() => Assert.False(EinRechteck(
+        "        public ArrayMesh Fertig(bool nebel)\n        {\n foreach (var t in _formen.Concat(seiten[i])) { st.AddVertex(p); }\n        }\n"));
 
     [Fact]
     public void Schild_OhneZwischenbild() => Assert.Empty(Zwischenbild(Lesen("ArkadeSchild.cs")));
