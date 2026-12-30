@@ -58,6 +58,31 @@ public sealed class Handmessung
         Hand,
     }
 
+    /// <summary>Mitte der hintersten Flaeche der Waffe (Kolben), im Raum des Griffs.</summary>
+    public Vector3 Ende(int waffe, Node3D griff, Node3D modell)
+    {
+        var d = Dreiecke(waffe, griff, modell);
+        var hinten = d.Min(p => p.Z);
+        var (unten, oben) = (float.MaxValue, float.MinValue);
+        foreach (var p in d.Where(p => p.Z < hinten + 0.01f))
+        {
+            (unten, oben) = (Math.Min(unten, p.Y), Math.Max(oben, p.Y));
+        }
+        return new(0, (unten + oben) / 2, hinten);
+    }
+
+    /// <summary>
+    /// Weisung ARK-145, Haltung angelegt: Grad ueber der Waagrechten (vom Oberkoerper aus), die ein Oberarm hoechstens hat. Lange Waffen: rechts klar unter der
+    /// Schulter, links hoechstens waagerecht. Pistole ebenso, nur ueber <see cref="Hoch"/> Grad gehen beide Arme mit nach oben.
+    /// </summary>
+    public const float OberarmLinks = 0, OberarmRechts = -10, OberarmPistole = 0, OberarmPistoleHoch = 25, Hoch = 60;
+
+    /// <summary>
+    /// Der Kolben liegt in der Schultertasche: hoechstens so viele mm vor der Haut (oder dem Anzug), so viele vom Schultergelenk und so tief im Polster. Steiler als
+    /// <see cref="SchaftBis"/> Grad nach unten nimmt ihn auch ein Mensch von der Schulter; die Waffe liegt dann neben dem Koerper.
+    /// </summary>
+    public const float KolbenAnliegt = 12, KolbenGelenk = 195, KolbenPolster = 20, SchaftBis = -50;
+
     private readonly Dictionary<int, Vector3[]> _flaeche = [];
 
     /// <summary>
@@ -65,7 +90,9 @@ public sealed class Handmessung
     /// den Arm, ist jede Ecke hoechstens seine halbe Dicke tief (18 statt 58 mm, P12-1154e). Darum hier die Waffe (Punkte alle 8 mm) gegen Haut oder Ärmel;
     /// es zaehlen Punkte, deren naechstes Dreieck zum Unterarm oder zum Oberarm gehoert (die Hand muss anliegen).
     /// </summary>
-    public (float Unterarm, float Oberarm) WaffeImArm(int waffe, Node3D griff, Node3D modell, Vector3[] arm, ArmTeil[] teile)
+    public (float Unterarm, float Oberarm) WaffeImArm(int waffe, Node3D griff, Node3D modell, Vector3[] arm, ArmTeil[] teile) => PunkteIn(Punkte(waffe, griff, modell), arm, teile);
+
+    private Vector3[] Punkte(int waffe, Node3D griff, Node3D modell)
     {
         if (!_flaeche.TryGetValue(waffe, out var punkte))
         {
@@ -84,6 +111,11 @@ public sealed class Handmessung
             }
             _flaeche[waffe] = punkte = [.. dicht];
         }
+        return punkte;
+    }
+
+    private static (float Unterarm, float Oberarm) PunkteIn(Vector3[] punkte, Vector3[] arm, ArmTeil[] teile)
+    {
         var kasten = new Aabb();
         for (var (i, erster) = (0, true); i < arm.Length; i++)
         {
@@ -113,6 +145,24 @@ public sealed class Handmessung
             }
         });
         return (unten, oben);
+    }
+
+    private readonly Dictionary<int, Vector3[]> _kolben = [];
+
+    /// <summary>So tief (Meter) liegt der Kolben (die hinteren 15 cm der Waffe, Punkte etwa alle 12 mm) hoechstens in diesem Koerper (Brust, Schultern, Hals).</summary>
+    public float KolbenImKoerper(int waffe, Node3D griff, Node3D modell, Vector3[] koerper)
+    {
+        if (koerper.Length == 0)
+        {
+            return 0;
+        }
+        if (!_kolben.TryGetValue(waffe, out var punkte))
+        {
+            var alle = Punkte(waffe, griff, modell);
+            var hinten = alle.Min(p => p.Z);
+            _kolben[waffe] = punkte = [.. alle.Where(p => p.Z < hinten + 0.15f).DistinctBy(p => (p / 0.012f).Round())];
+        }
+        return PunkteIn(punkte, koerper, [.. Enumerable.Repeat(ArmTeil.Oberarm, koerper.Length / 3)]).Oberarm;
     }
 
     /// <summary>Je Punkt der Abstand (mm) zur Waffe und, falls er in ihr liegt, wie tief.</summary>

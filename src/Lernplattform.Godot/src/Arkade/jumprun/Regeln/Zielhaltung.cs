@@ -10,20 +10,24 @@ public sealed class Zielhaltung
 {
     private readonly (float X, float Y) _unten, _erstes, _zweites, _schulter;
     private readonly bool _starr;
+    private readonly float _vorn;
 
     /// <param name="unten">Unterstes Gelenk des Rueckens (steht beim Zielen fest).</param>
     /// <param name="mitte">Mittleres Gelenk, aufrecht gemessen.</param>
     /// <param name="oben">Oberes Gelenk, aufrecht gemessen.</param>
     /// <param name="starr">Gegenprobe: Oberkoerper und Drehpunkt bleiben in jeder Richtung stehen (so lag der Arm vor dem Gesicht).</param>
-    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false)
+    /// <param name="anschlag">Hoehe des Drehpunkts geradeaus (<see cref="Waffenhaltung.Anschlag"/>).</param>
+    /// <param name="vorn">So weit liegt er geradeaus vor der Koerpermitte.</param>
+    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false, float anschlag = Lauf.Anschlag, float vorn = 0)
     {
         _starr = starr;
+        _vorn = vorn;
         _unten = unten;
         _erstes = (mitte.X - unten.X, mitte.Y - unten.Y);
         _zweites = (oben.X - mitte.X, oben.Y - mitte.Y);
-        // geradeaus liegt der Drehpunkt wie seit jeher in der Koerpermitte auf Lauf.Anschlag: daraus der Platz an der Schulter
+        // geradeaus liegt der Drehpunkt an diesem Platz: daraus der Platz an der Schulter
         var (x, y) = Ruecken(0);
-        _schulter = Gedreht((-x, Lauf.Anschlag - y), -Lehnen(0));
+        _schulter = Gedreht((vorn - x, anschlag - y), -Lehnen(0));
     }
 
     /// <summary>Unterstes Gelenk des Rueckens; steht beim Zielen fest.</summary>
@@ -48,8 +52,16 @@ public sealed class Zielhaltung
         var (x, y) = Ruecken(hoehe);
         var (sx, sy) = Gedreht(_schulter, Lehnen(hoehe));
         var (dx, dy) = Gedreht((-Zurueck(hoehe), 0), hoehe);
-        return (x + sx + dx, y + sy + dy);
+        return (x + sx + dx - UeberDieFuesse(hoehe), y + sy + dy);
     }
+
+    /// <summary>
+    /// Senkrecht nach unten liegt der Drehpunkt ueber den Fuessen, nie davor: sonst gaebe es unter der Figur einen Streifen, den sie weder mit Blick nach links
+    /// noch nach rechts trifft (doppelt so breit, wie die Waffe vor der Koerpermitte liegt).
+    /// </summary>
+    private float UeberDieFuesse(float hoehe) => _starr ? 0 : Math.Max(0, _vorn) * Sanft(((-hoehe * 180 / MathF.PI) - FuesseAb) / (FuesseGanz - FuesseAb));
+
+    private const float FuesseAb = 50, FuesseGanz = 80;
 
     /// <summary>
     /// So weit (Meter) nimmt die Figur die Waffe zurueck, wenn sie nach unten zielt: Haende und Kolben kommen hoeher, vor die Brust. Ohne das reichte der

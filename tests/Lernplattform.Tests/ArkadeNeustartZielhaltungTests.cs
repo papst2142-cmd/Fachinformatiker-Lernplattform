@@ -9,8 +9,28 @@ namespace Lernplattform.Tests;
 /// </summary>
 public sealed class ArkadeNeustartZielhaltungTests
 {
-    /// <summary>Rueckengelenke, gemessen an den beiden Figuren der Stadt (Zielhaltung, Meter).</summary>
-    private static Zielhaltung Haltung(bool frau, bool starr = false) => frau ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr) : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr);
+    /// <summary>Rueckengelenke, gemessen an den beiden Figuren der Stadt (Meter), und Platz der Waffe aus der Tabelle (ARK-145).</summary>
+    private static Zielhaltung Haltung(bool frau, bool anzug, int waffe, bool starr = false)
+    {
+        var w = Waffenhaltung.Fuer(frau, anzug, waffe);
+        return frau
+            ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr, w.Anschlag, w.Vorn)
+            : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr, w.Anschlag, w.Vorn);
+    }
+
+    /// <summary>Haltung dieser Figur fuer alle Waffen, wie das Spiel sie an die Regeln gibt.</summary>
+    private static Zielhaltung[] Haltungen(bool frau, bool anzug) => [.. Enumerable.Range(0, W.Waffen.Count).Select(w => Haltung(frau, anzug, w))];
+
+    /// <summary>Mann und Frau, mit und ohne Anzug, jede Waffe.</summary>
+    public static TheoryData<bool, bool, int> Alle()
+    {
+        var d = new TheoryData<bool, bool, int>();
+        for (var i = 0; i < 4 * W.Waffen.Count; i++)
+        {
+            d.Add((i & 1) > 0, (i & 2) > 0, i / 4);
+        }
+        return d;
+    }
 
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart", "werte.json")));
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
@@ -34,17 +54,18 @@ public sealed class ArkadeNeustartZielhaltungTests
     }
 
     /// <summary>
-    /// Geradeaus bleibt alles, wo die Level es erwarten (Koerpermitte, 1,32 m). Nach oben geht der Oberkoerper zurueck, stetig und ohne
+    /// Geradeaus liegt der Drehpunkt an dem Platz aus der Tabelle (ARK-145). Nach oben geht der Oberkoerper zurueck, stetig und ohne
     /// Sprung (hoechstens 1 cm je halbes Grad), und die Schulter bleibt am Koerper. Gegenprobe: starr bewegt sich nichts.
     /// </summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Drehpunkt_WandertSanftMitDerSchulter(bool frau)
+    [MemberData(nameof(Alle))]
+    public void Drehpunkt_WandertSanftMitDerSchulter(bool frau, bool anzug, int waffe)
     {
-        var h = Haltung(frau);
+        var h = Haltung(frau, anzug, waffe);
+        var w = Waffenhaltung.Fuer(frau, anzug, waffe);
+        var platz = (w.Vorn, w.Anschlag);
         var (x, y) = h.Drehpunkt(0);
-        Assert.Equal((0f, Lauf.Anschlag), (x, y), Nah);
+        Assert.Equal(platz, (x, y), Nah);
         var (davor, lehnte) = (h.Drehpunkt(-MathF.PI), h.Lehnen(-MathF.PI));
         for (var g = -180f; g <= 180; g += 0.5f)
         {
@@ -52,18 +73,23 @@ public sealed class ArkadeNeustartZielhaltungTests
             var (px, py) = h.Drehpunkt(bogen);
             Assert.True(MathF.Abs(px - davor.X) < 0.01f && MathF.Abs(py - davor.Y) < 0.01f, $"{g} Grad: Sprung von {davor} nach {(px, py)}");
             Assert.True(h.Lehnen(bogen) >= lehnte - 0.0001f, $"{g} Grad: lehnt sich wieder vor");
-            Assert.Equal((0f, Lauf.Anschlag), Haltung(frau, starr: true).Drehpunkt(bogen), Nah);
+            Assert.Equal(platz, Haltung(frau, anzug, waffe, starr: true).Drehpunkt(bogen), Nah);
             (davor, lehnte) = ((px, py), h.Lehnen(bogen));
         }
         Assert.Equal(Zielhaltung.Hoch, Grad(h.Lehnen(MathF.PI / 2)), 0.01f);
-        Assert.InRange(h.Drehpunkt(MathF.PI / 2).X, -0.35f, -0.15f);
-        // nach unten lehnt sich der Oberkoerper nicht weiter vor; die Waffe kommt entlang ihres Laufs zurueck, senkrecht nach unten um 26 cm (ARK-143):
-        // sonst reichte der linke Arm nicht an den Vorderschaft und ginge durch den Bauch. Quer zum Lauf verschiebt sie sich nie
+        Assert.InRange(h.Drehpunkt(MathF.PI / 2).X - w.Vorn, -0.35f, -0.15f);
+        // nach unten lehnt sich der Oberkoerper nicht weiter vor; die Waffe kommt entlang ihres Laufs zurueck, ab 50 Grad nach unten um 8 cm (ARK-143):
+        // sonst reichte der linke Arm nicht an den Vorderschaft und ginge durch den Bauch. Quer zum Lauf verschiebt sie sich nur ab 50 Grad, bis sie ueber den Fuessen liegt (ARK-145)
         for (var g = -90; g <= 0; g += 5)
         {
             var (s, c) = MathF.SinCos(g * MathF.PI / 180);
             var (px, py) = h.Drehpunkt(g * MathF.PI / 180);
-            Assert.Equal((0.26f * g / 90 * c, Lauf.Anschlag + (0.26f * g / 90 * s)), (px, py), Nah);
+            var zurueck = 0.08f * Math.Min(1, -g / 50f);
+            // quer zum Lauf nur ab 50 Grad, und nur zurueck bis ueber die Fuesse
+            var fuesse = Math.Max(0, w.Vorn) * Math.Clamp((-g - 50) / 30f, 0, 1);
+            fuesse = g is > -80 and < -50 ? w.Vorn - (zurueck * c) - px : fuesse;
+            Assert.InRange(fuesse, -0.0001f, Math.Max(0, w.Vorn) + 0.0001f);
+            Assert.Equal((w.Vorn - fuesse - (zurueck * c), w.Anschlag - (zurueck * s)), (px, py), Nah);
         }
     }
 
@@ -73,24 +99,28 @@ public sealed class ArkadeNeustartZielhaltungTests
     /// Gegenprobe: mit dem alten festen Drehpunkt fallen beide Figuren beim steilen Zielen durch.
     /// </summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void Schuss_AusDerMuendung_DrehpunktJeFigur(bool frau, bool kopfueber)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    public void Schuss_AusDerMuendung_DrehpunktJeFigur(bool frau, bool kopfueber, bool anzug)
     {
         var (gezaehlt, altFalsch) = (0, 0);
         for (var waffe = 0; waffe < W.Waffen.Count; waffe++)
         {
             for (var grad = -180; grad < 180; grad += 5)
             {
-                var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = waffe, Haltung = Haltung(frau), X = kopfueber ? 12 : 0 };
+                var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = waffe, Haltung = Haltungen(frau, anzug), X = kopfueber ? 12 : 0 };
                 Laufen(l, kopfueber ? 2 : 0.2f);
                 Assert.Equal(kopfueber, l.Kopfueber);
                 var ziel = grad * MathF.PI / 180;
                 l.Schritt(new(0, false, false, true, false, false, ziel));
                 var winkel = l.Zielwinkel();
-                var (vorn, hoch) = Haltung(frau).Drehpunkt(KoerperGrad(l, winkel) * MathF.PI / 180);
+                var (vorn, hoch) = Haltung(frau, anzug, waffe).Drehpunkt(KoerperGrad(l, winkel) * MathF.PI / 180);
                 var grund = kopfueber ? l.Y + l.Hoehe - Lauf.Anschlag : l.Y + Lauf.Anschlag;
                 var (px, py) = l.Drehpunkt(winkel);
                 Assert.Equal((l.X + (l.Blick * vorn), kopfueber ? l.Y + l.Hoehe - hoch : l.Y + hoch), (px, py), Nah);
@@ -117,18 +147,24 @@ public sealed class ArkadeNeustartZielhaltungTests
     /// 1 bis 9 m; die Schusslinie geht hoechstens 1 mm am Punkt vorbei. Gegenprobe: vom alten festen Drehpunkt aus verfehlen beide Figuren steile Punkte.
     /// </summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void RichtungZu_SchusslinieTrifftDenPunkt(bool frau, bool kopfueber)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    public void RichtungZu_SchusslinieTrifftDenPunkt(bool frau, bool kopfueber, bool anzug)
     {
-        var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = 2, Haltung = Haltung(frau), X = kopfueber ? 12 : 0 };
+        var l = new Lauf(kopfueber ? Kopf : Leer, W, alleWaffen: true) { WaffeNr = 2, Haltung = Haltungen(frau, anzug), X = kopfueber ? 12 : 0 };
         Laufen(l, kopfueber ? 2 : 0.2f);
         var (weit, altDaneben) = (0f, 0);
-        foreach (var abstand in new[] { 1f, 2.5f, 4, 9 })
+        foreach (var (waffe, abstand) in from w in Enumerable.Range(0, W.Waffen.Count) from a in new[] { 1f, 2.5f, 4, 9 } select (w, a))
         {
-            for (var grad = -180; grad < 180; grad += 3)
+            l.WaffeNr = waffe;
+            // rund um die Senkrechte ganz fein: dort wechselt die Figur die Seite, und schmale Luecken fielen in groben Schritten nicht auf
+            foreach (var grad in Enumerable.Range(-60, 120).Select(g => g * 3f).Concat(Enumerable.Range(-800, 1600).Select(g => 90 + (g / 50f))).Concat(Enumerable.Range(-800, 1600).Select(g => -90 + (g / 50f))))
             {
                 var (s, c) = MathF.SinCos(grad * MathF.PI / 180);
                 var mitte = kopfueber ? l.Y + l.Hoehe - Lauf.Anschlag : l.Y + Lauf.Anschlag;
@@ -148,6 +184,26 @@ public sealed class ArkadeNeustartZielhaltungTests
         }
         Assert.True(weit < 0.001f, $"Schusslinie {weit * 1000:0.000} mm neben dem Punkt");
         Assert.True(altDaneben > 0, "Gegenprobe: der alte feste Drehpunkt muesste steile Punkte verfehlen");
+    }
+
+    /// <summary>
+    /// Weisung ARK-145: beide Ellenbogen werden nach unten gezogen (hoechstens 56 Grad zur Seite, nie nach oben), und die Waffe wandert neben dem Koerper ohne Sprung (hoechstens 1 cm
+    /// je halbes Grad, auch der Oberkoerper wendet sich stetig). Die Maße an der gezeichneten Figur prueft die Probe des Spiels (ELLENBOGEN, SCHAFT).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Alle))]
+    public void Waffenhaltung_EllenbogenUnten_OhneSprung(bool frau, bool anzug, int waffe)
+    {
+        var w = Waffenhaltung.Fuer(frau, anzug, waffe);
+        Assert.True(MathF.Abs(w.Rechts.Aussen) < 1.5f && MathF.Abs(w.Links.Aussen) < 1.5f, "Ellenbogen zeigt zur Seite");
+        var (neben, gedreht) = (w.Neben(-MathF.PI / 2), w.Gedreht(-MathF.PI / 2));
+        for (var g = -90f; g <= 90; g += 0.5f)
+        {
+            var bogen = g * MathF.PI / 180;
+            Assert.True(MathF.Abs(w.Neben(bogen) - neben) < 0.01f && MathF.Abs(w.Gedreht(bogen) - gedreht) < 0.02f, $"{g} Grad: Sprung");
+            (neben, gedreht) = (w.Neben(bogen), w.Gedreht(bogen));
+        }
+        Assert.Equal(w.Seite, w.Neben(0), 0.0001f);
     }
 
     private static readonly IEqualityComparer<(float X, float Y)> Nah = EqualityComparer<(float X, float Y)>.Create((a, b) => Math.Abs(a.X - b.X) < 0.002f && Math.Abs(a.Y - b.Y) < 0.002f);

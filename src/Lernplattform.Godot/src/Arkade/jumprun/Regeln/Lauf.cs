@@ -1064,14 +1064,14 @@ public sealed partial class Lauf
         return gerade;
     }
 
-    /// <summary>In dieser Hoehe haelt die Figur jede Waffe, wenn sie geradeaus zielt.</summary>
+    /// <summary>In dieser Hoehe liegt der Lauf geradeaus, wenn keine Haltung einer Figur angegeben ist.</summary>
     public const float Anschlag = 1.32f;
 
     /// <summary>
-    /// Haltung der Figur beim Zielen (ARK-134): um die Schulter dreht sich der Lauf, und sie wandert, wenn sich der Oberkoerper zurueck- oder vorlehnt.
+    /// Haltung der Figur beim Zielen, je Waffe eine (ARK-134, ARK-145): um die Schulter dreht sich der Lauf, und sie wandert, wenn sich der Oberkoerper zurueck- oder vorlehnt.
     /// Ohne Angabe (Pruefungen der Regeln ohne Figur) dreht sich der Lauf fest um die Koerpermitte in Hoehe <see cref="Anschlag"/>.
     /// </summary>
-    public Zielhaltung? Haltung { get; set; }
+    public IReadOnlyList<Zielhaltung>? Haltung { get; set; }
 
     /// <summary>
     /// Blick der Figur, wenn sie in diese Richtung (Bogenmaß, 0 = rechts) zielt: fast senkrecht ueber oder unter der Figur bleibt die Seite, sonst zappelt
@@ -1081,13 +1081,19 @@ public sealed partial class Lauf
 
     private const float SeiteBleibt = 0.1f;
 
+    /// <summary>
+    /// Zwischen „Seite bleibt“ und „Seite wechselt“ darf keine Luecke sein: dort ging der Schuss senkrecht statt auf den Punkt. Rundung (Bogenmaß) haelt beide
+    /// Seiten eindeutig; was dazwischen faellt, geht am Rand hoechstens so knapp (Meter) vorbei.
+    /// </summary>
+    private const float Rundung = 0.00001f, Knapp = 0.0005f;
+
     /// <summary>Drehpunkt der Waffe in der Welt, wenn die Figur in diese Richtung (Bogenmaß, 0 = rechts) zielt.</summary>
     public (float X, float Y) Drehpunkt(float winkel) => Drehpunkt(winkel, BlickBei(winkel));
 
     private (float X, float Y) Drehpunkt(float winkel, int blick)
     {
         var hoehe = MathF.IEEERemainder(blick > 0 ? winkel : MathF.PI - winkel, MathF.Tau);
-        var (vorn, hoch) = Haltung?.Drehpunkt(Kopfueber ? -hoehe : hoehe) ?? (0, Anschlag);
+        var (vorn, hoch) = Haltung?[Math.Max(0, WaffeNr)].Drehpunkt(Kopfueber ? -hoehe : hoehe) ?? (0, Anschlag);
         return (X + (blick * vorn), Kopfueber ? Y + Hoehe - hoch : Y + hoch);
     }
 
@@ -1109,10 +1115,10 @@ public sealed partial class Lauf
             return (c * (y - py)) - (s * blick * (x - px));
         }
         // die Seite wechselt erst jenseits der Senkrechten (siehe BlickBei); zur anderen Seite hin zaehlt nur, was wirklich dort liegt
-        var rand = (MathF.PI / 2) + (blick == Blick ? MathF.Asin(SeiteBleibt) - 0.001f : -MathF.Asin(SeiteBleibt) - 0.001f);
+        var rand = (MathF.PI / 2) + (blick == Blick ? MathF.Asin(SeiteBleibt) - Rundung : -MathF.Asin(SeiteBleibt) - Rundung);
         var hinauf = Ueber(0) > 0;
         var (unten, oben) = hinauf ? (0f, rand) : (-rand, 0f);
-        if (hinauf ? Ueber(oben) > 0 : Ueber(unten) < 0)
+        if (hinauf ? Ueber(oben) > Knapp : Ueber(unten) < -Knapp)
         {
             return null;
         }
