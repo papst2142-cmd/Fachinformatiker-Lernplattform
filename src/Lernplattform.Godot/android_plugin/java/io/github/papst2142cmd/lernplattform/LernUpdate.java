@@ -374,7 +374,6 @@ public class LernUpdate extends GodotPlugin {
     private android.graphics.drawable.Drawable _hintergrund;
     private int _navigation;
     private int _status;
-    private int _format;
     private boolean _hintergrundGemerkt;
 
     @UsedByGodot
@@ -389,7 +388,11 @@ public class LernUpdate extends GodotPlugin {
             // wie die alte App nur ab Android 12 (ihr Thema ist erst in values-v31 durchscheinend); setTranslucent gibt es ab 11
             android.view.Window w = a.getWindow();
             if (Build.VERSION.SDK_INT >= 31) {
-                ok = a.setTranslucent(an) ? "ja" : "nein";
+                // A 1.68.3 (EE-W51, Lauf 52709745110 DIAG): NICHT setTranslucent. Damit wurde der Starter hinter der App sichtbar
+                // (neu: Starter STARTED/visible, Taskleiste mLastSetBackgroundAlpha=1.0 = eigener heller Grund); bei der alten App ist
+                // der Starter STOPPED und die Taskleiste ohne Grund (Alpha 0.0), man sieht das Schwarz darunter. Die Activity bleibt
+                // darum deckend wie im Spiel; die Farben der alten App zeichnet allein der Fenstergrund (LeistenGrund).
+                ok = "ja";
                 // A 1.68.3 (EE-W51, Laeufe 52677209037/52688361355): setTranslucent allein reicht nicht. Die alte App ist vom
                 // Start an durchscheinend (Fensterformat TRANSLUCENT, windowBackground @null) und hat von Theme.AppCompat deckend
                 // schwarze Status- und Navigationsfarben. Godots Thema: Grund #000000, Format deckend, beide Farben durchsichtig.
@@ -401,10 +404,8 @@ public class LernUpdate extends GodotPlugin {
                             _hintergrund = w.getDecorView().getBackground();
                             _navigation = w.getNavigationBarColor();
                             _status = w.getStatusBarColor();
-                            _format = w.getAttributes().format;
                             _hintergrundGemerkt = true;
                         }
-                        w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                         // A 1.68.3 (EE-W51, Lauf 52702738235 DIAG): die alte App zeichnet die Leisten mit den Farb-Views des DecorView
                         // (statusBarBackground/navigationBarBackground, schwarz), den Rest ausserhalb des Inhalts (Streifen neben der
                         // Kamera-Aussparung) mit dem Ersatzgrund ihres Themas (gemessen #FFFFFF). Godot ersetzt die Einsatz-Behandlung des
@@ -415,7 +416,6 @@ public class LernUpdate extends GodotPlugin {
                         w.setNavigationBarColor(0xFF000000);
                         w.setStatusBarColor(0xFF000000);
                     } else if (_hintergrundGemerkt) {
-                        w.setFormat(_format);
                         w.setBackgroundDrawable(_hintergrund);
                         w.setNavigationBarColor(_navigation);
                         w.setStatusBarColor(_status);
