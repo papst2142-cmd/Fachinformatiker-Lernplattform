@@ -623,7 +623,7 @@ public sealed partial class Neustart
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
     private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
 
     private void ArmMessen(Lauf l)
@@ -649,6 +649,9 @@ public sealed partial class Neustart
         _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
         _waffenAbstaende.Add(_figur.WaffeZumKopf);
         _waffeImKopf.Add(_figur.WaffeImKopf);
+        _linksImRumpf.Add(_figur.ArmImRumpf.Links);
+        _rechtsImRumpf.Add(_figur.ArmImRumpf.Rechts);
+        _rumpfGrade.Add(l.Zielhoehe() * 180 / MathF.PI);
         _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
         _schulterFehler.Add(_figur.SchulterNebenRegel);
         var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
@@ -658,7 +661,7 @@ public sealed partial class Neustart
         }
         _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Rumpf {_figur.ArmImRumpf.Links * 1000:0.0} {_figur.ArmImRumpf.Rechts * 1000:0.0} mm Zielt {_figur.Anlegen:0.00} Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
         static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
@@ -667,6 +670,8 @@ public sealed partial class Neustart
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHULTER {(_schulterFehler.Max() < 0.005f ? "gut" : "FEHLER")}: Rueckengelenke hoechstens {_schulterFehler.Max() * 1000:0.0} mm neben der Regel"));
             GD.Print(Handmessung.Bericht(l.WaffeNr, _handGriffe));
             GD.Print(Handmessung.BerichtFrei(l.WaffeNr, _handGriffeFrei));
+            string Rumpf(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.Eingedrueckt)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
+            GD.Print($"RUMPF {(_linksImRumpf.Concat(_rechtsImRumpf).Max() * 1000 <= Handmessung.Eingedrueckt ? "gut" : "FEHLER")}: Unterarm oder Hand steckt im Oberkoerper (ueber 8 mm), links {Rumpf(_linksImRumpf)}; rechts {Rumpf(_rechtsImRumpf)}");
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }

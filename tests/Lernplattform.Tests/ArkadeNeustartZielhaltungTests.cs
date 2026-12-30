@@ -57,14 +57,13 @@ public sealed class ArkadeNeustartZielhaltungTests
         }
         Assert.Equal(Zielhaltung.Hoch, Grad(h.Lehnen(MathF.PI / 2)), 0.01f);
         Assert.InRange(h.Drehpunkt(MathF.PI / 2).X, -0.35f, -0.15f);
-        // nach unten bleibt der Oberkoerper stehen; ab 40 Grad kommt die Waffe entlang ihres Laufs zurueck, senkrecht nach unten um 10 cm (ARK-143):
-        // sonst reichte der linke Arm nicht an den Vorderschaft. Quer zum Lauf verschiebt sie sich nie
-        Assert.Equal((0f, Lauf.Anschlag), h.Drehpunkt(-40 * MathF.PI / 180), Nah);
-        for (var g = -90; g <= -40; g += 5)
+        // nach unten lehnt sich der Oberkoerper nicht weiter vor; die Waffe kommt entlang ihres Laufs zurueck, senkrecht nach unten um 26 cm (ARK-143):
+        // sonst reichte der linke Arm nicht an den Vorderschaft und ginge durch den Bauch. Quer zum Lauf verschiebt sie sich nie
+        for (var g = -90; g <= 0; g += 5)
         {
             var (s, c) = MathF.SinCos(g * MathF.PI / 180);
             var (px, py) = h.Drehpunkt(g * MathF.PI / 180);
-            Assert.Equal((-(-g - 40) / 500f * c, Lauf.Anschlag - ((-g - 40) / 500f * s)), (px, py), Nah);
+            Assert.Equal((0.26f * g / 90 * c, Lauf.Anschlag + (0.26f * g / 90 * s)), (px, py), Nah);
         }
     }
 

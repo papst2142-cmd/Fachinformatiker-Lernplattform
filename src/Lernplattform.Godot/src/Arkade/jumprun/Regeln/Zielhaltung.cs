@@ -52,10 +52,14 @@ public sealed class Zielhaltung
     }
 
     /// <summary>
-    /// So weit (Meter) nimmt die Figur die Waffe zurueck, wenn sie steil nach unten zielt: der Kolben kommt ueber die Schulter. Ohne das reichte der linke Arm
-    /// nicht bis zum Vorderschaft, die Hand rutschte bis zu 15 cm nach hinten und steckte in der Waffe (ARK-139). Der Lauf bleibt dabei auf seiner Linie.
+    /// So weit (Meter) nimmt die Figur die Waffe zurueck, wenn sie nach unten zielt: Haende und Kolben kommen hoeher, vor die Brust. Ohne das reichte der
+    /// linke Arm nicht bis zum Vorderschaft (die Hand rutschte bis zu 15 cm nach hinten und steckte in der Waffe) und ging durch den Bauch (ARK-143).
+    /// Der Lauf bleibt dabei auf seiner Linie.
     /// </summary>
-    private float Zurueck(float hoehe) => _starr ? 0 : 0.1f * Math.Clamp((-hoehe * 180 / MathF.PI - 40) / 50, 0, 1);
+    private float Zurueck(float hoehe) => _starr ? 0 : ZurueckHoechstens * Math.Clamp(((-hoehe * 180 / MathF.PI) - ZurueckAb) / (90 - ZurueckAb), 0, 1);
+
+    /// <summary>Ab so viel Grad nach unten nimmt sie die Waffe zurueck, und so viel (Meter) senkrecht nach unten.</summary>
+    public const float ZurueckAb = 0, ZurueckHoechstens = 0.26f;
 
     /// <summary>Oberes Gelenk des Rueckens: jedes der drei Gelenke dreht um ein Drittel weiter.</summary>
     public (float X, float Y) Ruecken(float hoehe)

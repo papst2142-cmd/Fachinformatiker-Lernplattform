@@ -45,6 +45,9 @@ public sealed class Handmessung
         return (weg.Min() / 1000, tief.Max() / 1000);
     }
 
+    /// <summary>So tief (Meter) liegt einer der Punkte hoechstens in dem Koerper aus diesen Dreiecken; 0 = keiner. Offene Raender (Aermel, Kragen) schaden nicht.</summary>
+    public static float Tief(Vector3[] dreiecke, Vector3[] punkte) => dreiecke.Length == 0 || punkte.Length == 0 ? 0 : Abstaende(dreiecke, punkte).Tief.Max() / 1000;
+
     /// <summary>Je Punkt der Abstand (mm) zur Waffe und, falls er in ihr liegt, wie tief.</summary>
     private static (float[] Weg, float[] Tief) Abstaende(Vector3[] d, Vector3[] punkte)
     {
