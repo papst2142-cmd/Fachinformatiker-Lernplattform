@@ -57,6 +57,9 @@ public sealed partial class Neustart
 
     /// <summary><c>--schwenk-links</c> (mit <c>--schwenk</c>): derselbe Schwenk nach links gespiegelt (ARK-131: alle Funde aus JR-42 lagen im Blick nach links).</summary>
     private bool _schwenkLinks, _schwenkVersatz;
+
+    /// <summary><c>--schwenk-heben</c> (mit <c>--schwenk</c>): dabei alle 0,5 s die Waffe neu aus der Bewegung an die Schulter nehmen, ohne zu schießen (der Schuss hebt sie in einem Bild). Diesen Weg sah bis JR-43 keine Messung (P12-1154d).</summary>
+    private bool _schwenkHeben;
     private float _bildSpaet;
 
     /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
@@ -101,12 +104,14 @@ public sealed partial class Neustart
         _schwenkAktion = a.Contains("--schwenk-aktion");
         _schwenkLinks = a.Contains("--schwenk-links");
         _schwenkVersatz = a.Contains("--schwenk-versatz");
+        _schwenkHeben = a.Contains("--schwenk-heben");
         _armprobe = a.Contains("--armprobe");
         // die Armprobe rechnet nur am Skelett, das Bild dazu braucht niemand (Filme laufen ohne sie)
         RenderingServer.RenderLoopEnabled = !_armprobe;
         _haltungStarr = a.Contains("--haltung-starr");
         _haendeAlt = a.Contains("--haende-alt");
         _ellenbogenAlt = a.Contains("--ellenbogen-alt");
+        _handgelenkAlt = a.Contains("--handgelenk-alt");
         _nahFolgen = a.Contains("--nah-folgen");
         _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
         if (_bildSpaet > 0)
@@ -422,7 +427,7 @@ public sealed partial class Neustart
             var links = _schwenkLinks || (_schwenkLaufen && (int)((_lauf.Schritte * Lauf.Dt / 1.2f) + (_schwenkVersatz ? 1 : 0)) % 2 == 1);
             w = links ? 180 - w : w;
             var springen = _schwenkSpringen && (int)(_lauf.Schritte * Lauf.Dt / 0.5f) % 2 == 0;
-            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Aktion = _schwenkAktion && _lauf.Schritte * Lauf.Dt % (_schwenkLaufen ? 1.2f : 1) is > 0.35f and < 0.45f, Schiessen = true, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
+            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Aktion = _schwenkAktion && _lauf.Schritte * Lauf.Dt % (_schwenkLaufen ? 1.2f : 1) is > 0.35f and < 0.45f, Schiessen = !_schwenkHeben, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
@@ -624,12 +629,16 @@ public sealed partial class Neustart
     /// <summary>Gegenprobe <c>--ellenbogen-alt</c> (ARK-143): die Ellenbogen wie vor der Behebung von Handgelenk und Aermel.</summary>
     private bool _ellenbogenAlt;
 
+    /// <summary>Gegenprobe <c>--handgelenk-alt</c> (ARK-143): die Waffe rollt beim Zielen nach unten nicht mit dem Oberkoerper mit.</summary>
+    private bool _handgelenkAlt;
+
     /// <summary><c>--nah-folgen</c> (mit <c>--nah</c>): die Nahkamera laeuft mit der Figur mit (Filme vom Laufen).</summary>
     private bool _nahFolgen;
 
     private readonly List<float> _armAbstaende = [];
     private bool _armMisst;
-    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _linksInWaffe = [], _knickRechts = [], _rechtsInWaffe = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _handFehler = [], _schulterFehler = [];
+    private int _gehoben;
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _linksInWaffe = [], _knickRechts = [], _rechtsInWaffe = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _linksKnick = [], _linksDreh = [], _rechtsDreh = [], _handFehler = [], _schulterFehler = [];
     private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
 
     private void ArmMessen(Lauf l)
@@ -637,6 +646,11 @@ public sealed partial class Neustart
         if (l.WaffeNr < 0 || l.Schritte < 6)
         {
             return;
+        }
+        if (_schwenkHeben && l.Schritte / 60 != _gehoben)
+        {
+            _gehoben = l.Schritte / 60;
+            _figur.WaffeSenken();
         }
         if (!_armMisst)
         {
@@ -656,6 +670,9 @@ public sealed partial class Neustart
         _waffenAbstaende.Add(_figur.WaffeZumKopf);
         _waffeImKopf.Add(_figur.WaffeImKopf);
         _knickRechts.Add(_figur.Handgelenk.Rechts.Knick);
+        _linksKnick.Add(_figur.Handgelenk.Links.Knick);
+        _linksDreh.Add(_figur.Handgelenk.Links.Dreh);
+        _rechtsDreh.Add(_figur.Handgelenk.Rechts.Dreh);
         _linksInWaffe.Add(_figur.UnterarmInWaffe.Links);
         _rechtsInWaffe.Add(_figur.UnterarmInWaffe.Rechts);
         _linksImRumpf.Add(_figur.ArmImRumpf.Links);
@@ -686,6 +703,7 @@ public sealed partial class Neustart
             const float manschette = 25, knick = 90;
             var gut = _linksInWaffe.Max() * 1000 <= Handmessung.Eingedrueckt && _rechtsInWaffe.Max() * 1000 <= manschette && _knickRechts.Max() <= knick;
             GD.Print($"UNTERARM {(gut ? "gut" : "FEHLER")}: Unterarm steckt in der Waffe (ueber 8 mm), links {Rumpf(_linksInWaffe)}; rechts {Rumpf(_rechtsInWaffe)}; Handgelenk rechts geknickt bis {_knickRechts.Max():0} Grad");
+            GD.Print(Handmessung.BerichtGelenk(_linksDreh, _linksKnick, _rechtsDreh, _knickRechts, _rumpfGrade));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
         }

@@ -56,10 +56,13 @@ public sealed class Zielhaltung
     /// linke Arm nicht bis zum Vorderschaft (die Hand rutschte bis zu 15 cm nach hinten und steckte in der Waffe) und ging durch den Bauch (ARK-143).
     /// Der Lauf bleibt dabei auf seiner Linie.
     /// </summary>
-    private float Zurueck(float hoehe) => _starr ? 0 : ZurueckHoechstens * Math.Clamp(((-hoehe * 180 / MathF.PI) - ZurueckAb) / (90 - ZurueckAb), 0, 1);
+    private float Zurueck(float hoehe) => _starr ? 0 : ZurueckHoechstens * Math.Clamp(-hoehe * 180 / MathF.PI / ZurueckGanz, 0, 1);
 
-    /// <summary>Ab so viel Grad nach unten nimmt sie die Waffe zurueck, und so viel (Meter) senkrecht nach unten.</summary>
-    public const float ZurueckAb = 0, ZurueckHoechstens = 0.26f;
+    /// <summary>
+    /// Ab so viel Grad nach unten hat sie die Waffe ganz zurueckgenommen, und so viel (Meter). Weniger, und der rechte Arm reicht nicht bis an die
+    /// Pistole; mehr, und beide Handgelenke knicken.
+    /// </summary>
+    public const float ZurueckGanz = 50, ZurueckHoechstens = 0.08f;
 
     /// <summary>Oberes Gelenk des Rueckens: jedes der drei Gelenke dreht um ein Drittel weiter.</summary>
     public (float X, float Y) Ruecken(float hoehe)

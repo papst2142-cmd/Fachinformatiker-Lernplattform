@@ -125,12 +125,34 @@ public sealed class Handmessung
         return new(Hand("_r"), Hand("_l"), abzug);
     }
 
-    /// <summary>Beim Rutschen, Stampfen und Haften traegt nur die rechte Hand die Waffe: sie muss dabei genauso sitzen (Fund P12-1154c Frage 3).</summary>
+    /// <summary>
+    /// So weit (Grad) kommt ein Handgelenk: um den Unterarm gedreht von 20 (ganz einwaerts) bis -160 (ganz auswaerts), geknickt hoechstens 90. Beide
+    /// Haende, jedes Bild: bis JR-44 wurde nur rechts der Knick gemessen, links lag die Drehung bei -260 (P12-1154d).
+    /// </summary>
+    public const float DrehEinwaerts = 20, DrehAuswaerts = -160, Knick = 90;
+
+    public static string BerichtGelenk(IReadOnlyList<float> linksDreh, IReadOnlyList<float> linksKnick, IReadOnlyList<float> rechtsDreh, IReadOnlyList<float> rechtsKnick, IReadOnlyList<float> grade)
+    {
+        var rot = 0;
+        string Eine(IReadOnlyList<float> dreh, IReadOnlyList<float> knick)
+        {
+            var schlecht = Enumerable.Range(0, dreh.Count).Where(i => dreh[i] > DrehEinwaerts || dreh[i] < DrehAuswaerts || knick[i] > Knick).ToList();
+            rot += schlecht.Count;
+            return string.Create(CultureInfo.InvariantCulture, $"in {schlecht.Count} von {dreh.Count} Bildern unmoeglich, gedreht {dreh.Min():0} bis {dreh.Max():0}, geknickt bis {knick.Max():0} Grad{(schlecht.Count == 0 ? "" : $" (zuerst beim Zielen auf {grade[schlecht[0]]:0} Grad)")}");
+        }
+        var (links, rechts) = (Eine(linksDreh, linksKnick), Eine(rechtsDreh, rechtsKnick));
+        return $"HANDGELENK {(rot == 0 ? "gut" : "FEHLER")}: links {links}; rechts {rechts}";
+    }
+
+    /// <summary>
+    /// Beim Rutschen, Stampfen und Haften und auf dem Weg an die Schulter traegt nur die rechte Hand die Waffe: sie muss dabei genauso sitzen (Fund
+    /// P12-1154c Frage 3). Die linke ist unterwegs und liegt noch nicht an, aber auch sie geht nie durch die Waffe (P12-1154d).
+    /// </summary>
     public static string BerichtFrei(int waffe, IReadOnlyCollection<Griff> griffe)
     {
-        var schlecht = griffe.Count(g => !Sitzt(g.Rechts));
+        var schlecht = griffe.Count(g => !Sitzt(g.Rechts) || g.Links.Tief > Eingedrueckt);
         return griffe.Count == 0 ? "HAND FREI: kam nicht vor" : string.Create(CultureInfo.InvariantCulture,
-            $"HAND FREI {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {griffe.Count} Bildern sitzt die rechte Hand nicht; hoechstens Flaeche {griffe.Max(g => g.Rechts.Flaeche):0.0} mm, eingedrueckt {griffe.Max(g => g.Rechts.Tief):0.0} mm, herum mindestens {griffe.Min(g => g.Rechts.Herum)} von 3");
+            $"HAND FREI {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {griffe.Count} Bildern sitzt die rechte Hand nicht oder steckt die linke in der Waffe; hoechstens Flaeche {griffe.Max(g => g.Rechts.Flaeche):0.0} mm, eingedrueckt {griffe.Max(g => g.Rechts.Tief):0.0} mm, herum mindestens {griffe.Min(g => g.Rechts.Herum)} von 3; links eingedrueckt {griffe.Max(g => g.Links.Tief):0.0} mm in {griffe.Count(g => g.Links.Tief > Eingedrueckt)} Bildern");
     }
 
     public static string Bericht(int waffe, IReadOnlyCollection<Griff> griffe)
