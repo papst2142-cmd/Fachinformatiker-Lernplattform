@@ -473,7 +473,7 @@ internal sealed partial class Figur : Node3D
         }
         // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor, der rechte daneben
         _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + new Vector3(-0.3f, -0.6f, -0.6f), Unten);
-        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + new Vector3(0, -0.1f, 1), Math.Min(1, 3 * Unten));
+        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + new Vector3(0, -0.3f, 1), Math.Min(1, 3 * Unten));
     }
 
     /// <summary>
