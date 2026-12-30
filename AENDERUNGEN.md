@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.68.4
+Neu in der Arkade: alle sechs Arkade-Spiele zum Ausprobieren, und ein Spiel, das nicht starten kann, sagt jetzt klar warum.
+
+- In der Arkade stehen jetzt alle sechs Spiele in ihrer neuesten Fassung: Neustart, Lichtleiter, Laternenwacht, Schweiß, Stahl und Mechs, Pfade von Aeterna und Die Drachen. Jede Karte trägt den Hinweis „Testfassung“: die Spiele sind noch nicht fertig und dürfen ausprobiert werden.
+- Kann ein Spiel nicht starten, erscheint mitten auf dem Bildschirm eine Hinweistafel mit dem Grund und dem Knopf „OK“, und der Grund wird im Fehlerprotokoll vermerkt. Vorher flackerte der Bildschirm nur kurz, und man landete ohne Erklärung wieder in der Liste.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.68.3
 Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche und die Kopfzeile verhalten sich wieder wie früher in der App.
 

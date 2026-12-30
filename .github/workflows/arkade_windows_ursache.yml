@@ -61,14 +61,14 @@ jobs:
             Start-Process "$ziel\Lernplattform.exe" -WorkingDirectory $ziel
             Start-Sleep 45
             $sp = Get-Process Spiel -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $sp) { "FALL $name: Spiel.exe laeuft nicht"; return }
+            if (-not $sp) { "FALL ${name}: Spiel.exe laeuft nicht"; return }
             $r = New-Object Maus+RECT; [Maus]::GetWindowRect($sp.MainWindowHandle, [ref]$r) | Out-Null; [Maus]::SetForegroundWindow($sp.MainWindowHandle) | Out-Null
             $w = $r.R - $r.L; $h = $r.B - $r.T
             $k = Knopf ($r.L + [int]($w*2/3)) $r.R ($r.T + [int]($h*0.3)) $r.B
-            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL $name: Knopf Arkade nicht gefunden" }
+            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL ${name}: Knopf Arkade nicht gefunden" }
             Start-Sleep 6
             $k = Knopf $r.L ($r.L + [int]($w/2)) ($r.T + [int]($h*0.2)) $r.B
-            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL $name: Knopf Spielen nicht gefunden" }
+            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL ${name}: Knopf Spielen nicht gefunden" }
             Start-Sleep 8
             Bild "${name}_nach_8s"
             Get-ChildItem "$roaming\Godot\app_userdata" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-String -Pattern 'LERNPROBE arkade|ARKADE|ERROR|Exception' | Select-Object -Last 25 | ForEach-Object { "FALL ${name}: $($_.Line)" } }

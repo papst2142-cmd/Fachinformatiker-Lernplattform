@@ -1,31 +1,21 @@
-Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche und die Kopfzeile verhalten sich wieder wie früher in der App.
+Neu in der Arkade: alle sechs Arkade-Spiele zum Ausprobieren, und ein Spiel, das nicht starten kann, sagt jetzt klar warum.
 
-- Wer beim ersten Start „Überspringen“ gewählt hat, sieht oben auf der Startseite wieder die Karte „Noch keine Fachrichtung gewählt“ mit dem Knopf „Fachrichtung wählen“. Fehlen die Inhalte der gewählten Fachrichtung, zeigt die Startseite wieder die Karte mit „Laden“, und ein neuer Stand eines Fachrichtungs-Pakets wird wieder oben gemeldet.
-- Nach der Wahl einer anderen Fachrichtung (beim ersten Start, über die Karte oder in den Optionen) zeigt das Programm gleich deren Inhalte und in der Seitenleiste deren Prüfungsteile, ohne Neustart.
-- Nach einem Abgleich mit dem PC oder Handy rechnet die gerade offene Seite ihre Werte gleich neu, wie früher.
-- Ein Treffer aus den Optionen in der Suche öffnet wieder die passende Karte in den Optionen.
-- Am Handy steht die Kopfzeile bei langen Namen wie „ABSCHLUSSPRÜFUNG FISI“ wieder neben dem Logo und bricht dort um, statt in eine eigene Zeile darunter zu rutschen. Wegweiser, Lupe und das X bleiben immer rechts, auch bei großer Schrift.
-- Die kleinen grauen Unterschriften rechts in den Kartenköpfen (zum Beispiel „bewertete Aufgaben, Tagesziel als Linie“ im Fortschritt) brechen wieder an derselben Stelle um wie früher.
-- Die Karten auf den Seiten sind wieder so breit wie früher: die Bildlaufleiste liegt wieder über dem Rand. Am Tablet stehen die drei Kacheln im Fortschritt dadurch wieder nebeneinander.
-- Am Tablet und am PC rollt die Seitenleiste wieder zum Eintrag der offenen Seite (zum Beispiel Karteikarten, Fortschritt oder Mehr), so dass man immer sieht, wo man ist.
-- Am Handy ist der feine helle Strich unter der Kopfzeile weg.
-- Am Tablet ist die Leiste von Android unten wieder schwarz wie früher; neben der Kamera-Aussparung (Handy quer) sieht es wieder aus wie früher.
-- Öffnet sich die Bildschirmtastatur, legt sie sich wie früher über den unteren Teil des Bildschirms: die untere Leiste, am Tablet die Seitenleiste und die Seite bleiben stehen, wie sie sind.
-- Am Handy und am Tablet lässt sich jede Seite wieder an jeder Stelle mit dem Finger hoch und runter wischen, auch über Karten, Knöpfen und Listen, wie früher. Ein kurzes Tippen löst weiter den Knopf aus, ein Wischen über einem Knopf nicht.
+- In der Arkade stehen jetzt alle sechs Spiele in ihrer neuesten Fassung: Neustart, Lichtleiter, Laternenwacht, Schweiß, Stahl und Mechs, Pfade von Aeterna und Die Drachen. Jede Karte trägt den Hinweis „Testfassung“: die Spiele sind noch nicht fertig und dürfen ausprobiert werden.
+- Kann ein Spiel nicht starten, erscheint mitten auf dem Bildschirm eine Hinweistafel mit dem Grund und dem Knopf „OK“, und der Grund wird im Fehlerprotokoll vermerkt. Vorher flackerte der Bildschirm nur kurz, und man landete ohne Erklärung wieder in der Liste.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.68.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.68.4**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.68.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.68.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.68.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.68.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.68.4-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.68.4-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.68.4-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.68.4-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
