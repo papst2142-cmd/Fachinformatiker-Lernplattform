@@ -203,6 +203,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     /// </summary>
     private const ulong LangesProgramm = 100;
 
+    /// <summary>
+    /// Dieselbe Grenze fuer OpenGL (ms je Programm in einem Bild): Dort gibt es keine Vorboten, die Zeit enthaelt das Zeichnen des ganzen Bildes. Mit der kleinen
+    /// Grenze hielte ein langsamer Rechner jeden Start fuer den ersten und bereitete jedes Mal alle Meere vor (gemessen 10,2 statt 5,9 s).
+    /// </summary>
+    private const ulong LangesProgrammOpenGl = 1000;
+
     /// <summary>Programme (Shader), die Godot in diesem Spiel schon einmal gezeichnet hat.</summary>
     private readonly HashSet<Programm> _gezeichnet = [];
 
@@ -360,9 +366,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             }
             var dauer = Time.GetTicksMsec() - t1;
             GD.Print($"START {regeln.Abschnitt.Nummer}: Teile {anfang + 1} bis {i} von {teile.Count}, {neue} neue Programme: {dauer} ms");
-            // im Mittel ueber alle bisherigen Programme: ein einzelnes zaehes Bild heisst noch nicht, dass der Vorrat leer ist
+            // mit Vorboten im Mittel ueber alle bisherigen Programme: ein einzelnes zaehes Bild heisst noch nicht, dass der Vorrat leer ist
             (zeit, zahl) = neue > 0 ? (zeit + dauer, zahl + (ulong)neue) : (zeit, zahl);
-            kalt = bekannt || (zahl > 0 && zeit >= LangesProgramm * zahl);
+            kalt = Vorboten.Moeglich ? bekannt || (zahl > 0 && zeit >= LangesProgramm * zahl) : kalt || (neue > 0 && dauer >= LangesProgrammOpenGl * (ulong)neue);
             schub = !kalt && dauer < SchnellesBild ? schub * 2 : 1;
             _start?.Fortschritt(von + ((bis - von) * i / teile.Count));
         }
