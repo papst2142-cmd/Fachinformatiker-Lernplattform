@@ -150,7 +150,7 @@ public sealed record Werte
 /// <param name="Groesse">Vergroesserung des Modells.</param>
 /// <param name="Lauf">Vorderes Ende des Laufs im Modell, vom Griff aus: nach vorn, nach oben (die Tests vergleichen es mit dem Modell).</param>
 /// <param name="Stuetze">Hier fasst die linke Hand an, vom Griff aus; null = beide Haende am Griff.</param>
-/// <param name="Kolben">So weit (m) liegt die Mitte des Kolbens unter dem Lauf; 0, wenn beide auf einer Linie liegen.</param>
+/// <param name="Kolben">So weit (m) liegt der Kolben (Mitte bis Unterkante) unter dem Lauf; 0, wenn beide auf einer Linie liegen.</param>
 /// <param name="Bricht">Bricht morsche Waende auf.</param>
 /// <param name="Bremst">Schießt schnell genug, um die Beine des Wachkolosses lahmzulegen.</param>
 public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel,

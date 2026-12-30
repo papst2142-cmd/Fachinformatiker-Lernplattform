@@ -243,7 +243,7 @@ internal sealed partial class Figur : Node3D
         }
         _starr = starr;
         _haltung = [.. waffen.Select((_, nr) => Waffenhaltung.Fuer(IstFrau(koerper), anzug, nr))];
-        Zielt = [.. _haltung.Select((h, nr) => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn, waffen[nr].Kolben))];
+        Zielt = [.. _haltung.Select((h, nr) => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn, waffen[nr].Kolben, h.SinktHoch, h.ZurueckTief))];
         _skelett.ResetBonePoses();
         // je Seite eigene Haende am Griff: die rechte haelt die Waffe immer, die linke nur beim Zielen
         var greifen = new List<SkeletonModifier3D>();
