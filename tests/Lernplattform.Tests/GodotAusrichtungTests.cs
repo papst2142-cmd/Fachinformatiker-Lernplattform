@@ -115,6 +115,64 @@ public sealed class GodotAusrichtungTests
         var java = Lies("src", "Lernplattform.Godot", "android_plugin", "java", "io", "github", "papst2142cmd", "lernplattform", "LernUpdate.java");
         Assert.Contains("a.setRequestedOrientation(wert)", java, StringComparison.Ordinal);
         Assert.Contains("public String flaeche()", java, StringComparison.Ordinal);
+        // A 1.68.3 (EE-W51 Fund 1): durchscheinend je Bereich aus GeraetAnsicht, ueber das Plugin (Activity.setTranslucent)
+        Assert.Contains("Plugin?.Call(\"durchscheinend\", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe))", geraet, StringComparison.Ordinal);
+        // Lauf 52709745110 (DIAG): setTranslucent machte den Starter sichtbar, die Taskleiste zeichnete dann ihren hellen Grund
+        Assert.DoesNotContain("a.setTranslucent(", java, StringComparison.Ordinal);
+        Assert.DoesNotContain("PixelFormat.TRANSLUCENT)", java, StringComparison.Ordinal);
+        // Lauf 52702738235 (DIAG): Godots Einsatz-Behandlung verhindert die Farb-Views des DecorView; der Fenstergrund zeichnet darum die
+        // Leisten schwarz und den Rest weiss wie die alte App (nie leer: Ersatzgrund #1A1B21, nie durchsichtig: Starter scheint durch)
+        Assert.Contains("w.setBackgroundDrawable(new LeistenGrund(w.getDecorView()));", java, StringComparison.Ordinal);
+        Assert.Contains("WindowInsets.Type.statusBars()", java, StringComparison.Ordinal);
+        Assert.Contains("WindowInsets.Type.navigationBars()", java, StringComparison.Ordinal);
+        Assert.DoesNotContain("w.setBackgroundDrawable(null);", java, StringComparison.Ordinal);
+        Assert.DoesNotContain("ColorDrawable(0x00000000)", java, StringComparison.Ordinal);
+        Assert.Contains("w.setNavigationBarColor(0xFF000000);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setStatusBarColor(0xFF000000);", java, StringComparison.Ordinal);
+        Assert.Contains("w.setBackgroundDrawable(_hintergrund);", java, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tastatur_ErreichtDenRahmen_InDerAppUndInDerSeitenProbe()
+    {
+        // EE-W51 Fund 2 (Lauf 52677209037): die Bildschirmtastatur wirkt nur ueber _lernSeite (LernRahmen.TastaturSetzen); die
+        // Seiten-Probe und ein neu gebauter Rahmen (Schrift/Farbe) muessen dort stehen, sonst prueft die Probe einen anderen Weg als die App
+        var start = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.cs");
+        Assert.Contains("if (_lernSeite is LernRahmen rahmen)", start, StringComparison.Ordinal);
+        Assert.Contains("rahmen.TastaturSetzen(hoehe / GetWindow().ContentScaleFactor);", start, StringComparison.Ordinal);
+        var probe = start.IndexOf("SeitenProbe.Bauen(seitenId", StringComparison.Ordinal);
+        Assert.True(probe > 0);
+        var zuweisung = start.IndexOf("_lernSeite = rahmen;", probe, StringComparison.Ordinal);
+        Assert.True(zuweisung > probe && zuweisung < start.IndexOf("AddChild(rahmen);", probe, StringComparison.Ordinal));
+        var hauptweg = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Hauptweg.cs");
+        Assert.Contains("_lernSeite = neu;", hauptweg, StringComparison.Ordinal);
+        Assert.Contains("_tastatur = -1;", hauptweg, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tastatur_DecktZu_RahmenBleibtWieInDerAltenApp()
+    {
+        // EE-W51 Fund 2 (Lauf 52738716710, Tor UEBER_TASTATUR lenovo 4,62 %): die alte App verkleinert bei offener Bildschirmtastatur
+        // nichts, die Tastatur deckt Seite und untere Leiste zu. Bis 35cc41c endete die Seite an der Oberkante der Tastatur
+        // (Platzhalter), der Inhalt lief ueber und Godot zeigte am Tablet die Scrollleiste. Der Platzhalter wirkt nur noch in der
+        // Gegenprobe --leiste-ueber-tastatur, die untere Leiste haengt nur am Aufbau (schmal), nie an der Tastatur
+        var rahmen = Lies("src", "Lernplattform.Godot", "Lernen", "LernRahmen.cs");
+        Assert.Contains("_tastaturPlatz.Visible = hoehe > 0 && LeisteUeberTastaturFuerGegenprobe;", rahmen, StringComparison.Ordinal);
+        Assert.Contains("private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit;", rahmen, StringComparison.Ordinal);
+        // keine zweite Stelle, die den Platzhalter einschaltet
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(rahmen, @"_tastaturPlatz\.Visible\s*="));
+    }
+
+    [Fact]
+    public void Durchscheinend_NurInDerLernplattform_WieDieAlteApp()
+    {
+        Assert.True(GeraetAnsicht.Durchscheinend(Bereich.Lernen));
+        Assert.False(GeraetAnsicht.Durchscheinend(Bereich.Spiel));
+        // Bezug: die Activity der alten App ist ab Android 12 durchscheinend (Thema MyTheme.Main)
+        var stil = Lies("src", "Lernplattform.Android", "Resources", "values-v31", "styles.xml");
+        Assert.Contains("<item name=\"android:windowIsTranslucent\">true</item>", stil, StringComparison.Ordinal);
+        Assert.Contains("<item name=\"android:windowBackground\">@null</item>", stil, StringComparison.Ordinal);
+        Assert.Contains("parent=\"@style/Theme.AppCompat.NoActionBar\"", stil, StringComparison.Ordinal);
     }
 
     // S24 Ultra hoch: 1080 x 2340, Kamera-Loch oben in der Mitte, Statusleiste 110, Navigationsleiste 132

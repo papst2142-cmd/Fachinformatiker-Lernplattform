@@ -22,6 +22,23 @@ internal static class AppStil
     /// einmal beim Start gesetzt, bevor etwas gebaut wird. Alle Groessen der Bausteine hier sind Grundgroessen bei Stufe Normal;
     /// <see cref="G"/> rechnet sie wie Schrift.Anwenden der App um.
     /// </summary>
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 4b/6): die App legt die Scrollleiste einer Seite (6 breit) UEBER den rechten Rand, Godot stellt sie
+    /// daneben. Solange Godot die Leiste zeigt, rechts 6 weniger Rand: gleiche Kartenbreite wie die App (bis A 1.68.2 nur Trainer,
+    /// Szenarien, Abschlussprojekt, Pruefungsteile und Fragen; auf den uebrigen Seiten waren die Karten 6 schmaler, am Tablet passten
+    /// die drei Kacheln des Fortschritts darum nicht mehr in eine Reihe). Gegenprobe: <see cref="LeisteAltFuerGegenprobe"/>.
+    /// </summary>
+    public static void RandNebenLeiste(ScrollContainer seite, MarginContainer rand, int rechts = 16)
+    {
+        var leiste = seite.GetVScrollBar();
+        void Setzen() => rand.AddThemeConstantOverride("margin_right", leiste.Visible && !LeisteAltFuerGegenprobe ? rechts - 6 : rechts);
+        leiste.VisibilityChanged += Setzen;
+        Setzen();
+    }
+
+    /// <summary>Nur Gegenprobe (Schalter --leiste-alt): rechter Rand fest wie bis A 1.68.2.</summary>
+    public static bool LeisteAltFuerGegenprobe { get; set; }
+
     public static double Faktor { get; set; } = 1.0;
 
     /// <summary>Schriftgroesse der Grundgroesse <paramref name="basis"/> bei der gewaehlten Stufe (Ueberschriften mit Obergrenze wie die App).</summary>

@@ -285,7 +285,7 @@ internal sealed partial class ListenTeil : VBoxContainer
         }
         zeile.GuiInput += e =>
         {
-            if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }
+            if (FingerWischen.Tippen(e)   // EE-W52: Wischen ist kein Tippen
                 || e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter or Key.Space })
             {
                 zeile.AcceptEvent();

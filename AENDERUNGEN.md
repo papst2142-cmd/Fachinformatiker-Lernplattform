@@ -1,5 +1,23 @@
 # Änderungen
 
+## A 1.68.3
+Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche und die Kopfzeile verhalten sich wieder wie früher in der App.
+
+- Wer beim ersten Start „Überspringen“ gewählt hat, sieht oben auf der Startseite wieder die Karte „Noch keine Fachrichtung gewählt“ mit dem Knopf „Fachrichtung wählen“. Fehlen die Inhalte der gewählten Fachrichtung, zeigt die Startseite wieder die Karte mit „Laden“, und ein neuer Stand eines Fachrichtungs-Pakets wird wieder oben gemeldet.
+- Nach der Wahl einer anderen Fachrichtung (beim ersten Start, über die Karte oder in den Optionen) zeigt das Programm gleich deren Inhalte und in der Seitenleiste deren Prüfungsteile, ohne Neustart.
+- Nach einem Abgleich mit dem PC oder Handy rechnet die gerade offene Seite ihre Werte gleich neu, wie früher.
+- Ein Treffer aus den Optionen in der Suche öffnet wieder die passende Karte in den Optionen.
+- Am Handy steht die Kopfzeile bei langen Namen wie „ABSCHLUSSPRÜFUNG FISI“ wieder neben dem Logo und bricht dort um, statt in eine eigene Zeile darunter zu rutschen. Wegweiser, Lupe und das X bleiben immer rechts, auch bei großer Schrift.
+- Die kleinen grauen Unterschriften rechts in den Kartenköpfen (zum Beispiel „bewertete Aufgaben, Tagesziel als Linie“ im Fortschritt) brechen wieder an derselben Stelle um wie früher.
+- Die Karten auf den Seiten sind wieder so breit wie früher: die Bildlaufleiste liegt wieder über dem Rand. Am Tablet stehen die drei Kacheln im Fortschritt dadurch wieder nebeneinander.
+- Am Tablet und am PC rollt die Seitenleiste wieder zum Eintrag der offenen Seite (zum Beispiel Karteikarten, Fortschritt oder Mehr), so dass man immer sieht, wo man ist.
+- Am Handy ist der feine helle Strich unter der Kopfzeile weg.
+- Am Tablet ist die Leiste von Android unten wieder schwarz wie früher; neben der Kamera-Aussparung (Handy quer) sieht es wieder aus wie früher.
+- Öffnet sich die Bildschirmtastatur, legt sie sich wie früher über den unteren Teil des Bildschirms: die untere Leiste, am Tablet die Seitenleiste und die Seite bleiben stehen, wie sie sind.
+- Am Handy und am Tablet lässt sich jede Seite wieder an jeder Stelle mit dem Finger hoch und runter wischen, auch über Karten, Knöpfen und Listen, wie früher. Ein kurzes Tippen löst weiter den Knopf aus, ein Wischen über einem Knopf nicht.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.68.2
 Fehlerbehebung: unser eigenes Symbol ist zurück, und am Handy läuft die Lernplattform wieder im Hochformat und groß genug wie früher.
 

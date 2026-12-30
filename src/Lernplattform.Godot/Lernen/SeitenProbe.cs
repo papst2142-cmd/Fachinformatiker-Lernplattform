@@ -54,9 +54,69 @@ internal static class SeitenProbe
         {
             await g.Geladen;
         }
+        await SuchenAsync(wurzel, rahmen);
         await wurzel.ToSignal(wurzel.GetTree().CreateTimer(2.0, processAlways: true), SceneTreeTimer.SignalName.Timeout);
         LernGeraet.Pruefen(wurzel, "seite=" + id);
+        KrumenZeile(rahmen, id);
         GD.Print("SEITENPROBE bereit " + id);
+    }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50 Punkt 3): Lage der Brotkrumen fuer den Vergleich mit der alten App (Handy: immer neben dem Logo); EE-W50a
+    /// Fund 3: dazu der Abstand der Symbole (Wegweiser, Lupe, X) zum rechten Rand, Tor in handy_emulator.sh (soll 6).
+    /// </summary>
+    private static IEnumerable<Node> Nachfahren(Node n)
+    {
+        foreach (var k in n.GetChildren())
+        {
+            yield return k;
+            foreach (var e in Nachfahren(k))
+            {
+                yield return e;
+            }
+        }
+    }
+
+    public static void KrumenZeile(Control rahmen, string id)
+    {
+        // EE-W50a Fund 4a (Waechter): keine Unterschrift eines Kartenkopfs endet mit einem einzelnen Wort in der letzten Zeile
+        // (Tor: Unter nie breiter als die 2/5-Spalte der App, dann bricht es um wie alt; die Waisen selbst nur zur Auskunft, auch die
+        // alte App hat welche, z. B. "Tagesziel und | Wiederholung")
+        var koepfe = Nachfahren(rahmen).OfType<Seiten.KartenKopf>().Where(k => k.IsVisibleInTree()).ToList();
+        var waisen = koepfe.Select(k => k.Waise()).OfType<string>().ToList();
+        var breit = koepfe.Where(k => k.UnterZuBreit).Select(k => k.Waise() ?? "").ToList();
+        GD.Print("SEITENPROBE unter " + id + " zu_breit=" + breit.Count + " waisen=" + waisen.Count + string.Concat(waisen.Select(w => " [" + w + "]")));
+        // EE-W50a Fund 4b (Waechter): Spalten der Kachel-Raster (Fortschritt: alt am Tablet drei nebeneinander)
+        var raster = Nachfahren(rahmen).OfType<Seiten.SpaltenRaster>().Where(k => k.IsVisibleInTree()).Select(k => k.SpaltenJetzt).ToList();
+        GD.Print("SEITENPROBE raster " + id + " spalten=" + (raster.Count == 0 ? "-" : string.Join(",", raster)));
+        if (rahmen is LernRahmen r)
+        {
+            GD.Print("SEITENPROBE leiste " + id + " " + r.LeisteZeile());   // EE-W50a Fund 5 (Waechter)
+            // EE-W50a Fund 6 (Waechter): hinter der Oberflaeche die Hintergrundfarbe bg (sonst heller Strich an halben Bildpunkten)
+            GD.Print("SEITENPROBE grund " + id + " gleich=" + (_palette is { } pal && RenderingServer.GetDefaultClearColor().IsEqualApprox(AppStil.F(pal, "bg")) ? "ja" : "nein"));
+            GD.Print("SEITENPROBE krumen " + id + " lage=" + (r.KrumenUnten ? "unten" : "neben") + " symbole_rechts="
+                + Mathf.RoundToInt(r.SymboleAbstandRechts));
+        }
+    }
+
+    /// <summary>
+    /// Zusatz "such=&lt;Begriff&gt;" (Suche-Seite mit Treffern): sucht wie ein Druck auf die Eingabetaste und wartet, bis alle Zeilen
+    /// stehen. A 1.68.3 (EE-W52 Punkt 2): auch in der Emulator-Probe (BereitAsync), damit das Wischen ueber der Ergebnisliste laeuft.
+    /// </summary>
+    private static async Task SuchenAsync(Node wirt, Control rahmen)
+    {
+        var baum = wirt.GetTree();
+        if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
+        {
+            foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
+            {
+                await s.SuchenAsync(_zusatz[5..]);
+                while (!s.Fertig)
+                {
+                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+                }
+            }
+        }
     }
 
     /// <summary>Nach dem Laden der Seite (Dashboard: Werte gerechnet) einige Bilder warten, dann das Bild speichern.</summary>
@@ -111,17 +171,7 @@ internal static class SeitenProbe
                 knopf.ButtonPressed = true;
             }
         }
-        if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
-        {
-            foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
-            {
-                await s.SuchenAsync(_zusatz[5..]);
-                while (!s.Fertig)
-                {
-                    await wirt.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
-                }
-            }
-        }
+        await SuchenAsync(wirt, rahmen);
         // U3 (GU 71): "reiter=<schluessel>" zeigt im Abschlussprojekt den Reiter (wie ein Klick), "hinweis" dazu den Hinweis der Frage
         if (_zusatz.Split('|').FirstOrDefault(t => t.StartsWith("reiter=", StringComparison.Ordinal)) is { } reiter
             && AlleSeiten(rahmen).OfType<Seiten.AbschlussprojektSeite>().FirstOrDefault() is { } abschluss)

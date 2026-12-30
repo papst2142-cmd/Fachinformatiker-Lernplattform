@@ -65,6 +65,13 @@ public static class GeraetAnsicht
     /// <summary>Gewuenschte Ausrichtung der Activity: Lernplattform am Handy folgt dem Geraet, sonst fest quer.</summary>
     public static int Ausrichtung(Bereich bereich, bool tablet) => bereich == Bereich.Lernen && !tablet ? Unspecified : SensorLandscape;
 
+    /// <summary>
+    /// A 1.68.3 (Weisung EE-W51 Fund 1): Fenster durchscheinend wie die Activity der alten App (Thema "MyTheme.Main" mit
+    /// windowIsTranslucent): in der Lernplattform ja (Taskleiste am Tablet schwarz, Streifen neben der Kamera-Aussparung wie alt), im
+    /// Spiel nein (die alte App startete das Spiel in einer eigenen, deckenden Activity).
+    /// </summary>
+    public static bool Durchscheinend(Bereich bereich) => bereich == Bereich.Lernen;
+
     /// <summary>Systemleisten aus: im Spiel immer, in der Lernplattform nur mit dem Schalter "Vollbild" (wie <c>Vollbild.Setzen</c>).</summary>
     public static bool LeistenAus(Bereich bereich, bool vollbildSchalter) => bereich == Bereich.Spiel || vollbildSchalter;
 

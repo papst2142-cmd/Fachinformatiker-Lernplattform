@@ -41,6 +41,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         _rechts.AddChild(seite);
         _untereLeiste = UntereLeiste();
         _rechts.AddChild(_untereLeiste);
+        _rechts.AddChild(_tastaturPlatz);
         AddChild(_rechts);
         Markieren(markiert ?? kopf.Id);
         _versionZeile.Visible = kopf.Id == Dashboard;
@@ -80,6 +81,30 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>Gezeigte Seite (fuer die Proben).</summary>
     public Control Seite => _seite;
 
+    /// <summary>A 1.68.3 (EE-W50 Punkt 3): stehen die Brotkrumen in der Zeile unter Logo und Symbolen (sonst daneben)?</summary>
+    public bool KrumenUnten => _krumenRand.GetParent() == _kopfUnten;
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 3, Waechter): Abstand des letzten sichtbaren Kopf-Symbols (X, sonst Lupe) zum rechten Rand der Kopfleiste
+    /// in Bildpunkten der Oberflaeche. Wie in der App stehen die Symbole rechts: Abstand = der feste Rand 6 (bis A 1.68.2 bei Brotkrumen
+    /// unter der Zeile mehrere hundert, die Symbole standen links neben dem Logo).
+    /// </summary>
+    public float SymboleAbstandRechts
+    {
+        get
+        {
+            var letztes = BeendenOben is { Visible: true } x ? (Control)x : LupeKnopf;
+            if (letztes is null)
+            {
+                return -1;
+            }
+            return _kopfZeile.GetGlobalRect().End.X - letztes.GetGlobalRect().End.X;
+        }
+    }
+
+    /// <summary>A 1.68.3: Fachrichtung, deren Teile die Seitenleiste zeigt (die Sicht beim Bau des Rahmens).</summary>
+    public string LeisteSicht { get; private set; } = "";
+
     private const string Dashboard = "dashboard";
     private Control _seite;
     private readonly VBoxContainer _rechts;
@@ -107,6 +132,68 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             UntenStil(kennung, teile, kennung == unten);
         }
+        // A 1.68.3 (EE-W50a Fund 5): wie Navigationsleisten.Hervorheben der App (Sidebar.set_active, B-D-09) den aktiven Eintrag ganz
+        // ins Bild rollen, erst den Hauptpunkt, dann den Unterpunkt (bis A 1.68.2 stand die Leiste immer oben: am Tablet war der
+        // aktive Eintrag von Karteikarten, Rechner, Fortschritt, Mehr usw. nicht zu sehen)
+        _aktivEintraege = [.. new[] { haupt, seite }.Distinct().Where(k => k.Length > 0 && _seitenTeile.ContainsKey(k)).Select(k => (Control)_seitenTeile[k].Knopf)];
+        if (_leisteRolle is not null && !LeisteRollenAusFuerGegenprobe)
+        {
+            Callable.From(AktivInsBild).CallDeferred();
+        }
+    }
+
+    private List<Control> _aktivEintraege = [];
+    private ScrollContainer? _leisteRolle;
+
+    /// <summary>Nur Gegenprobe (Schalter --leiste-oben): die Seitenleiste rollt nicht mit wie bis A 1.68.2.</summary>
+    public static bool LeisteRollenAusFuerGegenprobe { get; set; }
+
+    /// <summary>Rollt die Seitenleiste, bis die aktiven Eintraege ganz zu sehen sind (Knopf.BringIntoView der App).</summary>
+    private async void AktivInsBild()
+    {
+        if (_leisteRolle is not { } rolle || !IsInsideTree())
+        {
+            return;
+        }
+        // erst nach dem Anordnen (Groessen stehen nach dem naechsten Bild fest)
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        foreach (var k in _aktivEintraege)
+        {
+            if (IsInstanceValid(k) && k.IsInsideTree() && rolle.IsAncestorOf(k))
+            {
+                rolle.EnsureControlVisible(k);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 5, Waechter): Zeile fuer die Probe - aktiver Eintrag der Seitenleiste, ganz im sichtbaren Teil des
+    /// Bildlaufs (ja/nein; nur Eintraege im Bildlauf, Hilfe/Optionen/Beenden stehen fest unten), dazu die Eintraege der Leiste, die
+    /// gegenueber der Liste des Core fehlen (dieselbe Liste baut die App, Navigationsleisten.ZeilenBauen).
+    /// </summary>
+    public string LeisteZeile()
+    {
+        var aktiv = _aktivEintraege.Where(k => _leisteRolle?.IsAncestorOf(k) == true).ToList();
+        string sichtbar;
+        if (!_seitenleiste.IsVisibleInTree() || _leisteRolle is null)
+        {
+            sichtbar = "-";
+        }
+        else if (aktiv.Count == 0)
+        {
+            sichtbar = "fest";
+        }
+        else
+        {
+            var feld = _leisteRolle.GetGlobalRect();
+            sichtbar = aktiv.All(k => feld.Grow(0.5f).Encloses(k.GetGlobalRect())) ? "ja" : "nein";
+        }
+        var soll = Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach(LeisteSicht)).Where(z => z.Art != LeistenArt.Gruppe)
+            .Concat(Pruefungsteile.SeitenleisteUnten).Select(z => z.Id!).Append(Pruefungsteile.Beenden);
+        var fehlt = soll.Where(k => !_seitenTeile.ContainsKey(k) && k != Pruefungsteile.Beenden).ToList();
+        return "aktiv=" + string.Join(",", _aktivEintraege.Select(k => _seitenTeile.First(e => e.Value.Knopf == k).Key)) + " sichtbar=" + sichtbar
+            + " eintraege=" + _seitenTeile.Count + " fehlt=" + (fehlt.Count == 0 ? "-" : string.Join(",", fehlt));
     }
 
     /// <summary>SeitenZiel bzw. UntenZiel der App (Navigationsleisten): die Kennung selbst, sonst die Herkunft, sonst ihr Eltern-Eintrag.</summary>
@@ -142,16 +229,45 @@ internal sealed partial class LernRahmen : HBoxContainer
     private Kopftitel _kopfBreit, _kopfSchmal;
     private readonly Control _seitenleiste, _untereLeiste;
     private Control _logo = null!;
-    private HFlowContainer _krumen = null!;
+    private KrumenFluss _krumen = null!;
+    private Label? _krumeBereich, _krumeSeite;
     private MarginContainer _krumenRand = null!;
     private HBoxContainer _kopfZeile = null!;
     private VBoxContainer _kopfUnten = null!;
     private MarginContainer? _zusatzHuelle;
+    private Control _kopfFueller = null!;
     private bool? _breit;
 
     /// <summary>Schmaler Aufbau wie die App (MainView.AufbauWaehlen): unter 720 x Schriftfaktor keine Seitenleiste, dafuer die untere
     /// Leiste und der Logo-Ring in der Kopfleiste; Brotkrumen kurz (Kopf am Handy).</summary>
     public bool Breit => _breit ?? true;
+
+    /// <summary>
+    /// A 1.68.3 (Weisung EE-W51 Fund 2): offene Bildschirmtastatur wie in der alten App. Avalonia verkleinert das Fenster nicht, die
+    /// Tastatur deckt den unteren Teil zu: am Handy die untere Leiste, am Tablet das untere Ende der Seitenleiste und der Seite. Bis
+    /// A 1.68.2 schob das Programm den ganzen Rahmen ueber die Tastatur (untere Leiste ueber der Tastatur, Seitenleiste verschoben).
+    /// Jetzt aendert die Tastatur am Rahmen nichts mehr: Kopf, Seitenleiste, Seite und untere Leiste behalten Groesse und Lage, die
+    /// Tastatur liegt darueber. Bis 35cc41c endete die Seite an der Oberkante der Tastatur (Platzhalter unter ihr); dadurch war der
+    /// Inhalt am Tablet hoeher als der Bildlauf und Godot zeigte rechts die Scrollleiste, die alte App nicht (Tor UEBER_TASTATUR
+    /// lenovo 4,62 %, Lauf 52738716710; die alte App zeigt die Leiste nur bei Ueberlauf, Fortschritt-Seite, also lief ihre Seite
+    /// unter der Tastatur weiter). Gegenprobe <see cref="LeisteUeberTastaturFuerGegenprobe"/>: Leiste ueber der Tastatur wie bis
+    /// A 1.68.2 (Platzhalter <paramref name="hoehe"/> unter der Leiste).
+    /// </summary>
+    public void TastaturSetzen(float hoehe)
+    {
+        _tastaturPlatz.CustomMinimumSize = new Vector2(0, Math.Max(0, hoehe));
+        _tastaturPlatz.Visible = hoehe > 0 && LeisteUeberTastaturFuerGegenprobe;
+    }
+
+    /// <summary>Nur Probe (<c>--leiste-ueber-tastatur</c>): die untere Leiste bleibt ueber der Tastatur wie bis A 1.68.2.</summary>
+    public static bool LeisteUeberTastaturFuerGegenprobe { get; set; }
+
+    /// <summary>Die untere Leiste (fuer die Proben: liegt sie ueber oder unter der Oberkante der Tastatur).</summary>
+    public Control UntereLeisteKnoten => _untereLeiste;
+
+    private readonly Control _tastaturPlatz = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+
+    private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit;
 
     /// <summary>MainView.BreitGrenze der App: 720 x Schriftfaktor.</summary>
     public static double BreitGrenze => 720 * AppStil.Faktor;
@@ -167,7 +283,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             _breit = breit;
             _seitenleiste.Visible = breit;
-            _untereLeiste.Visible = !breit;
+            UntereLeisteSetzen();
             _logo.Visible = !breit;
             KrumenSetzen(breit ? _kopfBreit : _kopfSchmal);
             if (BeendenOben is not null)
@@ -192,6 +308,7 @@ internal sealed partial class LernRahmen : HBoxContainer
     {
         var unten = !Breit && (AppStil.Faktor >= 1.6 || KrumenZuLang(breite));
         ZusatzAnordnen(breite, unten);
+        _kopfFueller.Visible = unten && !KopfFuellerAusFuerGegenprobe;
         if (unten == (_krumenRand.GetParent() == _kopfUnten))
         {
             _kopfUnten.Visible = _kopfUnten.GetChildCount() > 0;
@@ -254,8 +371,18 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     private const float LayoutRegelnToleranz = 0.5f;
 
+    /// <summary>
+    /// TitelNebenXZuLang der App (Weisung P11-35): nur mit dem X oben rechts (bzw. dem Godot-Knopf "Zurueck zur App") wird es neben
+    /// Logo und Symbolen eng; zu lang ist erst, wenn das laengste WORT von Bereich oder Seite dort nicht passt (die Teile brechen
+    /// sonst um wie die TextBlocks der App, A 1.68.3; vorher zaehlte der ganze Teil, "ABSCHLUSSPRÜFUNG FISI" rutschte darum unter
+    /// die Zeile). Platz auf ganze Bildpunkte abgerundet wie die App.
+    /// </summary>
     private bool KrumenZuLang(float breite)
     {
+        if (BeendenOben is not { Visible: true } && _zusatzHuelle is null)
+        {
+            return false;
+        }
         var belegt = 16f + 12f;
         foreach (var c in _kopfZeile.GetChildren().OfType<Control>())
         {
@@ -264,8 +391,9 @@ internal sealed partial class LernRahmen : HBoxContainer
                 belegt += c.GetCombinedMinimumSize().X;
             }
         }
-        var laengstes = _krumen.GetChildren().OfType<Control>().Select(c => c.GetCombinedMinimumSize().X).DefaultIfEmpty(0).Max();
-        return laengstes > breite - belegt;
+        var laengstes = new[] { _krumeBereich, _krumeSeite }.OfType<Label>().Select(KrumenFluss.LaengstesWort).DefaultIfEmpty(0).Max();
+        var skala = GetWindow()?.ContentScaleFactor is > 0 and var s ? s : 1f;
+        return laengstes > MathF.Floor((breite - belegt) * skala) / skala;
     }
 
     private void KrumenSetzen(Kopftitel kopf)
@@ -275,14 +403,16 @@ internal sealed partial class LernRahmen : HBoxContainer
             _krumen.RemoveChild(c);
             c.QueueFree();
         }
-        _krumen.AddChild(AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text")));
+        _krumeBereich = AppStil.Zeile(kopf.Bereich, AppStil.Klein, true, F("text"));
+        _krumen.AddChild(_krumeBereich);
         _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
         if (kopf.Mitte is { } mitte)
         {
             _krumen.AddChild(AppStil.Zeile(mitte, AppStil.Klein, true, F("text")));
             _krumen.AddChild(AppStil.Zeile("/", AppStil.Klein, false, F("muted")));
         }
-        _krumen.AddChild(AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent")));
+        _krumeSeite = AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent"));
+        _krumen.AddChild(_krumeSeite);
     }
 
     private readonly Control? _kopfZusatz;
@@ -290,11 +420,17 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>A 1.67.6 (EE-W8 A2): "Programm beenden" (fuer die Emulator-Probe: Lage in Bildpunkten).</summary>
     public Button? BeendenKnopf { get; private set; }
 
+    /// <summary>A 1.68.3 (EE-W50 Punkt 2): die Lupe der Kopfleiste (die Emulator-Probe tippt sie an wie ein Mensch).</summary>
+    public Button? LupeKnopf { get; private set; }
+
     /// <summary>A 1.68.2: X "Programm beenden" oben rechts (nur Android im schmalen Aufbau, wie MainView.BeendenOben der App).</summary>
     public Button? BeendenOben { get; private set; }
 
     /// <summary>Wie MainView._beendenAmGeraet der App: das X gibt es nur am Android-Geraet (Proben schalten es fuer den Test ein).</summary>
     public static bool BeendenAmGeraet { get; set; } = OperatingSystem.IsAndroid();
+
+    /// <summary>Nur Gegenprobe (Schalter --kopf-fueller-aus): Kopfzeile ohne Fueller wie bis A 1.68.2.</summary>
+    public static bool KopfFuellerAusFuerGegenprobe { get; set; }
 
     private Color F(string n) => AppStil.F(_p, n);
 
@@ -318,10 +454,20 @@ internal sealed partial class LernRahmen : HBoxContainer
         aufbau.AddChild(LogoZeile());
         var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
         aufbau.AddChild(rollen);
+        _leisteRolle = rollen;
+        rollen.Resized += () =>
+        {
+            if (!LeisteRollenAusFuerGegenprobe)
+            {
+                Callable.From(AktivInsBild).CallDeferred();
+            }
+        };
         var oben = Rand(12, 0, 12 - 6, 8, out var obenStapel);   // Scrollleiste 6 steht in Godot neben dem Inhalt (App: darueber)
         oben.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rollen.AddChild(oben);
-        foreach (var z in Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach("si")))
+        // A 1.68.3: Teile der gezeigten Fachrichtung wie Navigationsleisten.ZeilenBauen der App (bis A 1.68.2 fest FISI)
+        LeisteSicht = Lernplattform.Programm.Zustand.Sicht;
+        foreach (var z in Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach(LeisteSicht)))
         {
             // EE-W6 F6: wie die App (Navigationsleisten.Markiere) traegt der Hauptpunkt die Flaeche auch fuer seinen Unterpunkt, der
             // Unterpunkt selbst wird fett in text
@@ -505,9 +651,12 @@ internal sealed partial class LernRahmen : HBoxContainer
         logo.AddChild(new LogoRing(_p, 30, 4, 10));
         _logo = logo;
         zeile.AddChild(logo);
-        _krumen = new HFlowContainer();
-        _krumen.AddThemeConstantOverride("h_separation", 7);
-        _krumen.AddThemeConstantOverride("v_separation", 1);
+        // A 1.68.3 (EE-W50a Fund 3): Fueller hinter dem Logo, sichtbar nur wenn die Brotkrumen unter der Zeile stehen. Bis A 1.68.2
+        // fuellte nur der Rand der Brotkrumen (ExpandFill) die Zeile; ohne ihn rutschten Wegweiser, Lupe und X nach links neben das
+        // Logo (alt: die Symbole bleiben rechts, MainView.KopfAnordnen setzt sie in eine eigene rechte Spalte)
+        _kopfFueller = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        zeile.AddChild(_kopfFueller);
+        _krumen = new KrumenFluss(7, 1);   // A 1.68.3: WrapPanel der App mit umbrechenden Teilen (KrumenFluss)
         _krumenRand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         _krumenRand.AddThemeConstantOverride("margin_left", 16);
         _krumenRand.AddThemeConstantOverride("margin_right", 12);
@@ -528,7 +677,8 @@ internal sealed partial class LernRahmen : HBoxContainer
             zeile.AddChild(_zusatzHuelle);
         }
         zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe, "help"));
-        zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search"));
+        LupeKnopf = Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche", "search");
+        zeile.AddChild(LupeKnopf);
         // A 1.68.2 (EE-W49 "1:1 wie frueher", Bild alt|neu): am Handy im schmalen Aufbau das X "Programm beenden" oben rechts wie die App
         // (MainView._beendenOben: sichtbar nur am Android-Geraet und nicht breit); es beendet wie der Eintrag der Seitenleiste
         BeendenOben = Symbolknopf(LernSymbol.Pfad(LernSymbol.Schliessen, F("text_dim"), 24), Navigation.ProgrammBeenden, "programm_beenden", melden: false);

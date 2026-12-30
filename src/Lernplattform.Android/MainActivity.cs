@@ -119,7 +119,7 @@ public class MainActivity : AvaloniaMainActivity
     /// Start die Seite (wie ein Druck in der Navigation, <c>MainView.ZeigeAsync</c>) und meldet "ALTSEITE bereit &lt;id&gt;"; die Probe
     /// macht dann das Bildschirmfoto der alten App. Keine Update-Suche in diesem Start.
     /// </summary>
-    private static void AltSeiteProbe(global::Android.Content.Intent? intent)
+    private void AltSeiteProbe(global::Android.Content.Intent? intent)
     {
         _altSeite = intent?.GetStringExtra("alt_seite");
         if (string.IsNullOrEmpty(_altSeite))
@@ -139,9 +139,29 @@ public class MainActivity : AvaloniaMainActivity
                 // Frage "Deine Ausbildung" beim ersten Start schliessen wie die Zurueck-Geste (= Ueberspringen): die neue Probe
                 // (SeitenProbe, --seite) zeigt die Seite ohne den Erststart-Dialog, sonst verdeckt er jedes alte Bild (Lauf 52546720390)
                 global::Lernplattform.Views.Dialog.AlleSchliessen();
-                if (global::Lernplattform.Views.MainView.Zuletzt is { } ansicht && id != global::Lernplattform.Views.Seiten.Dashboard)
+                // A 1.68.3 (EE-W52 Punkt 2): "search:such=<Begriff>" zeigt die Suche mit Treffern (wie SeitenProbe der neuen App),
+                // damit die Probe ueber der Ergebnisliste wischen kann
+                var teile = id.Split(':', 2);
+                var seite = teile[0];
+                var begriff = teile.Length > 1 && teile[1].StartsWith("such=", StringComparison.Ordinal) ? teile[1][5..] : null;
+                if (global::Lernplattform.Views.MainView.Zuletzt is { } ansicht && seite != global::Lernplattform.Views.Seiten.Dashboard)
                 {
-                    await ansicht.ZeigeAsync(id);
+                    await ansicht.ZeigeAsync(seite);
+                    if (begriff is not null && ansicht.GebauteSeiten.TryGetValue(seite, out var gebaut)
+                        && gebaut is global::Lernplattform.Views.SucheSeite suche)
+                    {
+                        await suche.SuchenAsync(begriff);
+                        for (var i = 0; i < 200 && !suche.Fertig; i++)
+                        {
+                            await Task.Delay(50);
+                        }
+                        // wie in der neuen App (WischProbe): Bildschirmtastatur schliessen, sonst liegt der Zug auf ihr (Lauf 52752673632)
+                        RunOnUiThread(() =>
+                        {
+                            var imm = GetSystemService(InputMethodService) as global::Android.Views.InputMethods.InputMethodManager;
+                            imm?.HideSoftInputFromWindow(Window?.DecorView?.WindowToken, global::Android.Views.InputMethods.HideSoftInputFlags.None);
+                        });
+                    }
                 }
             });
             await Task.Delay(1000);

@@ -28,6 +28,7 @@ internal sealed partial class FarbRegler : Control
         CustomMinimumSize = new Vector2(160, 48);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         FocusMode = FocusModeEnum.All;
+        FingerWischen.Halten(this);   // EE-W52: Regler, der Finger zieht den Wert (nicht die Seite)
         MouseDefaultCursorShape = CursorShape.PointingHand;
         Resized += () => QueueRedraw();
     }

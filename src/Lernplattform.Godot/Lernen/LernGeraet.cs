@@ -22,6 +22,8 @@ internal static class LernGeraet
 {
     public const string AusrichtungGegenprobe = "--ausrichtung-gegenprobe";
     public const string AussparungGegenprobe = "--aussparung-gegenprobe";
+    /// <summary>A 1.68.3 (EE-W51 Fund 1): Gegenprobe Fenster deckend wie bis A 1.68.2 (Taskleiste hell).</summary>
+    public const string LeistenAltGegenprobe = "--leisten-alt";
 
     /// <summary>Der Bereich, der gerade vorn ist.</summary>
     public static Bereich Aktuell { get; private set; } = Bereich.Lernen;
@@ -69,6 +71,9 @@ internal static class LernGeraet
         var lernen = bereich == Bereich.Lernen;
         var ausrichtung = lernen && Arg(AusrichtungGegenprobe) ? GeraetAnsicht.SensorLandscape : GeraetAnsicht.Ausrichtung(bereich, Tablet);
         Plugin?.Call("ausrichtung", ausrichtung);
+        // A 1.68.3 (EE-W51 Fund 1): in der Lernplattform durchscheinend wie die Activity der alten App (Taskleiste am Tablet schwarz,
+        // Streifen neben der Aussparung wie alt), im Spiel deckend; Gegenprobe --leisten-alt = deckend wie bis A 1.68.2
+        Plugin?.Call("durchscheinend", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe));
         var aus = GeraetAnsicht.LeistenAus(bereich, LernVollbild.Dauerhaft) || (lernen && Arg(AussparungGegenprobe));
         DisplayServer.WindowSetMode(aus ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
         var g = DisplayServer.ScreenGetSize();
@@ -118,6 +123,22 @@ internal static class LernGeraet
         w.OffsetTop = (float)(o / k);
         w.OffsetRight = -(float)(r / k);
         w.OffsetBottom = -(float)(u / k);
+    }
+
+    /// <summary>
+    /// A 1.68.3 (EE-W50a Fund 2): Lage des Godot-Fensters auf dem Bildschirm in Bildpunkten (Feld <c>ansicht</c> des Plugins). Am Handy
+    /// liegt das Fenster unter der Statusleiste (S24: y = 136), <c>DisplayServer.WindowGetPosition</c> meldet auf Android immer 0 0;
+    /// ohne diese Lage tippte die Emulator-Probe (Lauf 52633285943) in die Statusleiste statt auf die Lupe. Ohne Plugin 0 0.
+    /// </summary>
+    public static (int X, int Y) FensterLage()
+    {
+        if (!Android || Plugin is not { } plugin)
+        {
+            return (0, 0);
+        }
+        var w = GeraetAnsicht.Lesen(plugin.Call("flaeche").AsString());
+        var a = GeraetAnsicht.Rechtecke(w.GetValueOrDefault("ansicht")).FirstOrDefault();
+        return ((int)Math.Round(a.X), (int)Math.Round(a.Y));
     }
 
     /// <summary>

@@ -168,6 +168,7 @@ internal sealed partial class RechnerSeite : ScrollContainer
         aussen.AddChild(_trainer);
         rand.AddChild(aussen);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
         AufbauSetzen();
         AufgabeZeigen();
         UsvRechnen("empfehlung", leise: true);

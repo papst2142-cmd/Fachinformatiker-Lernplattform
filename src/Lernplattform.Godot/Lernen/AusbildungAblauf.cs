@@ -17,6 +17,9 @@ internal static class AusbildungAblauf
     private static bool _frageLaeuft;
     private static bool _vergleichLaeuft;
 
+    /// <summary>A 1.68.3 wie AusbildungTeil.Laeuft der App: laeuft gerade die Frage mit Warnhinweis und Rueckfrage zum Laden?</summary>
+    public static bool Laeuft => _frageLaeuft;
+
     /// <summary>FrageAsync der App.</summary>
     public static async Task FrageAsync(Node wirt, Palette p)
     {

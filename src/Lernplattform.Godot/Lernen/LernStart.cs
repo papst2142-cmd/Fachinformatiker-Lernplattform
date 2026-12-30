@@ -40,6 +40,17 @@ public partial class LernStart : Control
     private static bool _prozessGestartet;
     private static bool _weiterZurStadt;
 
+    private Color? _alteLoeschfarbe;
+
+    public override void _ExitTree()
+    {
+        // die Stadt und die Arkade behalten ihre eigene Loeschfarbe
+        if (_alteLoeschfarbe is { } farbe)
+        {
+            RenderingServer.SetDefaultClearColor(farbe);
+        }
+    }
+
     public override async void _Ready()
     {
         // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
@@ -90,6 +101,20 @@ public partial class LernStart : Control
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");
         AppStil.KopfAltFuerGegenprobe = _args.Contains("--kopf-alt");
+        // A 1.68.3 (EE-W50a Fund 3): --x-oben zeigt das X wie am Handy auch am PC (lokale Probe der Kopfzeile), --kopf-fueller-aus ist
+        // die Gegenprobe zum Stand A 1.68.2 (ohne Fueller rutschen die Symbole nach links, Tor symbole_rechts muss rot werden)
+        if (_args.Contains("--x-oben"))
+        {
+            LernRahmen.BeendenAmGeraet = true;
+        }
+        LernRahmen.KopfFuellerAusFuerGegenprobe = _args.Contains("--kopf-fueller-aus");
+        Seiten.KartenKopf.UnterAltFuerGegenprobe = _args.Contains("--unter-alt");   // EE-W50a Fund 4a, Gegenprobe
+        AppStil.LeisteAltFuerGegenprobe = _args.Contains("--leiste-alt");   // EE-W50a Fund 4b, Gegenprobe
+        LernRahmen.LeisteRollenAusFuerGegenprobe = _args.Contains("--leiste-oben");   // EE-W50a Fund 5, Gegenprobe
+        LernRahmen.LeisteUeberTastaturFuerGegenprobe = _args.Contains("--leiste-ueber-tastatur");   // EE-W51 Fund 2, Gegenprobe
+        // A 1.68.3 (EE-W52): EINE Stelle fuer das Wischen auf allen Lernseiten (auch spaeter gebaute); --wischen-alt = Stand A 1.68.2
+        FingerWischen.AusFuerGegenprobe = _args.Contains("--wischen-alt");
+        FingerWischen.Anmelden(this);
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -104,6 +129,11 @@ public partial class LernStart : Control
         // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
         var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
         _palette = Farbwelt.Berechne(wahl.Darstellung, wahl.Grundfarbe, wahl.Hintergrund);
+        // A 1.68.3 (EE-W50a Fund 6): hinter der Lernplattform die Hintergrundfarbe der App (Fenster-Hintergrund bg wie in der App).
+        // Godot rundet Lagen bei der Geraeteskala nicht auf ganze Bildpunkte (S24: Kopfleiste 56 x 2,8125 = 157,5): an der halben Kante
+        // schien Godots graue Standard-Loeschfarbe (0,3) als heller Strich unter der Kopfleiste durch; die App rundet auf ganze Punkte
+        _alteLoeschfarbe = RenderingServer.GetDefaultClearColor();
+        RenderingServer.SetDefaultClearColor(AppStil.F(_palette, "bg"));
         // EE-W11 U1: Schriftstufe wie die Option "Schriftgroesse" der App (Schalter --schrift, sonst einstellungen.json, nur lesen),
         // vor dem Bau der Oberflaeche: alle Bausteine rechnen ihre Groessen ueber AppStil.G/M um
         var schrift = LernEinstellungen.Schriftwahl(_args, Core.Daten.Ablage.Datenordner());
@@ -161,13 +191,26 @@ public partial class LernStart : Control
                 await SeitenLayoutLauf();
                 return;
             }
+            // A 1.68.3 (EE-W50 Punkt 1): --ueberspringen wie die Probe der alten App (MainActivity.AltSeiteProbe schliesst die Frage
+            // "Deine Ausbildung" wie die Zurueck-Geste = Ueberspringen): Merker "noch keine Fachrichtung gewaehlt" setzen, dann die Seite
+            if (_args.Contains("--ueberspringen") && Wert("--seite") is not null)
+            {
+                var (_, _, merker) = Core.Hilfe.AusbildungFrage.FrageAntwort(Programm.Zustand.Schreiber, -1, null, DateOnly.FromDateTime(DateTime.Now));
+                Programm.Zustand.Aendere(merker);
+                Programm.Zustand.OffenNeu();
+            }
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {
+                // EE-W51 Fund 2 (Lauf 52677209037): die Seiten-Probe nimmt denselben Weg wie die App (_lernSeite), sonst erreicht die
+                // Bildschirmtastatur (_Process -> LernRahmen.TastaturSetzen) den Rahmen der Probe nicht (bis A 1.68.2 wurde LernStart
+                // selbst verschoben, das traf auch die Probe)
+                _lernSeite = rahmen;
                 AddChild(rahmen);
                 if (Wert("--bild") is { } bild)
                 {
                     await SeitenProbe.BildAsync(this, rahmen, bild);
+                    SeitenProbe.KrumenZeile(rahmen, seitenId);
                     GodotEnde.Beenden(GetTree());
                 }
                 else
@@ -175,6 +218,14 @@ public partial class LernStart : Control
                     // A 1.68.2 (EE-W49 Punkt 3): ohne --bild bleibt die Seite stehen; die Emulator-Probe macht nach dieser Zeile das
                     // Bildschirmfoto des Geraets (mit Leisten und Aussparung) und liest die Zeile AUSSPARUNG dieser Seite
                     await SeitenProbe.BereitAsync(this, rahmen, seitenId);
+                    if (_args.Contains("--lupe") && rahmen is LernRahmen r)
+                    {
+                        await TippProbe.LupeAsync(this, r);
+                    }
+                    if (_args.Contains("--wischen") && rahmen is LernRahmen w)
+                    {
+                        await WischProbe.Async(this, w, seitenId, _args.Contains("--tastatur-lassen"));   // A 1.68.3 (EE-W52): Wischen wie ein Mensch
+                    }
                 }
                 return;
             }
@@ -662,6 +713,7 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Input(InputEvent e)
     {
+        FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
         if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;
@@ -950,7 +1002,12 @@ public partial class LernStart : Control
         }
         _tastatur = hoehe;
         _tastaturMax = Math.Max(_tastaturMax, hoehe);
-        OffsetBottom = -hoehe / GetWindow().ContentScaleFactor;
+        // EE-W51 Fund 2: nur die Seite weicht der Tastatur (Kopf, Seitenleiste und untere Leiste bleiben stehen wie in der alten App,
+        // die Tastatur deckt sie zu); bis A 1.68.2 wurde hier die ganze Lernplattform hochgeschoben (OffsetBottom)
+        if (_lernSeite is LernRahmen rahmen)
+        {
+            rahmen.TastaturSetzen(hoehe / GetWindow().ContentScaleFactor);
+        }
         if (GetViewport().GuiGetFocusOwner() is { } fokus)
         {
             Callable.From(() => SichtbarRollen(fokus)).CallDeferred();

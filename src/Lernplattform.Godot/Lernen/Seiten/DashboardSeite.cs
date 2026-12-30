@@ -11,7 +11,7 @@ namespace Lernplattform.GodotLernen.Seiten;
 /// U2 (EE-W31): Dashboard wie Views/DashboardSeite der App. Werte aus <see cref="DashboardWerte"/> (Core, nur lesend), Reihenfolge,
 /// Texte, Farben und Abstaende wie die App: Banner, Heute, Abschlusspruefung und Quote, Verlauf und Abdeckung, Fachbereiche,
 /// Aktivitaeten und Kalender, AP1/AP2-Themen; breit (DashboardAnordnung.Breit) paarweise nebeneinander, sonst untereinander.
-/// Hinweiskarten (Fachrichtungs-Paket) folgen mit U4 (Pakete).
+/// Hinweiskarten oben (Fachrichtung waehlen, Fachrichtung fehlt, neuer Paketstand) seit A 1.68.3 wie die App (DashboardSeite.Fachrichtung.cs).
 /// </summary>
 internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
 {
@@ -22,13 +22,15 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
     private readonly Palette _p;
     private readonly Action _wiederholen;
     private readonly Action<string>? _oeffnen;
+    private readonly Action? _nachWahl;
     private readonly VBoxContainer _liste;
     private DashboardWerte? _letzte;
     private bool _breit;
 
-    public DashboardSeite(Palette p, Action wiederholen, Action<string>? oeffnen = null)
+    /// <param name="nachWahl">nach "Fachrichtung wählen" der Karte: wie MainView.Neu der App (Sicht pruefen, Seiten neu zeigen).</param>
+    public DashboardSeite(Palette p, Action wiederholen, Action<string>? oeffnen = null, Action? nachWahl = null)
     {
-        (_p, _wiederholen, _oeffnen) = (p, wiederholen, oeffnen);
+        (_p, _wiederholen, _oeffnen, _nachWahl) = (p, wiederholen, oeffnen, nachWahl);
         HorizontalScrollMode = ScrollMode.Disabled;
         AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = AppStil.F(p, "bg") });
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -42,7 +44,9 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
         _liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
         DefektKarte();
+        FachrichtungsKarte();
         _liste.AddChild(AppStil.Text(FarbenTexte.Laden, 14, false, AppStil.F(p, "text_dim")));
         Geladen = LadenAsync();
         Resized += () =>
@@ -95,7 +99,9 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
         {
             Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
         }
-        if (werte is not null)
+        // A 1.68.3 wie die App (Aufbauen(null)): ohne Werte (der Sicht fehlen alle Inhalte) stehen nur die Hinweiskarten; bisherige
+        // Karten bleiben stehen, wenn ein Neurechnen nichts ergibt
+        if (werte is not null || _letzte is null)
         {
             Callable.From(() => Aufbauen(werte)).CallDeferred();
         }
@@ -105,14 +111,19 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
 
     private static bool Gross => AppStil.Faktor >= 1.6;
 
-    private void Aufbauen(DashboardWerte w)
+    private void Aufbauen(DashboardWerte? w)
     {
         foreach (var k in _liste.GetChildren())
         {
+            _liste.RemoveChild(k);
             k.QueueFree();
         }
         DefektKarte();
-        Zeigen(w);
+        FachrichtungsKarte();
+        if (w is not null)
+        {
+            Zeigen(w);
+        }
     }
 
     private void Zeigen(DashboardWerte w)

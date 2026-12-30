@@ -54,6 +54,7 @@ internal sealed partial class LernenSeite : ScrollContainer
         liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
 
         var laden = Programm.Zustand.Inhalte;
         var inhalte = laden.IsCompletedSuccessfully ? laden.Result : null;
@@ -158,7 +159,7 @@ internal sealed partial class LernenSeite : ScrollContainer
                 case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }:
                     gedrueckt = true;
                     break;
-                case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when gedrueckt:
+                case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when gedrueckt && FingerWischen.Tippen(e):   // EE-W52: Wischen ist kein Tippen
                     gedrueckt = false;
                     kachel.AcceptEvent();
                     _oeffnen(eintrag.Id);

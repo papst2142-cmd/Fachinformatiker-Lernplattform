@@ -300,6 +300,135 @@ public class LernUpdate extends GodotPlugin {
     }
 
     /**
+     * A 1.68.3 (Weisung EE-W51 Fund 1): Fenster durchscheinend wie die alte App. Die Activity der alten App (Avalonia,
+     * Resources/values-v31/styles.xml "MyTheme.Main") ist durchscheinend (windowIsTranslucent); Android haelt darum den Starter
+     * (Launcher) dahinter sichtbar. Folgen, die man sieht: die Taskleiste des Tablets zeichnet keinen eigenen Grund (Launcher3
+     * TaskbarLauncherStateController: im Launcher Hintergrund 0), man sieht die schwarze Navigationsfarbe des Fensters; der Streifen
+     * neben der Kamera-Aussparung (quer) zeigt den Starter dahinter. Godots Weg (per_pixel_transparency/allowed) macht zusaetzlich
+     * die Zeichenflaeche durchscheinend (PixelFormat.TRANSLUCENT, Mischen jedes Bildes), darum nur die Activity selbst
+     * (Activity.setTranslucent, wie die alte App ab Android 12; das Thema bleibt deckend, die gewuenschte Ausrichtung gilt weiter). Im Spiel deckend
+     * (die alte App startete das Spiel in einer eigenen deckenden Activity). Ergebnis als Zeile "LEISTEN ..." im Protokoll (godot).
+     */
+    /** Grund des Fensters fuer die Zeile LEISTEN (DecorView kann ihn in eine InsetDrawable huellen). */
+    private static String grundText(android.graphics.drawable.Drawable d) {
+        if (d instanceof android.graphics.drawable.InsetDrawable) {
+            d = ((android.graphics.drawable.InsetDrawable) d).getDrawable();
+        }
+        if (d == null) {
+            return "null";
+        }
+        if (d instanceof LeistenGrund) {
+            return "leisten";
+        }
+        return d instanceof android.graphics.drawable.ColorDrawable && ((android.graphics.drawable.ColorDrawable) d).getAlpha() == 0
+            ? "durchsichtig" : "gesetzt";
+    }
+
+    /**
+     * A 1.68.3 (EE-W51 Fund 1): Fenstergrund wie die alte App (siehe durchscheinend): weiss (Ersatzgrund des alten Themas), darueber
+     * schwarz die Flaechen der Status- und Navigationsleiste, je Seite aus den Einsaetzen des Fensters wie die Farb-Views des
+     * DecorView (unten, quer auch links oder rechts). Wird bei jedem Neuzeichnen des DecorView gelesen (Drehung, Taskleiste).
+     */
+    private static final class LeistenGrund extends android.graphics.drawable.Drawable {
+        private final View _decor;
+        private final android.graphics.Paint _farbe = new android.graphics.Paint();
+
+        LeistenGrund(View decor) {
+            _decor = decor;
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas c) {
+            Rect b = getBounds();
+            _farbe.setColor(0xFFFFFFFF);
+            c.drawRect(b, _farbe);
+            WindowInsets e = _decor.getRootWindowInsets();
+            if (e == null || Build.VERSION.SDK_INT < 30) {
+                return;
+            }
+            android.graphics.Insets s = e.getInsets(WindowInsets.Type.statusBars());
+            android.graphics.Insets n = e.getInsets(WindowInsets.Type.navigationBars());
+            _farbe.setColor(0xFF000000);
+            int oben = Math.max(s.top, n.top), unten = Math.max(s.bottom, n.bottom);
+            int links = Math.max(s.left, n.left), rechts = Math.max(s.right, n.right);
+            if (oben > 0) c.drawRect(b.left, b.top, b.right, b.top + oben, _farbe);
+            if (unten > 0) c.drawRect(b.left, b.bottom - unten, b.right, b.bottom, _farbe);
+            if (links > 0) c.drawRect(b.left, b.top, b.left + links, b.bottom, _farbe);
+            if (rechts > 0) c.drawRect(b.right - rechts, b.top, b.right, b.bottom, _farbe);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter filter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.OPAQUE;
+        }
+    }
+
+    private android.graphics.drawable.Drawable _hintergrund;
+    private int _navigation;
+    private int _status;
+    private boolean _hintergrundGemerkt;
+
+    @UsedByGodot
+    public void durchscheinend(boolean an) {
+        final Activity a = getActivity();
+        if (a == null) {
+            Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " fehlt=activity");
+            return;
+        }
+        a.runOnUiThread(() -> {
+            String ok = "sdk" + Build.VERSION.SDK_INT;
+            // wie die alte App nur ab Android 12 (ihr Thema ist erst in values-v31 durchscheinend); setTranslucent gibt es ab 11
+            android.view.Window w = a.getWindow();
+            if (Build.VERSION.SDK_INT >= 31) {
+                // A 1.68.3 (EE-W51, Lauf 52709745110 DIAG): NICHT setTranslucent. Damit wurde der Starter hinter der App sichtbar
+                // (neu: Starter STARTED/visible, Taskleiste mLastSetBackgroundAlpha=1.0 = eigener heller Grund); bei der alten App ist
+                // der Starter STOPPED und die Taskleiste ohne Grund (Alpha 0.0), man sieht das Schwarz darunter. Die Activity bleibt
+                // darum deckend wie im Spiel; die Farben der alten App zeichnet allein der Fenstergrund (LeistenGrund).
+                ok = "ja";
+                // A 1.68.3 (EE-W51, Laeufe 52677209037/52688361355): setTranslucent allein reicht nicht. Die alte App ist vom
+                // Start an durchscheinend (Fensterformat TRANSLUCENT, windowBackground @null) und hat von Theme.AppCompat deckend
+                // schwarze Status- und Navigationsfarben. Godots Thema: Grund #000000, Format deckend, beide Farben durchsichtig.
+                // Grund hier als durchsichtige Farbe, nicht null: bei null malt Android den Ersatzgrund des Themas
+                // (windowBackgroundFallback, PhoneWindow.setBackgroundDrawable; gemessen #1A1B21 statt Starter). Im Spiel Godots Werte.
+                if (w != null) {
+                    if (an) {
+                        if (!_hintergrundGemerkt) {
+                            _hintergrund = w.getDecorView().getBackground();
+                            _navigation = w.getNavigationBarColor();
+                            _status = w.getStatusBarColor();
+                            _hintergrundGemerkt = true;
+                        }
+                        // A 1.68.3 (EE-W51, Lauf 52702738235 DIAG): die alte App zeichnet die Leisten mit den Farb-Views des DecorView
+                        // (statusBarBackground/navigationBarBackground, schwarz), den Rest ausserhalb des Inhalts (Streifen neben der
+                        // Kamera-Aussparung) mit dem Ersatzgrund ihres Themas (gemessen #FFFFFF). Godot ersetzt die Einsatz-Behandlung des
+                        // DecorView (Godot.enableEdgeToEdge: eigener OnApplyWindowInsetsListener, Rueckgabe CONSUMED, Polster am DecorView);
+                        // der DecorView legt darum keine Farb-Views an (DIAG neu: keine), und die gepolsterte Flaeche zeigt den Fenstergrund.
+                        // Darum zeichnet der Fenstergrund genau das, was alt dort liegt: Status- und Navigationsleiste schwarz, Rest weiss.
+                        w.setBackgroundDrawable(new LeistenGrund(w.getDecorView()));
+                        w.setNavigationBarColor(0xFF000000);
+                        w.setStatusBarColor(0xFF000000);
+                    } else if (_hintergrundGemerkt) {
+                        w.setBackgroundDrawable(_hintergrund);
+                        w.setNavigationBarColor(_navigation);
+                        w.setStatusBarColor(_status);
+                    }
+                }
+            }
+            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X hintergrund=%s format=%d", w.getNavigationBarColor(),
+                w.getStatusBarColor(), grundText(w.getDecorView().getBackground()), w.getAttributes().format);
+            Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " umgestellt=" + ok + farben);
+        });
+    }
+
+    /**
      * A 1.68.2 (EE-W49a Punkte 3/4): was Android gerade zeigt, in Bildpunkten des Bildschirms, fuer den Waechter "kein Text unter
      * Kamera-Aussparung oder Systemleisten": "gewuenscht=<RequestedOrientation> dreh=<0..3> bildschirm=0,0,b,h ansicht=x,y,b,h
      * (Godots Bildflaeche) leisten=links,oben,rechts,unten (nur sichtbare Leisten) status=ja|nein navigation=ja|nein

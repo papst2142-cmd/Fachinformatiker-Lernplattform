@@ -692,6 +692,7 @@ internal static partial class AnlageGross
 
     private static void Ziehen(Control griff, Action<float, float> bewegt)
     {
+        FingerWischen.Halten(griff);   // EE-W52: Griff zum Verschieben und Groesse aendern (nicht die Seite)
         Vector2? start = null;
         griff.GuiInput += e =>
         {

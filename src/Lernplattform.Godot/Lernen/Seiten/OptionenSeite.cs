@@ -41,6 +41,7 @@ internal sealed partial class OptionenSeite : ScrollContainer
         _liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
 
         var fehler = AppStil.Stapel(4);
         fehler.AddChild(AppStil.Text(Optionen.SpeichernFehlgeschlagenTitel, AppStil.Mittel, true, AppStil.F(p, "red")));

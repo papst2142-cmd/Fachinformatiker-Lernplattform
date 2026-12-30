@@ -12,6 +12,13 @@ namespace Lernplattform.GodotLernen;
 /// </summary>
 internal static class TippProbe
 {
+    /// <summary>EE-W51 Fund 2: liegt ein Teil der unteren Leiste ueber der Oberkante der Bildschirmtastatur (Hoehe in Bildpunkten)?</summary>
+    private static bool LeisteUeberTastatur(LernRahmen rahmen, int tastatur)
+    {
+        var leiste = rahmen.UntereLeisteKnoten;
+        return leiste.IsVisibleInTree() && Bildpunkte(leiste).Position.Y < DisplayServer.WindowGetSize().Y - Math.Max(0, tastatur) - 0.5f;
+    }
+
     /// <summary>Rechteck eines Controls in Bildpunkten des Fensters (mit der Skala des Fensters).</summary>
     public static Rect2 Bildpunkte(Control c)
     {
@@ -69,6 +76,75 @@ internal static class TippProbe
         var frei = DisplayServer.WindowGetSize().Y - hoehe;
         GD.Print(kennwort + " Tastatur: Hoehe " + hoehe + " px nach " + (int)bis + " ms, Feld " + Text(r) + ", Fokus " + (f.HasFocus() ? "ja" : "nein")
             + ", frei bis " + frei + " px, Feld sichtbar " + (hoehe > 0 && r.End.Y <= frei && r.Position.Y >= 0 ? "ja" : "nein"));
+    }
+
+    /// <summary>
+    /// A 1.68.3 (Weisung EE-W50 Punkt 2, Frage EE-35 F1 b): wie ein Mensch die Lupe antippen. Nennt die Lupe in Bildpunkten
+    /// (Zeile "LUPE knopf x y b h"), die Emulator-Probe tippt mit <c>adb shell input tap</c> hinein; dann hoechstens 60 s auf die
+    /// Suche und hoechstens 30 s auf die Bildschirmtastatur warten (die alte App oeffnet sie mit dem Antippen der Lupe). Zeile
+    /// "SUCHE nach_lupe Tastatur: Hoehe &lt;px&gt; ..., Fokus ja|nein, bearbeitet ja|nein" (Tor: Hoehe &gt; 0).
+    /// </summary>
+    public static async Task LupeAsync(Node knoten, LernRahmen rahmen)
+    {
+        if (rahmen.LupeKnopf is not { } lupe)
+        {
+            GD.Print("LUPE fehlt");
+            return;
+        }
+        for (var i = 0; i < 10; i++)
+        {
+            await Bild(knoten);
+        }
+        GD.Print("LUPE knopf " + Text(Bildpunkte(lupe)) + " fenster " + DisplayServer.WindowGetSize().X + " " + DisplayServer.WindowGetSize().Y
+            + " lage " + LernGeraet.FensterLage().X + " " + LernGeraet.FensterLage().Y);
+        var uhr = Stopwatch.StartNew();
+        while (uhr.Elapsed.TotalSeconds < 60 && rahmen.Seite is not Seiten.SucheSeite)
+        {
+            await Bild(knoten);
+        }
+        if (rahmen.Seite is not Seiten.SucheSeite suche)
+        {
+            GD.Print("SUCHE nach_lupe nicht gezeigt");
+            return;
+        }
+        var bisSuche = uhr.Elapsed.TotalMilliseconds;
+        var hoehe = 0;
+        uhr.Restart();
+        while (uhr.Elapsed.TotalSeconds < 30 && hoehe <= 0)
+        {
+            await Bild(knoten);
+            hoehe = DisplayServer.VirtualKeyboardGetHeight();
+        }
+        for (var i = 0; i < 30; i++)
+        {
+            await Bild(knoten);
+        }
+        hoehe = DisplayServer.VirtualKeyboardGetHeight();
+        GD.Print("SUCHE nach_lupe Tastatur: Hoehe " + hoehe + " px nach " + (int)uhr.Elapsed.TotalMilliseconds + " ms (Suche nach " + (int)bisSuche
+            + " ms), Fokus " + (suche.Feld.HasFocus() ? "ja" : "nein") + ", bearbeitet " + (suche.Feld.IsEditing() ? "ja" : "nein")
+            + ", Tastatur moeglich " + (DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) ? "ja" : "nein")
+            // EE-W50a Fund 2 (Ursache): Godot 4.8 zeigt auf Android keine Bildschirmtastatur, solange es eine Hardware-Tastatur meldet
+            // (GodotEditText.showKeyboard: "if (hasHardwareKeyboard()) return"; Konfiguration keyboard != NOKEYS oder ein externes
+            // alphabetisches Eingabegeraet); die alte App (Avalonia) zeigt sie immer
+            + ", hw_tastatur " + (DisplayServer.HasHardwareKeyboard() ? "ja" : "nein")
+            // EE-W51 Fund 2: untere Leiste unter der Tastatur wie alt (Tor leiste_unten nein); Unterkante der Seite und Fenster in
+            // Bildpunkten nur zur Auskunft (freier Inhalt)
+            // seit 35cc41c+1: die Leiste bleibt im Rahmen stehen wie in der alten App, "ja" heisst ein Teil von ihr liegt ueber der
+            // Oberkante der Tastatur (sichtbar), "nein" verdeckt oder ausgeblendet
+            + ", leiste_unten " + (LeisteUeberTastatur(rahmen, hoehe) ? "ja" : "nein") + ", seite_unten " + (int)Bildpunkte(rahmen.Seite).End.Y
+            + " px, fenster " + DisplayServer.WindowGetSize().Y + " px");
+        if (hoehe > 0)
+        {
+            return;
+        }
+        // nur Ursachensuche (kein Tor, keine Wiederholung des Tors): zeigt Godot die Tastatur, wenn man sie direkt verlangt?
+        DisplayServer.VirtualKeyboardShow(suche.Feld.Text);
+        uhr.Restart();
+        while (uhr.Elapsed.TotalSeconds < 10 && DisplayServer.VirtualKeyboardGetHeight() <= 0)
+        {
+            await Bild(knoten);
+        }
+        GD.Print("SUCHE diagnose direkt Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
     }
 
     /// <summary>Aehnlichkeit zweier Texte 0..1 (Zeichenpaare, Gross/klein und Leerraum egal), robust gegen Lesefehler.</summary>

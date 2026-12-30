@@ -68,6 +68,7 @@ internal static partial class Dialoge
         var schicht = new CanvasLayer { Layer = 50 };
         schicht.AddChild(ebene);
         wirt.GetTree().Root.AddChild(schicht);
+        FingerWischen.Anmelden(schicht);   // EE-W52: auch im Dialog ueberall wischen
         ebene.Schicht = schicht;
         vorbereiten?.Invoke(knopfListe);
         Offen++;

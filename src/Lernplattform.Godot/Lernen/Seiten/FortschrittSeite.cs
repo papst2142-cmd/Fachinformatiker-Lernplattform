@@ -52,6 +52,7 @@ internal sealed partial class FortschrittSeite : ScrollContainer, ISeiteGeladen
         _liste.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rand.AddChild(_liste);
         AddChild(rand);
+        AppStil.RandNebenLeiste(this, rand);   // A 1.68.3: Scrollleiste ueber dem Rand wie die App
 
         _abdeckung = new AbdeckungKarte(p, id => _ = PunktUebenAsync(id), name => _ = ThemaUebenAsync(name));
         _tageWert = Zahl(FortschrittTexte.Zeitraeume[0].Tage);

@@ -7,7 +7,7 @@ name: handy_alt_neu
 # Die Bilder stehen verkleinert als Zeilen "BILD <name> <teil> <base64>" im Protokoll (Artefakte sind im Container nicht ladbar).
 on:
   push:
-    branches: ["claude/project-thread-7bxjvn"]
+    branches: ["claude/project-thread-i6lo9n"]
     paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.Android/**", "werkzeuge/godot/handy_emulator.sh", ".github/workflows/handy_alt_neu.yml"]
   workflow_dispatch:
 
@@ -178,6 +178,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Pillow fuer die Bildvergleiche der Probe (EE-W51, Leistenfarben und Band ueber der Tastatur)
+        run: |
+          python3 -I -c "import PIL" 2>/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil > /dev/null; }
+          python3 -I -c "import PIL; print('Pillow', PIL.__version__)"
       - name: Handy-Probe mit alter App (S24 hoch, Lenovo quer, Kamera-Aussparung)
         timeout-minutes: 100
         uses: reactivecircus/android-emulator-runner@v2
@@ -196,9 +200,16 @@ jobs:
           for f in handy/*.png; do
             [ -f "$f" ] || continue
             n=$(basename "$f" .png)
-            case "$n" in s24_neu_start|s24_alt_start|s24_gegenprobe_aussparung) q=92; z=100 ;; *) q=80; z=50 ;; esac
+            case "$n" in s24_neu_start|s24_alt_start|s24_gegenprobe_aussparung|lenovo_alt_suche_lupe|lenovo_neu_suche_lupe|lenovo_alt_search|lenovo_neu_search) q=92; z=100 ;; *) q=80; z=50 ;; esac
             convert "$f" -resize "${z}%" -quality "$q" "/tmp/$n.jpg"
             base64 -w 0 "/tmp/$n.jpg" | fold -w 8000 | awk -v n="$n" '{print "BILD " n " " NR " " $0}'
+          done
+          # A 1.68.3 (EE-W52): Videos alt | neu des Wischens (Dashboard, Quiz, Suche-Ergebnisliste; Handy und Tablet) ebenso als Zeilen
+          # "VIDEO <name> <teil> <base64>" (Artefakte im Container nicht ladbar)
+          for f in handy/*_dashboard_wischen.mp4 handy/*_quiz_wischen.mp4 handy/*_search_such_Subnetz_wischen.mp4; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f" .mp4)
+            base64 -w 0 "$f" | fold -w 8000 | awk -v n="$n" '{print "VIDEO " n " " NR " " $0}'
           done
       - uses: actions/upload-artifact@v7
         if: always()
