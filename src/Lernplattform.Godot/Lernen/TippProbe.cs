@@ -115,7 +115,11 @@ internal static class TippProbe
         hoehe = DisplayServer.VirtualKeyboardGetHeight();
         GD.Print("SUCHE nach_lupe Tastatur: Hoehe " + hoehe + " px nach " + (int)uhr.Elapsed.TotalMilliseconds + " ms (Suche nach " + (int)bisSuche
             + " ms), Fokus " + (suche.Feld.HasFocus() ? "ja" : "nein") + ", bearbeitet " + (suche.Feld.IsEditing() ? "ja" : "nein")
-            + ", Tastatur moeglich " + (DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) ? "ja" : "nein"));
+            + ", Tastatur moeglich " + (DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) ? "ja" : "nein")
+            // EE-W50a Fund 2 (Ursache): Godot 4.8 zeigt auf Android keine Bildschirmtastatur, solange es eine Hardware-Tastatur meldet
+            // (GodotEditText.showKeyboard: "if (hasHardwareKeyboard()) return"; Konfiguration keyboard != NOKEYS oder ein externes
+            // alphabetisches Eingabegeraet); die alte App (Avalonia) zeigt sie immer
+            + ", hw_tastatur " + (DisplayServer.HasHardwareKeyboard() ? "ja" : "nein"));
         if (hoehe > 0)
         {
             return;

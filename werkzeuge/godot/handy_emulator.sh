@@ -191,6 +191,9 @@ for g in s24 lenovo; do
       echo "$z" | grep -qE "Hoehe [1-9]" && [ "$ime" = "mInputShown=true" ] \
         || fehler "$g Suche: nach dem Antippen der Lupe keine Bildschirmtastatur (${z:0:220}; $ime)"
       echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
+      # Ursachensuche Fund 2: welche Tastaturen meldet Android (Godot zeigt bei Hardware-Tastatur keine Bildschirmtastatur)
+      echo "$z" | grep -qE "Hoehe [1-9]" || { adb shell dumpsys input | tr -d '\r' | grep -iE "^ +[0-9]+: |Keyboard|External" | head -n 40 | sed 's/^/  input: /';
+        adb shell getprop | tr -d '\r' | grep -iE "keyboard|qemu.hw" | sed 's/^/  prop: /'; adb shell dumpsys input_method | tr -d '\r' | grep -iE "mShowRequested|mShowExplicit|mShowForced|HardKeyboard|mInputShown" | sed 's/^/  ime: /'; }
     else
       fehler "$g Suche: nach dem Antippen der Lupe keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5
     fi
