@@ -81,10 +81,10 @@ public sealed class ArkadeLichtleiterStartbildTests
         var decken = text[text.IndexOf("private async Task<bool> Aufdecken(", StringComparison.Ordinal)..];
         decken = decken[..decken.IndexOf("\n    }\n", StringComparison.Ordinal)];
         var stuecke = decken.Split("await ToSignal(")[1..];
-        return text.Contains("DarfVorbereiten => IsInsideTree() && !_schliesst;", StringComparison.Ordinal) && text.Contains("was == NotificationWMCloseRequest", StringComparison.Ordinal)
-            && stuecke.Length == 1 && stuecke.All(s => s.Split('\n')[1].Trim() == "if (!DarfVorbereiten)")
+        return text.Contains("DarfVorbereiten => !_schliesst && IsInstanceValid(this) && IsInsideTree();", StringComparison.Ordinal) && text.Contains("was == NotificationWMCloseRequest", StringComparison.Ordinal)
+            && stuecke.Length == 2 && stuecke.All(s => s.Split('\n')[1].Trim() == "if (!DarfVorbereiten)")
             // das erste Bild gehoert den Vorboten; sie warten mit derselben Bedingung und melden, ob es weitergehen darf
-            && Regex.IsMatch(decken, @"var darf = await Vorboten\.Abwarten\(boten\.Count > 0, \(\) => DarfVorbereiten\);[\s\S]*?if \(!darf\)\s*\{\s*return kalt;");
+            && Regex.IsMatch(decken, @"var darf = await Vorboten\.Abwarten\(boten, \(\) => DarfVorbereiten, TafelMalen\);[\s\S]*?if \(!darf\)\s*\{\s*return kalt;");
     }
 
     [Fact]

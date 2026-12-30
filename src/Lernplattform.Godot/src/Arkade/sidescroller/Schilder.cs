@@ -50,11 +50,21 @@ public sealed partial class Schilder : Node3D
     /// <summary>Beschriftet alle Tafeln fuer das Geraet, mit dem gerade gespielt wird, und die Tasten, die gerade gelten.</summary>
     public void Beschriften(ArkadeGeraet.Art art)
     {
-        foreach (var s in _alle)
+        for (var i = 0; i < _alle.Count; i++)
         {
-            _hoehe = ArkadeSchild.Groesse(s.Text.Zeilen, s.Breite).Y;
-            s.Tafel.Mesh = ArkadeFesthalten.Halten(ArkadeSchild.Bauen(s.Text.Zeilen, art, s.Breite, false, Gestell(s.Breite, _hoehe)));
+            Beschriften(i, art);
         }
+    }
+
+    /// <summary>Zahl der Tafeln dieses Abschnitts.</summary>
+    public int Anzahl => _alle.Count;
+
+    /// <summary>Beschriftet nur die Tafel <paramref name="i"/>: beim Start je Bild eine, damit das Fenster dazwischen antwortet (Weisung ARK-147).</summary>
+    public void Beschriften(int i, ArkadeGeraet.Art art)
+    {
+        var s = _alle[i];
+        _hoehe = ArkadeSchild.Groesse(s.Text.Zeilen, s.Breite).Y;
+        s.Tafel.Mesh = ArkadeFesthalten.Halten(ArkadeSchild.Bauen(s.Text.Zeilen, art, s.Breite, false, Gestell(s.Breite, _hoehe)));
     }
 
     /// <summary>Zwei Pfosten bis in den Boden und der Rahmen, verblasst wie alles dort hinten; Mitte der Tafel im Ursprung.</summary>

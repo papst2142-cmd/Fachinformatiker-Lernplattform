@@ -156,9 +156,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     /// <summary>
     /// Ob die Vorbereitung weitergehen darf. Nach dem X nicht mehr: sonst liesse ein letztes Bild den Treiber noch ein Programm bauen, und erst danach ginge das
-    /// Fenster zu (gemessen 8,7 s bei zwei Spielen zugleich).
+    /// Fenster zu (gemessen 8,7 s bei zwei Spielen zugleich). Beim Beenden kann das Spiel schon freigegeben sein, waehrend ein Schritt noch wartet.
     /// </summary>
-    private bool DarfVorbereiten => IsInsideTree() && !_schliesst;
+    private bool DarfVorbereiten => !_schliesst && IsInstanceValid(this) && IsInsideTree();
 
     private async void Bereitmachen()
     {
@@ -171,8 +171,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
-        SchilderZeigen();
-        GD.Print($"START Schilder fertig nach {Time.GetTicksMsec()} ms");
+        // das erste Bild mit einer 3D-Ansicht kostet allein schon viel (Software-Grafik rund 0,8 s): es bekommt nichts dazu
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!DarfVorbereiten)
+        {
+            return;
+        }
         if (await WeltVorbereiten() && DarfVorbereiten)
         {
             await AndereMeereVorbereiten();
@@ -218,6 +222,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private async Task<bool> WeltVorbereiten()
     {
         var t0 = Time.GetTicksMsec();
+        _tafel = 0;
         // auch wenn schon eine Tafel offen ist: hinter dem Startbild sieht sie niemand, und ihr Grafik-Programm wird jetzt mit gebaut
         _welt.Schilder.Verdeckt = false;
         var kalt = await Aufdecken(_welt, _regeln!, 0, Anteil);
@@ -228,9 +233,25 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         // die Anzeige unter dem Startbild einmal zeichnen
         _anzeige.Visible = true;
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!DarfVorbereiten)
+        {
+            return false;
+        }
         _start?.Fortschritt(kalt ? Anteil : 1);
         GD.Print($"START Welt vorbereitet in {Time.GetTicksMsec() - t0} ms, Vorrat {(kalt ? "leer" : "da")}");
         return kalt;
+    }
+
+    /// <summary>Die naechste Hinweistafel, die noch beschriftet werden muss.</summary>
+    private int _tafel = int.MaxValue;
+
+    /// <summary>Beschriftet eine Tafel (rund 40 ms). Je Bild nur eine, damit ein X dazwischen wirkt, und solange Godots Hilfsstraenge ohnehin die Programme bauen.</summary>
+    private void TafelMalen()
+    {
+        if (_tafel < _welt.Schilder.Anzahl)
+        {
+            _welt.Schilder.Beschriften(_tafel++, Geraet.Jetzt);
+        }
     }
 
     /// <summary>Anteil des Balkens fuer die erste Welt; der Rest gehoert den anderen Meeren, wenn sie vorbereitet werden.</summary>
@@ -255,16 +276,23 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             var probe = new Meereswelt(vertreter[i], Kontext.Grafik, _schilder) { Finger = Kontext.Touch, Helligkeit = _helligkeit };
             AddChild(probe);
             await Aufdecken(probe, new Regeln(vertreter[i], _werte, true), Anteil + ((1 - Anteil) * i / vertreter.Count), Anteil + ((1 - Anteil) * (i + 1) / vertreter.Count), true);
-            if (probe.IsInsideTree())
+            if (!DarfVorbereiten)
             {
-                RemoveChild(probe);
+                // das Ende raeumt die Probewelt mit dem Spiel ab
+                return;
             }
+            RemoveChild(probe);
             probe.QueueFree();
         }
-        if (DarfVorbereiten)
+        if (!DarfVorbereiten)
         {
-            AddChild(eigene);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            return;
+        }
+        AddChild(eigene);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!DarfVorbereiten)
+        {
+            return;
         }
         _start?.Fortschritt(1);
         GD.Print($"START andere Meere vorbereitet in {Time.GetTicksMsec() - t0} ms, {vertreter.Count} Welten");
@@ -283,7 +311,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         welt.Visible = true;
         // Stoffe ohne Lichtrechnung zuerst: ihre Programme sind am schnellsten gebaut
         List<GeometryInstance3D> teile = [.. welt.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(k => k.IsVisibleInTree()).OrderBy(MitLicht)];
-        // im ersten Bild stehen nur die Vorboten: Godot baut damit alle Programme im Hintergrund, gezeichnet wird nichts (Weisung ARK-147).
+        // zuerst stehen nur die Vorboten: Godot baut damit alle Programme im Hintergrund, gezeichnet wird nichts (Weisung ARK-147).
         // Auch die Scharen, die gerade leer sind, bekommen einen: ihre Modelle kommen erst im Lauf des Spiels.
         var boten = Vorboten.Stellen([.. welt.FindChildren("*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>().Where(k => k.Multimesh is { Mesh: not null, InstanceCount: > 0 })
             .Where(k => Programme(k, welt.MitScheinwerfer).Count(p => _angefordert.Add((p, k is Einzeln))) > 0)]);
@@ -291,7 +319,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             t.Visible = false;
         }
-        var darf = await Vorboten.Abwarten(boten.Count > 0, () => DarfVorbereiten);
+        var darf = await Vorboten.Abwarten(boten, () => DarfVorbereiten, TafelMalen);
         foreach (var b in boten.Where(IsInstanceValid))
         {
             b.QueueFree();
@@ -299,6 +327,15 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (!darf)
         {
             return kalt;
+        }
+        while (_tafel < _welt.Schilder.Anzahl)
+        {
+            TafelMalen();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!DarfVorbereiten)
+            {
+                return kalt;
+            }
         }
         var (bekannt, zeit, zahl) = (kalt, 0UL, 0UL);
         for (var (i, schub) = (0, 1); i < teile.Count;)

@@ -12,10 +12,13 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// </summary>
 public static class Vorboten
 {
-    /// <summary>Stellt neben jede Schar aus <paramref name="scharen"/> ihren Vorboten; OpenGL kennt keine zwei Fassungen und braucht keine.</summary>
-    public static List<Node> Stellen(IEnumerable<MultiMeshInstance3D> scharen)
+    /// <summary>Solange ein Bild kuerzer dauert (ms), kommen im naechsten doppelt so viele Vorboten dazu.</summary>
+    private const ulong KurzesBild = 100;
+
+    /// <summary>Stellt neben jede Schar aus <paramref name="scharen"/> ihren Vorboten, noch unsichtbar; OpenGL kennt keine zwei Fassungen und braucht keine.</summary>
+    public static List<Node3D> Stellen(IEnumerable<MultiMeshInstance3D> scharen)
     {
-        var boten = new List<Node>();
+        var boten = new List<Node3D>();
         if (RenderingServer.GetRenderingDevice() is null)
         {
             return boten;
@@ -25,7 +28,7 @@ public static class Vorboten
             var echt = schar.Multimesh;
             var leer = ArkadeFesthalten.Halten(new MultiMesh { TransformFormat = echt.TransformFormat, UseColors = echt.UseColors, UseCustomData = echt.UseCustomData, Mesh = echt.Mesh });
             RenderingServer.MultimeshAllocateData(leer.GetRid(), 1, RenderingServer.MultimeshTransformFormat.Transform3D, echt.UseColors, echt.UseCustomData, true);
-            var bote = new MultiMeshInstance3D { Multimesh = leer, MaterialOverride = schar.MaterialOverride, CustomAabb = schar.CustomAabb.HasVolume() ? schar.CustomAabb : schar.GetAabb() };
+            var bote = new MultiMeshInstance3D { Visible = false, Multimesh = leer, MaterialOverride = schar.MaterialOverride, CustomAabb = schar.CustomAabb.HasVolume() ? schar.CustomAabb : schar.GetAabb() };
             schar.GetParent().AddChild(bote);
             bote.Transform = schar.Transform;
             boten.Add(bote);
@@ -34,20 +37,37 @@ public static class Vorboten
     }
 
     /// <summary>
-    /// Wartet, bis Godots Hilfsstraenge die angeforderten Programme gebaut haben: ein eigener leerer Auftrag stellt sich hinten an. Der Hauptstrang laeuft
-    /// dabei weiter, Bild fuer Bild. Ohne Vorboten nur ein Bild. Rueckgabe: ob es weitergehen darf.
+    /// Zeigt die Vorboten nach und nach (auch das leere Zeichnen kostet den Treiber je Netz rund 0,1 s) und wartet, bis Godots Hilfsstraenge die angeforderten Programme gebaut haben: ein eigener leerer Auftrag stellt sich hinten an. Der Hauptstrang laeuft
+    /// dabei weiter, Bild fuer Bild. Ohne Vorboten nur ein Bild. <paramref name="nebenher"/> laeuft je Bild einmal: kurze Arbeit,
+    /// die solange mit erledigt wird. Rueckgabe: ob es weitergehen darf.
     /// </summary>
-    public static async Task<bool> Abwarten(bool gestellt, Func<bool> weiter)
+    public static async Task<bool> Abwarten(IReadOnlyList<Node3D> boten, Func<bool> weiter, Action nebenher)
     {
-        await ToSignal();
-        if (!weiter() || !gestellt)
+        for (var (i, schub) = (0, 1); i < boten.Count;)
         {
+            for (var ende = Math.Min(i + schub, boten.Count); i < ende; i++)
+            {
+                boten[i].Visible = true;
+            }
+            nebenher();
+            var t0 = Time.GetTicksMsec();
+            await ToSignal();
+            if (!weiter())
+            {
+                return false;
+            }
+            schub = Time.GetTicksMsec() - t0 < KurzesBild ? schub * 2 : 1;
+        }
+        if (boten.Count == 0)
+        {
+            await ToSignal();
             return weiter();
         }
         var fertig = false;
         var letzter = WorkerThreadPool.AddTask(Callable.From(() => Volatile.Write(ref fertig, true)), highPriority: false, description: "Vorboten");
         while (!Volatile.Read(ref fertig))
         {
+            nebenher();
             await ToSignal();
             if (!weiter())
             {
