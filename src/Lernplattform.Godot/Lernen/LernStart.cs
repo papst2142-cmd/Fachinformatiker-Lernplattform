@@ -299,6 +299,8 @@ public partial class LernStart : Control
             await Bild();
             GD.Print("LERNPROBE bereit seite=start lernen " + TippProbe.Text(TippProbe.Bildpunkte(lernen)) + " zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!)));
         }
+        // A 1.68.4 (EE-W56e 4): ist beim letzten Mal ein Arkade-Spiel abgestuerzt, fragt die App jetzt nach dem Arkade-Bericht
+        _ = ArkadeDienst.AbsturzFragen(this, _palette);
         if (_appOrdner is null)
         {
             // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
@@ -1179,6 +1181,7 @@ public partial class LernStart : Control
         huelle.AddChild(flaeche);
         if (ZurueckZurAppKnopf() is not { } knopf)
         {
+            huelle.AddChild(BeendenKnopf());
             return huelle;
         }
         huelle.AddChild(knopf);
@@ -1188,6 +1191,44 @@ public partial class LernStart : Control
         // EE-W14 (Fund U1): oben nie naeher als 10 am Rand (Stufe normal: genau 10), mittig zur mitgewachsenen Logo-Zeile
         knopf.OffsetTop = AppStil.KopfAltFuerGegenprobe ? 16 + 34 / 2 - AppStil.KnopfHoehe / 2 : Math.Max(10, 16 + 34 / 2 - AppStil.KnopfHoehe / 2);
         return huelle;
+    }
+
+    /// <summary>Kleines X oben rechts (Probe und Bilder).</summary>
+    public Button? StartBeendenKnopf { get; private set; }
+
+    /// <summary>
+    /// A 1.68.4 (Weisung EE-W56d Punkt 2, Nico 30.12. 21:37 "aus diesem Bildschirm gibt es kein Beenden ... oben rechts ein kleines X"):
+    /// kleines X oben rechts auf der Startuebersicht, gleicher Baustein wie das X der Lern-App (LernRahmen.BeendenOben: Symbol
+    /// "Schliessen" 24 in text_dim, Flaeche 48 x 48 ohne Rahmen). Beendet das Programm ganz, nur ueber <see cref="GodotEnde"/>.
+    /// Liegt in der Logo-Zeile (Rand 16 oben und rechts, mittig zur Zeile) und damit wie die ganze Startuebersicht in der sicheren
+    /// Flaeche (nie unter der Kamera-Aussparung).
+    /// </summary>
+    private Button BeendenKnopf()
+    {
+        var name = Lernplattform.Core.Texte.Navigation.ProgrammBeenden;
+        var k = new Button
+        {
+            Icon = LernSymbol.Pfad(LernSymbol.Schliessen, AppStil.F(_palette, "text_dim"), 24),
+            ExpandIcon = true,
+            IconAlignment = HorizontalAlignment.Center,
+            CustomMinimumSize = new Vector2(48, 48),
+            TooltipText = name,
+            AccessibilityName = name,
+        };
+        var leer = new StyleBoxEmpty();
+        leer.SetContentMarginAll(12);
+        AppStil.Flaechen(k, leer);
+        k.SetAnchorsPreset(LayoutPreset.TopRight);
+        k.GrowHorizontal = GrowDirection.Begin;
+        k.OffsetRight = -4;   // Rand 16 bis zum Symbol: 4 Rand + 12 Innenabstand der Flaeche
+        k.OffsetTop = 16 + 34 / 2 - 24;
+        k.Pressed += () =>
+        {
+            GD.Print("LERNPROBE knopf programm_beenden seite=start");
+            GodotEnde.Beenden(GetTree());
+        };
+        StartBeendenKnopf = k;
+        return k;
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>

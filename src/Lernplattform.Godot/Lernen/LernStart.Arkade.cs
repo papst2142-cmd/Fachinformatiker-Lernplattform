@@ -36,7 +36,9 @@ public partial class LernStart
     /// <summary>Ordner der Arkade-Pakete (je Spiel ein Unterordner mit <c>arkade.json</c> und <c>spiel.pck</c>).</summary>
     /// EE-W14: am Mac in <c>Spiel.app/Contents/Resources/arkade</c>, auf Android aus der APK in den Datenordner kopiert
     /// (<see cref="ArkadeApk.Bereitstellen"/>).
-    private string ArkadePakete()
+    private string ArkadePakete() => ArkadeDienst.PaketOrdner = ArkadePaketeBestimmen();
+
+    private string ArkadePaketeBestimmen()
     {
         if (Wert("--arkade-pakete") is { } ordner)
         {
@@ -157,7 +159,7 @@ public partial class LernStart
             var da = ArkadeListe.PaketDa(pakete, spiel);
             var knopf = AppStil.Knopf(da ? "Spielen" : "Nicht installiert", true, p);
             knopf.Disabled = !da;
-            knopf.Pressed += () => SpielStarten_(spiel, pakete);
+            knopf.Pressed += () => _ = SpielStartenMitHinweis(spiel, pakete);
             erster ??= da ? knopf : null;
             karten.AddChild(StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Art, ArkadeListe.KartenBild(pakete, spiel)));
             GD.Print("LERNPROBE arkade spiel=" + spiel.Kennung + " paket=" + (da ? "da" : "fehlt"));
@@ -208,6 +210,72 @@ public partial class LernStart
         }
     }
 
+    /// <summary>Ladehinweis waehrend ein Spiel startet (null = keiner).</summary>
+    private Control? _ladeHinweis;
+
+    /// <summary>Text des Ladehinweises; {0} = Titel des Spiels.</summary>
+    public const string LadeText = "{0} wird geladen …";
+
+    /// <summary>
+    /// A 1.68.4 (Weisung EE-W56d Punkt 1, Nico 30.12. 21:37 "man kriegt nicht wirklich ein Feedback, bis das Spiel gestartet ist"): sofort
+    /// nach "Spielen" ein Ladehinweis ueber dem ganzen Bild (Godot-Bausteine: abgedunkelte Flaeche, Text, <see cref="ProgressBar"/> mit
+    /// <c>Indeterminate</c>), erst dann das Laden (Paket pruefen, LoadResourcePack, Szene), weil das Laden den Oberflaechen-Faden belegt.
+    /// Der Hinweis bleibt ueber dem Spiel, bis Godot das erste Spielbild gezeichnet hat (<c>FramePostDraw</c>). Ein zweiter Druck
+    /// waehrend des Ladens tut nichts. Zeilen <c>LERNPROBE arkade lade_hinweis ...</c> mit der Zeit vom Druck bis zum ersten Spielbild.
+    /// </summary>
+    private async Task SpielStartenMitHinweis(ArkadeSpielEintrag spiel, string pakete)
+    {
+        if (_ladeHinweis is not null || _arkadeLaeuft is not null)
+        {
+            return;
+        }
+        var t = Time.GetTicksMsec();
+        var hinweis = LadeHinweisBauen(spiel.Titel);
+        _ladeHinweis = hinweis;
+        AddChild(hinweis);
+        GD.Print("LERNPROBE arkade lade_hinweis=sichtbar kennung=" + spiel.Kennung);
+        try
+        {
+            // zwei Bilder: der Hinweis ist sicher auf dem Bildschirm, bevor das Laden den Faden belegt
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SpielStarten_(spiel, pakete);
+            if (_arkadeLaeuft is not null && IsInstanceValid(hinweis))
+            {
+                MoveChild(hinweis, -1);   // ueber der Buehne des Spiels, bis dessen erstes Bild steht
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            }
+        }
+        finally
+        {
+            if (IsInstanceValid(hinweis))
+            {
+                hinweis.QueueFree();
+            }
+            _ladeHinweis = null;
+            GD.Print($"LERNPROBE arkade lade_hinweis=weg kennung={spiel.Kennung} laeuft={(_arkadeLaeuft is not null ? "ja" : "nein")} ms={Time.GetTicksMsec() - t}");
+        }
+    }
+
+    private Control LadeHinweisBauen(string titel)
+    {
+        var p = _palette;
+        var flaeche = new ColorRect { Color = new Color(0, 0, 0, 0.6f), MouseFilter = MouseFilterEnum.Stop };
+        flaeche.SetAnchorsPreset(LayoutPreset.FullRect);
+        var mitte = new CenterContainer();
+        mitte.SetAnchorsPreset(LayoutPreset.FullRect);
+        flaeche.AddChild(mitte);
+        var karte = new PanelContainer();
+        karte.AddThemeStyleboxOverride("panel", AppStil.Kasten(AppStil.F(p, "card"), AppStil.F(p, "border"), 1, 12, 20, 16));
+        mitte.AddChild(karte);
+        var stapel = AppStil.Stapel(12);
+        karte.AddChild(stapel);
+        stapel.AddChild(AppStil.Zeile(string.Format(System.Globalization.CultureInfo.InvariantCulture, LadeText, titel), AppStil.Normal, true, AppStil.F(p, "text")));
+        stapel.AddChild(new ProgressBar { Indeterminate = true, ShowPercentage = false, CustomMinimumSize = new Vector2(240, 8) });
+        return flaeche;
+    }
+
     private void SpielStarten_(ArkadeSpielEintrag spiel, string pakete)
     {
         GD.Print("LERNPROBE arkade start=" + spiel.Kennung);
@@ -253,6 +321,8 @@ public partial class LernStart
         _arkadeHinweis!.Text = text;
         _arkadeHinweis.Visible = true;
         var grund = ausnahme ?? LernArkadeStart.LetzterGrund ?? "ohne Grund";
+        ArkadeDienst.LetzterStartfehler = spiel.Kennung + ": " + text + " Grund: " + grund;
+        ArkadeDienst.Laufbuch.Protokoll(spiel.Kennung, "Startfehler: " + grund, DateTime.Now);
         StartFehlerZeigen(spiel, text, grund);
         GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start") + " tafel=sichtbar");
     }
@@ -283,6 +353,8 @@ public partial class LernStart
         tafel.Confirmed += () => GD.Print("LERNPROBE arkade tafel=ok");
         AddChild(tafel);
         tafel.PopupCentered();
+        // EE-W56a 4 / EE-W56b 4: die Tafel steht oben (unter der Kopfzeile), nicht nur irgendwo; am Handy hoch frei von der Kamera
+        tafel.Position = new Vector2I(tafel.Position.X, Mathf.Max(48, (int)(GetViewportRect().Size.Y * 0.08f)));
         _startFehlerTafel = tafel;
         GD.Print("LERNPROBE arkade tafel kennung=" + spiel.Kennung + " grund=" + grund);
     }

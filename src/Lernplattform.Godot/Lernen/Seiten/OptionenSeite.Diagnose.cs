@@ -33,6 +33,9 @@ internal sealed partial class OptionenSeite
     /// <summary>Knopf "Bericht senden" (Proben).</summary>
     public Button? SendenKnopf { get; private set; }
 
+    /// <summary>Knopf "Bericht senden (Arkade-Spiele)" (Proben, EE-W56e).</summary>
+    public Button? ArkadeSendenKnopf { get; private set; }
+
     /// <summary>Verweis auf die Karte "Grafik" (Proben).</summary>
     public Control? AnzeigeVerweis { get; private set; }
 
@@ -105,13 +108,19 @@ internal sealed partial class OptionenSeite
                         knopf.Pressed += () => _ = ProblemKnopfAsync(text);
                         reihe.AddChild(knopf);
                     }
-                    // BEFRISTET bis 1.0 (Weisung P11-29): Bericht senden
-                    var senden = LernTeile.Knopf(BerichtSendenTexte.Knopf, false, _p);
+                    // BEFRISTET bis 1.0 (Weisung P11-29): Bericht senden; A 1.68.4 (EE-W56e, Nico 21:48): zwei getrennte Knoepfe,
+                    // der heutige Bericht (Lern-App und Spiel, Inhalt unveraendert) und der Arkade-Bericht (nur Arkade-Spiele)
+                    var senden = LernTeile.Knopf(ArkadeBericht.KnopfApp, false, _p);
                     senden.Pressed += () => _ = SendenAsync();
                     reihe.AddChild(senden);
                     SendenKnopf = senden;
+                    var arkade = LernTeile.Knopf(ArkadeBericht.Knopf, false, _p);
+                    arkade.Pressed += () => _ = ArkadeDienst.BerichtSenden(this, _p);
+                    reihe.AddChild(arkade);
+                    ArkadeSendenKnopf = arkade;
                     panel.AddChild(reihe);
                     panel.AddChild(DiagnoseHilfe(BerichtSendenTexte.Hinweis));
+                    panel.AddChild(DiagnoseHilfe(ArkadeBericht.Hinweis));
                     break;
                 case Optionen.AbschnittLeistung:
                     panel.AddChild(DiagnoseHilfe(LeistungTexte.Hilfe));
@@ -247,60 +256,10 @@ internal sealed partial class OptionenSeite
 
     private async Task SendenAsync()
     {
-        try
-        {
-            BerichtWerteMerken();
-            if (!BerichtVersand.Verfuegbar)
-            {
-                await Dialoge.Zeigen(this, _p, BerichtSendenTexte.RueckfrageTitel, BerichtSendenTexte.NichtVerfuegbar, [Dialoge.Ok]);
-                return;
-            }
-            // Rueckfrage wie BerichtSenden.Rueckfrage der App: Satz, Beschriftung, Feld (96 bis 260 hoch), Hinweis
-            var feld = new TextEdit
-            {
-                WrapMode = TextEdit.LineWrappingMode.Boundary, CustomMinimumSize = new Vector2(0, AppStil.M(96)), ScrollFitContentHeight = true,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, AccessibilityName = BerichtSendenTexte.Feld,
-            };
-            AppStil.Schrift(feld, AppStil.Normal, false);
-            feld.AddThemeColorOverride("font_color", AppStil.F(_p, "text"));
-            var feldFlaeche = AppStil.Kasten(AppStil.F(_p, "card_alt"), _p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f), 1, 4, 10, 6);
-            feld.AddThemeStyleboxOverride("normal", feldFlaeche);
-            feld.AddThemeStyleboxOverride("focus", feldFlaeche);
-            feld.TextChanged += () =>
-            {
-                if (feld.Text.Length > BerichtSendenTexte.FeldHoechst)
-                {
-                    feld.Text = feld.Text[..BerichtSendenTexte.FeldHoechst];
-                    feld.SetCaretLine(feld.GetLineCount() - 1);
-                    feld.SetCaretColumn(feld.GetLine(feld.GetLineCount() - 1).Length);
-                }
-                feld.CustomMinimumSize = new Vector2(0, Math.Min(AppStil.M(260), Math.Max(AppStil.M(96), feld.GetLineCount() * feld.GetLineHeight() + 12)));
-                feld.ScrollFitContentHeight = feld.CustomMinimumSize.Y < AppStil.M(260);
-            };
-            var inhalt = AppStil.Stapel(8);
-            inhalt.AddChild(new LernText(BerichtSendenTexte.Rueckfrage, AppStil.Normal, false, AppStil.F(_p, "text")));
-            inhalt.AddChild(AppStil.Text(BerichtSendenTexte.Feld, AppStil.Normal, true, AppStil.F(_p, "text")));
-            inhalt.AddChild(feld);
-            inhalt.AddChild(new LernText(BerichtSendenTexte.FeldHinweis, AppStil.Klein, false, AppStil.F(_p, "muted")));
-            if (await Dialoge.Zeigen(this, _p, BerichtSendenTexte.RueckfrageTitel, inhalt, [BerichtSendenTexte.Senden, BerichtSendenTexte.Abbrechen]) != 0)
-            {
-                return;
-            }
-            var beschreibung = feld.Text;
-            var zeit = DateTime.Now;
-            var geraet = Hardware.GeraetArt(Pc);
-            VersandErgebnis ergebnis;
-            using (Dialoge.Warten(this, _p, BerichtSendenTexte.Sendet))
-            {
-                ergebnis = await Task.Run(() => BerichtVersand.Senden(BerichtVersand.Inhalt(ProblemberichtText(), beschreibung), zeit, geraet, Update.Anzeige));
-            }
-            var (titel, text) = BerichtVersand.Rueckmeldung(ergebnis);
-            await Dialoge.Zeigen(this, _p, titel, text, [Dialoge.Ok]);
-        }
-        catch (Exception fehler)
-        {
-            Fehlerprotokoll.Schreiben(fehler);
-        }
+        BerichtWerteMerken();
+        // A 1.68.4 (EE-W56e): Rueckfrage und Versand gemeinsam mit dem Arkade-Bericht (BerichtSendenDialog), Inhalt unveraendert
+        await BerichtSendenDialog.Zeigen(this, _p, BerichtSendenTexte.RueckfrageTitel, BerichtSendenTexte.Rueckfrage, beschreibung =>
+            BerichtVersand.Senden(BerichtVersand.Inhalt(ProblemberichtText(), beschreibung), DateTime.Now, Hardware.GeraetArt(Pc), Update.Anzeige));
     }
 
     private async Task ProblemKnopfAsync(string knopf)

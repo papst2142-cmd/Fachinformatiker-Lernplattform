@@ -15,7 +15,7 @@ public enum ArkadeStatus
     /// <summary>Kein Paket da: der Automat fragt nach dem Herunterladen.</summary>
     Fehlt,
 
-    /// <summary>Pruefsumme, Kopf oder Inhaltsverzeichnis stimmen nicht: neu herunterladen.</summary>
+    /// <summary>Pruefsumme, Kopf oder Inhaltsverzeichnis stimmen nicht: App aktualisieren oder Arkade-Bericht senden.</summary>
     Beschaedigt,
 
     /// <summary>Das Paket enthaelt Dateien ausserhalb seines eigenen Ordners oder will Dateien entfernen.</summary>
@@ -53,7 +53,8 @@ public static class ArkadePaket
     private static readonly string[] GodotAblage = [".godot/imported/", ".godot/exported/"];
 
     public const string TextFehlt = "Dieses Spiel ist noch nicht geladen. Jetzt herunterladen?";
-    public const string TextBeschaedigt = "Das Spielpaket ist beschädigt. Bitte neu herunterladen.";
+    // A 1.68.4 (EE-W56c 3, Nico 30.12. 21:27 "ich kann ja nichts herunterladen"): kein Download moeglich, darum ein Satz, den man umsetzen kann
+    public const string TextBeschaedigt = "Das Spielpaket ist beschädigt. Bitte die App aktualisieren oder unter „Problem melden“ auf „Bericht senden (Arkade-Spiele)“ tippen.";
     public const string TextFremd = "Das Spielpaket passt nicht zu dieser App und wird nicht geladen.";
     public const string TextAppAlt = "Dieses Spiel braucht die App ab Version {0}. Bitte die App aktualisieren.";
     public const string TextNeustart = "Die neue Fassung ist da. Sie gilt, sobald du das Spiel neu startest.";
