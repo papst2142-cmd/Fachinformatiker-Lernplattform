@@ -59,7 +59,7 @@ public sealed partial class Kueste : Node3D
         AddChild(_kamera);
         _kamera.MakeCurrent();
         var stoff = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>(Ordner + "stoffe/stoff.gdshader") });
-        AddChild(new MeshInstance3D { Mesh = ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), MaterialOverride = stoff });
+        AddChild(new Einzeln(ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), stoff));
         if (Netz)
         {
             WaechterBauen(stoff);
@@ -67,9 +67,8 @@ public sealed partial class Kueste : Node3D
         if (_art is "insel" or "stadt")
         {
             // nach 20 das Kraftwerk im Dorf, nach 30 das Rechenzentrum hinter der Landestation (je ein Aufruf)
-            AddChild(new MeshInstance3D
+            AddChild(new Einzeln(ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), stoff)
             {
-                Mesh = ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), MaterialOverride = stoff,
                 Position = Insel ? RechtsImDorf : HinterDerStation, Scale = Insel ? Vector3.One * 1.4f : Vector3.One,
             });
         }

@@ -20,7 +20,7 @@ public sealed partial class Kabelnetz : Node3D
     private const float FerneUnten = -3f, FerneOben = 44f, FerneRand = 48f;
 
     private readonly Dictionary<int, (Ecken Kabel, Ecken Boden, string Luecken)> _stuecke = [];
-    private readonly MeshInstance3D _kabel = new(), _boden = new();
+    private readonly Einzeln _kabel, _boden;
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _kabelStoff;
 
@@ -29,7 +29,7 @@ public sealed partial class Kabelnetz : Node3D
     public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff)
     {
         (_abschnitt, _kabelStoff) = (abschnitt, kabelStoff);
-        (_kabel.MaterialOverride, _boden.MaterialOverride) = (kabelStoff, bodenStoff);
+        (_kabel, _boden) = (new Einzeln(null, kabelStoff), new Einzeln(null, bodenStoff));
         AddChild(_kabel);
         AddChild(_boden);
     }

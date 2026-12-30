@@ -82,7 +82,9 @@ public sealed class ArkadeLichtleiterStartbildTests
         decken = decken[..decken.IndexOf("\n    }\n", StringComparison.Ordinal)];
         var stuecke = decken.Split("await ToSignal(")[1..];
         return text.Contains("DarfVorbereiten => IsInsideTree() && !_schliesst;", StringComparison.Ordinal) && text.Contains("was == NotificationWMCloseRequest", StringComparison.Ordinal)
-            && stuecke.Length == 2 && stuecke.All(s => s.Split('\n')[1].Trim() == "if (!DarfVorbereiten)");
+            && stuecke.Length == 1 && stuecke.All(s => s.Split('\n')[1].Trim() == "if (!DarfVorbereiten)")
+            // das erste Bild gehoert den Vorboten; sie warten mit derselben Bedingung und melden, ob es weitergehen darf
+            && Regex.IsMatch(decken, @"var darf = await Vorboten\.Abwarten\(boten\.Count > 0, \(\) => DarfVorbereiten\);[\s\S]*?if \(!darf\)\s*\{\s*return kalt;");
     }
 
     [Fact]
@@ -115,6 +117,36 @@ public sealed class ArkadeLichtleiterStartbildTests
     {
         Assert.False(OhneSchatten(AlleQuellen(), AlleStoffe().Select(s => s.Replace(", shadows_disabled", "", StringComparison.Ordinal))));
         Assert.False(OhneSchatten(AlleQuellen().Replace("ShadowEnabled = false", "ShadowEnabled = true", StringComparison.Ordinal), AlleStoffe()));
+    }
+
+    /// <summary>
+    /// Weisung ARK-147: vor dem ersten Zeichnen fordert je Schar ein leerer Vorbote (Godots <c>use_indirect</c>, Stueckzahl 0 auf der Grafikkarte) das passende
+    /// Programm an; sonst baut der Treiber zuerst die Fassung fuer alle Lagen, 1,5 bis 4 s am Stueck, und solange wirkt kein X. Einen Vorboten gibt es nur fuer
+    /// Scharen, darum steht im Spiel kein Modell mit Licht als <c>MeshInstance3D</c> (die Hinweistafeln rechnen kein Licht).
+    /// </summary>
+    internal static bool VorbotenZuerst(string spiel, string vorboten, IEnumerable<(string Datei, string Text)> quellen)
+    {
+        var decken = spiel[spiel.IndexOf("private async Task<bool> Aufdecken(", StringComparison.Ordinal)..];
+        var (stellen, warten, zeigen) = (decken.IndexOf("Vorboten.Stellen(", StringComparison.Ordinal), decken.IndexOf("await Vorboten.Abwarten(", StringComparison.Ordinal), decken.IndexOf("teile[i].Visible = true", StringComparison.Ordinal));
+        return stellen >= 0 && stellen < warten && warten < zeigen
+            && Regex.IsMatch(vorboten, @"MultimeshAllocateData\([^;]*, true\);") && !vorboten.Contains("VisibleInstanceCount", StringComparison.Ordinal)
+            && quellen.All(q => q.Datei == "Schilder.cs" || !Regex.IsMatch(q.Text, @"\bnew MeshInstance3D\b|MeshInstance3D \w+ = new\("));
+    }
+
+    private static string Vorboten() => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller", "Vorboten.cs"));
+
+    private static List<(string Datei, string Text)> Quellen() => [.. Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller"), "*.cs").Select(d => (Path.GetFileName(d), File.ReadAllText(d)))];
+
+    [Fact]
+    public void Vorboten_FordernDieProgrammeVorDemZeichnenAn() => Assert.True(VorbotenZuerst(Spiel(), Vorboten(), Quellen()));
+
+    [Fact]
+    public void Gegenprobe_Vorboten()
+    {
+        Assert.False(VorbotenZuerst(Spiel().Replace("Vorboten.Stellen(", "Weg(", StringComparison.Ordinal), Vorboten(), Quellen()));
+        Assert.False(VorbotenZuerst(Spiel(), Vorboten().Replace(", true);", ", false);", StringComparison.Ordinal), Quellen()));
+        Assert.False(VorbotenZuerst(Spiel(), Vorboten(), [.. Quellen(), ("Alt.cs", "AddChild(new MeshInstance3D { Mesh = x });")]));
+        Assert.False(VorbotenZuerst(Spiel(), Vorboten(), [.. Quellen(), ("Alt.cs", "private readonly MeshInstance3D _kabel = new(), _boden = new();")]));
     }
 
     [Fact]

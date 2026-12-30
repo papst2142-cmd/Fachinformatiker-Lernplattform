@@ -52,7 +52,7 @@ public sealed partial class Meereswelt
 
     private readonly HashSet<string> _neueNamen = [];
     private string _neuerAnbau = "";
-    private MeshInstance3D _rumpf = null!;
+    private Einzeln _rumpf = null!;
     private Mesh? _rumpfLeuchtet, _armLeuchtet, _rumpfNormal, _armNormal;
     /// <summary>So viel laenger haengt der Arm mit dem Ausbauteil „Langer Arm“ (sieht man auch in Ruhe).</summary>
     private float _armZusatz;

@@ -17,9 +17,8 @@ public sealed partial class Kueste
 
     private void WaechterBauen(Material stoff)
     {
-        AddChild(new MeshInstance3D
+        AddChild(new Einzeln(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/st_tempel.res"), stoff)
         {
-            Mesh = ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/st_tempel.res"), MaterialOverride = stoff,
             Transform = new Transform3D(new Basis(Vector3.Up, 0.1f).Scaled(Vector3.One * 0.75f), Huegel),
         });
         _scharen["w_koerper"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/w_koerper.res"), stoff, 1);

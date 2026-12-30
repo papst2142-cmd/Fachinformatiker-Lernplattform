@@ -188,13 +188,19 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private const ulong SchnellesBild = 250;
 
     /// <summary>
-    /// Ab dieser Dauer je neuem Programm (ms) musste der Treiber es erst bauen, sein Vorrat war leer. Gemessen auf Software-Grafik: rund 4 s je Programm mit
-    /// leerem Vorrat, hoechstens 0,2 s mit vollem.
+    /// Ab dieser Dauer je neuem Programm (ms) musste der Treiber es erst bauen, sein Vorrat war leer. Gemessen auf Software-Grafik mit Vorboten: 210 bis 340 ms
+    /// je Programm mit leerem Vorrat, hoechstens 30 ms mit vollem.
     /// </summary>
-    private const ulong LangesProgramm = 1000;
+    private const ulong LangesProgramm = 100;
 
     /// <summary>Programme (Shader), die Godot in diesem Spiel schon einmal gezeichnet hat.</summary>
-    private readonly HashSet<ulong> _gezeichnet = [];
+    private readonly HashSet<Programm> _gezeichnet = [];
+
+    /// <summary>Programme, die schon ein Vorbote angefordert hat (ein einzelnes Modell kann ausserhalb des Scheinwerfers liegen, eine Schar nie).</summary>
+    private readonly HashSet<(Programm Was, bool Einzeln)> _angefordert = [];
+
+    /// <summary>Was ein Grafik-Programm ausmacht: der Shader, der Aufbau des Netzes und was jedes Stueck einer Schar mitbringt und ob es den Scheinwerfer gibt.</summary>
+    private readonly record struct Programm(ulong Shader, long Netz, int Stueck, bool Scheinwerfer);
 
     /// <summary>
     /// Weisung ARK-112: Beim allerersten Start muss der Grafiktreiber im ersten Bild mit der Welt die Programme aller Stoffe bauen. Vorher geschah das in
@@ -261,34 +267,38 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     /// Baut eine Welt einmal auf und deckt sie Teil fuer Teil auf; Rueckgabe: ob Programme im Vorrat des Treibers fehlten (<paramref name="kalt"/>: das ist schon bekannt).
     /// Weisung ARK-141: der Treiber baut ein Programm erst, wenn es zum ersten Mal zeichnet (Software-Grafik rund 4 s), und solange wirkt kein X. Darum zeigt
     /// jedes Bild hoechstens ein neues Programm, dazu alle Teile, deren Programme schon liefen. Nur mit vollem Vorrat werden es jedes Mal doppelt so viele.
-    /// Weisung ARK-144, gemessen: Godot zeichnet einen Stoff zuerst mit einer Fassung fuer alle Lagen (jede Art Licht, Schatten, Umgebung), waehrend es die passende
-    /// baut; auf Software-Grafik kostet die erste rund 4 s, die passende 0,5 s. Darum nennen die Stoffe des Spiels, was sie nie brauchen (<c>shadows_disabled</c>).
+    /// Weisung ARK-147, gemessen: Godot zeichnet einen Stoff sonst zuerst mit einer Fassung fuer alle Lagen (jede Art Licht, Schatten, Umgebung), waehrend es die
+    /// passende baut; auf Software-Grafik kostet die erste 1,5 bis 4 s am Stueck, die passende 0,2 s. <see cref="Vorboten"/> fordern die passende vorher an.
     /// </summary>
     private async Task<bool> Aufdecken(Meereswelt welt, Regeln regeln, float von, float bis, bool kalt = false)
     {
         welt.Zeigen(regeln, 0, 0, _ziel);
-        // erst alles im Baum, aber die Kamera sieht nichts: Godot gibt dann die Programme aller Stoffe auf einmal an seine Hilfsstraenge
-        var maske = welt.Kamera.CullMask;
-        welt.Kamera.CullMask = 0;
         welt.Visible = true;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        if (!DarfVorbereiten)
-        {
-            return kalt;
-        }
-        // Stoffe ohne Lichtrechnung zuerst: ihre Programme sind auf Software-Grafik in rund 0,1 s gebaut, die anderen brauchen 3 s
+        // Stoffe ohne Lichtrechnung zuerst: ihre Programme sind am schnellsten gebaut
         List<GeometryInstance3D> teile = [.. welt.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(k => k.IsVisibleInTree()).OrderBy(MitLicht)];
+        // im ersten Bild stehen nur die Vorboten: Godot baut damit alle Programme im Hintergrund, gezeichnet wird nichts (Weisung ARK-147).
+        // Auch die Scharen, die gerade leer sind, bekommen einen: ihre Modelle kommen erst im Lauf des Spiels.
+        var boten = Vorboten.Stellen([.. welt.FindChildren("*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>().Where(k => k.Multimesh is { Mesh: not null, InstanceCount: > 0 })
+            .Where(k => Programme(k, welt.MitScheinwerfer).Count(p => _angefordert.Add((p, k is Einzeln))) > 0)]);
         foreach (var t in teile)
         {
             t.Visible = false;
         }
-        welt.Kamera.CullMask = maske;
+        var darf = await Vorboten.Abwarten(boten.Count > 0, () => DarfVorbereiten);
+        foreach (var b in boten.Where(IsInstanceValid))
+        {
+            b.QueueFree();
+        }
+        if (!darf)
+        {
+            return kalt;
+        }
         for (var (i, schub) = (0, 1); i < teile.Count;)
         {
             var (anfang, neue) = (i, 0);
             for (; i < teile.Count; i++)
             {
-                var programme = Programme(teile[i]).Where(p => !_gezeichnet.Contains(p)).ToList();
+                var programme = Programme(teile[i], welt.MitScheinwerfer).Where(p => !_gezeichnet.Contains(p)).ToList();
                 if (neue > 0 && neue + programme.Count > schub)
                 {
                     break;
@@ -313,7 +323,13 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     }
 
     /// <summary>Womit ein Teil gezeichnet wird: je Flaeche der Shader seines Stoffs, bei Godots eigenen Stoffen der Stoff selbst.</summary>
-    private static HashSet<ulong> Programme(GeometryInstance3D teil) => [.. Stoffe(teil).Select(s => s is ShaderMaterial { Shader: { } p } ? p.GetInstanceId() : s?.GetInstanceId() ?? 0)];
+    private static HashSet<Programm> Programme(GeometryInstance3D teil, bool scheinwerfer)
+    {
+        var schar = (teil as MultiMeshInstance3D)?.Multimesh;
+        var netz = schar?.Mesh ?? (teil as MeshInstance3D)?.Mesh;
+        return [.. Stoffe(teil).Select((s, i) => new Programm(s is ShaderMaterial { Shader: { } p } ? p.GetInstanceId() : s?.GetInstanceId() ?? 0,
+            netz is ArrayMesh a ? (long)a.SurfaceGetFormat(i) : 0, schar is null ? 0 : 1 + (schar.UseColors ? 1 : 0) + (schar.UseCustomData ? 2 : 0), scheinwerfer))];
+    }
 
     private static bool MitLicht(GeometryInstance3D teil) => Stoffe(teil).Any(s => s switch
     {

@@ -31,11 +31,14 @@ public sealed partial class Meereswelt : Node3D
     private readonly ShaderMaterial _armStoff;
     /// <summary>Echtes Licht des Scheinwerfers, ohne Schatten; auf Stufe niedrig null, dort zeigen nur Lichtkegel und Lichtfleck.</summary>
     private readonly SpotLight3D? _scheinwerfer;
+    /// <summary>Mit Scheinwerfer braucht jeder Stoff mit Licht ein eigenes Grafik-Programm.</summary>
+    public bool MitScheinwerfer => _scheinwerfer is not null;
+
     private readonly Kabelnetz _kabel;
     private readonly Camera3D _kamera = new() { Fov = 34, Near = 1, Far = 90 };
     private readonly Node3D _boot = new();
-    private readonly MeshInstance3D _schraube;
-    private readonly MeshInstance3D _arm;
+    private readonly Einzeln _schraube;
+    private readonly Einzeln _arm;
     private readonly Dictionary<string, Schar> _scharen = [];
     private readonly Dictionary<string, List<(Transform3D Ort, Color Farbe)>> _kulisse = [];
     private readonly List<Fisch> _fische = [];
@@ -119,7 +122,7 @@ public sealed partial class Meereswelt : Node3D
 
     private static ShaderMaterial Stoff(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>($"{Ordner}stoffe/{name}.gdshader") });
 
-    private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _spielStoff };
+    private Einzeln Teil(string name) => new(Netz(name), _spielStoff);
 
     public override void _Ready()
     {
