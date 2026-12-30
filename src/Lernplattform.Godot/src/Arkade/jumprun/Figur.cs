@@ -564,8 +564,8 @@ internal sealed partial class Figur : Node3D
         ("spine_01", "spine_02", new(0, 0.6f, 0.8f)), ("spine_02", "spine_03", new(0, 0.52f, 0.85f)), ("spine_03", "neck_01", new(0, 0.5f, 0.87f)), ("neck_01", "Head", new(0, 0.72f, 0.7f)),
         ("thigh_l", "calf_l", new(0.12f, 0.22f, 0.97f)), ("calf_l", "foot_l", new(0, -0.95f, 0.3f)), ("foot_l", "ball_l", new(0.1f, -0.35f, 0.93f)),
         ("thigh_r", "calf_r", new(-0.12f, -0.6f, -0.8f)), ("calf_r", "foot_r", new(0, -0.06f, -1)), ("foot_r", "ball_r", new(0, -0.6f, -0.8f)),
-        ("upperarm_r", "lowerarm_r", new(-0.45f, -0.8f, 0.4f)), ("lowerarm_r", "hand_r", new(-0.05f, -0.2f, 1)),
-        ("upperarm_l", "lowerarm_l", new(0.45f, 0.1f, -0.88f)), ("lowerarm_l", "hand_l", new(0.2f, 0.3f, -0.93f)),
+        ("upperarm_r", "lowerarm_r", new(-0.65f, -0.65f, 0.4f)), ("lowerarm_r", "hand_r", new(-0.05f, -0.2f, 1)),
+        ("upperarm_l", "lowerarm_l", new(0.68f, 0, -0.73f)), ("lowerarm_l", "hand_l", new(0.35f, 0.25f, -0.9f)),
     ];
 
     private const float RutschHuefte = 0.36f;
