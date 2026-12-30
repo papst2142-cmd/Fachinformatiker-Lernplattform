@@ -392,6 +392,16 @@ internal sealed partial class Figur : Node3D
             var seitlich = _seitlich = -Mathf.Lerp(lang ? Seitlich : 0, _haltung[_nr].Gedreht(_hoehe) + (lang ? HinterZu * Hinter : 0), Unten * Unten);
             var (kopf, kopfHoch, halsHoch) = KopfZurWaffe(lang);
             var hinauf = MathF.Max(0, MathF.Sin(_hoehe));
+            // steil nach unten haengen Waffe und linke Hand dicht vor der Huefte: schwingt die Bewegung sie im Sprung 4 cm vor, steckte die Hand bis 42 mm darin.
+            // Dort bleibt die Huefte waagerecht, wo sie im Stand ist, und kippt nicht; auf und ab geht sie weiter mit (ARK-148)
+            var ruhig = _zielt * Math.Clamp((-Mathf.RadToDeg(_hoehe) - 60) / 20, 0, 1);
+            if (ruhig > 0)
+            {
+                var vater = _skelettHier * _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_huefte));
+                var (ist, dort) = (vater * _skelett.GetBonePosePosition(_huefte), vater * _huefteOrtZiel);
+                _skelett.SetBonePosePosition(_huefte, vater.AffineInverse() * ist.Lerp(new(dort.X, ist.Y, dort.Z), ruhig));
+                _skelett.SetBonePoseRotation(_huefte, _skelett.GetBonePoseRotation(_huefte).Slerp(_huefteZiel, ruhig));
+            }
             var eltern = _skelett.GetBoneGlobalPose(_huefte).Basis.GetRotationQuaternion();
             for (var i = 0; i < _rumpf.Length; i++)
             {
