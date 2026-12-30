@@ -43,7 +43,7 @@ public sealed partial class Neustart
     private bool _frau;
 
 
-    /// <summary><c>--schwenk</c>: stehend zielen von -90 bis 90 Grad und zurueck (mit der Maus geht beides; bis JR-43b erst ab -45) (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
+    /// <summary><c>--schwenk</c>: stehend zielen von -95 bis 95 Grad und zurueck (mit der Maus geht beides; bis JR-43b erst ab -45) (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
     private bool _schwenk;
 
     /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei hin und her laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
@@ -420,8 +420,9 @@ public sealed partial class Neustart
         }
         if (_schwenk)
         {
-            // Probe zur Waffenlage mit Anzug: langsam von senkrecht nach unten bis senkrecht nach oben schwenken und dabei schießen
-            var w = -90 * MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4);
+            // Probe zur Waffenlage mit Anzug: langsam von senkrecht nach unten bis senkrecht nach oben schwenken und dabei schießen, je 5 Grad
+            // ueber die Senkrechte hinaus: so weit behaelt die Figur ihre Seite (bis JR-44 endete es bei 90, die Funde dahinter sah nur der Blick nach links)
+            var w = -95 * MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4);
             // im Laufen alle 1,2 s die Richtung wechseln (bleibt im Bild), nach links gespiegelt zielen
             // --schwenk-versatz: die Richtungswechsel um 1,2 s verschoben, damit die steilsten Bilder einmal im Blick nach rechts liegen
             var links = _schwenkLinks || (_schwenkLaufen && (int)((_lauf.Schritte * Lauf.Dt / 1.2f) + (_schwenkVersatz ? 1 : 0)) % 2 == 1);

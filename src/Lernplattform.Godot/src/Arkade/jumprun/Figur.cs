@@ -383,7 +383,7 @@ internal sealed partial class Figur : Node3D
             var blick = Math.Clamp(_hoehe, -KopfTief, KopfHoch);
             // die Pistole halten beide Haende gerade vor dem Koerper, bei den langen Waffen steht die linke Schulter vor; nach unten dreht er sich erst
             // allmaehlich zu: schon bei 30 Grad weit gedreht, lag das hintere Ende der Schrotflinte 5 mm im rechten Unterarm
-            var seitlich = _seitlich = -Mathf.Lerp(lang ? Seitlich : 0, _haltung[_nr].Gedreht(_hoehe), Unten * Unten);
+            var seitlich = _seitlich = -Mathf.Lerp(lang ? Seitlich : 0, _haltung[_nr].Gedreht(_hoehe) + (lang ? HinterZu * Hinter : 0), Unten * Unten);
             var (kopf, kopfHoch, halsHoch) = KopfZurWaffe(lang);
             var hinauf = MathF.Max(0, MathF.Sin(_hoehe));
             var eltern = _skelett.GetBoneGlobalPose(_huefte).Basis.GetRotationQuaternion();
@@ -436,8 +436,9 @@ internal sealed partial class Figur : Node3D
         _handAmGriff = _rechts.Transform = HaendeAlt ? _rechtsGrund : haende.Rechts;
         var ebene = Basis.FromEuler(new(0, ZurKamera, 0));
         var dreh = ebene * Basis.FromEuler(new(-_hoehe, 0, 0)) * new Basis(Vector3.Back, Mitgerollt());
-        // nach unten sind die Arme angewinkelt: der volle Rueckstoß stieße den Kolben in die Schulter
-        var zurueck = (1 - (0.7f * Unten)) * (lang ? RueckstossSchaft : Rueckstoss) * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
+        // nach unten sind die Arme angewinkelt: der volle Rueckstoß stieße den Kolben in die Schulter; steil nach oben stieße er die Arme an den Helm
+        var steil = Math.Clamp((Mathf.RadToDeg(_hoehe) - 60) / 30, 0, 1);
+        var zurueck = (1 - MathF.Max(0.7f * Unten, 0.85f * steil)) * (lang ? RueckstossSchaft : Rueckstoss) * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var (vorn, hoch) = Zielt[_nr].Drehpunkt(_hoehe);
         _griff.Transform = new(dreh, (ebene * new Vector3(-_haltung[_nr].Neben(_hoehe), hoch, vorn)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck)));
         Ellenbogen(vorn, hoch, dreh);
@@ -522,12 +523,23 @@ internal sealed partial class Figur : Node3D
         {
             return 0;
         }
-        var brust = Mitrollen * _haltung[_nr].Gedreht(_hoehe) * Unten;
+        var brust = (Lang ? MitrollenLang : Mitrollen) * _haltung[_nr].Gedreht(_hoehe) * Unten;
         return MathF.Atan2(ab * MathF.Sin(brust), (vor * vor) + (ab * ab * MathF.Cos(brust)));
     }
 
-    /// <summary>So viel weiter als der Oberkoerper rollt die Waffe mit: die Schultern greifen um den Rest vor.</summary>
-    private const float Mitrollen = 2.2f;
+    /// <summary>So viel weiter als der Oberkoerper rollt die Waffe mit: die Schultern greifen um den Rest vor. Mit weniger lag beim Zielen senkrecht nach unten die linke Hand im Bauch.</summary>
+    private const float Mitrollen = 2.5f, MitrollenLang = 2.8f;
+
+    /// <summary>Hat die gezeigte Waffe einen Schaft und einen Vorderschaft (alles außer der Pistole)?</summary>
+    private bool Lang => _werte[_nr].Stuetze is not null;
+
+    /// <summary>
+    /// Wie weit (0 bis 1) die Waffe hinter die Senkrechte zeigt: bis knapp 6 Grad hinter ihr behaelt die Figur ihre Seite (<see cref="Lauf"/>, sonst zappelte
+    /// sie). Um so viel (Bogenmaß) wendet sie sich dort weiter zu: die linke Hand lag sonst bis 25 mm im Bauch.
+    /// </summary>
+    private float Hinter => _starr ? 0 : Math.Clamp((-Mathf.RadToDeg(_hoehe) - 86) / 10, 0, 1);
+
+    private const float HinterZu = 0.2f;
 
     /// <summary>Zurueckgelehnt (Bogenmaß, vor = negativ) in der Spielebene, im Raum der Figur.</summary>
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);
@@ -535,6 +547,7 @@ internal sealed partial class Figur : Node3D
     /// <summary>
     /// Die Ellenbogen haengen wie beim Menschen unter der Linie von der Schulter zur Hand, etwas nach außen, nie neben der Waffe oder ueber der Schulter
     /// (ARK-145). Beim Zielen nach unten haengen die Arme selbst: dann zeigen sie nach außen, der rechte nach hinten, der linke nach vorn.
+    /// Am Vorderschaft haengt der linke dabei weiter nach unten (sonst war das Handgelenk ueber 160 Grad verdreht), an der Pistole nicht (sonst knickte es ueber 90 Grad).
     /// </summary>
     private void Ellenbogen(float vorn, float hoch, Basis dreh)
     {
@@ -554,7 +567,7 @@ internal sealed partial class Figur : Node3D
         var ((rechts, rechtsVorn), (links, linksVorn)) = (_haltung[_nr].Rechts, _haltung[_nr].Links);
         var hinab = Mathf.Lerp(-1, -0.2f, ab);
         _ellenbogen[0].Position = ((Hier("upperarm_r") + (_griff.Transform * _handAmGriff.Origin)) / 2) + (brust * new Vector3(-Mathf.Lerp(rechts, 0.6f, ab), hinab, Mathf.Lerp(rechtsVorn, -0.6f, ab)));
-        _ellenbogen[1].Position = ((Hier("upperarm_l") + (_griff.Transform * _haende[_nr].Links.Origin)) / 2) + (brust * new Vector3(Mathf.Lerp(links, 0.6f, ab), hinab, Mathf.Lerp(linksVorn, 0.3f, ab)));
+        _ellenbogen[1].Position = ((Hier("upperarm_l") + (_griff.Transform * _haende[_nr].Links.Origin)) / 2) + (brust * new Vector3(Mathf.Lerp(links, 0.6f, ab), Mathf.Lerp(-1, Lang ? -0.8f : 0.1f, ab), Mathf.Lerp(linksVorn, 0.3f, ab)));
     }
 
     /// <summary>

@@ -126,16 +126,20 @@ public sealed class Handmessung
         }
         var (unten, oben) = (0f, 0f);
         var schloss = new object();
+        var rundum = new Rundum(arm);
         Parallel.ForEach(punkte.Where(kasten.HasPoint), p =>
         {
-            var (nah, rund, welches) = (float.MaxValue, 0f, 0);
+            if (!rundum.Drin(p))
+            {
+                return;
+            }
+            var (nah, welches) = (float.MaxValue, 0);
             for (var t = 0; t < arm.Length; t += 3)
             {
-                rund += Raumwinkel(arm[t] - p, arm[t + 1] - p, arm[t + 2] - p);
                 var ab = Abstand2(p, arm[t], arm[t + 1], arm[t + 2]);
                 (nah, welches) = ab < nah ? (ab, t / 3) : (nah, welches);
             }
-            if (MathF.Abs(rund) > Mathf.Tau && teile[welches] != ArmTeil.Hand)
+            if (teile[welches] != ArmTeil.Hand)
             {
                 lock (schloss)
                 {
@@ -175,27 +179,25 @@ public sealed class Handmessung
         // je 32 Dreiecke ein Kasten: liegt er weiter weg als der bisher naechste Punkt, kann keins davon naeher sein (gleiches Ergebnis, viel schneller)
         const int Gruppe = 96;
         var kaesten = d.Chunk(Gruppe).Select(g => g.Aggregate(new Aabb(g[0], Vector3.Zero), (k, o) => k.Expand(o))).ToArray();
+        var rundum = new Rundum(d);
         Parallel.For(0, orte.Length, i =>
         {
-            var (nah, rund) = (float.MaxValue, 0f);
+            var nah = float.MaxValue;
             var p = orte[i];
-            // ausserhalb des Kastens um die Waffe kann der Punkt nicht in ihr liegen
-            var drin = kasten.HasPoint(p);
             for (var g = 0; g < kaesten.Length; g++)
             {
-                var weit = p.DistanceSquaredTo(p.Clamp(kaesten[g].Position, kaesten[g].End)) >= nah;
-                if (weit && !drin)
+                if (p.DistanceSquaredTo(p.Clamp(kaesten[g].Position, kaesten[g].End)) >= nah)
                 {
                     continue;
                 }
                 for (var t = g * Gruppe; t < Math.Min(d.Length, (g + 1) * Gruppe); t += 3)
                 {
-                    nah = weit ? nah : Math.Min(nah, Abstand2(p, d[t], d[t + 1], d[t + 2]));
-                    rund += drin ? Raumwinkel(d[t] - p, d[t + 1] - p, d[t + 2] - p) : 0;
+                    nah = Math.Min(nah, Abstand2(p, d[t], d[t + 1], d[t + 2]));
                 }
             }
             weg[i] = MathF.Sqrt(nah) * 1000;
-            tief[i] = MathF.Abs(rund) > Mathf.Tau ? weg[i] : 0;
+            // ausserhalb des Kastens um die Waffe kann der Punkt nicht in ihr liegen
+            tief[i] = kasten.HasPoint(p) && rundum.Drin(p) ? weg[i] : 0;
         });
         var platz = orte.Select((o, i) => (o, i)).ToDictionary(x => x.o, x => x.i);
         return ([.. punkte.Select(p => weg[platz[p]])], [.. punkte.Select(p => tief[platz[p]])]);
@@ -289,10 +291,65 @@ public sealed class Handmessung
 
     private static bool Sitzt(Seite s) => s.Flaeche <= Weg && s.Finger[2] <= Weg && s.Finger[3] <= Weg && s.Herum >= 2 && s.Tief <= Eingedrueckt;
 
-    private static float Raumwinkel(Vector3 a, Vector3 b, Vector3 c)
+    /// <summary>
+    /// Liegt ein Punkt in dem Koerper aus diesen Dreiecken? Summe der Raumwinkel (van Oosterom und Strackee) wie bisher, aber mehrere Dreiecke zugleich und
+    /// ohne Arcustangens je Dreieck: die Winkel werden als Zeiger miteinander malgenommen, gezaehlt wird nur, wie oft das Ergebnis herum ist. Gleiches
+    /// Ergebnis, die Probe rechnet damit ein Mehrfaches schneller.
+    /// </summary>
+    private sealed class Rundum
     {
-        var (la, lb, lc) = (a.Length(), b.Length(), c.Length());
-        return 2 * MathF.Atan2(a.Dot(b.Cross(c)), (la * lb * lc) + (a.Dot(b) * lc) + (b.Dot(c) * la) + (c.Dot(a) * lb));
+        private readonly float[][] _ecken = new float[9][];
+
+        public Rundum(Vector3[] dreiecke)
+        {
+            var (zahl, breit) = (dreiecke.Length / 3, System.Numerics.Vector<float>.Count);
+            var voll = (zahl + breit - 1) / breit * breit;
+            for (var k = 0; k < 9; k++)
+            {
+                _ecken[k] = new float[voll];
+                for (var t = 0; t < voll; t++)
+                {
+                    // aufgefuellt mit Dreiecken ohne Flaeche
+                    _ecken[k][t] = t < zahl ? dreiecke[(t * 3) + (k / 3)][k % 3] : dreiecke[0][k % 3];
+                }
+            }
+        }
+
+        /// <summary>Weiter als halb umschlossen: offene Raender (Ärmel, Kragen) schaden nicht.</summary>
+        public bool Drin(Vector3 p)
+        {
+            var (px, py, pz) = (new System.Numerics.Vector<float>(p.X), new System.Numerics.Vector<float>(p.Y), new System.Numerics.Vector<float>(p.Z));
+            var (nichts, eins) = (System.Numerics.Vector<float>.Zero, System.Numerics.Vector<float>.One);
+            var (re, im, mal) = (eins, nichts, System.Numerics.Vector<int>.Zero);
+            for (var t = 0; t < _ecken[0].Length; t += System.Numerics.Vector<float>.Count)
+            {
+                System.Numerics.Vector<float> Lies(int k) => new(_ecken[k], t);
+                var (ax, ay, az) = (Lies(0) - px, Lies(1) - py, Lies(2) - pz);
+                var (bx, by, bz) = (Lies(3) - px, Lies(4) - py, Lies(5) - pz);
+                var (cx, cy, cz) = (Lies(6) - px, Lies(7) - py, Lies(8) - pz);
+                var la = System.Numerics.Vector.SquareRoot((ax * ax) + (ay * ay) + (az * az));
+                var lb = System.Numerics.Vector.SquareRoot((bx * bx) + (by * by) + (bz * bz));
+                var lc = System.Numerics.Vector.SquareRoot((cx * cx) + (cy * cy) + (cz * cz));
+                var y = (ax * ((by * cz) - (bz * cy))) + (ay * ((bz * cx) - (bx * cz))) + (az * ((bx * cy) - (by * cx)));
+                var x = (la * lb * lc) + (((ax * bx) + (ay * by) + (az * bz)) * lc) + (((bx * cx) + (by * cy) + (bz * cz)) * la) + (((cx * ax) + (cy * ay) + (cz * az)) * lb);
+                // auf einer Ecke gibt es keinen Winkel
+                x = System.Numerics.Vector.ConditionalSelect(System.Numerics.Vector.Equals(System.Numerics.Vector.Abs(x) + System.Numerics.Vector.Abs(y), nichts), eins, x);
+                var (re2, im2) = ((re * x) - (im * y), (re * y) + (im * x));
+                var (oben, danach) = (System.Numerics.Vector.GreaterThanOrEqual(im, nichts), System.Numerics.Vector.GreaterThanOrEqual(im2, nichts));
+                var links = System.Numerics.Vector.GreaterThanOrEqual(y, nichts);
+                // wahr ist -1: links herum ueber die Grenze zaehlt +1, rechts herum -1
+                mal -= System.Numerics.Vector.AndNot(oben & links, danach);
+                mal += System.Numerics.Vector.AndNot(danach, oben | links);
+                var kurz = eins / (System.Numerics.Vector.Abs(re2) + System.Numerics.Vector.Abs(im2));
+                (re, im) = (re2 * kurz, im2 * kurz);
+            }
+            var rund = 0f;
+            for (var i = 0; i < System.Numerics.Vector<float>.Count; i++)
+            {
+                rund += 2 * ((mal[i] * Mathf.Tau) + MathF.Atan2(im[i], re[i]));
+            }
+            return MathF.Abs(rund) > Mathf.Tau;
+        }
     }
 
     /// <summary>Quadrat des Abstands von einem Punkt zu einem Dreieck (naechster Punkt nach Ericson, Real-Time Collision Detection 5.1.5).</summary>
