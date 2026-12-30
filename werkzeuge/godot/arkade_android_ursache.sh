@@ -3,7 +3,6 @@
 # zurueck zur Liste" auf Android belegen, nur Diagnose (kein Tor). Gegen eine INSTALLIERTE APK im Emulator, je Geraet
 #   s24    (1080 x 2340, 450 dpi, Handy hoch)   lenovo (800 x 1280, 213 dpi, Tablet quer)
 # A) wie ein Mensch: App ueber das Startsymbol starten, "Arkade" antippen, "Spielen" (Neustart) antippen, 10 s warten, Bilder;
-# B) dasselbe ueber den Proben-Schalter --arkade-start (gleicher Weg wie der Knopf, SpielStarten_) fuer jedes Spiel der Liste;
 # je Schritt die Godot-Zeilen (LERNPROBE arkade ..., ARKADE ...), Fehlerzeilen des Prozesses, Absturzpuffer, Dateien unter
 # files/arkade_pakete (Groesse, SHA-256 gegen arkade.json) und das Ende von godot.log (adb root, Emulator-Abbild google_apis).
 # Bilder verkleinert als "BILD <name> <base64>" ins Protokoll (Artefakte sind im Container nicht ladbar); Video als Datei in <aus>.
@@ -102,15 +101,6 @@ for g in s24 lenovo; do
   kill "$rec_pid" 2>/dev/null; wait "$rec_pid" 2>/dev/null; sleep 2
   adb pull "/sdcard/arkade_${g}.mp4" "$aus/${name}_${g}_A.mp4" > /dev/null 2>&1 || true
   strom_ende "${name}_${g}_A"; dateien "${name}_${g}_A"
-  # B) Proben-Schalter je Spiel
-  for k in $(adb shell "ls /data/data/$pkg/files/arkade_pakete" 2>/dev/null | tr -d '\r'); do
-    adb shell am force-stop "$pkg"; sleep 2
-    strom_start "${name}_${g}_B_$k"
-    adb shell am start -n "$akt" --es ee_args "--lernstart,--arkade-start,$k,--arkade-sekunden,8" > /dev/null 2>&1
-    sleep 40
-    bild "$aus/${name}_${g}_B_$k.png"
-    strom_ende "${name}_${g}_B_$k"
-  done
 done
 adb shell wm size reset; adb shell wm density reset
 echo "===== $name fertig"

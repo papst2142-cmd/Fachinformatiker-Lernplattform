@@ -1,6 +1,8 @@
 # A 1.68.4 (Weisung EE-W56a, Nico 30.12. 21:20): Nico startete die Arkade-Spiele nur am HANDY (S24 Ultra). Nur Diagnose, kein Tor:
 # installierte Release-APKs vA1.68.2 und vA1.68.3 (arm64, im x86_64-Emulator ueber die ARM-Uebersetzung des Abbilds, falls vorhanden),
 # Update-Weg vA1.68.2 -> vA1.68.3, dazu dieselbe Fassung vA1.68.3 als x86_64-Bau aus dem Tag (falls die ARM-APK nicht laeuft).
+# Lauf 52833423623 belegte die Ursache (leere spiel.pck-Kopie); seither: x86_64-Bau vA1.68.3, darueber als Update dieselbe Fassung
+# mit der Behebung (kaputte Kopie wie bei Nico wird repariert), dann die Behebung frisch installiert.
 # Ablauf je APK und Geraet (S24 hoch, Lenovo quer): werkzeuge/godot/arkade_android_ursache.sh.
 name: arkade_android_ursache
 on:
@@ -60,10 +62,19 @@ jobs:
           "$bt/apksigner" sign --ks ~/schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel --out aus/x64_183.apk "$RUNNER_TEMP/a.apk"
           "$bt/aapt2" dump badging aus/x64_183.apk | head -n 1
           unzip -l aus/x64_183.apk | grep arkade_apk/ | grep -v "\.cs$"
+          # dieselbe Fassung mit der Behebung (EE-W56c: APK-Kopie ueber FileAccess, Groesse und SHA-256 geprueft), gleicher Schluessel
+          git checkout -- "$cfg"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout FETCH_HEAD -- src/Lernplattform.Godot/Lernen/ArkadeApk.cs src/Lernplattform.Godot/src/Logik/ArkadePaket.cs
+          git status --short
+          python3 -I werkzeuge/godot/preset_programm.py "$cfg" Directory.Build.props "Android Emulator"
+          bash werkzeuge/godot/export.sh android-x64 ausgabe/godot/emulator
+          "$bt/zipalign" -p -f 4 ausgabe/godot/emulator/Spiel_x86_64.apk "$RUNNER_TEMP/b.apk"
+          "$bt/apksigner" sign --ks ~/schluessel/probe.keystore --ks-pass pass:godotspiel --ks-key-alias godotspiel --out aus/x64_fix.apk "$RUNNER_TEMP/b.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: x64-183
-          path: aus/x64_183.apk
+          path: aus/*.apk
 
   emulator:
     name: Emulator (Release-APKs, Update-Weg, x86_64-Bau)
@@ -105,9 +116,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0 -skin 1080x2340
           script: |
-            bash werkzeuge/godot/arkade_android_ursache.sh apk/rel_vA1.68.2.apk io.github.papst2142cmd.lernplattform aus rel182
-            bash werkzeuge/godot/arkade_android_ursache.sh apk/rel_vA1.68.3.apk io.github.papst2142cmd.lernplattform aus upd183 update
-            if [ -f apk/x64_183.apk ]; then bash werkzeuge/godot/arkade_android_ursache.sh apk/x64_183.apk io.github.papst2142cmd.lernplattform aus x64_183; fi
+            bash werkzeuge/godot/arkade_android_ursache.sh apk/x64_183.apk io.github.papst2142cmd.lernplattform aus x64_183
+            bash werkzeuge/godot/arkade_android_ursache.sh apk/x64_fix.apk io.github.papst2142cmd.lernplattform aus fix_update update
+            bash werkzeuge/godot/arkade_android_ursache.sh apk/x64_fix.apk io.github.papst2142cmd.lernplattform aus fix_frisch
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -97,6 +97,46 @@ public sealed class ArkadePaketTests : IDisposable
         Assert.Equal(ArkadeStatus.Beschaedigt, Status());
     }
 
+    /// <summary>
+    /// A 1.68.4 (EE-W56c, Ursache am Handy): eine LEERE Kopie (0 Byte, wie sie <c>DirAccess.CopyAbsolute</c> auf Android aus der APK
+    /// anlegte) gilt nie als stimmend, ebenso falsche Groesse oder Pruefsumme; nur die echte Datei stimmt. Die Pruefung beim Start meldet
+    /// die leere Datei weiter als beschaedigt (keine Lockerung).
+    /// </summary>
+    [Fact]
+    public void Kopie_LeerOderFalsch_StimmtNie()
+    {
+        var heil = Pck(dateien: (Szene, 0));
+        Schreiben(heil);
+        var kopf = File.ReadAllText(Path.Combine(_ordner, ArkadePaket.KopfDatei));
+        var pck = Path.Combine(_ordner, ArkadePaket.InhaltDatei);
+        Assert.Null(ArkadePaket.KopieStimmt(pck, heil.Length, kopf));
+        Assert.StartsWith("Groesse", ArkadePaket.KopieStimmt(pck, heil.Length + 1, kopf), StringComparison.Ordinal);
+        var falsch = (byte[])heil.Clone();
+        falsch[^1] ^= 1;
+        File.WriteAllBytes(pck, falsch);
+        Assert.StartsWith("Pruefsumme", ArkadePaket.KopieStimmt(pck, heil.Length, kopf), StringComparison.Ordinal);
+        File.WriteAllBytes(pck, []);
+        Assert.StartsWith("Groesse 0", ArkadePaket.KopieStimmt(pck, 0, kopf), StringComparison.Ordinal);
+        Assert.StartsWith("Groesse 0", ArkadePaket.KopieStimmt(pck, heil.Length, kopf), StringComparison.Ordinal);
+        Assert.NotNull(ArkadePaket.KopieStimmt(pck, heil.Length, "{kaputt"));
+        Assert.Equal(ArkadeStatus.Beschaedigt, Status());
+    }
+
+    /// <summary>A 1.68.4 (EE-W56c): die APK-Kopie laeuft nie wieder ueber <c>DirAccess.CopyAbsolute</c> und prueft jede Kopie.</summary>
+    [Fact]
+    public void ApkKopie_OhneCopyAbsolute_MitPruefung()
+    {
+        var wurzel = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(wurzel, "Directory.Build.props")))
+        {
+            wurzel = Path.GetDirectoryName(wurzel)!;
+        }
+        var apk = File.ReadAllText(Path.Combine(wurzel, "src", "Lernplattform.Godot", "Lernen", "ArkadeApk.cs"));
+        Assert.DoesNotContain("DirAccess.CopyAbsolute(", apk, StringComparison.Ordinal);
+        Assert.Contains("ArkadePaket.KopieStimmt(ziel, laenge, kopf)", apk, StringComparison.Ordinal);
+        Assert.Contains("new FileInfo(inhaltZiel).Length == laenge", apk, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("project.binary", 0)]
     [InlineData("arkade/arkade_y/start.tscn", 0)]

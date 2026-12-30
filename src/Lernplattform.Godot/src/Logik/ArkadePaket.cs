@@ -116,6 +116,30 @@ public static class ArkadePaket
         return new(ArkadeStatus.Bereit, "", kopf, "geprueft");
     }
 
+    /// <summary>
+    /// A 1.68.4 (EE-W56c): stimmt eine frische Kopie des Pakets? Groesse gleich <paramref name="laenge"/> (Quelle) und groesser 0, SHA-256
+    /// gleich der Pruefsumme im Kopf <paramref name="kopfJson"/>. Rueckgabe null = stimmt, sonst der Grund fuers Protokoll.
+    /// </summary>
+    public static string? KopieStimmt(string pfad, long laenge, string kopfJson)
+    {
+        try
+        {
+            var kopf = KopfLesen(kopfJson);
+            var ist = new FileInfo(pfad).Length;
+            if (ist <= 0 || ist != laenge)
+            {
+                return $"Groesse {ist} statt {laenge}";
+            }
+            using var datei = File.OpenRead(pfad);
+            var summe = Convert.ToHexStringLower(SHA256.HashData(datei));
+            return summe == kopf.Pruefsumme ? null : "Pruefsumme " + summe;
+        }
+        catch (Exception e) when (e is JsonException or FormatException or IOException or UnauthorizedAccessException)
+        {
+            return e.GetType().Name + ": " + e.Message;
+        }
+    }
+
     /// <summary>Kopf lesen; fehlt etwas oder ist es leer: <see cref="FormatException"/>.</summary>
     public static ArkadeKopf KopfLesen(string json)
     {
