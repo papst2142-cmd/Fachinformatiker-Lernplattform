@@ -681,12 +681,12 @@ public sealed partial class Neustart
         _rechtsOberarm.Add(_figur.WaffeImOberarm.Rechts);
         _linksImRumpf.Add(_figur.ArmImRumpf.Links);
         _rechtsImRumpf.Add(_figur.ArmImRumpf.Rechts);
-        _rumpfGrade.Add(l.Zielhoehe() * 180 / MathF.PI);
+        _rumpfGrade.Add(_figur.Gemessen.Hoehe * 180 / MathF.PI);
         _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
         _schulterFehler.Add(_figur.SchulterNebenRegel);
-        if (_figur.Anlegen >= 0.99f)
+        if (_figur.Gemessen.Anlegen >= 0.99f)
         {
-            _angelegt.Add((_figur.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
+            _angelegt.Add((_figur.Gemessen.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
         }
         var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
         if (_figur.LetzterGriff is { } griff && !griffe.Contains(griff))
@@ -695,7 +695,7 @@ public sealed partial class Neustart
         }
         _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
         var (kopf, brust, huefte) = _figur.LetzteLage;
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Rumpf {_figur.ArmImRumpf.Links * 1000:0.0} {_figur.ArmImRumpf.Rechts * 1000:0.0} mm UW {_figur.UnterarmInWaffe.Links * 1000:0.0} {_figur.UnterarmInWaffe.Rechts * 1000:0.0} mm Gelenk {_figur.Handgelenk.Links.Dreh:0} {_figur.Handgelenk.Links.Knick:0} {_figur.Handgelenk.Rechts.Dreh:0} {_figur.Handgelenk.Rechts.Knick:0} Zielt {_figur.Anlegen:0.00} Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Oberarm {_figur.WaffeImOberarm.Links * 1000:0.0} {_figur.WaffeImOberarm.Rechts * 1000:0.0} mm OA {_figur.OberarmSteil.Links:0} {_figur.OberarmSteil.Rechts:0} Schaft {_figur.SchaftZurSchulter * 1000:0} Polster {_figur.WaffeImRumpf * 1000:0.0} Tut {(l.Rutscht ? "rutscht" : l.Stampft ? "stampft" : l.Haftet ? "haftet" : "frei")} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Rumpf {_figur.ArmImRumpf.Links * 1000:0.0} {_figur.ArmImRumpf.Rechts * 1000:0.0} mm UW {_figur.UnterarmInWaffe.Links * 1000:0.0} {_figur.UnterarmInWaffe.Rechts * 1000:0.0} mm Gelenk {_figur.Handgelenk.Links.Dreh:0} {_figur.Handgelenk.Links.Knick:0} {_figur.Handgelenk.Rechts.Dreh:0} {_figur.Handgelenk.Rechts.Knick:0} Zielt {_figur.Gemessen.Anlegen:0.00} Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Oberarm {_figur.WaffeImOberarm.Links * 1000:0.0} {_figur.WaffeImOberarm.Rechts * 1000:0.0} mm OA {_figur.OberarmSteil.Links:0} {_figur.OberarmSteil.Rechts:0} Schaft {_figur.SchaftZurSchulter * 1000:0} Polster {_figur.WaffeImRumpf * 1000:0.0} ImKopf {_figur.WaffeImKopf * 1000:0.0} Tut {(l.Rutscht ? "rutscht" : l.Stampft ? "stampft" : l.Haftet ? "haftet" : "frei")} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
         static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
         if (l.Schritte * Lauf.Dt > 8.1f)
         {
