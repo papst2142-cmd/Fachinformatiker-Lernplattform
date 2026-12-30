@@ -1,7 +1,7 @@
 name: arkade_spielprobe_lichtleiter
 
 # Das fertige Testprogramm von Lichtleiter auf einem echten Windows: zehnmal starten, Ton, nach drei Sekunden schliessen, endet es von selbst
-# (spielprobe.ps1 aus Laternenwacht, unveraendert). Kleiner Lauf, kein voller Lauf. Gemeinsame Grundlage: Neustart 73cej0 fa362a7 (ARK-127b), dazu Schilder ohne Zwischenbild und Dateien nur ueber den Vorrat (ARK-137), Tafel als ein Rechteck und ein neues Programm je Bild (ARK-141), Stand fuer SS-35 (Tabelle festgehalten, nach dem X keine Vorbereitung mehr, Tafel undurchsichtig und Stoff billiger), Bild der Tafel nur bei Aenderung gerechnet und Stoffe ohne Schatten (ARK-144, Endstand fuer SS-36).
+# (spielprobe.ps1 aus Laternenwacht, unveraendert). Kleiner Lauf, kein voller Lauf. Gemeinsame Grundlage: Neustart 73cej0 fa362a7 (ARK-127b), dazu Schilder ohne Zwischenbild und Dateien nur ueber den Vorrat (ARK-137), Tafel als ein Rechteck und ein neues Programm je Bild (ARK-141), Stand fuer SS-35 (Tabelle festgehalten, nach dem X keine Vorbereitung mehr, Tafel undurchsichtig und Stoff billiger), Bild der Tafel nur bei Aenderung gerechnet und Stoffe ohne Schatten (ARK-144, Endstand fuer SS-36), Vorboten statt Warten beim Schliessen und feste Reihenfolge der durchsichtigen Teile (ARK-147, Endstand fuer SS-37).
 on:
   push:
     branches: ["claude/project-thread-ttydpy"]
