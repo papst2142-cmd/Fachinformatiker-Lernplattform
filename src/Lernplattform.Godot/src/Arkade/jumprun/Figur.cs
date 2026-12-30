@@ -471,9 +471,10 @@ internal sealed partial class Figur : Node3D
         {
             _ellenbogen[i].Position = mitte + (Vector3.Down * 0.6f) + (dreh * new Vector3(i == 0 ? -0.5f : 0.35f, -0.5f, 0.1f));
         }
-        // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor, der rechte daneben
-        _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + new Vector3(-0.3f, -0.6f, -0.6f), Unten);
-        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + new Vector3(0, -0.3f, 1), Math.Min(1, 3 * Unten));
+        // nach unten zeigte die Unterseite der Waffe nach hinten und der linke Ellenbogen damit in den Koerper: er bleibt davor. Der rechte geht
+        // auf Schulterhoehe nach außen, der Unterarm kommt von oben an den Griff: von hinten unten knickte das Handgelenk bis zu 118 Grad, und der Griff stach durch den Ärmel
+        _ellenbogen[0].Position = _ellenbogen[0].Position.Lerp(mitte + new Vector3(-0.8f, -0.2f, 0), Unten);
+        _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + new Vector3(-0.35f, -0.7f, 1), Math.Min(1, 2 * Unten));
     }
 
     /// <summary>
@@ -642,6 +643,7 @@ internal sealed partial class Figur : Node3D
     }
 
     private readonly List<(int Teil, int Ecke, string Knochen)> _handHaut = [];
+    private readonly (List<(int Teil, int Ecke)> Links, List<(int Teil, int Ecke)> Rechts) _nurUnterarm = ([], []);
     private readonly Handmessung _handmessung = new();
     private int _handBild;
 
@@ -743,6 +745,10 @@ internal sealed partial class Figur : Node3D
                                 _handHaut.Add((nr, e, _skelett.GetBoneName(k)));
                                 break;
                             }
+                        }
+                        if (k == arm || k == armRechts)
+                        {
+                            (k == arm ? _nurUnterarm.Links : _nurUnterarm.Rechts).Add((nr, e));
                         }
                         if (k == armRechts || k == handRechts || _skelett.GetBoneParent(k) == armRechts)
                         {
@@ -856,12 +862,20 @@ internal sealed partial class Figur : Node3D
             LetztesHelmEindringen = Math.Max(LetztesHelmEindringen, helm.Length == 0 || bestAb > 0.04f * 0.04f ? 0 : tief);
         }
         var rumpf = _rumpfDreiecke.Select(Ecke).ToArray();
+        if (_waffen.FindIndex(n => n.Visible) is >= 0 and var gezeigt)
+        {
+            float Tief(List<(int Teil, int Ecke)> arm) => arm.Count == 0 ? 0 : _handmessung.Kopf(gezeigt, _griff, _waffen[gezeigt], [.. arm.Select(e => zumGriff * Ecke(e))]).Tief;
+            UnterarmInWaffe = (Tief(_nurUnterarm.Links), Tief(_nurUnterarm.Rechts));
+        }
         ArmImRumpf = (Handmessung.Tief(rumpf, arme), Handmessung.Tief(rumpf, [.. _rechterArm.Select(Ecke)]));
         return Nah(arme);
     }
 
     /// <summary>So tief (Meter) steckt der linke und der rechte Unterarm samt Hand beim letzten Messen in Brust, Bauch oder Becken.</summary>
     public (float Links, float Rechts) ArmImRumpf { get; private set; }
+
+    /// <summary>So tief (Meter) stecken linker und rechter Unterarm (ohne Hand) in der Waffe; 0 = gar nicht.</summary>
+    public (float Links, float Rechts) UnterarmInWaffe { get; private set; }
 
     /// <summary>Probe ARK-134: kleinster Abstand (Meter) des rechten Unterarms und des Kastens um die Waffe zu Kopf (oder Helm) und Hals beim letzten Messen.</summary>
     public float RechterArmZumKopf { get; private set; }
