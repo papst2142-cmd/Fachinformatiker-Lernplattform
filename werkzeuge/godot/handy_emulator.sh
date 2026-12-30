@@ -93,6 +93,14 @@ foto() {
   adb exec-out screencap -p > "$1" 2>/dev/null
   python3 -I -c "import struct,sys; d=open(sys.argv[1],'rb').read(24); b,h=struct.unpack('>II',d[16:24]); print('hoch' if h>b else 'quer', b, h)" "$1" 2>/dev/null || echo "fehlt 0 0"
 }
+# EE-W51 Fund 1 (Diagnose, nur Zeilen): wie Android das Fenster zeichnet - Fensterattribute (Flags, Aussparungs-Modus, Format) und
+# die Kinder des DecorView (Status-/Navigationsfarbe als eigene Views statusBarBackground/navigationBarBackground mit Rahmen)
+fenster_diag() {   # fenster_diag <name> <paket>
+  adb shell dumpsys window windows 2>/dev/null | tr -d '\r' | grep -A60 "Window{[0-9a-f]* u0 $2/" | grep -E "mAttrs=|fl=|pfl=|cutout|fitTypes|mFrame=|bhv=|apr=|fmt=" \
+    | head -n 12 | sed "s/^ */DIAG $1 fenster: /"
+  adb shell dumpsys activity top 2>/dev/null | tr -d '\r' | grep -E "DecorView|statusBarBackground|navigationBarBackground|action_mode_bar_stub|android:id/content|GodotRenderView|GLSurfaceView|SurfaceView|AvaloniaView" \
+    | head -n 12 | sed "s/^ */DIAG $1 ansicht: /"
+}
 neu_start() {
   adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 2; starte_strom
   if [ -n "$1" ]; then adb shell am start -n "$akt" --es ee_args "$1" > /dev/null 2>&1; else adb shell am start -n "$akt" > /dev/null 2>&1; fi
@@ -183,6 +191,7 @@ for g in s24 lenovo; do
   neu_start ""
   warten "STARTSEITE bereit" 180 || fehler "$g: Startbildschirm nicht erreicht"
   sleep 1; set -- $(foto "$aus/${g}_neu_start.png"); echo "$g start: Bild $*"
+  fenster_diag "$g-neu-start" "$pkg"
   [ "$1" = "$soll_bild" ] || fehler "$g Start: Bild $1, soll $soll_bild"
   letzte "GERAET bereich=lernen" | sed 's/^/  /'
   letzte "GERAET bereich=lernen" | grep -q "tablet=$tab .*leisten=an" || fehler "$g: GERAET-Zeile ohne tablet=$tab/leisten=an"
@@ -196,6 +205,7 @@ for g in s24 lenovo; do
     drehen 1; sleep 5
     warten "AUSSPARUNG anlass=nachgefuehrt" 20 $((vorher + 1)) || true
     set -- $(foto "$aus/${g}_neu_start_quer.png"); echo "$g gedreht: Bild $*"
+    fenster_diag "$g-neu-quer" "$pkg"
     [ "$1" = quer ] || fehler "$g gedreht: Lernplattform dreht nicht mit (Bild $1)"
     pruef_zeile "$g gedreht" "$(letzte 'AUSSPARUNG anlass=nachgefuehrt')" nein
     drehen 0; sleep 5
@@ -386,13 +396,14 @@ for g in s24 lenovo; do
       adb shell am start -n "$alt_akt" --es alt_seite "$ziel" > /dev/null 2>&1
       if warten "ALTSEITE bereit $ziel" 150; then
         set -- $(foto "$aus/${g}_alt_${s}.png"); echo "$g alt $s: Bild $*"
+        [ "$s" = start ] && fenster_diag "$g-alt-start" "$alt_pkg"
       else
         echo "HINWEIS: alte App Seite $s nicht bereit"; foto "$aus/${g}_alt_${s}_nicht_bereit.png" > /dev/null
       fi
       stoppe_strom
       if [ "$g" = s24 ] && [ "$s" = start ]; then
         # Bezug zur Drehprobe der neuen App: dreht die alte App im selben Emulator mit?
-        drehen 1; sleep 5; set -- $(foto "$aus/${g}_alt_start_quer.png"); echo "$g alt gedreht: Bild $*"; drehen 0; sleep 3
+        drehen 1; sleep 5; set -- $(foto "$aus/${g}_alt_start_quer.png"); echo "$g alt gedreht: Bild $*"; fenster_diag "$g-alt-quer" "$alt_pkg"; drehen 0; sleep 3
       fi
     done
     adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
