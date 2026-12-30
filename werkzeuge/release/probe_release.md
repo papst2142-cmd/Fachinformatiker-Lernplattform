@@ -5,7 +5,11 @@ Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche am Handy un
 - Nach einem Abgleich mit dem PC oder Handy rechnet die gerade offene Seite ihre Werte gleich neu, wie früher.
 - Ein Treffer aus den Optionen in der Suche öffnet wieder die passende Karte in den Optionen.
 - Am Handy öffnet sich beim Antippen der Lupe die Bildschirmtastatur, damit man gleich tippen kann.
-- Am Handy steht die Kopfzeile bei langen Namen wie „ABSCHLUSSPRÜFUNG FISI“ wieder neben dem Logo und bricht dort um, statt in eine eigene Zeile darunter zu rutschen.
+- Am Handy steht die Kopfzeile bei langen Namen wie „ABSCHLUSSPRÜFUNG FISI“ wieder neben dem Logo und bricht dort um, statt in eine eigene Zeile darunter zu rutschen. Wegweiser, Lupe und das X bleiben immer rechts, auch bei großer Schrift.
+- Die kleinen grauen Unterschriften rechts in den Kartenköpfen (zum Beispiel „bewertete Aufgaben, Tagesziel als Linie“ im Fortschritt) brechen wieder an derselben Stelle um wie früher.
+- Die Karten auf den Seiten sind wieder so breit wie früher: die Bildlaufleiste liegt wieder über dem Rand. Am Tablet stehen die drei Kacheln im Fortschritt dadurch wieder nebeneinander.
+- Am Tablet und am PC rollt die Seitenleiste wieder zum Eintrag der offenen Seite (zum Beispiel Karteikarten, Fortschritt oder Mehr), so dass man immer sieht, wo man ist.
+- Am Handy ist der feine helle Strich unter der Kopfzeile weg.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 
