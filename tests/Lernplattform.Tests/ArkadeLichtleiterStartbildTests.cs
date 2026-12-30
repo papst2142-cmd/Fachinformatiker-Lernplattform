@@ -149,6 +149,28 @@ public sealed class ArkadeLichtleiterStartbildTests
         Assert.False(VorbotenZuerst(Spiel(), Vorboten(), [.. Quellen(), ("Alt.cs", "private readonly MeshInstance3D _kabel = new(), _boden = new();")]));
     }
 
+    /// <summary>
+    /// Weisung ARK-147 (Bilder unveraendert): Schatten und Tinte decken ab (blend_mix), der Schein addiert (blend_add), und alle liegen in derselben Tiefe. Die
+    /// Reihenfolge darf nicht davon abhaengen, was beim Laden zuerst sichtbar wurde: jeder abdeckende Stoff hat den Rang nach dem Licht, das Licht keinen.
+    /// </summary>
+    internal static bool FesteReihenfolge(string spiel, IEnumerable<(string Name, string Text)> stoffe) =>
+        Regex.IsMatch(spiel, @"ShaderMaterial UeberDemLicht\(string name\)\s*\{[^}]*RenderPriority = 1;")
+        && !spiel.Contains("UeberDemLicht(\"licht\")", StringComparison.Ordinal)
+        && stoffe.Where(s => s.Text.Contains("blend_mix", StringComparison.Ordinal)).ToList() is { Count: > 0 } decken
+        && decken.All(s => spiel.Contains($"UeberDemLicht(\"{s.Name}\")", StringComparison.Ordinal) && !spiel.Contains($" Stoff(\"{s.Name}\")", StringComparison.Ordinal));
+
+    private static List<(string Name, string Text)> StoffeMitNamen() => [.. Directory.GetFiles(Path.Combine(Pfade.Wurzel, "arkade", "arkade_lichtleiter", "stoffe"), "*.gdshader").Select(d => (Path.GetFileNameWithoutExtension(d), File.ReadAllText(d)))];
+
+    [Fact]
+    public void Durchsichtiges_HatFesteReihenfolge() => Assert.True(FesteReihenfolge(AlleQuellen(), StoffeMitNamen()));
+
+    [Fact]
+    public void Gegenprobe_OhneFesteReihenfolge()
+    {
+        Assert.False(FesteReihenfolge(AlleQuellen().Replace("UeberDemLicht(\"schatten\")", "Stoff(\"schatten\")", StringComparison.Ordinal), StoffeMitNamen()));
+        Assert.False(FesteReihenfolge(AlleQuellen().Replace("stoff.RenderPriority = 1;", "", StringComparison.Ordinal), StoffeMitNamen()));
+    }
+
     [Fact]
     public void Gegenprobe_AlterStand()
     {

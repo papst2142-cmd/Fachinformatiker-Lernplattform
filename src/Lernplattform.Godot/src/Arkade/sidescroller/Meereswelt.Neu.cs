@@ -94,7 +94,7 @@ public sealed partial class Meereswelt
         // Tinte der Krake: weiche, durchscheinende Wolken (eigener Stoff, ein Aufruf, keiner, solange keine Tinte da ist)
         if (!_scharen.ContainsKey("tinte"))
         {
-            _scharen["tinte"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), Stoff("tinte"), 40, mitForm: true);
+            _scharen["tinte"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), UeberDemLicht("tinte"), 40, mitForm: true);
             AddChild(_scharen["tinte"]);
         }
         if (!_scharen.ContainsKey("welle"))
@@ -107,7 +107,7 @@ public sealed partial class Meereswelt
         // weicher Schatten am Grund (Weisung ARK-88): ein flaches Viereck mit eigenem Stoff statt einer schwarzen Scheibe
         if (!_scharen.ContainsKey("schatten"))
         {
-            _scharen["schatten"] = new Schar(ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }), Stoff("schatten"), 12);
+            _scharen["schatten"] = new Schar(ArkadeFesthalten.Halten(new PlaneMesh { Size = new Vector2(2.6f, 1.9f) }), UeberDemLicht("schatten"), 12);
             AddChild(_scharen["schatten"]);
         }
         // das Ziel des Abschnitts: nur sein eigenes Modell
@@ -132,6 +132,17 @@ public sealed partial class Meereswelt
         "reifen" or "poller" => (-1.8f - (w * 6f), 0.9f + (z.NextSingle() * 0.3f)),
         _ => null,
     };
+
+    /// <summary>
+    /// Ein durchsichtiger Stoff, der immer nach dem Schein der Lampen gezeichnet wird (Godots <see cref="Material.RenderPriority"/>). Alle Scharen liegen fuer Godot
+    /// gleich weit weg; ohne Rang entschied, welche zuletzt sichtbar wurde, und je nach Rechner lag das Licht ueber dem Warnschatten eines fallenden Containers.
+    /// </summary>
+    private static ShaderMaterial UeberDemLicht(string name)
+    {
+        var stoff = Stoff(name);
+        stoff.RenderPriority = 1;
+        return stoff;
+    }
 
     // ---------- Anbauten der Ausbauteile ----------
 
