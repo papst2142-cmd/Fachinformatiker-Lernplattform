@@ -115,6 +115,19 @@ public sealed class GodotAusrichtungTests
         var java = Lies("src", "Lernplattform.Godot", "android_plugin", "java", "io", "github", "papst2142cmd", "lernplattform", "LernUpdate.java");
         Assert.Contains("a.setRequestedOrientation(wert)", java, StringComparison.Ordinal);
         Assert.Contains("public String flaeche()", java, StringComparison.Ordinal);
+        // A 1.68.3 (EE-W51 Fund 1): durchscheinend je Bereich aus GeraetAnsicht, ueber das Plugin (Activity.setTranslucent)
+        Assert.Contains("Plugin?.Call(\"durchscheinend\", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe))", geraet, StringComparison.Ordinal);
+        Assert.Contains("a.setTranslucent(an)", java, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Durchscheinend_NurInDerLernplattform_WieDieAlteApp()
+    {
+        Assert.True(GeraetAnsicht.Durchscheinend(Bereich.Lernen));
+        Assert.False(GeraetAnsicht.Durchscheinend(Bereich.Spiel));
+        // Bezug: die Activity der alten App ist ab Android 12 durchscheinend (Thema MyTheme.Main)
+        var stil = Lies("src", "Lernplattform.Android", "Resources", "values-v31", "styles.xml");
+        Assert.Contains("<item name=\"android:windowIsTranslucent\">true</item>", stil, StringComparison.Ordinal);
     }
 
     // S24 Ultra hoch: 1080 x 2340, Kamera-Loch oben in der Mitte, Statusleiste 110, Navigationsleiste 132

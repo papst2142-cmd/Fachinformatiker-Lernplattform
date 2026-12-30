@@ -111,6 +111,7 @@ public partial class LernStart : Control
         Seiten.KartenKopf.UnterAltFuerGegenprobe = _args.Contains("--unter-alt");   // EE-W50a Fund 4a, Gegenprobe
         AppStil.LeisteAltFuerGegenprobe = _args.Contains("--leiste-alt");   // EE-W50a Fund 4b, Gegenprobe
         LernRahmen.LeisteRollenAusFuerGegenprobe = _args.Contains("--leiste-oben");   // EE-W50a Fund 5, Gegenprobe
+        LernRahmen.LeisteUeberTastaturFuerGegenprobe = _args.Contains("--leiste-ueber-tastatur");   // EE-W51 Fund 2, Gegenprobe
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -989,7 +990,12 @@ public partial class LernStart : Control
         }
         _tastatur = hoehe;
         _tastaturMax = Math.Max(_tastaturMax, hoehe);
-        OffsetBottom = -hoehe / GetWindow().ContentScaleFactor;
+        // EE-W51 Fund 2: nur die Seite weicht der Tastatur (Kopf, Seitenleiste und untere Leiste bleiben stehen wie in der alten App,
+        // die Tastatur deckt sie zu); bis A 1.68.2 wurde hier die ganze Lernplattform hochgeschoben (OffsetBottom)
+        if (_lernSeite is LernRahmen rahmen)
+        {
+            rahmen.TastaturSetzen(hoehe / GetWindow().ContentScaleFactor);
+        }
         if (GetViewport().GuiGetFocusOwner() is { } fokus)
         {
             Callable.From(() => SichtbarRollen(fokus)).CallDeferred();

@@ -22,6 +22,8 @@ internal static class LernGeraet
 {
     public const string AusrichtungGegenprobe = "--ausrichtung-gegenprobe";
     public const string AussparungGegenprobe = "--aussparung-gegenprobe";
+    /// <summary>A 1.68.3 (EE-W51 Fund 1): Gegenprobe Fenster deckend wie bis A 1.68.2 (Taskleiste hell).</summary>
+    public const string LeistenAltGegenprobe = "--leisten-alt";
 
     /// <summary>Der Bereich, der gerade vorn ist.</summary>
     public static Bereich Aktuell { get; private set; } = Bereich.Lernen;
@@ -69,6 +71,9 @@ internal static class LernGeraet
         var lernen = bereich == Bereich.Lernen;
         var ausrichtung = lernen && Arg(AusrichtungGegenprobe) ? GeraetAnsicht.SensorLandscape : GeraetAnsicht.Ausrichtung(bereich, Tablet);
         Plugin?.Call("ausrichtung", ausrichtung);
+        // A 1.68.3 (EE-W51 Fund 1): in der Lernplattform durchscheinend wie die Activity der alten App (Taskleiste am Tablet schwarz,
+        // Streifen neben der Aussparung wie alt), im Spiel deckend; Gegenprobe --leisten-alt = deckend wie bis A 1.68.2
+        Plugin?.Call("durchscheinend", GeraetAnsicht.Durchscheinend(bereich) && !Arg(LeistenAltGegenprobe));
         var aus = GeraetAnsicht.LeistenAus(bereich, LernVollbild.Dauerhaft) || (lernen && Arg(AussparungGegenprobe));
         DisplayServer.WindowSetMode(aus ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
         var g = DisplayServer.ScreenGetSize();

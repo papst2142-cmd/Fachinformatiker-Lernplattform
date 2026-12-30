@@ -105,6 +105,73 @@ pruef_zeile() {   # pruef_zeile <name> <zeile> <hoch soll: ja|nein>
   echo "$z" | grep -q " hoch=$3 " || fehler "$1: hoch soll $3: $(echo "$z" | grep -oE 'hoch=[a-z]+')"
 }
 
+# EE-W51 Fund 1: Farben der Systemleisten und Raender neu = alt. Je Band der Median (robust gegen Symbole und Uhr): oben (Statusleiste,
+# Mitte), unten (Navigations- bzw. Taskleiste, linker Teil ohne Knoepfe), links und rechts (Mitte; quer der Streifen neben der Kamera-
+# Aussparung). Gleich = jeder Farbkanal hoechstens 30 auseinander. Ausgabe "LEISTEN <name> gleich=ja|nein oben=... unten=..."
+leisten_vergleich() {   # leisten_vergleich <name> <neu.png> <alt.png>
+  python3 -I - "$1" "$2" "$3" <<'PY'
+import sys
+from PIL import Image
+name, neu, alt = sys.argv[1:4]
+def baender(p):
+    im = Image.open(p).convert("RGB"); w, h = im.size
+    boxen = {"oben": (int(w*0.3), 1, int(w*0.7), max(2, int(h*0.006))),
+             "unten": (int(w*0.02), h - max(3, int(h*0.006)), int(w*0.12), h - 1),
+             "links": (1, int(h*0.3), max(2, int(w*0.006)), int(h*0.7))}
+    erg = {}
+    for k, b in boxen.items():
+        c = im.crop(b); px = [c.getpixel((x, y)) for y in range(c.height) for x in range(c.width)]
+        erg[k] = tuple(sorted(c[i] for c in px)[len(px)//2] for i in range(3))
+    return erg, (w, h)
+a, ga = baender(neu); b, gb = baender(alt)
+gleich = ga == gb and all(max(abs(x - y) for x, y in zip(a[k], b[k])) <= 30 for k in a)
+print("LEISTEN %s gleich=%s groesse=%dx%d|%dx%d " % (name, "ja" if gleich else "nein", ga[0], ga[1], gb[0], gb[1])
+      + " ".join("%s=%02x%02x%02x|%02x%02x%02x" % ((k,) + a[k] + b[k]) for k in a))
+PY
+}
+# EE-W51 Fund 2: Band direkt ueber der Bildschirmtastatur neu = alt (alt: die untere Leiste liegt unter der Tastatur). Oberkante der
+# Tastatur im alten Bild: erste Zeile ab 5 % der Hoehe, in der mindestens 18 von 20 Stellen (10 % bis 90 % der Breite) hell sind
+# (Tastaturgrund und Tasten); Band = 6 % der Hoehe darueber.
+# Anteil der Bildpunkte, die sich um mehr als 40 unterscheiden; gleich bis 2 %. Ausgabe "UEBER_TASTATUR <name> gleich=ja|nein ..."
+tastatur_vergleich() {   # tastatur_vergleich <name> <neu.png> <alt.png>
+  python3 -I - "$1" "$2" "$3" <<'PY'
+import sys
+from PIL import Image
+name, neu, alt = sys.argv[1:4]
+a = Image.open(neu).convert("RGB"); b = Image.open(alt).convert("RGB")
+if a.size != b.size:
+    print("UEBER_TASTATUR %s gleich=nein groesse_ungleich" % name); sys.exit()
+w, h = b.size
+oben = None
+for y in range(int(h*0.05), h):
+    hell = sum(1 for i in range(20) if min(b.getpixel((int(w*(0.1 + 0.8*i/19)), y))) >= 200)
+    if hell >= 18:
+        oben = y; break
+if oben is None:
+    print("UEBER_TASTATUR %s gleich=nein keine_tastatur_im_alten_bild" % name); sys.exit()
+box = (int(w*0.03), max(0, oben - int(h*0.06)), int(w*0.97), oben - 4)
+ca, cb = a.crop(box), b.crop(box)
+pa = [ca.getpixel((x, y)) for y in range(ca.height) for x in range(ca.width)]
+pb = [cb.getpixel((x, y)) for y in range(cb.height) for x in range(cb.width)]
+anders = sum(1 for x, y in zip(pa, pb) if max(abs(i - j) for i, j in zip(x, y)) > 40)
+anteil = 100.0 * anders / max(1, len(pa))
+print("UEBER_TASTATUR %s gleich=%s tastatur_oben=%d band=%d..%d anders=%.2f%%" % (name, "ja" if anteil <= 2.0 else "nein", oben, box[1], box[3], anteil))
+PY
+}
+# Lupe wie ein Mensch antippen (Zeile "LUPE knopf ... lage x y"); setzt lupe_x, lupe_y und z (Zeile "SUCHE nach_lupe ...")
+lupe_tippen() {   # lupe_tippen <zusatz-args> ; Rueckgabe 1 ohne Lupe oder ohne Suche
+  z=""
+  neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen$1"
+  warten "LUPE knopf" 150 || return 1
+  local k; k=$(letzte "LUPE knopf"); echo "$g $k"
+  set -- $(echo "$k" | sed -E 's/.*knopf ([0-9]+) ([0-9]+) ([0-9]+) ([0-9]+) fenster [0-9]+ [0-9]+ lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
+  lupe_x=$(( $1 + $3 / 2 + $5 )); lupe_y=$(( $2 + $4 / 2 + $6 ))
+  echo "$g: tippe Lupe bei $lupe_x $lupe_y"
+  adb shell input tap "$lupe_x" "$lupe_y"
+  warten "SUCHE nach_lupe" 120 || return 1
+  z=$(letzte "SUCHE nach_lupe")
+}
+
 for g in s24 lenovo; do
   case $g in s24) groesse=1080x2340; dichte=450; soll_hoch=ja; tab=nein ;; lenovo) groesse=800x1280; dichte=213; soll_hoch=nein; tab=ja ;; esac
   adb shell wm size "$groesse"; adb shell wm density "$dichte"; sleep 4
@@ -120,6 +187,9 @@ for g in s24 lenovo; do
   letzte "GERAET bereich=lernen" | sed 's/^/  /'
   letzte "GERAET bereich=lernen" | grep -q "tablet=$tab .*leisten=an" || fehler "$g: GERAET-Zeile ohne tablet=$tab/leisten=an"
   pruef_zeile "$g start" "$(letzte 'AUSSPARUNG anlass=start ')" "$soll_hoch"
+  # EE-W51 Fund 1: die Lernplattform ist durchscheinend wie die Activity der alten App (Android 12+)
+  k=$(letzte "LEISTEN durchscheinend"); echo "  $k"
+  echo "$k" | grep -q "durchscheinend=ja umgestellt=ja" || fehler "$g: Fenster nicht durchscheinend wie die alte App (${k:-keine Zeile LEISTEN})"
   if [ "$g" = s24 ]; then
     # Handy gedreht: die Lernplattform dreht mit wie die alte App (Unspecified folgt der Drehung des Geraets)
     vorher=$(zahl "AUSSPARUNG anlass=nachgefuehrt")
@@ -203,46 +273,37 @@ for g in s24 lenovo; do
   # Gegenprobe Fund 2 (nur Handy): mit angehaengter Emulator-Tastatur meldet Godot hw_tastatur ja und zeigt keine Bildschirmtastatur
   if [ "$g" = s24 ]; then
     emu_tastatur an
-    neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"
-    if warten "LUPE knopf" 150; then
-      z=$(letzte "LUPE knopf")
-      set -- $(echo "$z" | sed -E 's/.*knopf ([0-9]+) ([0-9]+) ([0-9]+) ([0-9]+) fenster [0-9]+ [0-9]+ lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
-      adb shell input tap "$(( $1 + $3 / 2 + $5 ))" "$(( $2 + $4 / 2 + $6 ))"
-      if warten "SUCHE nach_lupe" 120; then
-        z=$(letzte "SUCHE nach_lupe"); echo "$g gegenprobe tastatur: ${z:0:300}; Android $(tastatur_offen)"
-        echo "$z" | grep -q "hw_tastatur ja" && echo "$z" | grep -q "Hoehe 0 px" && echo "$g gegenprobe tastatur: rot wie verlangt" \
-          || fehler "$g Gegenprobe Tastatur: mit Emulator-Tastatur nicht hw_tastatur ja / Hoehe 0 (${z:0:220})"
-      else
-        fehler "$g Gegenprobe Tastatur: keine Suche"
-      fi
+    if lupe_tippen ""; then
+      echo "$g gegenprobe tastatur: ${z:0:300}; Android $(tastatur_offen)"
+      echo "$z" | grep -q "hw_tastatur ja" && echo "$z" | grep -q "Hoehe 0 px" && echo "$g gegenprobe tastatur: rot wie verlangt" \
+        || fehler "$g Gegenprobe Tastatur: mit Emulator-Tastatur nicht hw_tastatur ja / Hoehe 0 (${z:0:220})"
     else
-      fehler "$g Gegenprobe Tastatur: Lupe nicht genannt"
+      fehler "$g Gegenprobe Tastatur: keine Lupe oder keine Suche"
     fi
     stoppe_strom; adb shell am force-stop "$pkg" > /dev/null 2>&1
     emu_tastatur aus
-  fi
-  neu_start "--lernstart,--seite,dashboard,--lupe,--ueberspringen"
-  if warten "LUPE knopf" 150; then
-    z=$(letzte "LUPE knopf"); echo "$g $z"
-    set -- $(echo "$z" | sed -E 's/.*knopf ([0-9]+) ([0-9]+) ([0-9]+) ([0-9]+) fenster [0-9]+ [0-9]+ lage (-?[0-9]+) (-?[0-9]+).*/\1 \2 \3 \4 \5 \6/')
-    lupe_x=$(( $1 + $3 / 2 + $5 )); lupe_y=$(( $2 + $4 / 2 + $6 ))
-    echo "$g: tippe Lupe bei $lupe_x $lupe_y"
-    adb shell input tap "$lupe_x" "$lupe_y"
-    if warten "SUCHE nach_lupe" 120; then
-      z=$(letzte "SUCHE nach_lupe"); echo "$g $z"
-      ime=$(tastatur_offen); echo "$g Android: $ime"
-      foto "$aus/${g}_neu_suche_lupe.png" > /dev/null
-      echo "$z" | grep -qE "Hoehe [1-9]" && echo "$z" | grep -q "hw_tastatur nein" && [ "$ime" = "mInputShown=true" ] \
-        || fehler "$g Suche: nach dem Antippen der Lupe keine Bildschirmtastatur (${z:0:220}; $ime)"
-      echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
-      # Ursachensuche Fund 2: welche Tastaturen meldet Android (Godot zeigt bei Hardware-Tastatur keine Bildschirmtastatur)
-      echo "$z" | grep -qE "Hoehe [1-9]" || { adb shell dumpsys input | tr -d '\r' | grep -iE "^ +[0-9]+: |Keyboard|External" | head -n 40 | sed 's/^/  input: /';
-        adb shell getprop | tr -d '\r' | grep -iE "keyboard|qemu.hw" | sed 's/^/  prop: /'; adb shell dumpsys input_method | tr -d '\r' | grep -iE "mShowRequested|mShowExplicit|mShowForced|HardKeyboard|mInputShown" | sed 's/^/  ime: /'; }
+    # EE-W51 Fund 2, Gegenprobe: die untere Leiste ueber der Tastatur wie bis A 1.68.2 (Zeile leiste_unten ja; das Band ueber der
+    # Tastatur muss sich unten im Vergleich mit dem alten Bild als anders zeigen)
+    if lupe_tippen ",--leiste-ueber-tastatur"; then
+      echo "$g gegenprobe leiste ueber tastatur: ${z:0:400}"
+      foto "$aus/${g}_gegenprobe_lupe.png" > /dev/null
+      echo "$z" | grep -q "leiste_unten ja" || fehler "$g Gegenprobe Leiste ueber Tastatur: Zeile ohne leiste_unten ja (${z:0:300})"
     else
-      fehler "$g Suche: nach dem Antippen der Lupe keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5
+      fehler "$g Gegenprobe Leiste ueber Tastatur: keine Lupe oder keine Suche"
     fi
+    stoppe_strom
+  fi
+  if lupe_tippen ""; then
+    echo "$g $z"
+    ime=$(tastatur_offen); echo "$g Android: $ime"
+    foto "$aus/${g}_neu_suche_lupe.png" > /dev/null
+    echo "$z" | grep -qE "Hoehe [1-9]" && echo "$z" | grep -q "hw_tastatur nein" && [ "$ime" = "mInputShown=true" ] \
+      || fehler "$g Suche: nach dem Antippen der Lupe keine Bildschirmtastatur (${z:0:220}; $ime)"
+    # EE-W51 Fund 2: die untere Leiste liegt unter der Tastatur wie alt (am Tablet gibt es keine untere Leiste)
+    echo "$z" | grep -q "leiste_unten nein" || fehler "$g Suche: untere Leiste ueber der Tastatur sichtbar (alt liegt sie darunter) (${z:0:300})"
+    echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
   else
-    fehler "$g: Lupe nicht genannt"
+    fehler "$g Suche: Lupe nicht genannt oder nach dem Antippen keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5
   fi
   stoppe_strom
   if [ -n "$alt_apk" ]; then
@@ -294,6 +355,14 @@ for g in s24 lenovo; do
     stoppe_strom
   fi
   if [ "$g" = lenovo ]; then
+    # EE-W51 Fund 1, Gegenprobe: deckendes Fenster wie bis A 1.68.2 (Taskleiste hell); der Vergleich mit dem alten Bild unten muss
+    # "gleich=nein" ergeben
+    neu_start "--lernstart,--seite,dashboard,--ueberspringen,--leisten-alt"
+    warten "SEITENPROBE bereit dashboard" 120 || true; sleep 2
+    foto "$aus/${g}_gegenprobe_leisten.png" > /dev/null
+    k=$(letzte "LEISTEN durchscheinend"); echo "Gegenprobe leisten: $k"
+    echo "$k" | grep -q "durchscheinend=nein" || fehler "Gegenprobe leisten: Fenster nicht deckend (${k:-keine Zeile})"
+    stoppe_strom
     neu_start "--lernstart,--seite,progress,--ueberspringen,--leiste-alt"
     warten "SEITENPROBE bereit progress" 120 || true
     k=$(letzte "SEITENPROBE raster progress "); echo "Gegenprobe leiste: $k"
@@ -328,6 +397,24 @@ for g in s24 lenovo; do
     done
     adb shell am force-stop "$alt_pkg" > /dev/null 2>&1
     drehen 0
+    # EE-W51 Fund 1: Leistenfarben und Raender neu = alt je Geraet und Lage (Handy hoch: Startseite; Handy quer: gedrehter Start;
+    # Tablet quer: Startseite), Gegenprobe Tablet deckend muss abweichen
+    paare="dashboard:dashboard"; [ "$g" = s24 ] && paare="$paare start_quer:start_quer"
+    for pr in $paare; do
+      k=$(leisten_vergleich "$g-${pr%%:*}" "$aus/${g}_neu_${pr%%:*}.png" "$aus/${g}_alt_${pr##*:}.png" 2>&1); echo "$k"
+      echo "$k" | grep -q "gleich=ja" || fehler "$g ${pr%%:*}: Systemleisten oder Raender anders als in der alten App ($k)"
+    done
+    if [ "$g" = lenovo ]; then
+      k=$(leisten_vergleich "$g-gegenprobe" "$aus/${g}_gegenprobe_leisten.png" "$aus/${g}_alt_dashboard.png" 2>&1); echo "$k"
+      echo "$k" | grep -q "gleich=nein" && echo "GEGENPROBE leisten: deckendes Fenster erkannt (rot wie verlangt)" || fehler "Gegenprobe leisten nicht erkannt ($k)"
+    fi
+    # EE-W51 Fund 2: ueber der Tastatur wie alt (Handy: keine untere Leiste dort), Gegenprobe Leiste ueber der Tastatur muss abweichen
+    k=$(tastatur_vergleich "$g" "$aus/${g}_neu_suche_lupe.png" "$aus/${g}_alt_suche_lupe.png" 2>&1); echo "$k"
+    echo "$k" | grep -q "gleich=ja" || fehler "$g Suche: ueber der Tastatur anders als in der alten App ($k)"
+    if [ "$g" = s24 ]; then
+      k=$(tastatur_vergleich "$g-gegenprobe" "$aus/${g}_gegenprobe_lupe.png" "$aus/${g}_alt_suche_lupe.png" 2>&1); echo "$k"
+      echo "$k" | grep -q "gleich=nein" && echo "GEGENPROBE ueber tastatur: Leiste erkannt (rot wie verlangt)" || fehler "Gegenprobe ueber Tastatur nicht erkannt ($k)"
+    fi
   fi
 done
 adb shell wm size reset; adb shell wm density reset

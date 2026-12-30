@@ -41,6 +41,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         _rechts.AddChild(seite);
         _untereLeiste = UntereLeiste();
         _rechts.AddChild(_untereLeiste);
+        _rechts.AddChild(_tastaturPlatz);
         AddChild(_rechts);
         Markieren(markiert ?? kopf.Id);
         _versionZeile.Visible = kopf.Id == Dashboard;
@@ -241,6 +242,33 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// Leiste und der Logo-Ring in der Kopfleiste; Brotkrumen kurz (Kopf am Handy).</summary>
     public bool Breit => _breit ?? true;
 
+    /// <summary>
+    /// A 1.68.3 (Weisung EE-W51 Fund 2): offene Bildschirmtastatur wie in der alten App. Avalonia verkleinert das Fenster nicht, die
+    /// Tastatur deckt den unteren Teil zu: am Handy die untere Leiste, am Tablet das untere Ende der Seitenleiste. Bis A 1.68.2 schob
+    /// das Programm den ganzen Rahmen ueber die Tastatur (untere Leiste ueber der Tastatur, Seitenleiste verschoben). Jetzt bleiben
+    /// Kopf, Seitenleiste und untere Leiste stehen (die untere Leiste ist bei offener Tastatur verdeckt, also unsichtbar); nur die
+    /// Seite selbst endet an der Oberkante der Tastatur (Platzhalter <paramref name="hoehe"/> unter ihr), damit ein Feld unten
+    /// sichtbar bleibt. Gegenprobe <see cref="LeisteUeberTastaturFuerGegenprobe"/>: Leiste ueber der Tastatur wie bis A 1.68.2.
+    /// </summary>
+    public void TastaturSetzen(float hoehe)
+    {
+        _tastaturOffen = hoehe > 0;
+        _tastaturPlatz.CustomMinimumSize = new Vector2(0, Math.Max(0, hoehe));
+        _tastaturPlatz.Visible = _tastaturOffen;
+        UntereLeisteSetzen();
+    }
+
+    /// <summary>Nur Probe (<c>--leiste-ueber-tastatur</c>): die untere Leiste bleibt ueber der Tastatur wie bis A 1.68.2.</summary>
+    public static bool LeisteUeberTastaturFuerGegenprobe { get; set; }
+
+    /// <summary>Untere Leiste gerade sichtbar (fuer die Proben).</summary>
+    public bool UntereLeisteSichtbar => _untereLeiste.Visible;
+
+    private bool _tastaturOffen;
+    private readonly Control _tastaturPlatz = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+
+    private void UntereLeisteSetzen() => _untereLeiste.Visible = !Breit && (!_tastaturOffen || LeisteUeberTastaturFuerGegenprobe);
+
     /// <summary>MainView.BreitGrenze der App: 720 x Schriftfaktor.</summary>
     public static double BreitGrenze => 720 * AppStil.Faktor;
 
@@ -255,7 +283,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             _breit = breit;
             _seitenleiste.Visible = breit;
-            _untereLeiste.Visible = !breit;
+            UntereLeisteSetzen();
             _logo.Visible = !breit;
             KrumenSetzen(breit ? _kopfBreit : _kopfSchmal);
             if (BeendenOben is not null)

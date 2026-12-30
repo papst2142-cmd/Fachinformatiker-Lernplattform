@@ -9,6 +9,8 @@ Fehlerbehebung: die Startseite, die Wahl der Fachrichtung, die Suche und die Kop
 - Die Karten auf den Seiten sind wieder so breit wie früher: die Bildlaufleiste liegt wieder über dem Rand. Am Tablet stehen die drei Kacheln im Fortschritt dadurch wieder nebeneinander.
 - Am Tablet und am PC rollt die Seitenleiste wieder zum Eintrag der offenen Seite (zum Beispiel Karteikarten, Fortschritt oder Mehr), so dass man immer sieht, wo man ist.
 - Am Handy ist der feine helle Strich unter der Kopfzeile weg.
+- Am Tablet ist die Leiste von Android unten wieder schwarz wie früher; neben der Kamera-Aussparung (Handy quer) sieht es wieder aus wie früher.
+- Öffnet sich die Bildschirmtastatur, bleibt die untere Leiste wie früher unter der Tastatur, und am Tablet bleibt die Seitenleiste stehen; nur die Seite selbst rückt über die Tastatur, damit ein Eingabefeld unten sichtbar bleibt.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 

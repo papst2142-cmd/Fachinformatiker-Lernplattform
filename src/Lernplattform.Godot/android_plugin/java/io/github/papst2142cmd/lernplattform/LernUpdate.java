@@ -300,6 +300,35 @@ public class LernUpdate extends GodotPlugin {
     }
 
     /**
+     * A 1.68.3 (Weisung EE-W51 Fund 1): Fenster durchscheinend wie die alte App. Die Activity der alten App (Avalonia,
+     * Resources/values-v31/styles.xml "MyTheme.Main") ist durchscheinend (windowIsTranslucent); Android haelt darum den Starter
+     * (Launcher) dahinter sichtbar. Folgen, die man sieht: die Taskleiste des Tablets zeichnet keinen eigenen Grund (Launcher3
+     * TaskbarLauncherStateController: im Launcher Hintergrund 0), man sieht die schwarze Navigationsfarbe des Fensters; der Streifen
+     * neben der Kamera-Aussparung (quer) zeigt den Starter dahinter. Godots Weg (per_pixel_transparency/allowed) macht zusaetzlich
+     * die Zeichenflaeche durchscheinend (PixelFormat.TRANSLUCENT, Mischen jedes Bildes), darum nur die Activity selbst
+     * (Activity.setTranslucent, wie die alte App ab Android 12; das Thema bleibt deckend, die gewuenschte Ausrichtung gilt weiter). Im Spiel deckend
+     * (die alte App startete das Spiel in einer eigenen deckenden Activity). Ergebnis als Zeile "LEISTEN ..." im Protokoll (godot).
+     */
+    @UsedByGodot
+    public void durchscheinend(boolean an) {
+        final Activity a = getActivity();
+        if (a == null) {
+            Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " fehlt=activity");
+            return;
+        }
+        a.runOnUiThread(() -> {
+            String ok = "sdk" + Build.VERSION.SDK_INT;
+            // wie die alte App nur ab Android 12 (ihr Thema ist erst in values-v31 durchscheinend); setTranslucent gibt es ab 11
+            if (Build.VERSION.SDK_INT >= 31) {
+                ok = a.setTranslucent(an) ? "ja" : "nein";
+            }
+            android.view.Window w = a.getWindow();
+            String farben = w == null ? "" : String.format(" navigation=#%08X status=#%08X", w.getNavigationBarColor(), w.getStatusBarColor());
+            Log.i("godot", "LEISTEN durchscheinend=" + (an ? "ja" : "nein") + " umgestellt=" + ok + farben);
+        });
+    }
+
+    /**
      * A 1.68.2 (EE-W49a Punkte 3/4): was Android gerade zeigt, in Bildpunkten des Bildschirms, fuer den Waechter "kein Text unter
      * Kamera-Aussparung oder Systemleisten": "gewuenscht=<RequestedOrientation> dreh=<0..3> bildschirm=0,0,b,h ansicht=x,y,b,h
      * (Godots Bildflaeche) leisten=links,oben,rechts,unten (nur sichtbare Leisten) status=ja|nein navigation=ja|nein

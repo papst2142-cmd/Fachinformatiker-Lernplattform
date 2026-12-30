@@ -119,7 +119,11 @@ internal static class TippProbe
             // EE-W50a Fund 2 (Ursache): Godot 4.8 zeigt auf Android keine Bildschirmtastatur, solange es eine Hardware-Tastatur meldet
             // (GodotEditText.showKeyboard: "if (hasHardwareKeyboard()) return"; Konfiguration keyboard != NOKEYS oder ein externes
             // alphabetisches Eingabegeraet); die alte App (Avalonia) zeigt sie immer
-            + ", hw_tastatur " + (DisplayServer.HasHardwareKeyboard() ? "ja" : "nein"));
+            + ", hw_tastatur " + (DisplayServer.HasHardwareKeyboard() ? "ja" : "nein")
+            // EE-W51 Fund 2: untere Leiste unter der Tastatur wie alt (Tor leiste_unten nein); Unterkante der Seite und Fenster in
+            // Bildpunkten nur zur Auskunft (freier Inhalt)
+            + ", leiste_unten " + (rahmen.UntereLeisteSichtbar ? "ja" : "nein") + ", seite_unten " + (int)Bildpunkte(rahmen.Seite).End.Y
+            + " px, fenster " + DisplayServer.WindowGetSize().Y + " px");
         if (hoehe > 0)
         {
             return;
