@@ -6,13 +6,13 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>
 /// So greifen die Haende eine Waffe (ARK-139): Ort und Drehung der Handgelenke vom Griff der Waffe aus und die Beugung der Finger, je Figur und Waffe
 /// in <c>grafik/haende.json</c>. Grundlage ist die Handhaltung aus <c>Pistol_Aim_Neutral</c>; von dort sind die Finger so weit geschlossen, bis sie
-/// an der Waffe anliegen. <see cref="Links"/> fehlt bei der Pistole: dort liegt die linke Hand um die rechte.
+/// an der Waffe anliegen; an der Pistole liegt die linke Hand um die rechte. Mit Raumanzug eigene Werte (<c>mann_anzug</c>, <c>frau_anzug</c>), der Handschuh ist dicker.
 /// </summary>
 public sealed class Greifen
 {
     public Transform3D Rechts { get; private init; }
 
-    public Transform3D? Links { get; private init; }
+    public Transform3D Links { get; private init; }
 
     public (int Knochen, Quaternion Um)[] Finger { get; private init; } = [];
 
@@ -22,7 +22,7 @@ public sealed class Greifen
         return [.. d.RootElement.GetProperty(wer).EnumerateArray().Select(w => new Greifen
         {
             Rechts = Hand(w.GetProperty("rechts")),
-            Links = w.TryGetProperty("links", out var l) ? Hand(l) : null,
+            Links = Hand(w.GetProperty("links")),
             Finger = [.. w.EnumerateObject().SelectMany(h => h.Value.GetProperty("finger").EnumerateObject())
                 .Select(f => (Knochen(skelett, f.Name), Dreh(f.Value)))],
         })];

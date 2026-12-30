@@ -47,12 +47,9 @@ internal sealed partial class Figur : Node3D
 
     /// <summary>
     /// So weit neben der Koerpermitte (zur rechten Hand hin) liegt die Waffe: an der Schulter, der Kopf bleibt daneben. Mit Raumanzug weiter außen, der
-    /// Helm ist breiter (Pruefprogramm P12-1112g). Die Pistole hat keinen Kolben und liegt naeher vor der Koerpermitte, sonst reichen beide Arme der Frau
-    /// nicht bis zu ihr (ARK-139: 7 cm fehlten). Die Schusslinie im Bild haengt nicht davon ab.
+    /// Helm ist breiter (Pruefprogramm P12-1112g). Die Schusslinie im Bild haengt nicht davon ab.
     /// </summary>
-    private const float WaffenTiefe = 0.205f, WaffenTiefeAnzug = 0.3f, PistolenTiefe = 0.2f;
-
-    private float Tiefe(int waffe) => waffe >= 0 && _werte[waffe].Stuetze is null ? PistolenTiefe : Anzug ? WaffenTiefeAnzug : WaffenTiefe;
+    public const float WaffenTiefe = 0.205f, WaffenTiefeAnzug = 0.3f;
 
     /// <summary>So weit (Bogenmaß) steht bei Gewehr und Schrotflinte die linke Schulter vor: dann reicht der linke Arm an den Vorderschaft, ohne vor dem Gesicht zu liegen.</summary>
     private const float Seitlich = 0.3f;
@@ -61,7 +58,7 @@ internal sealed partial class Figur : Node3D
     private const float KopfHoch = 1.15f, KopfTief = 0.8f, KopfZurWaffe = 0.1f;
 
     /// <summary>Tiefe im Bild, in der ein Schuss aus der gezeichneten Muendung fliegt: vor der Spielebene beim Blick nach rechts, dahinter nach links (kopfueber umgekehrt).</summary>
-    public float SchussTiefe(float vx, bool kopfueber, int waffe) => Tiefe(waffe) * (vx < 0 != kopfueber ? -1 : 1);
+    public float SchussTiefe(float vx, bool kopfueber) => (Anzug ? WaffenTiefeAnzug : WaffenTiefe) * (vx < 0 != kopfueber ? -1 : 1);
 
     private const float HandVonUnten = -1.1f;
 
@@ -202,7 +199,7 @@ internal sealed partial class Figur : Node3D
         var griff = Hand("middle_01_r").Origin - new Vector3(0, 0.025f, 0.04f);
         (_rechtsGrund, _linksGrund) = (Hand("hand_r").Translated(-griff), Hand("hand_l").Translated(-griff));
         (_handAmGriff, _skelettHier, _nachFigur) = (_rechtsGrund, zuMir, zuMir.Basis.Orthonormalized().GetRotationQuaternion());
-        _haende = Greifen.Lesen(Godot.FileAccess.GetFileAsString($"{grafik}/haende.json"), IstFrau(koerper) ? "frau" : "mann", _skelett);
+        _haende = Greifen.Lesen(Godot.FileAccess.GetFileAsString($"{grafik}/haende.json"), (IstFrau(koerper) ? "frau" : "mann") + (anzug ? "_anzug" : ""), _skelett);
         // am Vorderschaft: die Handflaeche liegt von unten an, der Daumen links; der Ort meint die Mitte der Handflaeche, nicht das Handgelenk
         var drehen = Basis.FromEuler(new(0, 0, HandVonUnten));
         _linksAmSchaft = new(drehen * _linksGrund.Basis, drehen * (_linksGrund.Origin - Hand("middle_01_l").Translated(-griff).Origin + new Vector3(0.03f, 0, 0)));
@@ -402,7 +399,7 @@ internal sealed partial class Figur : Node3D
         var dreh = ebene * Basis.FromEuler(new(-_hoehe, 0, 0));
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var (vorn, hoch) = Zielt!.Drehpunkt(_hoehe);
-        _griff.Transform = new(dreh, (ebene * new Vector3(-Tiefe(l.WaffeNr), hoch, vorn)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck)));
+        _griff.Transform = new(dreh, (ebene * new Vector3(Anzug ? -WaffenTiefeAnzug : -WaffenTiefe, hoch, vorn)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck)));
         Ellenbogen(vorn, hoch, dreh);
         if (_zielt < 0.99f)
         {
@@ -410,10 +407,10 @@ internal sealed partial class Figur : Node3D
             var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
         }
-        // die Pistole umfassen beide Haende: die linke liegt um die rechte wie in der Bewegung der Herstellerfigur
-        _links.Transform = HaendeAlt && w.Stuetze is { } s
-            ? _linksAmSchaft.Translated(new(0, s[1] * w.Groesse, s[0] * w.Groesse))
-            : haende.Links ?? _handAmGriff * _rechtsGrund.AffineInverse() * _linksGrund;
+        // Gegenprobe: bis JR-43 lag die linke Hand um die rechte wie in der Bewegung der Herstellerfigur, bei den langen Waffen am Schaft
+        _links.Transform = !HaendeAlt ? haende.Links
+            : w.Stuetze is { } s ? _linksAmSchaft.Translated(new(0, s[1] * w.Groesse, s[0] * w.Groesse))
+            : _linksGrund;
         Nachreichen();
     }
 
