@@ -243,7 +243,7 @@ internal sealed partial class Figur : Node3D
         }
         _starr = starr;
         _haltung = [.. waffen.Select((_, nr) => Waffenhaltung.Fuer(IstFrau(koerper), anzug, nr))];
-        Zielt = [.. _haltung.Select((h, nr) => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn, waffen[nr].Kolben, h.SinktHoch, h.ZurueckTief))];
+        Zielt = [.. _haltung.Select((h, nr) => new Zielhaltung(Gelenk(0), Gelenk(1), Gelenk(2), starr, h.Anschlag, h.Vorn, waffen[nr].Kolben, h.SinktHoch, h.ZurueckTief, h.VorHoch))];
         _skelett.ResetBonePoses();
         // je Seite eigene Haende am Griff: die rechte haelt die Waffe immer, die linke nur beim Zielen
         var greifen = new List<SkeletonModifier3D>();
@@ -976,7 +976,11 @@ internal sealed partial class Figur : Node3D
             (WaffeZumKopf, WaffeImKopf) = _handmessung.Kopf(offen, _griff, _waffen[offen], [.. koepfe.Select(k => zumGriff * k)]);
         }
         // Unterarm im Helm: liegt eine Ecke der Unterarm-Haut hinter der naechsten Helm-Ecke (gegen deren Normale)? Wie tief (positiv = darin)
+        // Nur die Außenhaut zaehlt: an Rillen und an der Innenseite zeigt die Normale zur Mitte des Helms. Dort galt ein Arm als bis 29 mm tief im Helm, der
+        // 28 mm außen daneben lag, und ein Arm wirklich im Helm galt an der Innenseite als frei (Fund beim Zielen knapp hinter die Senkrechte, ARK-148)
         var helm = _helm.Select(EckeMit).ToArray();
+        var helmMitte = helm.Length == 0 ? Vector3.Zero : helm.Aggregate(Vector3.Zero, (summe, e) => summe + e.Item1) / helm.Length;
+        helm = [.. helm.Where(e => (e.Item1 - helmMitte).Dot(e.Item2) > 0)];
         LetztesHelmEindringen = 0;
         foreach (var a in arme)
         {
@@ -1008,7 +1012,9 @@ internal sealed partial class Figur : Node3D
             float Steil(string seite) => Mathf.RadToDeg(MathF.Asin((Gelenk("lowerarm" + seite) - Gelenk("upperarm" + seite)).Normalized().Dot(oben)));
             OberarmSteil = (Steil("_l"), Steil("_r"));
             SchulterAmGriff = zumGriff * Gelenk("upperarm_r");
-            SchaftZurSchulter = SchulterAmGriff.DistanceTo(_handmessung.Ende(gezeigt, _griff, _waffen[gezeigt]));
+            var kolben = _handmessung.Ende(gezeigt, _griff, _waffen[gezeigt]);
+            SchaftZurSchulter = SchulterAmGriff.DistanceTo(kolben);
+            KolbenAmGelenk = (kolben.X - SchulterAmGriff.X, ((SchulterAmGriff.Y - kolben.Y) * MathF.Cos(_hoehe)) + ((SchulterAmGriff.Z - kolben.Z) * MathF.Sin(_hoehe)));
         }
         ArmImRumpf = (Handmessung.Tief(rumpf, arme), Handmessung.Tief(rumpf, [.. _rechterArm.Select(Ecke)]));
         return Nah(arme);
@@ -1025,6 +1031,9 @@ internal sealed partial class Figur : Node3D
 
     /// <summary>So weit (Meter) ist das hintere Ende der Waffe vom rechten Schultergelenk weg.</summary>
     public float SchaftZurSchulter { get; private set; }
+
+    /// <summary>So weit (Meter) liegt die Mitte des Kolbens vom rechten Schultergelenk aus zur Brust hin (nach außen negativ) und senkrecht darunter.</summary>
+    public (float Innen, float Tiefer) KolbenAmGelenk { get; private set; }
 
     /// <summary>Rechtes Schultergelenk im Raum des Griffs (z nach vorn am Lauf entlang, y nach oben).</summary>
     public Vector3 SchulterAmGriff { get; private set; }

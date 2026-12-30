@@ -640,7 +640,7 @@ public sealed partial class Neustart
     private bool _armMisst;
     private int _gehoben;
     private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _linksInWaffe = [], _knickRechts = [], _rechtsInWaffe = [], _linksOberarm = [], _rechtsOberarm = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _linksKnick = [], _linksDreh = [], _rechtsDreh = [], _handFehler = [], _schulterFehler = [];
-    private readonly List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster)> _angelegt = [];
+    private readonly List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster, float Innen, float Tiefer)> _angelegt = [];
     private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
 
     private void ArmMessen(Lauf l)
@@ -686,7 +686,7 @@ public sealed partial class Neustart
         _schulterFehler.Add(_figur.SchulterNebenRegel);
         if (_figur.Anlegen >= 0.99f)
         {
-            _angelegt.Add((_figur.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000));
+            _angelegt.Add((_figur.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
         }
         var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
         if (_figur.LetzterGriff is { } griff && !griffe.Contains(griff))
@@ -709,7 +709,7 @@ public sealed partial class Neustart
             string Arm(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.ArmFrei)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
             GD.Print($"UNTERARM {(_linksInWaffe.Concat(_rechtsInWaffe).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Unterarm und Waffe stecken ineinander (ueber 0,5 mm), links {Arm(_linksInWaffe)}; rechts {Arm(_rechtsInWaffe)}");
             GD.Print($"OBERARM {(_linksOberarm.Concat(_rechtsOberarm).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Waffe steckt im Oberarm (ueber 0,5 mm), links {Arm(_linksOberarm)}; rechts {Arm(_rechtsOberarm)}");
-            Haltungsbericht(_werte.Waffen[l.WaffeNr].Stuetze is not null);
+            Haltungsbericht(_werte.Waffen[l.WaffeNr].Stuetze is not null, l.WaffeNr == 1);
             GD.Print(Handmessung.BerichtGelenk(_linksDreh, _linksKnick, _rechtsDreh, _knickRechts, _rumpfGrade));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
@@ -717,7 +717,7 @@ public sealed partial class Neustart
     }
 
     /// <summary>ARK-145: der Ellenbogen haengt unter der Schulter, der Schaft liegt in der Schultertasche.</summary>
-    private void Haltungsbericht(bool lang)
+    private void Haltungsbericht(bool lang, bool schrot)
     {
         if (_angelegt.Count == 0)
         {
@@ -728,13 +728,17 @@ public sealed partial class Neustart
         var normal = _angelegt.Where(a => lang || a.Grad <= Handmessung.Hoch).ToList();
         var (grenzeL, grenzeR) = lang ? (Handmessung.OberarmLinks, Handmessung.OberarmRechts) : (Handmessung.OberarmPistole, Handmessung.OberarmPistole);
         var schlecht = normal.Count(a => a.Links > grenzeL || a.Rechts > grenzeR) + oben.Count(a => Math.Max(a.Links, a.Rechts) > Handmessung.OberarmPistoleHoch);
-        string Hoechster(string wo, List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster)> z, float l, float r) => z.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"; {wo} links {z.MaxBy(a => a.Links).Links:0} (Grenze {l:0}) bei {z.MaxBy(a => a.Links).Grad:0} Grad, rechts {z.MaxBy(a => a.Rechts).Rechts:0} (Grenze {r:0}) bei {z.MaxBy(a => a.Rechts).Grad:0} Grad");
+        string Hoechster(string wo, List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster, float Innen, float Tiefer)> z, float l, float r) => z.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"; {wo} links {z.MaxBy(a => a.Links).Links:0} (Grenze {l:0}) bei {z.MaxBy(a => a.Links).Grad:0} Grad, rechts {z.MaxBy(a => a.Rechts).Rechts:0} (Grenze {r:0}) bei {z.MaxBy(a => a.Rechts).Grad:0} Grad");
         GD.Print($"ELLENBOGEN {(schlecht == 0 ? "gut" : "FEHLER")}: in {schlecht} von {_angelegt.Count} Bildern zu hoch, Oberarm ueber der Waagrechten (negativ = Ellenbogen unter der Schulter){Hoechster("hoechstens", normal, grenzeL, grenzeR)}{Hoechster("steil nach oben", oben, Handmessung.OberarmPistoleHoch, Handmessung.OberarmPistoleHoch)}");
         var schaft = _angelegt.Where(a => lang && a.Grad > Handmessung.SchaftBis).ToList();
         if (schaft.Count > 0)
         {
             var neben = schaft.Count(a => a.Kolben > Handmessung.KolbenAnliegt || a.Gelenk > Handmessung.KolbenGelenk || a.Polster > Handmessung.KolbenPolster);
             var (haut, gelenk, tief) = (schaft.MaxBy(a => a.Kolben), schaft.MaxBy(a => a.Gelenk), schaft.MaxBy(a => a.Polster));
+            var (nachInnen, aussen, tiefer) = (schaft.MaxBy(a => a.Innen), schaft.MinBy(a => a.Innen), schaft.Where(a => a.Grad is > Handmessung.KolbenTieferAb and < Handmessung.KolbenTieferBis).DefaultIfEmpty().MaxBy(a => a.Tiefer));
+            var innen = schrot ? Handmessung.KolbenInnenSchrot : Handmessung.KolbenInnen;
+            var platz = schaft.Count(a => a.Innen > innen || -a.Innen > Handmessung.KolbenAussen || (schrot && a.Grad is > Handmessung.KolbenTieferAb and < Handmessung.KolbenTieferBis && a.Tiefer > Handmessung.KolbenTiefer));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"KOLBENPLATZ {(platz == 0 ? "gut" : "FEHLER")}: in {platz} von {schaft.Count} Bildern neben der Schultertasche; vom Gelenk hoechstens {nachInnen.Innen:0} mm zur Brust bei {nachInnen.Grad:0} Grad (Grenze {innen}), {-aussen.Innen:0} mm nach aussen bei {aussen.Grad:0} Grad (Grenze {Handmessung.KolbenAussen}), {tiefer.Tiefer:0} mm darunter bei {tiefer.Grad:0} Grad{(schrot ? $" (Grenze {Handmessung.KolbenTiefer})" : "")}"));
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHAFT {(neben == 0 ? "gut" : "FEHLER")}: in {neben} von {schaft.Count} Bildern nicht in der Schultertasche; Kolben hoechstens {haut.Kolben:0.0} mm vor der Schulter bei {haut.Grad:0} Grad (Grenze {Handmessung.KolbenAnliegt}), {gelenk.Gelenk:0} mm vom Schultergelenk bei {gelenk.Grad:0} Grad (Grenze {Handmessung.KolbenGelenk}), {tief.Polster:0.0} mm im Polster bei {tief.Grad:0} Grad (Grenze {Handmessung.KolbenPolster})"));
         }
     }

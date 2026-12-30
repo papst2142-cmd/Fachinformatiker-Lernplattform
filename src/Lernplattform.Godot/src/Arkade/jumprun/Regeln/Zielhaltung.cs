@@ -10,7 +10,7 @@ public sealed class Zielhaltung
 {
     private readonly (float X, float Y) _unten, _erstes, _zweites, _schulter;
     private readonly bool _starr;
-    private readonly float _vorn, _kolben, _sinkt, _zurueck;
+    private readonly float _vorn, _kolben, _sinkt, _zurueck, _vorHoch;
 
     /// <param name="unten">Unterstes Gelenk des Rueckens (steht beim Zielen fest).</param>
     /// <param name="mitte">Mittleres Gelenk, aufrecht gemessen.</param>
@@ -21,13 +21,15 @@ public sealed class Zielhaltung
     /// <param name="kolben">So weit liegt der Kolben unter dem Lauf (<see cref="Waffe.Kolben"/>).</param>
     /// <param name="sinkt">So weit sinkt der Drehpunkt beim Zielen senkrecht nach oben mit der Schulter (<see cref="Waffenhaltung.SinktHoch"/>).</param>
     /// <param name="zurueck">So weit nimmt sie die Waffe nach unten hoechstens zurueck (<see cref="Waffenhaltung.ZurueckTief"/>).</param>
-    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false, float anschlag = Lauf.Anschlag, float vorn = 0, float kolben = 0, float sinkt = 0, float zurueck = ZurueckHoechstens)
+    /// <param name="vorHoch">So weit rueckt der Drehpunkt beim Zielen senkrecht nach oben nach vorn (<see cref="Waffenhaltung.VorHoch"/>).</param>
+    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false, float anschlag = Lauf.Anschlag, float vorn = 0, float kolben = 0, float sinkt = 0, float zurueck = ZurueckHoechstens, float vorHoch = 0)
     {
         _starr = starr;
         _vorn = vorn;
         _kolben = kolben;
         _sinkt = sinkt;
         _zurueck = zurueck;
+        _vorHoch = vorHoch;
         _unten = unten;
         _erstes = (mitte.X - unten.X, mitte.Y - unten.Y);
         _zweites = (oben.X - mitte.X, oben.Y - mitte.Y);
@@ -61,20 +63,30 @@ public sealed class Zielhaltung
         // Schrotflinte beim Zielen nach unten 7 cm in die Brust und hing nach oben vor der Schulter in der Luft (ARK-148)
         var hinauf = _starr ? 0 : _kolben;
         var (dx, dy) = Gedreht((-Zurueck(hoehe), hinauf), hoehe);
-        return (x + sx + dx - UeberDieFuesse(hoehe), y + sy + dy - hinauf - Sinken(hoehe));
+        var hoch = Hinauf(hoehe);
+        return (x + sx + dx - UeberDieFuesse(hoehe) + (_vorHoch * hoch), y + sy + dy - hinauf - (_sinkt * hoch));
     }
 
     /// <summary>
     /// Senkrecht nach unten liegt der Drehpunkt ueber den Fuessen, nie davor: sonst gaebe es unter der Figur einen Streifen, den sie weder mit Blick nach links
-    /// noch nach rechts trifft (doppelt so breit, wie die Waffe vor der Koerpermitte liegt).
+    /// noch nach rechts trifft (doppelt so breit, wie die Waffe vor der Koerpermitte liegt). Der Lauf liegt ueber dem Kolben: seine
+    /// Linie, nicht der Drehpunkt, geht in jeder steilen Richtung durch die Mitte. Mit dem festen Maß der Senkrechten blieb beim Wechsel der Seite ein Streifen von
+    /// 1 mm, und je nach Rundung ging der Schuss dorthin bis 89 cm daneben.
     /// </summary>
-    private float UeberDieFuesse(float hoehe) => _starr ? 0 : Math.Max(0, _vorn + _kolben) * Sanft(((-hoehe * 180 / MathF.PI) - FuesseAb) / (FuesseGanz - FuesseAb));
+    private float UeberDieFuesse(float hoehe)
+    {
+        // gebraucht wird das nur steil nach unten (ab 50 Grad); weit hinter der Senkrechten, wohin nie jemand zielt, bleibt der Wert klein
+        var steil = Math.Max(-MathF.Sin(hoehe), MathF.Sin(FuesseAb * MathF.PI / 180));
+        return _starr ? 0 : Math.Max(0, _vorn + (_kolben / steil)) * Sanft(((-hoehe * 180 / MathF.PI) - FuesseAb) / (FuesseGanz - FuesseAb));
+    }
 
     /// <summary>
     /// Beim Zielen nach oben hebt sich der linke Arm, und das Schultergelenk rechts bleibt tiefer als ein Punkt, der starr mit dem Ruecken zuruecklehnt: der
     /// Kolben der Schrotflinte rutschte sonst bis 10 cm aus der Schultertasche nach oben, und der linke Ellenbogen kam ueber die Schulter (ARK-148).
+    /// Liegt der Kolben geradeaus dicht an der Schulter, braucht er steil nach oben etwas mehr Platz nach vorn, sonst geht er in Brust und Kopf.
+    /// Ergebnis: 0 geradeaus und nach unten, 1 senkrecht nach oben.
     /// </summary>
-    private float Sinken(float hoehe) => _starr || hoehe <= 0 ? 0 : _sinkt * MathF.Pow(MathF.Sin(Math.Min(hoehe, MathF.PI / 2)), 1.4f);
+    private float Hinauf(float hoehe) => _starr || hoehe <= 0 ? 0 : MathF.Pow(MathF.Sin(Math.Min(hoehe, MathF.PI / 2)), 1.4f);
 
     private const float FuesseAb = 50, FuesseGanz = 80;
 

@@ -83,6 +83,15 @@ public sealed class Handmessung
     /// </summary>
     public const float KolbenAnliegt = 12, KolbenGelenk = 195, KolbenPolster = 20, SchaftBis = -50;
 
+    /// <summary>
+    /// Wo an der Schulter der Kolben liegt (mm), von vorn gesehen: hoechstens so weit neben dem Gelenk zur Brust hin (die kurze Schrotflinte, die anderen) und nach außen.
+    /// Der Abstand zum Gelenk allein sah nicht, dass die Schrotflinte vor der Brustmitte oder unter der Achsel lag (ARK-148).
+    /// </summary>
+    public const float KolbenInnenSchrot = 80, KolbenInnen = 90, KolbenAussen = 50;
+
+    /// <summary>So weit (mm) liegt die Mitte des Kolbens der Schrotflinte hoechstens unter dem Gelenk, solange sie hoechstens 30 Grad nach unten und 60 nach oben zielt.</summary>
+    public const float KolbenTiefer = 95, KolbenTieferAb = -31, KolbenTieferBis = 61;
+
     private readonly Dictionary<int, Vector3[]> _flaeche = [];
 
     /// <summary>

@@ -14,8 +14,8 @@ public sealed class ArkadeNeustartZielhaltungTests
     {
         var w = Waffenhaltung.Fuer(frau, anzug, waffe);
         return frau
-            ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief)
-            : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief);
+            ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief, w.VorHoch)
+            : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief, w.VorHoch);
     }
 
     /// <summary>Haltung dieser Figur fuer alle Waffen, wie das Spiel sie an die Regeln gibt.</summary>
@@ -90,7 +90,7 @@ public sealed class ArkadeNeustartZielhaltungTests
             var kolben = W.Waffen[waffe].Kolben;
             var (vor, tiefer) = (-kolben * s, kolben * (1 - c));
             // quer zum Lauf nur ab 50 Grad, und nur zurueck bis ueber die Fuesse
-            var ueber = Math.Max(0, w.Vorn + kolben);
+            var ueber = g < -50 ? Math.Max(0, w.Vorn - (kolben / s)) : 0;
             var fuesse = ueber * Math.Clamp((-g - 50) / 30f, 0, 1);
             fuesse = g is > -80 and < -50 ? w.Vorn + vor - (zurueck * c) - px : fuesse;
             Assert.InRange(fuesse, -0.0001f, ueber + 0.0001f);
