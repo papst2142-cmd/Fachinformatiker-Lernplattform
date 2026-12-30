@@ -65,13 +65,29 @@ public sealed class ArkadeLichtleiterStartbildTests
     public void AndereMeere_NurBeiLeeremVorrat_UndJeArtEinmal()
     {
         var text = Spiel();
-        Assert.Contains("if (await WeltVorbereiten() && IsInsideTree())", text, StringComparison.Ordinal);
+        Assert.Contains("if (await WeltVorbereiten() && DarfVorbereiten)", text, StringComparison.Ordinal);
         var andere = text[text.IndexOf("private async Task AndereMeereVorbereiten()", StringComparison.Ordinal)..];
         andere = andere[..andere.IndexOf("\n    }\n", StringComparison.Ordinal)];
         Assert.Contains("GroupBy(x => (x.Kulisse.Landschaft, x.Kulisse.Ferne, x.Nacht))", andere, StringComparison.Ordinal);
         // die eigene Welt kommt zurueck in den Baum
         Assert.Contains("AddChild(eigene)", andere, StringComparison.Ordinal);
     }
+
+    /// <summary>Weisung ARK-141: nach dem X wird nichts mehr vorbereitet; jede Stelle, die auf ein Bild wartet, prueft es danach.</summary>
+    internal static bool SchliessenHaeltAn(string text)
+    {
+        var decken = text[text.IndexOf("private async Task<bool> Aufdecken(", StringComparison.Ordinal)..];
+        decken = decken[..decken.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var stuecke = decken.Split("await ToSignal(")[1..];
+        return text.Contains("DarfVorbereiten => IsInsideTree() && !_schliesst;", StringComparison.Ordinal) && text.Contains("was == NotificationWMCloseRequest", StringComparison.Ordinal)
+            && stuecke.Length == 2 && stuecke.All(s => s.Split('\n')[1].Trim() == "if (!DarfVorbereiten)");
+    }
+
+    [Fact]
+    public void Schliessen_HaeltDieVorbereitungAn() => Assert.True(SchliessenHaeltAn(Spiel()));
+
+    [Fact]
+    public void Gegenprobe_VorbereitungLiefNachDemXWeiter() => Assert.False(SchliessenHaeltAn(Spiel().Replace("if (!DarfVorbereiten)", "if (!IsInsideTree())", StringComparison.Ordinal)));
 
     [Fact]
     public void Gegenprobe_AlterStand()

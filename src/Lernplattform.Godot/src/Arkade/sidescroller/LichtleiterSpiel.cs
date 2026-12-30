@@ -151,6 +151,15 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
     }
 
+    /// <summary>Das Fenster wird geschlossen (Weisung ARK-141).</summary>
+    private bool _schliesst;
+
+    /// <summary>
+    /// Ob die Vorbereitung weitergehen darf. Nach dem X nicht mehr: sonst liesse ein letztes Bild den Treiber noch ein Programm bauen, und erst danach ginge das
+    /// Fenster zu (gemessen 8,7 s bei zwei Spielen zugleich).
+    /// </summary>
+    private bool DarfVorbereiten => IsInsideTree() && !_schliesst;
+
     private async void Bereitmachen()
     {
         (_welt.Visible, _anzeige.Visible) = (false, false);
@@ -158,11 +167,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         ArkadeEingabe.Umbelegt += SchilderZeigen;
         SchilderZeigen();
         GD.Print($"START Schilder fertig nach {Time.GetTicksMsec()} ms");
-        if (await WeltVorbereiten() && IsInsideTree())
+        if (await WeltVorbereiten() && DarfVorbereiten)
         {
             await AndereMeereVorbereiten();
         }
-        if (!IsInsideTree())
+        if (!DarfVorbereiten)
         {
             return;
         }
@@ -199,7 +208,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         var t0 = Time.GetTicksMsec();
         _welt.Schilder.Verdeckt = _anzeige.TafelSichtbar && !_hinweisFalsch;
         var kalt = await Aufdecken(_welt, _regeln!, 0, Anteil);
-        if (!IsInsideTree())
+        if (!DarfVorbereiten)
         {
             return false;
         }
@@ -228,7 +237,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         var eigene = _welt;
         // die eigene Welt geht kurz aus dem Baum: je Bild darf nur eine Kamera und eine Umgebung gelten (_ExitTree gibt sie frei, falls das Spiel jetzt endet)
         RemoveChild(eigene);
-        for (var i = 0; i < vertreter.Count && IsInsideTree(); i++)
+        for (var i = 0; i < vertreter.Count && DarfVorbereiten; i++)
         {
             var probe = new Meereswelt(vertreter[i], Kontext.Grafik, _schilder) { Finger = Kontext.Touch, Helligkeit = _helligkeit };
             AddChild(probe);
@@ -239,7 +248,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             }
             probe.QueueFree();
         }
-        if (IsInsideTree())
+        if (DarfVorbereiten)
         {
             AddChild(eigene);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -261,7 +270,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         welt.Kamera.CullMask = 0;
         welt.Visible = true;
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        if (!IsInsideTree())
+        if (!DarfVorbereiten)
         {
             return kalt;
         }
@@ -287,7 +296,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             }
             var t1 = Time.GetTicksMsec();
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (!IsInsideTree())
+            if (!DarfVorbereiten)
             {
                 return kalt;
             }
@@ -601,6 +610,18 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (was == NotificationApplicationPaused || was == NotificationApplicationFocusOut || was == NotificationWMGoBackRequest)
         {
             Pausieren();
+        }
+        else if (was == NotificationWMCloseRequest)
+        {
+            _schliesst = true;
+            if (!_bereit)
+            {
+                // was gerade aufgedeckt, aber noch nicht gezeichnet ist, soll auch das letzte Bild nicht mehr zeichnen; davor liegt das Startbild
+                foreach (var welt in GetChildren().OfType<Meereswelt>())
+                {
+                    welt.Visible = false;
+                }
+            }
         }
     }
 
