@@ -28,6 +28,7 @@ public sealed class GodotLernWischenTests
         var fehler = new List<string>();
         string D(string name) => dateien.TryGetValue(name, out var s) ? s : "";
         if (!D("FingerWischen.cs").Contains("c.MouseFilter = Control.MouseFilterEnum.Pass;", StringComparison.Ordinal)
+            || !D("FingerWischen.cs").Contains("b.ActionMode = BaseButton.ActionModeEnum.Release;", StringComparison.Ordinal)
             || !D("FingerWischen.cs").Contains("baum.NodeAdded += Neu;", StringComparison.Ordinal))
         {
             fehler.Add("keine zentrale Stelle fuer spaeter gebaute Knoten");

@@ -12,7 +12,8 @@ namespace Lernplattform.GodotLernen;
 /// zentral uebernommen, und keine Probe wischte.</para>
 /// <para>Regel: jedes Control unter einem ScrollContainer einer angemeldeten Wurzel mit Filter "Stop" bekommt "Pass": es sieht den
 /// Finger zuerst (Tippen bleibt Tippen) und reicht ihn dann an den Bildlauf weiter. Beginnt der Bildlauf, bricht Godot den Druck
-/// auf einen Knopf ab (BaseButton bei NOTIFICATION_SCROLL_BEGIN); eigene Tipp-Flaechen fragen <see cref="Tippen"/>. Ausnahmen:
+/// auf einen Knopf ab (BaseButton bei NOTIFICATION_SCROLL_BEGIN; Knoepfe, die schon beim Druck ausloesen wie OptionButton, loesen
+/// erst beim Loslassen aus); eigene Tipp-Flaechen fragen <see cref="Tippen"/>. Ausnahmen:
 /// Eingabefelder (TextEdit, LineEdit: Text waehlen), Regler und Leisten (Range: ziehen) und echte Zeichenflaechen, die
 /// <see cref="Halten"/> rufen (dort zieht der Finger Knoten oder Striche wie in der alten App, PreventGestureRecognition).</para>
 /// <para>PC: das Mausrad reicht Godot ohnehin weiter (mouse_force_pass_scroll_events), Maus-Klicks bleiben gleich.</para>
@@ -128,6 +129,12 @@ internal static class FingerWischen
             return;
         }
         c.MouseFilter = Control.MouseFilterEnum.Pass;
+        if (c is BaseButton { ActionMode: BaseButton.ActionModeEnum.Press } b)
+        {
+            // OptionButton und MenuButton oeffnen ihre Liste in Godot schon beim Druck (Popup = eigenes Fenster, das den Zug
+            // behaelt): erst beim Loslassen, wie die Auswahlliste der alten App, dann bricht ein Bildlauf den Druck ab
+            b.ActionMode = BaseButton.ActionModeEnum.Release;
+        }
         Umgestellt++;
     }
 

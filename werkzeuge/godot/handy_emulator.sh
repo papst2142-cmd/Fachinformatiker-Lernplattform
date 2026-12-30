@@ -105,6 +105,10 @@ fenster_diag() {   # fenster_diag <name> <paket>
     | head -n 4 | sed "s/^ */DIAG $1 starter: /"
   adb shell dumpsys activity service TouchInteractionService 2>/dev/null | tr -d '\r' | grep -iE "inlauncher|bgalpha|backgroundalpha|launcherstate|isresumed|taskbarbg|mstate=" \
     | head -n 10 | sed "s/^ */DIAG $1 taskleiste: /"
+  # A 1.68.3 (EE-W51 Fund 1, Lauf 52719764985: alt Alpha 0.0, neu 1.0 bei gleichem mTaskbarBackgroundAlpha 1.00): alle Faktoren des
+  # Taskleisten-Grunds (Launcher3 TaskbarDragLayerController: Override, Navbar, Tastatur, Sperre, Benachrichtigung) und der Verstau-Zustand
+  adb shell dumpsys activity service TouchInteractionService 2>/dev/null | tr -d '\r' | grep -iE "bg|override|stash|transient|navbar|barmode|transition|sysui" \
+    | grep -viE "^ *$" | head -n 40 | sed "s/^ */DIAG $1 taskgrund: /"
 }
 neu_start() {
   adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 2; starte_strom
@@ -282,7 +286,7 @@ for g in s24 lenovo; do
 
   # G) A 1.68.3 (Weisung EE-W52, Nico 30.12.: "egal wo mit dem Finger hoch oder runter wischen"): Wischen wie ein Mensch. Die neue
   # App nennt einen Knopf mitten im sichtbaren Teil der Seite (Zeile "WISCH ziel <id> knopf|flaeche ... x y b h lage x y"), die Probe
-  # zieht mit adb input swipe von dort ein Viertel der Bildschirmhoehe nach oben (350 ms). Tor: "WISCH ergebnis ... gerollt >0
+  # zieht mit adb input swipe von dort ein Viertel der Bildschirmhoehe nach oben (350 ms; "richtung runter": nach unten). Tor: "WISCH ergebnis ... gerollt >0
   # ausgeloest nein seite_gleich ja"; danach den Knopf antippen: "WISCH getippt ja" (ein Tippen bleibt ein Tippen). Bis A 1.68.2
   # rollte die Seite nur ueber Text (Godot gibt den Finger an Karten und Knoepfe mit Filter Stop, nur das Fragen-Lernen liess ihn
   # durch, EE-W8). Gegenprobe (Handy): --wischen-alt (Stand A 1.68.2) rollt ueber dem Knopf nicht. Videos neu (und mit der alten App
@@ -307,6 +311,8 @@ for g in s24 lenovo; do
       if echo "$k" | grep -q "WISCH fehlt"; then echo "HINWEIS: $g $s ohne Bildlauf (Inhalt passt ganz)"; stoppe_strom; continue; fi
       set -- $(echo "$k" | sed -E 's/.* (-?[0-9]+) (-?[0-9]+) ([0-9]+) ([0-9]+) lage (-?[0-9]+) (-?[0-9]+) rollen .*/\1 \2 \3 \4 \5 \6/')
       wx=$(( $1 + $3 / 2 + $5 )); wy=$(( $2 + $4 / 2 + $6 )); bis=$(( wy - schirm_h / 4 ))
+      # steht der Bildlauf schon am Ende (Zeile "richtung runter"), zieht der Finger nach unten
+      echo "$k" | grep -q " richtung runter" && bis=$(( wy + schirm_h / 4 ))
       [ -z "$gp" ] && wisch_video
       adb shell input swipe "$wx" "$wy" "$wx" "$bis" 350
       warten "WISCH ergebnis $s " 40 || fehler "$g Wischen $s$gp: keine Zeile WISCH ergebnis"
@@ -508,6 +514,20 @@ PY
     fi
     # EE-W51 Fund 2: ueber der Tastatur wie alt (Handy: keine untere Leiste dort), Gegenprobe Leiste ueber der Tastatur muss abweichen
     k=$(tastatur_vergleich "$g" "$aus/${g}_neu_suche_lupe.png" "$aus/${g}_alt_suche_lupe.png" 2>&1); echo "$k"
+    # Diagnose (Lauf 52719764985 Lenovo 4.62 %): Lage der Tastatur laut Android und Farben je Streifen im Band, alt | neu
+    adb shell dumpsys window InputMethod 2>/dev/null | tr -d '\r' | grep -E "mFrame=|mGivenContentInsets|mTouchableInsets" | head -n 3 | sed "s/^ */DIAG $g tastatur: /"
+    python3 -I - "$aus/${g}_neu_suche_lupe.png" "$aus/${g}_alt_suche_lupe.png" "$g" <<'PY' || true
+import sys
+from PIL import Image
+a = Image.open(sys.argv[1]).convert("RGB"); b = Image.open(sys.argv[2]).convert("RGB")
+w, h = b.size
+for y in range(0, h, max(1, h // 40)):
+    za = [a.getpixel((int(w * (0.03 + 0.94 * i / 31)), y)) for i in range(32)]
+    zb = [b.getpixel((int(w * (0.03 + 0.94 * i / 31)), y)) for i in range(32)]
+    anders = sum(1 for x, z in zip(za, zb) if max(abs(i - j) for i, j in zip(x, z)) > 40)
+    m = lambda z: "%02x%02x%02x" % tuple(sum(p[k] for p in z) // len(z) for k in range(3))
+    print("DIAG %s tastatur zeile %d neu=%s alt=%s anders=%d/32" % (sys.argv[3], y, m(za), m(zb), anders))
+PY
     echo "$k" | grep -q "gleich=ja" || fehler "$g Suche: ueber der Tastatur anders als in der alten App ($k)"
     if [ "$g" = s24 ]; then
       k=$(tastatur_vergleich "$g-gegenprobe" "$aus/${g}_gegenprobe_lupe.png" "$aus/${g}_alt_suche_lupe.png" 2>&1); echo "$k"
