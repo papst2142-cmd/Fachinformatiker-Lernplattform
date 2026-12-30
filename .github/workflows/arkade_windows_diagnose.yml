@@ -1,6 +1,6 @@
 # Weisung EE-W54 Punkt 2 (nur Diagnose, kein Merge-Inhalt): Arkade-Spiele aus dem INSTALLIERTEN Windows-Paket vA1.68.2 starten.
 # Lauf 1 (52791614501): ueber den Probe-Weg (Austausch, --arkade-start) starten beide Spiele auch aus der installierten App.
-# Lauf 2: wie ein Mensch: Lernplattform.exe starten, echte Mausklicks (SendInput) auf "Arkade" und "Spielen", Bilder ins Protokoll
+# Lauf 2/3: wie ein Mensch: Lernplattform.exe starten, echte Mausklicks (SendInput) auf "Arkade" und "Spielen", Bilder ins Protokoll
 # (Zeilen "BILD <name> <base64>"), Godot-Protokoll des Programms (user://logs) danach ausgeben.
 name: arkade_windows_diagnose
 on:
@@ -53,6 +53,7 @@ jobs:
             $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
             $xs = @(); $ys = @()
+            $x0 = [Math]::Max(0, $x0); $y0 = [Math]::Max(0, $y0)
             for ($y = $y0; $y -lt [Math]::Min($y1, $b.Height); $y += 2) { for ($x = $x0; $x -lt [Math]::Min($x1, $b.Width); $x += 2) {
               $c = $bmp.GetPixel($x, $y); if ($c.R -gt 120 -and $c.G -lt 90 -and $c.B -gt 150) { $xs += $x; $ys += $y } } }
             if ($xs.Count -eq 0) { return $null }
