@@ -204,6 +204,13 @@ jobs:
             convert "$f" -resize "${z}%" -quality "$q" "/tmp/$n.jpg"
             base64 -w 0 "/tmp/$n.jpg" | fold -w 8000 | awk -v n="$n" '{print "BILD " n " " NR " " $0}'
           done
+          # A 1.68.3 (EE-W52): Videos alt | neu des Wischens (Dashboard, Quiz, Suche-Ergebnisliste; Handy und Tablet) ebenso als Zeilen
+          # "VIDEO <name> <teil> <base64>" (Artefakte im Container nicht ladbar)
+          for f in handy/*_dashboard_wischen.mp4 handy/*_quiz_wischen.mp4 handy/*_search_such_Subnetz_wischen.mp4; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f" .mp4)
+            base64 -w 0 "$f" | fold -w 8000 | awk -v n="$n" '{print "VIDEO " n " " NR " " $0}'
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
