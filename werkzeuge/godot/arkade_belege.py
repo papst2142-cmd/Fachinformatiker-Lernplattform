@@ -66,8 +66,10 @@ def app_start(zusatz=()):
         daten = os.path.join(AUS, "daten_pc")
         os.makedirs(daten, exist_ok=True)
         _lese = len(zeilen())
+        # stdbuf: der Export puffert GD.Print in eine Datei (flush_stdout_on_print im Release aus); ohne stdbuf kamen die
+        # LERNPROBE-Zeilen erst beim Programmende an (Lauf 52857116126: "keine Zeile seite=arkade", obwohl die Liste offen war)
         env = dict(os.environ, XDG_DATA_HOME=daten, HOME=daten, LERNPLATTFORM_TON="aus")
-        _prozess = subprocess.Popen([PROGRAMM, "--resolution", "1280x800", "--position", "0,0", *zusatz], stdout=open(LOG, "a"),
+        _prozess = subprocess.Popen(["stdbuf", "-oL", "-eL", PROGRAMM, "--resolution", "1280x800", "--position", "0,0", *zusatz], stdout=open(LOG, "a"),
                                     stderr=subprocess.STDOUT, env=env)
     return warte(r"LERNPROBE (bereit seite=start|seite=start)", 90)
 
@@ -308,7 +310,7 @@ def verlassen(kennung):
     for versuch in range(3):
         p = bild_holen(f"{kennung}_pause{versuch}")
         ws = woerter(p)
-        for wort in ("Verlassen", "Beenden", "Hauptmenü", "Aufgeben", "Ja"):
+        for wort in ("Verlassen", "Beenden", "Hauptmenü", "Aufgeben", "Halle", "Ja"):   # Neustart: "Zurück zur Halle"
             t = finde(ws, wort, 0.85)
             if t:
                 beleg("verlassen", kennung, "tippe", wort)
@@ -321,6 +323,10 @@ def verlassen(kennung):
             zurueck()
         time.sleep(2)
     return p, None
+
+
+def laeuft_spiel():
+    return any("LERNPROBE arkade start=" in z for z in neue_probezeilen()) and not any("LERNPROBE arkade ende=" in z for z in neue_probezeilen())
 
 
 def spiel_probe(kennung, wort):
@@ -350,6 +356,14 @@ def spiel_probe(kennung, wort):
           "ladehinweis_weg=" + ("ja" if weg else "nein"), "verlassen=" + (wort_v or "nein"), "prozess=" + ("ja" if laeuft() else "nein"))
     for b in (lade, zehn, pause, liste):
         ausgeben("BILD", b)
+    if not wort_v or laeuft_spiel():
+        # Spiel nicht verlassen: als FEHLER zaehlen, Programm hart beenden und neu bis zur Liste, damit die naechsten Spiele
+        # trotzdem geprueft werden (kein Wiederholen desselben Schritts)
+        beleg("spiel", kennung, "FEHLER nicht verlassen, Programm neu bis zur Liste")
+        app_hart_beenden()
+        app_start()
+        time.sleep(2)
+        zur_arkade()
 
 
 def main():
