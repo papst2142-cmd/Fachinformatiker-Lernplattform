@@ -4,7 +4,11 @@
 Neu in der Arkade: alle sechs Arkade-Spiele zum Ausprobieren, und ein Spiel, das nicht starten kann, sagt jetzt klar warum.
 
 - In der Arkade stehen jetzt alle sechs Spiele in ihrer neuesten Fassung: Neustart, Lichtleiter, Laternenwacht, Schweiß, Stahl und Mechs, Pfade von Aeterna und Die Drachen. Jede Karte trägt den Hinweis „Testfassung“: die Spiele sind noch nicht fertig und dürfen ausprobiert werden.
-- Kann ein Spiel nicht starten, erscheint mitten auf dem Bildschirm eine Hinweistafel mit dem Grund und dem Knopf „OK“, und der Grund wird im Fehlerprotokoll vermerkt. Vorher flackerte der Bildschirm nur kurz, und man landete ohne Erklärung wieder in der Liste.
+- Am Handy und Tablet starten die Arkade-Spiele wieder. Bisher wurde das Spielpaket beim ersten Öffnen der Arkade leer abgelegt, und das Spiel blieb danach stumm. Jetzt wird das Paket beim Ablegen nachgeprüft, und eine schon kaputte Ablage aus der Vorversion wird beim Update von selbst ersetzt.
+- Kann ein Spiel nicht starten, erscheint oben auf dem Bildschirm eine Hinweistafel mit dem Grund und dem Knopf „OK“, und der Grund wird im Fehlerprotokoll vermerkt. Vorher flackerte der Bildschirm nur kurz, und man landete ohne Erklärung wieder in der Liste.
+- Nach dem Tippen auf „Spielen“ zeigt die App sofort „… wird geladen“ mit einem Ladebalken, bis das erste Bild des Spiels steht.
+- Auf der Startübersicht gibt es oben rechts ein kleines X, das die App beendet.
+- Unter „Problem melden“ gibt es einen eigenen Knopf „Bericht senden (Arkade-Spiele)“. Er schickt nur Angaben zu den Arkade-Spielen (Starts, Abstürze, Protokoll der Spiele, Gerät), ohne den Lernstand. Ist ein Arkade-Spiel beim letzten Mal abgestürzt, fragt die App beim nächsten Start, ob dieser Bericht gesendet werden soll.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 
