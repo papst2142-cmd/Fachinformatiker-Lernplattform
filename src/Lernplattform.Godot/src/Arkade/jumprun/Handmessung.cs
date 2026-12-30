@@ -26,8 +26,8 @@ public sealed class Handmessung
     /// <summary>Hoechstens so weit (mm) duerfen Handflaeche und Finger weg sein, so tief darf der weiche Handschuh eingedrueckt sein, so weit der Finger vom Abzug.</summary>
     public const float Weg = 8, Eingedrueckt = 8, AmAbzug = 22;
 
-    /// <summary>So tief (mm) duerfen Unterarm und Waffe hoechstens ineinander liegen (wie beim Pruefprogramm, P12-1167).</summary>
-    public const float UnterarmFrei = 0.5f;
+    /// <summary>So tief (mm) duerfen Unterarm oder Oberarm und Waffe hoechstens ineinander liegen (wie beim Pruefprogramm, P12-1167).</summary>
+    public const float ArmFrei = 0.5f;
 
     private readonly Dictionary<int, Vector3[]> _dreiecke = [];
 

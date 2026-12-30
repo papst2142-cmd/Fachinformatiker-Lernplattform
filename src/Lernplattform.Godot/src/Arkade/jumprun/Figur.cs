@@ -426,6 +426,14 @@ internal sealed partial class Figur : Node3D
         if (_zielt < 0.99f)
         {
             // wer nicht zielt (rutschen, stampfen), traegt die Waffe in der Hand, sonst schwebte sie ueber der liegenden Figur
+            if (!HaendeAlt)
+            {
+                // die Bewegungen kennen keine Waffe: mit geradem Handgelenk laege ihr hinteres Ende im Unterarm (nach dem Stampfen 2 bis 6 mm, P12-1154e).
+                // Beim Rutschen haelt die Hand sie schon waagerecht
+                var k = _skelett.FindBone("hand_r");
+                var tragen = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion() * Tragehand;
+                _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(tragen, 1 - _geduckt));
+            }
             var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
             // auf dem Weg vom Tragen an die Schulter fuehrt der Arm sie seitlich am Kopf vorbei; geradewegs streifte sie den Helm (P12-1154c Frage 4)
@@ -438,6 +446,8 @@ internal sealed partial class Figur : Node3D
             var ellenbogen = Hier("lowerarm_r");
             var weg = ellenbogen - ((Hier("upperarm_r") + hand.Origin) / 2);
             _ellenbogen[0].Position = (ellenbogen + (weg.Normalized() * 0.5f)).Lerp(_ellenbogen[0].Position, _zielt);
+            // auf halbem Weg geht er nach außen, sonst streift das hintere Ende der Waffe den Unterarm
+            _ellenbogen[0].Position += ebene * new Vector3(-EllenbogenVorbei * 4 * _zielt * (1 - _zielt), 0, 0);
         }
         // Gegenprobe: bis JR-43 lag die linke Hand um die rechte wie in der Bewegung der Herstellerfigur, bei den langen Waffen am Schaft
         _links.Transform = !HaendeAlt ? haende.Links
@@ -462,6 +472,9 @@ internal sealed partial class Figur : Node3D
             _ellenbogen[1].Position = (ellenbogen + (weg.Normalized() * 0.5f)).Lerp(_ellenbogen[1].Position, _zielt);
         }
     }
+
+    /// <summary>Rechtes Handgelenk, wenn sie die Waffe nur traegt, gegen die Grundhaltung: 18 Grad geknickt, 10 Grad gedreht. Damit sind Unterarm und Waffe bei Mann und Frau frei.</summary>
+    private static readonly Quaternion Tragehand = new Quaternion(Vector3.Back, Mathf.DegToRad(-18)) * new Quaternion(Vector3.Up, Mathf.DegToRad(10));
 
     /// <summary>So weit (Meter) vor und links neben der geraden Linie geht die linke Hand auf halbem Weg an die Waffe, von der Brust aus.</summary>
     private const float AmKoerperVorbei = 0.28f, AmKoerperLinks = 0.1f;
@@ -632,6 +645,9 @@ internal sealed partial class Figur : Node3D
 
     /// <summary>So weit (Meter) geht die Waffe auf halbem Weg zwischen Tragen und Zielen nach außen.</summary>
     private const float AmKopfVorbei = 0.08f;
+
+    /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
+    private const float EllenbogenVorbei = 0.6f;
 
     private void Rutschen(float wieviel)
     {
