@@ -503,6 +503,9 @@ internal sealed partial class Figur : Node3D
     /// <summary>Zurueckgelehnt (Bogenmaß, vor = negativ) in der Spielebene, im Raum der Figur.</summary>
     private static Quaternion Gelehnt(float zurueck) => new(new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera)), -zurueck);
 
+    /// <summary>So weit geht der linke Ellenbogen an der Pistole beim Zielen gerade nach oben nach außen und nach vorn.</summary>
+    private static readonly Vector3 PistoleObenLinks = new(1.3f, 0, 1);
+
     /// <summary>Die Ellenbogen zeigen nach unten und etwas nach außen, steil nach oben oder unten mit der Waffe nach vorn oder hinten statt durch den Koerper.</summary>
     private void Ellenbogen(float vorn, float hoch, Basis dreh, bool amSchaft)
     {
@@ -523,6 +526,12 @@ internal sealed partial class Figur : Node3D
         // an der Pistole liegt die linke Hand um die rechte: der Unterarm kommt flacher von vorn, von unten steckte er bis 19 mm im Griff
         var links = amSchaft ? new Vector3(-0.75f, -0.2f, 0.4f) : new Vector3(-0.17f, -0.33f, 0.85f);
         _ellenbogen[1].Position = _ellenbogen[1].Position.Lerp(mitte + links, Math.Min(1, 2 * Unten));
+        // nach oben zeigte die Pistole mit ihrer Unterseite nach vorn und der linke Ellenbogen vor die Brust: das Handgelenk drehte bis 42 Grad einwaerts
+        // (ein Mensch kann 20). Er bleibt wie in der Vorlage links außen
+        if (!amSchaft)
+        {
+            _ellenbogen[1].Position += PistoleObenLinks * MathF.Max(0, MathF.Sin(_hoehe));
+        }
     }
 
     /// <summary>
