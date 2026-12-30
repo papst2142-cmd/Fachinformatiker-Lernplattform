@@ -503,6 +503,16 @@ PY
     drehen 0
     # EE-W51 Fund 1: Leistenfarben und Raender neu = alt je Geraet und Lage (Handy hoch: Startseite; Handy quer: gedrehter Start;
     # Tablet quer: Startseite), Gegenprobe Tablet deckend muss abweichen
+    # Diagnose (Lauf 52729526711: Taskleiste alt mImeBgTaskbar=0.0, neu 1.0; alt wird erst NACH der Tastatur-Probe der neuen App
+    # aufgenommen): neue App noch einmal mit derselben Vorgeschichte wie die alte, Zeile LEISTEN <g>-dashboard-nach (noch kein Tor)
+    if [ "$g" = lenovo ]; then
+      drehen 1; sleep 3; neu_start ""
+      if warten "STARTSEITE bereit" 180; then
+        sleep 2; foto "$aus/${g}_neu_dashboard_nach.png" > /dev/null; fenster_diag "$g-neu-nach" "$pkg"
+        leisten_vergleich "$g-dashboard-nach" "$aus/${g}_neu_dashboard_nach.png" "$aus/${g}_alt_dashboard.png" 2>&1
+      fi
+      stoppe_strom; adb shell am force-stop "$pkg" > /dev/null 2>&1; drehen 0
+    fi
     paare="dashboard:dashboard"; [ "$g" = s24 ] && paare="$paare start_quer:start_quer"
     for pr in $paare; do
       k=$(leisten_vergleich "$g-${pr%%:*}" "$aus/${g}_neu_${pr%%:*}.png" "$aus/${g}_alt_${pr##*:}.png" 2>&1); echo "$k"
