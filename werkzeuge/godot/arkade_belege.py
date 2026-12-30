@@ -31,7 +31,13 @@ def sh(*a, **k):
     return subprocess.run(list(a), capture_output=True, text=True, **k).stdout
 
 
+FEHLER_ZAHL = 0
+
+
 def beleg(*t):
+    global FEHLER_ZAHL
+    if any("FEHLER" in str(x) for x in t):
+        FEHLER_ZAHL += 1   # Lauf 52846806654 war gruen trotz 8 FEHLER-Zeilen: jetzt wird der Job rot
     print("BELEG", GERAET, *t, flush=True)
 
 
@@ -63,7 +69,7 @@ def app_start(zusatz=()):
         env = dict(os.environ, XDG_DATA_HOME=daten, HOME=daten, LERNPLATTFORM_TON="aus")
         _prozess = subprocess.Popen([PROGRAMM, "--resolution", "1280x800", "--position", "0,0", *zusatz], stdout=open(LOG, "a"),
                                     stderr=subprocess.STDOUT, env=env)
-    return warte(r"LERNPROBE bereit seite=start", 90)
+    return warte(r"LERNPROBE (bereit seite=start|seite=start)", 90)
 
 
 def app_hart_beenden():
@@ -264,13 +270,17 @@ def zur_arkade():
     ws = woerter(p)
     t = finde(ws, "Arkade")
     k = knoepfe(p)
-    ziel = t[-1] if t else (k[-1] if k else None)
+    # Das Wort "Arkade" steht dreimal auf der Karte (Kopfzeile, Titel, Knopf); nur der Knopf wirkt (Lauf 52846806654: PC tippte
+    # auf den Titel, die Seite blieb). Darum der Akzent-Knopf, der einem Wort "Arkade" am naechsten liegt.
+    paare = sorted(((abs(kx - tx) + abs(ky - ty), (kx, ky)) for tx, ty in t for kx, ky in k))
+    ziel = paare[0][1] if paare else (max(t, key=lambda q: q[1]) if t else (k[-1] if k else None))
     if not ziel:
         beleg("FEHLER Knopf Arkade nicht gefunden")
         return False
     merken()
     tippen(*ziel)
     ok = warte(r"LERNPROBE seite=arkade", 60)
+    beleg("arkade getippt", ziel, "seite=" + ("arkade" if ok else "FEHLER keine Zeile seite=arkade"))
     time.sleep(3)
     return bool(ok)
 
@@ -346,6 +356,8 @@ def main():
     # X) kleines X oben rechts
     if not app_start():
         beleg("FEHLER App nicht bereit")
+        for z in [z for z in zeilen() if "LERNPROBE" in z][-12:]:
+            print(GERAET, "probe:", z[z.index("LERNPROBE"):][:220], flush=True)
     time.sleep(3)
     p = bild_holen("x_vorher")
     ausgeben("BILD", p)
@@ -429,7 +441,8 @@ def main():
         app_hart_beenden()
     if _prozess is not None and ART == "android":
         _prozess.kill()
-    beleg("fertig")
+    beleg("fertig", "fehler=" + str(FEHLER_ZAHL))
 
 
 main()
+sys.exit(1 if FEHLER_ZAHL else 0)
