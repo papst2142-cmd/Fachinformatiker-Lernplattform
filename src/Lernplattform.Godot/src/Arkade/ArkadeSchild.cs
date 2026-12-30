@@ -110,98 +110,113 @@ public sealed partial class ArkadeSchild : Node3D
 
     /// <summary>
     /// Die Tafel ist EIN Rechteck aus zwei Dreiecken, wie frueher das Bild (Weisung ARK-141: nie mehr Dreiecke). Was darauf steht, liest der Stoff je Bildpunkt aus
-    /// der Tabelle der Tafel (<see cref="Tafel.Tabelle"/>): je Feld von <see cref="Feld"/> Bildpunkten die Teile, die hineinreichen, von hinten nach vorn. Ein Teil sind
-    /// vier Eintraege: Ort und Groesse, Farbe, dann Ecken (links oben, rechts oben, rechts unten, links unten) oder Ort im Schriftbild, dann halbe Groesse und Art:
-    /// 0 Schriftzeichen, 1 Rechteck mit runden Ecken, 2 Pfeilspitze nach rechts, 3 nach links. UV = Ort auf der Tafel in Bildpunkten (160 je Meter).
-    /// UV2.x sagt, was das Rechteck ist: 0 Tafel mit Grund und Rahmen, 1 nur Schrift (weitere Seite des Schriftbilds), 2 einfarbige Flaeche dahinter.
+    /// der Tabelle der Tafel (<see cref="Tafel.Tabelle"/>): je Feld von <see cref="Feld"/> Bildpunkten, welche Teile hineinreichen, erst die Formen, dann die Schrift.
+    /// Eine Form sind drei Eintraege: Ort und Groesse, dann Farbe und Art (1 Rechteck mit runden Ecken, 2 Pfeilspitze nach rechts, 3 nach links), dann die Ecken (links
+    /// oben, rechts oben, rechts unten, links unten). Ein Schriftzeichen sind zwei: Ort und Groesse, dann Ort und Massstab im Schriftbild und die Nummer der Farbe.
+    /// Die Farben sind schon so umgerechnet, wie der Darsteller sie braucht. UV = Ort auf der Tafel in Bildpunkten (160 je Meter), UV2.x = 1: einfarbige Flaeche dahinter.
     /// </summary>
     private const string Stoff = """
         shader_type spatial;
-        render_mode unshaded, depth_draw_never, shadows_disabled NEBEL;
+        render_mode unshaded, shadows_disabled NEBEL;
         uniform sampler2D schrift : filter_linear, repeat_disable;
         uniform highp sampler2D tabelle : filter_nearest, repeat_disable;
         uniform vec2 tafel;
+        uniform ivec2 felder;
         uniform vec3 grund;
         uniform vec3 rahmen;
-        uniform float reichweite = 12.0;
+        uniform float reichweite;
+        uniform vec3 farben[8];
 
         vec4 eintrag(int nr) {
-            return texelFetch(tabelle, ivec2(nr % BREIT, nr / BREIT), 0);
+            return texelFetch(tabelle, ivec2(nr & (BREIT - 1), nr / BREIT), 0);
         }
 
         float voll(float abstand, float weich) {
             return clamp(0.5 - abstand / weich, 0.0, 1.0);
         }
 
-        // OpenGL gibt Farben so aus, wie sie hier stehen, Vulkan und Direct3D rechnen mit Licht
-        vec3 licht(vec3 f) {
-            return OUTPUT_IS_SRGB ? f : mix(f / 12.92, pow((f + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), f));
+        // OpenGL gibt Farben so aus, wie sie hier stehen, Vulkan und Direct3D rechnen mit Licht (die Farben der Tabelle sind schon umgerechnet)
+        void vertex() {
+            COLOR.rgb = OUTPUT_IS_SRGB ? COLOR.rgb : mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), COLOR.rgb));
         }
 
         void fragment() {
             vec2 schritt = fwidth(UV);
-            if (UV2.x > 1.5) {
-                ALBEDO = licht(COLOR.rgb);
-                ALPHA = COLOR.a;
-            } else {
-                float weich = max(max(schritt.x, schritt.y), 0.0001);
-                vec2 innen = min(UV, tafel - UV);
-                float vom_rand = min(innen.x, innen.y);
-                vec4 bild = UV2.x > 0.5 ? vec4(0.0) : vec4(licht(mix(grund, rahmen, voll(2.0 - vom_rand, weich) * voll(vom_rand - 8.0, weich))), 1.0);
-                ivec2 felder = ivec2(ceil(tafel / FELD));
-                ivec2 feld = clamp(ivec2(UV / FELD), ivec2(0), felder - 1);
-                vec2 liste = eintrag(feld.y * felder.x + feld.x).xy;
-                for (int i = 0; i < int(liste.y); i++) {
-                    int nr = int(eintrag(int(liste.x) + i / 4)[i % 4]);
-                    vec4 wo = eintrag(nr);
-                    vec2 ort = UV - wo.xy;
-                    if (any(lessThan(ort, vec2(0.0))) || any(greaterThan(ort, wo.zw))) {
-                        continue;
-                    }
-                    vec4 farbe = eintrag(nr + 1);
-                    vec4 ecken = eintrag(nr + 2);
-                    vec4 mass = eintrag(nr + 3);
-                    float deckt;
-                    if (mass.z < 0.5) {
-                        vec2 je = ecken.zw / wo.zw;
-                        vec3 f = textureLod(schrift, ecken.xy + ort * je, 0.0).rgb;
-                        float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
-                        vec2 weit = reichweite / vec2(textureSize(schrift, 0));
-                        deckt = clamp(d * max(0.5 * dot(weit, 1.0 / max(schritt * je, vec2(0.000001))), 1.0) + 0.5, 0.0, 1.0);
-                    } else {
-                        vec2 p = ort - wo.zw * 0.5;
-                        if (mass.z < 1.5) {
-                            float r = p.x < 0.0 ? (p.y < 0.0 ? ecken.x : ecken.w) : (p.y < 0.0 ? ecken.y : ecken.z);
-                            vec2 q = abs(p) - mass.xy + r;
-                            deckt = voll(min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - r, weich);
-                        } else {
-                            p.x *= mass.z < 2.5 ? 1.0 : -1.0;
-                            vec2 n = normalize(vec2(mass.y, 2.0 * mass.x));
-                            deckt = voll(max(-mass.x - p.x, dot(vec2(p.x - mass.x, abs(p.y)), n)), weich);
-                        }
-                    }
-                    bild = mix(bild, vec4(licht(farbe.rgb), 1.0), deckt * farbe.a);
+            float weich = max(max(schritt.x, schritt.y), 0.0001);
+            vec2 innen = min(UV, tafel - UV);
+            float vom_rand = min(innen.x, innen.y);
+            vec4 bild = vec4(UV2.x > 0.5 ? COLOR.rgb : mix(grund, rahmen, voll(2.0 - vom_rand, weich) * voll(vom_rand - 8.0, weich)), 1.0);
+            if (NUR_SCHRIFT) {
+                bild = vec4(0.0);
+            }
+            // wo die Teile dieses Felds stehen, wie viele Formen und wie viele Schriftzeichen; zwei Schleifen, damit jeder Bildpunkt nur rechnet, was dort liegt
+            ivec2 feld = clamp(ivec2(UV / FELD), ivec2(0), felder - 1);
+            vec4 liste = UV2.x > 0.5 ? vec4(0.0) : eintrag(feld.y * felder.x + feld.x);
+            int nr = int(liste.x);
+            int formen = nr + int(liste.y);
+            int ende = formen + int(liste.z);
+            for (; nr < formen; nr += 3) {
+                vec4 wo = eintrag(nr);
+                vec4 farbe = eintrag(nr + 1);
+                vec4 ecken = eintrag(nr + 2);
+                vec2 halb = wo.zw * 0.5 - SAUM;
+                vec2 p = UV - wo.xy - wo.zw * 0.5;
+                float deckt;
+                if (farbe.a < 1.5) {
+                    float r = p.x < 0.0 ? (p.y < 0.0 ? ecken.x : ecken.w) : (p.y < 0.0 ? ecken.y : ecken.z);
+                    vec2 q = abs(p) - halb + r;
+                    deckt = voll(min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - r, weich);
+                } else {
+                    p.x *= farbe.a < 2.5 ? 1.0 : -1.0;
+                    vec2 n = normalize(vec2(halb.y, 2.0 * halb.x));
+                    deckt = voll(max(-halb.x - p.x, dot(vec2(p.x - halb.x, abs(p.y)), n)), weich);
                 }
-                ALBEDO = bild.rgb / max(bild.a, 0.0001);
-                ALPHA = bild.a;
+                vec2 drin = step(abs(p), wo.zw * 0.5);
+                bild = mix(bild, vec4(farbe.rgb, 1.0), deckt * drin.x * drin.y);
+            }
+            float fern = 2.0 / dot(1.0 / max(schritt, vec2(0.0001)), vec2(1.0));
+            for (; nr < ende; nr += 2) {
+                vec4 wo = eintrag(nr);
+                vec4 bildort = eintrag(nr + 1);
+                vec2 ort = UV - wo.xy;
+                vec3 f = textureLod(schrift, bildort.xy + ort * bildort.z, 0.0).rgb;
+                float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
+                vec2 drin = step(vec2(0.0), ort) * step(ort, wo.zw);
+                float deckt = clamp(d * max(reichweite / (bildort.z * fern), 1.0) + 0.5, 0.0, 1.0) * drin.x * drin.y;
+                bild = mix(bild, vec4(farben[int(bildort.w)], 1.0), deckt);
+            }
+            ALBEDO = bild.rgb;
+            if (NUR_SCHRIFT) {
+                DECKT
             }
         }
         """;
 
     /// <summary>Kantenlaenge eines Felds der Tabelle in Bildpunkten der Tafel und Eintraege je Zeile der Tabelle.</summary>
-    private const int Feld = 16, Breit = 128;
+    private const int Feld = 8, Breit = 128;
 
-    private static readonly Dictionary<bool, Shader> Programme = [];
+    /// <summary>So weit reicht ein Teil ueber seine Form hinaus: Platz fuer die weiche Kante auch aus der Ferne.</summary>
+    private const float Saum = 4;
 
-    /// <summary>Ein Programm fuer alle Tafeln.</summary>
-    private static Shader Programm(bool nebel)
+    /// <summary>Breite des Abstandsfelds im Schriftbild in Bildpunkten (Einstellung von Godots Schrift).</summary>
+    private const float Reichweite = 12;
+
+    private static readonly Dictionary<(bool, bool), Shader> Programme = [];
+
+    /// <summary>
+    /// Ein Programm fuer alle Tafeln. Die Tafel ist undurchsichtig, wie frueher ihr Bild: was dahinter liegt (Gestell, Pfosten, Welt), malt die Grafikkarte dort gar
+    /// nicht erst. Nur weitere Seiten des Schriftbilds (<paramref name="nurSchrift"/>) sind durchsichtig, das braucht ein zweites Programm.
+    /// </summary>
+    private static Shader Programm(bool nebel, bool nurSchrift)
     {
-        if (!Programme.TryGetValue(nebel, out var programm))
+        if (!Programme.TryGetValue((nebel, nurSchrift), out var programm))
         {
-            Programme[nebel] = programm = new Shader
+            Programme[(nebel, nurSchrift)] = programm = new Shader
             {
                 Code = Stoff.Replace(" NEBEL", nebel ? "" : ", fog_disabled", StringComparison.Ordinal).Replace("BREIT", $"{Breit}", StringComparison.Ordinal)
-                    .Replace("FELD", $"{Feld}.0", StringComparison.Ordinal),
+                    .Replace("FELD", $"{Feld}.0", StringComparison.Ordinal).Replace("SAUM", $"{(int)Saum}.0", StringComparison.Ordinal)
+                    .Replace("NUR_SCHRIFT", nurSchrift ? "true" : "false", StringComparison.Ordinal)
+                    .Replace("DECKT", nurSchrift ? "ALBEDO = bild.rgb / max(bild.a, 0.0001); ALPHA = bild.a;" : "", StringComparison.Ordinal),
             };
         }
         return programm;
@@ -211,21 +226,21 @@ public sealed partial class ArkadeSchild : Node3D
     private sealed class Tafel(Vector2 size)
     {
         private static readonly Color Tuerkis = new("2fd6c8"), Hell = new("eaf6ff"), Dunkel = new("0b1730"), Grund = new("08101f");
-        /// <summary>So weit reicht ein Rechteck ueber seine Form hinaus: Platz fuer die weiche Kante auch aus der Ferne.</summary>
-        private const float Saum = 4;
 
-        /// <summary>Ecken und Mass: siehe <see cref="Stoff"/>.</summary>
-        private readonly record struct Stueck(Rect2 Wo, Color Farbe, Color Ecken, Color Mass);
+        /// <summary>Art und Ecken: siehe <see cref="Stoff"/>.</summary>
+        private readonly record struct Stueck(Rect2 Wo, Color Farbe, int Art, Color Ecken);
 
         private readonly List<(Rect2 Wo, Color Farbe)> _dahinter = [];
         private readonly List<Stueck> _formen = [];
         private readonly List<(Rid Seite, Stueck Teil)> _zeichen = [];
+        private float _schriftbild = 1;
+        private readonly List<Color> _farben = [];
         private readonly Font _schrift = ArkadeFlaeche.Schrift(ThemeDB.FallbackFont);
 
-        private void Form(Rect2 r, Color c, Color ecken, int art) => _formen.Add(new(r.Grow(Saum), c, ecken, new(r.Size.X / 2, r.Size.Y / 2, art, 0)));
+        private void Form(Rect2 r, Color c, Color ecken, int art) => _formen.Add(new(r.Grow(Saum), c, art, ecken));
 
         public void Hinten(Rect2 m, Color c) =>
-            _dahinter.Add((new((m.Position.X * JeMeter) + (size.X / 2), (size.Y / 2) - (m.End.Y * JeMeter), m.Size.X * JeMeter, m.Size.Y * JeMeter), c));
+            _dahinter.Insert(0, (new((m.Position.X * JeMeter) + (size.X / 2), (size.Y / 2) - (m.End.Y * JeMeter), m.Size.X * JeMeter, m.Size.Y * JeMeter), c));
 
         private void Rechteck(Rect2 r, Color c) => Rund(r, c, 0);
 
@@ -235,6 +250,15 @@ public sealed partial class ArkadeSchild : Node3D
         {
             var hoechstens = Math.Min(r.Size.X, r.Size.Y) / 2;
             Form(r, c, new(Math.Min(linksOben, hoechstens), Math.Min(rechtsOben, hoechstens), Math.Min(rechtsUnten, hoechstens), Math.Min(linksUnten, hoechstens)), 1);
+        }
+
+        private int Nummer(Color farbe)
+        {
+            if (!_farben.Contains(farbe))
+            {
+                _farben.Add(farbe);
+            }
+            return _farben.IndexOf(farbe);
         }
 
         private float Lang(string text, int groesse) => _schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X;
@@ -258,9 +282,13 @@ public sealed partial class ArkadeSchild : Node3D
                 {
                     if (seite.IsValid)
                     {
-                        var (uv, bild) = (ts.FontGetGlyphUVRect(font, mass, nr), ts.FontGetGlyphTextureSize(font, mass, nr));
-                        _zeichen.Add((seite, new(new(new Vector2(x, ort.Y) + g["offset"].AsVector2() + ts.FontGetGlyphOffset(font, mass, nr), ts.FontGetGlyphSize(font, mass, nr)),
-                            farbe, new(uv.Position.X / bild.X, uv.Position.Y / bild.Y, uv.Size.X / bild.X, uv.Size.Y / bild.Y), default)));
+                        var (uv, bild) = (ts.FontGetGlyphUVRect(font, mass, nr), ts.FontGetGlyphTextureSize(font, mass, nr).X);
+                        var wo = new Rect2(new Vector2(x, ort.Y) + g["offset"].AsVector2() + ts.FontGetGlyphOffset(font, mass, nr), ts.FontGetGlyphSize(font, mass, nr));
+                        // Bildpunkte im Schriftbild je Bildpunkt der Tafel; vom leeren Rand des Zeichens bleibt nur der Saum fuer die weiche Kante
+                        var je = uv.Size.X / wo.Size.X;
+                        var weg = Math.Max(0, (Reichweite / 2 / je) - Saum);
+                        _zeichen.Add((seite, new(wo.Grow(-weg), farbe, 0, new((uv.Position.X / bild) + (weg * je / bild), (uv.Position.Y / bild) + (weg * je / bild), je / bild, Nummer(farbe)))));
+                        _schriftbild = bild;
                     }
                     x += g["advance"].AsSingle();
                 }
@@ -369,15 +397,19 @@ public sealed partial class ArkadeSchild : Node3D
                 var st = new SurfaceTool();
                 st.Begin(Mesh.PrimitiveType.Triangles);
                 var nr = 0;
+                Viereck(st, ref nr, new(Vector2.Zero, size), Colors.White, false);
+                // von vorn nach hinten, jede einen Zentimeter tiefer: verdeckte Bildpunkte malt die Grafikkarte dann nicht
                 foreach (var (wo, farbe) in i == 0 ? _dahinter : [])
                 {
-                    Viereck(st, ref nr, wo, farbe, 2);
+                    Viereck(st, ref nr, wo, farbe, true);
                 }
-                Viereck(st, ref nr, new(Vector2.Zero, size), Colors.White, i == 0 ? 0 : 1);
-                var stoff = new ShaderMaterial { Shader = Programm(nebel) };
+                var stoff = new ShaderMaterial { Shader = Programm(nebel, i > 0) };
                 stoff.SetShaderParameter("tafel", size);
-                stoff.SetShaderParameter("grund", new Vector3(Grund.R, Grund.G, Grund.B));
-                stoff.SetShaderParameter("rahmen", new Vector3(Tuerkis.R, Tuerkis.G, Tuerkis.B));
+                stoff.SetShaderParameter("felder", Felder);
+                stoff.SetShaderParameter("grund", new Vector3(Licht(Grund).R, Licht(Grund).G, Licht(Grund).B));
+                stoff.SetShaderParameter("rahmen", new Vector3(Licht(Tuerkis).R, Licht(Tuerkis).G, Licht(Tuerkis).B));
+                stoff.SetShaderParameter("reichweite", Reichweite / _schriftbild);
+                stoff.SetShaderParameter("farben", _farben.Select(c => new Vector3(Licht(c).R, Licht(c).G, Licht(c).B)).ToArray());
                 stoff.SetShaderParameter("tabelle", Tabelle([.. i == 0 ? _formen : [], .. seiten.Count > 0 ? seiten[i].Select(z => z.Teil) : []]));
                 if (seiten.Count > 0)
                 {
@@ -390,15 +422,15 @@ public sealed partial class ArkadeSchild : Node3D
             return netz;
         }
 
-        private void Viereck(SurfaceTool st, ref int nr, Rect2 wo, Color farbe, int was)
+        private void Viereck(SurfaceTool st, ref int nr, Rect2 wo, Color farbe, bool dahinter)
         {
             foreach (var e in new Vector2[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1) })
             {
                 var p = wo.Position + (e * wo.Size);
                 st.SetColor(farbe);
                 st.SetUV(p);
-                st.SetUV2(new(was, 0));
-                st.AddVertex(new((p.X - (size.X / 2)) / JeMeter, ((size.Y / 2) - p.Y) / JeMeter, 0));
+                st.SetUV2(new(dahinter ? 1 : 0, 0));
+                st.AddVertex(new((p.X - (size.X / 2)) / JeMeter, ((size.Y / 2) - p.Y) / JeMeter, nr / 4 * -0.01f));
             }
             foreach (var k in new[] { 0, 1, 2, 0, 2, 3 })
             {
@@ -407,33 +439,56 @@ public sealed partial class ArkadeSchild : Node3D
             nr += 4;
         }
 
-        /// <summary>Was wo auf der Tafel steht, als Zahlen fuer den Stoff (kein Bild): erst je Feld Anfang und Laenge seiner Liste, dann die Listen, dann die Teile.</summary>
+        /// <summary>OpenGL gibt Farben so aus, wie sie im Stoff stehen, Vulkan und Direct3D rechnen mit Licht. Einmal hier statt je Bildpunkt.</summary>
+        private static Color Licht(Color c) => RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? c : c.SrgbToLinear();
+
+        private Vector2I Felder => new((int)Math.Ceiling(size.X / Feld), (int)Math.Ceiling(size.Y / Feld));
+
+        /// <summary>
+        /// Was wo auf der Tafel steht, als Zahlen fuer den Stoff (kein Bild): erst je Feld, wo seine Teile stehen, wie viele Formen und wie viele Schriftzeichen es
+        /// sind, dann die Teile hintereinander. Felder mit denselben Teilen teilen sich diese.
+        /// </summary>
         private ImageTexture Tabelle(IReadOnlyList<Stueck> teile)
         {
-            var (quer, hoch) = ((int)Math.Ceiling(size.X / Feld), (int)Math.Ceiling(size.Y / Feld));
-            var listen = Enumerable.Range(0, quer * hoch).Select(f => new Rect2(f % quer * Feld, f / quer * Feld, Feld, Feld))
-                .Select(feld => Enumerable.Range(0, teile.Count).Where(t => teile[t].Wo.Intersects(feld)).ToList()).ToList();
-            var erstes = listen.Count + listen.Sum(l => (l.Count + 3) / 4);
-            var werte = new List<Color>();
-            var platz = listen.Count;
+            var felder = Felder;
+            var listen = Enumerable.Range(0, felder.X * felder.Y).Select(_ => new List<int>()).ToArray();
+            for (var t = 0; t < teile.Count; t++)
+            {
+                var (von, bis) = ((Vector2I)(teile[t].Wo.Position / Feld).Floor(), (Vector2I)(teile[t].Wo.End / Feld).Floor());
+                for (var y = Math.Max(von.Y, 0); y <= Math.Min(bis.Y, felder.Y - 1); y++)
+                {
+                    for (var x = Math.Max(von.X, 0); x <= Math.Min(bis.X, felder.X - 1); x++)
+                    {
+                        listen[(y * felder.X) + x].Add(t);
+                    }
+                }
+            }
+            var verschiedene = new Dictionary<string, int>();
+            var (kopf, folge) = (new List<Color>(), new List<Color>());
             foreach (var l in listen)
             {
-                werte.Add(new(platz, l.Count, 0, 0));
-                platz += (l.Count + 3) / 4;
+                var name = string.Join(' ', l);
+                if (!verschiedene.TryGetValue(name, out var ab))
+                {
+                    verschiedene[name] = ab = listen.Length + folge.Count;
+                    foreach (var (wo, farbe, art, ecken) in l.Select(t => teile[t]))
+                    {
+                        var licht = Licht(farbe);
+                        folge.Add(new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y));
+                        if (art > 0)
+                        {
+                            folge.Add(new(licht.R, licht.G, licht.B, art));
+                        }
+                        folge.Add(ecken);
+                    }
+                }
+                var formen = l.Count(t => teile[t].Art > 0);
+                kopf.Add(new(ab, 3 * formen, 2 * (l.Count - formen), 0));
             }
-            foreach (var l in listen.SelectMany(l => l.Chunk(4)))
-            {
-                float Nr(int i) => i < l.Length ? erstes + (4 * l[i]) : 0;
-                werte.Add(new(Nr(0), Nr(1), Nr(2), Nr(3)));
-            }
-            werte.AddRange(teile.SelectMany(t => new[] { new Color(t.Wo.Position.X, t.Wo.Position.Y, t.Wo.Size.X, t.Wo.Size.Y), t.Farbe, t.Ecken, t.Mass }));
-            var zeilen = (werte.Count + Breit - 1) / Breit;
-            var zahlen = new float[zeilen * Breit * 4];
-            for (var i = 0; i < werte.Count; i++)
-            {
-                (zahlen[4 * i], zahlen[(4 * i) + 1], zahlen[(4 * i) + 2], zahlen[(4 * i) + 3]) = (werte[i].R, werte[i].G, werte[i].B, werte[i].A);
-            }
-            var daten = Image.CreateFromData(Breit, zeilen, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<float>(zahlen));
+            var zahlen = new Color[(kopf.Count + folge.Count + Breit - 1) / Breit * Breit];
+            kopf.CopyTo(zahlen);
+            folge.CopyTo(zahlen, kopf.Count);
+            var daten = Image.CreateFromData(Breit, zahlen.Length / Breit, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(zahlen));
             return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)));
         }
     }

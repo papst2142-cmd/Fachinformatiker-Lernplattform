@@ -41,6 +41,29 @@ public sealed class ArkadeSchildTests
     public void Gegenprobe_EinRechteckJeZeichen() => Assert.False(EinRechteck(
         "        public ArrayMesh Fertig(bool nebel)\n        {\n foreach (var t in _formen.Concat(seiten[i])) { st.AddVertex(p); }\n        }\n"));
 
+    /// <summary>
+    /// Die Tafel ist undurchsichtig und schreibt ihre Tiefe wie frueher das Bild. Durchsichtig malte die Grafikkarte das Gestell dahinter jedes Mal mit
+    /// (gemessen: bildfuellend 41 statt 15 ms, bevor die Tafel selbst etwas rechnet).
+    /// </summary>
+    internal static bool Undurchsichtig(string text) =>
+        !text.Contains("depth_draw_never", StringComparison.Ordinal) && Regex.Count(text, @"\bALPHA\b") == 1
+        && text.Contains("\"DECKT\", nurSchrift ? \"ALBEDO = bild.rgb / max(bild.a, 0.0001); ALPHA = bild.a;\" : \"\"", StringComparison.Ordinal)
+        && text.Contains("Programm(nebel, i > 0)", StringComparison.Ordinal);
+
+    [Fact]
+    public void Tafel_IstUndurchsichtig() => Assert.True(Undurchsichtig(Lesen("ArkadeSchild.cs")));
+
+    [Theory]
+    [InlineData("render_mode unshaded,", "render_mode unshaded, depth_draw_never,")]
+    [InlineData("ALBEDO = bild.rgb;\n", "ALBEDO = bild.rgb;\n            ALPHA = bild.a;\n")]
+    [InlineData("Programm(nebel, i > 0)", "Programm(nebel, true)")]
+    public void Gegenprobe_Durchsichtig(string alt, string neu)
+    {
+        var text = Lesen("ArkadeSchild.cs").Replace(alt, neu, StringComparison.Ordinal);
+        Assert.NotEqual(Lesen("ArkadeSchild.cs"), text);
+        Assert.False(Undurchsichtig(text));
+    }
+
     [Fact]
     public void Schild_OhneZwischenbild() => Assert.Empty(Zwischenbild(Lesen("ArkadeSchild.cs")));
 
