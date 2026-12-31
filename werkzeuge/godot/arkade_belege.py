@@ -205,13 +205,20 @@ def neue_probezeilen():
 
 # ---------- Sehen ----------
 def woerter(pfad):
-    tsv = sh("tesseract", pfad, "stdout", "-l", "deu", "--psm", "11", "tsv")
+    # zweimal lesen: das Bild und dasselbe in Grau umgekehrt. Helle Schrift auf dunklen Knoepfen ("Zurück zur Halle", "Später")
+    # liest tesseract nur umgekehrt (Lauf 52868144895: beide nie erkannt; lokal mit Umkehrung erkannt)
+    from PIL import Image, ImageOps
+    umg = pfad[:-4] + "_umgekehrt.png"
+    ImageOps.invert(Image.open(pfad).convert("L")).save(umg)
     aus = []
-    for z in tsv.splitlines()[1:]:
-        t = z.split("\t")
-        if len(t) == 12 and t[11].strip() and float(t[10]) > 30:
-            x, y, w, h = map(int, t[6:10])
-            aus.append((re.sub(r"[^\wÄÖÜäöüß]", "", t[11]), x + w // 2, y + h // 2))
+    for q in (pfad, umg):
+        tsv = sh("tesseract", q, "stdout", "-l", "deu", "--psm", "11", "tsv")
+        for z in tsv.splitlines()[1:]:
+            t = z.split("\t")
+            if len(t) == 12 and t[11].strip() and float(t[10]) > 30:
+                x, y, w, h = map(int, t[6:10])
+                aus.append((re.sub(r"[^\wÄÖÜäöüß]", "", t[11]), x + w // 2, y + h // 2))
+    os.remove(umg)
     return aus
 
 
@@ -271,6 +278,18 @@ def x_oben_rechts(pfad):   # das kleine X: dunkle bzw. abweichende Bildpunkte im
 def zur_arkade():
     p = bild_holen("start")
     ws = woerter(p)
+    sp = finde(ws, "Später", 0.8)
+    if len(knoepfe(p)) != 3:
+        # Absturz-Hinweis vom letzten harten Ende steht noch: "Später" (nie "Senden"; Lauf 52868144895 tippte sonst Senden);
+        # ohne erkanntes Wort Esc/Zurueck (Dialoge: Escape = letzter Knopf = Später)
+        beleg("startseite ohne drei Knoepfe (Absturz-Hinweis?),", "tippe Später" if sp else "Esc/Zurueck")
+        if sp:
+            tippen(*sp[0])
+        else:
+            zurueck()
+        time.sleep(2)
+        p = bild_holen("start")
+        ws = woerter(p)
     t = finde(ws, "Arkade")
     k = knoepfe(p)
     # Das Wort "Arkade" steht dreimal auf der Karte (Kopfzeile, Titel, Knopf); nur der Knopf wirkt (Lauf 52846806654: PC tippte
@@ -279,6 +298,9 @@ def zur_arkade():
     # Arkade ist in jeder Anordnung (nebeneinander oder untereinander) der letzte in Lesereihenfolge.
     lese = sorted(k, key=lambda q: (q[1] // 60, q[0]))
     paare = sorted(((abs(kx - tx) + abs(ky - ty), (kx, ky)) for tx, ty in t for kx, ky in k))
+    if len(lese) != 3:
+        beleg("FEHLER Startseite ohne drei Knoepfe, nicht getippt")
+        return False
     ziel = lese[-1] if len(lese) == 3 else (paare[0][1] if paare else (max(t, key=lambda q: q[1]) if t else None))
     beleg("startseite knoepfe", len(lese))
     if not ziel:
@@ -417,9 +439,13 @@ def main():
     ausgeben("BILD", p)
     beleg("absturz hinweis=" + (z.split("absturz_erkannt=")[-1].strip() if z else "nein"))
     t = finde(woerter(p), "Später", 0.8)
-    if t:
+    if z:
         merken()
-        tippen(*t[0])
+        if t:
+            tippen(*t[0])
+        else:
+            beleg("absturz: Wort Später nicht erkannt, Esc/Zurueck (Escape = letzter Knopf = Später)")
+            zurueck()
         w = warte(r"absturz_hinweis wahl=", 10)
         beleg("absturz wahl=" + (w.split("wahl=")[-1].strip() if w else "nein"))
     # F) Fehlerweg: Paket nach dem Oeffnen der Liste veraendert -> Tafel
