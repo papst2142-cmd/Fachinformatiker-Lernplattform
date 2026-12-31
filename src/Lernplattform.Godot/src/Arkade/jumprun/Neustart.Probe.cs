@@ -693,7 +693,7 @@ public sealed partial class Neustart
         if (_figur.Gemessen.Anlegen >= 0.99f)
         {
             var hoch = _figur.Augenlage;
-            _hoehen.Add(new(_figur.Gemessen.Hoehe * 180 / MathF.PI, hoch.UeberVisier * 1000, hoch.UeberLauf * 1000, hoch.Neben * 1000, hoch.KolbenUeberSchulter * 1000, hoch.EllenbogenLinks, hoch.EllenbogenRechts, _figur.ImRueckstoss * 1000));
+            _hoehen.Add(new(_figur.Gemessen.Hoehe * 180 / MathF.PI, hoch.UeberVisier * 1000, hoch.UeberLauf * 1000, hoch.Neben * 1000, hoch.KolbenUeberSchulter * 1000, hoch.EllenbogenLinks, hoch.EllenbogenRechts, _figur.ImRueckstoss * 1000, _figur.KopfGesenkt));
             _angelegt.Add((_figur.Gemessen.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
         }
         var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;

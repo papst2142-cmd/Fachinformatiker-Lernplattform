@@ -614,18 +614,28 @@ internal sealed partial class Figur : Node3D
         var (hals, kopf) = (_rumpf[3], _rumpf[4]);
         var zumGriff = ImAnschlag(0).AffineInverse();
         var auge = zumGriff * (_skelettHier * (_skelett!.GetBoneGlobalPose(kopf).Orthonormalized() * (Anzug ? VisierUnten : _frau ? AugeFrau : AugeMann)));
-        var ab = auge - (zumGriff * (_skelettHier * _skelett.GetBoneGlobalPose(hals).Origin));
+        // an der Pistole steht der Kopf aufrecht hinter der Waffe (Vorlage 3): nur der Hals beugt sich, das Gesicht bleibt gerade
+        var ab = (Lang ? auge : zumGriff * (_skelettHier * _skelett.GetBoneGlobalPose(kopf).Origin)) - (zumGriff * (_skelettHier * _skelett.GetBoneGlobalPose(hals).Origin));
         var achse = new Vector3(MathF.Cos(ZurKamera), 0, -MathF.Sin(ZurKamera));
         var hebel = (zumGriff.Basis * achse).Cross(ab).Y;
         var fehlt = _visierOben[_nr] - auge.Y;
-        var weit = Math.Clamp(fehlt * hebel / ((hebel * hebel) + 0.0025f), -Mathf.DegToRad(KopfSucht), Mathf.DegToRad(KopfSucht)) * teil;
+        var sucht = Lang ? KopfSucht : HalsSucht;
+        var weit = Math.Clamp(fehlt * hebel / ((hebel * hebel) + 0.0025f), -Mathf.DegToRad(sucht), Mathf.DegToRad(sucht)) * teil;
         // liegt der Schaft (nach unten gezielt) weiter neben dem Gesicht, neigt sich der Hals zu ihm: die Wange bleibt am Schaft
         var daneben = Lang ? Math.Max(0, auge.X - (Anzug ? HelmAb : WangeAb)) : 0;
         var neigen = Math.Clamp(daneben * ab.Y / ((ab.Y * ab.Y) + 0.0025f), 0, Mathf.DegToRad(KopfSuchtSeitlich)) * teil;
         var dreh = _nachFigur.Inverse() * new Quaternion(achse, weit) * new Quaternion((AmLauf * Vector3.Back).Normalized(), neigen) * _nachFigur;
         var eltern = _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(hals)).Basis.GetRotationQuaternion();
+        var gesicht = _skelett.GetBoneGlobalPose(kopf).Basis.GetRotationQuaternion();
         _skelett.SetBonePoseRotation(hals, (eltern.Inverse() * dreh * _skelett.GetBoneGlobalPose(hals).Basis.GetRotationQuaternion()).Normalized());
+        if (!Lang)
+        {
+            _skelett.SetBonePoseRotation(kopf, (_skelett.GetBoneGlobalPose(hals).Basis.GetRotationQuaternion().Inverse() * gesicht).Normalized());
+        }
     }
+
+    /// <summary>Dasselbe an der Pistole; dort beugt sich nur der Hals, das Gesicht bleibt gerade.</summary>
+    private const float HalsSucht = 40;
 
     private const float KopfSucht = 16, KopfSuchtSeitlich = 16;
 
@@ -1229,6 +1239,9 @@ internal sealed partial class Figur : Node3D
             var gelenk = Gelenk("upperarm_r");
             var schulterOben = _schulter.Select(Ecke).Where(e => (e - gelenk).Slide(auf).Length() < 0.03f).DefaultIfEmpty(gelenk).Max(e => e.Dot(auf));
             var maße = _handmessung.Hoehen(gezeigt, _griff, _waffen[gezeigt]);
+            var kopf = _skelett.FindBone("Head");
+            var blick = zumGriff.Basis * (_skelett.GlobalTransform.Basis * (_skelett.GetBoneGlobalPose(kopf).Basis * _skelett.GetBoneGlobalRest(kopf).Basis.Inverse() * Vector3.Back));
+            KopfGesenkt = Mathf.RadToDeg(MathF.Atan2(-blick.Y, new Vector2(blick.X, blick.Z).Length()));
             Augenlage = (auge.Y - maße.Visier, auge.Y - maße.Lauf, auge.X, (_griff.GlobalTransform * maße.Kolben).Dot(auf) - schulterOben, Gebeugt("_l"), Gebeugt("_r"));
             float Gebeugt(string seite) => Mathf.RadToDeg((Gelenk("upperarm" + seite) - Gelenk("lowerarm" + seite)).AngleTo(Gelenk("hand" + seite) - Gelenk("lowerarm" + seite)));
             KolbenAmGelenk = (kolben.X - SchulterAmGriff.X, ((SchulterAmGriff.Y - kolben.Y) * MathF.Cos(_hoehe)) + ((SchulterAmGriff.Z - kolben.Z) * MathF.Sin(_hoehe)));
@@ -1254,6 +1267,9 @@ internal sealed partial class Figur : Node3D
 
     /// <summary>Mitte zwischen den Augen vom Kopfgelenk aus und die Unterkante des Visiers am Helm (an den Netzen gemessen, Meter der Herstellerfigur).</summary>
     private static readonly Vector3 AugeMann = new(0, 0.101f, 0.09f), AugeFrau = new(0, 0.108f, 0.08f), VisierUnten = new(0, 0.04f, 0.167f);
+
+    /// <summary>Probe ARK-150: so weit (Grad) blickt das Gesicht tiefer, als die Waffe zielt; 0 = der Kopf steht aufrecht hinter ihr.</summary>
+    public float KopfGesenkt { get; private set; }
 
     /// <summary>
     /// Probe ARK-150 (Meter): so weit liegt das Auge (mit Helm die Unterkante des Visiers) ueber der Visierlinie und ueber der Oberkante des Laufs, so weit links neben
