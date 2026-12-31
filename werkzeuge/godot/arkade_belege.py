@@ -338,7 +338,7 @@ def karte_suchen(wort):
 def verlassen(kennung):
     zurueck()
     time.sleep(2)
-    for versuch in range(3):
+    for versuch in range(4):
         p = bild_holen(f"{kennung}_pause{versuch}")
         ws = woerter(p)
         for wort in ("Verlassen", "Beenden", "Hauptmenü", "Aufgeben", "Halle", "Ja"):   # Neustart: "Zurück zur Halle"
@@ -350,10 +350,21 @@ def verlassen(kennung):
                     return p, wort
                 break
         else:
-            beleg("verlassen", kennung, "kein Knopf erkannt, Woerter:", " ".join(w for w, _, _ in ws)[:300])
+            # Erstes Fenster mancher Spiele hat keinen Ausgang (Lauf 52880208540: Laternenwacht Figurenwahl, Mechs Steuerungs-
+            # Fenster): wie ein Mensch erst weiter ins Spiel, dann Pause/Zurueck. Steht als Mangel des Spiels in der Meldung.
+            vor = [w for w in VORSTUFE.get(kennung, ()) if finde(ws, w, 0.85)]
+            if vor:
+                beleg("verlassen", kennung, "erstes Fenster ohne Ausgang, tippe", vor[0], "dann Zurueck")
+                tippen(*finde(ws, vor[0], 0.85)[0])
+                time.sleep(3)
+            else:
+                beleg("verlassen", kennung, "kein Knopf erkannt, Woerter:", " ".join(w for w, _, _ in ws)[:300])
             zurueck()
         time.sleep(2)
     return p, None
+
+
+VORSTUFE = {"arkade_laternenwacht": ("Weiter",), "arkade_mechs": ("Werkstatt",)}
 
 
 def laeuft_spiel():
