@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Lernplattform.Tests;
@@ -134,6 +135,24 @@ public sealed class ArkadeLichtleiterStartbildTests
     }
 
     private static string Vorboten() => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller", "Vorboten.cs"));
+
+    /// <summary>
+    /// SS-37: Ob der Vorrat des Treibers leer war, entscheidet unter OpenGL eine eigene, groessere Grenze. Dort steckt das Zeichnen in der gemessenen Zeit; mit der
+    /// Grenze der Vorboten galt jeder Start als erster und dauerte 10,2 statt 5,9 s.
+    /// </summary>
+    internal static bool OpenGlHatEigeneGrenze(string spiel)
+        => Regex.Match(spiel, @"const ulong LangesProgrammOpenGl = (\d+);") is { Success: true } gl && int.Parse(gl.Groups[1].Value, CultureInfo.InvariantCulture) >= 1000
+            && Regex.IsMatch(spiel, @"kalt = Vorboten\.Moeglich \? [^:;]*LangesProgramm \* zahl\) : [^;]*LangesProgrammOpenGl \* \(ulong\)neue\);");
+
+    [Fact]
+    public void Vorrat_OpenGlHatEigeneGrenze() => Assert.True(OpenGlHatEigeneGrenze(Spiel()));
+
+    [Fact]
+    public void Gegenprobe_VorratOpenGl()
+    {
+        Assert.False(OpenGlHatEigeneGrenze(Spiel().Replace("LangesProgrammOpenGl = 1000", "LangesProgrammOpenGl = 100", StringComparison.Ordinal)));
+        Assert.False(OpenGlHatEigeneGrenze(Spiel().Replace("LangesProgrammOpenGl * (ulong)neue", "LangesProgramm * (ulong)neue", StringComparison.Ordinal)));
+    }
 
     private static List<(string Datei, string Text)> Quellen() => [.. Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "sidescroller"), "*.cs").Select(d => (Path.GetFileName(d), File.ReadAllText(d)))];
 

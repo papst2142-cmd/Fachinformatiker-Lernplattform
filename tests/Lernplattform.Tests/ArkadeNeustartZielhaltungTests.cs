@@ -14,8 +14,8 @@ public sealed class ArkadeNeustartZielhaltungTests
     {
         var w = Waffenhaltung.Fuer(frau, anzug, waffe);
         return frau
-            ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr, w.Anschlag, w.Vorn)
-            : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr, w.Anschlag, w.Vorn);
+            ? new((-0.06f, 0.932f), (-0.06f, 1.034f), (-0.053f, 1.151f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief, w.VorHoch, w.Spaet)
+            : new((-0.067f, 1.02f), (-0.07f, 1.129f), (-0.071f, 1.264f), starr, w.Anschlag, w.Vorn, W.Waffen[waffe].Kolben, w.SinktHoch, w.ZurueckTief, w.VorHoch, w.Spaet);
     }
 
     /// <summary>Haltung dieser Figur fuer alle Waffen, wie das Spiel sie an die Regeln gibt.</summary>
@@ -77,19 +77,25 @@ public sealed class ArkadeNeustartZielhaltungTests
             (davor, lehnte) = ((px, py), h.Lehnen(bogen));
         }
         Assert.Equal(Zielhaltung.Hoch, Grad(h.Lehnen(MathF.PI / 2)), 0.01f);
-        Assert.InRange(h.Drehpunkt(MathF.PI / 2).X - w.Vorn, -0.35f, -0.15f);
+        // so weit geht der Kolben an der Schulter mit zurueck; senkrecht liegt der Lauf dazu um den Kolben weiter hinten (ARK-148)
+        // was die Figur ihn dort eigens nach vorn nimmt (VorHoch), gehoert nicht zum Zuruecklehnen
+        Assert.InRange(h.Drehpunkt(MathF.PI / 2).X + W.Waffen[waffe].Kolben - w.Vorn - w.VorHoch, -0.35f, -0.15f);
         // nach unten lehnt sich der Oberkoerper nicht weiter vor; die Waffe kommt entlang ihres Laufs zurueck, ab 50 Grad nach unten um 8 cm (ARK-143):
         // sonst reichte der linke Arm nicht an den Vorderschaft und ginge durch den Bauch. Quer zum Lauf verschiebt sie sich nur ab 50 Grad, bis sie ueber den Fuessen liegt (ARK-145)
         for (var g = -90; g <= 0; g += 5)
         {
             var (s, c) = MathF.SinCos(g * MathF.PI / 180);
             var (px, py) = h.Drehpunkt(g * MathF.PI / 180);
-            var zurueck = 0.08f * Math.Min(1, -g / 50f);
+            var zurueck = w.ZurueckTief * Math.Min(1, -g / 50f);
+            // der Lauf dreht sich um den Kolben, der unter ihm liegt (ARK-148): bei der Schrotflinte 10 cm, sonst auf seiner Linie
+            var kolben = W.Waffen[waffe].Kolben;
+            var (vor, tiefer) = (-kolben * s, kolben * (1 - c));
             // quer zum Lauf nur ab 50 Grad, und nur zurueck bis ueber die Fuesse
-            var fuesse = Math.Max(0, w.Vorn) * Math.Clamp((-g - 50) / 30f, 0, 1);
-            fuesse = g is > -80 and < -50 ? w.Vorn - (zurueck * c) - px : fuesse;
-            Assert.InRange(fuesse, -0.0001f, Math.Max(0, w.Vorn) + 0.0001f);
-            Assert.Equal((w.Vorn - fuesse - (zurueck * c), w.Anschlag - (zurueck * s)), (px, py), Nah);
+            var ueber = g < -50 ? Math.Max(0, w.Vorn - (kolben / s)) : 0;
+            var fuesse = ueber * Math.Clamp((-g - 50) / 30f, 0, 1);
+            fuesse = g is > -80 and < -50 ? w.Vorn + vor - (zurueck * c) - px : fuesse;
+            Assert.InRange(fuesse, -0.0001f, ueber + 0.0001f);
+            Assert.Equal((w.Vorn + vor - fuesse - (zurueck * c), w.Anschlag - tiefer - (zurueck * s)), (px, py), Nah);
         }
     }
 

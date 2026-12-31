@@ -59,6 +59,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Schwert (Sword.fbx, unveraendert) im Arkade-Spiel Laternenwacht, im Arkade-Paket arkade_laternenwacht; dem Paket liegt keine Lizenzdatei bei, die Lizenz nennt die Paketseite
 - Grafik Quaternius Sci-Fi Essentials Kit (Standard, Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/scifiessentialskit.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Roboter und Kleinteile im Arkade-Spiel Neustart (unveraendert, Texturen verkleinert), im Arkade-Paket arkade_neustart
+- Grafik Quaternius Ultimate Guns Pack im Spiel Neustart (Seite abgerufen 31.12.2026) | CC0-1.0 | https://quaternius.com/packs/ultimategun.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Schrotflinte (Modell Shotgun_1, auf ein Material im Texturbogen der anderen Waffen umgerechnet) im Arkade-Spiel Neustart, im Arkade-Paket arkade_neustart
 - Grafik Quaternius Universal Animation Library 2 (Standard) | CC0-1.0 | https://quaternius.com/packs/universalanimationlibrary2.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Bewegungen und die Haltung von Dr. Nachtweih im Arkade-Spiel Neustart (ausgewaehlte Bewegungen unveraendert, ohne Modelle), im Arkade-Paket arkade_neustart
 - Grafik Quaternius Universal Animation Library Source (Source UAL1) | CC0-1.0 | https://quaternius.com (Universal Animation Library, Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64

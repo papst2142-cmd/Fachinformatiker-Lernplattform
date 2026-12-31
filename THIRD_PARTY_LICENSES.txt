@@ -3268,6 +3268,16 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 https://creativecommons.org/publicdomain/zero/1.0/
 
 ##############################################################################
+Grafik Quaternius Ultimate Guns Pack im Spiel Neustart (Seite abgerufen 31.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_UltimateGunsPack_CC0.txt ---
+Quelle: Paketseite https://quaternius.com/packs/ultimategun.html (Quaternius), abgerufen am 31.12.2026, SHA-256 der Seite fdd9bb37f4b2bf8560c5879342d93a20bee6e07eb1602468ab3efacb099029f0. Die Seite heisst "Ultimate Guns Pack" (40 Modelle) und nennt woertlich "License CC0"; dem Paket von Nico ("Ultimate Gun Pack by Quaternius") liegt eine License.txt mit CC0 bei (gelesen vom Arkade-Thread Neustart, Meldung JR-45 vom 30.12.2026). Verwendet wird nur das Modell Shotgun_1 im Arkade-Spiel Neustart (arkade/arkade_neustart/grafik/roboter/Gun_Shotgun.gltf und .bin), auf ein Material im Texturbogen der anderen Waffen umgerechnet (arkade/arkade_neustart/LIZENZ.md). Hinweis: Die allgemeine Lizenzseite https://quaternius.com/license.html zeigt seit 28.08.2026 eine eigene Lizenz von Quaternius (Quaternius Asset License, QAL v1.0); dieses Paket nennt auf seiner eigenen Seite und in seiner License.txt CC0.
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+##############################################################################
 Grafik Quaternius Universal Animation Library 2 (Standard), Lizenz CC0-1.0
 
 --- Quaternius_UniversalAnimationLibrary2_CC0.txt ---

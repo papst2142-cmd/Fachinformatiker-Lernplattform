@@ -15,11 +15,14 @@ public static class Vorboten
     /// <summary>Solange ein Bild kuerzer dauert (ms), kommen im naechsten doppelt so viele Vorboten dazu.</summary>
     private const ulong KurzesBild = 100;
 
+    /// <summary>Nur Vulkan (und Direct3D, Metal) kennt die zwei Fassungen je Stoff; unter OpenGL gibt es keine Vorboten.</summary>
+    public static bool Moeglich => RenderingServer.GetRenderingDevice() is not null;
+
     /// <summary>Stellt neben jede Schar aus <paramref name="scharen"/> ihren Vorboten, noch unsichtbar; OpenGL kennt keine zwei Fassungen und braucht keine.</summary>
     public static List<Node3D> Stellen(IEnumerable<MultiMeshInstance3D> scharen)
     {
         var boten = new List<Node3D>();
-        if (RenderingServer.GetRenderingDevice() is null)
+        if (!Moeglich)
         {
             return boten;
         }
