@@ -434,6 +434,13 @@ def verlassen_geste(kennung):
     return bild_holen(f"{kennung}_nach_geste"), ("Zurueck-Geste" if ok else None)
 
 
+def atomname(d, a):
+    try:
+        return d.get_atom_name(a)
+    except Exception as e:   # Lauf 52989406702: WM_PROTOCOLS = [None] auf frischem Xvfb -> BadAtom; Wert statt Abbruch zeigen
+        return f"{a}({type(e).__name__})"
+
+
 def fensterliste():
     # Lauf 52978112727 (Laternenwacht): das einzige Fenster (pid stimmt) hatte KEIN WM_DELETE_WINDOW in WM_PROTOCOLS, Drachen
     # im neuen Prozess schon. Godot setzt WM_PROTOCOLS nur einmal beim Anlegen des Fensters (display_server_x11.cpp
@@ -451,7 +458,7 @@ def fensterliste():
         try:
             p = w.get_full_property(pid_atom, X.AnyPropertyType)
             roh = w.get_full_property(prot_atom, X.AnyPropertyType)
-            atome = ",".join(d.get_atom_name(a) for a in roh.value) if roh else "fehlt"
+            atome = ",".join(atomname(d, a) for a in roh.value) if roh else "fehlt"
             prot = w.get_wm_protocols() or ()
             name = w.get_wm_name() or ""
             sicht = w.get_attributes().map_state
@@ -667,7 +674,26 @@ def spiel_probe(kennung, wort):
         zur_arkade()
 
 
+def bildschirm_wie_desktop():
+    # URSACHE Laternenwacht fenster=0 (Lauf 52989406702): nicht das Spiel, sondern der frische Xvfb. Godot holt das Atom mit
+    # XInternAtom(x11_display, "WM_DELETE_WINDOW", True) (display_server_x11.cpp, nur wenn es schon existiert). Auf einem frischen
+    # Xvfb ohne Fenstermanager gibt es das Atom noch nicht: das ERSTE Programm bekommt None und setzt WM_PROTOCOLS = [None]
+    # (Fensterliste: BadAtom von App-Start an, fuer Neustart, Lichtleiter und Laternenwacht gleich). Erst unsere Fenster-X-Suche
+    # legte das Atom an, darum hatte jedes spaetere Programm (Mechs bis Drachen) WM_DELETE_WINDOW. Auf jedem echten Desktop hat
+    # der Fenstermanager das Atom laengst angelegt. Darum hier wie ein Fenstermanager die Atome anlegen, BEVOR das Programm startet
+    # (Xvfb laeuft mit -noreset, die Atome bleiben).
+    if ART == "android":
+        return
+    from Xlib import display
+    d = display.Display()
+    atome = {n: d.intern_atom(n) for n in ("WM_PROTOCOLS", "WM_DELETE_WINDOW", "_NET_WM_PID", "_NET_WM_PING")}
+    d.sync()
+    d.close()
+    beleg("bildschirm atome angelegt wie ein Fenstermanager", " ".join(f"{n}={v}" for n, v in atome.items()))
+
+
 def main():
+    bildschirm_wie_desktop()
     # X) kleines X oben rechts
     if not app_start():
         beleg("FEHLER App nicht bereit")
