@@ -394,6 +394,14 @@ def spiel_probe(kennung, wort):
     for z in neue_probezeilen():
         if "arkade" in z:
             print(GERAET, "probe:", z[:220], flush=True)
+    if ART == "android" and not laeuft():
+        # Lauf 52880208540: am Handy und Tablet war die App nach dem Verlassen-Versuch weg (prozess=nein); Grund ins Protokoll
+        # (Artefakte sind hier nicht ladbar): Absturz-Puffer und die letzten Zeilen von ActivityManager/AndroidRuntime/godot
+        for z in adb("logcat", "-d", "-b", "crash").splitlines()[-25:]:
+            print(GERAET, "absturzpuffer:", z[:220], flush=True)
+        for z in [z for z in adb("logcat", "-d", "-v", "time").splitlines()
+                  if re.search(r"AndroidRuntime|ActivityManager|ActivityTaskManager|libc|DEBUG|godot|lernplattform|Process", z)][-40:]:
+            print(GERAET, "logcat:", z[:220], flush=True)
     beleg("spiel", kennung, "start=" + (start.split("start=")[-1].strip() if start else "nein"),
           "ladehinweis_weg=" + ("ja" if weg else "nein"), "verlassen=" + (wort_v or "nein"), "prozess=" + ("ja" if laeuft() else "nein"))
     for b in (lade, zehn, pause, liste):
@@ -456,8 +464,15 @@ def main():
     t = finde(woerter(p), "Später", 0.8)
     if z:
         merken()
+        k = knoepfe(p)
         if t:
             tippen(*t[0])
+        elif len(k) == 1:
+            # "Später" ist der umrandete Knopf rechts neben dem Akzent-Knopf "Senden" (Bild Lauf 52868144895)
+            from PIL import Image
+            w = Image.open(p).size[0]
+            beleg("absturz: Wort Später nicht erkannt, tippe rechts neben Senden")
+            tippen(k[0][0] + w * (0.085 if w > 1000 and ART != "android" else 0.25), k[0][1])
         else:
             beleg("absturz: Wort Später nicht erkannt, Esc/Zurueck (Escape = letzter Knopf = Später)")
             zurueck()
