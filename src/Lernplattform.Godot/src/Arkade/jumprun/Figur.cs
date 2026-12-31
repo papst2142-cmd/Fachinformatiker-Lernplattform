@@ -78,6 +78,9 @@ internal sealed partial class Figur : Node3D
     /// <summary>Gegenprobe <c>--handgelenk-alt</c>: die Waffe rollt beim Zielen nach unten nicht mit dem Oberkoerper mit.</summary>
     public bool HandgelenkAlt { get; set; }
 
+    /// <summary>So weit (Meter) drueckt der Rueckstoß die Waffe gerade zurueck; fuer die Probe.</summary>
+    public float ImRueckstoss { get; private set; }
+
     /// <summary>Rueckstoß (Meter): die Pistole faengt der Arm ab, ein Schaft liegt an der Schulter und kann nicht weiter zurueck.</summary>
     private const float Rueckstoss = 0.06f, RueckstossSchaft = 0.01f;
 
@@ -458,6 +461,7 @@ internal sealed partial class Figur : Node3D
         var steil = Math.Clamp((Mathf.RadToDeg(_hoehe) - 60) / 30, 0, 1);
         var zurueck = (1 - MathF.Max(0.7f * Unten, 0.85f * steil)) * (lang ? RueckstossSchaft : Rueckstoss) * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var (vorn, hoch) = Zielt[_nr].Drehpunkt(_hoehe);
+        ImRueckstoss = zurueck;
         _griff.Transform = ImAnschlag(zurueck);
         Ellenbogen(vorn, hoch, dreh);
         if (_zielt < 0.99f)
@@ -607,12 +611,18 @@ internal sealed partial class Figur : Node3D
         var hebel = (zumGriff.Basis * achse).Cross(ab).Y;
         var fehlt = _visierOben[_nr] - auge.Y;
         var weit = Math.Clamp(fehlt * hebel / ((hebel * hebel) + 0.0025f), -Mathf.DegToRad(KopfSucht), Mathf.DegToRad(KopfSucht)) * teil;
-        var dreh = _nachFigur.Inverse() * new Quaternion(achse, weit) * _nachFigur;
+        // liegt der Schaft (nach unten gezielt) weiter neben dem Gesicht, neigt sich der Hals zu ihm: die Wange bleibt am Schaft
+        var daneben = Lang ? Math.Max(0, auge.X - (Anzug ? HelmAb : WangeAb)) : 0;
+        var neigen = Math.Clamp(daneben * ab.Y / ((ab.Y * ab.Y) + 0.0025f), 0, Mathf.DegToRad(KopfSuchtSeitlich)) * teil;
+        var dreh = _nachFigur.Inverse() * new Quaternion(achse, weit) * new Quaternion((AmLauf * Vector3.Back).Normalized(), neigen) * _nachFigur;
         var eltern = _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(hals)).Basis.GetRotationQuaternion();
         _skelett.SetBonePoseRotation(hals, (eltern.Inverse() * dreh * _skelett.GetBoneGlobalPose(hals).Basis.GetRotationQuaternion()).Normalized());
     }
 
-    private const float KopfSucht = 10;
+    private const float KopfSucht = 16, KopfSuchtSeitlich = 14;
+
+    /// <summary>So weit (Meter) liegt der Schaft hoechstens neben der Mitte der Augen, ehe sich der Hals zu ihm neigt: ohne und mit Helm.</summary>
+    private const float WangeAb = 0.115f, HelmAb = 0.2f;
 
     /// <summary>Hoechster Punkt jeder Waffe (Visier oder Korn) im Raum des Griffs.</summary>
     private readonly List<float> _visierOben = [];

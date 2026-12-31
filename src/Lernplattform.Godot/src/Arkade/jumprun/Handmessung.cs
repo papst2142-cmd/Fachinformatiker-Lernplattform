@@ -121,8 +121,11 @@ public sealed class Handmessung
     /// <summary>Die Pistole halten beide Arme gerade nach vorn (Ellenbogen, Grad; 180 ist ganz gestreckt), und sie liegt vor dem Gesicht: so weit rechts oder links neben der Mitte der Augen.</summary>
     public const float ArmGerade = 150, PistoleRechts = 60, PistoleLinks = 30;
 
+    /// <summary>Der Rueckstoß (mehr als 1 cm) federt in den Ellenbogen: solange er sie zurueckdrueckt, sind sie mindestens so weit gestreckt.</summary>
+    public const float ArmRueckstoss = 115, ImRueckstoss = 10;
+
     /// <summary>Hoehe der Waffe gegen Auge und Schulter, ein Bild (Grad der Zielrichtung, sonst mm).</summary>
-    public sealed record Hoehe(float Grad, float UeberVisier, float UeberLauf, float Neben, float KolbenUeberSchulter, float ArmLinks, float ArmRechts);
+    public sealed record Hoehe(float Grad, float UeberVisier, float UeberLauf, float Neben, float KolbenUeberSchulter, float ArmLinks, float ArmRechts, float Rueckstoss);
 
     public static string BerichtHoehe(bool lang, bool anzug, IReadOnlyCollection<Hoehe> alle)
     {
@@ -136,14 +139,20 @@ public sealed class Handmessung
         bool Schlecht(Hoehe h)
         {
             var g = Math.Abs(h.Grad) <= Gerade;
-            var pistole = h.Grad >= -Gerade && (h.ArmLinks < ArmGerade || h.ArmRechts < ArmGerade || h.Neben > PistoleRechts || h.Neben < -PistoleLinks);
+            var arm = h.Rueckstoss > ImRueckstoss ? ArmRueckstoss : ArmGerade;
+            var pistole = h.Grad >= -Gerade && (h.ArmLinks < arm || h.ArmRechts < arm || h.Neben > PistoleRechts || h.Neben < -PistoleLinks);
             return Math.Abs(h.UeberVisier) > (g ? AugeGerade : AugeSchraeg) || (lang ? h.Neben > wange || (g && (h.KolbenUeberSchulter > KolbenUeberSchulter || h.KolbenUeberSchulter < -KolbenUnterSchulter)) : pistole);
         }
         var schlecht = schraeg.Where(Schlecht).ToList();
         string Von(IEnumerable<Hoehe> z, Func<Hoehe, float> w) => string.Create(CultureInfo.InvariantCulture, $"{z.Min(w):0} bis {z.Max(w):0}");
         var auge = anzug ? "Unterkante Visier am Helm" : "Auge";
-        var vorn = schraeg.Where(h => h.Grad >= -Gerade).ToList();
-        return $"WAFFENHOEHE {(schlecht.Count == 0 ? "gut" : "FEHLER")}: in {schlecht.Count} von {schraeg.Count} Bildern{(schlecht.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $" (zuerst bei {schlecht[0].Grad:0} Grad)"))}; {auge} ueber der Visierlinie geradeaus {Von(gerade, h => h.UeberVisier)} mm (Grenze {AugeGerade}), schraeg {Von(schraeg, h => h.UeberVisier)} (Grenze {AugeSchraeg}), ueber der Oberkante des Laufs geradeaus {Von(gerade, h => h.UeberLauf)}; Waffe rechts neben der Mitte der Augen {Von(schraeg, h => h.Neben)}{(lang ? $" (Grenze {wange}); Kolben-Oberkante ueber der Schulter geradeaus {Von(gerade, h => h.KolbenUeberSchulter)} (Grenze {-KolbenUnterSchulter} bis {KolbenUeberSchulter})" : $" (Grenze {-PistoleLinks} bis {PistoleRechts}); Ellenbogen links {Von(vorn, h => h.ArmLinks)}, rechts {Von(vorn, h => h.ArmRechts)} Grad (mindestens {ArmGerade})")}";
+        var vorn = schraeg.Where(h => h.Grad >= -Gerade && h.Rueckstoss <= ImRueckstoss).ToList();
+        var stoss = schraeg.Where(h => h.Grad >= -Gerade && h.Rueckstoss > ImRueckstoss).ToList();
+        if (!lang && vorn.Count == 0)
+        {
+            return "WAFFENHOEHE FEHLER: Arme an der Pistole nie ohne Rueckstoß gemessen";
+        }
+        return $"WAFFENHOEHE {(schlecht.Count == 0 ? "gut" : "FEHLER")}: in {schlecht.Count} von {schraeg.Count} Bildern{(schlecht.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $" (zuerst bei {schlecht[0].Grad:0} Grad)"))}; {auge} ueber der Visierlinie geradeaus {Von(gerade, h => h.UeberVisier)} mm (Grenze {AugeGerade}), schraeg {Von(schraeg, h => h.UeberVisier)} (Grenze {AugeSchraeg}), ueber der Oberkante des Laufs geradeaus {Von(gerade, h => h.UeberLauf)}; Waffe rechts neben der Mitte der Augen {Von(schraeg, h => h.Neben)}{(lang ? $" (Grenze {wange}); Kolben-Oberkante ueber der Schulter geradeaus {Von(gerade, h => h.KolbenUeberSchulter)} (Grenze {-KolbenUnterSchulter} bis {KolbenUeberSchulter})" : $" (Grenze {-PistoleLinks} bis {PistoleRechts}); Ellenbogen links {Von(vorn, h => h.ArmLinks)}, rechts {Von(vorn, h => h.ArmRechts)} Grad (mindestens {ArmGerade}){(stoss.Count == 0 ? "" : $", im Rueckstoß ab {stoss.Min(h => Math.Min(h.ArmLinks, h.ArmRechts)):0} (mindestens {ArmRueckstoss})")}")}";
     }
 
     /// <summary>ARK-150: die Waffe steckt nie im Kopf, Helm oder Haar, auch nicht beim Heben, Rutschen, Stampfen und Haften (Grenze 0 wie im Anschlag).</summary>
