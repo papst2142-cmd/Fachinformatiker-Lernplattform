@@ -496,7 +496,7 @@ internal sealed partial class Figur : Node3D
             var weg = ellenbogen - ((Hier("upperarm_r") + hand.Origin) / 2);
             _ellenbogen[0].Position = (ellenbogen + (weg.Normalized() * 0.5f)).Lerp(_ellenbogen[0].Position, _zielt);
             // auf halbem Weg geht er nach außen, sonst streift das hintere Ende der Waffe den Unterarm
-            _ellenbogen[0].Position += ebene * new Vector3(-(weit ? 3 : EllenbogenVorbei) * (_zielt < 0.5f ? 4 * _zielt * (1 - _zielt) : Math.Min(1, 10 * (1 - _zielt))), 0, 0);
+            _ellenbogen[0].Position += ebene * new Vector3(-EllenbogenVorbei * (_zielt < 0.5f ? 4 * _zielt * (1 - _zielt) : Math.Min(1, 10 * (1 - _zielt))), 0, 0);
         }
         // Gegenprobe: bis JR-43 lag die linke Hand um die rechte wie in der Bewegung der Herstellerfigur, bei den langen Waffen am Schaft
         _links.Transform = !HaendeAlt ? haende.Links
@@ -794,10 +794,20 @@ internal sealed partial class Figur : Node3D
     {
         var kopf = (_skelettHier * _skelett!.GetBoneGlobalPose(_skelett.FindBone("Head"))).Orthonormalized();
         var mitte = kopf * KopfMitte;
-        var o = _griff.Transform.AffineInverse() * mitte;
-        var weg = Umriss(waffe).MinBy(p => p.DistanceSquaredTo(o)) - o;
-        var fehlt = (Anzug ? HelmWeit : KopfWeit) - weg.Length();
-        return fehlt <= 0 ? Vector3.Zero : _griff.Transform.Basis * weg.Normalized() * fehlt;
+        var ab = Vector3.Zero;
+        // weicht sie nach einer Seite aus, kann eine andere Stelle von ihr an den Kopf kommen: dann noch einmal
+        for (var i = 0; i < 4; i++)
+        {
+            var o = _griff.Transform.AffineInverse() * (mitte - ab);
+            var weg = Umriss(waffe).MinBy(p => p.DistanceSquaredTo(o)) - o;
+            var fehlt = (Anzug ? HelmWeit : _frau ? HaarWeit : KopfWeit) - weg.Length();
+            if (fehlt <= 0.0005f)
+            {
+                break;
+            }
+            ab += _griff.Transform.Basis * weg.Normalized() * fehlt;
+        }
+        return ab;
     }
 
     /// <summary>Punkte auf der Waffe im Abstand von hoechstens zwei Zentimetern, vom Griff aus.</summary>
@@ -832,10 +842,10 @@ internal sealed partial class Figur : Node3D
     /// <summary>Mitte des Kopfs vom Kopfgelenk aus und wie weit (Meter) Helm und Haar von ihr reichen.</summary>
     private static readonly Vector3 KopfMitte = new(0, 0.09f, 0.012f);
 
-    private const float HelmWeit = 0.19f, KopfWeit = 0.165f;
+    private const float HelmWeit = 0.19f, KopfWeit = 0.165f, HaarWeit = 0.18f;
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
-    private const float EllenbogenVorbei = 2.2f;
+    private const float EllenbogenVorbei = 3;
 
     private void Rutschen(float wieviel)
     {
@@ -1214,9 +1224,12 @@ internal sealed partial class Figur : Node3D
             var kolben = _handmessung.Ende(gezeigt, _griff, _waffen[gezeigt]);
             SchaftZurSchulter = SchulterAmGriff.DistanceTo(kolben);
             var auge = zumGriff * (_skelett.GlobalTransform * (_skelett.GetBoneGlobalPose(_skelett.FindBone("Head")).Orthonormalized() * (Anzug ? VisierUnten : _frau ? AugeFrau : AugeMann)));
-            var schulterOben = _schulter.Select(Ecke).Where(e => new Vector2(e.X, e.Z).DistanceTo(new(Gelenk("upperarm_r").X, Gelenk("upperarm_r").Z)) < 0.03f).DefaultIfEmpty(Gelenk("upperarm_r")).MaxBy(e => e.Y);
+            // an der Decke haengt sie kopfueber: "oben" ist dort, wo ihr Kopf ist
+            var auf = _skelett.GlobalTransform.Basis.Y.Normalized();
+            var gelenk = Gelenk("upperarm_r");
+            var schulterOben = _schulter.Select(Ecke).Where(e => (e - gelenk).Slide(auf).Length() < 0.03f).DefaultIfEmpty(gelenk).Max(e => e.Dot(auf));
             var maße = _handmessung.Hoehen(gezeigt, _griff, _waffen[gezeigt]);
-            Augenlage = (auge.Y - maße.Visier, auge.Y - maße.Lauf, auge.X, (_griff.GlobalTransform * maße.Kolben).Y - schulterOben.Y, Gebeugt("_l"), Gebeugt("_r"));
+            Augenlage = (auge.Y - maße.Visier, auge.Y - maße.Lauf, auge.X, (_griff.GlobalTransform * maße.Kolben).Dot(auf) - schulterOben, Gebeugt("_l"), Gebeugt("_r"));
             float Gebeugt(string seite) => Mathf.RadToDeg((Gelenk("upperarm" + seite) - Gelenk("lowerarm" + seite)).AngleTo(Gelenk("hand" + seite) - Gelenk("lowerarm" + seite)));
             KolbenAmGelenk = (kolben.X - SchulterAmGriff.X, ((SchulterAmGriff.Y - kolben.Y) * MathF.Cos(_hoehe)) + ((SchulterAmGriff.Z - kolben.Z) * MathF.Sin(_hoehe)));
         }
