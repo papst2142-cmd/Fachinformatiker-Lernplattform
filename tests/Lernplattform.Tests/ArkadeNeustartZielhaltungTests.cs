@@ -79,7 +79,8 @@ public sealed class ArkadeNeustartZielhaltungTests
         Assert.Equal(Zielhaltung.Hoch, Grad(h.Lehnen(MathF.PI / 2)), 0.01f);
         // so weit geht der Kolben an der Schulter mit zurueck; senkrecht liegt der Lauf dazu um den Kolben weiter hinten (ARK-148)
         // was die Figur ihn dort eigens nach vorn nimmt (VorHoch), gehoert nicht zum Zuruecklehnen
-        Assert.InRange(h.Drehpunkt(MathF.PI / 2).X + W.Waffen[waffe].Kolben - w.Vorn - w.VorHoch, -0.35f, -0.15f);
+        // die Grenzen gelten fuer den Anschlag der Regeln (1,32 m): bei derselben Neigung geht ein hoeherer Anschlag (ARK-150: Augenhoehe) im selben Verhaeltnis weiter zurueck, ein tieferer weniger
+        Assert.InRange((h.Drehpunkt(MathF.PI / 2).X + W.Waffen[waffe].Kolben - w.Vorn - w.VorHoch) * Lauf.Anschlag / w.Anschlag, -0.35f, -0.15f);
         // nach unten lehnt sich der Oberkoerper nicht weiter vor; die Waffe kommt entlang ihres Laufs zurueck, ab 50 Grad nach unten um 8 cm (ARK-143):
         // sonst reichte der linke Arm nicht an den Vorderschaft und ginge durch den Bauch. Quer zum Lauf verschiebt sie sich nur ab 50 Grad, bis sie ueber den Fuessen liegt (ARK-145)
         for (var g = -90; g <= 0; g += 5)
