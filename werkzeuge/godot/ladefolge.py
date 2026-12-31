@@ -11,6 +11,8 @@ A 1.59.1 (P12-875): gezaehlt werden nur Bilder ab dem Start des Spielprozesses d
 Protokoll; im einen Programm, GU-45cp Frage 2 a: Zeile "LADEFOLGE spiel_start ... uhr=" der Stadt im selben Prozess); Bilder, deren Aufnahme davor begann, zeigen noch die App ("App (vor dem Spielstart)" bzw. "am Spielstart",
 wie Bilder "an der Grenze" zum Menue nicht gezaehlt; godot_spiel 54: Bild 20 hochkant = App, Aufnahme -11,76..-10,82 s,
 Start -11,23 s). Fehlt die Zeile, ist das Ergebnis rot.
+A 1.69.0 (EE-W60 B): mit den Zeilen "LADEZEICHNUNG" (je gezeichnetem Bild der App, Godot frame_post_draw) steht bei jedem Bild, was die
+App waehrend der Aufnahme gezeichnet hat, und bei einem roten Bild die Zeile "URSACHE <bild>: App|Aufnahme" (nur Beleg, Urteil gleich).
     ladefolge.py <bildordner> <protokoll> [--gegenprobe]
 """
 import re
@@ -192,6 +194,20 @@ def main(argv):
         teile = z.split()
         if len(teile) == 3:
             zeiten[teile[0]] = (sekunden(teile[1]), sekunden(teile[2]))
+    # A 1.69.0 (EE-W60 B): je gezeichnetem Bild der App eine Zeile LADEZEICHNUNG (Godot frame_post_draw); jede Aufnahme bekommt die
+    # Bilder, die die App waehrend der Aufnahme fertig hatte, und das letzte davor. Nur Beleg der Ursache, aendert das Urteil nicht.
+    zeichnungen = []
+    for zeile in re.findall(r"LADEZEICHNUNG ([^\r\n]*)", text):
+        w = dict(re.findall(r"(\S+?)=(\S+)", zeile))
+        if "uhr" in w:
+            zeichnungen.append((sekunden(w["uhr"]), w))
+    zeichnungen.sort(key=lambda x: x[0])
+    ursache = []
+
+    def zeichnung_text(w):
+        return (f"nr {w.get('nr', '?')} {w.get('uhr', '?')} startbild={w.get('startbild', '?')} deckkraft={w.get('deckkraft', '?')}"
+                f" fenster={w.get('fenster', '?')} vorn={w.get('vorn', '?')}")
+
     vor = falsch = app = 0
     for datei in sorted(zeiten):
         a, e = zeiten[datei]
@@ -210,7 +226,24 @@ def main(argv):
                 falsch += 1
         print(f"  {datei}: {a - g:+7.2f} s .. {e - g:+7.2f} s zur Grenze, Rand Startbild {anteil:.3f} schwarz {schwarz:.3f}"
               f" -> {art} ({lage}); {farbe}")
+        if zeichnungen and a >= s0:
+            davor = [w for t, w in zeichnungen if t < a]
+            waehrend = [w for t, w in zeichnungen if a <= t <= e]
+            ohne = [w for w in davor[-1:] + waehrend if w.get("startbild") != "ja" or w.get("deckkraft") not in ("1.00", "-1")]
+            print(f"    App zeichnete: letztes Bild davor {zeichnung_text(davor[-1]) if davor else '-'}; waehrend der Aufnahme {len(waehrend)}"
+                  f" Bilder, davon ohne volles Startbild {len(ohne)}")
+            for w in ohne[:3]:
+                print(f"      ohne Startbild: {zeichnung_text(w)}")
+            if lage == "vor dem Menue" and art == "Spiel/Menue":
+                ursache.append((datei, "App" if ohne else "Aufnahme"))
     ok = vor >= 2 and falsch == 0 and not vor_grenze_eingabe
+    if zeichnungen:
+        print(f"Zeilen LADEZEICHNUNG: {len(zeichnungen)}")
+        for datei, wer in ursache:
+            print(f"URSACHE {datei}: " + ("die App hat im Aufnahmefenster selbst ein Bild ohne volles Startbild gezeichnet" if wer == "App"
+                                         else "jedes Bild der App im Aufnahmefenster zeigte das volle Startbild (Aufnahme mitten im Bildwechsel)"))
+    elif any(w for w in ereignisse):
+        print("Zeilen LADEZEICHNUNG: keine (Programm ohne Zeichnungs-Zeilen)")
     print(f"Bilder vor oder am Spielstart (nicht gezaehlt): {app}")
     print(f"Bilder vor dem Menue: {vor}, davon nicht Startbild: {falsch}; Eingabe vor dem Menue frei: {len(vor_grenze_eingabe)}")
     if gegenprobe:

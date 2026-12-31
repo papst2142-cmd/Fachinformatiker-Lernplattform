@@ -175,6 +175,31 @@ anteil = 100.0 * anders / max(1, len(pa))
 print("UEBER_TASTATUR %s gleich=%s tastatur_oben=%d band=%d..%d anders=%.2f%%" % (name, "ja" if anteil <= 2.0 else "nein", oben, box[1], box[3], anteil))
 PY
 }
+# A 1.69.0 (EE-W60 H): Kamera-Aussparung (Feld aussparung= der Zeile, rot) und Bildflaeche der App (ansicht=, gruen) ins Bild zeichnen
+markieren() {   # markieren <bild.png> <ziel.png> <AUSSPARUNG-zeile>
+  python3 -I - "$1" "$2" "$3" <<'PY'
+import sys
+from PIL import Image, ImageDraw
+quelle, ziel, zeile = sys.argv[1:4]
+werte = dict(t.split("=", 1) for t in zeile.split() if "=" in t)
+def rechtecke(w):
+    aus = []
+    for r in (w or "").split(";"):
+        z = r.split(",")
+        if len(z) == 4:
+            try: aus.append([float(x) for x in z])
+            except ValueError: pass
+    return aus
+im = Image.open(quelle).convert("RGB"); d = ImageDraw.Draw(im)
+for x, y, b, h in rechtecke(werte.get("ansicht")):
+    d.rectangle([x, y, x + b - 1, y + h - 1], outline=(0, 220, 0), width=4)
+loecher = rechtecke(werte.get("aussparung"))
+for x, y, b, h in loecher:
+    d.rectangle([x, y, x + b - 1, y + h - 1], outline=(255, 0, 0), width=5)
+im.save(ziel)
+print("MARKIERT %s aussparung=%s ansicht=%s" % (ziel, werte.get("aussparung", "-"), werte.get("ansicht", "-")))
+PY
+}
 # Lupe wie ein Mensch antippen (Zeile "LUPE knopf ... lage x y"); setzt lupe_x, lupe_y und z (Zeile "SUCHE nach_lupe ...")
 lupe_tippen() {   # lupe_tippen <zusatz-args> ; Rueckgabe 1 ohne Lupe oder ohne Suche
   z=""
@@ -283,6 +308,21 @@ for g in s24 lenovo; do
     fi
     stoppe_strom
   done
+
+  # H) A 1.69.0 (Weisung EE-W60 H, Lehre 21 aus EE-W49): die Arkade-Liste (Startuebersicht > "Arkade") mit Kamera-Aussparung. Tor wie
+  # bei den Lernseiten: "AUSSPARUNG anlass=arkade schnitt=0" (Kopfzeile "Arkade", "Zurueck" und jede Karte nie unter Aussparung oder
+  # Leiste), Handy hoch. Beleg: Bild mit eingezeichneter Aussparung (rot) und Bildflaeche der App (gruen), <geraet>_neu_arkade_markiert.png.
+  neu_start "--lernstart,--arkade"
+  if warten "AUSSPARUNG anlass=arkade " 150; then
+    set -- $(foto "$aus/${g}_neu_arkade.png")
+    [ "$1" = "$soll_bild" ] || fehler "$g Arkade: Bild $1, soll $soll_bild"
+    z=$(letzte "AUSSPARUNG anlass=arkade ")
+    pruef_zeile "$g arkade" "$z" "$soll_hoch"
+    markieren "$aus/${g}_neu_arkade.png" "$aus/${g}_neu_arkade_markiert.png" "$z"
+  else
+    fehler "$g: Arkade-Liste nicht bereit (keine Zeile AUSSPARUNG anlass=arkade)"; log | grep -E "LERNPROBE arkade|FEHLER|Exception" | tail -n 5
+  fi
+  stoppe_strom
 
   # G) A 1.68.3 (Weisung EE-W52, Nico 30.12.: "egal wo mit dem Finger hoch oder runter wischen"): Wischen wie ein Mensch. Die neue
   # App nennt einen Knopf mitten im sichtbaren Teil der Seite (Zeile "WISCH ziel <id> knopf|flaeche ... x y b h lage x y"), die Probe

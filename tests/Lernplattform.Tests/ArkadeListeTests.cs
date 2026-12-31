@@ -16,7 +16,21 @@ public sealed class ArkadeListeTests
         // A 1.68.4 (EE-W54a, Nico 30.12. 17:08): alle sechs Arkade-Spiele in ihrer neuesten Fassung, jede Karte nur Name + "Testfassung"
         Assert.Equal(["arkade_neustart", "arkade_lichtleiter", "arkade_laternenwacht", "arkade_mechs", "arkade_aeterna_a", "arkade_aeterna_b"],
             ArkadeListe.Spiele.Select(s => s.Kennung));
-        Assert.All(ArkadeListe.Spiele, s => Assert.Equal((ArkadeListe.Testfassung, ""), (s.Art, s.Zeile)));
+        // A 1.69.0 (EE-W60 F2 a, Nico 31.12. 22:39): Chat hat heute keins ohne bekannten Mangel abgenommen, also alle mit Schild
+        Assert.All(ArkadeListe.Spiele, s => Assert.Equal((false, ArkadeListe.Testfassung, ""), (s.Abgenommen, s.Schild, s.Zeile)));
+    }
+
+    /// <summary>
+    /// A 1.69.0 (EE-W60 F2 a): das Schild "Testfassung" steuert genau eine Stelle je Spiel (<see cref="ArkadeSpielEintrag.Abgenommen"/>);
+    /// abgenommen = kein Schild (Kopf zeigt den Titel), sonst immer "Testfassung". Die Liste selbst bleibt (alle Spiele drin).
+    /// </summary>
+    [Fact]
+    public void Schild_NurBeiNichtAbgenommenen()
+    {
+        var spiel = ArkadeListe.Spiele[0];
+        Assert.Equal(ArkadeListe.Testfassung, (spiel with { Abgenommen = false }).Schild);
+        Assert.Null((spiel with { Abgenommen = true }).Schild);
+        Assert.Equal("Testfassung", ArkadeListe.Testfassung);
     }
 
     /// <summary>Jeder Eintrag hat ein Paket im Repo mit derselben Kennung und demselben Titel (sonst zeigte die Karte "nicht installiert").</summary>
@@ -32,7 +46,7 @@ public sealed class ArkadeListeTests
     {
         Assert.All(ArkadeListe.Spiele, s => Assert.True(ArkadeListe.KennungGueltig(s.Kennung), s.Kennung));
         Assert.Equal(ArkadeListe.Spiele.Count, ArkadeListe.Spiele.Select(s => s.Kennung).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(ArkadeListe.Spiele, s => Assert.False(string.IsNullOrWhiteSpace(s.Titel) || string.IsNullOrWhiteSpace(s.Art), s.Kennung));
+        Assert.All(ArkadeListe.Spiele, s => Assert.False(string.IsNullOrWhiteSpace(s.Titel) || string.IsNullOrWhiteSpace(s.Symbol), s.Kennung));
         Assert.False(ArkadeListe.KennungGueltig("Arkade_X"));
         Assert.False(ArkadeListe.KennungGueltig("arkade_"));
         Assert.False(ArkadeListe.KennungGueltig("neustart"));

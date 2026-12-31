@@ -128,5 +128,15 @@ else
 fi
 adb shell wm density reset > /dev/null 2>&1
 adb shell am force-stop "$PAKET"
+# A 1.69.0 (Weisung EE-W59/EE-W60 Punkt C, rote Laeufe 1828/1836, gruene 1825/1838): ist die Probe rot, steht im Job-Protokoll selbst
+# (nicht nur in der Ergebnisdatei des Artefakts), was sie gesehen hat: jede Zeile KONFIGPROBE mit Zeit (Zeitstempel des Geraets) und
+# die Zeilen von ActivityTaskManager/WindowManager zum Paket (Neuanlegen, Konfigurationswechsel, Ausrichtung), hoechstens 120.
+# Nur Protokoll, das Urteil bleibt gleich.
+if [ "$fehler" -ne 0 ]; then
+  zeile "== Konfig-Probe rot: alle Zeilen KONFIGPROBE mit Zeit"
+  adb logcat -d -v time 2>/dev/null | tr -d '\r' | grep -F "KONFIGPROBE" | tail -n 120 | tee -a "$ERGEBNIS"
+  zeile "== Konfig-Probe rot: Zeilen ActivityTaskManager/WindowManager zu $PAKET mit Zeit"
+  adb logcat -d -v time 2>/dev/null | tr -d '\r' | grep -E "(ActivityTaskManager|WindowManager|ActivityManager).*$PAKET" | tail -n 120 | tee -a "$ERGEBNIS"
+fi
 if [ "$fehler" -eq 0 ]; then zeile "Konfig-Probe gruen: $ONCREATE x ONCREATE bei 4 Wechseln, Skalierung in jedem Schritt passend, pid $PID gleich, kein Absturz"; fi
 exit $fehler

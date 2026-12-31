@@ -267,6 +267,9 @@ public partial class LernStart : Control
             ArkadeZeigen();
             await Bild();
             await Bild();
+            // A 1.69.0 (Weisung EE-W60 H): Waechter Kamera-Aussparung auch fuer die Arkade-Liste (Zeile "AUSSPARUNG anlass=arkade",
+            // nur Android; ausgewertet von handy_emulator.sh mit eingeschalteter Aussparung)
+            LernGeraet.Pruefen(this, "arkade");
             if (Wert("--bild") is { } praefixArkade)
             {
                 Speichern(praefixArkade + "_1b_arkade.png");

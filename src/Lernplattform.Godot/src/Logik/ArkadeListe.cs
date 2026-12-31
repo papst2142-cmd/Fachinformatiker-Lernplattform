@@ -6,11 +6,17 @@ namespace Lernplattform.GodotTeil;
 /// <summary>Ein fertiges Arkade-Spiel im Bereich "Arkade" des Startbildschirms.</summary>
 /// <param name="Kennung">Kennung wie im Paket (<c>arkade/&lt;kennung&gt;/arkade.json</c>), immer <c>arkade_name</c>.</param>
 /// <param name="Titel">Name auf der Karte (gleich dem Titel in <c>arkade.json</c> des Spiels).</param>
-/// <param name="Art">Spielart in einem Wort fuer die Kopfzeile der Karte.</param>
+/// <param name="Abgenommen">A 1.69.0 (Weisung EE-W60 F2 a, Nico 31.12.2026 22:39): true nur fuer ein Spiel, das Chat ohne bekannten
+/// Mangel abgenommen hat; dann traegt seine Karte kein Schild "Testfassung" (<see cref="Schild"/>). Die EINE Stelle je Spiel.</param>
 /// <param name="Zeile">Ein Satz, worum es geht.</param>
 /// <param name="Symbol">Eigenes Symbol des Spiels (EE-W12 Fund 3), solange sein Paket kein Kartenbild <see cref="ArkadeListe.KartenBildDatei"/> mitbringt.</param>
 /// EE-W16: hiess bis zum Einmischen der Grundlage 8416195 <c>ArkadeEintrag</c>; den Namen traegt dort der Eintrag der Bestenliste.
-public sealed record ArkadeSpielEintrag(string Kennung, string Titel, string Art, string Zeile, string Symbol);
+public sealed record ArkadeSpielEintrag(string Kennung, string Titel, bool Abgenommen, string Zeile, string Symbol)
+{
+    /// <summary>Text im Kopf der Karte: "Testfassung", solange das Spiel nicht abgenommen ist; sonst null (der Kopf zeigt dann den
+    /// Titel wie die Karten der Startuebersicht).</summary>
+    public string? Schild => Abgenommen ? null : ArkadeListe.Testfassung;
+}
 
 /// <summary>
 /// Weisung EE-W11 (Nico 25.12.2026 14:55, Abnahmesaetze 3 und 4): die Liste der FERTIGEN Arkade-Spiele, die der Startbildschirm unter
@@ -20,21 +26,24 @@ public sealed record ArkadeSpielEintrag(string Kennung, string Titel, string Art
 /// </summary>
 public static partial class ArkadeListe
 {
-    /// <summary>Text auf jeder Karte der Liste (A 1.68.4, Weisung EE-W54a, Nico 30.12. 17:08: alle Spiele zum Testen, auch unfertig).</summary>
+    /// <summary>Schild auf jeder Karte eines nicht abgenommenen Spiels (A 1.68.4, Weisung EE-W54a, Nico 30.12. 17:08: alle Spiele zum
+    /// Testen, auch unfertig; A 1.69.0, EE-W60 F2 a: es faellt nur bei einem abgenommenen Spiel weg, siehe
+    /// <see cref="ArkadeSpielEintrag.Abgenommen"/>).</summary>
     public const string Testfassung = "Testfassung";
 
     /// <summary>
     /// Spiele in der Reihenfolge der Liste. A 1.68.4 (EE-W54a): die NEUESTE Fassung ALLER Arkade-Spiele als Testfassung, die Karte zeigt
-    /// nur Name und "Testfassung" (keine Bedienungstafeln, keine Beschreibung).
+    /// nur Name und "Testfassung" (keine Bedienungstafeln, keine Beschreibung). A 1.69.0 (EE-W60 F2 a): die dritte Angabe
+    /// (<see cref="ArkadeSpielEintrag.Abgenommen"/>) steuert das Schild; heute hat Chat keins ohne bekannten Mangel abgenommen.
     /// </summary>
     public static readonly IReadOnlyList<ArkadeSpielEintrag> Spiele =
     [
-        new("arkade_neustart", "Neustart", Testfassung, "", "NEUSTART"),
-        new("arkade_lichtleiter", "Lichtleiter", Testfassung, "", "LICHTLEITER"),
-        new("arkade_laternenwacht", "Laternenwacht", Testfassung, "", "LATERNENWACHT"),
-        new("arkade_mechs", "Schweiß, Stahl und Mechs", Testfassung, "", "MECHS"),
-        new("arkade_aeterna_a", "Pfade von Aeterna", Testfassung, "", "AETERNA_A"),
-        new("arkade_aeterna_b", "Die Drachen", Testfassung, "", "AETERNA_B"),
+        new("arkade_neustart", "Neustart", Abgenommen: false, "", "NEUSTART"),
+        new("arkade_lichtleiter", "Lichtleiter", Abgenommen: false, "", "LICHTLEITER"),
+        new("arkade_laternenwacht", "Laternenwacht", Abgenommen: false, "", "LATERNENWACHT"),
+        new("arkade_mechs", "Schweiß, Stahl und Mechs", Abgenommen: false, "", "MECHS"),
+        new("arkade_aeterna_a", "Pfade von Aeterna", Abgenommen: false, "", "AETERNA_A"),
+        new("arkade_aeterna_b", "Die Drachen", Abgenommen: false, "", "AETERNA_B"),
     ];
 
     /// <summary>
