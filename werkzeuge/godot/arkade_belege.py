@@ -66,9 +66,12 @@ def app_start(zusatz=()):
     global _prozess, _lese
     log_start()
     if ART == "android" and zusatz:
-        # Schalter am Handy im Start-Zusatz ee_args (ProbeArgumente; Godot 4.8 entfernt die Befehlszeile bei Start von aussen)
+        # Schalter am Handy im Start-Zusatz ee_args (ProbeArgumente; Godot 4.8 entfernt die Befehlszeile bei Start von aussen).
+        # Lauf 52958347096: ohne --lernstart geht das Programm mit Schaltern gleich zur Stadt (StartSzene.LernStartBleibt), darum
+        # wie handy_emulator.sh immer mit --lernstart vorn
         akt = adb("cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", PKG).strip().splitlines()[-1].strip()
-        adb("am", "start", "-n", akt, "--es", "ee_args", ",".join(zusatz))
+        aus = adb("am", "start", "-n", akt, "--es", "ee_args", ",".join(("--lernstart",) + tuple(zusatz)))
+        beleg("start mit Schaltern", ",".join(zusatz), "->", aus.strip().replace("\n", " | ")[:160])
     elif ART == "android":
         adb("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     else:
@@ -377,27 +380,46 @@ def karte_suchen(wort, kennung=None, rueckfall=True):
                 kand = sorted([q for q in unten + sp if eigener(q)], key=lambda q: (q[1] - ty) + abs(q[0] - tx))
                 if kand:
                     if zuege:
-                        beleg("rollen", kennung, "wischzuege", zuege, "bildlauf_enden", len(enden), "werte", ",".join(enden[-4:]))
+                        beleg("rollen", kennung, "wischzuege", zuege, "bildlauf_enden", len(enden), "werte", ",".join(enden))
                     return kand[0]
             merken_rollen = len(zeilen())
             rollen(hoch=richtung)
             zuege += 1
             enden += [z.split("wert=")[-1].strip() for z in zeilen()[merken_rollen:] if "LERNPROBE arkade rollen wert=" in z]
     ROLLEN[kennung] = (zuege, enden)
-    beleg("rollen", kennung, "Karte nach", zuege, "Wischzuegen nicht im Bild; bildlauf_enden", len(enden), "werte", ",".join(enden[-6:]),
-          "-> Ursache:", "das Wischen rollt die Liste nicht (keine Zeile der App)" if not enden else "die Liste rollt, die Texterkennung findet Titel/Knopf nicht")
+    gerollt = any(not e.startswith("0 ") for e in enden)
+    beleg("rollen", kennung, "Karte nach", zuege, "Wischzuegen nicht im Bild; bildlauf_enden", len(enden), "werte", ",".join(enden),
+          "-> Ursache:", "das Wischen rollt die Liste nicht (keine Zeile der App)" if not enden else
+          ("die Liste rollt (Werte ueber 0), die Texterkennung findet Titel oder Knopf nicht" if gerollt else "Bildlauf endet immer bei 0"))
     woerter_lage(bild_holen(f"{kennung}_liste_ohne_karte"))
     if not rueckfall:
         return None
-    # Rueckfall mit Godots eigenem Mittel: Neustart, Arkade, die App rollt selbst bis zur Karte (EnsureControlVisible)
+    return karte_per_fokus(kennung)
+
+
+def karte_per_fokus(kennung):
+    # Rueckfall mit Godots eigenem Mittel: Neustart, Arkade, die App rollt selbst bis zur Karte (EnsureControlVisible) und gibt ihrem
+    # Knopf "Spielen" den Fokus; die Probe drueckt ihn mit der Eingabetaste (ui_accept, wie Tastatur oder Controller)
     app_hart_beenden()
     app_start(("--arkade-karte", kennung))
     time.sleep(2)
     zur_arkade()
     z = warte(r"LERNPROBE arkade karte_gezeigt kennung=" + kennung, 20)
     time.sleep(1.5)
-    beleg("rollen", kennung, "rueckfall EnsureControlVisible:", z[z.index("LERNPROBE"):] if z else "FEHLER keine Zeile karte_gezeigt")
-    return karte_suchen(wort, kennung, rueckfall=False)
+    ok = bool(z) and "fokus=ja" in z
+    beleg("rollen", kennung, "rueckfall EnsureControlVisible + Fokus:", z[z.index("LERNPROBE"):].strip() if z else "keine Zeile",
+          "" if ok else "FEHLER Karte nicht gezeigt")
+    return "ENTER" if ok else None
+
+
+def druecken(ziel):
+    if ziel == "ENTER":
+        if ART == "android":
+            adb("input", "keyevent", "66")
+        else:
+            sh("xdotool", "key", "Return")
+    else:
+        tippen(*ziel)
 
 
 def verlassen_geste(kennung):
@@ -420,15 +442,29 @@ def fenster_x(anlass):
     ziel = []
 
     def suche(w):
+        # Lauf 52958347096 (Laternenwacht): fenster=0, weil ein Fehler an EINEM Fenster (BadWindow) die Suche aller weiteren
+        # abbrach; jetzt je Fenster einzeln, dazu die Fenster, die xdotool zum Prozess kennt
         try:
             p = w.get_full_property(pid_atom, X.AnyPropertyType)
             if p and _prozess and int(p.value[0]) == _prozess.pid and wm_del in (w.get_wm_protocols() or ()):
                 ziel.append(w)
-            for k in w.query_tree().children:
-                suche(k)
         except Exception:
             pass
+        try:
+            kinder = w.query_tree().children
+        except Exception:
+            kinder = []
+        for k in kinder:
+            suche(k)
     suche(d.screen().root)
+    if not ziel and _prozess:
+        for wid in sh("xdotool", "search", "--pid", str(_prozess.pid)).split():
+            try:
+                w = d.create_resource_object("window", int(wid))
+                if wm_del in (w.get_wm_protocols() or ()):
+                    ziel.append(w)
+            except Exception:
+                pass
     merken()
     for w in ziel[:1]:
         w.send_event(protocol.event.ClientMessage(window=w, client_type=wm_prot, data=(32, [wm_del, X.CurrentTime, 0, 0, 0])))
@@ -518,10 +554,29 @@ def spiel_probe(kennung, wort):
         v.ende()
         return
     merken()
-    tippen(*ziel)
+    druecken(ziel)
     time.sleep(0.4)
     lade = bild_holen(f"{kennung}_1_ladehinweis")
     start = warte(r"LERNPROBE arkade start=", 20)
+    if start and not start.strip().endswith("start=" + kennung):
+        # Lauf 52958347096 (Tablet): die Texterkennung ordnete den Knopf einer anderen Karte zu (Titel "Schweiss, Stahl und Mechs"
+        # reicht in die Nachbarspalte). Das falsche Spiel per Zurueck-Geste bzw. Fenster-X verlassen, dann der Weg ueber den Fokus.
+        anders = start.split("start=")[-1].strip()
+        beleg("spiel", kennung, "Hinweis: Texterkennung traf die Karte", anders, "-> verlassen, Weg ueber den Fokus")
+        warte(r"lade_hinweis=weg kennung=" + anders, 90)
+        time.sleep(3)
+        if ART == "android":
+            verlassen_geste(anders)
+        ziel = karte_per_fokus(kennung)
+        if not ziel:
+            beleg("spiel", kennung, "FEHLER Karte nicht gefunden")
+            v.ende()
+            return
+        merken()
+        druecken(ziel)
+        time.sleep(0.4)
+        lade = bild_holen(f"{kennung}_1_ladehinweis")
+        start = warte(r"LERNPROBE arkade start=", 20)
     weg = warte(r"lade_hinweis=weg kennung=" + kennung, 90)
     time.sleep(10)
     zehn = bild_holen(f"{kennung}_2_nach_10s")
@@ -599,7 +654,7 @@ def main():
     ziel = karte_suchen("Lichtleiter")
     merken()
     if ziel:
-        tippen(*ziel)
+        druecken(ziel)
     warte(r"lade_hinweis=weg kennung=arkade_lichtleiter", 90)
     time.sleep(5)
     beleg("absturz: Spiel laeuft, Programm wird hart beendet")
@@ -636,7 +691,7 @@ def main():
     ziel = karte_suchen("Neustart")
     merken()
     if ziel:
-        tippen(*ziel)
+        druecken(ziel)
     z = warte(r"LERNPROBE arkade tafel kennung=arkade_neustart", 30)
     time.sleep(2)
     p = bild_holen("fehlerweg_tafel")
@@ -668,7 +723,7 @@ def main():
         ziel = karte_suchen("Laternenwacht", rueckfall=False)
         if ziel:
             merken()
-            tippen(*ziel)
+            druecken(ziel)
             warte(r"lade_hinweis=weg kennung=arkade_laternenwacht", 90)
             time.sleep(10)
             merken()

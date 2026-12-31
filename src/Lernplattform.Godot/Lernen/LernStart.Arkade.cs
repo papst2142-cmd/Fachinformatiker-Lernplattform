@@ -85,21 +85,23 @@ public partial class LernStart
     /// <summary>
     /// Nur Probe (Schalter <c>--arkade-karte &lt;kennung&gt;</c>, Weisung EE-W57 Punkt 3): rollt die Arkade-Liste mit Godots eigenem
     /// Mittel (<see cref="ScrollContainer.EnsureControlVisible"/>) bis zur Karte dieses Spiels; Rueckfall der Belege, wenn das Wischen
-    /// die Karte nicht ins Bild bringt. Kein Bedienelement, die Liste sieht aus wie sonst.
+    /// die Karte nicht ins Bild bringt. Der Knopf "Spielen" dieser Karte bekommt den Fokus (wie nach Tastatur oder Controller), die
+    /// Probe drueckt ihn dann mit der Eingabetaste (ui_accept). Kein Bedienelement, die Liste sieht aus wie sonst.
     /// </summary>
     private async Task ArkadeKarteZeigen(string kennung)
     {
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        var karte = _arkadeKarten.Select(k => k.Karte).FirstOrDefault(k => IsInstanceValid(k) && k.GetMeta(KarteKennung, "").AsString() == kennung);
-        if (karte is null || _arkadeRollen is null)
+        var (karte, knopf) = _arkadeKarten.FirstOrDefault(k => IsInstanceValid(k.Karte) && k.Karte.GetMeta(KarteKennung, "").AsString() == kennung);
+        if (karte is null || knopf is null || _arkadeRollen is null)
         {
             GD.Print("LERNPROBE FEHLER arkade karte_gezeigt kennung=" + kennung + " (keine Karte)");
             return;
         }
         _arkadeRollen.EnsureControlVisible(karte);
+        knopf.GrabFocus();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        GD.Print($"LERNPROBE arkade karte_gezeigt kennung={kennung} wert={_arkadeRollen.ScrollVertical}");
+        GD.Print($"LERNPROBE arkade karte_gezeigt kennung={kennung} wert={_arkadeRollen.ScrollVertical} fokus={(knopf.HasFocus() ? "ja" : "nein")}");
     }
 
     private async Task ArkadeKartenPruefen()
