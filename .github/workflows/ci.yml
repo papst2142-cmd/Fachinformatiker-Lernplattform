@@ -112,6 +112,7 @@ jobs:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
     # Update-Probe A 1.68.4 -> A 1.68.5 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
+    needs: arkade-pakete
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
     # Weisung P12-490: win-x64 und linux-x64 ohne needs (in voll und ohne-mac gleich), die Mac-Pakete im Job pakete-mac
@@ -127,8 +128,14 @@ jobs:
     # (Stufe voll), nie in PR-Laeufen; der Bau maskiert ihn (Lernplattform.Core.csproj), keine Ausgabe nennt ihn.
     env: &pakete_env
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
+      ARKADE_FERTIG: arkade-fertig
     steps: &pakete_schritte
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (Pakete einmal bauen); export.sh prueft sie (ARKADE_FERTIG)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -258,7 +265,7 @@ jobs:
     # Weisung P12-490 (Nico 30.11.2026): die zwei Mac-Pakete mit denselben Schritten wie pakete (Anker), nur in der Stufe voll;
     # erst nach den kurzen Mac-Testjobs (needs, Weisung P12-369 Nico 2a), auch wenn sie rot sind (!cancelled()). Gleiche Jobnamen.
     name: pakete (${{ matrix.rid }})
-    needs: tests-mac-kurz
+    needs: [tests-mac-kurz, arkade-pakete]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
     strategy:
       fail-fast: false
@@ -819,8 +826,71 @@ jobs:
           print("G52 gleich")
           PY
 
+  arkade-pakete:
+    # Weisung EE-W57 F1 a (Meldung EE-37a, Lauf 1828: pakete (osx-x64) lief ueber den 30-min-Wachhund, weil jeder Bau der App die
+    #   6 Arkade-Pakete selbst baute, rund 785 s je Bau und in pakete dreimal): die Pakete werden in diesem Lauf EINMAL gebaut
+    #   (Linux, Preset "Linux" wie bisher auf jedem System) und als Artefakt "arkade-pakete" mit SHA-256 und Kopf an pakete,
+    #   android und godot_spiel gegeben. export.sh nimmt mit ARKADE_FERTIG nur Pakete, die werkzeuge/godot/arkade_fertig.py
+    #   prueft (gleicher Kopf, jede Datei gleiche SHA-256, keine fehlt oder ist zu viel, jedes Spiel der Liste da). Der
+    #   Wachhund der Paket-Schritte bleibt 30 min. Stufen voll und ohne-mac wie der Job android.
+    name: arkade (Pakete einmal bauen)
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Pruefung der fertigen Pakete (arkade_fertig.py selbsttest)
+        run: python -I werkzeuge/godot/arkade_fertig.py selbsttest
+      - name: Arkade-Pakete bauen (einmal), SHA-256 und Kopf
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/godot/arkade_pakete.sh arkade-fertig/pakete
+          python -I werkzeuge/godot/arkade_fertig.py summen arkade-fertig "$(git rev-parse HEAD)"
+          python -I werkzeuge/godot/arkade_fertig.py pruefen arkade-fertig "$(git rev-parse HEAD)" src/Lernplattform.Godot/src/Logik/ArkadeListe.cs
+          cat arkade-fertig/SHA256SUMMEN
+          echo "Arkade-Pakete einmal gebaut in $((SECONDS - s)) s"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arkade-pakete
+          path: arkade-fertig/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
   android:
     name: android (APK, nur arm64-v8a, Testsignatur)
+    needs: arkade-pakete
     # Sammelliste 323 (Weisung P12-219, A 0.70.0): wartet auf keinen anderen Job mehr und startet sofort. Vorher wartete es
     # auf alle Pakete (auch die Mac-Pakete), um am Ende den Release-Entwurf zusammenzustellen; bekam ein Mac-Paket keinen
     # Rechner, wurde android als Folgefehler rot (Lauf 887). Das Zusammenstellen steht jetzt im kleinen Job release-entwurf.
@@ -843,8 +913,14 @@ jobs:
     env:
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
       GODOT_VERSION: "4.8"
+      ARKADE_FERTIG: arkade-fertig
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (Pakete einmal bauen); export.sh prueft sie (ARKADE_FERTIG)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -1367,6 +1443,7 @@ jobs:
     #   paket_release.yml und stadtbau_release.yml (urteil.py selbsttest prueft das gegen godot_spiel.yml). Nur Stufe voll
     #   (Godot-Dateien machen den vollen Lauf noetig: werkzeuge/ci/ohne_mac.py); den Hinweis gibt der Job urteil unten.
     name: godot_spiel
+    needs: arkade-pakete
     if: "(github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
     permissions:
       contents: read

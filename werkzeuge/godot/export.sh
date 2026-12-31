@@ -120,7 +120,17 @@ if [ "$PROJEKT" = Lernplattform.Godot ]; then
     *) ARKADE=$LAGER/arkade_pakete ;;
   esac
   rm -rf "$ARKADE"
-  GODOT=$GODOT bash "$WURZEL/werkzeuge/godot/arkade_pakete.sh" "$ARKADE"
+  if [ -n "${ARKADE_FERTIG:-}" ]; then
+    # Weisung EE-W57 F1 a: im CI-Lauf einmal gebaut (Job "arkade (Pakete einmal bauen)"), hier nur nach Pruefung uebernommen:
+    # gleicher Kopf, jede Datei mit gleicher SHA-256, keine fehlt oder ist zu viel, jedes Spiel der Arkade-Liste da
+    case "$ARKADE_FERTIG" in /*|[A-Za-z]:*) fertig=$ARKADE_FERTIG ;; *) fertig=$WURZEL/$ARKADE_FERTIG ;; esac
+    python3 -I "$WURZEL/werkzeuge/godot/arkade_fertig.py" pruefen "$fertig" "$(git -C "$WURZEL" rev-parse HEAD)" \
+      "$WURZEL/src/Lernplattform.Godot/src/Logik/ArkadeListe.cs" || { echo "FEHLER: Arkade-Pakete aus $fertig nicht geprueft fertig"; exit 1; }
+    mkdir -p "$ARKADE"
+    cp -r "$fertig/pakete/." "$ARKADE/"
+  else
+    GODOT=$GODOT bash "$WURZEL/werkzeuge/godot/arkade_pakete.sh" "$ARKADE"
+  fi
   cd "$WURZEL/src/$PROJEKT"
 fi
 case "$WAS" in

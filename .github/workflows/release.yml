@@ -85,6 +85,7 @@ jobs:
         run: |
           # Weisung GU-04 (Nico GU-02 Frage 1 = a): seit A 1.66.0 dazu die Jobs "godot_spiel / ..." (18, seit A 1.67.1 19) (ci.yml ruft godot_spiel.yml auf)
           soll='android (APK, nur arm64-v8a, Testsignatur)
+          arkade (Pakete einmal bauen)
           pakete (linux-x64)
           pakete (osx-arm64)
           pakete (osx-x64)
@@ -149,9 +150,53 @@ jobs:
       # Entwuerfe sieht nur ein Token mit Schreibrecht: diese Regeln prueft werkzeuge/release/pruefe_entwuerfe.sh
       # in den Jobs entwurf und veroeffentlichen vor jedem Hochladen.
 
+  arkade:
+    # Weisung EE-W57 F1 a: die 6 Arkade-Pakete einmal bauen (Linux, wie ci.yml Job "arkade (Pakete einmal bauen)") und als
+    #   Artefakt mit SHA-256 und Kopf an bauen und android geben; export.sh prueft sie dort (ARKADE_FERTIG, arkade_fertig.py)
+    name: arkade (Pakete einmal bauen)
+    needs: pruefen
+    if: inputs.art == 'entwurf'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Arkade-Pakete bauen (einmal), SHA-256 und Kopf
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          python -I werkzeuge/godot/arkade_fertig.py selbsttest
+          bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/godot/arkade_pakete.sh arkade-fertig/pakete
+          python -I werkzeuge/godot/arkade_fertig.py summen arkade-fertig "$(git rev-parse HEAD)"
+          python -I werkzeuge/godot/arkade_fertig.py pruefen arkade-fertig "$(git rev-parse HEAD)" src/Lernplattform.Godot/src/Logik/ArkadeListe.cs
+          cat arkade-fertig/SHA256SUMMEN
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arkade-pakete
+          path: arkade-fertig/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
   bauen:
     name: bauen (${{ matrix.rid }})
-    needs: pruefen
+    needs: [pruefen, arkade]
     if: inputs.art == 'entwurf'
     permissions:
       contents: read
@@ -166,10 +211,17 @@ jobs:
           - { os: macos-15-intel, rid: osx-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      ARKADE_FERTIG: arkade-fertig
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (einmal gebaut, export.sh prueft sie)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -205,16 +257,23 @@ jobs:
 
   android:
     name: android (Release-Schluessel)
-    needs: pruefen
+    needs: [pruefen, arkade]
     if: inputs.art == 'entwurf'
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      ARKADE_FERTIG: arkade-fertig
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (einmal gebaut, export.sh prueft sie)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
