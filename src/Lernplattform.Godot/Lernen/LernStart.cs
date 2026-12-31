@@ -79,9 +79,11 @@ public partial class LernStart : Control
         GD.Print("LERNPROBE arkade karte=" + (_arkadeKarte ? "ja" : "nein") + " mess_probe=" + (_appOrdner is not null ? "ja" : "nein"));
         // A 1.67.7 (GU-45bh): das Fenster-X beendet nie Godot selbst, sondern ueber GodotEnde (_Notification), auch ohne App
         GetTree().AutoAcceptQuit = false;
+        // A 1.68.4 (Lauf 52891410467): auch im Programm beendet Godot sich nie selbst ueber die Zurueck-Geste (vorher Godot-Vorgabe:
+        // die Geste in einem Arkade-Spiel beendete die ganze App, logcat "Sending signal ... SIG: 9"); _Notification entscheidet
+        GetTree().QuitOnGoBack = false;
         if (_appOrdner is not null)
         {
-            GetTree().QuitOnGoBack = false;
             // Datenordner wie das Spiel (Haupt.Datenordner): der Ordner ueber dem Austausch; LernDaten liest daraus nur eine Kopie
             // des Lernstands und die Pakete (Ablage.Datenordner folgt LERNPLATTFORM_DATEN, nur in diesem Godot-Prozess gesetzt)
             if (Path.GetDirectoryName(Path.GetFullPath(_appOrdner).TrimEnd(Path.DirectorySeparatorChar)) is { } datenordner
@@ -777,6 +779,10 @@ public partial class LernStart : Control
                 // U5 (GU 69): Handy im Hintergrund wie leben.Deactivated der App (der Lern-Start bleibt auch bei offener Stadt im Baum)
                 SpielTeil.Hintergrund();
             }
+            else if (what == (int)NotificationWMGoBackRequest)
+            {
+                ProgrammZurueckGeste();
+            }
             else if (what == (int)NotificationApplicationResumed && OperatingSystem.IsAndroid())
             {
                 // U6 (EE-W34): wie MainActivity.OnResume der App: beim Zurueckholen hoechstens alle 30 Minuten nach Updates suchen
@@ -804,6 +810,26 @@ public partial class LernStart : Control
     private bool LernenSichtbar => _lernSeite is { Visible: true } && _start is not { Visible: true };
 
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
+    /// <summary>
+    /// A 1.68.4: Zurueck-Geste im Programm (ohne App). Laedt oder laeuft ein Arkade-Spiel, gehoert sie dem Spiel (Pause, wo es eine
+    /// hat), die App bleibt offen. Ist der Lern-Start verborgen (Stadt offen), entscheidet die Stadt (Haupt). Sonst wie bisher die
+    /// Godot-Vorgabe: Programmende, jetzt ueber die eine Stelle GodotEnde.
+    /// </summary>
+    private void ProgrammZurueckGeste()
+    {
+        if (_arkadeLaeuft is not null || _ladeHinweis is not null)
+        {
+            GD.Print("LERNPROBE arkade zurueck_taste im_spiel app_bleibt");
+            return;
+        }
+        if (StadtImProzess.Aktiv || !IsVisibleInTree())
+        {
+            return;
+        }
+        GD.Print("LERNPROBE zurueck_taste programm_ende seite=" + (LernenSichtbar ? "lernen" : "start"));
+        GodotEnde.Beenden(GetTree());
+    }
+
     private void EineSeiteZurueck()
     {
         if (ArkadeZurueck() || LernWegZurueck())
