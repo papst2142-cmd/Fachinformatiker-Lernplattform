@@ -397,6 +397,8 @@ public sealed class Handmessung
     /// in der gekruemmten Hand). Rechts Mittel-, Ring- und kleiner Finger (der Zeigefinger liegt am Abzug), links alle vier; der Daumen liegt mit der Kuppe an.
     /// An der Pistole greift die linke Hand um die rechte: dort zaehlt auch die rechte Hand.
     /// </summary>
+    /// <remarks>Die Linie verbindet die Mitten der Glieder (die Achse des Fingers). Ein gestreckter Finger an der Waffe hat seine Achse eine halbe Fingerdicke
+    /// (8 bis 9 mm) vor der Oberflaeche; damit sie in der Waffe laege, muesste er tiefer stecken, als <see cref="Eingedrueckt"/> erlaubt.</remarks>
     public const float DurchMindestens = 3;
 
     private static IEnumerable<int> UmFinger(bool rechts) => rechts ? [2, 3, 4] : [1, 2, 3, 4];
