@@ -71,6 +71,20 @@ public sealed class Handmessung
         return new(0, (unten + oben) / 2, hinten);
     }
 
+    /// <summary>Hoehen an der Waffe im Raum des Griffs: hoechster Punkt (Visier oder Korn), Oberkante des Laufs (vordere 10 cm) und die Oberkante des Kolbens (hintere 6 cm).</summary>
+    public (float Visier, float Lauf, Vector3 Kolben) Hoehen(int waffe, Node3D griff, Node3D modell)
+    {
+        if (!_hoehen.TryGetValue(waffe, out var h))
+        {
+            var d = Dreiecke(waffe, griff, modell);
+            var (hinten, vorn) = (d.Min(p => p.Z), d.Max(p => p.Z));
+            _hoehen[waffe] = h = (d.Max(p => p.Y), d.Where(p => p.Z > vorn - 0.1f).Max(p => p.Y), d.Where(p => p.Z < hinten + 0.06f).MaxBy(p => p.Y));
+        }
+        return h;
+    }
+
+    private readonly Dictionary<int, (float Visier, float Lauf, Vector3 Kolben)> _hoehen = [];
+
     /// <summary>
     /// Weisung ARK-145, Haltung angelegt: Grad ueber der Waagrechten (vom Oberkoerper aus), die ein Oberarm hoechstens hat. Lange Waffen: rechts klar unter der
     /// Schulter, links hoechstens waagerecht. Pistole ebenso, nur ueber <see cref="Hoch"/> Grad gehen beide Arme mit nach oben.
@@ -91,6 +105,53 @@ public sealed class Handmessung
 
     /// <summary>So weit (mm) liegt die Mitte des Kolbens der Schrotflinte hoechstens unter dem Gelenk, solange sie hoechstens 30 Grad nach unten und 60 nach oben zielt.</summary>
     public const float KolbenTiefer = 95, KolbenTieferAb = -31, KolbenTieferBis = 61;
+
+    /// <summary>
+    /// Weisung ARK-150 (Nicos Vorlagen: Waffe in Schulter- und Augenhoehe, Kopf an der Waffe), alles in mm. Das Auge (mit Helm die Unterkante des Visiers) liegt
+    /// hoechstens so weit ueber oder unter der Visierlinie: geradeaus (bis 20 Grad) und beim Zielen von -45 bis 60 Grad.
+    /// </summary>
+    public const float AugeGerade = 30, AugeSchraeg = 60, Gerade = 20, SchraegVon = -45, SchraegBis = 60;
+
+    /// <summary>Oberkante des Kolbens geradeaus: hoechstens so weit unter und ueber der Oberkante der Schulter.</summary>
+    public const float KolbenUnterSchulter = 30, KolbenUeberSchulter = 60;
+
+    /// <summary>So weit liegt die lange Waffe hoechstens neben der Mitte der Augen: die Wange ist am Schaft (ein halber Kopf und ein halber Schaft), der Helm ist breiter.</summary>
+    public const float WangeAmSchaft = 125, HelmAmSchaft = 215;
+
+    /// <summary>Die Pistole halten beide Arme gerade nach vorn (Ellenbogen, Grad; 180 ist ganz gestreckt), und sie liegt vor dem Gesicht: so weit rechts oder links neben der Mitte der Augen.</summary>
+    public const float ArmGerade = 150, PistoleRechts = 60, PistoleLinks = 30;
+
+    /// <summary>Hoehe der Waffe gegen Auge und Schulter, ein Bild (Grad der Zielrichtung, sonst mm).</summary>
+    public sealed record Hoehe(float Grad, float UeberVisier, float UeberLauf, float Neben, float KolbenUeberSchulter, float ArmLinks, float ArmRechts);
+
+    public static string BerichtHoehe(bool lang, bool anzug, IReadOnlyCollection<Hoehe> alle)
+    {
+        var schraeg = alle.Where(h => h.Grad is >= SchraegVon and <= SchraegBis).ToList();
+        var gerade = alle.Where(h => Math.Abs(h.Grad) <= Gerade).ToList();
+        if (gerade.Count == 0 || schraeg.Count == 0)
+        {
+            return "WAFFENHOEHE FEHLER: geradeaus nie gemessen";
+        }
+        var wange = anzug ? HelmAmSchaft : WangeAmSchaft;
+        bool Schlecht(Hoehe h)
+        {
+            var g = Math.Abs(h.Grad) <= Gerade;
+            var pistole = h.Grad >= -Gerade && (h.ArmLinks < ArmGerade || h.ArmRechts < ArmGerade || h.Neben > PistoleRechts || h.Neben < -PistoleLinks);
+            return Math.Abs(h.UeberVisier) > (g ? AugeGerade : AugeSchraeg) || (lang ? h.Neben > wange || (g && (h.KolbenUeberSchulter > KolbenUeberSchulter || h.KolbenUeberSchulter < -KolbenUnterSchulter)) : pistole);
+        }
+        var schlecht = schraeg.Where(Schlecht).ToList();
+        string Von(IEnumerable<Hoehe> z, Func<Hoehe, float> w) => string.Create(CultureInfo.InvariantCulture, $"{z.Min(w):0} bis {z.Max(w):0}");
+        var auge = anzug ? "Unterkante Visier am Helm" : "Auge";
+        var vorn = schraeg.Where(h => h.Grad >= -Gerade).ToList();
+        return $"WAFFENHOEHE {(schlecht.Count == 0 ? "gut" : "FEHLER")}: in {schlecht.Count} von {schraeg.Count} Bildern{(schlecht.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $" (zuerst bei {schlecht[0].Grad:0} Grad)"))}; {auge} ueber der Visierlinie geradeaus {Von(gerade, h => h.UeberVisier)} mm (Grenze {AugeGerade}), schraeg {Von(schraeg, h => h.UeberVisier)} (Grenze {AugeSchraeg}), ueber der Oberkante des Laufs geradeaus {Von(gerade, h => h.UeberLauf)}; Waffe rechts neben der Mitte der Augen {Von(schraeg, h => h.Neben)}{(lang ? $" (Grenze {wange}); Kolben-Oberkante ueber der Schulter geradeaus {Von(gerade, h => h.KolbenUeberSchulter)} (Grenze {-KolbenUnterSchulter} bis {KolbenUeberSchulter})" : $" (Grenze {-PistoleLinks} bis {PistoleRechts}); Ellenbogen links {Von(vorn, h => h.ArmLinks)}, rechts {Von(vorn, h => h.ArmRechts)} Grad (mindestens {ArmGerade})")}";
+    }
+
+    /// <summary>ARK-150: die Waffe steckt nie im Kopf, Helm oder Haar, auch nicht beim Heben, Rutschen, Stampfen und Haften (Grenze 0 wie im Anschlag).</summary>
+    public static string BerichtKopf(IReadOnlyList<float> tief, IReadOnlyList<float> anlegen)
+    {
+        var (drin, wo) = (tief.Count(t => t > 0), tief.Count == 0 ? 0 : Enumerable.Range(0, tief.Count).MaxBy(i => tief[i]));
+        return string.Create(CultureInfo.InvariantCulture, $"WAFFE AM KOPF {(drin == 0 && tief.Count > 0 ? "gut" : "FEHLER")}: in {drin} von {tief.Count} Bildern im Kopf, Helm oder Haar (Grenze 0){(drin == 0 ? "" : $", bis {tief[wo] * 1000:0.0} mm, dort zu {anlegen[wo] * 100:0} Prozent angelegt; {Enumerable.Range(0, tief.Count).Count(i => tief[i] > 0 && anlegen[i] < 0.99f)} davon auf dem Weg an die Schulter oder beim Tragen")}");
+    }
 
     private readonly Dictionary<int, Vector3[]> _flaeche = [];
 

@@ -53,7 +53,7 @@ public sealed class Zielhaltung
     public float Lehnen(float hoehe)
     {
         var grad = _starr ? 0 : hoehe * 180 / MathF.PI;
-        return MathF.PI / 180 * (Gerade + ((Hoch - Gerade) * Sanft((grad - 5) / 80)));
+        return MathF.PI / 180 * (Gerade + ((Hoch - Gerade) * Sanft(grad / 70)));
     }
 
     /// <summary>Drehpunkt der Waffe (Platz des Kolbens an der Schulter): x nach vorn, y ueber den Fuessen.</summary>

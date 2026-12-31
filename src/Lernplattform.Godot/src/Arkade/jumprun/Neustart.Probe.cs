@@ -641,6 +641,9 @@ public sealed partial class Neustart
     private int _gehoben;
     private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _linksInWaffe = [], _knickRechts = [], _rechtsInWaffe = [], _linksOberarm = [], _rechtsOberarm = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _linksKnick = [], _linksDreh = [], _rechtsDreh = [], _handFehler = [], _schulterFehler = [];
     private readonly List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster, float Innen, float Tiefer)> _angelegt = [];
+    private readonly List<Handmessung.Hoehe> _hoehen = [];
+    private readonly List<float> _anlegen = [];
+    private readonly List<(Handform.Hand Links, Handform.Hand Rechts)> _handformen = [];
     private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
 
     private void ArmMessen(Lauf l)
@@ -684,8 +687,13 @@ public sealed partial class Neustart
         _rumpfGrade.Add(_figur.Gemessen.Hoehe * 180 / MathF.PI);
         _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
         _schulterFehler.Add(_figur.SchulterNebenRegel);
+        _anlegen.Add(_figur.Gemessen.Anlegen);
+        // die rechte Hand haelt die Waffe immer; solange die linke noch unterwegs ist, zaehlt nur die rechte
+        _handformen.Add(_figur.LetzterGriffFrei ? (_figur.Haendeform.Rechts, _figur.Haendeform.Rechts) : _figur.Haendeform);
         if (_figur.Gemessen.Anlegen >= 0.99f)
         {
+            var hoch = _figur.Augenlage;
+            _hoehen.Add(new(_figur.Gemessen.Hoehe * 180 / MathF.PI, hoch.UeberVisier * 1000, hoch.UeberLauf * 1000, hoch.Neben * 1000, hoch.KolbenUeberSchulter * 1000, hoch.EllenbogenLinks, hoch.EllenbogenRechts));
             _angelegt.Add((_figur.Gemessen.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
         }
         var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
@@ -710,6 +718,10 @@ public sealed partial class Neustart
             GD.Print($"UNTERARM {(_linksInWaffe.Concat(_rechtsInWaffe).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Unterarm und Waffe stecken ineinander (ueber 0,5 mm), links {Arm(_linksInWaffe)}; rechts {Arm(_rechtsInWaffe)}");
             GD.Print($"OBERARM {(_linksOberarm.Concat(_rechtsOberarm).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Waffe steckt im Oberarm (ueber 0,5 mm), links {Arm(_linksOberarm)}; rechts {Arm(_rechtsOberarm)}");
             Haltungsbericht(_werte.Waffen[l.WaffeNr].Stuetze is not null, l.WaffeNr == 1);
+            GD.Print(Handmessung.BerichtHoehe(_werte.Waffen[l.WaffeNr].Stuetze is not null, _figur.Anzug, _hoehen));
+            GD.Print(Handmessung.BerichtKopf(_waffeImKopf, _anlegen));
+            GD.Print(Handform.Bericht(_handformen));
+            GD.Print(Handform.BerichtGroesse(_werte.Waffen[l.WaffeNr].Stuetze is not null, _figur.Groessen.Hand, _figur.Groessen.Lang, _figur.Groessen.Hoch));
             GD.Print(Handmessung.BerichtGelenk(_linksDreh, _linksKnick, _rechtsDreh, _knickRechts, _rumpfGrade));
             _armprobe = false;
             ArkadeEnde.Beenden(GetTree());
