@@ -234,14 +234,16 @@ def main(argv):
                   f" Bilder, davon ohne volles Startbild {len(ohne)}")
             for w in ohne[:3]:
                 print(f"      ohne Startbild: {zeichnung_text(w)}")
+            gedeckt = any(t >= e for t, _ in zeichnungen)   # die Zeilen reichen ueber das Ende der Aufnahme hinaus
             if lage == "vor dem Menue" and art == "Spiel/Menue":
-                ursache.append((datei, "App" if ohne else "Aufnahme"))
+                ursache.append((datei, "App" if ohne else "Aufnahme" if gedeckt else "unbekannt"))
     ok = vor >= 2 and falsch == 0 and not vor_grenze_eingabe
     if zeichnungen:
         print(f"Zeilen LADEZEICHNUNG: {len(zeichnungen)}")
         for datei, wer in ursache:
             print(f"URSACHE {datei}: " + ("die App hat im Aufnahmefenster selbst ein Bild ohne volles Startbild gezeichnet" if wer == "App"
-                                         else "jedes Bild der App im Aufnahmefenster zeigte das volle Startbild (Aufnahme mitten im Bildwechsel)"))
+                                         else "jedes Bild der App im Aufnahmefenster zeigte das volle Startbild (Aufnahme mitten im Bildwechsel)"
+                                         if wer == "Aufnahme" else "unbekannt (keine Zeile LADEZEICHNUNG nach dem Ende der Aufnahme)"))
     elif any(w for w in ereignisse):
         print("Zeilen LADEZEICHNUNG: keine (Programm ohne Zeichnungs-Zeilen)")
     print(f"Bilder vor oder am Spielstart (nicht gezaehlt): {app}")
@@ -251,6 +253,13 @@ def main(argv):
         # Menue im Bild war; rot nur aus Mangel an Bildern (vor < 2) waere ein falsches Gruen der Gegenprobe
         alt_weg = any(w.get("gegenprobe") == "ja" for _, w in ereignisse)
         gegen_ok = alt_weg and falsch > 0
+        # A 1.69.0 (EE-W60 B): im alten Weg zeichnet die App die Stadt selbst vor dem Menue; mit Zeilen LADEZEICHNUNG muss die
+        # Ursache darum "App" heissen, sonst saehe die Auswertung den Unterschied App/Aufnahme nicht
+        if zeichnungen:
+            app_erkannt = any(wer == "App" for _, wer in ursache)
+            print("GEGENPROBE URSACHE: " + ("App erkannt (die Auswertung unterscheidet App und Aufnahme)" if app_erkannt
+                                            else "FEHLER, Ursache App nicht erkannt"))
+            gegen_ok = gegen_ok and app_erkannt
         print("GEGENPROBE: " + ("rot wie erwartet (Stadt vor dem Menue im Bild)" if gegen_ok
                                 else f"FEHLER, Gegenprobe zeigt nichts (alter Weg {'ja' if alt_weg else 'nein'}, Bilder mit Stadt vor dem Menue {falsch})"))
         return 0 if gegen_ok else 1

@@ -113,7 +113,7 @@ public partial class Haupt
     /// vorn=..</c>. Godot meldet das fertige Bild mit dem Signal <see cref="RenderingServer.FramePostDraw"/> (kein eigener Zeitgeber);
     /// <c>werkzeuge/godot/ladefolge.py</c> legt jede Aufnahme neben diese Zeilen und sagt, ob die App im Aufnahmefenster selbst etwas
     /// anderes als das Startbild gezeichnet hat oder die Aufnahme mitten im Wechsel liegt. Nur Protokoll, nur aus der App, endet 30
-    /// Bilder nach "fertig".
+    /// Bilder nach "fertig" und dem ersten Menuebild.
     /// </summary>
     private void LadeZeichnungAn()
     {
@@ -135,7 +135,9 @@ public partial class Haupt
             _zeichnungAn = false;
             return;
         }
-        if (_ladeFertig && ++_zeichnungNachFertig > 30)
+        // bis 30 Bilder nach "fertig" UND nach dem ersten Menuebild (Grenze der Bildfolge); im alten Weg der Gegenprobe kommt
+        // "fertig" vor dem Menue, die Zeilen muessen die Bilder bis zur Grenze decken
+        if (_ladeFertig && _menueGemeldet && ++_zeichnungNachFertig > 30)
         {
             RenderingServer.FramePostDraw -= LadeZeichnungMelden;
             _zeichnungAn = false;

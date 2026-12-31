@@ -689,6 +689,13 @@ jobs:
       # A 1.68.2 (Weisungen EE-W49/EE-W49a, Zusage Meldung EE-34a Abschnitt 4): Handy wie die alte App am echten Android-Bild:
       # Galaxy S24 Ultra hoch (und gedreht) und Lenovo-Tablet quer, Stadt quer, Rueckweg ohne Neustart, jede Lernseite frei von
       # Kamera-Aussparung und Systemleisten; Gegenproben (fest quer, Vollbild ohne Rand wie bis A 1.68.1) muessen rot sein
+      # A 1.69.0 (EE-W60 H, Lauf godot_spiel 123: "No module named 'PIL'"): die Probe zeichnet Kamera-Aussparung und Bildflaeche ins
+      # Bild der Arkade-Liste (markieren in handy_emulator.sh); Pillow fehlt auf dem Runner
+      - name: Pillow fuer die markierten Bilder
+        if: "!cancelled()"
+        run: |
+          python3 -I -c "import PIL" 2>/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil > /dev/null; }
+          python3 -I -c "import PIL; print('Pillow', PIL.__version__)"
       - name: Handy-Probe (S24 hoch, Lenovo quer, Kamera-Aussparung, mit Gegenproben)
         if: "!cancelled()"
         timeout-minutes: 60

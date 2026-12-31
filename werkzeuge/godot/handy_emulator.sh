@@ -324,7 +324,7 @@ for g in s24 lenovo; do
     [ "$1" = "$soll_bild" ] || fehler "$g Arkade: Bild $1, soll $soll_bild"
     z=$(letzte "AUSSPARUNG anlass=arkade ")
     pruef_zeile "$g arkade" "$z" "$soll_hoch"
-    markieren "$aus/${g}_neu_arkade.png" "$aus/${g}_neu_arkade_markiert.png" "$z"
+    markieren "$aus/${g}_neu_arkade.png" "$aus/${g}_neu_arkade_markiert.png" "$z" || fehler "$g: Bild der Arkade-Liste nicht markiert (Beleg fehlt)"
   else
     fehler "$g: Arkade-Liste nicht bereit (keine Zeile AUSSPARUNG anlass=arkade)"; log | grep -E "LERNPROBE arkade|FEHLER|Exception" | tail -n 5
   fi
@@ -339,7 +339,7 @@ for g in s24 lenovo; do
       echo "Gegenprobe arkade: ${z:0:400}"
       if echo "$z" | grep -qE " schnitt=[1-9]"; then echo "GEGENPROBE arkade: Teile unter der Aussparung erkannt (rot wie verlangt)"
       else fehler "Gegenprobe arkade nicht erkannt (schnitt=0 ohne sicheren Rand)"; fi
-      markieren "$aus/${g}_gegenprobe_arkade.png" "$aus/${g}_gegenprobe_arkade_markiert.png" "$z"
+      markieren "$aus/${g}_gegenprobe_arkade.png" "$aus/${g}_gegenprobe_arkade_markiert.png" "$z" || fehler "$g: Bild der Arkade-Liste nicht markiert (Beleg fehlt)"
     else
       fehler "$g: Gegenprobe Arkade-Liste nicht bereit"
     fi
