@@ -38,6 +38,9 @@ concurrency:
 
 env:
   GODOT_VERSION: "4.8"
+  # Weisung EE-W57 F1 a: aus ci.yml (voller Lauf) kommen die Arkade-Pakete einmal gebaut aus dem Job "arkade (Pakete einmal
+  #   bauen)"; export.sh prueft sie (werkzeuge/godot/arkade_fertig.py) statt sie selbst zu bauen. Allein (push) wie bisher.
+  ARKADE_FERTIG: ${{ inputs.aus_ci && 'arkade-fertig' || '' }}
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   AVALONIA_TELEMETRY_OPTOUT: "1"
@@ -49,6 +52,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -115,7 +124,12 @@ jobs:
         run: |
           set -euo pipefail
           s=$(date +%s)
-          GODOT="$GODOT" bash werkzeuge/godot/arkade_pakete.sh "$RUNNER_TEMP/arkade_pakete"
+          if [ -n "$ARKADE_FERTIG" ]; then
+            python3 -I werkzeuge/godot/arkade_fertig.py pruefen "$ARKADE_FERTIG" "$(git rev-parse HEAD)" src/Lernplattform.Godot/src/Logik/ArkadeListe.cs
+            mkdir -p "$RUNNER_TEMP/arkade_pakete" && cp -r "$ARKADE_FERTIG/pakete/." "$RUNNER_TEMP/arkade_pakete/"
+          else
+            GODOT="$GODOT" bash werkzeuge/godot/arkade_pakete.sh "$RUNNER_TEMP/arkade_pakete"
+          fi
           echo "Arkade-Pakete: $(( $(date +%s) - s )) s"
           for k in $(grep -oE 'new\("arkade_[a-z0-9_]+"' src/Lernplattform.Godot/src/Logik/ArkadeListe.cs | cut -d'"' -f2); do
             echo "::group::Lernstand-Probe $k"
@@ -541,6 +555,12 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -700,6 +720,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -730,6 +756,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -772,6 +804,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -809,6 +847,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -859,6 +903,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: Arkade-Pakete aus dem Job arkade (Pakete einmal bauen) von ci.yml
+      - uses: actions/download-artifact@v8
+        if: inputs.aus_ci
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

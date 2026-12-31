@@ -19,6 +19,15 @@ public static class Umriss
     /// <summary>Plattformen (Formen.Platte) reichen mit Duesen 0,75 m unter ihre Oberkante, Container 2,2 m.</summary>
     public const float PlatteUnten = 0.75f, ContainerUnten = 2.2f;
 
+    /// <summary>Rohr der Bewaesserung (Formen.Rohr): Flansche reichen 0,97 m unter die Oberkante.</summary>
+    public const float RohrUnten = 0.97f;
+
+    /// <summary>Datenpakete (Formen.Paket) sind so hoch.</summary>
+    public const float PaketUnten = 1.3f;
+
+    /// <summary>So dick sind die Bloecke aus Nullen und Einsen.</summary>
+    public const float BitDick = 1.1f;
+
     /// <summary>
     /// Worauf das Hologramm steht: auf dem obersten festen Boden (Boden oder Kiste) an seinem Ort. Frueher suchte das Spiel nur unter 1,5 m und stellte es
     /// so in 1-1 und 3-3 in einen hoeheren Boden hinein; Plattformen und Fahrbahnen tragen es nie.
@@ -54,9 +63,13 @@ public static class Umriss
         {
             yield return ("Plattform", p.X - (p.Breite / 2), p.X + (p.Breite / 2), p.Y - PlatteUnten, p.Y);
         }
+        foreach (var b in l.Bits)
+        {
+            yield return ("Block", b.X - (b.Breite / 2), b.X + (b.Breite / 2), b.Y - BitDick, b.Y);
+        }
         foreach (var b in l.Bahnen)
         {
-            var unten = b.Art == "container" ? ContainerUnten : PlatteUnten;
+            var unten = b.Art == "container" ? ContainerUnten : b.Art == "rohr" ? RohrUnten : b.Art == "paket" ? PaketUnten : PlatteUnten;
             yield return ("Fahrbahn", Math.Min(b.X, b.X + b.Dx) - (b.Breite / 2), Math.Max(b.X, b.X + b.Dx) + (b.Breite / 2), Math.Min(b.Y, b.Y + b.Dy) - unten, Math.Max(b.Y, b.Y + b.Dy));
         }
         foreach (var p in l.Pressen)

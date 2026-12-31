@@ -186,15 +186,17 @@ public sealed class ArkadeNeustartTests
         }
     }
 
-    /// <summary>Maus am PC (Nico 24.12.2026): frei zielen, die Figur dreht sich zum Ziel, laeuft aber weiter, wohin die Tasten zeigen.</summary>
+    /// <summary>Maus am PC (Nico 24.12.2026) und rechter Stick (ARK-86, Nico 27.12.2026: auch gerade nach oben): frei zielen, die Figur dreht sich zum Ziel, laeuft aber weiter, wohin die Tasten zeigen.</summary>
     [Theory]
     [InlineData(1, 30, 30, 1)]
     [InlineData(1, -40, -40, 1)]
     [InlineData(1, 150, 150, -1)]
     [InlineData(-1, -20, -20, 1)]
-    [InlineData(0, 90, 75, 1)]
-    [InlineData(0, 95, 75, 1)]
-    [InlineData(0, -100, -105, -1)]
+    [InlineData(0, 90, 90, 1)]
+    [InlineData(0, 95, 95, 1)]
+    [InlineData(0, -90, -90, 1)]
+    [InlineData(0, -100, -100, -1)]
+    [InlineData(-1, 85, 85, -1)]
     public void Maus_ZieltFrei_UndDieFigurSchautHin(float laufen, float maus, float schuss, int blick)
     {
         var l = new Lauf(Leer, W, alleWaffen: true);
@@ -563,7 +565,8 @@ public sealed class ArkadeNeustartTests
 
     /// <summary>Tasten und Knoepfe ab Werk, mit den Aenderungen dieses Spiels.</summary>
     private static IEnumerable<string> AbWerk(string aufgabe) => ArkadeBelegung.Aufgaben.Where(a => a.Id == aufgabe)
-        .SelectMany(a => a.Tasten.Select(t => "Taste " + t).Append(Steuerung.Knoepfe.TryGetValue(aufgabe, out var k) || (k = a.Knopf).Length > 0 ? "Knopf " + k : ""));
+        .SelectMany(a => a.Tasten.Select(t => "Taste " + t).Append(Steuerung.Knoepfe.TryGetValue(aufgabe, out var k) || (k = a.Knopf).Length > 0 ? "Knopf " + k : "")
+        .Append(Steuerung.Zusatz.TryGetValue(aufgabe, out var z) ? "Knopf " + z : ""));
 
     /// <summary>Weisung ARK-4: in jeder Lage hat jede Taste nur eine Aufgabe.</summary>
     [Fact]

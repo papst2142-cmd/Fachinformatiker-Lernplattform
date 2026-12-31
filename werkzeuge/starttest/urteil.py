@@ -271,6 +271,8 @@ def tests_name(e):
 
 
 MAC_KURZ = "tests-mac-kurz"
+# Weisung EE-W57 F1 a: Job, der die Arkade-Pakete einmal baut (pakete, pakete-mac, android und godot_spiel warten auf ihn)
+ARKADE_JOB = "arkade-pakete"
 PAKETE_MAC = "pakete-mac"
 # Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): Jobs des Stadtbau-Werkzeugs; zaehlen nicht fuer das Release der
 # Lernplattform (release.yml, paket_release.yml), voll fuer stadtbau_release.yml
@@ -464,7 +466,8 @@ def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
     # voll und mit denselben Schritten (Anker); pakete (win-x64, linux-x64) wartet auf nichts und hat keinen Mac-Eintrag
     pakete = job_block(text, "pakete") or ""
     pakete_mac = job_block(text, PAKETE_MAC) or ""
-    if "    needs: " + MAC_KURZ + "\n" not in pakete_mac or not re.search(r'^    if: "!cancelled\(\) && ', pakete_mac, re.M):
+    # Weisung EE-W57 F1 a: dazu warten alle Paket-Jobs auf den Job arkade-pakete (Arkade-Pakete einmal gebaut), sonst auf nichts
+    if "    needs: [" + MAC_KURZ + ", " + ARKADE_JOB + "]\n" not in pakete_mac or not re.search(r'^    if: "!cancelled\(\) && ', pakete_mac, re.M):
         funde.append("pakete-mac wartet nicht (auch bei Rot) auf tests-mac-kurz")
     bedingung_mac = re.search(r"^    if: (.+)$", pakete_mac, re.M)
     if not bedingung_mac or "inputs.stufe == 'voll'" not in bedingung_mac.group(1) or "'ohne-mac'" in bedingung_mac.group(1) \
@@ -473,8 +476,9 @@ def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
     if "    env: *pakete_env\n" not in pakete_mac or "    steps: *pakete_schritte\n" not in pakete_mac \
             or "    env: &pakete_env\n" not in pakete or "    steps: &pakete_schritte\n" not in pakete:
         funde.append("pakete-mac nutzt nicht die Schritte und die Umgebung des Jobs pakete")
-    if re.search(r"^    needs:", pakete, re.M):
-        funde.append("pakete (win-x64, linux-x64) wartet auf einen anderen Job")
+    if [z for z in re.findall(r"^    needs: (.+)$", pakete, re.M) if z.strip() != ARKADE_JOB] \
+            or "    needs: " + ARKADE_JOB + "\n" not in pakete:
+        funde.append("pakete (win-x64, linux-x64) wartet auf einen anderen Job als " + ARKADE_JOB)
     win_linux = sorted(e["rid"] for e in paket_liste(text, "pakete"))
     mac = sorted(e["rid"] for e in paket_liste(text, PAKETE_MAC))
     if win_linux != ["linux-x64", "win-x64"] or mac != ["osx-arm64", "osx-x64"] \
@@ -547,7 +551,9 @@ def mac_ordnung_gegenprobe(ci=".github/workflows/ci.yml"):
     gegen = [
         ("ubuntu in tests-mac-kurz", text.replace("vor_release && '[{\"os\":\"macos-15\",\"teil\":\"Metal\"",
                                                  "vor_release && '[{\"os\":\"ubuntu-latest\",\"teil\":\"X\",\"kurz\":\"x\"},{\"os\":\"macos-15\",\"teil\":\"Metal\"", 1)),
-        ("pakete-mac ohne needs", text.replace("    needs: " + MAC_KURZ + "\n", "", 1)),
+        ("pakete-mac ohne needs", text.replace("    needs: [" + MAC_KURZ + ", " + ARKADE_JOB + "]\n", "    needs: " + ARKADE_JOB + "\n", 1)),
+        ("pakete-mac ohne arkade-pakete", text.replace("    needs: [" + MAC_KURZ + ", " + ARKADE_JOB + "]\n", "    needs: " + MAC_KURZ + "\n", 1)),
+        ("pakete ohne arkade-pakete", text.replace("    name: pakete (${{ matrix.rid }})\n    needs: " + ARKADE_JOB + "\n", "    name: pakete (${{ matrix.rid }})\n", 1)),
         ("pakete-mac ohne !cancelled()", text.replace('    if: "!cancelled() && (github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name',
                                                        '    if: "(github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name', 1)),
         ("pakete wartet auf Mac-Tests", text.replace("    env: &pakete_env\n", "    needs: " + MAC_KURZ + "\n    env: &pakete_env\n", 1)),
@@ -686,8 +692,9 @@ def werkzeug_listen_getrennt(texte=None, still=False):
     ohne_godot = [j for j in lp if not j.startswith(urteil_github.GODOT_PRAEFIX)]
     # Weisung GU-45g (A 1.67.0, altes Spiel geloescht): Job tests (windows-latest, Spiel) gestrichen, darum 18
     # Weisung EE-W35 Punkt 2 (A 1.67.10, ein Schritt): dazu godot (Layoutpruefung und Messpunkte Lernseiten), darum 19
-    if len(ohne_godot) != 19:
-        funde.append("release.yml verlangt %d statt 19 Jobs (ohne godot_spiel)" % len(ohne_godot))
+    # Weisung EE-W57 F1 a (A 1.68.4): dazu arkade (Pakete einmal bauen), darum 20
+    if len(ohne_godot) != 20:
+        funde.append("release.yml verlangt %d statt 20 Jobs (ohne godot_spiel)" % len(ohne_godot))
     w = liste(pfade["werkzeug"]) or []
     if voll_w is not None and w != sorted(lp + voll_w):
         funde.append("stadtbau_release.yml soll ist nicht Lernplattform + Werkzeug-Jobs (fehlen %s, zu viel %s)"
@@ -792,8 +799,8 @@ def godot_im_tor_gegenprobe():
         ("release.yml ohne Godot-Emulator", mit(lp, "          godot_spiel / android (Emulator, Runden der Godot-Programm-APK)\n", "")),
         ("neuer Job in godot_spiel.yml", mit(godot, "\n  urteil:\n", "\n  neu:\n    name: neu (Probe)\n    runs-on: ubuntu-latest\n\n  urteil:\n")),
         ("ci.yml ohne Aufruf", mit(ci, "    uses: ./.github/workflows/godot_spiel.yml\n", "")),
-        ("Aufruf auch ohne-mac", mit(ci, "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll')",
-                                     "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac')")),
+        ("Aufruf auch ohne-mac", mit(ci, "    name: godot_spiel\n    needs: arkade-pakete\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll')",
+                                     "    name: godot_spiel\n    needs: arkade-pakete\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac')")),
         ("Hinweis-Job ohne godot-spiel", mit(ci, ", release-werkzeug, godot-spiel]", ", release-werkzeug]")),
         ("Hinweis-Job godot_spiel ohne Start-Test Spiel", mit(godot, "    needs: [godot, startmessung, ", "    needs: [godot, ")),
         ("Hinweis-Job godot_spiel auch aus ci.yml", mit(godot, '"!cancelled() && !inputs.aus_ci"', '"!cancelled()"')),
@@ -1007,8 +1014,9 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
     # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 12 + 5 = 17
     # Weisung GU-45g: Job tests (windows-latest, Spiel) gestrichen, 11 + 5 = 16
     # Weisung EE-W35 Punkt 2 (A 1.67.10): dazu die Godot-Layoutprobe der Lernseiten, 12 + 5 = 17
-    if len(erwartet) != 17:
-        funde.append("Stufe ohne-mac hat %d statt 17 Jobs: %s" % (len(erwartet), erwartet))
+    # Weisung EE-W57 F1 a (A 1.68.4): dazu der Job arkade (Pakete einmal bauen), 13 + 5 = 18
+    if len(erwartet) != 18:
+        funde.append("Stufe ohne-mac hat %d statt 18 Jobs: %s" % (len(erwartet), erwartet))
     for name, block in job_bloecke(text):
         # Weisung GU-04: der Aufruf von godot_spiel.yml hat keine eigenen Schritte und laeuft nur in voll (prueft godot_im_tor)
         if name not in (urteil_github.HILFSJOB, GODOT_AUFRUF) and "ohne_mac.py pruefen" not in block:

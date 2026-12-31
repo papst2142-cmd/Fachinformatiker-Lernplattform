@@ -13,9 +13,18 @@ public sealed class ArkadeListeTests
     [Fact]
     public void Liste_NurFreigegebeneSpiele()
     {
-        // Ein neues Spiel kommt nur nach Chats Freigabe dazu: dann hier und in ArkadeListe.Spiele je eine Zeile
-        Assert.Equal(["arkade_neustart", "arkade_lichtleiter"], ArkadeListe.Spiele.Select(s => s.Kennung));
-        Assert.DoesNotContain(ArkadeListe.Spiele, s => s.Kennung.Contains("laternen", StringComparison.Ordinal) || s.Kennung.Contains("aeterna", StringComparison.Ordinal));
+        // A 1.68.4 (EE-W54a, Nico 30.12. 17:08): alle sechs Arkade-Spiele in ihrer neuesten Fassung, jede Karte nur Name + "Testfassung"
+        Assert.Equal(["arkade_neustart", "arkade_lichtleiter", "arkade_laternenwacht", "arkade_mechs", "arkade_aeterna_a", "arkade_aeterna_b"],
+            ArkadeListe.Spiele.Select(s => s.Kennung));
+        Assert.All(ArkadeListe.Spiele, s => Assert.Equal((ArkadeListe.Testfassung, ""), (s.Art, s.Zeile)));
+    }
+
+    /// <summary>Jeder Eintrag hat ein Paket im Repo mit derselben Kennung und demselben Titel (sonst zeigte die Karte "nicht installiert").</summary>
+    [Fact]
+    public void Liste_JedesSpielHatSeinPaket()
+    {
+        var wurzel = Path.Combine(Pfade.Wurzel, "arkade");
+        Assert.All(ArkadeListe.Spiele, s => Assert.True(ArkadeListe.PaketDa(wurzel, s), s.Kennung));
     }
 
     [Fact]
@@ -23,7 +32,7 @@ public sealed class ArkadeListeTests
     {
         Assert.All(ArkadeListe.Spiele, s => Assert.True(ArkadeListe.KennungGueltig(s.Kennung), s.Kennung));
         Assert.Equal(ArkadeListe.Spiele.Count, ArkadeListe.Spiele.Select(s => s.Kennung).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(ArkadeListe.Spiele, s => Assert.False(string.IsNullOrWhiteSpace(s.Titel) || string.IsNullOrWhiteSpace(s.Art) || string.IsNullOrWhiteSpace(s.Zeile), s.Kennung));
+        Assert.All(ArkadeListe.Spiele, s => Assert.False(string.IsNullOrWhiteSpace(s.Titel) || string.IsNullOrWhiteSpace(s.Art), s.Kennung));
         Assert.False(ArkadeListe.KennungGueltig("Arkade_X"));
         Assert.False(ArkadeListe.KennungGueltig("arkade_"));
         Assert.False(ArkadeListe.KennungGueltig("neustart"));

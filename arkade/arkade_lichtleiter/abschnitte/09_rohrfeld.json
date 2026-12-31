@@ -2,6 +2,7 @@
   "nummer": 8, "name": "Rohrfeld", "licht": "tag", "wissen": "wissen_rohrfeld", "erfolg": "arkade_lichtleiter_rohrfeld", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true, "wellen": [0.34, 27, 0.14, 9],
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_dampf" },
+    { "meter": 18.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 27, "art": "bruch" },
     { "meter": 36, "art": "ventil", "hoehe": 9, "takt": 0 },
     { "meter": 44, "art": "bruch" },
@@ -62,7 +63,8 @@
     { "meter": 301, "art": "bruch" }
   ],
   "kulisse": {
-    "zufall": 88, "wasser": "#1a5866", "sand": "#a9b096", "dichte": {"fels": 40, "saeule": 24, "tang": 34, "gras": 22, "fass": 9},
+    "ferne": "technik",
+    "zufall": 88, "wasser": "#1a5866", "sand": "#a9b096", "dichte": {"fels": 40, "tang": 58, "gras": 22, "fass": 9},
     "stuecke": [
       { "modell": "rohr", "meter": -22, "tiefe": -3.4, "drehung": 0, "kippen": 0, "hoehe": 1.15, "farbe": "#7d8c99" },
       { "modell": "rohr", "meter": -14, "tiefe": -3.4, "drehung": 0, "kippen": 0, "hoehe": 1.15, "farbe": "#7d8c99" },

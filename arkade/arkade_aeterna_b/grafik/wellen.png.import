@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://arkade/arkade_aeterna_b/grafik/wellen.png"
+
+[params]
+
+compress/mode=0
+compress/normal_map=2
+mipmaps/generate=true
+process/fix_alpha_border=false
+detect_3d/compress_to=0

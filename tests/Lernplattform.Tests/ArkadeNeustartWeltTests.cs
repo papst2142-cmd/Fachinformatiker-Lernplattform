@@ -15,11 +15,15 @@ public sealed class ArkadeNeustartWeltTests
     private static readonly Reihe Folge = Reihe.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "reihe.json")));
     private static readonly Texte Woerter = Texte.Lesen(File.ReadAllText(Path.Combine(Ordner, "texte.json")));
     private static readonly Dictionary<string, Level> Alle = Folge.MitBonus.ToDictionary(k => k, k => Woerter.Einsetzen(k, Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json")))));
+    private const string TitelMitStart = "5-Bonus Der erste Start";
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
 
     public static TheoryData<string> Kennungen => [.. Folge.MitBonus];
 
     public static TheoryData<string, bool> Laeufe => [.. Folge.MitBonus.SelectMany(k => new (string, bool)[] { (k, false), (k, true) })];
+
+    /// <summary>Alle drei gespeicherten Laeufe je Level: mit Ping, ohne Ping und komplett (sammelt alles, Bestwert).</summary>
+    public static TheoryData<string, string> AlleLaeufe => [.. Folge.MitBonus.SelectMany(k => new[] { (k, "mit"), (k, "ohne"), (k, "komplett") })];
 
     public static TheoryData<string, int> Karten => [.. Folge.Alle.SelectMany(k => Enumerable.Range(0, Alle[k].Dinge.Count(d => d.Art == "karte")).Select(i => (k, i)))];
 
@@ -68,39 +72,55 @@ public sealed class ArkadeNeustartWeltTests
     /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 bis 1-5: Schießen am
     /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt. Welt 2: Schrotflinte an der morschen Wand, Rutschen unter dem Balken, Rueckenwind.
     /// Welt 3: Stampfer durch den morschen Boden, Luefter wieder hinauf, Schrotflinte statt Maschinengewehr an der morschen Wand.
+    /// Welt 4: Funkstrahl, Wagen, Schuesse auf den Greifarm. Welt 5: Einsen, zweiter Schalter durch die Kopie, Pakete, Farbe, Umkehrung, Blume.
     /// </summary>
     [Theory]
     [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
     [InlineData("1-1", "pult", 134, true, 137, 146.75f)]
     [InlineData("1-2", "ping", 14, true, 23, 24.4f)]
-    [InlineData("1-3", "", 0, false, 189, 192)]
-    [InlineData("1-4", "", 0, false, 98, 100)]
-    [InlineData("1-5", "", 0, false, 80, 81.6f)]
+    [InlineData("1-4", "", 0, false, 189, 192)]
+    [InlineData("1-5", "", 0, false, 98, 100)]
+    [InlineData("1-7", "", 0, false, 80, 81.6f)]
     [InlineData("2-1", "", 0, false, 58, 60)]
     [InlineData("2-1", "waffe", 53, true, 58, 60)]
     [InlineData("2-1", "rutschen", 0, true, 22, 24)]
-    [InlineData("2-2", "rutschen", 0, true, 77, 79)]
-    [InlineData("2-3", "rutschen", 0, true, 101, 103)]
-    [InlineData("2-3", "wind", 0, true, 148, 150.4f)]
-    [InlineData("2-4", "", 0, false, 79, 81)]
+    [InlineData("2-3", "rutschen", 0, true, 77, 79)]
+    [InlineData("2-5", "rutschen", 0, true, 101, 103)]
+    [InlineData("2-5", "wind", 0, true, 148, 150.4f)]
+    [InlineData("2-7", "", 0, false, 79, 81)]
     [InlineData("3-1", "stampfen", 0, true, 45, 46.5f)]
     [InlineData("3-1", "luft", 0, true, 138, 140)]
     [InlineData("3-1", "", 0, false, 181, 183)]
-    [InlineData("3-2", "stampfen", 0, true, 66, 68)]
-    [InlineData("3-3", "mg", 0, true, 54, 56)]
-    [InlineData("3-4", "stampfen", 0, true, 62, 63.5f)]
+    [InlineData("3-3", "stampfen", 0, true, 66, 68)]
+    [InlineData("3-5", "mg", 0, true, 54, 56)]
+    [InlineData("3-7", "stampfen", 0, true, 62, 63.5f)]
+    [InlineData("4-3", "funk", 0, true, 42, 44)]
+    [InlineData("4-5", "bahnen", 0, true, 34, 56)]
+    [InlineData("4-7", "", 0, false, 100, 138)]
+    [InlineData("5-1", "bits", 0, true, 34, 48)]
+    [InlineData("5-2", "kopie", 0, true, 78, 82)]
+    [InlineData("5-3", "bahnen", 0, true, 38, 46)]
+    [InlineData("5-4", "farben", 0, true, 34, 36.5f)]
+    [InlineData("5-5", "umkehr", 0, true, 38, 56)]
+    [InlineData("5-6", "blume", 57.9f, true, 57, 77.5f)]
     public void OhneDasNoetige_IstDortSchluss(string kennung, string art, float x, bool schiessen, float von, float bis)
     {
         var level = Alle[kennung];
-        if (art is "rutschen" or "wind" or "stampfen" or "luft" or "mg")
+        if (art is not ("" or "pult" or "ping" or "waffe" or "blume"))
         {
             level = art switch
             {
                 "wind" => level with { Winde = [] },
                 "stampfen" => level with { Stampfen = false },
-                "luft" => level with { Luefter = [] },
+                "luft" or "funk" => level with { Luefter = [] },
+                "bahnen" => level with { Bahnen = [] },
+                "bits" => level with { Bits = [] },
+                "kopie" => level with { Kopie = 0 },
+                "farben" => level with { Farben = [] },
+                "umkehr" => level with { Umkehrungen = [] },
                 "mg" => level with { Waffen = [2] },
-                _ => level with { Rutschen = false },
+                "rutschen" => level with { Rutschen = false },
+                _ => throw new ArgumentOutOfRangeException(nameof(art), art, null),
             };
         }
         else if (art.Length > 0)
@@ -111,8 +131,8 @@ public sealed class ArkadeNeustartWeltTests
         }
         var start = new Lauf(level, W) { OhnePing = true };
         start.X = Math.Max(level.StartX, von - 12);
-        // ohne Luefter geht es im unteren Gang los, sonst auf dem obersten Boden
-        start.Y = start.BodenUnter(start.X, art == "luft" ? -1.5f : 20);
+        // ohne Luefter geht es im unteren Gang los, ohne Umkehrung unter der Decke, sonst auf dem obersten Boden
+        start.Y = start.BodenUnter(start.X, art switch { "luft" => -1.5f, "umkehr" => 5, _ => 20 });
         Assert.Null(ArkadeNeustartSuche.Suchen(start, 60, 40, out var weit, schiessen));
         Assert.InRange(weit, von, bis);
     }
@@ -125,12 +145,13 @@ public sealed class ArkadeNeustartWeltTests
         var level = Alle[kennung];
         var karte = level.Dinge.Where(d => d.Art == "karte").ElementAt(nr);
         Assert.NotNull(Suche(karte));
-        Assert.Null(Suche(karte with { Y = karte.Y + 8 }));
+        // draussen auf der Huelle springt man hoeher (kleine Schwere), dort liegt die Gegenprobe entsprechend hoeher
+        Assert.Null(Suche(karte with { Y = karte.Y + (8 / level.Schwere) }));
         Assert.True(karte.Text.Length > 10, "Karte ohne Notiz");
 
         int[]? Suche(Ding k)
         {
-            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art == "balken")] }, W);
+            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art is "balken" or "decke")] }, W);
             // vom letzten festen Boden davor, links von der Stelle (die erste Karte liegt hinter dem Start)
             l.X = k.X < level.StartX ? level.StartX : level.Boeden.Where(b => b.Von < k.X - 3).Select(b => Math.Min(b.Bis - 0.5f, k.X - 3)).Max();
             l.Y = level.Boeden.Where(b => l.X > b.Von && l.X < b.Bis).Max(b => b.Y);
@@ -166,14 +187,14 @@ public sealed class ArkadeNeustartWeltTests
         var level = Alle[kennung];
         var wissen = Assert.Single(level.Dinge, d => d.Art == "wissen");
         Assert.NotNull(Suche(wissen));
-        Assert.Null(Suche(wissen with { Y = wissen.Y + 8 }));
+        Assert.Null(Suche(wissen with { Y = wissen.Y + (8 / level.Schwere) }));
         Assert.True(wissen.Text.Length > 40 && wissen.Titel.Length > 3, "Wissens-Tablet ohne Text");
-        Assert.DoesNotContain(level.Gegner.Where(g => g.Art is "riese" or "riesenauge" or "koloss"), g => wissen.X > g.Von - 4 && wissen.X < g.Bis + 4);
-        Assert.DoesNotContain(level.Orte.Where(o => o.Art is "kern" or "torhalle" or "kuppel" or "verlade"), o => wissen.X > o.Von && wissen.X < o.Bis);
+        Assert.DoesNotContain(level.Gegner.Where(g => g.Art is "riese" or "riesenauge" or "koloss" or "greifer"), g => wissen.X > g.Von - 4 && wissen.X < g.Bis + 4);
+        Assert.DoesNotContain(level.Orte.Where(o => o.Art is "kern" or "torhalle" or "kuppel" or "verlade" or "a_arm"), o => wissen.X > o.Von && wissen.X < o.Bis);
 
         int[]? Suche(Ding k)
         {
-            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art == "balken")] }, W);
+            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art is "balken" or "decke")] }, W);
             l.X = k.X < level.StartX ? level.StartX : level.Boeden.Where(b => b.Von < k.X - 3).Select(b => Math.Min(b.Bis - 0.5f, k.X - 3)).Max();
             l.Y = level.Boeden.Where(b => l.X > b.Von && l.X < b.Bis).Max(b => b.Y);
             return ArkadeNeustartSuche.Suchen(l, 80, 12, out _, false, k);
@@ -204,7 +225,7 @@ public sealed class ArkadeNeustartWeltTests
         Assert.True(Woerter.Titel.Length > 20);
         // das Finale hat statt eines Einsatzbuch-Eintrags den Schluss
         Assert.Equal(Folge.Welten.Select(w => w.Level[^1]).Where(k => k != "Finale").Order(), Folge.MitBonus.Where(k => Woerter.Von(k).Einsatzbuch.Length > 0).Order());
-        Assert.Equal(17, Folge.MitBonus.Count(k => Woerter.Von(k).Wissen is not null));
+        Assert.Equal(40, Folge.MitBonus.Count(k => Woerter.Von(k).Wissen is not null));
         string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
         var wissen = Folge.MitBonus.Select(k => Woerter.Von(k).Wissen!).Concat(Woerter.NachSchluss).ToList();
         Assert.All(wissen, w => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(w.Text, @"[.!?](\s|$)").Count, 1, 2));
@@ -335,7 +356,8 @@ public sealed class ArkadeNeustartWeltTests
         Assert.Equal("schalter", l.Dinge[^1].Art);
         Assert.Equal(bonus || finale ? 0 : 3, l.Dinge.Count(d => d.Art == "karte"));
         Assert.Equal((bonus, bonus), (l.Gegner.Count == 0, l.Zielzeit > 0));
-        Assert.Equal(bonus ? "erinnerung" : kennung[0] is '3' or 'F' ? "reaktor" : "", l.Stimmung);
+        // die Leitwarte 3-2 liegt im Notlicht (Plan JR-23c, ARK-40)
+        Assert.Equal(bonus ? "erinnerung" : kennung == "3-2" ? "dunkel" : kennung[0] is '3' or 'F' ? "reaktor" : "", l.Stimmung);
         Assert.True(l.Dinge[^1].X > l.Orte[^1].Von, "Hauptschalter nicht in der letzten Kanzel");
     }
 
@@ -352,15 +374,24 @@ public sealed class ArkadeNeustartWeltTests
         Assert.Equal(["Laufen", "Springen", "Benutzen"], tafel.Zeilen.Select(z => z.Text));
         Assert.InRange(tafel.X, Alle["1-1"].StartX, Alle["1-1"].StartX + 6);
         string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
-        Assert.All(Alle.Values, l =>
+        Assert.All(Alle, e =>
         {
-            Assert.InRange(l.Sprueche.Count, 1, 2);
-            Assert.All(l.Sprueche.Select(s => s.Text).Append(l.Name).Concat(l.Dinge.Select(d => d.Text).Where(t => t.Length > 0)), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
+            Assert.InRange(e.Value.Sprueche.Count, 1, 2);
+            Assert.True(TastenIn(e.Key, e.Value).Count == 0, string.Join("; ", TastenIn(e.Key, e.Value)));
         });
+        // Gegenproben: der Titel gilt nur ganz und nur dort, Saetze und Tablets sind nie ausgenommen
+        Assert.Single(TastenIn("5-Bonus", Alle["5-Bonus"] with { Name = "5-Bonus Drücke Start" }));
+        Assert.Single(TastenIn("4-Bonus", Alle["4-Bonus"] with { Name = TitelMitStart }));
+        Assert.Single(TastenIn("5-1", Alle["5-1"] with { Name = "5-1 Der erste Start" }));
+        Assert.Single(TastenIn("5-Bonus", Alle["5-Bonus"] with { Sprueche = [new("Ping", TitelMitStart, 3)] }));
+        Assert.Single(TastenIn("5-Bonus", Alle["5-Bonus"] with { Dinge = [new("karte", 4, 0, Text: "Der erste Start"), new("schalter", 9, 0)] }));
         Assert.True(Alle["1-1"].Gegner.All(g => !g.Schiesst) && !Alle["1-1"].Dinge.Any(d => d.Art is "waffe" or "ping"));
         Assert.All(Alle.Where(l => l.Key.StartsWith("1-", StringComparison.Ordinal)).SelectMany(l => l.Value.Gegner), g => Assert.Equal(g.Art == "riese" ? 3 : 1, g.Salve));
         Assert.All(Alle.Values.SelectMany(l => l.Sprueche), s => Assert.False(Anweisung(s.Text), s.Text));
         Assert.True(Anweisung("Spring auf den Schalter!") && Anweisung("Schieß sie aus!"));
+
+        List<string> TastenIn(string kennung, Level l) => [.. l.Sprueche.Select(s => s.Text).Concat(l.Dinge.Select(d => d.Text).Where(t => t.Length > 0))
+            .Concat(LevelTexte.TitelMeintKeineTaste(kennung, l.Name) ? [] : [l.Name]).Where(t => ArkadeBelegung.NenntTaste(t, namen))];
 
         static bool Anweisung(string text) => System.Text.RegularExpressions.Regex.IsMatch(text, @"(^|[.!?] )(Spring|Schieß|Rutsch|Stampf|Lauf|Drück|Benutz|Nimm|Ziel|Triff|Geh|Warte|Pass)\b");
     }
@@ -373,11 +404,11 @@ public sealed class ArkadeNeustartWeltTests
     public void Name_FaelltErstAmEndeVonWelt1()
     {
         var erst = Folge.Welten[0].Level[^1];
-        Assert.Equal("1-5", erst);
+        Assert.Equal("1-7", erst);
         static bool Nennt(LevelTexte t) => System.Text.Json.JsonSerializer.Serialize(t, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Contains("Nachtweih", StringComparison.Ordinal);
         Assert.DoesNotContain(Folge.MitBonus.TakeWhile(k => k != erst), k => Nennt(Woerter.Von(k)));
         Assert.True(Nennt(Woerter.Von(erst)));
-        Assert.True(Nennt(Woerter.Von("1-3") with { Sprueche = [new("Dr. Nachtweih", "Raus.")] }));
+        Assert.True(Nennt(Woerter.Von("1-4") with { Sprueche = [new("Dr. Nachtweih", "Raus.")] }));
     }
 
     /// <summary>
@@ -403,23 +434,24 @@ public sealed class ArkadeNeustartWeltTests
             Assert.True(!Umriss.SteckteIn(l, r).Any(), $"{kennung}: Tablet ({d.Art}) bei {d.X}/{d.Y} steckt in {string.Join(", ", Umriss.SteckteIn(l, r))}");
             Assert.InRange(r.L, anfang, ende - (2 * Umriss.TabletHalb));
         }
-        if (kennung == "3-2")
+        if (kennung == "3-3")
         {
             Assert.Contains(Umriss.SteckteIn(l, Umriss.Holo(l, 36.9f)), f => f.StartsWith("Plattform", StringComparison.Ordinal));
         }
     }
 
     /// <summary>
-    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): in beiden gespeicherten Laeufen jedes Levels steckt in keinem Bild
+    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): in allen drei gespeicherten Laeufen jedes Levels steckt in keinem Bild
     /// ein Gegner in etwas Festem (<see cref="Umriss.Feste"/>), ob er geht, jagt, aufmerkt, schiesst oder abgeschaltet daliegt, auch die Bosse und die Sicherungen. Die Zahl der Bilder je Art steht
-    /// in der Ausgabe.
+    /// in der Ausgabe. ARK-55 Fund 4: seit JR-26a auch im kompletten Lauf (vorher nur mit und ohne Ping); dass der Umriss alles Gezeichnete fasst, prueft die
+    /// Probe <c>--messen</c> (Zeile GEGNERUMRISS).
     /// </summary>
     [Theory]
-    [MemberData(nameof(Laeufe))]
-    public void Gegner_SteckenInKeinemBildInFestem(string kennung, bool ohnePing)
+    [MemberData(nameof(AlleLaeufe))]
+    public void Gegner_SteckenInKeinemBildInFestem(string kennung, string lauf)
     {
-        var l = new Lauf(Alle[kennung], W) { OhnePing = ohnePing };
-        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"));
+        var l = new Lauf(Alle[kennung], W) { OhnePing = lauf == "ohne" };
+        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{lauf}.txt"));
         var (bilder, funde) = (new Dictionary<string, int>(), new List<string>());
         foreach (var griff in ArkadeNeustartSuche.Lesen(text))
         {
@@ -429,12 +461,12 @@ public sealed class ArkadeNeustartWeltTests
                 foreach (var g in l.Gegner)
                 {
                     bilder[g.Angabe.Art] = bilder.GetValueOrDefault(g.Angabe.Art) + 1;
-                    var r = (g.X - g.Halb, g.X + g.Halb, g.Unten, g.Oben);
+                    var r = (g.X - g.UmrissHalb, g.X + g.UmrissHalb, g.UmrissUnten, g.UmrissOben);
                     funde.AddRange(Umriss.SteckteIn(Alle[kennung], r).Select(f => $"{g.Angabe.Art} {g.Angabe.Von}..{g.Angabe.Bis} bei x {g.X:0.##}: {f}"));
                 }
             }
         }
-        TestContext.Current.SendDiagnosticMessage($"ARK-35 {kennung} {(ohnePing ? "ohne" : "mit")}: {string.Join(", ", bilder.Select(b => $"{b.Key} {b.Value}"))}, Funde {funde.Count}");
+        TestContext.Current.SendDiagnosticMessage($"ARK-35 {kennung} {lauf}: {string.Join(", ", bilder.Select(b => $"{b.Key} {b.Value}"))}, Funde {funde.Count}");
         Assert.True(l.Geschafft);
         Assert.True(funde.Count == 0, $"{kennung}: {funde.Count} Bilder, zuerst {funde.FirstOrDefault()}");
     }
@@ -461,7 +493,7 @@ public sealed class ArkadeNeustartWeltTests
                 Assert.InRange(g.Rechts, g.Links + 0.5f, g.Angabe.Bis);
             }
         }
-        Assert.Equal(["2-2 auge 205", "2-4 krabbler 13.5", "3-3 krabbler 102.8", "3-3 krabbler 125.8", "3-3 krabbler 211.5", "3-4 krabbler 12.5", "3-4 krabbler 67.5"], roh.Order());
+        Assert.Equal(["2-3 auge 205", "2-7 krabbler 13.5", "3-5 krabbler 102.8", "3-5 krabbler 125.8", "3-5 krabbler 211.5", "3-7 krabbler 12.5", "3-7 krabbler 67.5"], roh.Order());
     }
 
     /// <summary>Die Masse in <see cref="Umriss"/> stimmen mit dem Modell des Hologramms und dem Tablet ueberein (aus der Datei gerechnet).</summary>
@@ -929,15 +961,16 @@ public sealed class ArkadeNeustartWeltTests
     [Fact]
     public void Bonuslevel_OeffnetMitDreiViertelDerKarten()
     {
-        Assert.Equal(["1-Bonus", "2-Bonus", "3-Bonus", ""], Folge.Welten.Select(w => w.Bonus));
-        Assert.Equal((14, 17, 39), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
+        Assert.Equal(["1-Bonus", "2-Bonus", "3-Bonus", "4-Bonus", "5-Bonus"], Folge.Welten.Select(w => w.Bonus));
+        Assert.Equal((35, 40, 102), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
         foreach (var w in Folge.Welten.Where(w => w.Bonus.Length > 0))
         {
-            Assert.Equal(w.Level.Count * Fortschritt.KartenJeLevel, w.Level.Sum(k => Alle[k].Dinge.Count(d => d.Art == "karte")));
+            Assert.Equal(w.Level.Count(k => k != "Finale") * Fortschritt.KartenJeLevel, w.Level.Sum(k => Alle[k].Dinge.Count(d => d.Art == "karte")));
         }
-        Assert.Equal([11, 9, 9], Folge.Welten.Where(w => w.Bonus.Length > 0).Select(Fortschritt.KartenFuerBonus));
-        Assert.Equal((false, false, true, false), (Mit(9).Frei(Folge, "1-Bonus"), Mit(10).Frei(Folge, "1-Bonus"), Mit(11).Frei(Folge, "1-Bonus"), Mit(15).Frei(Folge, "2-Bonus")));
-        Assert.Equal("2-1", Mit(15).Weiter(Folge));
+        // Welt 5 hat sechs Level mit Karten, das Finale hat keine
+        Assert.Equal([15, 15, 15, 15, 13], Folge.Welten.Where(w => w.Bonus.Length > 0).Select(Fortschritt.KartenFuerBonus));
+        Assert.Equal((false, false, true, false), (Mit(13).Frei(Folge, "1-Bonus"), Mit(14).Frei(Folge, "1-Bonus"), Mit(15).Frei(Folge, "1-Bonus"), Mit(21).Frei(Folge, "2-Bonus")));
+        Assert.Equal("2-1", Mit(21).Weiter(Folge));
 
         static Fortschritt Mit(int karten) => new()
         {
@@ -946,21 +979,27 @@ public sealed class ArkadeNeustartWeltTests
     }
 
     /// <summary>
-    /// Ein Spielstand aus der Zeit vor dem Wohnquartier (ohne Feld „stand“) gehoert zu den neuen Namen: das alte 1-3 ist jetzt 1-4, das alte 1-4 jetzt
-    /// 1-5; das Wohnquartier ist nicht geschafft und als naechstes dran. Einmal gehoben und wieder geschrieben, verschiebt sich nichts ein zweites Mal
-    /// (Gegenprobe), und ein neuer Stand mit 1-3 bleibt 1-3.
+    /// Ein Spielstand aus der Zeit vor dem Wohnquartier (ohne Feld „stand“) gehoert zu den heutigen Namen: das alte 1-3 hiess nach ARK-27 1-4 und
+    /// heisst nach ARK-40/42 1-5, das alte 1-4 (Großes Tor) erst 1-5, jetzt 1-7. Das neue 1-3 (Frachtaufzug) ist nicht geschafft und als naechstes dran.
+    /// Ein Stand 1 (mit Wohnquartier) rueckt nur einmal nach. Einmal gehoben und wieder geschrieben, verschiebt sich nichts ein zweites Mal (Gegenprobe),
+    /// und ein neuer Stand mit 1-3 bleibt 1-3.
     /// </summary>
     [Fact]
     public void AlterSpielstand_BekommtDieNeuenLevelnamen()
     {
         var alt = Fortschritt.Lesen("""{"level":{"1-1":{"geschafft":true,"karten":[0,1,2]},"1-2":{"geschafft":true,"karten":[0,1,2]},"1-3":{"geschafft":true,"bestzeit":61,"karten":[0,2]},"1-4":{"geschafft":true,"bestzeit":95,"karten":[1]}},"waffen":[0],"zuletzt":"1-4"}""");
-        Assert.Equal((false, true, 61f, true, 95f, "1-5"), (alt.Von("1-3").Geschafft, alt.Von("1-4").Geschafft, alt.Von("1-4").Bestzeit, alt.Von("1-5").Geschafft, alt.Von("1-5").Bestzeit, alt.Zuletzt));
-        Assert.Equal([0, 2], alt.Von("1-4").Karten);
+        Assert.Equal((false, false, true, 61f, true, 95f, "1-7"), (alt.Von("1-3").Geschafft, alt.Von("1-4").Geschafft, alt.Von("1-5").Geschafft, alt.Von("1-5").Bestzeit, alt.Von("1-7").Geschafft, alt.Von("1-7").Bestzeit, alt.Zuletzt));
+        Assert.Equal([0, 2], alt.Von("1-5").Karten);
         Assert.Equal("1-3", alt.Weiter(Folge));
         Assert.Equal(9, alt.Karten(Folge.Welten[0]));
+        var eins = Fortschritt.Lesen("""{"level":{"1-3":{"geschafft":true,"karten":[1]},"1-5":{"geschafft":true,"bestzeit":80},"2-4":{"geschafft":true,"bestzeit":51},"3-3":{"geschafft":true}},"waffen":[0,1],"zuletzt":"2-4","stand":1}""");
+        Assert.Equal((true, true, 80f, true, 51f, true, "2-7"), (alt.Von("1-1").Geschafft, eins.Von("1-4").Geschafft, eins.Von("1-7").Bestzeit, eins.Von("2-7").Geschafft, eins.Von("2-7").Bestzeit, eins.Von("3-5").Geschafft, eins.Zuletzt));
+        Assert.Equal([1], eins.Von("1-4").Karten);
+        Assert.Equal((false, false, false), (eins.Von("1-3").Geschafft, eins.Von("2-4").Geschafft, eins.Von("3-3").Geschafft));
         var wieder = Fortschritt.Lesen(alt.Schreiben());
-        Assert.Equal((false, true, true), (wieder.Von("1-3").Geschafft, wieder.Von("1-4").Geschafft, wieder.Von("1-5").Geschafft));
+        Assert.Equal((false, false, true, true), (wieder.Von("1-3").Geschafft, wieder.Von("1-4").Geschafft, wieder.Von("1-5").Geschafft, wieder.Von("1-7").Geschafft));
         Assert.Equal(alt.Schreiben(), wieder.Schreiben());
+        Assert.Equal(eins.Schreiben(), Fortschritt.Lesen(eins.Schreiben()).Schreiben());
         var neu = Fortschritt.Lesen(new Fortschritt { Level = new Dictionary<string, LevelStand> { ["1-3"] = new(true) } }.Schreiben());
         Assert.Equal((true, false), (neu.Von("1-3").Geschafft, neu.Von("1-4").Geschafft));
     }
@@ -973,5 +1012,31 @@ public sealed class ArkadeNeustartWeltTests
         Assert.False(new Lauf(Alle["1-2"], W).DingFertig[nr]);
         var l = new Lauf(Alle["1-2"], W, mitgebracht: [0]);
         Assert.Equal((true, 0, 1), (l.DingFertig[nr], l.WaffeNr, l.WaffenAnzahl));
+    }
+
+    /// <summary>
+    /// Nico 27.12.2026 (Testprogramm 14): „ein Terminal haengt in der Luft ueber einer Schlucht, da kommt man nicht ran … bitte alle Level ueberpruefen“.
+    /// Jedes Terminal, jeder Hauptschalter und jede Truhe steht mit dem ganzen Fuss (0,8 m breit) auf etwas Festem, das immer da ist: Boden, feste
+    /// Platte, Kiste oder Balken. Vorher stand das Terminal in 1-6 bei x 115 und in 3-4 bei x 42 mitten ueber einer Luecke.
+    /// </summary>
+    [Fact]
+    public void Terminals_SchalterUndTruhen_StehenGanzAufFestem()
+    {
+        var falsch = Alle.SelectMany(e => Schwebende(e.Value).Select(d => $"{e.Key}: {d.Art} bei x {d.X}, y {d.Y}")).ToList();
+        Assert.True(falsch.Count == 0, string.Join("; ", falsch));
+        // Gegenprobe: das Terminal von 1-6 an der alten Stelle ueber der Luecke wird erkannt
+        var alt = Alle["1-6"] with { Dinge = [.. Alle["1-6"].Dinge.Select(d => d.Art == "pult" && Math.Abs(d.X - 117.5f) < 0.01f ? d with { X = 115 } : d)] };
+        Assert.Single(Schwebende(alt));
+    }
+
+    private static IEnumerable<Ding> Schwebende(Level l)
+    {
+        const float fuss = 0.4f;
+        var flaechen = l.Boeden.Select(b => (Von: b.Von, Bis: b.Bis, Y: b.Y))
+            .Concat(l.Platten.Select(p => (Von: p.X - (p.Breite / 2), Bis: p.X + (p.Breite / 2), Y: p.Y)))
+            .Concat(l.Kisten.Select(k => (Von: k.X, Bis: k.X + k.Breit, Y: k.Y + k.Hoch)))
+            .Concat(l.Sperren.Where(s => s.Art == "balken").Select(s => (Von: s.Von, Bis: s.Bis, Y: s.Oben))).ToList();
+        return l.Dinge.Where(d => d.Art is "pult" or "schalter" or "truhe"
+            && !flaechen.Any(f => f.Von <= d.X - fuss + 0.01f && d.X + fuss <= f.Bis + 0.01f && Math.Abs(f.Y - d.Y) < 0.05f));
     }
 }

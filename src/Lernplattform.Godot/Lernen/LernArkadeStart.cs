@@ -24,13 +24,21 @@ internal static class LernArkadeStart
     /// <summary>Letzter Befund (fuer den Hinweis unter der Liste, wenn ein Paket nicht startet).</summary>
     public static ArkadeBefund? LetzterBefund { get; private set; }
 
+    /// <summary>
+    /// A 1.68.4 (EE-W54b Punkt 2, Startfehler nie still): Grund des letzten gescheiterten Starts fuer Tafel und Protokoll, mit Status,
+    /// Grund der Pruefung und Ordner des Pakets; null nach einem gelungenen Start.
+    /// </summary>
+    public static string? LetzterGrund { get; private set; }
+
     public static bool Starten(ArkadeSpielEintrag spiel, string pakete, Node buehne, Action rueckweg)
     {
         var befund = ArkadeLader.Laden(Path.Combine(pakete, spiel.Kennung), spiel.Kennung, AppVersion());
         LetzterBefund = befund;
-        GD.Print($"LERNPROBE arkade paket={befund.Status} kennung={spiel.Kennung} grund={befund.Grund}");
+        LetzterGrund = null;
+        ArkadeDienst.Zeile(spiel.Kennung, $"LERNPROBE arkade paket={befund.Status} kennung={spiel.Kennung} grund={befund.Grund}");
         if (befund.Status != ArkadeStatus.Bereit)
         {
+            LetzterGrund = $"Paket {befund.Status}: {befund.Grund} (Ordner {Path.Combine(pakete, spiel.Kennung)})";
             return false;
         }
         var kontext = new ArkadeKontext
@@ -38,10 +46,14 @@ internal static class LernArkadeStart
             Kennung = spiel.Kennung,
             Speicherort = $"user://arkade/{spiel.Kennung}/",
             Touch = OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable(),
-            Protokoll = z => GD.Print("ARKADE " + spiel.Kennung + " " + z),
+            Protokoll = z => ArkadeDienst.Zeile(spiel.Kennung, "ARKADE " + spiel.Kennung + " " + z),
         };
         var gestartet = ArkadeLader.Starten(buehne, befund.Kopf!.Startszene, kontext, s =>
         {
+            // A 1.68.4 (EE-W56e 4): Marke "Spiel laeuft" vor dem Start, das saubere Ende (auch Verlassen, Rueckweg, Programmende)
+            // loescht sie; bleibt sie liegen, fragt die App beim naechsten Start nach dem Arkade-Bericht
+            ArkadeDienst.Laufbuch.Gestartet(spiel.Kennung, DateTime.Now);
+            s.TreeExiting += () => ArkadeDienst.Laufbuch.SauberBeendet(spiel.Kennung, DateTime.Now);
             s.ErfolgErreicht += e => GD.Print("LERNPROBE arkade erfolg=" + e);
             s.Beendet += p =>
             {
@@ -51,7 +63,8 @@ internal static class LernArkadeStart
         });
         if (gestartet is null)
         {
-            GD.Print("LERNPROBE arkade startszene_fehlt=" + befund.Kopf.Startszene);
+            ArkadeDienst.Zeile(spiel.Kennung, "LERNPROBE arkade startszene_fehlt=" + befund.Kopf.Startszene);
+            LetzterGrund = $"Startszene {befund.Kopf.Startszene} fehlt nach dem Laden (Ordner {Path.Combine(pakete, spiel.Kennung)})";
         }
         return gestartet is not null;
     }

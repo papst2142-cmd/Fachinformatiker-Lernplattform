@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Godot;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
@@ -22,6 +23,8 @@ public partial class LichtleiterSpiel
     private int _werftZiel;
     /// <summary>Das zuletzt gewaehlte Teil, sein Anbau leuchtet zu Beginn des naechsten Abschnitts auf.</summary>
     private string _neuerAnbau = "";
+    /// <summary>Bestenliste des eben geschafften Abschnitts fuer die Ergebnistafel.</summary>
+    private Func<float, float, Control>? _tabelle;
     /// <summary>Bis zu diesem Abschnitt nimmt die laufende Endlosfahrt Landschaften auf.</summary>
     private int _endlosBis = Reise.JeMeer;
 
@@ -39,7 +42,11 @@ public partial class LichtleiterSpiel
         }
         reihen.Add([new(_texte["ruhig"], () => Losfahren(true)), new(_texte["normal"], () => Losfahren(false))]);
         reihen.Add(EndlosOffen ? [new(_texte["endlos"], EndlosBeginnen), HelligkeitsKnopf()] : [HelligkeitsKnopf()]);
-        reihen.Add([new(_texte["zurueck"], Verlassen)]);
+        reihen.Add([new(_texte["bestenliste"], () =>
+        {
+            _bestenSicht = (0, false, false);
+            BestenTafel();
+        }), new(_texte["zurueck"], Verlassen)]);
         _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false, [.. reihen]);
         var weit = _allesOffen ? Reise.Stationen : Erreicht();
         _anzeige.KarteZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, Geschafft, n => n <= weit, MissionWaehlen, MeerWaehlen);
@@ -62,7 +69,7 @@ public partial class LichtleiterSpiel
     private void Losfahren(bool ruhig)
     {
         var nummer = _missionen[_mission].Abschnitt.Nummer;
-        _lauf = new Lauf { Ruhig = ruhig, Nummer = nummer, Zufall = Zufallszahl() };
+        _lauf = new Lauf { Ruhig = ruhig, Nummer = nummer, Zufall = Zufallszahl(), Start = nummer };
         if (nummer > Reise.JeMeer)
         {
             _werftZiel = nummer;
@@ -96,6 +103,7 @@ public partial class LichtleiterSpiel
 
     private void ZurStarttafel()
     {
+        VersuchZaehlen();
         EndlosMerken();
         _etappe = 0;
         MissionWaehlen(_mission);
@@ -106,29 +114,44 @@ public partial class LichtleiterSpiel
 
     private IReadOnlyList<Ausbauteil> Eingebaut => _ausbau.Zu(_lauf.Teile);
 
-    private string EingebautText => string.Format(_texte["eingebaut"], string.Join(", ", Eingebaut.GroupBy(t => t.Kennung).Select(g => g.Count() > 1 ? string.Format(_texte["stufe2"], g.First().Name) : g.First().Name)));
+    /// <summary>
+    /// Uebersicht der eingebauten Teile als kleine Tafel (ARK-54): je Teil Symbol, Stufenpunkte und Name, voll ausgebaut in Gold, darueber die Gesamtzahl.
+    /// Nur bei der Teile-Wahl (Nico 20:16: waehrend des Spiels nicht).
+    /// </summary>
+    private Func<float, float, Control>? EingebautTafel()
+    {
+        // auch vor dem ersten Teil: dieselbe Tafel mit lauter freien Plaetzen, damit das Fenster immer gleich gross ist (ARK-59)
+        var alle = _ausbau.Teile.Select(t => t.Name).ToList();
+        var teile = Eingebaut.GroupBy(t => t.Kennung).Select(g => (g.Key, g.First().Name, Math.Min(Ausbau.HoechsteStufe, g.Count()))).ToList();
+        var kopf = string.Format(_texte["ausbau_stand"], teile.Count, _ausbau.Teile.Count, teile.Count(t => t.Item3 >= 2));
+        if (teile.Count(t => t.Item3 >= Ausbau.HoechsteStufe) is > 0 and var gold)
+        {
+            kopf += string.Format(_texte["ausbau_gold"], gold);
+        }
+        return (m, breite) => new Teiletafel(teile, alle, kopf, m, breite, Color.FromHtml("#2fe0fa"));
+    }
 
     /// <summary>Eins von drei Teilen, danach geht es sofort weiter.</summary>
     private void TeilWaehlen()
     {
         var voraus = _missionen.Select(m => m.Abschnitt).Where(a => _etappe > 0 || a.Nummer >= _lauf.Nummer);
-        // in der Endlosfahrt gilt die zweite Stufe, sobald das zweite Meer erreicht ist
-        var vor = _etappe > 0 ? (Erreicht() > Reise.JeMeer ? Ausbau.ZweiteStufeAb : 1) : _lauf.Nummer;
+        // in der Endlosfahrt gelten zweite Stufe und Gold, sobald die Reise so weit war
+        var vor = _etappe > 0 ? (_allesOffen ? Reise.Stationen : Erreicht()) : _lauf.Nummer;
         var angebot = _ausbau.Angebot(_lauf.Teile, voraus, vor, _etappe > 0 ? unchecked((_lauf.Zufall * 31) + _etappe) : _lauf.Wuerfel);
-        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], _mit!.Value.Punkte)]
+        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], Punkte(_mit!.Value.Punkte))]
             : _werftZiel > 0 ? [string.Format(_texte["werft_zeile"], _lauf.Nummer - 1, _werftZiel - 1, _werftZiel, Station(_werftZiel).Name)]
             : [string.Format(_texte["als_naechstes"], _lauf.Nummer, Station(_lauf.Nummer).Name)];
-        if (_lauf.Teile.Count > 0)
-        {
-            zeilen.Add(EingebautText);
-        }
         if (angebot.Count > 0)
         {
             zeilen.Add(_texte["teil_frage"]);
         }
-        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.IstZweite(_lauf.Teile, t)
-            ? new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)) : new(t.Name, () => Weiterfahren(t), t.Text) })];
-        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, false, knoepfe);
+        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.NaechsteStufe(_lauf.Teile, t) switch
+        {
+            1 => new(t.Name, () => Weiterfahren(t), t.Text),
+            2 => new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)),
+            _ => new(string.Format(_texte["gold"], t.Name), () => Weiterfahren(t), t.TextGold.Length > 0 ? t.TextGold : string.Format(_texte["gold_text"], t.Text)),
+        } })];
+        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, EingebautTafel(), false, knoepfe);
     }
 
     private void Weiterfahren(Ausbauteil? teil)
@@ -137,7 +160,7 @@ public partial class LichtleiterSpiel
         _lauf = teil is null ? _lauf with { Waehlen = false } : _lauf.Mit(teil);
         if (teil is not null)
         {
-            // man sieht, was dazugekommen ist: zu Beginn des naechsten Abschnitts dreht sich das Boot kurz, der Anbau leuchtet einmal auf
+            // man sieht, was dazugekommen ist: zu Beginn des naechsten Abschnitts leuchtet der Anbau kurz auf
             _neuerAnbau = teil.Kennung;
         }
         if (_werftZiel > 0 && _lauf.Nummer < _werftZiel)
@@ -165,7 +188,7 @@ public partial class LichtleiterSpiel
 
     private void EndlosBeginnen()
     {
-        (_etappe, _mit) = (1, null);
+        (_etappe, _mit, _endlosZeit) = (1, null, 0);
         // fest fuer die ganze Fahrt: welche Landschaften sie aufnimmt
         _endlosBis = _allesOffen ? Reise.Stationen : Erreicht();
         _lauf = new Lauf { Ruhig = true, Zufall = Zufallszahl() };
@@ -179,17 +202,25 @@ public partial class LichtleiterSpiel
     }
 
     /// <summary>Punkte der Endlosfahrt zaehlen auch, wenn man sie mittendrin verlaesst.</summary>
-    private bool EndlosMerken() => _etappe > 0 && _regeln is { Zeit: > 0 } r && BestwertMerken(Endlos, r.Punkte);
+    private bool EndlosMerken()
+    {
+        if (_etappe <= 0 || _regeln is not { Zeit: > 0 } r)
+        {
+            return false;
+        }
+        _endlosErgebnis = EndlosEintragen() ?? _endlosErgebnis;
+        return BestwertMerken(Endlos, r.Punkte);
+    }
+
+    /// <summary>Platz der zuletzt beendeten Endlosfahrt (fuer die Tafel danach).</summary>
+    private ArkadeErgebnis? _endlosErgebnis;
 
     // ---------- Pause ----------
 
     private void PauseTafel(string grund)
     {
+        // die eingebauten Teile zeigt nur die Teile-Wahl (ARK-54, Nico 20:16)
         List<string> zeilen = grund.Length > 0 ? [grund] : [];
-        if (_lauf.Teile.Count > 0)
-        {
-            zeilen.Add(EingebautText);
-        }
         _anzeige.TafelZeigen(_texte["pause"], zeilen, mitBedienung: !Kontext.Touch,
             [new(_texte["weiter"], Weiter)],
             [_etappe > 0 ? new(_texte["endlos_neu"], () => { EndlosMerken(); EndlosBeginnen(); }) : new(_texte["neu"], () => Neu(_regeln!.Ruhig))],
@@ -218,17 +249,28 @@ public partial class LichtleiterSpiel
         Tafelknopf karte = new(_texte["seekarte"], ZurStarttafel), halle = new(_texte["zurueck"], Verlassen);
         if (r.Ausgang != Ausgang.Geschafft)
         {
-            _anzeige.TafelZeigen(_texte["verloren"], [string.Format(_texte["punkte"], r.Punkte), _texte["verloren_text"]], false, [wieder], [karte], [halle]);
+            VersuchZaehlen();
+            _anzeige.TafelZeigen(_texte["verloren"], [string.Format(_texte["punkte"], Punkte(r.Punkte)), _texte["verloren_text"]], false, [wieder], [karte], [halle]);
             return;
         }
         var neu = BestwertMerken(BestwertName(_mission, r.Ruhig), r.Punkte);
-        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte), neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig))), _texte[r.Abschnitt.Wissen]];
+        // Punkte und Bestwert in einer Zeile, damit die Liste darunter auch auf kleinen Bildern Platz hat
+        List<string> zeilen = [string.Format(_texte["punkte"], Punkte(r.Punkte)) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Punkte(BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig)))))];
+        // Weisung ARK-39: Zeit mit allen Fehlversuchen, Bestzeit, Platz und die Liste des Abschnitts
+        var (besten, liste, platz, lauf) = Eintragen(r);
+        zeilen[0] += besten[0];
+        zeilen.AddRange(besten.Skip(1));
+        // Chat-Fund zu SS-22a: die Tafel nennt Abschnitt und Stufe
+        zeilen.Insert(0, string.Format(_texte["besten_abschnitt"], r.Abschnitt.Nummer, r.Abschnitt.Name, _texte[Stufe(r.Ruhig)]));
+        _lauf = lauf;
+        _tabelle = Tabelle(liste, platz);
+        var satz = _texte[r.Abschnitt.Wissen];
         if (r.Abschnitt.Erfolg.Length > 0)
         {
             Erfolg(r.Abschnitt.Erfolg);
         }
         // je Meer ein Erfolg, wenn alle seine Abschnitte geschafft sind; „Signal angekommen“ bleibt beim ersten Meer
-        string[] meerErfolge = ["arkade_lichtleiter_signal_angekommen", "arkade_lichtleiter_nordmeer", "arkade_lichtleiter_stadt_online"];
+        string[] meerErfolge = ["arkade_lichtleiter_signal_angekommen", "arkade_lichtleiter_nordmeer", "arkade_lichtleiter_stadt_online", "arkade_lichtleiter_versunkene_stadt"];
         for (var meer = 0; meer < meerErfolge.Length; meer++)
         {
             if (Enumerable.Range((meer * Reise.JeMeer) + 1, Reise.JeMeer).All(n => Enumerable.Range(0, _missionen.Count).Any(i => _missionen[i].Abschnitt.Nummer == n && Geschafft(i))))
@@ -241,34 +283,47 @@ public partial class LichtleiterSpiel
         {
             Ablegen<Lauf>(Reisestand, null);
             zeilen.Add(_texte["endlos_alle"]);
-            _anzeige.TafelZeigen(_texte["angekommen_30"], zeilen, false, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
+            MitWissen(_texte["angekommen_40"], zeilen, satz, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
             return;
         }
         if (r.Abschnitt.Nummer % Reise.JeMeer == 0)
         {
             // Schluss eines Meers: die Reise bleibt liegen, es geht im naechsten Meer weiter
             ReiseMerken(naechster);
-            zeilen.Add(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "endlos_offen" : "meer_weiter"]);
-            _anzeige.TafelZeigen(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "angekommen" : "angekommen_20"], zeilen, false,
+            zeilen.Add(_texte[r.Abschnitt.Nummer switch { 10 => "endlos_offen", 20 => "meer_weiter", _ => "meer_weiter_30" }]);
+            MitWissen(_texte[r.Abschnitt.Nummer switch { 10 => "angekommen", 20 => "angekommen_20", _ => "angekommen_30" }], zeilen, satz,
                 [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [new(_texte["endlos"], EndlosBeginnen), wieder], [karte, halle]);
             return;
         }
         ReiseMerken(naechster);
-        _anzeige.TafelZeigen(_texte["geschafft"], zeilen, false, [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [wieder, karte], [halle]);
+        MitWissen(_texte["geschafft"], zeilen, satz, [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [wieder, karte], [halle]);
+    }
+
+    /// <summary>Nach dem Schaffen (Nico, ARK-62 Frage 1 a): erst das Ergebnis mit "Weiter", dann eine eigene Karte "Hast du schon gewusst?" mit den Knoepfen fuer den naechsten Schritt. Nach einem Fehlversuch nur die Tafel "Signal verloren" (Frage 2 a).</summary>
+    private void MitWissen(string titel, List<string> zeilen, string satz, params Tafelknopf[][] reihen)
+    {
+        var kopf = _texte["wissen_kopf"];
+        satz = satz.StartsWith(kopf, StringComparison.Ordinal) ? satz[kopf.Length..].TrimStart() : satz;
+        _anzeige.ErgebnisZeigen(titel, zeilen, _tabelle!, new Tafelknopf(_texte["weiter"], () => _anzeige.WissenZeigen(kopf, satz, reihen)));
     }
 
     private void EtappeZuEnde(Regeln r)
     {
         if (r.Ausgang == Ausgang.Geschafft)
         {
+            _endlosZeit += r.Zeit;
             _mit = (r.Balken, r.Punkte);
             TeilWaehlen();
             return;
         }
+        _endlosErgebnis = null;
         var neu = EndlosMerken();
-        _anzeige.TafelZeigen(_texte["endlos_ende"],
-            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], r.Punkte), neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(Endlos))], false,
-            [new(_texte["nochmal"], EndlosBeginnen)], [new(_texte["seekarte"], ZurStarttafel)], [new(_texte["zurueck"], Verlassen)]);
+        var fahrt = ArkadeBestenliste.Text(_endlosZeit + r.Zeit, ArkadeWertung.Zeit);
+        _anzeige.ErgebnisZeigen(_texte["endlos_ende"],
+            [string.Format(_texte["etappen"], _etappe - 1), string.Format(_texte["punkte"], Punkte(r.Punkte)) + " · " + (neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Punkte(BestwerteLesen().GetValueOrDefault(Endlos)))),
+                _endlosErgebnis is { Platz: > 0 } e ? string.Format(_texte["endlos_platz"], fahrt, e.Platz) : string.Format(_texte["endlos_keiner"], fahrt)],
+            Tabelle(EndlosListe(), _endlosErgebnis?.Platz ?? 0),
+            new(_texte["nochmal"], EndlosBeginnen), new(_texte["seekarte"], ZurStarttafel), new(_texte["zurueck"], Verlassen));
     }
 
     // ---------- Schluss an der Kueste ----------

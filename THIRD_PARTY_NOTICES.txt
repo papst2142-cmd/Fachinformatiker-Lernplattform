@@ -55,12 +55,18 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Kleidung Peasant und Ranger der Figuren im Godot-Teil (unveraendert, Texturen auf 1024 Bildpunkte verkleinert), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils
 - Grafik Quaternius Modular Sci-Fi MegaKit (Standard, Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/modularscifimegakit.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Raumstation im Arkade-Spiel Neustart (Module unveraendert, Texturen auf 1024 bzw. 512 Bildpunkte verkleinert), im Arkade-Paket arkade_neustart
+- Grafik Quaternius Modular Weapons Pack im Spiel Laternenwacht (Seite abgerufen 30.12.2026) | CC0-1.0 | https://quaternius.com/packs/medievalweapons.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Schwert (Sword.fbx, unveraendert) im Arkade-Spiel Laternenwacht, im Arkade-Paket arkade_laternenwacht; dem Paket liegt keine Lizenzdatei bei, die Lizenz nennt die Paketseite
 - Grafik Quaternius Sci-Fi Essentials Kit (Standard, Seite abgerufen 26.12.2026) | CC0-1.0 | https://quaternius.com/packs/scifiessentialskit.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Roboter und Kleinteile im Arkade-Spiel Neustart (unveraendert, Texturen verkleinert), im Arkade-Paket arkade_neustart
+- Grafik Quaternius Ultimate Guns Pack im Spiel Neustart (Seite abgerufen 31.12.2026) | CC0-1.0 | https://quaternius.com/packs/ultimategun.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Schrotflinte (Modell Shotgun_1, auf ein Material im Texturbogen der anderen Waffen umgerechnet) im Arkade-Spiel Neustart, im Arkade-Paket arkade_neustart
 - Grafik Quaternius Universal Animation Library 2 (Standard) | CC0-1.0 | https://quaternius.com/packs/universalanimationlibrary2.html (Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Bewegungen und die Haltung von Dr. Nachtweih im Arkade-Spiel Neustart (ausgewaehlte Bewegungen unveraendert, ohne Modelle), im Arkade-Paket arkade_neustart
 - Grafik Quaternius Universal Animation Library Source (Source UAL1) | CC0-1.0 | https://quaternius.com (Universal Animation Library, Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Bewegungen der Figuren im Godot-Teil (21 von 120 Bewegungen unveraendert ausgewaehlt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren/bewegungen.glb, in den Projektdaten des Godot-Teils; dazu Bewegungen aus der Universal Animation Library 1 (Standard, gleiche Lizenz) im Arkade-Paket arkade_neustart (grafik/bewegungen.glb)
+- Grafik Quaternius Universal Animation Library Teile 1 und 2 im Spiel Laternenwacht (UAL1 und UAL2) | CC0-1.0 | https://quaternius.com (Universal Animation Library 1 und 2, Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Bewegungen (23 aus UAL1, 10 aus UAL2, Gehen und Joggen in acht Richtungen unveraendert) und der Koerper des Aschlings (vereinfacht und umgeformt) im Arkade-Spiel Laternenwacht, im Arkade-Paket arkade_laternenwacht (Herkunft arkade/arkade_laternenwacht/LIESMICH.md)
 - Grafik Quaternius Universal Base Characters (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/universal-base-characters (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Koerper Mann und Frau, Frisuren und Bart der Figuren im Godot-Teil (Haut unter der Kleidung weggeschnitten, Frisur unter der Kapuze angepasst, eigene Alltagskleidung nach dem Koerper geformt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils; dazu Koerper, Frisur und Bart von Dr. Nachtweih im Arkade-Paket arkade_neustart (festes Netz, gebaut von werkzeuge/arkade/nachtweih.py)
 - Kotlin-Standardbibliothek und kotlinx.coroutines (Kotlin 2.1.21 (Godot-Bauvorlage 4.8)) | Apache-2.0 | https://github.com/JetBrains/kotlin (Tag v2.1.21), https://github.com/Kotlin/kotlinx.coroutines | android-arm64
@@ -74,7 +80,7 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - Microsoft.NET.ILLink.Tasks (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64, win-x64
 - microsoft.netcore.app.runtime.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - Microsoft.NETCore.App.Runtime.linux-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
-- microsoft.netcore.app.runtime.linux-x64 (10.0.16) | MIT | https://github.com/dotnet/dotnet | linux-x64
+- microsoft.netcore.app.runtime.linux-x64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
 - Microsoft.NETCore.App.Runtime.Mono.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - microsoft.netcore.app.runtime.mono.android-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | android-arm64
 - Microsoft.NETCore.App.Runtime.osx-arm64 (10.0.15) | MIT | https://github.com/dotnet/dotnet | osx-arm64
@@ -88,6 +94,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - runtime.linux-x64.microsoft.dotnet.ilcompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | linux-x64
 - runtime.win-x64.Microsoft.DotNet.ILCompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
 - runtime.win-x64.microsoft.dotnet.ilcompiler (10.0.15) | MIT | https://github.com/dotnet/dotnet | win-x64
+- Schrift Alegreya und Alegreya Sans (Alegreya 2.009, Alegreya Sans 2.004) | OFL-1.1 | https://github.com/huertatipografica/Alegreya und https://github.com/huertatipografica/Alegreya-Sans | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Schrift im Arkade-Spiel Laternenwacht (Alegreya Bold, Alegreya Sans Regular und Bold, unveraendert, schrift/*.woff2), im Arkade-Paket arkade_laternenwacht
 - Schrift Inter (in Avalonia.Fonts.Inter 12.1.4) | OFL-1.1 | https://github.com/rsms/inter | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Ersatzschrift fuer Zeichen, die Roboto nicht hat (z. B. Pfeile, Haken), eingebettet in Avalonia.Fonts.Inter.dll
 - Schrift JetBrains Mono (2.304) | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -96,6 +104,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Symbole der Oberflaeche (Teilschrift fisi_symbole.otf mit 37 Zeichen aus MaterialIcons-Regular.otf, erzeugt von werkzeuge/symbole/erzeuge_symbole.py), eingebettet in Lernplattform.App.dll
 - Schrift Roboto (2.138) | Apache-2.0 | https://github.com/googlefonts/roboto (Release v2.138, roboto-unhinted.zip) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll und (dieselben Dateien) im Spiel-Paket des Godot-Teils
+- Schrift Saira Condensed (0.072) | OFL-1.1 | https://github.com/Omnibus-Type/Saira | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Schrift im Arkade-Spiel Schweiss, Stahl und Mechs (Regular, SemiBold, ExtraBold, unveraendert, schrift/*.ttf), im Arkade-Paket arkade_mechs
 - SoundFlow (1.4.1) | Datei LICENSE.md im Paket | https://github.com/LSXPrime/SoundFlow | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLite (in SQLitePCLRaw.lib.e_sqlite3 2.1.13) | gemeinfrei | https://sqlite.org/copyright.html | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Datenbank, in e_sqlite3
@@ -103,8 +113,16 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - SQLitePCLRaw.core (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLitePCLRaw.lib.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SQLitePCLRaw.provider.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+- Texturen Poly Haven im Spiel Lichtleiter (Stand 28.12.2026) | CC0-1.0 | https://polyhaven.com/license | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Vier Farbbilder (Fels, Haustein, Rost), grau gerechnet und gemischt fuer die Kulisse im Arkade-Spiel Lichtleiter, im Arkade-Paket arkade_lichtleiter (bilder/stoffe.png)
+- Texturen Poly Haven im Spiel Mechs (Stand 30.12.2026) | CC0-1.0 | https://polyhaven.com/license | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Zwei Himmelsbilder (HDR) Empty Warehouse 01 und Rogland Clear Night, Texturen Hangar Concrete Floor und Sand 03 im Arkade-Spiel Schweiss, Stahl und Mechs, im Arkade-Paket arkade_mechs (Herkunft arkade/arkade_mechs/LIZENZEN.txt)
 - Texturen Poly Haven und ambientCG (Stand 02.12.2026) | CC0-1.0 | https://polyhaven.com/license und https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Oberflaechen der Stadt im Spiel (Waende, Daecher, Gehweg, Strasse, Wiese, Boeden innen, Kies am Ufer, Jahreszeiten, Wellen des Wassers, Nadeln der Tannen und Blattwerk der Laubbaeume; 15 Texturen von Poly Haven, 18 von ambientCG, eine Laub-Kachel aus Blaettern von ambientCG, vier eigene Werke), Quellbilder aus inhalte_csharp/texturen/quelle in den Projektdaten des Godot-Teils
+- Texturen Poly Haven und ambientCG im Spiel Pfade von Aeterna (Stand 30.12.2026) | CC0-1.0 | https://polyhaven.com/license und https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Boden- und Stoffbilder (Poly Haven: mossy_rock, brown_mud_dry, ganges_river_pebbles, bark_brown_02, japanese_cedar_bark, brown_planks_03, rock_face_03, hessian_230, roof_slates_02, thatch_roof_angled; ambientCG: Grass004, Ground003, LeafSet024), gemischt mit kulisse.py, im Arkade-Spiel Pfade von Aeterna, im Arkade-Paket arkade_aeterna_a (Herkunft arkade/arkade_aeterna_a/LIZENZ.md)
+- Texturen von ambientCG im Spiel Die Drachen (Stand 30.12.2026) | CC0-1.0 | https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Gras, Weg, Fels und Rinde (Grass004, Ground037, Rock030, Hoehen aus Rock035 und Bark012) im Arkade-Spiel Die Drachen, im Arkade-Paket arkade_aeterna_b (Herkunft arkade/arkade_aeterna_b/LIZENZ.md)
 - Toene Bird chirping sounds (syncopika) (OpenGameArt) | CC0-1.0 | https://opengameart.org/content/bird-chirping-sounds (syncopika) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Einzelne Vogelrufe in Parks im Spiel, umgewandelt von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene Kenney Impact Sounds (1.0) | CC0-1.0 | https://kenney.nl/assets/impact-sounds (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -113,6 +131,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Kurze Melodien (Feierabend, Erfolg, Ticket) im Spiel, unveraendert in Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene Kenney RPG Audio (1.0) | CC0-1.0 | https://kenney.nl/assets/rpg-audio (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Tueren und Muenzen (Kasse) im Spiel, unveraendert in Assets/Toene, eingebettet in Lernplattform.App.dll
+- Toene Kenney Schritte im Spiel Laternenwacht (1.0) | CC0-1.0 | https://kenney.nl/assets/impact-sounds und https://kenney.nl/assets/rpg-audio (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Aus Kenney Impact Sounds und RPG Audio gemischte Schritte je Boden und Ruestung im Arkade-Spiel Laternenwacht (gemischt mit werkzeug/neu/mische_schritte.py), im Arkade-Paket arkade_laternenwacht
 - Toene Park ambiences (Thimras) (OpenGameArt) | CC0-1.0 | https://opengameart.org/content/park-ambiences (Thimras) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Voegel, Wind und Fluss in der Stadt im Spiel (je Jahreszeit), zugeschnitten von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll
 - Toene racing car engine sound loops (domasx2) (OpenGameArt) | CC0-1.0 | https://opengameart.org/node/5633 (domasx2) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -120,5 +140,7 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - Velopack (1.2.161) | MIT | https://github.com/velopack/velopack | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Velopack-Programme (1.2.161) | MIT | https://github.com/velopack/velopack (Tag 1.2.161) | linux-x64, osx-arm64, osx-x64, win-x64
   Installations- und Update-Programme von Velopack, beim Packen mit vpk hinzugefuegt
+- Vorlagen Poly Haven im Spiel Laternenwacht (Stand 30.12.2026) | CC0-1.0 | https://polyhaven.com/license | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  14 Modelle (u. a. gothic_statue, lion_head, treasure_chest, wooden_bookshelf_worn, fern_02) und die Rinde bark_brown_02, in die Kulissenbilder gerechnet (grafik/wacht/kulisse_*.png) im Arkade-Spiel Laternenwacht, im Arkade-Paket arkade_laternenwacht
 
 Nicht ausgeliefert (nur Tests und Bau): xunit.v3, Microsoft.Testing.Platform, vpk, Python-Werkzeuge.

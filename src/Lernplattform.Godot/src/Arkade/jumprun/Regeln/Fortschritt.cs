@@ -50,14 +50,17 @@ public sealed record Fortschritt
 
     /// <summary>
     /// So viele Schluesselkarten einer Welt oeffnen ihr Bonuslevel: drei Viertel, abgerundet (Konzept Kapitel 6: neun von zwoelf; Nico 25.12. 14:40
-    /// zu JR-19: Welt 1 mit dem Wohnquartier elf von fuenfzehn).
+    /// zu JR-19: Welt 1 mit dem Wohnquartier elf von fuenfzehn). Das Finale hat keine Karten und zaehlt darum in seiner Welt nicht mit (ARK-89).
     /// </summary>
-    public static int KartenFuerBonus(Welt w) => w.Level.Count * KartenJeLevel * 3 / 4;
+    public static int KartenFuerBonus(Welt w) => w.Level.Count(k => k != "Finale") * KartenJeLevel * 3 / 4;
 
     public int Karten(Welt w) => w.Level.Sum(k => Von(k).Karten.Count);
 
-    /// <summary>Spielbar ist das erste Level und jedes, vor dem alle geschafft sind; ein Bonuslevel, sobald genug Karten seiner Welt gefunden sind.</summary>
-    public bool Frei(Reihe reihe, string kennung) => reihe.WeltVon(kennung) is { } w && w.Bonus == kennung ? Karten(w) >= KartenFuerBonus(w) : reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft);
+    /// <summary>
+    /// Spielbar ist das erste Level und jedes, vor dem alle geschafft sind, dazu jedes schon geschaffte (vor dem Finale kamen spaeter zwei Welten dazu);
+    /// ein Bonuslevel, sobald genug Karten seiner Welt gefunden sind.
+    /// </summary>
+    public bool Frei(Reihe reihe, string kennung) => Von(kennung).Geschafft || (reihe.WeltVon(kennung) is { } w && w.Bonus == kennung ? Karten(w) >= KartenFuerBonus(w) : reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft));
 
     /// <summary>Wo es weitergeht: das erste noch nicht geschaffte Level, sonst das zuletzt gespielte.</summary>
     public string Weiter(Reihe reihe) => reihe.Alle.FirstOrDefault(k => !Von(k).Geschafft) ?? (reihe.MitBonus.Contains(Zuletzt) ? Zuletzt : reihe.Alle[0]);
@@ -96,13 +99,13 @@ public sealed record Fortschritt
     }
 
     /// <summary>
-    /// Stand der Levelnamen, in dem die Datei geschrieben ist: 0 = vor dem Wohnquartier (Testprogramm 9 und frueher), 1 = mit dem Wohnquartier als 1-3.
-    /// Aeltere Dateien haben das Feld nicht und lesen sich als 0.
+    /// Stand der Levelnamen, in dem die Datei geschrieben ist: 0 = vor dem Wohnquartier (Testprogramm 9 und frueher), 1 = mit dem Wohnquartier als 1-3,
+    /// 2 = mit den acht neuen Leveln (ARK-40/42, je Welt sieben). Aeltere Dateien haben das Feld nicht und lesen sich als 0.
     /// </summary>
     public int Stand { get; init; }
 
     /// <summary>Der Stand, den <see cref="Schreiben"/> vermerkt.</summary>
-    public const int AktuellerStand = 1;
+    public const int AktuellerStand = 2;
 
     public string Schreiben() => JsonSerializer.Serialize(this with { Stand = AktuellerStand }, Json.Art);
 
@@ -120,16 +123,22 @@ public sealed record Fortschritt
     }
 
     /// <summary>
-    /// Weisung ARK-27: das Wohnquartier kam als neues 1-3 dazu, die alten Level 1-3 und 1-4 heissen seitdem 1-4 und 1-5. Ein Spielstand von vorher
-    /// gehoert darum zu den neuen Namen; sonst stuende das nie gespielte Wohnquartier als geschafft da und 1-5 waere wieder zu.
+    /// Weisung ARK-27: das Wohnquartier kam als neues 1-3 dazu, die alten Level 1-3 und 1-4 hiessen danach 1-4 und 1-5 (Stand 1). Weisungen ARK-40/42:
+    /// acht neue Level fuegten sich in die Nummern ein (Stand 2), die alten Level rueckten nach. Ein Spielstand von vorher gehoert darum zu den neuen
+    /// Namen; sonst stuende ein nie gespieltes neues Level als geschafft da und ein Endgegner waere wieder zu.
     /// </summary>
     private static Fortschritt Heben(Fortschritt f)
     {
-        if (f.Stand >= 1)
+        if (f.Stand >= AktuellerStand)
         {
             return f;
         }
-        static string Neu(string k) => k switch { "1-3" => "1-4", "1-4" => "1-5", _ => k };
-        return f with { Level = f.Level.ToDictionary(e => Neu(e.Key), e => e.Value), Zuletzt = Neu(f.Zuletzt), Stand = 1 };
+        static string Neu1(string k) => k switch { "1-3" => "1-4", "1-4" => "1-5", _ => k };
+        static string Neu2(string k) => k switch
+        {
+            "1-3" => "1-4", "1-4" => "1-5", "1-5" => "1-7", "2-2" => "2-3", "2-3" => "2-5", "2-4" => "2-7", "3-2" => "3-3", "3-3" => "3-5", "3-4" => "3-7", _ => k,
+        };
+        string Neu(string k) => Neu2(f.Stand >= 1 ? k : Neu1(k));
+        return f with { Level = f.Level.ToDictionary(e => Neu(e.Key), e => e.Value), Zuletzt = Neu(f.Zuletzt), Stand = AktuellerStand };
     }
 }

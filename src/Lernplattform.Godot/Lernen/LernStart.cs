@@ -79,9 +79,11 @@ public partial class LernStart : Control
         GD.Print("LERNPROBE arkade karte=" + (_arkadeKarte ? "ja" : "nein") + " mess_probe=" + (_appOrdner is not null ? "ja" : "nein"));
         // A 1.67.7 (GU-45bh): das Fenster-X beendet nie Godot selbst, sondern ueber GodotEnde (_Notification), auch ohne App
         GetTree().AutoAcceptQuit = false;
+        // A 1.68.4 (Lauf 52891410467): auch im Programm beendet Godot sich nie selbst ueber die Zurueck-Geste (vorher Godot-Vorgabe:
+        // die Geste in einem Arkade-Spiel beendete die ganze App, logcat "Sending signal ... SIG: 9"); _Notification entscheidet
+        GetTree().QuitOnGoBack = false;
         if (_appOrdner is not null)
         {
-            GetTree().QuitOnGoBack = false;
             // Datenordner wie das Spiel (Haupt.Datenordner): der Ordner ueber dem Austausch; LernDaten liest daraus nur eine Kopie
             // des Lernstands und die Pakete (Ablage.Datenordner folgt LERNPLATTFORM_DATEN, nur in diesem Godot-Prozess gesetzt)
             if (Path.GetDirectoryName(Path.GetFullPath(_appOrdner).TrimEnd(Path.DirectorySeparatorChar)) is { } datenordner
@@ -299,6 +301,8 @@ public partial class LernStart : Control
             await Bild();
             GD.Print("LERNPROBE bereit seite=start lernen " + TippProbe.Text(TippProbe.Bildpunkte(lernen)) + " zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!)));
         }
+        // A 1.68.4 (EE-W56e 4): ist beim letzten Mal ein Arkade-Spiel abgestuerzt, fragt die App jetzt nach dem Arkade-Bericht
+        _ = ArkadeDienst.AbsturzFragen(this, _palette);
         if (_appOrdner is null)
         {
             // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
@@ -768,12 +772,18 @@ public partial class LernStart : Control
         {
             if (what == (int)NotificationWMCloseRequest)
             {
+                // EE-W57 Punkt 2 (Beleg): das Fenster-X beendet das Programm sauber, auch waehrend ein Arkade-Spiel laeuft
+                GD.Print("LERNPROBE fenster_x programm_ende arkade=" + (_arkadeKennung ?? "keins"));
                 GodotEnde.Beenden(GetTree());
             }
             else if (what == (int)NotificationApplicationPaused)
             {
                 // U5 (GU 69): Handy im Hintergrund wie leben.Deactivated der App (der Lern-Start bleibt auch bei offener Stadt im Baum)
                 SpielTeil.Hintergrund();
+            }
+            else if (what == (int)NotificationWMGoBackRequest)
+            {
+                ProgrammZurueckGeste();
             }
             else if (what == (int)NotificationApplicationResumed && OperatingSystem.IsAndroid())
             {
@@ -790,6 +800,10 @@ public partial class LernStart : Control
                 rundgang.Ueberspringen();
                 return;
             }
+            if (ArkadeGesteImSpiel())
+            {
+                return;
+            }
             GD.Print("LERNPROBE zurueck_taste seite=" + (LernenSichtbar ? "lernen" : "start"));
             EineSeiteZurueck();
         }
@@ -802,6 +816,25 @@ public partial class LernStart : Control
     private bool LernenSichtbar => _lernSeite is { Visible: true } && _start is not { Visible: true };
 
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
+    /// <summary>
+    /// A 1.68.4: Zurueck-Geste im Programm (ohne App). Laeuft ein Arkade-Spiel, fuehrt sie zur Arkade-Liste zurueck
+    /// (<see cref="ArkadeGesteImSpiel"/>, EE-W57 Punkt 1), die App bleibt offen. Ist der Lern-Start verborgen (Stadt offen), entscheidet die Stadt (Haupt). Sonst wie bisher die
+    /// Godot-Vorgabe: Programmende, jetzt ueber die eine Stelle GodotEnde.
+    /// </summary>
+    private void ProgrammZurueckGeste()
+    {
+        if (ArkadeGesteImSpiel())
+        {
+            return;
+        }
+        if (StadtImProzess.Aktiv || !IsVisibleInTree())
+        {
+            return;
+        }
+        GD.Print("LERNPROBE zurueck_taste programm_ende seite=" + (LernenSichtbar ? "lernen" : "start"));
+        GodotEnde.Beenden(GetTree());
+    }
+
     private void EineSeiteZurueck()
     {
         if (ArkadeZurueck() || LernWegZurueck())
@@ -1179,6 +1212,7 @@ public partial class LernStart : Control
         huelle.AddChild(flaeche);
         if (ZurueckZurAppKnopf() is not { } knopf)
         {
+            huelle.AddChild(BeendenKnopf());
             return huelle;
         }
         huelle.AddChild(knopf);
@@ -1188,6 +1222,44 @@ public partial class LernStart : Control
         // EE-W14 (Fund U1): oben nie naeher als 10 am Rand (Stufe normal: genau 10), mittig zur mitgewachsenen Logo-Zeile
         knopf.OffsetTop = AppStil.KopfAltFuerGegenprobe ? 16 + 34 / 2 - AppStil.KnopfHoehe / 2 : Math.Max(10, 16 + 34 / 2 - AppStil.KnopfHoehe / 2);
         return huelle;
+    }
+
+    /// <summary>Kleines X oben rechts (Probe und Bilder).</summary>
+    public Button? StartBeendenKnopf { get; private set; }
+
+    /// <summary>
+    /// A 1.68.4 (Weisung EE-W56d Punkt 2, Nico 30.12. 21:37 "aus diesem Bildschirm gibt es kein Beenden ... oben rechts ein kleines X"):
+    /// kleines X oben rechts auf der Startuebersicht, gleicher Baustein wie das X der Lern-App (LernRahmen.BeendenOben: Symbol
+    /// "Schliessen" 24 in text_dim, Flaeche 48 x 48 ohne Rahmen). Beendet das Programm ganz, nur ueber <see cref="GodotEnde"/>.
+    /// Liegt in der Logo-Zeile (Rand 16 oben und rechts, mittig zur Zeile) und damit wie die ganze Startuebersicht in der sicheren
+    /// Flaeche (nie unter der Kamera-Aussparung).
+    /// </summary>
+    private Button BeendenKnopf()
+    {
+        var name = Lernplattform.Core.Texte.Navigation.ProgrammBeenden;
+        var k = new Button
+        {
+            Icon = LernSymbol.Pfad(LernSymbol.Schliessen, AppStil.F(_palette, "text_dim"), 24),
+            ExpandIcon = true,
+            IconAlignment = HorizontalAlignment.Center,
+            CustomMinimumSize = new Vector2(48, 48),
+            TooltipText = name,
+            AccessibilityName = name,
+        };
+        var leer = new StyleBoxEmpty();
+        leer.SetContentMarginAll(12);
+        AppStil.Flaechen(k, leer);
+        k.SetAnchorsPreset(LayoutPreset.TopRight);
+        k.GrowHorizontal = GrowDirection.Begin;
+        k.OffsetRight = -4;   // Rand 16 bis zum Symbol: 4 Rand + 12 Innenabstand der Flaeche
+        k.OffsetTop = 16 + 34 / 2 - 24;
+        k.Pressed += () =>
+        {
+            GD.Print("LERNPROBE knopf programm_beenden seite=start");
+            GodotEnde.Beenden(GetTree());
+        };
+        StartBeendenKnopf = k;
+        return k;
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>
@@ -1228,8 +1300,18 @@ public partial class LernStart : Control
         });
         var texte = AppStil.Stapel(2);
         texte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        texte.AddChild(AppStil.Text(titel, AppStil.Mittel, true, F("text")));
-        texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
+        var titelText = AppStil.Text(titel, AppStil.Mittel, true, F("text"));
+        // A 1.68.4 (Layoutpruefung voller Lauf 1828: "Laternenwacht" bei Schrift extra gross/riesig mitten im Wort getrennt): der Titel ist
+        // mindestens so breit wie sein laengstes Wort, die Karte waechst dann mit und der Umbruch stellt weniger Karten in eine Reihe
+        var schrift = titelText.GetThemeFont("font");
+        var groesse = titelText.GetThemeFontSize("font_size");
+        var wort = titel.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => schrift.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X).DefaultIfEmpty(0).Max();
+        titelText.CustomMinimumSize = new Vector2(Mathf.Ceil(wort) + 1, 0);
+        texte.AddChild(titelText);
+        if (zeile.Length > 0)   // A 1.68.4: Arkade-Karten tragen nur Name und "Testfassung" (im Kopf), keine zweite Zeile
+        {
+            texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
+        }
         zeileOben.AddChild(texte);
         inhalt.AddChild(zeileOben);
         // EE-W12 Fund 1: Luecke schiebt den Knopf an den unteren Rand; die Karten einer Reihe sind gleich hoch (Umbruch fuellt die

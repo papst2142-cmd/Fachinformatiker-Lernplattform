@@ -9,7 +9,7 @@ internal sealed partial class Anzeige
     private Control? _seite;
     private TextureRect _seitenbild = null!;
     private Label _satz = null!;
-    private PanelContainer _satzTafel = null!;
+    private ArkadeFenster _satzTafel = null!;
     private Button _umblaettern = null!, _ueberspringen = null!;
     private IReadOnlyList<(Texture2D Bild, string Satz)> _seiten = [];
     private int _seitenNr;
@@ -45,9 +45,9 @@ internal sealed partial class Anzeige
             _satzTafel.Reparent(_seite);
             _satz = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
             _satzTafel.AddChild(_satz);
-            _ueberspringen = Knopf(_seite, BilderEnde);
+            _ueberspringen = _satzTafel.Knopf(_seite, BilderEnde);
             _ueberspringen.Text = "Überspringen";
-            _umblaettern = Knopf(_seite, Umblaettern);
+            _umblaettern = _satzTafel.Knopf(_seite, Umblaettern);
             _umblaettern.Text = "Weiter";
         }
         (_seiten, _seitenNr, _danach) = (seiten, 0, danach);
@@ -67,6 +67,7 @@ internal sealed partial class Anzeige
         else
         {
             Seite();
+            Callable.From(Anordnen).CallDeferred();
         }
     }
 

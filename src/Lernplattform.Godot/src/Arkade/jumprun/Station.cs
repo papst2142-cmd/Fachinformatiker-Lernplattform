@@ -30,6 +30,9 @@ internal sealed partial class Station : Node3D
     public List<ShaderMaterial> Laufend { get; } = [];
     private readonly IReadOnlyList<string> _waffen = [];
 
+    /// <summary>Wo die Dinge „blume“ stehen; sie bringen ihren Kuebel selbst mit.</summary>
+    private readonly IReadOnlyList<float> _blumen = [];
+
     public Station()
     {
     }
@@ -37,9 +40,11 @@ internal sealed partial class Station : Node3D
     public Station(Level level, IReadOnlyList<string> waffen, string grafik)
     {
         _waffen = waffen;
+        _blumen = [.. level.Dinge.Where(d => d.Art == "blume").Select(d => d.X)];
         _grafik = grafik;
         _weltall = Shader("weltall");
-        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
+        _weltall.SetShaderParameter("bild", Vorrat.Laden<Texture2D>($"{grafik}/weltall.webp"));
+        AddChild(new MeshInstance3D { Name = "Weltall", Mesh = ArkadeFesthalten.Halten(new QuadMesh { Size = new(160, 80), Material = _weltall }), Position = new(0, 0, -45), Visible = !level.Orte.Any(o => Gedanken(o.Art)) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
         (_boeden, _bewuchs) = (level.Boeden, level.Bewuchs);
@@ -67,13 +72,18 @@ internal sealed partial class Station : Node3D
             {
                 // im Nebelhaus tragen Pilze: flacher Hut genau in der Hoehe, auf der man steht, damit er nicht taeuscht
                 var hier = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Select(b => b.Y).DefaultIfEmpty(p.Y - 8).Max();
-                Roehre(new(p.X, (hier + p.Y - 0.5f) / 2, -0.6f), 0.36f, p.Y - 0.5f - hier, false, new("d9cdb4"));
+                Roehre(new(p.X, (hier + p.Y - 0.5f) / 2, -0.75f), 0.36f, p.Y - 0.5f - hier, false, new("d9cdb4"));
                 Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 0.25f, Height = 0.5f, RadialSegments = 18, Rings = 1, CapBottom = false, CapTop = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.5f, 0)), new("b9a98c"));
                 Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 1.02f, Height = 0.26f, RadialSegments = 18, Rings = 1, CapBottom = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.13f, 0)), Pilzrot);
                 for (var i = -2; i <= 2; i++)
                 {
                     Form(new SphereMesh { Radius = 0.1f, Height = 0.2f, RadialSegments = 7, Rings = 3 }, new(Basis.FromScale(new(1.3f, 0.8f, 0.5f)), new(p.X + (i * h * 0.36f), p.Y - 0.14f, h * 0.8f * MathF.Sqrt(1 - (0.13f * i * i)))), new("9ff0d0"), Glimmen);
                 }
+                continue;
+            }
+            if (p.Art is "solar" or "dach")
+            {
+                Vordach(p, level);
                 continue;
             }
             var kern = Unter(p.X).Art == "kern";
@@ -91,8 +101,13 @@ internal sealed partial class Station : Node3D
                 // hinter ihr bewegt sich NULL: sie steht vorn auf einer Saeule statt an Traegern nach hinten
                 var fuss = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Max(b => b.Y);
                 Roehre(new(p.X, (fuss + p.Y - 0.5f) / 2, SaeuleTief), SaeuleDick, p.Y - 0.5f - fuss, false, new("2a3450"));
-                Roehre(new(p.X, fuss + 0.12f, SaeuleTief), SaeuleDick + 0.1f, 0.24f, true, new("55658c"));
+                Quader(new(p.X - 0.24f, fuss, SaeuleTief - SaeuleDick), new(p.X + 0.24f, fuss + 0.24f, SaeuleTief + SaeuleDick), new("55658c"));
                 continue;
+            }
+            if (level.Gegner.Any(g => g.Art == "haftlaeufer" && Math.Abs(g.Y - p.Y) < 0.01f && g.Von >= p.X - h - 0.1f && g.Bis <= p.X + h + 0.1f))
+            {
+                // Magnetschiene, an der die Haftlaeufer kopfueber gehen: ihre Unterkante ist die der Regeln
+                Quader(new(p.X - h + 0.1f, p.Y - Umriss.PlatteUnten, -0.7f), new(p.X + h - 0.1f, p.Y - 0.5f, 0.75f), Gelb.Darkened(0.15f));
             }
             // Traeger nach hinten: eine Platte haengt nicht in der Luft
             foreach (var s in new[] { -1, 1 })
@@ -103,6 +118,15 @@ internal sealed partial class Station : Node3D
         foreach (var k in level.Kisten)
         {
             Unter(k.X);
+            if (OrtBei(k.X).Art == "leitwarte")
+            {
+                Deckung(k);
+            }
+            if (OrtBei(k.X).Art == "rechenkern")
+            {
+                Schrank(k);
+                continue;
+            }
             for (var i = 0; i < k.Breit * k.Hoch; i++)
             {
                 Teil("Prop_Crate3", k.X + (i % k.Breit) + 0.5f, k.Y + (i / k.Breit) + 0.5f, 0);
@@ -143,7 +167,11 @@ internal sealed partial class Station : Node3D
         })];
         Bahnen = [.. level.Bahnen.Select(b =>
         {
-            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
+            if (b.Dy > 0 && OrtBei(b.X).Art == "aufzugschacht")
+            {
+                Fuehrung(b);
+            }
+            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : b.Art == "rohr" ? Formen.Rohr(b.Breite) : b.Art == "wagen" ? Formen.Wagen(b.Breite) : b.Art == "paket" ? Formen.Paket(b.Breite, b.Zerfaellt > 0 ? Paketrot : b.Y > OrtBei(b.X).Boden + 3 ? Magenta : Cyan) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
             AddChild(n);
             return (Node3D)n;
         })];
@@ -152,6 +180,7 @@ internal sealed partial class Station : Node3D
         {
             Sperren[i] = Sperre(level.Sperren[i]);
         }
+        Bodenplatten(level);
         Dinge = new Node3D?[level.Dinge.Count];
         foreach (var d in level.Dinge.Where(d => d.Art == "schalter"))
         {
@@ -167,13 +196,22 @@ internal sealed partial class Station : Node3D
         }
         foreach (var l in level.Luefter)
         {
+            if (l.Art == "funk")
+            {
+                Funksender(l);
+                continue;
+            }
             var f = Einzeln("station/Prop_Fan_Small", l.X, l.Y, 0, 0, 1.7f);
             Spielen(f, "Fan_Idle");
             Luefter.Add(f);
         }
+        Vordergrund(level);
         _material = Shader("station");
+        _material.SetShaderParameter("zufall", Rauschen());
+        Lichtkegel();
+        KartenAufstellen();
         // in der dritten Welt ist es ohne Strom noch dunkler; im Kernraum muss man den Kampf sehen
-        _material.SetShaderParameter("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
+        Lichtwert("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
         _material.SetShaderParameter("farbe", Stapel(m => m.AlbedoTexture));
         _material.SetShaderParameter("normale", Stapel(m => m.NormalTexture));
         _material.SetShaderParameter("orm", Stapel(m => m.RoughnessTexture));
@@ -185,7 +223,7 @@ internal sealed partial class Station : Node3D
 
     /// <summary>Bis hierhin (x) brennt Licht.</summary>
     /// <summary>So weit nach hinten reichen Plattformen im Kernraum (sonst 1,3 m), und dort steht ihre Saeule: dahinter ist Platz fuer NULL.</summary>
-    public const float KernHinten = -0.55f, SaeuleTief = -0.3f, SaeuleDick = 0.16f;
+    public const float KernHinten = -0.55f, SaeuleTief = -0.43f, SaeuleDick = 0.12f;
 
     public float Strom
     {
@@ -193,12 +231,20 @@ internal sealed partial class Station : Node3D
         set
         {
             field = value;
-            _material.SetShaderParameter("strom_x", value);
+            Lichtwert("strom_x", value);
+            _kegel?.SetShaderParameter("strom_x", value);
         }
     }
 
     /// <summary>Hier (x) steht gerade die Lichtwelle nach dem Hauptschalter.</summary>
-    public float Welle { set => _material.SetShaderParameter("welle_x", value); }
+    public float Welle { set => Lichtwert("welle_x", value); }
+
+    /// <summary>Werte aus <c>licht.gdshaderinc</c>: gelten fuer die Station und ihre Pflanzen gleich.</summary>
+    private void Lichtwert(string name, float wert)
+    {
+        _material.SetShaderParameter(name, wert);
+        _laub?.SetShaderParameter(name, wert);
+    }
 
     public void Mitwandern(Vector3 kamera)
     {
@@ -206,12 +252,13 @@ internal sealed partial class Station : Node3D
         _weltall.SetShaderParameter("weg", kamera.X * 0.12f);
     }
 
-    public ShaderMaterial Shader(string name) => new() { Shader = GD.Load<Shader>($"{_grafik}/{name}.gdshader") };
+    public ShaderMaterial Shader(string name) => ArkadeFesthalten.Halten(new ShaderMaterial { Shader = Vorrat.Laden<Shader>($"{_grafik}/{name}.gdshader") });
 
     /// <summary>Ein beweglicher Gegenstand (eigener Knoten).</summary>
     public Node3D Einzeln(string datei, float x, float y, float z, float grad, float skala = 1)
     {
-        var n = GD.Load<PackedScene>($"{_grafik}/{datei}.gltf").Instantiate<Node3D>();
+        var n = Vorrat.Laden<PackedScene>($"{_grafik}/{datei}.gltf").Instantiate<Node3D>();
+        Buendel.Machen(n, Vorrat.Laden<Shader>($"{_grafik}/buendel.gdshader"));
         n.Position = new(x, y, z);
         n.RotationDegrees = new(0, grad, 0);
         n.Scale = Vector3.One * skala;
@@ -235,9 +282,18 @@ internal sealed partial class Station : Node3D
     private MeshInstance3D? Sperre(Sperre s)
     {
         var (b, h, mitte) = (s.Bis - s.Von, s.Oben - s.Unten, (s.Von + s.Bis) / 2);
+        if (s.Art == "decke")
+        {
+            Kopfdecke(s);
+            return null;
+        }
+        if (s.Art == "feuer")
+        {
+            return Feuertor(s);
+        }
         if (s.Art != "balken")
         {
-            var netz = s.Art is "tor" or "schott" ? Formen.Tor(b, h, s.Art == "tor") : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
+            var netz = s.Art is "tor" or "schott" ? Formen.Tor(b, h, s.Art == "tor") : s.Art == "schleuse" ? Formen.Schleusentor(b, h) : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
             var teil = new MeshInstance3D { Name = "Sperre", Mesh = netz, MaterialOverride = Shader("form"), Position = new(mitte, s.Unten, 0) };
             AddChild(teil);
             return teil;
@@ -275,6 +331,13 @@ internal sealed partial class Station : Node3D
                 return Einzeln("station/Prop_AccessPoint", d.X, d.Y, -1.05f, 0, 1.5f);
             case "ping" or "truhe":
                 return Einzeln("station/Prop_Chest", d.X, d.Y, -0.5f, 0, d.Art == "ping" ? 1 : 1.15f);
+            case "blume":
+                // die Bluete im Blumenkuebel, vor dem Farn
+                Unter(d.X);
+                Roehre(new(d.X, d.Y + 0.35f, -1.7f), 0.36f, 0.7f, true, Rost);
+                Farn(d.X, d.Y + 0.6f, -1.75f, 1);
+                Blume(d.X + 0.1f, d.Y + 0.6f, -1.45f, 1.7f, Rosa);
+                return null;
             // Tablets zeichnet Neustart als je eine Gruppe (Plan JR-16)
             case "waffe":
                 return Einzeln("roboter/" + _waffen[d.Nr], d.X, d.Y + 0.7f, 0, 180, d.Nr == 0 ? 2.2f : 1.7f);
@@ -291,7 +354,7 @@ internal sealed partial class Station : Node3D
         if (!_teile.TryGetValue(name, out var netze))
         {
             netze = [];
-            var n = GD.Load<PackedScene>($"{_grafik}/station/{name}.gltf").Instantiate<Node3D>();
+            var n = Vorrat.Laden<PackedScene>($"{_grafik}/station/{name}.gltf").Instantiate<Node3D>();
             Sammeln(n, Transform3D.Identity, netze);
             n.Free();
             _teile[name] = netze;
@@ -300,7 +363,7 @@ internal sealed partial class Station : Node3D
         var lage = new Transform3D(new Basis(new(breite, 0, 0), new(0, hoehe, 0), new(0, 0, 1)) * dreh, new(x, y, z));
         foreach (var (netz, t, schicht, farbe) in netze)
         {
-            Stelle(x).Dazu(netz, lage * t, schicht, (farbe * (ton ?? _ton)) with { A = _klar }, _lampe);
+            Stelle(x).Dazu(netz, lage * t, schicht, (farbe * (ton ?? _ton)) with { A = _klar }, _lampe, _grund);
         }
     }
 
@@ -334,14 +397,19 @@ internal sealed partial class Station : Node3D
     private Texture2DArray Stapel(Func<StandardMaterial3D, Texture2D> welche)
     {
         var a = new Texture2DArray();
-        var fehler = a.CreateFromImages([.. _vorlagen.Select(m => welche(m).GetImage())]);
-        return fehler == Error.Ok ? a : throw new InvalidOperationException("Texturen der Station passen nicht zusammen: " + fehler);
+        // Bilderliste bis nach dem Aufruf festhalten: Godots Anbindung tut es nicht (siehe NetzFelder)
+        Godot.Collections.Array<Image> bilder = [.. _vorlagen.Select(m => welche(m).GetImage())];
+        var fehler = a.CreateFromImages(bilder);
+        GC.KeepAlive(bilder);
+        return fehler == Error.Ok ? ArkadeFesthalten.Halten(a) : throw new InvalidOperationException("Texturen der Station passen nicht zusammen: " + fehler);
     }
 
     private Netzsammler Stelle(float x)
     {
         var nr = (int)MathF.Floor(x / Stueck);
-        return _stuecke.TryGetValue(nr, out var s) ? s : _stuecke[nr] = new();
+        var s = _stuecke.TryGetValue(nr, out var da) ? da : _stuecke[nr] = new();
+        s.Vorn = _vorn;
+        return s;
     }
 
     private void Leiste(Vector3 a, Vector3 b) => Kasten(-2, Colors.White, a, b);
@@ -354,8 +422,9 @@ internal sealed partial class Station : Node3D
         for (var x = a.X; x < b.X - 0.001f;)
         {
             var ende = Math.Min(b.X, (MathF.Floor((x + 0.001f) / Stueck) + 1) * Stueck);
-            var netz = new BoxMesh { Size = new(ende - x, b.Y - a.Y, b.Z - a.Z) };
-            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe with { A = _klar }, _lampe);
+            var groesse = new Vector3(ende - x, b.Y - a.Y, b.Z - a.Z);
+            // an der Stueckgrenze geht der Kasten weiter: dort keine Kante
+            Stelle(x + 0.001f).Dazu(schicht == -1 && Dick(groesse) ? Fase(groesse, x > a.X + 0.001f, ende < b.X - 0.001f) : new BoxMesh { Size = groesse }.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe with { A = _klar }, _lampe, _grund);
             x = ende;
         }
     }

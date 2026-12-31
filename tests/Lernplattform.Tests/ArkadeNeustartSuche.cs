@@ -46,7 +46,7 @@ internal static class ArkadeNeustartSuche
                 return [.. weg];
             }
             List<Stand> alle = [.. neu.OfType<Stand>()
-                .DistinctBy(s => (MathF.Round(s.Lauf.X * 4), MathF.Round(s.Lauf.Y * 4), MathF.Round(s.Lauf.Vy / 2), s.Lauf.AmBoden, s.Lauf.Rutscht, s.Lauf.Stampft, Offen(s.Lauf), RieseLage(s.Lauf)))
+                .DistinctBy(s => (MathF.Round(s.Lauf.X * 4), MathF.Round(s.Lauf.Y * 4), MathF.Round(s.Lauf.Vy / 2), s.Lauf.AmBoden, s.Lauf.Rutscht, s.Lauf.Stampft, Offen(s.Lauf), RieseLage(s.Lauf), Lage(s.Lauf)))
                 .OrderByDescending(s => Wert(s.Lauf))];
             // dazu die besten, die stehen: wer zu frueh ueber den Abgrund springt, ist weit rechts und verdraengt sonst jeden, der auf die Bahn wartet
             strahl = [.. alle.Take(breite), .. alle.Skip(breite).Where(s => s.Lauf.AmBoden).Take(breite / 4)];
@@ -74,18 +74,48 @@ internal static class ArkadeNeustartSuche
         { IstRiese: true } r => ((int)r.Tut, MathF.Round(r.X), 0),
         { IstKoloss: true } k => ((int)k.Macht, MathF.Round(k.X), k.Beine),
         { IstNull: true } => ((int)l.Arm.Tut, MathF.Round(l.Arm.X), l.Gegner.Where(g => g.IstSicherung).Sum(g => Math.Max(0, g.Leben))),
+        { IstGreifer: true } g => ((int)l.Arm.Tut + (10 * g.Schnappt), MathF.Round(l.Arm.X), g.Klappe),
         { } a => ((int)a.Blickt, MathF.Round(a.Blickt == Riesenauge.Strahlt ? a.StrahlX : a.X), a.Klappe),
     };
 
+    /// <summary>
+    /// Was in den Welten 4 und 5 ausser dem Ort der Figur zaehlt: welche Bloecke tragen, Farbe des Schilds, Durchgang der Schleife, wo ein Wagen steht, der erst
+    /// beim Betreten losfaehrt, und wo die Kopie ist. Zwei Staende am selben Ort sind nur gleich, wenn auch das gleich ist.
+    /// </summary>
+    private static (bool, string, int, float, float) Lage(Lauf l) => (l.Getauscht, l.Farbe, l.Runde + (100 * l.SchleifenOffen),
+        Enumerable.Range(0, l.Level.Bahnen.Count).Where(i => l.Level.Bahnen[i].Nach == "auf").Sum(i => MathF.Round(l.BahnOrt(i).X)),
+        l.Level.Knoepfe.Any(k => Math.Abs(k.X - l.X) < 14) ? MathF.Round(l.Doppel?.X ?? 0) : 0);
+
+    /// <summary>Hat der Schild schon die Farbe des naechsten Feuertors, und wie viele Knoepfe vor der naechsten Schleuse sind gedrueckt?</summary>
+    private static float Bereit(Lauf l)
+    {
+        var tor = l.Level.Sperren.Where(s => s.Art == "feuer" && s.Bis > l.X).OrderBy(s => s.Von).FirstOrDefault();
+        // ein Tor hinter sich zaehlt mehr als die passende Farbe davor, sonst faellt der Wert beim Durchgehen
+        return l.Level.Sperren.Count(s => s.Art == "feuer" && s.Bis <= l.X) + (tor is not null && tor.Gruppe == l.Farbe ? 0.6f : 0)
+            + (0.3f * l.Level.Knoepfe.Where((k, i) => l.KnopfGedrueckt(i) && l.Level.Sperren.Where((s, j) => s.Gruppe == k.Gruppe && !l.SperreOffen[j]).Any()).Count());
+    }
+
     /// <summary>Wie viel vom Weg schon aufgemacht ist: Sperren und die Sicherungen davor. Sonst faellt der, der stehen bleibt und schießt, aus dem Strahl.</summary>
-    private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (0.1f * l.Gegner.Where(g => g.IstSicherung && g.Angabe.Leben == 0).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
+    private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (2 * System.Numerics.BitOperations.PopCount((uint)l.SchleifenOffen)) + Bereit(l) + (0.1f * l.Gegner.Where(g => g.IstSicherung && g.Angabe.Leben == 0).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
 
     /// <summary>Im Kampf zaehlen Treffer am großen Gegner, sonst die Strecke; ist er gerade offen, zaehlt die Naehe zu ihm, sonst steht man in der Mitte gut.</summary>
     private static float Weit(Lauf l)
     {
         if (l.Gegner.Find(g => g.IstGross) is not { } g)
         {
-            return l.X;
+            // in einer Endlosschleife fuehrt der Weg nur ueber die Blume weiter, daran vorbei geht es im Kreis
+            for (var i = 0; i < l.Level.Schleifen.Count; i++)
+            {
+                var s = l.Level.Schleifen[i];
+                if ((l.SchleifenOffen & (1 << i)) == 0 && l.X > s.Von && l.X < s.Bis + 1 && l.Level.Dinge.Where(d => d.Art == "blume" && d.X > s.Von && d.X < s.Bis).Select(d => (float?)d.X).FirstOrDefault() is { } blume)
+                {
+                    return blume - Math.Abs(l.X - blume);
+                }
+            }
+            // auf dem Wagen kommt man nicht schneller voran, wenn man vorn steht oder davor in den Abgrund springt; hinten ist Platz zum Ducken
+            var w = Enumerable.Range(0, l.Level.Bahnen.Count).FirstOrDefault(i => l.Level.Bahnen[i].Art == "wagen" && l.X > l.BahnOrt(i).X - (l.Level.Bahnen[i].Breite / 2)
+                && l.BahnOrt(i, 1).X < l.BahnOrt(i).X, -1);
+            return w < 0 ? l.X : l.BahnOrt(w).X - (0.1f * Math.Abs(l.X - l.BahnOrt(w).X + 2));
         }
         if (g.Aus)
         {
@@ -101,6 +131,9 @@ internal static class ArkadeNeustartSuche
             // stehend: Beine beschießen und Abstand halten; kniend: hinauf und stampfen
             { IstKoloss: true, Macht: Koloss.Kniet } => treffer + 60 - (2 * Math.Abs(g.X - l.X)) + Math.Min(l.Y - g.Y, 4),
             { IstKoloss: true, Macht: not Koloss.Schlaeft } => treffer + (2 * (l.Werte.KolossBeine - g.Beine)) - (0.5f * Math.Abs(Math.Abs(g.X - l.X) - 7)) - mitte + (Math.Sign(g.X - l.X) == l.Blick ? 1 : 0),
+            // Greifarm: ihm ausweichen, bis die Finger feststecken, dann von vorn auf das Auge
+            { IstGreifer: true, Tut: not Riese.Schlaeft } => treffer + (3 * g.Schnappt) + (2 * (l.Werte.GreiferAuge - g.Klappe))
+                + (l.GreiferOffen(g) ? 20 - Math.Abs(Math.Abs(l.Arm.X - l.X) - 4) + (Math.Sign(l.Arm.X - l.X) == l.Blick ? 3 : 0) : -mitte),
             { IstNull: true, Blickt: not Riesenauge.Schlaeft } => g.Angabe.Bis + Null(l, g),
             _ => l.X,
         };

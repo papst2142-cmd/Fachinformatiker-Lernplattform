@@ -30,7 +30,6 @@ public static partial class Modelle
         yield return ("ring", new Netz().Mit("#a9f4ff", 0.8f).Reif(1f, 0.11f, 18, 5));
         yield return ("verstaerker", Verstaerker());
         yield return ("fels", new Netz().Mit("#66787a").Ort(gx: 1f, gy: 0.72f, gz: 0.9f).Kugel(1f, 1, 0.2f, 3));
-        yield return ("saeule", new Netz().Mit("#66787a").Saeule(6, 0.55f, 0.33f, 2.6f));
         yield return ("tang", Tang());
         yield return ("gras", Gras());
         yield return ("fass", Fass());
@@ -45,7 +44,6 @@ public static partial class Modelle
         yield return ("ventil", Ventil());
         yield return ("schlot", Schlot());
         yield return ("bohrer", Bohrer());
-        yield return ("klippe", new Netz().Mit("#5b6878").Saeule(7, 2.3f, 1.5f, 11f));
         yield return ("knaeuel", Knaeuel());
         yield return ("greifer", new Netz().Mit("#b8913a").Ort(0, 0.5f, 0).Kasten(0.42f, 1f, 0.42f, 0.8f));
         yield return ("klaue", Klaue());
@@ -463,7 +461,9 @@ public static partial class Modelle
     private static Netz Tang()
     {
         const float Hoehe = 2.2f;
-        const int Stufen = 7;
+        // eine Stufe: der Stiel ist gerade und gleichmaessig duenner, tang.gdshader neigt den ganzen Halm (vorher sieben Stufen fuer einen
+        // Bogen, ARK-68: 36 Dreiecke weniger je Halm, der Tangwald hat bis zu 317 Halme im Bild)
+        const int Stufen = 1;
         var n = new Netz();
         n.Mit("#1f6b46");
         for (var i = 0; i < Stufen; i++)

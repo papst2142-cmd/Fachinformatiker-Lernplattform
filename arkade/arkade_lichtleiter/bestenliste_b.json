@@ -1,0 +1,342 @@
+{
+  "hinweis": "Bestwerte B der Bestenlisten (Weisung ARK-39), gerechnet von werkzeuge/arkade_lichtleiter/pruefung (Teil besten); nie von Hand aendern",
+  "abschnitte": {
+    "01_riff_normal": {
+      "punkte": 3600,
+      "zeit": 137.78
+    },
+    "01_riff_ruhig": {
+      "punkte": 3600,
+      "zeit": 177.17
+    },
+    "02_riff_nacht_normal": {
+      "punkte": 3075,
+      "zeit": 137.78
+    },
+    "02_riff_nacht_ruhig": {
+      "punkte": 3450,
+      "zeit": 177.17
+    },
+    "03_tangwald_normal": {
+      "punkte": 3700,
+      "zeit": 137.78
+    },
+    "03_tangwald_ruhig": {
+      "punkte": 3800,
+      "zeit": 177.17
+    },
+    "04_wrackfeld_normal": {
+      "punkte": 3575,
+      "zeit": 147.62
+    },
+    "04_wrackfeld_ruhig": {
+      "punkte": 3700,
+      "zeit": 177.17
+    },
+    "05_netzgrund_normal": {
+      "punkte": 3750,
+      "zeit": 140.94
+    },
+    "05_netzgrund_ruhig": {
+      "punkte": 3800,
+      "zeit": 177.17
+    },
+    "06_ankerplatz_normal": {
+      "punkte": 3625,
+      "zeit": 151.22
+    },
+    "06_ankerplatz_ruhig": {
+      "punkte": 3625,
+      "zeit": 177.17
+    },
+    "07_leuchtgarten_normal": {
+      "punkte": 3300,
+      "zeit": 147.62
+    },
+    "07_leuchtgarten_ruhig": {
+      "punkte": 3300,
+      "zeit": 177.17
+    },
+    "08_tiefsee_normal": {
+      "punkte": 3625,
+      "zeit": 150.01
+    },
+    "08_tiefsee_ruhig": {
+      "punkte": 3600,
+      "zeit": 176.48
+    },
+    "09_rohrfeld_normal": {
+      "punkte": 3200,
+      "zeit": 147.62
+    },
+    "09_rohrfeld_ruhig": {
+      "punkte": 3300,
+      "zeit": 177.17
+    },
+    "10_graben_normal": {
+      "punkte": 3050,
+      "zeit": 147.62
+    },
+    "10_graben_ruhig": {
+      "punkte": 3325,
+      "zeit": 177.17
+    },
+    "11_landung_normal": {
+      "punkte": 3925,
+      "zeit": 151.22
+    },
+    "11_landung_ruhig": {
+      "punkte": 4575,
+      "zeit": 177.17
+    },
+    "12_eiskante_normal": {
+      "punkte": 3500,
+      "zeit": 144.21
+    },
+    "12_eiskante_ruhig": {
+      "punkte": 3500,
+      "zeit": 172.24
+    },
+    "13_packeis_normal": {
+      "punkte": 3725,
+      "zeit": 144.21
+    },
+    "13_packeis_ruhig": {
+      "punkte": 3725,
+      "zeit": 172.24
+    },
+    "14_polarnacht_normal": {
+      "punkte": 3725,
+      "zeit": 144.21
+    },
+    "14_polarnacht_ruhig": {
+      "punkte": 3725,
+      "zeit": 172.24
+    },
+    "15_eisbergfeld_normal": {
+      "punkte": 3100,
+      "zeit": 144.21
+    },
+    "15_eisbergfeld_ruhig": {
+      "punkte": 2825,
+      "zeit": 172.24
+    },
+    "16_eisberg_normal": {
+      "punkte": 3875,
+      "zeit": 122.78
+    },
+    "16_eisberg_ruhig": {
+      "punkte": 3675,
+      "zeit": 133.94
+    },
+    "17_warme_quellen_normal": {
+      "punkte": 3375,
+      "zeit": 144.21
+    },
+    "17_warme_quellen_ruhig": {
+      "punkte": 3475,
+      "zeit": 172.24
+    },
+    "18_schwarze_raucher_normal": {
+      "punkte": 3400,
+      "zeit": 144.21
+    },
+    "18_schwarze_raucher_ruhig": {
+      "punkte": 3500,
+      "zeit": 172.24
+    },
+    "19_lavafeld_normal": {
+      "punkte": 4400,
+      "zeit": 144.21
+    },
+    "19_lavafeld_ruhig": {
+      "punkte": 4400,
+      "zeit": 172.24
+    },
+    "20_aschehang_normal": {
+      "punkte": 3700,
+      "zeit": 144.21
+    },
+    "20_aschehang_ruhig": {
+      "punkte": 3700,
+      "zeit": 172.24
+    },
+    "21_feuerberg_normal": {
+      "punkte": 3500,
+      "zeit": 128.95
+    },
+    "21_feuerberg_ruhig": {
+      "punkte": 3800,
+      "zeit": 150.19
+    },
+    "22_kontinentalhang_normal": {
+      "punkte": 3625,
+      "zeit": 140.94
+    },
+    "22_kontinentalhang_ruhig": {
+      "punkte": 3625,
+      "zeit": 167.59
+    },
+    "23_walfall_normal": {
+      "punkte": 3800,
+      "zeit": 140.94
+    },
+    "23_walfall_ruhig": {
+      "punkte": 3800,
+      "zeit": 167.59
+    },
+    "24_grabenrand_normal": {
+      "punkte": 3725,
+      "zeit": 140.94
+    },
+    "24_grabenrand_ruhig": {
+      "punkte": 3725,
+      "zeit": 167.59
+    },
+    "25_leuchtgrund_normal": {
+      "punkte": 3425,
+      "zeit": 140.94
+    },
+    "25_leuchtgrund_ruhig": {
+      "punkte": 3525,
+      "zeit": 167.59
+    },
+    "26_lichtfaenger_normal": {
+      "punkte": 3450,
+      "zeit": 131.96
+    },
+    "26_lichtfaenger_ruhig": {
+      "punkte": 3450,
+      "zeit": 149.66
+    },
+    "27_sturm_normal": {
+      "punkte": 3475,
+      "zeit": 137.78
+    },
+    "27_sturm_ruhig": {
+      "punkte": 3425,
+      "zeit": 163.17
+    },
+    "28_fahrrinne_normal": {
+      "punkte": 3525,
+      "zeit": 137.78
+    },
+    "28_fahrrinne_ruhig": {
+      "punkte": 3525,
+      "zeit": 163.17
+    },
+    "29_baggerfeld_normal": {
+      "punkte": 3475,
+      "zeit": 137.78
+    },
+    "29_baggerfeld_ruhig": {
+      "punkte": 3575,
+      "zeit": 163.17
+    },
+    "30_containerbecken_normal": {
+      "punkte": 2875,
+      "zeit": 137.78
+    },
+    "30_containerbecken_ruhig": {
+      "punkte": 3375,
+      "zeit": 163.17
+    },
+    "31_krake_normal": {
+      "punkte": 3550,
+      "zeit": 135.48
+    },
+    "31_krake_ruhig": {
+      "punkte": 3500,
+      "zeit": 154.54
+    },
+    "32_versunkener_hafen_normal": {
+      "punkte": 3125,
+      "zeit": 140.94
+    },
+    "32_versunkener_hafen_ruhig": {
+      "punkte": 3125,
+      "zeit": 167.59
+    },
+    "33_marktstrasse_normal": {
+      "punkte": 3075,
+      "zeit": 140.94
+    },
+    "33_marktstrasse_ruhig": {
+      "punkte": 3075,
+      "zeit": 167.59
+    },
+    "34_aquaedukt_normal": {
+      "punkte": 2975,
+      "zeit": 140.94
+    },
+    "34_aquaedukt_ruhig": {
+      "punkte": 2975,
+      "zeit": 167.59
+    },
+    "35_mosaikplatz_normal": {
+      "punkte": 3675,
+      "zeit": 140.94
+    },
+    "35_mosaikplatz_ruhig": {
+      "punkte": 3675,
+      "zeit": 167.59
+    },
+    "36_theater_normal": {
+      "punkte": 3025,
+      "zeit": 140.94
+    },
+    "36_theater_ruhig": {
+      "punkte": 3025,
+      "zeit": 167.59
+    },
+    "37_zisterne_normal": {
+      "punkte": 4100,
+      "zeit": 140.94
+    },
+    "37_zisterne_ruhig": {
+      "punkte": 4100,
+      "zeit": 167.59
+    },
+    "38_katakomben_normal": {
+      "punkte": 3025,
+      "zeit": 140.94
+    },
+    "38_katakomben_ruhig": {
+      "punkte": 3025,
+      "zeit": 167.59
+    },
+    "39_saeulenwald_normal": {
+      "punkte": 3275,
+      "zeit": 140.94
+    },
+    "39_saeulenwald_ruhig": {
+      "punkte": 3225,
+      "zeit": 167.59
+    },
+    "40_tempeltreppe_normal": {
+      "punkte": 3675,
+      "zeit": 140.94
+    },
+    "40_tempeltreppe_ruhig": {
+      "punkte": 3825,
+      "zeit": 167.59
+    },
+    "41_waechter_normal": {
+      "punkte": 3775,
+      "zeit": 136.16
+    },
+    "41_waechter_ruhig": {
+      "punkte": 3775,
+      "zeit": 156.09
+    }
+  },
+  "reise_normal": 4247.17,
+  "reise_ruhig": 5060.24,
+  "reise_punkte_normal": 106575,
+  "reise_punkte_ruhig": 108475,
+  "reise40_normal": 5651.82,
+  "reise40_ruhig": 6724.61,
+  "reise40_punkte_normal": 140300,
+  "reise40_punkte_ruhig": 142300,
+  "endlos": 49175
+}

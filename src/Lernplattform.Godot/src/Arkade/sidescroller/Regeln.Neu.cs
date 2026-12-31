@@ -9,7 +9,7 @@ public enum FallZustand
 }
 
 /// <summary>
-/// Was von oben faellt (Abschnitte 11, 15 und 29): ein Eiszapfen zittert und knackt, ein Container haengt unter einem blinkenden Kranlicht; der Schatten
+/// Was von oben faellt (Abschnitte 11, 15, 29 und 40): ein Eiszapfen zittert und knackt, ein Container haengt unter einem blinkenden Kranlicht; der Schatten
 /// am Grund zeigt, wo es aufschlaegt. Ein Container reisst dort einen Bruch, ein Eiszapfen zerspringt nur. Einen Eiszapfen holt ein Schallring frueher herunter.
 /// </summary>
 public sealed class Faller(float x, string sorte)
@@ -130,7 +130,8 @@ public sealed partial class Regeln
             case "koeder": _koeder.Add(new Koeder(v.Meter, v.Hoehe)); return true;
             case "sog": _soege.Add(new Sog(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1], v.Sorte, (v.Takt ?? v.Meter) % _w.SogUmlauf)); return true;
             case "boss": _boss = new Boss(v.Meter, v.Sorte); return true;
-            default: return false;
+            case "tier": TierDazu(v); return true;
+            default: return StadtVorkommen(v);
         }
     }
 
@@ -141,7 +142,9 @@ public sealed partial class Regeln
         KieleBewegen();
         BimsBewegen();
         KoederBewegen();
+        StadtBewegen();
         BossBewegen();
+        TiereBewegen();
     }
 
     // ---------- Fallen ----------
@@ -216,8 +219,23 @@ public sealed partial class Regeln
     /// <summary>So weit liegt die Unterkante der Eisdecke ueber <see cref="Decke"/>.</summary>
     public const float EisdeckeAbstand = 2.6f;
 
+    /// <summary>So weit (Meter) reicht das Schiff einer Schiffsschraube vor sie: Rumpf von der Nabe bis zur Spitze des Wulstbugs (Modell <c>rumpf</c>).</summary>
+    public const float SchiffBug = 28.5f;
+
+    /// <summary>So weit reicht das Schiff hinter die Nabe (Heckueberhang und Ruder).</summary>
+    public const float SchiffHeck = 2.7f;
+
     /// <summary>Spitze eines Eisfingers.</summary>
     public float FingerSpitze(Eisfinger f) => Eisdecke - f.Laenge;
+
+    /// <summary>
+    /// Halbe Breite des Eiszapfens auf Hoehe <paramref name="y"/> (ARK-52): oben an der Decke 1,1 m, nach unten spitz zulaufend.
+    /// Genau so breit zeichnet ihn die Meereswelt, und genau so weit macht er das Boot lahm.
+    /// </summary>
+    public float FingerHalb(Eisfinger f, float y) => ZapfenHalb((Eisdecke - y) / MathF.Max(0.3f, f.Laenge));
+
+    /// <summary>Form des Eiszapfens: halbe Breite bei <paramref name="u"/> = 0 (Decke) bis 1 (Spitze).</summary>
+    public static float ZapfenHalb(float u) => 1.1f * (1f - (0.88f * MathF.Pow(Math.Clamp(u, 0f, 1f), 1.8f)));
 
     /// <summary>Bis hierher waechst ein Eisfinger hoechstens: auf den Grund (der liegt 0,2 unter dem Kabel).</summary>
     public float FingerGrund(Eisfinger f) => KabelY(f.X) - 0.2f;
@@ -231,7 +249,7 @@ public sealed partial class Regeln
             f.Pause = MathF.Max(0, f.Pause - Takt);
             f.Laenge = MathF.Min(Eisdecke - FingerGrund(f), f.Laenge + (f.Pause > 0 ? 0 : _w.FingerTempo * Takt));
             var spitze = FingerSpitze(f);
-            if (MathF.Abs(f.X - BootX) < 0.45f + (_w.BootRadius * 0.6f) && BootY > spitze - (_w.BootRadius * 0.6f))
+            if (MathF.Abs(f.X - BootX) < FingerHalb(f, BootY) + (_w.BootRadius * 0.6f) && BootY > spitze - (_w.BootRadius * 0.6f))
             {
                 BootTreffen(f.X, BootY);
             }
@@ -412,7 +430,8 @@ public sealed partial class Regeln
                     continue;
                 }
                 s.Da = true;
-                (s.X, s.Y) = s.Sorte == "schraube" ? (Rechts + 5f, Decke + 0.6f) : (Rechts + 2f, KabelY(Rechts + 2f) + 0.9f);
+                // die Schraube sitzt am Heck eines Schiffs, das Bug voran nach links faehrt: es taucht mit dem Bug rechts ausserhalb des Bildes auf
+                (s.X, s.Y) = s.Sorte == "schraube" ? (Rechts + 5f + SchiffBug, Decke + 0.6f) : (Rechts + 2f, KabelY(Rechts + 2f) + 0.9f);
                 Melden(Ereignis.SogWarnt, s.X, s.Y, s.Sorte);
             }
             // die Schraube faehrt ueber das Bild, der Bagger kriecht ueber den Grund; nach seiner Strecke ist der Spuk vorbei
@@ -435,7 +454,7 @@ public sealed partial class Regeln
                 s.Weg = true;
             }
         }
-        (SogX, SogY) = (sx, sy);
+        (SogX, SogY) = (sx + StossSpueren(), sy);
     }
 
     // ---------- Vereiste und schwingende Brueche ----------
@@ -487,5 +506,7 @@ public sealed partial class Regeln
             .Concat(_bims.Where(b => b is { Weg: false, Wach: true }).Select(BimsOrt))
             .Concat(_finger.Where(f => f.Laenge > 0.5f).Select(f => (f.X, Math.Clamp(BootY, FingerSpitze(f) + 0.4f, MathF.Max(FingerSpitze(f) + 0.4f, Eisdecke - 0.5f)))))
             .Concat(_faller.Where(f => f is { Zustand: FallZustand.Zittert, Container: false }).Select(f => (f.X, f.Y - 1.2f)))
-            .Concat(BossRingziele());
+            .Concat(StadtRingziele())
+            .Concat(BossRingziele())
+            .Concat(TierRingziele());
 }

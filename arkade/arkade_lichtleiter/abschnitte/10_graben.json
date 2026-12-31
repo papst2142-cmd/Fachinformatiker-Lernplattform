@@ -2,6 +2,7 @@
   "nummer": 9, "name": "Graben", "licht": "nacht", "wissen": "wissen_graben", "erfolg": "arkade_lichtleiter_graben", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true, "wellen": [0.4, 23, 0.18, 8], "gefaelle": -0.14, "tiefer": 1.6,
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_stroemung" },
+    { "meter": 17.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 27, "art": "bruch" },
     { "meter": 30, "art": "stroemung", "laenge": 22, "kraft": [-4.5, 0] },
     { "meter": 37, "art": "hinweis", "text": "hinweis_festhalten" },
@@ -48,7 +49,8 @@
     { "meter": 296, "art": "bruch" }
   ],
   "kulisse": {
-    "zufall": 99, "ventil": "schlot", "wasser": "#0c2c58", "sand": "#76869c", "dichte": {"fels": 36, "klippe": 58, "tang": 18, "gras": 10},
+    "ferne": "graben",
+    "zufall": 99, "ventil": "schlot", "wasser": "#0c2c58", "sand": "#76869c", "dichte": {"fels": 36, "tang": 18, "gras": 10},
     "stuecke": [
       { "modell": "schlot", "meter": 4, "tiefe": -3.985245843549111, "drehung": 239.09479397088282, "kippen": 0, "hoehe": 0, "farbe": "#ffffff" },
       { "modell": "schlot", "meter": 19, "tiefe": -2.951673568993049, "drehung": 252.5371276695926, "kippen": 0, "hoehe": 0, "farbe": "#ffffff" },

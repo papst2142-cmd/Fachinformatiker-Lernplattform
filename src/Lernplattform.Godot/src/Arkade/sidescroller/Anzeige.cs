@@ -7,8 +7,9 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 public readonly record struct Tafelknopf(string Text, Action Tun, string Dazu = "");
 
 /// <summary>
-/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Bildschirm-Stick und Tafeln.
-/// Der Stick ist probeweise Godots <see cref="VirtualJoystick"/> (Antwort zu Meldung SS-1); er loest dieselben Aktionen aus wie Tastatur und Controller.
+/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Sticks und Knoepfe fuer den Finger und Tafeln.
+/// Sticks und Knoepfe kommen aus der gemeinsamen Grundlage (<see cref="ArkadeTouchSticks"/>, <see cref="ArkadeTouchKnoepfe"/>) und loesen dieselben Aktionen aus wie der
+/// Controller. Gezeichnet werden sie mit der uebrigen Anzeige in <see cref="Zeichenflaeche"/>: das spart ihre eigenen Zeichenaufrufe.
 /// </summary>
 public sealed partial class Anzeige : CanvasLayer
 {
@@ -25,9 +26,12 @@ public sealed partial class Anzeige : CanvasLayer
     private ImageTexture? _kaesten;
     private readonly PanelContainer _tafel = new() { Visible = false };
     private Button? _erster, _gedrueckt;
-    private readonly VirtualJoystick _stick = new();
-    private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
-    private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
+    private VBoxContainer? _textSpalte;
+    private readonly ArkadeTouchSticks _sticks;
+    private readonly ArkadeTouchKnoepfe _runde;
+    private readonly ArkadeGeraet _geraet;
+    /// <summary>Flaechen der beiden Sticks und wo sie in Ruhe stehen; <c>Wo</c> = wo der Daumen sie gerade haelt.</summary>
+    private (Rect2 Flaeche, Vector2 Ruhe, Vector2 Wo, int Finger) _stickLinks = (default, default, default, -1), _stickRechts = (default, default, default, -1);
     private const float Breite = 520;
 
     private Abschnitt _abschnitt = new();
@@ -41,12 +45,25 @@ public sealed partial class Anzeige : CanvasLayer
     public event Action<string>? TafelOffen;
 
     /// <summary>Alle waehlbaren Knoepfe der offenen Tafel mit ihrer Mitte auf dem Bildschirm.</summary>
-    public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => _tafel.Visible
-        ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => !b.Disabled).Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter())) : [];
+    public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => KnopfKnoten().Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter()));
 
-    public Anzeige(IReadOnlyDictionary<string, string> texte)
+    /// <summary>Dieselben Knoepfe als Knoten, in der Reihenfolge der Tafel (fuer die Knopfprobe).</summary>
+    public IEnumerable<Button> KnopfKnoten() => AlleKnoepfe().Where(b => !b.Disabled);
+
+    /// <summary>Knoepfe, die gerade nichts tun duerfen: Abschnitte und Meere, die noch nicht erreicht sind.</summary>
+    public IEnumerable<Button> GesperrteKnoepfe() => AlleKnoepfe().Where(b => b.Disabled);
+
+    private IEnumerable<Button> AlleKnoepfe() => _tafel.Visible ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>() : [];
+
+    /// <summary>Alle Texte der offenen Tafel, auch die der Bestenliste.</summary>
+    public IEnumerable<string> TafelTexte() => _tafel.Visible ? _tafel.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Select(l => l.Text) : [];
+
+    public Anzeige(IReadOnlyDictionary<string, string> texte, ArkadeGeraet geraet)
     {
-        _texte = texte;
+        (_texte, _geraet) = (texte, geraet);
+        // rechts ziehen zielt und schickt gleich den Schall dorthin
+        _sticks = new ArkadeTouchSticks(geraet) { ZiehenLoestAus = Tasten.Echolot, Modulate = Colors.Transparent };
+        _runde = new ArkadeTouchKnoepfe(RundeKnoepfe) { Modulate = Colors.Transparent };
         _flaeche = new Zeichenflaeche(this);
     }
 
@@ -80,9 +97,8 @@ public sealed partial class Anzeige : CanvasLayer
     {
         _flaeche.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_flaeche);
-        AddChild(_stick);
-        AddChild(_greifarm);
-        AddChild(_echolot);
+        AddChild(_sticks);
+        AddChild(_runde);
         _pause.Pressed += () => PauseGedrueckt?.Invoke();
         AddChild(_pause);
         _schleier.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -90,13 +106,16 @@ public sealed partial class Anzeige : CanvasLayer
         _mitte.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _mitte.AddChild(_tafel);
         AddChild(_mitte);
-        (_stick.ActionLeft, _stick.ActionRight, _stick.ActionUp, _stick.ActionDown) = (ArkadeBelegung.StickLinks, ArkadeBelegung.StickRechts, ArkadeBelegung.StickHoch, ArkadeBelegung.StickRunter);
-        _stick.JoystickMode = VirtualJoystick.JoystickModeEnum.Dynamic;
         GetViewport().SizeChanged += Anordnen;
+        _geraet.Gewechselt += FingerZeigen;
         Anordnen();
     }
 
-    public override void _ExitTree() => GetViewport().SizeChanged -= Anordnen;
+    public override void _ExitTree()
+    {
+        GetViewport().SizeChanged -= Anordnen;
+        _geraet.Gewechselt -= FingerZeigen;
+    }
 
     /// <summary>
     /// Alle Kaesten der Tafeln kommen aus einem Bild (nebeneinander, siehe <see cref="Form"/>), und alle Schrift liegt eine Ebene darueber:
@@ -108,10 +127,10 @@ public sealed partial class Anzeige : CanvasLayer
         var ecke = form == Form.Tafel ? 18 * m : 10 * m;
         if (_kastenMass != m)
         {
-            (_kastenMass, _kaesten) = (m, ImageTexture.CreateFromImage(KaestenMalen(m)));
+            (_kastenMass, _kaesten) = (m, ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(KaestenMalen(m)))));
         }
         var feld = _kaesten!.GetHeight();
-        var b = new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe };
+        var b = ArkadeFesthalten.Halten(new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe });
         b.SetTextureMarginAll(form is Form.Rund or Form.Reif ? 0 : Mathf.Ceil(ecke) + 1);
         foreach (var (seite, breite) in new[] { (Side.Left, rand), (Side.Right, rand), (Side.Top, rand * 0.55f), (Side.Bottom, rand * 0.55f) })
         {
@@ -158,21 +177,59 @@ public sealed partial class Anzeige : CanvasLayer
         // so breit wie der Name des Abschnitts, damit er nie unter das Pausezeichen laeuft
         _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), (LeisteUnten - LeisteOben) * m);
         _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), LeisteOben * m);
-        // Finger: Stick links, Greifarm innen, Echolot aussen (Konzept Abschnitt 4)
-        _stick.JoystickSize = 170 * m;
-        _stick.TipSize = 62 * m;
-        _stick.Size = new Vector2(Mathf.Min(420 * m, bild.X * 0.4f), 330 * m);
-        _stick.Position = new Vector2(rand.Links, bild.Y - _stick.Size.Y);
-        _stick.InitialOffsetRatio = new Vector2(125 * m / _stick.Size.X, 1f - (100 * m / _stick.Size.Y));
-        Knopf(_echolot, new Vector2(bild.X - rand.Rechts - (100 * m), bild.Y - (100 * m)), 62 * m);
-        Knopf(_greifarm, new Vector2(bild.X - rand.Rechts - (250 * m), bild.Y - (90 * m)), 62 * m);
+        // Finger: links steuern, rechts zielen und senden, dazwischen in Reichweite des rechten Daumens Greifarm und Echolot (ARK-86a)
+        var hoch = 330 * m;
+        var links = new Rect2(rand.Links, bild.Y - hoch, Mathf.Min(420 * m, bild.X * 0.35f), hoch);
+        var rechts = new Rect2(bild.X - rand.Rechts - (240 * m), bild.Y - hoch, 240 * m, hoch);
+        _stickLinks = (links, new Vector2(rand.Links + (125 * m), bild.Y - (100 * m)), default, -1);
+        _stickRechts = (rechts, new Vector2(bild.X - rand.Rechts - (120 * m), bild.Y - (100 * m)), default, -1);
+        _sticks.Legen(links, _stickLinks.Ruhe, rechts, _stickRechts.Ruhe, StickGross * m);
+        (_greifarmOrt, _echolotOrt) = (new Vector2(bild.X - rand.Rechts - (290 * m), bild.Y - (78 * m)), new Vector2(bild.X - rand.Rechts - (420 * m), bild.Y - (78 * m)));
         FingerZeigen();
+    }
 
-        static void Knopf(TouchScreenButton k, Vector2 mitte, float radius)
+    private const float StickGross = 170, KnopfRadius = 58;
+    private Vector2 _greifarmOrt, _echolotOrt;
+
+    private IEnumerable<ArkadeKnopf> RundeKnoepfe() =>
+        [new(Tasten.Greifarm, _texte["greifarm"], _greifarmOrt, KnopfRadius * Mass), new(Tasten.Echolot, _texte["echolot"], _echolotOrt, KnopfRadius * Mass)];
+
+    /// <summary>Wo ein Bedienelement fuer den Finger liegt, in Bildpunkten (fuer Proben).</summary>
+    public Vector2 FingerOrt(string was) => was switch { "links" => _stickLinks.Ruhe, "rechts" => _stickRechts.Ruhe, "pause" => _pause.GetGlobalRect().GetCenter(), Tasten.Greifarm => _greifarmOrt, _ => _echolotOrt };
+
+    /// <summary>Halbmesser der Sticks in Bildpunkten (fuer Proben).</summary>
+    public float StickRadius => StickGross / 2 * Mass;
+
+    /// <summary>Das Echolot ist nur gedrueckt, weil der rechte Stick auf dem Bildschirm gezogen wird: mit einer Mine am Arm zielt das den Wurf und sendet nichts.</summary>
+    public bool NurGezogen => _runde.Visible && _echolotFinger < 0;
+
+    private int _echolotFinger = -1;
+
+    /// <summary>Merkt sich nur, wo die Daumen die Sticks halten, damit sie dort gezeichnet werden; die Eingabe selbst kommt aus der Grundlage.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is not InputEventScreenTouch t || !_runde.Visible)
         {
-            k.Shape = new CircleShape2D { Radius = radius * 1.15f };
-            k.ShapeCentered = false;
-            k.Position = mitte;
+            return;
+        }
+        if (!t.Pressed)
+        {
+            _stickLinks.Finger = _stickLinks.Finger == t.Index ? -1 : _stickLinks.Finger;
+            _stickRechts.Finger = _stickRechts.Finger == t.Index ? -1 : _stickRechts.Finger;
+            _echolotFinger = _echolotFinger == t.Index ? -1 : _echolotFinger;
+            return;
+        }
+        if (RundeKnoepfe().FirstOrDefault(k => k.Mitte.DistanceTo(t.Position) < k.R * 1.25f) is { R: > 0 } knopf)
+        {
+            _echolotFinger = knopf.Aufgabe == Tasten.Echolot ? t.Index : _echolotFinger;
+        }
+        else if (_stickLinks is { Finger: < 0 } && _stickLinks.Flaeche.HasPoint(t.Position))
+        {
+            (_stickLinks.Wo, _stickLinks.Finger) = (t.Position, t.Index);
+        }
+        else if (_stickRechts is { Finger: < 0 } && _stickRechts.Flaeche.HasPoint(t.Position))
+        {
+            (_stickRechts.Wo, _stickRechts.Finger) = (t.Position, t.Index);
         }
     }
 
@@ -184,6 +241,12 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
     public bool Fadenkreuz { get; set; }
 
+    /// <summary>Zielt ein Stick, steht das Fadenkreuz hier statt am Mauszeiger (Bildpunkte); null = kein Stick zielt.</summary>
+    public Vector2? StickKreuz { get; set; }
+
+    /// <summary>Eine Tafel (Start, Teile-Wahl, Wissen, Pause, Ende) liegt ueber dem Spiel.</summary>
+    public bool TafelSichtbar => _tafel.Visible;
+
     /// <summary>Etappe der Endlosfahrt statt der Nummer des Abschnitts, 0 = Reise.</summary>
     public int Etappe { get; set; }
 
@@ -191,8 +254,14 @@ public sealed partial class Anzeige : CanvasLayer
 
     private void FingerZeigen()
     {
+        // liegt ein Controller am Tablet, verschwinden Sticks und Knoepfe, bis wieder ein Finger tippt
         var an = _finger && !_tafel.Visible;
-        (_stick.Visible, _greifarm.Visible, _echolot.Visible) = (an, an, an);
+        _sticks.An = an;
+        _runde.An = an && _geraet.Jetzt == ArkadeGeraet.Art.Finger;
+        if (!_runde.An)
+        {
+            (_stickLinks.Finger, _stickRechts.Finger, _echolotFinger) = (-1, -1, -1);
+        }
         _flaeche.QueueRedraw();
     }
 
@@ -224,12 +293,13 @@ public sealed partial class Anzeige : CanvasLayer
         yield return ("Signal", SignalFeld);
         yield return ("Abschnitt", new Rect2(_pause.Position, _pause.Size));
         yield return ("Punkte", PunkteFeld);
-        if (_stick.Visible)
+        if (_runde.Visible)
         {
-            yield return ("Stick", new Rect2(_stick.Position, _stick.Size));
-            foreach (var k in new[] { _greifarm, _echolot })
+            yield return ("Stick", _stickLinks.Flaeche);
+            yield return ("Zielstick", _stickRechts.Flaeche);
+            foreach (var k in RundeKnoepfe())
             {
-                yield return ("Knopf", new Rect2(k.Position - (Vector2.One * 62 * Mass), Vector2.One * 124 * Mass));
+                yield return ("Knopf", new Rect2(k.Mitte - (Vector2.One * k.R), Vector2.One * 2 * k.R));
             }
         }
     }
@@ -237,7 +307,14 @@ public sealed partial class Anzeige : CanvasLayer
     // ---------- Tafeln ----------
 
     /// <param name="reihen">Knoepfe von oben nach unten; mehrere in einer Reihe teilen sich ihre Breite.</param>
-    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params Tafelknopf[][] reihen)
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params Tafelknopf[][] reihen) =>
+        TafelZeigen(titel, zeilen, null, mitBedienung, reihen);
+
+    /// <param name="zusatz">Steht unter den Zeilen, vor den Knoepfen (die Uebersicht der eingebauten Teile bei der Teile-Wahl, ARK-54).</param>
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control>? zusatz, bool mitBedienung, params Tafelknopf[][] reihen) =>
+        TafelZeigen(titel, zeilen, TextGross, zusatz, mitBedienung, reihen);
+
+    private void TafelZeigen(string titel, IReadOnlyList<string> zeilen, float schrift, Func<float, float, Control>? zusatz, bool mitBedienung, Tafelknopf[][] reihen)
     {
         foreach (var k in _tafel.GetChildren())
         {
@@ -247,20 +324,84 @@ public sealed partial class Anzeige : CanvasLayer
         var m = Mass;
         // undurchsichtig: sonst scheint die Schrift der Schilder dahinter durch
         _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
-        var spalte = new VBoxContainer();
-        spalte.AddThemeConstantOverride("separation", (int)(12 * m));
-        spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
+        var spalte = Spalte(m);
         _tafel.AddChild(spalte);
+        _textSpalte = spalte;
         spalte.AddChild(Text(titel, 40 * m, Hell));
         foreach (var z in zeilen)
         {
-            spalte.AddChild(Text(z, TextGross * m, Colors.White));
+            spalte.AddChild(Text(z, schrift * m, Colors.White));
+        }
+        if (zusatz is not null)
+        {
+            spalte.AddChild(zusatz(m, Breite * m));
         }
         if (mitBedienung)
         {
             spalte.AddChild(Bedienung(m));
         }
-        Button? erster = null;
+        var knopfSpalte = spalte;
+        var knoepfe = KnopfReihen(knopfSpalte, Breite, m, reihen);
+        // Waere die Tafel hoeher als das Bild (lange Liste eingebauter Teile vor der Teile-Wahl, ARK-51), stehen Text und Knoepfe
+        // nebeneinander: jede Zeile und jeder Knopf bleibt ganz im Bild und in voller Schriftgroesse lesbar.
+        if (!Einspaltig && reihen.Length > 0 && Hoehe(spalte, m) > TafelPlatz.Y)
+        {
+            knopfSpalte = Spalte(m);
+            knopfSpalte.Alignment = BoxContainer.AlignmentMode.Center;
+            foreach (var reihe in spalte.GetChildren().OfType<HBoxContainer>().ToList())
+            {
+                spalte.RemoveChild(reihe);
+                knopfSpalte.AddChild(reihe);
+            }
+            _tafel.RemoveChild(spalte);
+            var nebeneinander = new HBoxContainer();
+            nebeneinander.AddThemeConstantOverride("separation", (int)(18 * m));
+            nebeneinander.AddChild(spalte);
+            nebeneinander.AddChild(knopfSpalte);
+            _tafel.AddChild(nebeneinander);
+        }
+        TafelAuf(titel, knoepfe);
+    }
+
+    private void TafelAuf(string titel, IReadOnlyList<Button> knoepfe)
+    {
+        (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
+        FingerZeigen();
+        _knoepfe = knoepfe;
+        // die Lesezeit gehoert zur Wissen-Karte, nicht zur Tafel danach
+        _gesperrtBis = 0;
+        RahmenFuehren();
+        _erster = knoepfe.FirstOrDefault();
+        _erster?.GrabFocus();
+        TafelOffen?.Invoke(titel);
+    }
+
+    /// <summary>
+    /// Fuehrt den Rahmen fuer Pfeiltasten, Steuerkreuz und Stick (ARK-95): links und rechts durch die Reihe, hoch und runter in die naechste Reihe zum Knopf,
+    /// der dort am ehesten darunter liegt. Godots eigene Suche nach dem naechsten Knopf liess je nach Breite der Knoepfe einzelne aus, sie waren ohne Maus und
+    /// Finger nicht zu erreichen. Eine Reihe sind die Knoepfe in demselben Behaelter; gesperrte zaehlen fuer die Lage mit, werden aber uebersprungen.
+    /// </summary>
+    private void RahmenFuehren()
+    {
+        var reihen = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().GroupBy(b => b.GetParent())
+            .Select(g => g.Select((b, i) => (Knopf: b, Lage: (i + 0.5f) / g.Count())).Where(k => k.Knopf.FocusMode != Control.FocusModeEnum.None).ToList())
+            .Where(r => r.Count > 0).ToList();
+        for (var r = 0; r < reihen.Count; r++)
+        {
+            for (var i = 0; i < reihen[r].Count; i++)
+            {
+                var (b, lage) = reihen[r][i];
+                NodePath Zu(Button ziel) => b.GetPathTo(ziel);
+                NodePath Reihe(int welche) => welche >= 0 && welche < reihen.Count ? Zu(reihen[welche].MinBy(k => Mathf.Abs(k.Lage - lage)).Knopf) : Zu(b);
+                (b.FocusNeighborLeft, b.FocusNeighborRight) = (Zu(reihen[r][Math.Max(0, i - 1)].Knopf), Zu(reihen[r][Math.Min(reihen[r].Count - 1, i + 1)].Knopf));
+                (b.FocusNeighborTop, b.FocusNeighborBottom) = (Reihe(r - 1), Reihe(r + 1));
+            }
+        }
+    }
+
+    private List<Button> KnopfReihen(VBoxContainer spalte, float breit, float m, Tafelknopf[][] reihen)
+    {
+        List<Button> knoepfe = [];
         foreach (var reihe in reihen)
         {
             var neben = new HBoxContainer();
@@ -270,21 +411,201 @@ public sealed partial class Anzeige : CanvasLayer
             {
                 var b = dazu.Length > 0 ? Wahlknopf(text, dazu, m) : Knopf(text, m);
                 b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-                b.CustomMinimumSize = new Vector2(((Breite * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
+                b.CustomMinimumSize = new Vector2(((breit * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
                 b.Pressed += () =>
                 {
+                    if (Time.GetTicksMsec() < _gesperrtBis)
+                    {
+                        return;
+                    }
                     _gedrueckt = b;
                     tun();
                 };
                 neben.AddChild(b);
-                erster ??= b;
+                knoepfe.Add(b);
             }
         }
-        (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
-        FingerZeigen();
-        _erster = erster;
-        erster?.GrabFocus();
-        TafelOffen?.Invoke(titel);
+        return knoepfe;
+    }
+
+    /// <summary>
+    /// Ergebnis mit Bestenliste (Weisung ARK-88): Ueberschrift, darunter links die Zeilen und rechts die Liste, darunter die Knoepfe ueber die ganze Breite.
+    /// Nach jedem Abschnitt gleich gross, egal wie viele Zeilen es sind (feste Groesse, ARK-59).
+    /// </summary>
+    public void ErgebnisZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control> liste, params Tafelknopf[] knoepfe)
+    {
+        const float Luecke = 26;
+        foreach (var k in _tafel.GetChildren())
+        {
+            _tafel.RemoveChild(k);
+            k.QueueFree();
+        }
+        var m = Mass;
+        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
+        // auf schmalen Bildern (4:3) werden beide Haelften schmaler, die Zeilen brechen dann um
+        var halb = Mathf.Min(Breite, ((TafelPlatz.X / m) - Luecke) / 2);
+        var ganz = (2 * halb) + Luecke;
+        var spalte = Spalte(m);
+        spalte.AddThemeConstantOverride("separation", (int)(20 * m));
+        spalte.CustomMinimumSize = new Vector2(ganz * m, 0);
+        _tafel.AddChild(spalte);
+        _textSpalte = spalte;
+        spalte.AddChild(Text(titel, 40 * m, Hell));
+        var neben = new HBoxContainer();
+        neben.AddThemeConstantOverride("separation", (int)(Luecke * m));
+        spalte.AddChild(neben);
+        var links = Spalte(m);
+        links.Alignment = BoxContainer.AlignmentMode.Center;
+        var zeile = ThemeDB.FallbackFont.GetHeight((int)(TextGross * m));
+        links.CustomMinimumSize = new Vector2(halb * m, (MeisteZeilen * zeile) + ((MeisteZeilen - 1) * 12 * m));
+        foreach (var z in zeilen)
+        {
+            var l = Text(z, TextGross * m, Colors.White);
+            l.CustomMinimumSize = new Vector2(halb * m, 0);
+            links.AddChild(l);
+        }
+        neben.AddChild(links);
+        neben.AddChild(liste(m, halb * m));
+        TafelAuf(titel, KnopfReihen(spalte, ganz, m, [knoepfe]));
+    }
+
+    /// <summary>So viele Zeilen hat das laengste Ergebnis (Schluss der Reise): danach richtet sich die Groesse jeder Ergebnistafel.</summary>
+    private const int MeisteZeilen = 7;
+
+    private IReadOnlyList<Button> _knoepfe = [];
+
+    /// <summary>Der Rahmen liegt auf diesem Knopf der offenen Tafel statt auf dem ersten (Reihenfolge wie beim Zeigen, ab 0).</summary>
+    public void KnopfWaehlen(int nummer)
+    {
+        _erster = _knoepfe[nummer];
+        _erster.GrabFocus();
+    }
+
+    /// <summary>Bis hierher (Godot-Uhr in ms) nehmen die Knoepfe der Wissen-Karte noch keinen Druck an.</summary>
+    private ulong _gesperrtBis;
+
+    /// <summary>Eigene Karte "Hast du schon gewusst?" (ARK-62 Frage 1 a) mit neutralem Wissens-Zeichen (Gluehbirne) und grosser Schrift; die Knoepfe nehmen erst nach 1 s einen Druck an.</summary>
+    public void WissenZeigen(string kopf, string satz, params Tafelknopf[][] reihen)
+    {
+        // die grosse Schrift gleich beim Aufbau: nur so stimmt die Rechnung, ob die Karte ins Bild passt
+        TafelZeigen(kopf, [satz], 30, (m, b) => Kabelbild(150 * m), false, reihen);
+        var knoepfe = _knoepfe;
+        // erst nach 1 s bereit (nicht Disabled: dessen eigener Kasten kostet je Knopf einen Zeichenaufruf), so lange blass
+        _gesperrtBis = Time.GetTicksMsec() + 1000;
+        foreach (var k in knoepfe)
+        {
+            k.Modulate = new Color(1, 1, 1, 0.4f);
+        }
+        GetTree().CreateTimer(1.0).Timeout += () =>
+        {
+            foreach (var k in knoepfe.Where(GodotObject.IsInstanceValid))
+            {
+                k.Modulate = Colors.White;
+            }
+        };
+    }
+
+    /// <summary>
+    /// Neutrales Wissens-Zeichen (ARK-57 Punkt 4): eine leuchtende Gluehbirne mit tuerkisem Glas, warmem Gluehfaden und Schraubsockel, dazu
+    /// Strahlen. Sie sagt nur "hier kommt Wissen" und verspricht kein Thema, passt also zu jedem Satz. Ein Bild, ein Zeichenaufruf.
+    /// </summary>
+    private static TextureRect Kabelbild(float hoch)
+    {
+        var n = Math.Max(16, (int)hoch);
+        var bild = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        var s = n / 100f;
+        var glas = new Vector2(50, 40) * s;
+        for (var y = 0; y < n; y++)
+        {
+            for (var x = 0; x < n; x++)
+            {
+                var p = new Vector2(x + 0.5f, y + 0.5f);
+                var farbe = new Color(0, 0, 0, 0);
+                void Mal(float abstand, Color f)
+                {
+                    var a = Mathf.Clamp(0.5f - abstand, 0f, 1f);
+                    if (a > 0)
+                    {
+                        farbe = farbe.Lerp(f, a) with { A = Mathf.Max(farbe.A, a * f.A) };
+                    }
+                }
+                var d = p - glas;
+                // Strahlen rundum (8 kurze Striche)
+                var w = Mathf.Atan2(d.Y, d.X);
+                var stufe = Mathf.PosMod(w + (Mathf.Pi / 8), Mathf.Pi / 4) - (Mathf.Pi / 8);
+                var r = d.Length();
+                if (d.Y < 20 * s)
+                {
+                    Mal(Mathf.Max(Mathf.Abs(stufe * r) - (2.2f * s), Mathf.Max((38 * s) - r, r - (47 * s))), new Color(Hell, 0.9f));
+                }
+                // weicher Schein hinter dem Glas
+                Mal((r - (34 * s)) / (6 * s), new Color(Hell, 0.25f));
+                // Glas: Kugel, unten in den Hals uebergehend
+                var hals = Mathf.Max(Mathf.Abs(p.X - (50 * s)) - Mathf.Lerp(16f, 11f, Mathf.Clamp((p.Y - (55 * s)) / (14 * s), 0f, 1f)) * s, Mathf.Max((52 * s) - p.Y, p.Y - (70 * s)));
+                var kolben = Mathf.Min(r - (26 * s), hals);
+                Mal(kolben, Color.FromHtml("#bff6ff"));
+                Mal(kolben + (3 * s), Color.FromHtml("#3fd8e8"));
+                // Gluehfaden: kleiner Bogen mit zwei Haltedraehten
+                var faden = Mathf.Abs(new Vector2(p.X - (50 * s), (p.Y - (40 * s)) * 1.4f).Length() - (8 * s)) - (1.6f * s);
+                Mal(p.Y < 40 * s ? faden : 9e9f, Color.FromHtml("#fff2b0"));
+                foreach (var dx in new[] { -8f, 8f })
+                {
+                    Mal(Mathf.Max(Mathf.Abs(p.X - ((50 + dx) * s)) - (1.3f * s), Mathf.Max((40 * s) - p.Y, p.Y - (62 * s))), Color.FromHtml("#e8d890"));
+                }
+                // Sockel: drei Gewinderinge und die Spitze
+                for (var i = 0; i < 3; i++)
+                {
+                    var oy = (72 + (i * 6.5f)) * s;
+                    Mal(Mathf.Max(Mathf.Abs(p.X - (50 * s)) - (11.5f * s), Mathf.Abs(p.Y - oy) - (2.6f * s)), Color.FromHtml(i % 2 == 0 ? "#b8c4cc" : "#8a98a2"));
+                }
+                Mal(Mathf.Max(Mathf.Abs(p.X - (50 * s)) - (5 * s), Mathf.Abs(p.Y - (93 * s)) - (3 * s)), Color.FromHtml("#5a666e"));
+                bild.SetPixel(x, y, farbe);
+            }
+        }
+        return new TextureRect { Texture = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild))), StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(n, n) };
+    }
+
+    private static VBoxContainer Spalte(float m)
+    {
+        var spalte = new VBoxContainer();
+        spalte.AddThemeConstantOverride("separation", (int)(12 * m));
+        spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
+        return spalte;
+    }
+
+    /// <summary>Platz fuer eine Tafel samt ihrem Rand: das ganze Bild ohne einen schmalen Rand rundherum.</summary>
+    private Vector2 TafelPlatz => GetViewport().GetVisibleRect().Size - (Vector2.One * 2 * 12 * Mass) - new Vector2(2 * 34 * Mass, 2 * 34 * 0.55f * Mass);
+
+    /// <summary>
+    /// Hoehe einer Spalte, wie sie gezeichnet wird: umgebrochener Text nach der Schrift auf der Spaltenbreite, Knoepfe nach ihrer Mindesthoehe
+    /// (vor dem ersten Zeichnen kennt Godot die Hoehe umbrechender Zeilen noch nicht).
+    /// </summary>
+    private static float Hoehe(VBoxContainer spalte, float m)
+    {
+        var teile = spalte.GetChildren().OfType<Control>().ToList();
+        var hoch = 12 * m * Math.Max(0, teile.Count - 1);
+        foreach (var c in teile)
+        {
+            hoch += c switch
+            {
+                Label l => ThemeDB.FallbackFont.GetMultilineStringSize(l.Text, HorizontalAlignment.Center, Breite * m, l.GetThemeFontSize("font_size")).Y,
+                HBoxContainer h => h.GetChildren().OfType<Control>().Select(k => k.CustomMinimumSize.Y).DefaultIfEmpty(0).Max(),
+                _ => c.GetCombinedMinimumSize().Y,
+            };
+        }
+        return hoch;
+    }
+
+    /// <summary>Nur fuer die Gegenprobe der Pruefung: Tafeln bleiben immer einspaltig (dann ragt die laengste Teile-Wahl aus dem Bild).</summary>
+    public bool Einspaltig { get; set; }
+
+    /// <summary>Liegt die offene Tafel mit allen Knoepfen ganz im Bild? Dazu ihre Lage und ob Text und Knoepfe nebeneinander stehen.</summary>
+    public (bool Passt, Rect2 Wo, bool Nebeneinander) TafelImBild()
+    {
+        var bild = GetViewport().GetVisibleRect();
+        var wo = _tafel.GetGlobalRect();
+        var knoepfe = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Control>().Select(b => b.GetGlobalRect());
+        return (bild.Encloses(wo) && knoepfe.All(bild.Encloses), wo, _tafel.GetChild(0) is HBoxContainer);
     }
 
     /// <summary>Neue Aufschrift fuer den eben gedrueckten Knopf.</summary>
@@ -341,7 +662,7 @@ public sealed partial class Anzeige : CanvasLayer
     /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten, noch nicht erreichte sind grau. Gibt es einen
     /// Abschnitt mehrfach (Tag und Nacht), stehen seine Missionen darunter zur Wahl; sonst steht dort sein Name.
     /// </summary>
-    /// <param name="meerWaehlen">Blaettert zu einem der drei Meere (je eine Seite mit zehn Stationen).</param>
+    /// <param name="meerWaehlen">Blaettert zu einem der vier Meere (je eine Seite mit zehn Stationen).</param>
     public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen, Action<int> meerWaehlen)
     {
         var m = Mass;
@@ -392,6 +713,7 @@ public sealed partial class Anzeige : CanvasLayer
             {
                 waehlen(hier[0]);
                 Wahl(hier, hier[0]);
+                RahmenFuehren();
             });
             if (hier.Count == 0 || !offen(erste + i))
             {
@@ -401,13 +723,14 @@ public sealed partial class Anzeige : CanvasLayer
             karte.AddChild(b);
         }
         Wahl(stationen.First(s => s.Contains(gewaehlt)), gewaehlt);
-        var spalte = _tafel.GetChild(0);
+        var spalte = _textSpalte!;
         spalte.AddChild(kopf);
         spalte.MoveChild(kopf, 2);
         spalte.AddChild(karte);
         spalte.MoveChild(karte, 3);
         spalte.AddChild(wahl);
         spalte.MoveChild(wahl, 4);
+        RahmenFuehren();
 
         void Wahl(List<int> hier, int an)
         {
@@ -532,7 +855,7 @@ public sealed partial class Anzeige : CanvasLayer
                     bild.SetPixel(x + Feld, y, new Color(1, 1, 1, Mathf.Clamp(62f - weit, 0, 1) * Mathf.Clamp(weit - 58.5f, 0, 1)));
                 }
             }
-            return ImageTexture.CreateFromImage(bild);
+            return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(bild)));
         }
 
         private void Rechteck(Rect2 r, Color farbe) => DrawTextureRectRegion(_formen, r, new Rect2(Feld / 2f - 8, Feld / 2f - 8, 16, 16), farbe);
@@ -587,10 +910,14 @@ public sealed partial class Anzeige : CanvasLayer
             Rund(_a.PunkteFeld, 10 * m, Grund);
             _schrift.Add((_a.PunkteFeld.Position + new Vector2(14 * m, 28 * m), _a.PunkteText, Colors.White));
 
-            if (_a._greifarm.Visible)
+            if (_a._runde.Visible)
             {
-                Knopf(_a._greifarm, "greifarm", Tasten.Greifarm);
-                Knopf(_a._echolot, "echolot", Tasten.Echolot);
+                foreach (var k in _a.RundeKnoepfe())
+                {
+                    Knopf(k);
+                }
+                Stick(_a._stickLinks.Finger >= 0 ? _a._stickLinks.Wo : _a._stickLinks.Ruhe, ArkadeEingabe.Richtung(), _a._stickLinks.Finger >= 0);
+                Stick(_a._stickRechts.Finger >= 0 ? _a._stickRechts.Wo : _a._stickRechts.Ruhe, ArkadeEingabe.Ziel(), _a._stickRechts.Finger >= 0);
             }
             // Ring am Bruch oder Netz: wie weit ist geflickt oder geschnitten
             var ringe = r.Brueche.Where(b => b is { Geflickt: false, Vorbei: false, Fortschritt: > 0 })
@@ -605,9 +932,9 @@ public sealed partial class Anzeige : CanvasLayer
                     Kreis(wo + (Vector2.Up.Rotated(Mathf.Tau * i / 90) * 46 * m), 4 * m, Hell);
                 }
             }
-            if (_a.Fadenkreuz)
+            if (_a.Fadenkreuz || _a.StickKreuz is not null)
             {
-                var maus = GetLocalMousePosition();
+                var maus = _a.StickKreuz ?? GetLocalMousePosition();
                 // erst dunkel und breiter, dann hell: auf jedem Hintergrund zu sehen
                 foreach (var (farbe, dick) in new[] { (new Color(0, 0, 0, 0.65f), 5 * m), (Hell, 2.4f * m) })
                 {
@@ -628,11 +955,20 @@ public sealed partial class Anzeige : CanvasLayer
                 DrawString(schrift, wo, text, HorizontalAlignment.Left, -1, gross, farbe);
             }
 
-            void Knopf(TouchScreenButton k, string text, string aktion)
+            void Knopf(ArkadeKnopf k)
             {
-                Kreis(k.Position, 62 * m, Input.IsActionPressed(aktion) ? KnopfGedrueckt : Knopfgrund);
-                Kreis(k.Position, 62 * m, new Color(1, 1, 1, 0.8f), reif: true);
-                _schrift.Add((k.Position + new Vector2(-Breit(_a._texte[text]) / 2, 7 * m), _a._texte[text], Colors.White));
+                Kreis(k.Mitte, k.R, Input.IsActionPressed(k.Aufgabe) ? KnopfGedrueckt : Knopfgrund);
+                Kreis(k.Mitte, k.R, new Color(1, 1, 1, 0.8f), reif: true);
+                _schrift.Add((k.Mitte + new Vector2(-Breit(k.Text) / 2, 7 * m), k.Text, Colors.White));
+            }
+
+            void Stick(Vector2 mitte, Vector2 lage, bool gehalten)
+            {
+                var radius = _a.StickRadius;
+                Kreis(mitte, radius, Knopfgrund with { A = gehalten ? 0.55f : 0.4f });
+                Kreis(mitte, radius, gehalten ? Hell : new Color(1, 1, 1, 0.6f), reif: true);
+                var spitze = mitte + (new Vector2(lage.X, -lage.Y).LimitLength(1) * radius * 0.7f);
+                Kreis(spitze, radius * 0.42f, gehalten ? Hell with { A = 0.8f } : new Color(1, 1, 1, 0.5f));
             }
         }
     }

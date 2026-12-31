@@ -1,0 +1,72 @@
+{
+ "name": "5-Bonus Der erste Start", "startX": 1, "startY": 0, "abgrund": -10, "ping": true, "rutschen": true, "stampfen": true, "zielzeit": 36, "stimmung": "erinnerung",
+ "orte": [
+  {"art": "lager", "von": -10, "bis": 20, "boden": 0, "decke": 8},
+  {"art": "k_start", "von": 20, "bis": 68, "boden": 0, "decke": 0},
+  {"art": "k_bits", "von": 68, "bis": 100, "boden": 0, "decke": 0},
+  {"art": "k_strom", "von": 100, "bis": 140, "boden": 0, "decke": 0},
+  {"art": "k_start", "von": 140, "bis": 176, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 176, "bis": 206, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 46, "y": 0},
+  {"von": 50, "bis": 72, "y": 0},
+  {"von": 94, "bis": 106, "y": 0},
+  {"von": 136, "bis": 206, "y": 0}
+ ],
+ "platten": [
+  {"x": 56, "y": 2.6, "breite": 4},
+  {"x": 62, "y": 4.8, "breite": 4}
+ ],
+ "bits": [
+  {"x": 75.4, "y": 0.8, "eins": false},
+  {"x": 80.2, "y": 1.8, "eins": true},
+  {"x": 85, "y": 1, "eins": false},
+  {"x": 89.8, "y": 0.8, "eins": true}
+ ],
+ "bahnen": [
+  {"x": 108, "y": 0, "breite": 2.8, "dx": 25, "dy": 0, "dauer": 6.4, "art": "paket"},
+  {"x": 108, "y": 0, "breite": 2.8, "dx": 25, "dy": 0, "dauer": 6.4, "art": "paket", "start": 2.13},
+  {"x": 108, "y": 0, "breite": 2.8, "dx": 25, "dy": 0, "dauer": 6.4, "art": "paket", "start": 4.27}
+ ],
+ "kisten": [
+  {"x": 12, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 28, "y": 0, "breit": 2, "hoch": 1},
+  {"x": 36, "y": 0, "breit": 1, "hoch": 2},
+  {"x": 150, "y": 0, "breit": 2, "hoch": 1},
+  {"x": 158, "y": 0, "breit": 1, "hoch": 2}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 142, "bis": 146, "unten": 1.0, "oben": 14}
+ ],
+ "dinge": [
+  {"art": "wissen", "x": 62, "y": 4.8},
+  {"art": "schalter", "x": 196, "y": 0}
+ ],
+ "zellen": [
+  {"x": 5, "y": 0.8, "anzahl": 5, "dx": 1, "dy": 0},
+  {"x": 12.5, "y": 1.8, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 20, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 28.5, "y": 1.8, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 36.5, "y": 2.8, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 41, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 47, "y": 2, "anzahl": 2, "dx": 1.2, "dy": 0},
+  {"x": 54.8, "y": 3.4, "anzahl": 3, "dx": 1.2, "dy": 0},
+  {"x": 66, "y": 0.8, "anzahl": 5, "dx": 1, "dy": 0},
+  {"x": 75, "y": 2, "anzahl": 2, "dx": 0.8, "dy": 0},
+  {"x": 79.8, "y": 3, "anzahl": 2, "dx": 0.8, "dy": 0},
+  {"x": 84.6, "y": 2.2, "anzahl": 2, "dx": 0.8, "dy": 0},
+  {"x": 89.4, "y": 2, "anzahl": 2, "dx": 0.8, "dy": 0},
+  {"x": 96, "y": 0.8, "anzahl": 5, "dx": 1, "dy": 0},
+  {"x": 112, "y": 1.4, "anzahl": 6, "dx": 1.6, "dy": 0},
+  {"x": 126, "y": 1.4, "anzahl": 5, "dx": 1.6, "dy": 0},
+  {"x": 142, "y": 0.45, "anzahl": 5, "dx": 0.9, "dy": 0},
+  {"x": 150.5, "y": 1.8, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 158.5, "y": 2.8, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 164, "y": 0.8, "anzahl": 10, "dx": 1, "dy": 0},
+  {"x": 178, "y": 0.8, "anzahl": 8, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 4, "x": 3}
+ ]
+}

@@ -21,7 +21,7 @@ public sealed partial class Neustart
         MultiMesh Stapel(Mesh netz, int anzahl)
         {
             var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = netz, InstanceCount = anzahl };
-            _welt.AddChild(new MultiMeshInstance3D { Multimesh = m, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+            _welt.AddChild(new Stapelbild { Multimesh = m, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
             return m;
         }
         (_glieder, _gelenke, _enden) = (Stapel(Formen.Glied(), beine * 2), Stapel(Formen.Gelenk(), beine * 2), Stapel(ende, beine));

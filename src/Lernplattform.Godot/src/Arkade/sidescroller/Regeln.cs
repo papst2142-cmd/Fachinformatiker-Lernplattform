@@ -1,7 +1,7 @@
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>Was der Spieler gerade tut (aus den Godot-Aktionen, fuer alle Geraete gleich).</summary>
-/// <param name="Ziel">Punkt der Spielebene, auf den die Maus zeigt; ohne ihn hilft das Spiel beim Zielen (Tastatur, Controller, Finger).</param>
+/// <param name="Ziel">Punkt der Spielebene, auf den Maus oder Zielstick zeigen; ohne ihn hilft das Spiel beim Zielen (nur Tasten, Zielstick in Ruhe).</param>
 public readonly record struct Eingabe(float X, float Y, bool Echolot, bool Greifarm, (float X, float Y)? Ziel = null);
 
 public enum Ausgang
@@ -80,6 +80,29 @@ public enum Ereignis
     ArmLos,
     Tinte,
     AugenAuf,
+    // Tiere ab ARK-62
+    TierKommt,
+    TierWarnt,
+    TierZurueck,
+    TierStupst,
+    TierGegriffen,
+    BlasePlatzt,
+    RingGeschluckt,
+    // versunkene Stadt ab Abschnitt 31
+    SaeuleWarnt,
+    SaeuleFaellt,
+    SaeuleSchlag,
+    TorWarnt,
+    TorFaehrt,
+    KugelPoltert,
+    SpiegelGedreht,
+    GesichtWarnt,
+    GesichtStoesst,
+    SiegelGetroffen,
+    SiegelAuf,
+    Benommen,
+    KernGegriffen,
+    KernFaellt,
     Geschafft,
     Verloren,
 }
@@ -420,11 +443,11 @@ public sealed partial class Regeln
             Werfen(last, e.Ziel);
             return;
         }
-        if (neu && AmBruch is null && NaechsterBruch() is null && (DeckelGreifen() || KoederGreifen()))
+        if (neu && AmBruch is null && NaechsterBruch() is null && (DeckelGreifen() || KernGreifen() || KoederGreifen() || SpiegelGreifen() || TierGreifen()))
         {
             return;
         }
-        if (_amDeckel is not null)
+        if (_amDeckel is not null || AmKern)
         {
             return;
         }
@@ -515,7 +538,7 @@ public sealed partial class Regeln
 
     /// <summary>Der naechste offene Bruch in Reichweite des Arms oder null.</summary>
     public Bruch? NaechsterBruch() => _brueche
-        .Where(b => !b.Geflickt && !b.Vorbei && !b.Vereist && MathF.Abs(BruchX(b) - BootX) <= (b.Schwingt ? 0.7f : _w.FlickReichweite) && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
+        .Where(b => !b.Geflickt && !b.Vorbei && !b.Vereist && !UnterAal(b) && !Festgehalten(b) && MathF.Abs(BruchX(b) - BootX) <= (b.Schwingt ? 0.7f : _w.FlickReichweite) && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
         .MinBy(b => MathF.Abs(BruchX(b) - BootX));
 
     /// <summary>Die naechste treibende Mine in Reichweite des Arms oder null.</summary>
@@ -543,7 +566,7 @@ public sealed partial class Regeln
         {
             // immer im Bild, damit die Zielmarke zu sehen ist
             var voraus = MathF.Max(m.X + 1f, MathF.Min(m.X + _w.WurfVoraus, Rechts - 1.5f));
-            return (BossWurfziel ?? NaechsterStoerer(m.X, m.Y, _w.WurfWeite, mitMinen: false)) is { } s ? (new Wurf(von, Begrenzt(m, s)), true) : (new Wurf(von, (voraus, _a.KabelHoehe(voraus))), false);
+            return (BossWurfziel ?? StadtWurfziele().Where(z => Abstand(z.X, z.Y, m.X, m.Y) <= _w.WurfWeite).Select(z => ((float X, float Y)?)z).FirstOrDefault() ?? NaechsterStoerer(m.X, m.Y, _w.WurfWeite, mitMinen: false)) is { } s ? (new Wurf(von, Begrenzt(m, s)), true) : (new Wurf(von, (voraus, _a.KabelHoehe(voraus))), false);
         }
         z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
         var weit = Abstand(z.X, z.Y, m.X, m.Y);
@@ -573,7 +596,8 @@ public sealed partial class Regeln
 
     /// <summary>Wuerde ein Knall an dieser Stelle jetzt einen Stoerer vertreiben?</summary>
     public bool Trifft(float x, float y) => _krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, x, y) < KnallWeite)
-        || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, x, y) < (_a.Kettenknall ? _w.KnallWeite : StossQualle));
+        || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, x, y) < (_a.Kettenknall ? _w.KnallWeite : StossQualle))
+        || StadtWurfziele().Any(z => Abstand(z.X, z.Y, x, y) < _w.KnallWeite);
 
     private void BootBewegen(Eingabe e)
     {
@@ -582,6 +606,11 @@ public sealed partial class Regeln
         var anteil = MathF.Min(1f, Takt / _w.BootTraegheit);
         BootVX += ((e.X / teiler * _w.BootTempo) - BootVX) * anteil;
         BootVY += ((e.Y / teiler * _w.BootTempo) - BootVY) * anteil;
+        if (AmBruch is not null && _gesichter.Any(g => ImStoss(g, BootX, BootY)))
+        {
+            // der Wasserstoss eines Steingesichts reisst den Greifarm los
+            BruchLoslassen();
+        }
         if (AmBruch is { } b)
         {
             // angedockt: das Boot haelt ueber dem Bruch, waehrend das Bild weiterwandert
@@ -594,7 +623,7 @@ public sealed partial class Regeln
         else
         {
             // im Netz haengt das Boot fast fest, waehrend das Bild weiterwandert
-            var frei = (ImNetz is null ? 1f : _w.NetzFahrt) * (_amDeckel is null ? 1f : 0.6f);
+            var frei = (ImNetz is null ? 1f : _w.NetzFahrt) * (_amDeckel is null ? 1f : 0.6f) * (AmKern ? _w.KernFahrt : 1f) * (MuellHaengt ? _w.MuellFahrt : 1f);
             StroemungSpueren();
             SogSpueren();
             BootX += ((Haelt ? 0 : Tempo) + BootVX + StromX + SogX) * frei * Takt;
@@ -632,6 +661,7 @@ public sealed partial class Regeln
             _amDeckel = null;
             Melden(Ereignis.DeckelFaellt, d.X, d.Y);
         }
+        KernLoslassen();
         Melden(Ereignis.Lahm, x, y);
     }
 
@@ -639,7 +669,7 @@ public sealed partial class Regeln
 
     /// <summary>
     /// Gezielt wird nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
-    /// Treffen“). Fuer Tastatur, Controller und Finger gleich; mit der Maus geht es genau zum Zeiger, auch nach hinten.
+    /// Treffen“), solange niemand selbst zielt; mit Maus oder Zielstick geht es genau dorthin, auch nach hinten.
     /// </summary>
     private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, (float X, float Y)? ziel)
     {
@@ -652,17 +682,43 @@ public sealed partial class Regeln
         return lang > 0.05f ? (zx / lang, zy / lang) : (1f, 0f);
     }
 
-    /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
-    public (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    /// <summary>So nah (Grad) muss ein Stoerer an der Richtung des Zielsticks liegen, damit ein Wurf genau auf ihm endet.</summary>
+    private const float StickWinkel = 9;
+
+    /// <summary>
+    /// Zielstick rundum (ARK-86): ein Stick nennt nur Richtung und Ausschlag (<paramref name="zx"/>, <paramref name="zy"/>, zusammen hoechstens 1), keinen
+    /// Punkt wie die Maus. Das Echolot braucht nur die Richtung. Der Wurf reicht so weit, wie der Stick ausgeschlagen ist, und endet genau auf einem
+    /// Stoerer, der in dieser Richtung liegt.
+    /// </summary>
+    public (float X, float Y) StickZiel(float zx, float zy)
     {
-        var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
+        var lang = MathF.Sqrt((zx * zx) + (zy * zy));
+        var (rx, ry) = lang > 0 ? (zx / lang, zy / lang) : (1f, 0f);
+        if (AmArm is not { } m)
+        {
+            return (BootX + (rx * StickWeite), BootY + (ry * StickWeite));
+        }
+        var grenze = MathF.Cos(StickWinkel * MathF.PI / 180f);
+        var ziele = Stoerer(mitMinen: false).Concat(BossWurfziel is { } b ? [b] : []).Concat(StadtWurfziele()).Select(z => (z.X, z.Y, Weit: Abstand(z.X, z.Y, m.X, m.Y)))
+            .Where(z => z.Weit > 0.05f && z.Weit <= _w.WurfWeite && (((z.X - m.X) * rx) + ((z.Y - m.Y) * ry)) / z.Weit >= grenze).OrderBy(z => z.Weit).ToList();
+        return ziele.Count > 0 ? (ziele[0].X, ziele[0].Y) : (m.X + (rx * _w.WurfWeite * MathF.Min(1f, lang)), m.Y + (ry * _w.WurfWeite * MathF.Min(1f, lang)));
+    }
+
+    /// <summary>So weit vor dem Boot steht das Fadenkreuz, wenn der Stick mit dem Echolot zielt.</summary>
+    private const float StickWeite = 4.5f;
+
+    private IEnumerable<(float X, float Y)> Stoerer(bool mitMinen) => _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
             .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : [])
             .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : [])
             .Concat(mitMinen ? NeueRingziele() : []);
+
+    /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
+    public (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    {
         var bester = float.MaxValue;
         (float X, float Y)? ziel = null;
-        foreach (var (x, y) in ziele)
+        foreach (var (x, y) in Stoerer(mitMinen))
         {
             var dy = y - vonY;
             var dx = x - vonX;
@@ -742,6 +798,8 @@ public sealed partial class Regeln
             BimsRing(r, radius);
             KoederRing(r, radius);
             BossRing(r, radius);
+            TiereRing(r, radius);
+            StadtRing(r, radius);
         }
         _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
     }
@@ -921,6 +979,7 @@ public sealed partial class Regeln
         }
         BohrerKnall(m);
         BossKnall(m);
+        StadtKnall(m);
         var daneben = _meldungen.Count == vorher;
         foreach (var n in _minen.Where(n => _a.Kettenknall && n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
         {

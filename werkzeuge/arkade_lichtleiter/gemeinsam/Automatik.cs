@@ -31,7 +31,8 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
     private (float X, float Y, bool Echolot, bool Greifarm) Entscheiden(Regeln r)
     {
         var z = r.Boss is { Haelt: true } ? Boss(r) : Normal(r);
-        return Ausweichen(r, z);
+        z = Stadt(r, Tiere(r, z));
+        return StadtAusweichen(r, TierAusweichen(r, Ausweichen(r, z)));
     }
 
     private (float X, float Y, bool Echolot, bool Greifarm) Normal(Regeln r)
@@ -293,6 +294,36 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
                     return (arm.X - 5f, a.KabelHoehe(arm.X) + 2.6f, r.BootX < arm.X - 2f, false);
                 }
                 break;
+            case "waechter":
+                if (b.Stufe == 3)
+                {
+                    if (r.AmKern)
+                    {
+                        // nach links wegziehen
+                        return (r.Links + 5f, a.KabelHoehe(r.Links + 5f) + 4.5f, false, false);
+                    }
+                    var (kx, ky) = (b.KernX - 0.35f, b.KernY + 1.45f);
+                    return (kx - 1.2f, ky, false, Weit(kx, ky, r) < w.GreifWeite - 0.7f && r.NaechsterBruch() is null && Druecken());
+                }
+                if (b.RissImPanzer || r.AmArm is not null)
+                {
+                    var (px, py) = r.PanzerRiss(b);
+                    if (r.AmArm is not null)
+                    {
+                        return (px - 8f, MathF.Max(py, a.KabelHoehe(px - 8f) + 2.6f), false, b.RissImPanzer && Weit(px, py, r) < w.WurfWeite - 1.5f && Druecken());
+                    }
+                    var mine = r.Minen.Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 }).MinBy(m => Weit(m.X, m.Y, r));
+                    if (mine is not null && bruch is null)
+                    {
+                        return (mine.X - 2.2f, mine.Y - 0.3f, false, Weit(mine.X, mine.Y, r) < w.GreifWeite + 0.2f && Druecken());
+                    }
+                }
+                var hand = b.Arme.Where(k => !k.Los && k.Da > 1f).MinBy(k => k.X);
+                if (hand is not null && (bruch is null || bruch.Alter < w.BossFrist - 9f))
+                {
+                    return (hand.X - 5.5f, a.KabelHoehe(hand.X) + 3f, r.BootX < hand.X - 2f, false);
+                }
+                break;
         }
         return bruch is not null ? Flicken(bruch) : (r.Links + 8f, a.KabelHoehe(r.Links + 8f) + 3.4f, false, false);
     }
@@ -342,7 +373,7 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
                 (zx, greif) = (bombe.Wurf.Ziel.X + (links ? -3.4f : 3.4f), greif && r.AmBruch is not null && bombe.Geflogen < 0.3f);
             }
         }
-        if (r.Boss is { Sorte: "krake", Zustand: BossZustand.Kampf, Schlag: > 0 } krake && krake.Schlag < w.SchlagWarnung + 0.3f && MathF.Abs(krake.SchlagX - zx) < 2.8f)
+        if (r.Boss is { Sorte: "krake" or "waechter", Zustand: BossZustand.Kampf, Schlag: > 0 } krake && krake.Schlag < w.SchlagWarnung + 0.3f && MathF.Abs(krake.SchlagX - zx) < 2.8f)
         {
             var links = krake.SchlagX > r.Links + 5f;
             (zx, greif) = (krake.SchlagX + (links ? -3.2f : 3.2f), false);
@@ -356,6 +387,299 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             if (fisch.Phase == FaengerPhase.Schnappt && Weit(fisch.X - 2.2f, fisch.Y - 0.6f, r) < 5.5f)
             {
                 (zx, zy, greif) = (r.BootX - 4f, r.BootY - 1f, false);
+            }
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>
+    /// Tiere ab ARK-62: Schallringe auf alles, was ein Ring vertreibt und vor dem Boot ist; Eisenschnecke, Schleimaal und Muell mit dem Greifarm.
+    /// Was nur ausweicht (Barrakudas, Kormoran), regelt <see cref="TierAusweichen"/>.
+    /// </summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) Tiere(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var (ax, ay) = (r.BootX + 0.35f, r.BootY - 1.45f);
+        var eilig = r.Brueche.Any(b => !b.Geflickt && !b.Vorbei && b.Zusehen && b.Meter > r.Signal && b.Meter - r.Signal < 6f);
+        foreach (var t in r.Tiere.Where(t => t.Zustand is not (TierZustand.Wartet or TierZustand.Weg)))
+        {
+            switch (t.Sorte)
+            {
+                case "muell" when t.Haengt:
+                    // in der Schraube: sofort greifen
+                    return (zx, zy, false, Druecken());
+                case "schleimaal" when r.AmArm is null && t.X > r.Signal && t.X < r.Rechts - 1.5f:
+                {
+                    // haengt er ueber dem naechsten Bruch: hin und abziehen, bevor geflickt wird
+                    var reicht = MathF.Sqrt(((t.X - ax) * (t.X - ax)) + ((t.Y - ay) * (t.Y - ay))) < w.GreifWeite - 0.5f;
+                    var naechster = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && b.Meter > r.Signal + 0.5f).MinBy(b => b.Meter);
+                    if (naechster is not null && MathF.Abs(naechster.Meter - t.X) < 1.6f)
+                    {
+                        (zx, zy, greif) = (t.X - 0.6f, a.KabelHoehe(t.X) + w.MindestHoehe + 0.8f, reicht && Druecken());
+                        return (zx, zy, false, greif);
+                    }
+                    break;
+                }
+                case "muell" or "eisenschnecke" when r.AmBruch is null && r.AmArm is null:
+                    var weit = MathF.Sqrt(((t.X - ax) * (t.X - ax)) + ((t.Y - ay) * (t.Y - ay)));
+                    if (weit < w.GreifWeite - 0.3f)
+                    {
+                        greif = Druecken();
+                    }
+                    else if (t.Sorte == "eisenschnecke" && t.X > r.BootX - 1f && t.X < r.BootX + 9f && !eilig)
+                    {
+                        // ueber ihr warten, bis sie in Reichweite rollt
+                        (zx, zy) = (t.X - 1.2f, a.KabelHoehe(t.X) + 2.8f);
+                    }
+                    break;
+            }
+        }
+        // Schallringe: ist vor dem Boot etwas, das ein Ring vertreibt, und ist nichts am Arm
+        if (mitEcholot && r.AmArm is null && r.AmBruch is null)
+        {
+            foreach (var t in r.Tiere.Where(t => t.Zustand is TierZustand.Lauert or TierZustand.Warnt or TierZustand.Greift && t.X > r.BootX + 0.5f && t.X < r.BootX + w.RingWeite - 1f))
+            {
+                switch (t.Sorte)
+                {
+                    case "wollkrabbe" when !eilig:
+                        // von links oben auf den Zug
+                        (zx, zy) = (t.X - 4.5f, a.KabelHoehe(t.X) + 2.8f);
+                        echo = r.BootX < t.X - 2f;
+                        break;
+                    // Vorhang und Kette: aufschallen, das Warten davor regelt TierAusweichen
+                    case "maehne" or "staatsqualle" when t.X - r.BootX < 8f && t.Riss <= 0:
+                        echo = true;
+                        break;
+                    case "muraene" or "viperfisch" or "kugelfisch" or "glutaal" or "robbe" or "hai" or "krebs" or "feuerfisch" or "rochen" when MathF.Abs(t.Y - r.BootY) < t.X - r.BootX + 1f && t.X - r.BootX < 8f:
+                        echo = true;
+                        break;
+                    case "spuckfisch" when t.Blasen.Any(b => !b.Weg):
+                        echo = true;
+                        break;
+                }
+            }
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>Was ein Tier gerade gefaehrlich macht: drumherum, dort nicht greifen.</summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) TierAusweichen(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        // greift das Knaeuel gerade zu, geht dessen Ausweichen vor
+        if (r.Knaeuel?.Greifer.Any(g => g.Fest || g.Zustand == GreiferZustand.Stoesst) == true)
+        {
+            return z;
+        }
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var unten = a.KabelHoehe(r.BootX) + w.MindestHoehe;
+        foreach (var t in r.Tiere.Where(t => t.Zustand is not (TierZustand.Wartet or TierZustand.Weg)))
+        {
+            switch (t.Sorte)
+            {
+                case "barrakuda" when t.Zustand is TierZustand.Warnt || (t.Zustand == TierZustand.Greift && r.BarrakudaOrt(t, Regeln.Barrakudas - 1).X > r.BootX - 1.5f):
+                    if (MathF.Abs(r.BootY - t.Y) < 2.2f || MathF.Abs(zy - t.Y) < 2.2f)
+                    {
+                        (zy, greif) = (t.Y - 2.6f > unten && (r.BootY < t.Y || t.Y + 2.6f > r.Decke) ? t.Y - 2.8f : t.Y + 2.8f, false);
+                    }
+                    break;
+                case "kormoran" when t.Zustand == TierZustand.Greift:
+                {
+                    // senkrecht zur Sturzlinie weg
+                    var (px, py) = (r.BootX - t.X, r.BootY - t.Y);
+                    var vor = (px * t.ZielX) + (py * t.ZielY);
+                    var (nx, ny) = (px - (vor * t.ZielX), py - (vor * t.ZielY));
+                    var quer = MathF.Sqrt((nx * nx) + (ny * ny));
+                    if (vor > -1f && quer < 2.6f)
+                    {
+                        var (ex, ey) = quer > 0.05f ? (nx / quer, ny / quer) : (-t.ZielY, t.ZielX);
+                        (zx, zy, greif) = (r.BootX + (ex * 3.5f), r.BootY + (ey * 3.5f), false);
+                    }
+                    break;
+                }
+                case "kormoran" when t.Zustand == TierZustand.Warnt && MathF.Abs(t.X - r.BootX) < 5f:
+                    // gleich stoesst er herab: nicht angedockt bleiben
+                    greif = false;
+                    break;
+                case "muraene" or "viperfisch" when t.Zustand is TierZustand.Warnt or TierZustand.Greift:
+                {
+                    var (hx, hy) = r.TierHeim(t);
+                    var reicht = (t.Sorte == "viperfisch" ? w.ViperWeite : w.MuraeneWeite) + 1.6f;
+                    if (Weit(hx, hy, r) < reicht)
+                    {
+                        var d = MathF.Max(0.1f, Weit(hx, hy, r));
+                        (zx, zy, greif) = (hx + ((r.BootX - hx) / d * (reicht + 0.5f)), hy + ((r.BootY - hy) / d * (reicht + 0.5f)), false);
+                    }
+                    break;
+                }
+                case "feuerfisch" when Weit(t.X, t.Y, r) < Regeln.FeuerfischRadius + w.BootRadius + 1.4f:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 2f), zy + ((r.BootY - t.Y) * 2f));
+                    break;
+                case "krebs" when t.Zustand is TierZustand.Warnt or TierZustand.Greift && MathF.Abs(t.X - r.BootX) < 2.4f && r.BootY - t.Y < 2.6f:
+                    (zy, greif) = (MathF.Max(zy, t.Y + 3f), greif && r.AmBruch is null);
+                    break;
+                case "rochen" when t.Zustand is TierZustand.Warnt or TierZustand.Greift && t.Y < r.BootY + 1.5f && t.X - r.BootX is < 5f and > -2.5f:
+                {
+                    // er steigt schraeg nach links auf: rechts an ihm vorbei oder links genug Abstand
+                    var rechts = r.BootX > t.X - 0.5f && t.X + 3.4f < r.Rechts - 2f;
+                    (zx, greif) = (rechts ? MathF.Max(zx, t.X + 3.4f) : MathF.Min(zx, t.X - 5f), greif && r.AmBruch is not null && t.Zustand == TierZustand.Warnt && t.Uhr < 0.3f);
+                    break;
+                }
+                case "kugelfisch" when t.Offen > 0.2f && Weit(t.X, t.Y, r) < Regeln.KugelRadius(t) + w.BootRadius + 1.5f:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 2f), zy + ((r.BootY - t.Y) * 2f));
+                    break;
+                case "robbe" or "hai" when Weit(t.X, t.Y, r) < 3f && t.Zustand != TierZustand.Zurueck:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 1.5f), zy + ((r.BootY - t.Y) * 1.5f));
+                    break;
+                case "glutaal" when t.Zustand is TierZustand.Warnt or TierZustand.Greift:
+                {
+                    var rand = 0.45f + w.BootRadius + 0.9f;
+                    var seite = r.BootX < t.Meter ? -1f : 1f;
+                    if (r.BootY < a.KabelHoehe(t.Meter) + w.GlutHoch + 1.4f && (zx - t.Meter) * seite < rand)
+                    {
+                        (zx, greif) = (t.Meter + (seite * (rand + 0.4f)), greif && MathF.Abs(r.BootX - t.Meter) >= rand);
+                    }
+                    break;
+                }
+                case "eisenschnecke" when MathF.Abs(t.X - r.BootX) < 2.4f && r.BootY - t.Y < 2.4f:
+                    (zy, greif) = (MathF.Max(zy, t.Y + 2.8f), greif && r.AmBruch is null);
+                    break;
+                case "muell" when !t.Haengt && Weit(t.X, t.Y, r) < 2.6f:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 2f), zy + ((r.BootY - t.Y) * 2f));
+                    break;
+                case "spuckfisch":
+                    foreach (var (x, y) in t.Blasen.Where(b => !b.Weg).Select(r.BlasenOrt).Where(p => Weit(p.X, p.Y, r) < 2.6f))
+                    {
+                        (zx, zy) = (zx + ((r.BootX - x) * 2f), zy + ((r.BootY - y) * 2f));
+                    }
+                    break;
+                case "maehne" when t.Zustand != TierZustand.Zurueck && t.Offen > 0.2f && r.BootX < t.X:
+                    zx = MathF.Min(zx, t.X - Regeln.MaehneBreite - w.BootRadius - 0.6f);
+                    break;
+                case "staatsqualle" when r.BootX < t.X + 1f && t.X - r.BootX < 5f:
+                {
+                    var (_, ganzUnten) = r.StaatsKette(t);
+                    var luecke = t.Riss > 0 ? t.RissY : r.StaatsLuecke(t);
+                    var offen = t.Riss > 0 ? w.StaatsLuecke * 1.3f : w.StaatsLuecke;
+                    zy = MathF.Max(luecke, ganzUnten + w.MindestHoehe);
+                    if (MathF.Abs(r.BootY - luecke) > offen - 0.45f && r.BootX < t.X)
+                    {
+                        zx = MathF.Min(zx, t.X - 0.45f - w.BootRadius - 0.8f);
+                    }
+                    greif = greif && r.AmBruch is not null && MathF.Abs(r.BootX - t.X) > 1.6f;
+                    break;
+                }
+            }
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>Versunkene Stadt: was man dort tut (Spiegel drehen, Siegel aufschallen, eine Saeulenreihe mit einer Mine umlegen).</summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) Stadt(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var eilig = r.Brueche.Any(b => !b.Geflickt && !b.Vorbei && b.Zusehen && b.Meter > r.Signal && b.Meter - r.Signal < 7f && !r.AlleSteinwaechter.Any(s => !s.Los && MathF.Abs(s.X - b.Meter) < 1.6f));
+        if (r.AmBruch is not null || r.Boss is { Haelt: true })
+        {
+            return z;
+        }
+        if (r.Saeulen.FirstOrDefault(s => s.Minenziel && s.X < r.Rechts - 1f && s.X > r.BootX) is { } erste && !eilig && wirft)
+        {
+            var (sx, sy) = r.SaeulenZiel(erste);
+            if (r.AmArm is not null)
+            {
+                return (sx - 9f, sy + 1.5f, false, Weit(sx, sy, r) < w.WurfWeite - 1.5f && Druecken());
+            }
+            var mine = r.Minen.Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 } && m.X > r.Signal && m.X < sx - 2f).MinBy(m => Weit(m.X, m.Y, r));
+            if (mine is not null)
+            {
+                return (mine.X - 2.2f, mine.Y - 0.3f, false, Weit(mine.X, mine.Y, r) < w.GreifWeite + 0.2f && Druecken());
+            }
+        }
+        if (r.AmArm is not null)
+        {
+            // kommt bald eine Saeulenreihe, hebt er die Mine dafuer auf
+            return a.Vorkommen.Any(v => v is { Art: "saeule", Sorte: "reihe" } && v.Meter > r.BootX && v.Meter < r.BootX + 32f) ? z with { Greifarm = false } : z;
+        }
+        if (mitEcholot && r.AlleSteinwaechter.Where(s => !s.Los && s.X > r.Signal && s.X < r.Rechts - 2f).MinBy(s => s.X) is { } kleiner && !eilig)
+        {
+            return (kleiner.X - 4.5f, a.KabelHoehe(kleiner.X) + 2.8f, r.BootX < kleiner.X - 2f, false);
+        }
+        if (mitEcholot && r.AlleSpiegel.Where(s => !s.Gedreht && s.X > r.Signal + 1f && s.X < r.Rechts - 3f).MinBy(s => s.X) is { } spiegel && !eilig)
+        {
+            var (rx, ry) = r.SpiegelRing(spiegel);
+            return (rx - 0.35f, ry + 2.2f, false, Weit(rx - 0.35f, ry + 1.45f, r) < w.GreifWeite - 0.6f && r.NaechsterBruch() is null && Druecken());
+        }
+        return z;
+    }
+
+    /// <summary>Versunkene Stadt: Saeulen, Tore, Kugeln und Wasserstoesse, dort nicht greifen.</summary>
+    private static (float X, float Y, bool Echolot, bool Greifarm) StadtAusweichen(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        foreach (var s in r.Saeulen.Where(s => !s.Fern && s.Zustand is SaeulenZustand.Warnt or SaeulenZustand.Faellt))
+        {
+            // eine Reihe wird umflogen (oben ist Platz), eine einzelne auch, wenn es seitlich nicht reicht
+            var rand = w.BootRadius + 0.8f;
+            var (von, bis) = s.Reihe.Count > 0 ? (s.X - rand, s.Reihe[^1].X + w.SaeuleHoch + rand) : (s.X - w.SaeuleHoch - rand, s.X + rand);
+            var bald = s.Zustand == SaeulenZustand.Faellt || s.Uhr > (s.Reihe.Count > 0 ? w.ReiheWarnung : w.SaeuleWarnung) - 1.4f;
+            if (!bald || ((r.BootX < von || r.BootX > bis) && (zx < von || zx > bis)))
+            {
+                continue;
+            }
+            greif = false;
+            if (von > r.Links + 2f && r.BootX - von < 5.5f)
+            {
+                zx = MathF.Min(zx, von - 0.4f);
+            }
+            else
+            {
+                zy = MathF.Max(zy, MathF.Min(r.Decke, a.KabelHoehe(s.X) + w.SaeuleHoch + w.BootRadius + 1f));
+            }
+        }
+        foreach (var t in r.Tore.Where(t => !t.Fern && (MathF.Abs(t.X - r.BootX) < 4.5f || (t.X - r.BootX) * (t.X - zx) < 0)))
+        {
+            // durch die freie Haelfte, und nur, wenn die Platte noch lange genug steht
+            var (unten, oben) = r.TorPlatte(t);
+            var halb = w.TorUmlauf / 2f;
+            var rest = halb - w.TorFaehrt - (t.Takt % halb);
+            var untenFrei = t.Oben > 0.5f;
+            var ziel = untenFrei ? a.KabelHoehe(t.X) + w.MindestHoehe + 0.7f : MathF.Min(r.Decke - 0.2f, oben + w.BootRadius + 1.2f);
+            var durch = (untenFrei ? r.BootY < unten - w.BootRadius - 0.1f : r.BootY > oben + w.BootRadius + 0.1f) && !t.Faehrt && rest > 0.9f;
+            var seite = r.BootX < t.X ? -1f : 1f;
+            var rand = Regeln.TorDick + w.BootRadius + 1f;
+            if (MathF.Abs(r.BootX - t.X) < rand - 0.3f && !t.Faehrt && rest > 0.2f)
+            {
+                // schon darin: durchfahren
+                (zy, greif) = (ziel, false);
+                continue;
+            }
+            if ((zx - t.X) * seite < rand)
+            {
+                greif = false;
+                (zx, zy) = durch ? (t.X - (seite * (rand + 0.8f)), ziel) : (t.X + (seite * (rand + 0.3f)), ziel);
+            }
+        }
+        foreach (var k in r.Kugeln.Where(k => !k.Fern && ((k.Zustand == KugelZustand.Poltert && k.Uhr > w.KugelPoltert - 1f && k.X - r.BootX is < 7f and > -2f) || (k.Zustand == KugelZustand.Rollt && k.X - r.BootX is < 8f and > -2.4f))))
+        {
+            (zy, greif) = (MathF.Max(zy, a.KabelHoehe(r.BootX) + (2f * w.KugelRadius) + w.KugelSprung + w.BootRadius + 0.9f), false);
+        }
+        foreach (var g in r.Gesichter.Where(g => !g.Fern && (g.Warnt || g.An)))
+        {
+            var weit = (r.BootX - g.X) * (g.Rechts ? 1f : -1f);
+            var y = a.KabelHoehe(g.X) + g.Hoehe;
+            var frei = Regeln.StossHalb + w.BootRadius + 0.6f;
+            if (weit > -1.5f && weit < w.GesichtWeite + 0.5f && MathF.Abs(zy - y) < frei)
+            {
+                var unten = y - frei > a.KabelHoehe(r.BootX) + w.MindestHoehe;
+                zy = unten && (r.BootY < y || y + frei > r.Decke) ? y - frei : y + frei;
+                greif = greif && zy < y;
             }
         }
         return (zx, zy, echo, greif);

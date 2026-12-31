@@ -1,0 +1,54 @@
+# Spielstand: eine Datei, unbekannte Felder bleiben erhalten.
+extends RefCounted
+# Namen der Skripte (aus dem Paket geladen, deshalb ohne class_name)
+const Daten = preload("res://arkade/arkade_mechs/daten.gd")
+const FORMAT := 1
+var ort := "user://stand.json"
+var d := {}
+func _init(pfad := "user://stand.json") -> void: ort = pfad; neu()
+func neu() -> void: d = {format = FORMAT, kronen = Daten.START.kronen, stahl = Daten.START.stahl, kupfer = Daten.START.kupfer, bau = Daten.START.bau.duplicate(), lager = {}, siege = 0, zeiten = {"0": [], "1": [], "2": [], "3": []}, versuche = {}, leiter = 0.0, name = "Hagen Voss", optionen = {voll = true, maus = 1.0, laut = 0.8, grafik = 2, umkehr = false}}
+func laden() -> void:
+	if not FileAccess.file_exists(ort): return
+	var q = JSON.parse_string(FileAccess.get_file_as_string(ort))
+	if not (q is Dictionary) or int(q.get("format", 0)) != FORMAT:
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(ort), ProjectSettings.globalize_path(ort + ".alt")); return      # unlesbar: beiseite legen, nie loeschen
+	var alt := d
+	for k in q: d[k] = q[k]
+	for k in alt.optionen: if not d.optionen.has(k): d.optionen[k] = alt.optionen[k]
+	for p in Daten.PLAETZE:
+		if not d.bau.has(p) or not Daten.TEILE[Daten.GRUPPE[p]].has(d.bau[p]): d.bau = Daten.START.bau.duplicate(); break
+	if not Daten.gueltig(d.bau): d.bau = Daten.START.bau.duplicate()
+func sichern() -> void:
+	var f := FileAccess.open(ort + ".neu", FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify(d, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(ort + ".neu"), ProjectSettings.globalize_path(ort))
+# Warum geht der Einbau nicht? Leer = geht
+# So saehe der Bauplan mit diesem Teil aus; ein neuer Rahmen bringt seine Hauptwaffe mit
+func plan(platz: String, k: String) -> Dictionary:
+	if platz == "rahmen": return Daten.umbau(d.bau, k) if k != d.bau.rahmen else d.bau.duplicate()
+	var b: Dictionary = d.bau.duplicate(); b[platz] = k; return b
+func hindernis(platz: String, k: String) -> String:
+	var b := plan(platz, k); var w := Daten.werte(b)
+	if platz != "rahmen" and Daten.teil(platz, k).get("nur", d.bau.rahmen) != d.bau.rahmen: return "Passt nur an den Rahmen %s" % Daten.TEILE.rahmen[Daten.teil(platz, k).nur].n
+	if platz != "rahmen" and not Daten.erlaubt(platz, k, d.bau.rahmen): return "Nicht am Rahmen %s: %s" % [Daten.rahmenname(d.bau.rahmen), Daten.teil(platz, k).warum]
+	if not w.motor_passt: return "Motor Stufe %d passt nicht in den Rahmen %s" % [Daten.teil("motor", b.motor).stufe, Daten.teil("rahmen", b.rahmen).n]
+	if w.rest < 0: return "Dem Motor fehlen %d Energie" % -w.rest
+	if not Daten.frei(d.lager, d.bau, platz, k):
+		var t := Daten.teil(platz, k); var f := []
+		if d.kronen < t.k: f.append("%d Kronen" % (t.k - d.kronen))
+		if d.stahl < t.s: f.append("%d Stahl" % (t.s - d.stahl))
+		if d.kupfer < t.get("c", 0): f.append("%d Kupfer" % (t.c - d.kupfer))
+		if not f.is_empty(): return "Es fehlen " + " und ".join(f)
+	return ""
+func einbauen(platz: String, k: String) -> bool:
+	if hindernis(platz, k) != "": return false
+	if not Daten.frei(d.lager, d.bau, platz, k):
+		var t := Daten.teil(platz, k); d.kronen -= t.k; d.stahl -= t.s; d.kupfer -= t.get("c", 0)
+		var n: String = Daten.GRUPPE[platz] + ":" + k; d.lager[n] = d.lager.get(n, 0) + 1
+	d.bau = plan(platz, k); sichern(); return true
+# Ergebnis eintragen (Geld, Siege); Zeiten und Bestenliste fuehrt die Grundlage (wirt.Ergebnis). Rueckgabe {zeit, best, platz, neu[, leiter, leiterplatz]}
+func eintragen(e: Dictionary, wirt: Node = null) -> Dictionary:
+	d.kronen += e.kronen; d.stahl += e.stahl; d.kupfer += e.kupfer; var n := str(e.nummer); d.versuche[n] = int(d.versuche.get(n, 0)) + 1
+	if e.sieg and e.nummer == d.siege: d.siege += 1
+	var r: Dictionary = wirt.Ergebnis(e.nummer, e.zeit, e.sieg, d.name) if wirt else {}
+	sichern(); return r

@@ -110,8 +110,9 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.68.3 -> A 1.68.4 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.68.4 -> A 1.68.5 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
+    needs: arkade-pakete
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
     # Weisung P12-490: win-x64 und linux-x64 ohne needs (in voll und ohne-mac gleich), die Mac-Pakete im Job pakete-mac
@@ -127,8 +128,14 @@ jobs:
     # (Stufe voll), nie in PR-Laeufen; der Bau maskiert ihn (Lernplattform.Core.csproj), keine Ausgabe nennt ihn.
     env: &pakete_env
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
+      ARKADE_FERTIG: arkade-fertig
     steps: &pakete_schritte
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (Pakete einmal bauen); export.sh prueft sie (ARKADE_FERTIG)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -156,12 +163,12 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.3, A 1.68.4 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.68.4, A 1.68.5 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.3 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.68.4 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
-          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.3 ->
-          #   ein Programm A 1.68.3 -> ein Programm B 0.1.0 (pakete_und_update.sh); seit A 1.68.1 (EE-W41/EE-W44) auch der Mac
+          # Eine Engine, ein Schritt (Meldung EE-31 Frage 2 a): unter Windows und Linux Nicos echter Weg, alte App A 1.68.4 ->
+          #   ein Programm A 1.68.4 -> ein Programm B 0.1.0 (pakete_und_update.sh); seit A 1.68.1 (EE-W41/EE-W44) auch der Mac
           #   (osx-arm64 und osx-x64, ohne Starter: Godot-Buendel aus werkzeuge/godot/mac_programm.sh)
           LERNPLATTFORM_EIN_PROGRAMM: "1"
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
@@ -174,16 +181,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.68.3
-          path: pakete/feed-A-1.68.3/
+          name: paket-${{ matrix.rid }}-A-1.68.4
+          path: pakete/feed-A-1.68.4/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.68.4
-          path: pakete/feed-A-1.68.4/
+          name: updateprobe-${{ matrix.rid }}-A-1.68.5
+          path: pakete/feed-A-1.68.5/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.68.3-tar
+          name: appimage-linux-x64-A-1.68.4-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       # Eine Engine, ein Schritt (Weisung EE-W35 Punkt 2, A 1.67.10): win-x64 und linux-x64 bauen wie release.yml das EINE
@@ -228,7 +235,7 @@ jobs:
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.3.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.68.4.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -258,7 +265,7 @@ jobs:
     # Weisung P12-490 (Nico 30.11.2026): die zwei Mac-Pakete mit denselben Schritten wie pakete (Anker), nur in der Stufe voll;
     # erst nach den kurzen Mac-Testjobs (needs, Weisung P12-369 Nico 2a), auch wenn sie rot sind (!cancelled()). Gleiche Jobnamen.
     name: pakete (${{ matrix.rid }})
-    needs: tests-mac-kurz
+    needs: [tests-mac-kurz, arkade-pakete]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
     strategy:
       fail-fast: false
@@ -819,8 +826,71 @@ jobs:
           print("G52 gleich")
           PY
 
+  arkade-pakete:
+    # Weisung EE-W57 F1 a (Meldung EE-37a, Lauf 1828: pakete (osx-x64) lief ueber den 30-min-Wachhund, weil jeder Bau der App die
+    #   6 Arkade-Pakete selbst baute, rund 785 s je Bau und in pakete dreimal): die Pakete werden in diesem Lauf EINMAL gebaut
+    #   (Linux, Preset "Linux" wie bisher auf jedem System) und als Artefakt "arkade-pakete" mit SHA-256 und Kopf an pakete,
+    #   android und godot_spiel gegeben. export.sh nimmt mit ARKADE_FERTIG nur Pakete, die werkzeuge/godot/arkade_fertig.py
+    #   prueft (gleicher Kopf, jede Datei gleiche SHA-256, keine fehlt oder ist zu viel, jedes Spiel der Liste da). Der
+    #   Wachhund der Paket-Schritte bleibt 30 min. Stufen voll und ohne-mac wie der Job android.
+    name: arkade (Pakete einmal bauen)
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Pruefung der fertigen Pakete (arkade_fertig.py selbsttest)
+        run: python -I werkzeuge/godot/arkade_fertig.py selbsttest
+      - name: Arkade-Pakete bauen (einmal), SHA-256 und Kopf
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/godot/arkade_pakete.sh arkade-fertig/pakete
+          python -I werkzeuge/godot/arkade_fertig.py summen arkade-fertig "$(git rev-parse HEAD)"
+          python -I werkzeuge/godot/arkade_fertig.py pruefen arkade-fertig "$(git rev-parse HEAD)" src/Lernplattform.Godot/src/Logik/ArkadeListe.cs
+          cat arkade-fertig/SHA256SUMMEN
+          echo "Arkade-Pakete einmal gebaut in $((SECONDS - s)) s"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arkade-pakete
+          path: arkade-fertig/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
   android:
     name: android (APK, nur arm64-v8a, Testsignatur)
+    needs: arkade-pakete
     # Sammelliste 323 (Weisung P12-219, A 0.70.0): wartet auf keinen anderen Job mehr und startet sofort. Vorher wartete es
     # auf alle Pakete (auch die Mac-Pakete), um am Ende den Release-Entwurf zusammenzustellen; bekam ein Mac-Paket keinen
     # Rechner, wurde android als Folgefehler rot (Lauf 887). Das Zusammenstellen steht jetzt im kleinen Job release-entwurf.
@@ -843,8 +913,14 @@ jobs:
     env:
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
       GODOT_VERSION: "4.8"
+      ARKADE_FERTIG: arkade-fertig
     steps:
       - uses: actions/checkout@v7
+      # Weisung EE-W57 F1 a: die Arkade-Pakete aus dem Job arkade (Pakete einmal bauen); export.sh prueft sie (ARKADE_FERTIG)
+      - uses: actions/download-artifact@v8
+        with:
+          name: arkade-pakete
+          path: arkade-fertig
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -912,7 +988,7 @@ jobs:
           head -n 1 kennung_release.txt
           grep -E "^(application-label|launchable-activity):" kennung_release.txt || true
           head -n 1 kennung_release.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
-          head -n 1 kennung_release.txt | grep -q "versionCode='1016803'" || { echo "FEHLER: Versionscode in $a nicht 1016803"; exit 1; }
+          head -n 1 kennung_release.txt | grep -q "versionCode='1016804'" || { echo "FEHLER: Versionscode in $a nicht 1016804"; exit 1; }
           # Name in der App-Liste wie die App (Fund GU 76: bis dahin "Lernplattform Spiel" aus dem Preset des Spiels)
           grep -q "^application-label:'Fachinformatiker Lernplattform'$" kennung_release.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           "$BT/apksigner" verify --print-certs "$a" > release_zert.txt
@@ -988,9 +1064,9 @@ jobs:
         if: "!cancelled() && steps.m3export.outcome == 'success'"
         run: |
           set -euo pipefail
-          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion (bei A 1.68.3: A 1.68.2, Code 1016802). Frueher "Fix - 1": bei Fix 0 ergab das
+          # A 1.68.0 (EE-W43): Ausgang ist fest die Vorversion (bei A 1.68.4: A 1.68.3, Code 1016803). Frueher "Fix - 1": bei Fix 0 ergab das
           # die ungueltige Version 1.68.-1. Der Versionssprung zieht ALT und die Codes unten mit.
-          ALT=1.68.2
+          ALT=1.68.3
           dotnet publish src/Lernplattform.Android -c Release -p:UpdateProbe=true -p:Version=$ALT \
             -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$FP -o app-alt > ausgabe/m3/app_bau.log 2>&1 \
             || { grep -E "error|Fehler" ausgabe/m3/app_bau.log | sort -u | head -40; exit 1; }
@@ -999,7 +1075,7 @@ jobs:
             --in app-alt/*-Signed.apk --out ausgabe/m3/app_alt.apk
           "$BT/apksigner" verify --print-certs ausgabe/m3/app_alt.apk | grep -m1 "SHA-256"
           # Versionscodes fest wie bisher (Versionssprung zieht sie mit): heutige App n-1, Godot-APK n, Update-APK n+1, n+2
-          for p in "ausgabe/m3/app_alt.apk 1016802" "ausgabe/m3/godot_0.apk 1016803" "ausgabe/m3/godot_1.apk 1016804" "ausgabe/m3/godot_2.apk 1016805"; do
+          for p in "ausgabe/m3/app_alt.apk 1016803" "ausgabe/m3/godot_0.apk 1016804" "ausgabe/m3/godot_1.apk 1016805" "ausgabe/m3/godot_2.apk 1016806"; do
             set -- $p
             "$BT/aapt2" dump badging "$1" > m3_kennung.txt
             head -n 1 m3_kennung.txt
@@ -1367,6 +1443,7 @@ jobs:
     #   paket_release.yml und stadtbau_release.yml (urteil.py selbsttest prueft das gegen godot_spiel.yml). Nur Stufe voll
     #   (Godot-Dateien machen den vollen Lauf noetig: werkzeuge/ci/ohne_mac.py); den Hinweis gibt der Job urteil unten.
     name: godot_spiel
+    needs: arkade-pakete
     if: "(github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
     permissions:
       contents: read

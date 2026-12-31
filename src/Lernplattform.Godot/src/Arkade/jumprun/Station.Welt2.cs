@@ -44,15 +44,7 @@ internal sealed partial class Station
     /// <summary>Baum mit breiter Krone aus großen Blaettern.</summary>
     private void Baum(float x, float y, float z, float hoch)
     {
-        Wurzel(0.34f, new(x, y, z), new(x + 0.3f, y + (hoch * 0.4f), z), new(x - 0.1f, y + (hoch * 0.75f), z), new(x + 0.1f, y + hoch, z));
-        var (hell, dunkel) = (new Blattwerk(), new Blattwerk());
-        for (var i = 0; i < 16; i++)
-        {
-            var fuss = new Vector3(x + (0.5f * (Wuerfel(x, i) - 0.5f)), y + (hoch * (0.72f + (0.28f * Wuerfel(x, i + 30)))), z + 0.35f + (0.04f * i));
-            (i % 2 == 0 ? hell : dunkel).Blatt(fuss, Strahl(-125 + (16.5f * i), 1.9f + Wuerfel(x, i + 60), 0.2f), 0.42f, 0.8f);
-        }
-        Laubwerk(x, dunkel, Tief);
-        Laubwerk(x, hell, Laub);
+        Karte("baum", new(x, y, z), hoch * 0.44f, hoch * 0.44f, Wiegt, Laubton(x), Wuerfel(x, 4) < 0.5f);
     }
 
     /// <summary>Anzucht: Regale voller Beete, unter jedem Boden rosa Pflanzenlicht.</summary>
@@ -258,7 +250,7 @@ internal sealed partial class Station
         Laubwerk(mitte, hell, Laub);
         for (var i = 0; i < 6; i++)
         {
-            Blume(mitte - 5 + (2 * i), o.Boden + 5 + (3.4f * Wuerfel(i, 5)), -6.5f, 2.2f, i % 2 == 0 ? Rosa : new("f2c14e"));
+            Bluete(mitte - 5 + (2 * i), o.Boden + 7.2f + (3.4f * Wuerfel(i, 5)), -6.5f, 0.75f, i % 2 == 0 ? Rosa : new("f2c14e"));
         }
         foreach (var (x, _, nr) in Felder(von, bis, 4.5f))
         {

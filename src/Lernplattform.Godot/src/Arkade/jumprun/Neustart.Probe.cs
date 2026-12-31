@@ -29,9 +29,54 @@ public sealed partial class Neustart
     private float[] _nah = [];
     private float? _zielGrad;
     private int _bildNr, _waffeNr = -1;
-    private int _dreiecke, _aufrufe;
+    private readonly int[] _hoechstSpiel = [0, 0], _hoechstTafel = [0, 0];
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe || _erstbildprobe || _geisterprobe || _zielprobe.Length > 0 || _schwenk || _armprobe;
+
+    /// <summary>ARK-80: Geisterprobe laeuft.</summary>
+    private bool _geisterprobe;
+
+    /// <summary>ARK-59: Fensterprobe laeuft, nichts wird gespeichert.</summary>
+    private bool _fensterprobe;
+
+    /// <summary>Probe-Schalter <c>--frau</c>: der Wirt des Testprogramms baut immer den Mann; in der App kann die Figur auch eine Frau sein.</summary>
+    private bool _frau;
+
+
+    /// <summary><c>--schwenk</c>: stehend zielen von -95 bis 95 Grad und zurueck (mit der Maus geht beides; bis JR-43b erst ab -45) (8 s), dabei schießen; kopfueber vom Koerper aus gerechnet (90 = zu den Fuessen).</summary>
+    private bool _schwenk;
+
+    /// <summary><c>--schwenk-laufen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei hin und her laufen (Hinweis Pruefprogramm P12-1112g1: Laufen bringt den Unterarm naeher an den Kopf).</summary>
+    private bool _schwenkLaufen;
+
+    /// <summary><c>--schwenk-springen</c> (mit <c>--schwenk</c>): derselbe Schwenk, dabei immer wieder springen (ARK-131: auch im Sprung messen).</summary>
+    private bool _schwenkSpringen;
+
+    /// <summary><c>--schwenk-aktion</c> (mit <c>--schwenk</c>): dabei immer wieder die Aktionstaste, also rutschen (mit <c>--schwenk-laufen</c>) oder stampfen (mit <c>--schwenk-springen</c>).</summary>
+    private bool _schwenkAktion;
+
+    /// <summary><c>--schwenk-links</c> (mit <c>--schwenk</c>): derselbe Schwenk nach links gespiegelt (ARK-131: alle Funde aus JR-42 lagen im Blick nach links).</summary>
+    private bool _schwenkLinks, _schwenkVersatz;
+
+    /// <summary><c>--schwenk-heben</c> (mit <c>--schwenk</c>): dabei alle 0,5 s die Waffe neu aus der Bewegung an die Schulter nehmen, ohne zu schießen (der Schuss hebt sie in einem Bild). Diesen Weg sah bis JR-43 keine Messung (P12-1154d).</summary>
+    private bool _schwenkHeben;
+    private float _bildSpaet;
+
+    /// <summary><c>--bild-spaet SEKUNDEN</c>: meldet das erste Bild erst so spaet (Probe ARK-122a); sonst sofort wie bisher.</summary>
+    protected override bool MeldetErstesBild => _bildSpaet > 0;
+
+
+    /// <summary>Die Spielfigur aus dem Kontext, mit <c>--frau</c> die Frau aus der Stadt (wie der Wirt den Mann baut).</summary>
+    private Node3D? Koerper()
+    {
+        if (!_frau)
+        {
+            return Kontext.Figur?.Invoke();
+        }
+        var f = Lernplattform.GodotSpiel.Figuren.FigurModell.Bauen("frau", "alltag", "kurz", false, fern: false);
+        f.Wurzel.Scale = Vector3.One * f.Skala;
+        return f.Wurzel;
+    }
 
     private void ProbeLesen()
     {
@@ -52,6 +97,28 @@ public sealed partial class Neustart
         _probeLevel = Wert("--level") ?? "";
         (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
         _dunkel = a.Contains("--dunkel");
+        _frau = a.Contains("--frau");
+        _schwenk = a.Contains("--schwenk");
+        _schwenkLaufen = a.Contains("--schwenk-laufen");
+        _schwenkSpringen = a.Contains("--schwenk-springen");
+        _schwenkAktion = a.Contains("--schwenk-aktion");
+        _schwenkLinks = a.Contains("--schwenk-links");
+        _schwenkVersatz = a.Contains("--schwenk-versatz");
+        _schwenkHeben = a.Contains("--schwenk-heben");
+        _armprobe = a.Contains("--armprobe");
+        // die Armprobe rechnet nur am Skelett, das Bild dazu braucht niemand (Filme laufen ohne sie)
+        RenderingServer.RenderLoopEnabled = !_armprobe;
+        _haltungStarr = a.Contains("--haltung-starr");
+        _haendeAlt = a.Contains("--haende-alt");
+        _ellenbogenAlt = a.Contains("--ellenbogen-alt");
+        _handgelenkAlt = a.Contains("--handgelenk-alt");
+        _nahFolgen = a.Contains("--nah-folgen");
+        _bildSpaet = float.TryParse(Wert("--bild-spaet"), CultureInfo.InvariantCulture, out var sp) ? sp : 0;
+        if (_bildSpaet > 0)
+        {
+            // Probe zu ARK-122a: das Spiel meldet sein erstes Bild erst nach so vielen Sekunden, bis dahin muss das Ladebild des Wirts stehen
+            GetTree().CreateTimer(_bildSpaet).Timeout += ErstesBildFertig;
+        }
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -64,19 +131,120 @@ public sealed partial class Neustart
         {
             // weniger Bildpunkte rechnen: die Auswahl der vereinfachten Modelle haengt nur an der Fenstergroesse
             GetViewport().Scaling3DScale = 0.25f;
+            // die neuen Gegner (ARK-42): je Form hoechstens 1 500 Dreiecke; die Probe meldet jede und bricht bei mehr mit FEHLER ab
+            foreach (var (name, form) in new[] { ("laeufer", Formen.Laeufer()), ("schilddrohne", Formen.Schilddrohne()), ("kuppel", Formen.Schild()), ("spaeher", Formen.Spaeher()), ("kegel", Formen.Kegel()) })
+            {
+                var dreiecke = Enumerable.Range(0, form.GetSurfaceCount()).Sum(i => form.SurfaceGetArrayIndexLen(i) > 0 ? form.SurfaceGetArrayIndexLen(i) / 3 : form.SurfaceGetArrayLen(i) / 3);
+                GD.Print($"GEGNERFORM {name} Dreiecke {dreiecke}" + (dreiecke > 1500 ? " FEHLER: mehr als 1 500" : ""));
+            }
+            // ARK-55 Fund 4: der Umriss der Regeln (Strecke, Pruefung „nie in Festem“) muss alles Gezeichnete fassen, in jeder Drehung zur
+            // Laufrichtung, beim Wenden, beim Neigen und beim Schweben (+-0,1 m), wie NeuenZeigen es zeichnet
+            foreach (var (art, form) in new[] { ("laeufer", Formen.Laeufer()), ("schilddrohne", Formen.Schilddrohne()), ("spaeher", Formen.Spaeher()) })
+            {
+                var g = new Gegner(new GegnerAngabe(art, 0, 0, 0));
+                // Ecken mit UV: beim Laeufer schwingt der Shader (laeufer.gdshader) die Beine (UV.y = 1) um die Huefte, laufend um bis zu
+                // LaeuferSchwung, im Sprung angezogen um LaeuferAnziehen, der Fuss geht dabei hoch; die Probe rechnet das genauso nach
+                var flaeche = form.SurfaceGetArrays(0);
+                var ecken = flaeche.Hole<Vector3[]>(Mesh.ArrayType.Vertex);
+                var uvs = flaeche.Hole<Vector2[]>(Mesh.ArrayType.TexUV);
+                var (l, r, u, o) = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
+                var schweben = g.Fliegt ? 0.1f : 0;
+                // (Beinwinkel, Neigung, beide Beine gleich, abgesenkt): am Boden laufend ohne Neigung (Winkel je Seite mal UV.x), im Sprung angezogen
+                // und geneigt, abgeschaltet eingeknickt und abgesenkt (ARK-55: frueher gekippt, lag dann bis 0,81 m im Boden)
+                var haltungen = g.IstLaeufer
+                    ? Enumerable.Range(0, 21).Select(j => ((j - 10) * Formen.LaeuferSchwung / 10, 0f, false, 0f))
+                        .Concat(new[] { -1f, 0f, 1f }.Select(k => (-Formen.LaeuferAnziehen, k * Formen.LaeuferSprungNeigung, true, 0f)))
+                        .Append((-Formen.LaeuferAusAnziehen, 0f, true, Formen.LaeuferAusTief)).ToArray()
+                    : [(0f, 0f, false, 0f)];
+                var neigen = g.IstSpaeher ? 0.17f : 0;
+                for (var i = 0; i <= 40; i++)
+                {
+                    var dreh = (i - 20) * Formen.ZurLaufrichtung(art) / 20;
+                    foreach (var (bein, k, springt, tief) in haltungen)
+                    {
+                        var b = Basis.FromEuler(new(neigen, dreh, k));
+                        for (var e = 0; e < ecken.Length; e++)
+                        {
+                            var p = ecken[e];
+                            if (g.IstLaeufer && uvs[e].Y > 0.5f)
+                            {
+                                // wie laeufer.gdshader: a = sin(schritt) * weit * Seite - hocke; Huefte (y 1,3, z -0,05); Fuss hoch um heben * |sin a|
+                                var winkel = springt ? bein : bein * uvs[e].X;
+                                var unten = 1 - Math.Clamp(p.Y / 1.3f, 0, 1);
+                                var (py, pz) = (p.Y - 1.3f, p.Z + 0.05f);
+                                var (c, sn) = (MathF.Cos(winkel), MathF.Sin(winkel));
+                                p = new(p.X, 1.3f + (py * c) - (pz * sn) + (Formen.LaeuferHeben * MathF.Abs(sn) * unten), -0.05f + (py * sn) + (pz * c));
+                            }
+                            var q = (b * p) - new Vector3(0, tief, 0);
+                            (l, r, u, o) = (Math.Min(l, q.X), Math.Max(r, q.X), Math.Min(u, q.Y - schweben), Math.Max(o, q.Y + schweben));
+                        }
+                    }
+                }
+                if (g.IstLaeufer)
+                {
+                    // abgeschaltet ist er eine Auflage in Hoehe Oben: das Bild muss genau so hoch sein (ARK-55)
+                    var oben = ecken.Max(p => p.Y) - Formen.LaeuferAusTief;
+                    var aus = new Gegner(new GegnerAngabe(art, 0, 0, 0)) { Aus = true };
+                    GD.Print(FormattableString.Invariant($"GEGNERUMRISS laeufer abgeschaltet oben {oben:0.00}, Auflage {aus.Oben - aus.Y:0.00}") + (Math.Abs(oben - (aus.Oben - aus.Y)) > 0.05f ? " FEHLER: Auflage passt nicht zum Bild" : ""));
+                }
+                var (ul, ur, uu, uo) = (-g.UmrissHalb, g.UmrissHalb, g.UmrissUnten - g.Y, g.UmrissOben - g.Y);
+                var raus = l < ul - 0.005f || r > ur + 0.005f || u < uu - 0.005f || o > uo + 0.005f;
+                GD.Print(FormattableString.Invariant($"GEGNERUMRISS {art} gezeichnet x {l:0.00}..{r:0.00} y {u:0.00}..{o:0.00}, Umriss x {ul:0.00}..{ur:0.00} y {uu:0.00}..{uo:0.00}") + (raus ? " FEHLER: ragt aus dem Umriss" : ""));
+            }
         }
         if (a.Contains("--controller"))
         {
             // Bilder mit den Schildern fuer den Controller
-            Callable.From(() => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
+            Callable.From(() => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
         }
         if (a.Contains("--muendungsprobe"))
         {
             Callable.From(Muendungsprobe).CallDeferred();
         }
+        if (a.Contains("--speicherprobe"))
+        {
+            var dauer = double.TryParse(Wert("--speicherprobe"), CultureInfo.InvariantCulture, out var sek) ? sek : 60;
+            Callable.From(() => Speicherprobe(dauer)).CallDeferred();
+        }
+        if (a.Contains("--handleprobe"))
+        {
+            Callable.From(Handleprobe).CallDeferred();
+        }
+        if (_knopfprobe = a.Contains("--knopfprobe"))
+        {
+            Callable.From(() => Knopfprobe(Wert("--nur") ?? "", a.Contains("--sichtbar"))).CallDeferred();
+        }
+        if (a.Contains("--steckprobe"))
+        {
+            Callable.From(() => Steckprobe(Wert("--steckprobe") is { } s && !s.StartsWith("--", StringComparison.Ordinal) ? s : "", Wert("--laeufe") ?? "")).CallDeferred();
+        }
+        if (a.Contains("--dunkelprobe"))
+        {
+            Callable.From(() => Dunkelprobe(Wert("--dunkelprobe") is { } s && !s.StartsWith("--", StringComparison.Ordinal) ? s : "", Wert("--bogen") ?? "")).CallDeferred();
+        }
         if (a.Contains("--nullprobe"))
         {
             Callable.From(NullProbe).CallDeferred();
+        }
+        if (_fensterprobe = a.Contains("--fensterprobe"))
+        {
+            var ordner = Wert("--fensterprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "";
+            Callable.From(() => Fensterprobe(ordner, a.Contains("--fensterprobe-alt"))).CallDeferred();
+        }
+        if (_erstbildprobe = a.Contains("--erstbildprobe"))
+        {
+            Callable.From(() => Erstbildprobe(Wert("--erstbildprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "")).CallDeferred();
+        }
+        if (_geisterprobe = a.Contains("--geisterprobe"))
+        {
+            _alleWaffen = true;
+            Callable.From(() => Geisterprobe(a.Contains("--geisterprobe-alt"))).CallDeferred();
+        }
+        _zielprobe = Wert("--zielprobe") ?? "";
+        if (_zielprobe.Length > 0)
+        {
+            (_alleWaffen, _bilderordner) = (true, Wert("--zielbilder") ?? "");
+            Callable.From(() => Zielprobe(a.Contains("--zielprobe-alt"))).CallDeferred();
         }
         _gespeichert = a.Contains("--gespeichert");
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
@@ -90,21 +258,18 @@ public sealed partial class Neustart
     {
         l = _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
         // die Eingabeprobe prueft Tasten: am Anfang stoert dabei kein Krabbler
-        return _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
+        return _zielprobe.Length > 0 ? Zielstand(l) : _geisterprobe ? l with { Gegner = [] } : _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
-    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: zwei eigene Durchlaeufe (4,6 × und 2,1 × B) und je Level eine Zeit von 1,1 bis 3,9 × B.</summary>
+    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: je Level eine Zeit von 0,95 bis 2,35 mal Platz 1, also auch die Summe der Bestzeiten.</summary>
     private ArkadeBestenstand BestenProbe()
     {
-        var stand = new ArkadeBestenstand();
-        var b = _bestwerte.Durchlauf(_reihe);
-        var d = stand.Liste(ArkadeBestenstand.DurchlaufSchluessel, b, ArkadeWertung.Zeit).Eintragen(4.6 * b, "2026-12-25").Liste.Eintragen(2.1 * b, "2026-12-26").Liste;
-        stand = stand.Mit(ArkadeBestenstand.DurchlaufSchluessel, d);
+        var stand = new ArkadeBestenstand().Gespielt(11225);
         var i = 0;
-        foreach (var k in _reihe.MitBonus.Take(_reihe.MitBonus.Count - 2))
+        foreach (var k in _reihe.MitBonus)
         {
-            var bk = _bestwerte.Von(k);
-            stand = stand.Mit(k, stand.Liste(k, bk, ArkadeWertung.Zeit).Eintragen(bk * (1.1 + (0.2 * (i++ % 15))), "2026-12-26").Liste);
+            var platz1 = _platz1.Von(k);
+            stand = stand.Mit(k, stand.Liste(k, platz1, ArkadeWertung.Zeit, Bestwerte.Platzfaktoren).Eintragen(platz1 * (0.95 + (0.1 * (i++ % 15))), "2026-12-26").Liste);
         }
         return stand;
     }
@@ -143,12 +308,16 @@ public sealed partial class Neustart
         }
     }
 
-    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
+    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>, <c>auswahlganz</c> = alles offen) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
     private void ProbeTafel()
     {
-        var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
+        var level = (_tafelProbe == "auswahlganz" ? _reihe.MitBonus : _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2)).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
         _fortschritt = _gespeichert ? _fortschritt : new Fortschritt { Level = level };
-        if (_tafelProbe == "titel")
+        if (_tafelProbe == "pause")
+        {
+            _anzeige.Tafel(Anzeige.Welche.Pause);
+        }
+        else if (_tafelProbe == "titel")
         {
             Titelbild();
         }
@@ -222,7 +391,7 @@ public sealed partial class Neustart
             if (_gedrueckt.GetValueOrDefault(k) != an)
             {
                 _gedrueckt[k] = an;
-                Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+                ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
             }
         }
         Taste(Key.D, g.X > 0);
@@ -235,7 +404,7 @@ public sealed partial class Neustart
         if (Halten ? _linkeMaustaste != g.Schiessen && _lauf.WaffeNr >= 0 : _linkeMaustaste || (_lauf.WaffeNr >= 0 && !_dauerfeuer))
         {
             _linkeMaustaste = !_linkeMaustaste;
-            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = _linkeMaustaste, Position = ort, GlobalPosition = ort });
+            ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = _linkeMaustaste, Position = ort, GlobalPosition = ort });
         }
         Input.FlushBufferedEvents();
         var seite = g.X != 0 ? Math.Sign(g.X) : _lauf.Blick;
@@ -244,9 +413,22 @@ public sealed partial class Neustart
 
     private Eingabe ProbeEingabe(Eingabe e)
     {
+        Schweben();
         if (_mitMaus)
         {
             return e;
+        }
+        if (_schwenk)
+        {
+            // Probe zur Waffenlage mit Anzug: langsam von senkrecht nach unten bis senkrecht nach oben schwenken und dabei schießen, je 5 Grad
+            // ueber die Senkrechte hinaus: so weit behaelt die Figur ihre Seite (bis JR-44 endete es bei 90, die Funde dahinter sah nur der Blick nach links)
+            var w = -95 * MathF.Cos(_lauf.Schritte * Lauf.Dt * MathF.PI / 4);
+            // im Laufen alle 1,2 s die Richtung wechseln (bleibt im Bild), nach links gespiegelt zielen
+            // --schwenk-versatz: die Richtungswechsel um 1,2 s verschoben, damit die steilsten Bilder einmal im Blick nach rechts liegen
+            var links = _schwenkLinks || (_schwenkLaufen && (int)((_lauf.Schritte * Lauf.Dt / 1.2f) + (_schwenkVersatz ? 1 : 0)) % 2 == 1);
+            w = links ? 180 - w : w;
+            var springen = _schwenkSpringen && (int)(_lauf.Schritte * Lauf.Dt / 0.5f) % 2 == 0;
+            return e with { X = !_schwenkLaufen ? (_schwenkLinks && _lauf.Schritte < 3 ? -0.1f : 0) : links ? -1 : 1, Springen = springen, Aktion = _schwenkAktion && _lauf.Schritte * Lauf.Dt % (_schwenkLaufen ? 1.2f : 1) is > 0.35f and < 0.45f, Schiessen = !_schwenkHeben, Ziel = (_lauf.Kopfueber ? -w : w) * MathF.PI / 180 };
         }
         if (_zielGrad is { } grad)
         {
@@ -301,7 +483,7 @@ public sealed partial class Neustart
         SetProcess(false);
         var level = _level with { Name = "Probe", StartX = 0, StartY = 0, Abgrund = -50, Boeden = [new(-900, 900, 0)], Platten = [], Kisten = [], Sperren = [], Luefter = [], Gegner = [], Dinge = [], Zellen = [], Sprueche = [] };
         (string Name, float Lauf, bool Springt)[] haltungen = [("stehen", 0, false), ("gehen", 0.4f, false), ("rennen", 1, false), ("rueckwaerts", -1, false), ("springen", 0, true), ("springen im Lauf", 1, true)];
-        float?[] richtungen = [null, 75, 60, 45, 30, 15, 0, -15, -30, -45, -60, -75];
+        float?[] richtungen = [null, 90, 86, 75, 60, 45, 30, 15, 0, -15, -30, -45, -60, -75, -86, -90];
         var alle = new List<(string Waffe, string Haltung, float Abstand, float Quer, float Winkel)>();
         for (var w = 0; w < _werte.Waffen.Count; w++)
         {
@@ -311,7 +493,7 @@ public sealed partial class Neustart
                 {
                     foreach (var grad in richtungen)
                     {
-                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w };
+                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w, Haltung = _figur.Zielt };
                         var ziel = grad is { } g ? (seite > 0 ? g : 180 - g) * MathF.PI / 180 : (float?)null;
                         for (var i = 0; i < 3 * Lauf.Takt; i++)
                         {
@@ -390,7 +572,9 @@ public sealed partial class Neustart
     {
         string[] namen = [.. Steuerung.Lagen.SelectMany(l => l.Aufgaben).Select(a => a.Aufgabe).Distinct()
             .SelectMany(a => new[] { ArkadeGeraet.Art.Tastatur, ArkadeGeraet.Art.Controller }.SelectMany(g => ArkadeEingabe.Zeichen(a, g))).Select(z => z.Text)];
-        foreach (var t in _anzeige.Eingeblendet)
+        // vom Titel zaehlt im Bonuslevel nur der Teil vor der Uhr
+        var titel = _anzeige.Titelzeile.Split("   ")[0];
+        foreach (var t in _anzeige.Eingeblendet.Concat(titel.Length == 0 || LevelTexte.TitelMeintKeineTaste(_kennung, titel) ? [] : [titel]))
         {
             _texte++;
             if (ArkadeBelegung.NenntTaste(t, namen) && _hinweise++ < 5)
@@ -434,6 +618,131 @@ public sealed partial class Neustart
         }
     }
 
+    /// <summary><c>--armprobe</c> (mit <c>--schwenk</c>): misst je Bild den Abstand linker Unterarm zu Kopf und Hals (ARK-119) und endet nach einem Schwenk.</summary>
+    private bool _armprobe;
+
+    /// <summary>Gegenprobe <c>--haltung-starr</c> (ARK-134): der Oberkoerper lehnt sich beim Zielen nicht mit.</summary>
+    private bool _haltungStarr;
+
+    /// <summary>Gegenprobe <c>--haende-alt</c> (ARK-139): Haende und Finger wie bis JR-43.</summary>
+    private bool _haendeAlt;
+
+    /// <summary>Gegenprobe <c>--ellenbogen-alt</c> (ARK-143): die Ellenbogen wie vor der Behebung von Handgelenk und Aermel.</summary>
+    private bool _ellenbogenAlt;
+
+    /// <summary>Gegenprobe <c>--handgelenk-alt</c> (ARK-143): die Waffe rollt beim Zielen nach unten nicht mit dem Oberkoerper mit.</summary>
+    private bool _handgelenkAlt;
+
+    /// <summary><c>--nah-folgen</c> (mit <c>--nah</c>): die Nahkamera laeuft mit der Figur mit (Filme vom Laufen).</summary>
+    private bool _nahFolgen;
+
+    private readonly List<float> _armAbstaende = [];
+    private bool _armMisst;
+    private int _gehoben;
+    private readonly List<float> _helmTief = [], _rechtsAbstaende = [], _waffenAbstaende = [], _waffeImKopf = [], _linksImRumpf = [], _linksInWaffe = [], _knickRechts = [], _rechtsInWaffe = [], _linksOberarm = [], _rechtsOberarm = [], _rechtsImRumpf = [], _rumpfGrade = [], _kolbenAbstaende = [], _linksKnick = [], _linksDreh = [], _rechtsDreh = [], _handFehler = [], _schulterFehler = [];
+    private readonly List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster, float Innen, float Tiefer)> _angelegt = [];
+    private readonly List<Handmessung.Griff> _handGriffe = [], _handGriffeFrei = [];
+
+    private void ArmMessen(Lauf l)
+    {
+        if (l.WaffeNr < 0 || l.Schritte < 6)
+        {
+            return;
+        }
+        if (_schwenkHeben && l.Schritte / 60 != _gehoben)
+        {
+            _gehoben = l.Schritte / 60;
+            _figur.WaffeSenken();
+        }
+        if (!_armMisst)
+        {
+            _figur.ArmMessungAn();
+            _armMisst = true;
+            return;
+        }
+        var ab = _figur.LetzterArmAbstand;
+        if (float.IsNaN(ab))
+        {
+            return;
+        }
+        _armAbstaende.Add(ab);
+        var helm = _figur.LetztesHelmEindringen;
+        _helmTief.Add(helm);
+        _rechtsAbstaende.Add(_figur.RechterArmZumKopf);
+        _waffenAbstaende.Add(_figur.WaffeZumKopf);
+        _waffeImKopf.Add(_figur.WaffeImKopf);
+        _knickRechts.Add(_figur.Handgelenk.Rechts.Knick);
+        _linksKnick.Add(_figur.Handgelenk.Links.Knick);
+        _linksDreh.Add(_figur.Handgelenk.Links.Dreh);
+        _rechtsDreh.Add(_figur.Handgelenk.Rechts.Dreh);
+        _linksInWaffe.Add(_figur.UnterarmInWaffe.Links);
+        _rechtsInWaffe.Add(_figur.UnterarmInWaffe.Rechts);
+        _linksOberarm.Add(_figur.WaffeImOberarm.Links);
+        _rechtsOberarm.Add(_figur.WaffeImOberarm.Rechts);
+        _linksImRumpf.Add(_figur.ArmImRumpf.Links);
+        _rechtsImRumpf.Add(_figur.ArmImRumpf.Rechts);
+        _rumpfGrade.Add(_figur.Gemessen.Hoehe * 180 / MathF.PI);
+        _kolbenAbstaende.Add(_figur.KolbenZurSchulter);
+        _schulterFehler.Add(_figur.SchulterNebenRegel);
+        if (_figur.Gemessen.Anlegen >= 0.99f)
+        {
+            _angelegt.Add((_figur.Gemessen.Hoehe * 180 / MathF.PI, _figur.OberarmSteil.Links, _figur.OberarmSteil.Rechts, _figur.KolbenZurSchulter * 1000, _figur.SchaftZurSchulter * 1000, _figur.WaffeImRumpf * 1000, _figur.KolbenAmGelenk.Innen * 1000, _figur.KolbenAmGelenk.Tiefer * 1000));
+        }
+        var griffe = _figur.LetzterGriffFrei ? _handGriffeFrei : _handGriffe;
+        if (_figur.LetzterGriff is { } griff && !griffe.Contains(griff))
+        {
+            griffe.Add(griff);
+        }
+        _handFehler.Add(Math.Max(_figur.HandAmZiel.Links, _figur.HandAmZiel.Rechts));
+        var (kopf, brust, huefte) = _figur.LetzteLage;
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARM {l.Schritte * Lauf.Dt:0.000} Ziel {l.Zielhoehe() * 180 / MathF.PI:0} Grad Abstand {ab * 1000:0.0} mm rechts {_figur.RechterArmZumKopf * 1000:0.0} Waffe {_figur.WaffeZumKopf * 1000:0.0} mm Kolben {_figur.KolbenZurSchulter * 1000:0.0} mm Helm {helm * 1000:0.0} mm Rumpf {_figur.ArmImRumpf.Links * 1000:0.0} {_figur.ArmImRumpf.Rechts * 1000:0.0} mm UW {_figur.UnterarmInWaffe.Links * 1000:0.0} {_figur.UnterarmInWaffe.Rechts * 1000:0.0} mm Gelenk {_figur.Handgelenk.Links.Dreh:0} {_figur.Handgelenk.Links.Knick:0} {_figur.Handgelenk.Rechts.Dreh:0} {_figur.Handgelenk.Rechts.Knick:0} Zielt {_figur.Gemessen.Anlegen:0.00} Tempo {Math.Abs(l.Vx):0.00} Boden {(l.AmBoden ? 1 : 0)} Oberarm {_figur.WaffeImOberarm.Links * 1000:0.0} {_figur.WaffeImOberarm.Rechts * 1000:0.0} mm OA {_figur.OberarmSteil.Links:0} {_figur.OberarmSteil.Rechts:0} Schaft {_figur.SchaftZurSchulter * 1000:0} Polster {_figur.WaffeImRumpf * 1000:0.0} ImKopf {_figur.WaffeImKopf * 1000:0.0} Tut {(l.Rutscht ? "rutscht" : l.Stampft ? "stampft" : l.Haftet ? "haftet" : "frei")} Kopf {kopf.X:0.000} {kopf.Y:0.000} {kopf.Z:0.000} Brust {brust.X:0.000} {brust.Y:0.000} {brust.Z:0.000} Huefte {huefte.X:0.000} {huefte.Y:0.000} {huefte.Z:0.000} HandZiel {_figur.HandAmZiel.Links * 1000:0.0} {_figur.HandAmZiel.Rechts * 1000:0.0} mm ZL {V(_figur.ZielLinksHier.Ziel)} HL {V(_figur.ZielLinksHier.Hand)} SL {V(_figur.ZielLinksHier.Schulter)} ZR {V(_figur.ZielLinksHier.ZielRechts)}"));
+        static string V(Vector3 v) => string.Create(CultureInfo.InvariantCulture, $"{v.X:0.000} {v.Y:0.000} {v.Z:0.000}");
+        if (l.Schritte * Lauf.Dt > 8.1f)
+        {
+            var a = _armAbstaende;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ARMPROBE {a.Count} Bilder, kleinster {a.Min() * 1000:0.0} mm, Mittel {a.Average() * 1000:0.0} mm, unter 30 mm {a.Count(x => x < 0.03f)}, unter 50 mm {a.Count(x => x < 0.05f)}, unter 70 mm {a.Count(x => x < 0.07f)}; Unterarm im Helm (ueber 0,5 mm) in {_helmTief.Count(x => x > 0.0005f)} Bildern, tiefste {_helmTief.Max() * 1000:0.0} mm; rechter Unterarm kleinster {_rechtsAbstaende.Min() * 1000:0.0} mm, unter 30 mm {_rechtsAbstaende.Count(x => x < 0.03f)}; Waffe zum Kopf kleinster {_waffenAbstaende.Min() * 1000:0.0} mm, im Kopf {_waffeImKopf.Count(x => x > 0)} bis {_waffeImKopf.Max() * 1000:0.0} mm; Kolben zur Schulter Mittel {_kolbenAbstaende.Average() * 1000:0.0} mm, hoechstens {_kolbenAbstaende.Max() * 1000:0.0} mm; Hand neben dem Griff hoechstens {_handFehler.Max() * 1000:0.0} mm"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHULTER {(_schulterFehler.Max() < 0.005f ? "gut" : "FEHLER")}: Rueckengelenke hoechstens {_schulterFehler.Max() * 1000:0.0} mm neben der Regel"));
+            GD.Print(Handmessung.Bericht(l.WaffeNr, _handGriffe));
+            GD.Print(Handmessung.BerichtFrei(l.WaffeNr, _handGriffeFrei));
+            string Rumpf(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.Eingedrueckt)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
+            GD.Print($"RUMPF {(_linksImRumpf.Concat(_rechtsImRumpf).Max() * 1000 <= Handmessung.Eingedrueckt ? "gut" : "FEHLER")}: Unterarm oder Hand steckt im Oberkoerper (ueber 8 mm), links {Rumpf(_linksImRumpf)}; rechts {Rumpf(_rechtsImRumpf)}");
+            string Arm(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.ArmFrei)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad");
+            GD.Print($"UNTERARM {(_linksInWaffe.Concat(_rechtsInWaffe).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Unterarm und Waffe stecken ineinander (ueber 0,5 mm), links {Arm(_linksInWaffe)}; rechts {Arm(_rechtsInWaffe)}");
+            GD.Print($"OBERARM {(_linksOberarm.Concat(_rechtsOberarm).Max() * 1000 <= Handmessung.ArmFrei ? "gut" : "FEHLER")}: Waffe steckt im Oberarm (ueber 0,5 mm), links {Arm(_linksOberarm)}; rechts {Arm(_rechtsOberarm)}");
+            Haltungsbericht(_werte.Waffen[l.WaffeNr].Stuetze is not null, l.WaffeNr == 1);
+            GD.Print(Handmessung.BerichtGelenk(_linksDreh, _linksKnick, _rechtsDreh, _knickRechts, _rumpfGrade));
+            _armprobe = false;
+            ArkadeEnde.Beenden(GetTree());
+        }
+    }
+
+    /// <summary>ARK-145: der Ellenbogen haengt unter der Schulter, der Schaft liegt in der Schultertasche.</summary>
+    private void Haltungsbericht(bool lang, bool schrot)
+    {
+        if (_angelegt.Count == 0)
+        {
+            GD.Print("ELLENBOGEN FEHLER: nie angelegt");
+            return;
+        }
+        var oben = _angelegt.Where(a => !lang && a.Grad > Handmessung.Hoch).ToList();
+        var normal = _angelegt.Where(a => lang || a.Grad <= Handmessung.Hoch).ToList();
+        var (grenzeL, grenzeR) = lang ? (Handmessung.OberarmLinks, Handmessung.OberarmRechts) : (Handmessung.OberarmPistole, Handmessung.OberarmPistole);
+        var schlecht = normal.Count(a => a.Links > grenzeL || a.Rechts > grenzeR) + oben.Count(a => Math.Max(a.Links, a.Rechts) > Handmessung.OberarmPistoleHoch);
+        string Hoechster(string wo, List<(float Grad, float Links, float Rechts, float Kolben, float Gelenk, float Polster, float Innen, float Tiefer)> z, float l, float r) => z.Count == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"; {wo} links {z.MaxBy(a => a.Links).Links:0} (Grenze {l:0}) bei {z.MaxBy(a => a.Links).Grad:0} Grad, rechts {z.MaxBy(a => a.Rechts).Rechts:0} (Grenze {r:0}) bei {z.MaxBy(a => a.Rechts).Grad:0} Grad");
+        GD.Print($"ELLENBOGEN {(schlecht == 0 ? "gut" : "FEHLER")}: in {schlecht} von {_angelegt.Count} Bildern zu hoch, Oberarm ueber der Waagrechten (negativ = Ellenbogen unter der Schulter){Hoechster("hoechstens", normal, grenzeL, grenzeR)}{Hoechster("steil nach oben", oben, Handmessung.OberarmPistoleHoch, Handmessung.OberarmPistoleHoch)}");
+        var schaft = _angelegt.Where(a => lang && a.Grad > Handmessung.SchaftBis).ToList();
+        if (schaft.Count > 0)
+        {
+            var neben = schaft.Count(a => a.Kolben > Handmessung.KolbenAnliegt || a.Gelenk > Handmessung.KolbenGelenk || a.Polster > Handmessung.KolbenPolster);
+            var (haut, gelenk, tief) = (schaft.MaxBy(a => a.Kolben), schaft.MaxBy(a => a.Gelenk), schaft.MaxBy(a => a.Polster));
+            var (nachInnen, aussen, tiefer) = (schaft.MaxBy(a => a.Innen), schaft.MinBy(a => a.Innen), schaft.Where(a => a.Grad is > Handmessung.KolbenTieferAb and < Handmessung.KolbenTieferBis).DefaultIfEmpty().MaxBy(a => a.Tiefer));
+            var innen = schrot ? Handmessung.KolbenInnenSchrot : Handmessung.KolbenInnen;
+            var platz = schaft.Count(a => a.Innen > innen || -a.Innen > Handmessung.KolbenAussen || (schrot && a.Grad is > Handmessung.KolbenTieferAb and < Handmessung.KolbenTieferBis && a.Tiefer > Handmessung.KolbenTiefer));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"KOLBENPLATZ {(platz == 0 ? "gut" : "FEHLER")}: in {platz} von {schaft.Count} Bildern neben der Schultertasche; vom Gelenk hoechstens {nachInnen.Innen:0} mm zur Brust bei {nachInnen.Grad:0} Grad (Grenze {innen}), {-aussen.Innen:0} mm nach aussen bei {aussen.Grad:0} Grad (Grenze {Handmessung.KolbenAussen}), {tiefer.Tiefer:0} mm darunter bei {tiefer.Grad:0} Grad{(schrot ? $" (Grenze {Handmessung.KolbenTiefer})" : "")}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHAFT {(neben == 0 ? "gut" : "FEHLER")}: in {neben} von {schaft.Count} Bildern nicht in der Schultertasche; Kolben hoechstens {haut.Kolben:0.0} mm vor der Schulter bei {haut.Grad:0} Grad (Grenze {Handmessung.KolbenAnliegt}), {gelenk.Gelenk:0} mm vom Schultergelenk bei {gelenk.Grad:0} Grad (Grenze {Handmessung.KolbenGelenk}), {tief.Polster:0.0} mm im Polster bei {tief.Grad:0} Grad (Grenze {Handmessung.KolbenPolster})"));
+        }
+    }
+
     private void ProbeEnde()
     {
         RieseformEnde();
@@ -471,11 +780,18 @@ public sealed partial class Neustart
         if (_messen)
         {
             var v = GetViewport();
-            var (d, z) = (v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
-            if (d > _dreiecke || z > _aufrufe)
+            int Zahl(Viewport.RenderInfoType art, Viewport.RenderInfo was) => v.GetRenderInfo(art, was);
+            // die Grenzen gelten fuer das ganze Bild: Welt und Anzeige zusammen
+            var (d, welt) = (Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), Zahl(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
+            var anzeige = Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.DrawCallsInFrame);
+            d += Zahl(Viewport.RenderInfoType.Canvas, Viewport.RenderInfo.PrimitivesInFrame);
+            // im Spiel und mit offener Tafel getrennt, sonst verdeckt die groessere Zahl die andere
+            var hoechst = _anzeige.InTafel || _anzeige.InPause ? _hoechstTafel : _hoechstSpiel;
+            if (d > hoechst[0] || welt + anzeige > hoechst[1])
             {
-                (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(z, _aufrufe));
-                GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {z} (hoechstens {_dreiecke} / {_aufrufe})");
+                (hoechst[0], hoechst[1]) = (Math.Max(d, hoechst[0]), Math.Max(welt + anzeige, hoechst[1]));
+                GD.Print($"MESSUNG {(hoechst == _hoechstTafel ? "Tafel " : "")}x {_lauf.X:0} Dreiecke {d} Aufrufe {welt + anzeige} (Welt {welt}, Anzeige {anzeige}) (hoechstens {hoechst[0]} / {hoechst[1]})");
+                GD.Print($"  Welt: {Sichtbares(v)}");
             }
         }
         if (_bilder.Length > 0 && _bildZeiten.Count > 0)
@@ -497,6 +813,18 @@ public sealed partial class Neustart
         }
     }
 
+    /// <summary>Welche Netze die Aufrufe der Welt ausmachen: Name, bei mehreren Farbflaechen deren Zahl (jede ist ein Aufruf); fuer <c>--messen</c>.</summary>
+    private static string Sichtbares(Viewport v)
+    {
+        var rand = v.GetCamera3D().GetFrustum();
+        // GetAabb eines Stapels rechnet CustomAabb nicht ein, eine leere gilt als ueberall
+        bool ImBild(GeometryInstance3D g) => g.CustomAabb.Size != Vector3.Zero || !rand.Any(e => Enumerable.Range(0, 8).All(i => e.DistanceTo(g.GlobalTransform * g.GetAabb().GetEndpoint(i)) > 0));
+        return string.Join(", ", v.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(g => g.IsVisibleInTree() && ImBild(g))
+            .Select(g => (g.Name, Zahl: g is MeshInstance3D { Mesh: { } n } ? n.GetSurfaceCount() : g is MultiMeshInstance3D { Multimesh: { VisibleInstanceCount: not 0, Mesh: { } n2 } } ? n2.GetSurfaceCount() : 0,
+                Netz: g is MultiMeshInstance3D { Multimesh.Mesh: { } n3 } ? n3.ResourceName : ""))
+            .Where(t => t.Zahl > 0).Select(t => $"{t.Name}{(t.Netz.Length > 0 ? "=" + t.Netz : "")}{(t.Zahl > 1 ? $" x{t.Zahl}" : "")}"));
+    }
+
     /// <summary>Echte Ereignisse durch Godots Eingabe schicken (nicht nur Aktionen setzen) und sehen, was die Figur tut.</summary>
     private async void Eingabeprobe()
     {
@@ -510,6 +838,16 @@ public sealed partial class Neustart
             }
         }
         void Pruefen(string was, bool gut) => GD.Print($"EINGABE {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.0}, y {_lauf.Y:0.0})");
+        // der linke Stick auf dem Bildschirm: aufsetzen und zur Seite ziehen
+        void Laufstick(bool an)
+        {
+            var (mitte, r) = _anzeige.StickOrt(false);
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 0, Pressed = an, Position = mitte });
+            if (an)
+            {
+                ArkadeFesthalten.Senden(new InputEventScreenDrag { Index = 0, Position = mitte + new Vector2(r, 0), Relative = new(r, 0) });
+            }
+        }
         async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen, Action<bool> handeln, Action<bool> wechseln)
         {
             var halten = womit != "Finger";
@@ -590,15 +928,15 @@ public sealed partial class Neustart
             Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Level ohne Stampfen, Aktion stampft noch nicht"), stampft == soll);
             await Warten(0.6);
         }
-        void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
-        void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
-        void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
-        void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
+        void Taste(Key k, bool an) => ArkadeFesthalten.Senden(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+        void Achse(JoyAxis a, float w) => ArkadeFesthalten.Senden(new InputEventJoypadMotion { Axis = a, AxisValue = w });
+        void Knopf(JoyButton b, bool an) => ArkadeFesthalten.Senden(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
+        void Finger(int nr, string aktion, bool an) => ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
         // braucht ein Fenster: der Zeiger wird wirklich bewegt (WarpMouse), die Knoepfe kommen als Ereignisse
         async Task Mausprobe()
         {
             var groesse = GetViewport().GetVisibleRect().Size;
-            void Maus(MouseButton b, bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = an, Position = GetViewport().GetMousePosition(), GlobalPosition = GetViewport().GetMousePosition() });
+            void Maus(MouseButton b, bool an) => ArkadeFesthalten.Senden(new InputEventMouseButton { ButtonIndex = b, Pressed = an, Position = GetViewport().GetMousePosition(), GlobalPosition = GetViewport().GetMousePosition() });
             async Task<float> Zielen(float x, float y)
             {
                 Input.WarpMouse(new(groesse.X * x, groesse.Y * y));
@@ -669,17 +1007,28 @@ public sealed partial class Neustart
         // sofort lesen: im Bonuslevel schreibt die Uhr den Titel im naechsten Bild neu
         EinblendungPruefen();
         Pruefen("Einblendung, Gegenprobe: ein Tastenhinweis über dem Spiel fällt auf", _hinweise > 0);
+        _hinweise = 0;
+        _anzeige.Titel("5-Bonus Drücke Start");
+        EinblendungPruefen();
+        Pruefen("Einblendung, Gegenprobe: auch ein Titel mit „Drücke Start“ fällt auf", _hinweise > 0);
         _anzeige.Titel(_level.Name);
         await Warten(0.1);
         _hinweise = 0;
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
+        // seit ARK-80 zaehlt eine Achse erst, wenn ein echter Controller sie aus der Ruhe bewegt
+        ArkadeEingabe.EchtesGamepadFuerProbe = _ => true;
+        foreach (var a in new[] { JoyAxis.LeftX, JoyAxis.TriggerRight })
+        {
+            Achse(a, 0);
+        }
+        await Warten(0.1);
         await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Knopf(JoyButton.RightShoulder, an));
         // wer zuletzt dran war, zielt: die Maus auch in winzigen Schritten, wie sie bei vielen Bildern je Sekunde ankommen
         async Task Mausschritte(int zahl)
         {
             for (var i = 0; i < zahl; i++)
             {
-                Input.ParseInputEvent(new InputEventMouseMotion { Relative = new(1, 0), Position = GetViewport().GetMousePosition() + Vector2.Right });
+                ArkadeFesthalten.Senden(new InputEventMouseMotion { Relative = new(1, 0), Position = GetViewport().GetMousePosition() + Vector2.Right });
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
@@ -699,14 +1048,19 @@ public sealed partial class Neustart
         }
         if (Kontext.Touch)
         {
-            await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
+            // der Controller war zuletzt dran: die erste Beruehrung bringt Sticks und Knoepfe
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = true, Position = new(300, 60) });
+            ArkadeFesthalten.Senden(new InputEventScreenTouch { Index = 5, Pressed = false, Position = new(300, 60) });
+            await Warten(0.2);
+            await Weg("Finger", Laufstick, an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
                 an => Finger(3, _level.Rutschen ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));
-            Finger(0, ArkadeBelegung.Rechts, true);
+            Laufstick(true);
             await Warten(0.2);
             Finger(3, ArkadeBelegung.Pause, true);
             Finger(3, ArkadeBelegung.Pause, false);
             await Warten(0.2);
-            Pruefen("Finger: Pause öffnet, Laufen ist losgelassen", _anzeige.InPause && !Input.IsActionPressed(ArkadeBelegung.Rechts));
+            Pruefen("Finger: Pause öffnet, Laufen ist losgelassen", _anzeige.InPause && ArkadeEingabe.Richtung() == Vector2.Zero);
+            Laufstick(false);
             _anzeige.EmitSignal(Anzeige.SignalName.Weiter);
             await Warten(0.3);
         }

@@ -1,0 +1,107 @@
+# A 1.68.4 (Weisung EE-W54b, EE-W56 F2 b): Proben K-a bis K-d gegen das INSTALLIERTE Windows-Paket vA1.68.3 (wie bei Nico).
+# Je Fall: Lernplattform.exe starten, echter Mausklick auf "Arkade" und "Spielen" (Neustart), 8 s warten, Zeilen des Godot-Protokolls
+# (LERNPROBE arkade paket=... grund=...) und Bilder ins Protokoll. Faelle: 0 frisch, a spiel.pck exklusiv gesperrt (wie ein Virenschutz),
+# b Benutzerpfad mit Leerzeichen und Umlaut (APPDATA/LOCALAPPDATA/USERPROFILE umgelenkt, Installation dorthin), c kaputte alte
+# Spielstaende unter user://arkade/<kennung>/, d Startszene fehlt (arkade.json zeigt auf eine fehlende Szene, Pruefsumme stimmt).
+name: arkade_windows_ursache
+on:
+  push:
+    branches: ["claude/project-thread-1lgtou"]
+    paths: [".github/workflows/arkade_windows_ursache.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - name: Proben K-a bis K-d
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class Maus {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            public static void Klick(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(150); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(80); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
+          }
+          '@
+          function Bild($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $klein = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width/2)), ([int]($b.Height/2))
+            $ms = New-Object System.IO.MemoryStream; $klein.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+            "BILD $name $($b.Width)x$($b.Height) $([Convert]::ToBase64String($ms.ToArray()))"
+          }
+          function Knopf($x0, $x1, $y0, $y1) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $xs = @(); $ys = @()
+            $x0 = [Math]::Max(0, $x0); $y0 = [Math]::Max(0, $y0)
+            for ($y = $y0; $y -lt [Math]::Min($y1, $b.Height); $y += 2) { for ($x = $x0; $x -lt [Math]::Min($x1, $b.Width); $x += 2) {
+              $c = $bmp.GetPixel($x, $y); if ($c.R -gt 120 -and $c.G -lt 90 -and $c.B -gt 150) { $xs += $x; $ys += $y } } }
+            if ($xs.Count -eq 0) { return $null }
+            return @([int](($xs | Measure-Object -Average).Average), [int](($ys | Measure-Object -Average).Average))
+          }
+          function Alles-Beenden { Get-Process | Where-Object { $_.Name -match '^(Spiel|Lernplattform)$' } | ForEach-Object { Stop-Process -Id $_.Id -Force }; Start-Sleep 3 }
+          function Fall($name, $roaming, $local) {
+            "===== FALL $name ====="
+            Alles-Beenden
+            Get-ChildItem "$roaming\Godot\app_userdata" -Recurse -Filter *.log -ErrorAction SilentlyContinue | Remove-Item -Force
+            $ziel = "$local\Fachinformatiker-Lernplattform\current"
+            $env:LERNPLATTFORM_TON = 'aus'
+            Start-Process "$ziel\Lernplattform.exe" -WorkingDirectory $ziel
+            Start-Sleep 45
+            $sp = Get-Process Spiel -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $sp) { "FALL ${name}: Spiel.exe laeuft nicht"; return }
+            $r = New-Object Maus+RECT; [Maus]::GetWindowRect($sp.MainWindowHandle, [ref]$r) | Out-Null; [Maus]::SetForegroundWindow($sp.MainWindowHandle) | Out-Null
+            $w = $r.R - $r.L; $h = $r.B - $r.T
+            $k = Knopf ($r.L + [int]($w*2/3)) $r.R ($r.T + [int]($h*0.3)) $r.B
+            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL ${name}: Knopf Arkade nicht gefunden" }
+            Start-Sleep 6
+            $k = Knopf $r.L ($r.L + [int]($w/2)) ($r.T + [int]($h*0.2)) $r.B
+            if ($k) { [Maus]::Klick($k[0], $k[1]) } else { "FALL ${name}: Knopf Spielen nicht gefunden" }
+            Start-Sleep 8
+            Bild "${name}_nach_8s"
+            Get-ChildItem "$roaming\Godot\app_userdata" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-String -Pattern 'LERNPROBE arkade|ARKADE|ERROR|Exception' | Select-Object -Last 25 | ForEach-Object { "FALL ${name}: $($_.Line)" } }
+          }
+          # Installation wie bei Nico (Release vA1.68.3)
+          gh release download vA1.68.3 -R $env:GITHUB_REPOSITORY -p 'Fachinformatiker-Lernplattform-win-Setup.exe' -D $env:RUNNER_TEMP
+          $p = Start-Process "$env:RUNNER_TEMP\Fachinformatiker-Lernplattform-win-Setup.exe" -ArgumentList '--silent' -PassThru -Wait
+          "Setup rc=$($p.ExitCode)"; Start-Sleep 20; Alles-Beenden
+          $paket = "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current\spiel\arkade\arkade_neustart"
+          if (-not (Test-Path $paket)) { $paket = (Get-ChildItem "$env:LOCALAPPDATA\Fachinformatiker-Lernplattform\current" -Recurse -Directory -Filter arkade_neustart | Select-Object -First 1).FullName }
+          "Paket: $paket"
+          Fall "0_frisch" $env:APPDATA $env:LOCALAPPDATA
+          # K-c: kaputte alte Spielstaende
+          $alt = "$env:APPDATA\Godot\app_userdata"
+          Get-ChildItem $alt -Directory | ForEach-Object { "app_userdata: $($_.Name)"; foreach ($k in 'arkade_neustart','arkade_lichtleiter') { $d = "$($_.FullName)\arkade\$k"; New-Item -ItemType Directory -Force $d | Out-Null; foreach ($f in 'fortschritt.json','einstellung.json','bestenliste.json','endlos.json','stand.json') { Set-Content "$d\$f" '{kaputt' } } }
+          Fall "c_alte_staende" $env:APPDATA $env:LOCALAPPDATA
+          Get-ChildItem $alt -Directory | ForEach-Object { Remove-Item -Recurse -Force "$($_.FullName)\arkade" -ErrorAction SilentlyContinue }
+          # K-a: spiel.pck exklusiv gesperrt waehrend des Starts
+          $sperre = [System.IO.File]::Open("$paket\spiel.pck", 'Open', 'Read', 'None')
+          Fall "a_gesperrt" $env:APPDATA $env:LOCALAPPDATA
+          $sperre.Close()
+          # K-d: Startszene fehlt (arkade.json zeigt auf eine andere Szene im eigenen Ordner)
+          Copy-Item "$paket\arkade.json" "$env:RUNNER_TEMP\arkade.json.sik"
+          (Get-Content "$paket\arkade.json" -Raw) -replace 'start\.tscn', 'fehlt.tscn' | Set-Content "$paket\arkade.json" -NoNewline
+          Fall "d_startszene" $env:APPDATA $env:LOCALAPPDATA
+          Copy-Item "$env:RUNNER_TEMP\arkade.json.sik" "$paket\arkade.json" -Force
+          # K-b: Benutzerordner mit Leerzeichen und Umlaut
+          $u = "C:\Users\Prüfer Test"
+          New-Item -ItemType Directory -Force "$u\AppData\Roaming","$u\AppData\Local" | Out-Null
+          $env:USERPROFILE = $u; $env:APPDATA = "$u\AppData\Roaming"; $env:LOCALAPPDATA = "$u\AppData\Local"
+          $p = Start-Process "$env:RUNNER_TEMP\Fachinformatiker-Lernplattform-win-Setup.exe" -ArgumentList '--silent' -PassThru -Wait
+          "Setup (Umlaut) rc=$($p.ExitCode)"; Start-Sleep 20
+          Get-ChildItem "$u\AppData\Local" -Directory | ForEach-Object { "Local: $($_.Name)" }
+          Fall "b_umlaut" "$u\AppData\Roaming" "$u\AppData\Local"
+          Get-ChildItem "$env:APPDATA\Fachinformatiker-Lernplattform","$u\AppData\Local\Fachinformatiker-Lernplattform" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== Protokoll $($_.FullName)"; Get-Content $_.FullName -Tail 15 }
+          Alles-Beenden

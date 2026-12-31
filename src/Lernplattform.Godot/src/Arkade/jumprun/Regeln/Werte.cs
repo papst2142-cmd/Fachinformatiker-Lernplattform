@@ -107,6 +107,36 @@ public sealed record Werte
 
     public required IReadOnlyList<Waffe> Waffen { get; init; }
 
+    /// <summary>Laeufer (ARK-42): Treffer, Tempo, Sprunghoehe (m) und Pause zwischen zwei Schuessen (s): er schiesst langsam.</summary>
+    public required int LaeuferLeben { get; init; }
+    public required float LaeuferTempo { get; init; }
+    public required float LaeuferSprung { get; init; }
+    public required float LaeuferPause { get; init; }
+
+    /// <summary>Schilddrohne (ARK-42): Treffer von hinten, Tempo hinter ihrem Schuetzling her, und so lange (s) dauert es, bis sie sich umdreht.</summary>
+    public required int SchildLeben { get; init; }
+    public required float SchildTempo { get; init; }
+    public required float SchildWende { get; init; }
+
+    /// <summary>Suchdrohne (ARK-40/42): Treffer, Tempo; der Kegel wird je Meter unter der Lampe so viel breiter (zu jeder Seite).</summary>
+    public required int SpaeherLeben { get; init; }
+    public required float SpaeherTempo { get; init; }
+    public required float KegelBreite { get; init; }
+
+    /// <summary>Sieht die Suchdrohne die Figur, laufen gehende Gegner so nah (m) so lange (s) auf sie zu.</summary>
+    public required float AlarmWeite { get; init; }
+    public required float AlarmZeit { get; init; }
+
+    /// <summary>Haftlaeufer (ARK-89): Treffer, Tempo, und so lange (s) braucht er um die Kante seiner Platte.</summary>
+    public required int HaftLeben { get; init; }
+    public required float HaftTempo { get; init; }
+    public required float HaftWende { get; init; }
+
+    /// <summary>Greifer (ARK-89): so viele Treffer haelt sein Auge je Runde aus; so lange (s) stecken seine Finger im Boden; Tempo, mit dem er ueber der Figur mitwandert.</summary>
+    public required int GreiferAuge { get; init; }
+    public required float GreiferSteckt { get; init; }
+    public required float GreiferTempo { get; init; }
+
     public float Schwerkraft => 8 * SprungHoehe * LaufTempo * LaufTempo / (SprungWeite * SprungWeite);
     public float Absprung => MathF.Sqrt(2 * Schwerkraft * SprungHoehe);
     public float Zweiter => MathF.Sqrt(2 * Schwerkraft * (DoppelHoehe - SprungHoehe));
@@ -120,10 +150,11 @@ public sealed record Werte
 /// <param name="Groesse">Vergroesserung des Modells.</param>
 /// <param name="Lauf">Vorderes Ende des Laufs im Modell, vom Griff aus: nach vorn, nach oben (die Tests vergleichen es mit dem Modell).</param>
 /// <param name="Stuetze">Hier fasst die linke Hand an, vom Griff aus; null = beide Haende am Griff.</param>
+/// <param name="Kolben">So weit (m) liegt der Kolben (Mitte bis Unterkante) unter dem Lauf; 0, wenn beide auf einer Linie liegen.</param>
 /// <param name="Bricht">Bricht morsche Waende auf.</param>
 /// <param name="Bremst">Schießt schnell genug, um die Beine des Wachkolosses lahmzulegen.</param>
 public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel,
-    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false, bool Bremst = false)
+    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false, bool Bremst = false, float Kolben = 0)
 {
     /// <summary>Von der Koerpermitte bis zur Muendung.</summary>
     public float Muendung => Griff + (Lauf[0] * Groesse);

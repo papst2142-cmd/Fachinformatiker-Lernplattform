@@ -1,0 +1,648 @@
+{
+ "nummer": 33,
+ "name": "Aquädukt",
+ "licht": "tag",
+ "wissen": "wissen_33",
+ "erfolg": "arkade_lichtleiter_33",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 16.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 25,
+   "art": "bruch"
+  },
+  {
+   "meter": 33,
+   "art": "stroemung",
+   "laenge": 10,
+   "kraft": [
+    2.2,
+    0
+   ]
+  },
+  {
+   "meter": 48,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 55,
+   "art": "bruch"
+  },
+  {
+   "meter": 60,
+   "art": "stroemung",
+   "laenge": 9,
+   "kraft": [
+    -3.2,
+    0
+   ]
+  },
+  {
+   "meter": 66,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 72,
+   "art": "bruch"
+  },
+  {
+   "meter": 80,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.2
+  },
+  {
+   "meter": 88,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 94,
+   "art": "tier",
+   "sorte": "barrakuda"
+  },
+  {
+   "meter": 101,
+   "art": "bruch"
+  },
+  {
+   "meter": 106,
+   "art": "stroemung",
+   "laenge": 10,
+   "kraft": [
+    3.4,
+    0.6
+   ]
+  },
+  {
+   "meter": 119,
+   "art": "bruch"
+  },
+  {
+   "meter": 127,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 134,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 142,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 148,
+   "art": "bruch"
+  },
+  {
+   "meter": 152,
+   "art": "stroemung",
+   "laenge": 10,
+   "kraft": [
+    -3.6,
+    0
+   ]
+  },
+  {
+   "meter": 165,
+   "art": "bruch"
+  },
+  {
+   "meter": 173,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.2
+  },
+  {
+   "meter": 180,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 194,
+   "art": "bruch"
+  },
+  {
+   "meter": 199,
+   "art": "stroemung",
+   "laenge": 10,
+   "kraft": [
+    3.6,
+    -0.8
+   ]
+  },
+  {
+   "meter": 206,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 212,
+   "art": "bruch"
+  },
+  {
+   "meter": 220,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 228,
+   "art": "tier",
+   "sorte": "barrakuda"
+  },
+  {
+   "meter": 236,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 242,
+   "art": "bruch"
+  },
+  {
+   "meter": 247,
+   "art": "stroemung",
+   "laenge": 10,
+   "kraft": [
+    -3.8,
+    0.8
+   ]
+  },
+  {
+   "meter": 260,
+   "art": "bruch"
+  },
+  {
+   "meter": 268,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.2
+  },
+  {
+   "meter": 282,
+   "art": "saeule",
+   "sorte": "einzeln"
+  },
+  {
+   "meter": 290,
+   "art": "bruch"
+  },
+  {
+   "meter": 299,
+   "art": "tier",
+   "sorte": "rochen"
+  }
+ ],
+ "kulisse": {
+  "ferne": "stadt",
+  "zufall": 333,
+  "wasser": "#2a8c98",
+  "sand": "#d6bf8a",
+  "dichte": {
+   "st_haus": 3,
+   "st_stumpf": 5,
+   "st_trommel": 9,
+   "st_koralle": 30,
+   "st_pflaster": 8,
+   "gras": 30,
+   "fels": 22
+  },
+  "landschaft": "stadt",
+  "ziel": "pipeline",
+  "stuecke": [
+   {
+    "modell": "st_aquaedukt",
+    "meter": -20,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": -12,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": -4,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 4,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 12,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 20,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 28,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 36,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 44,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 52,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 60,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 68,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 76,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 84,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 92,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 100,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 108,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 116,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 124,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 132,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 140,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 148,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 156,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 164,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 172,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 180,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 188,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 196,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 204,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 212,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 220,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 228,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 236,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 244,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 252,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 260,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 268,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 276,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 284,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 292,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 300,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 308,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 316,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 324,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 332,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   },
+   {
+    "modell": "st_aquaedukt",
+    "meter": 340,
+    "tiefe": -6.5,
+    "drehung": 0,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#ffffff"
+   }
+  ],
+  "stroemung": "blasen"
+ }
+}

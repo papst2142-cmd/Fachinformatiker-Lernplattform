@@ -1,0 +1,258 @@
+{
+ "nummer": 36,
+ "name": "Zisterne",
+ "licht": "nacht",
+ "wissen": "wissen_36",
+ "erfolg": "arkade_lichtleiter_36",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 14.2,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 24.5,
+   "art": "tier",
+   "sorte": "rochen"
+  },
+  {
+   "meter": 28,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 34.8,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 39,
+   "art": "spiegel"
+  },
+  {
+   "meter": 46,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 53,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 60,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 69,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 72,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 77,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 85,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 88,
+   "art": "spiegel"
+  },
+  {
+   "meter": 95,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 102,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 111,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 120,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 128,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 135,
+   "art": "qualle",
+   "hoehe": 4.8,
+   "farbe": "#5af0c0"
+  },
+  {
+   "meter": 139,
+   "art": "spiegel"
+  },
+  {
+   "meter": 146,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 154,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 162,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 171,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 176,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 180,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 187,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 190,
+   "art": "spiegel"
+  },
+  {
+   "meter": 197,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 204,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 214,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 223,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 232,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 240,
+   "art": "qualle",
+   "hoehe": 4.8,
+   "farbe": "#5af0c0"
+  },
+  {
+   "meter": 242,
+   "art": "spiegel"
+  },
+  {
+   "meter": 249,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 256,
+   "art": "tier",
+   "sorte": "krebs"
+  },
+  {
+   "meter": 262,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 266,
+   "art": "bruch",
+   "verdeckt": false
+  },
+  {
+   "meter": 274,
+   "art": "tier",
+   "sorte": "muraene",
+   "hoehe": 1.0
+  },
+  {
+   "meter": 284,
+   "art": "bruch",
+   "verdeckt": true
+  },
+  {
+   "meter": 291,
+   "art": "tier",
+   "sorte": "feuerfisch",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 298,
+   "art": "bruch",
+   "verdeckt": false
+  }
+ ],
+ "kulisse": {
+  "ferne": "stadt",
+  "zufall": 336,
+  "wasser": "#0a2a3c",
+  "sand": "#8d8468",
+  "dichte": {
+   "st_saeule": 26,
+   "st_stumpf": 5,
+   "st_trommel": 6,
+   "st_koralle": 22,
+   "st_pflaster": 30,
+   "st_amphore": 8
+  },
+  "landschaft": "stadt",
+  "ziel": "messsonde",
+  "stuecke": [],
+  "versteck": "platte"
+ }
+}

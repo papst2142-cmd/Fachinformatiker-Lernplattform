@@ -6,7 +6,8 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// Schlussbild der Reise (Konzept, Abschnitt 3): das Signal laeuft aus dem Meer an Land, und in der Stadt an der Kueste gehen die Lichter an, Haus fuer
 /// Haus, zuletzt der Leuchtturm. Gezeichnet mit denselben Mitteln wie die Meereswelt, eine Handvoll Zeichenaufrufe. Je Meer ein eigener Schluss
 /// (Weisung ARK-23, Frage 3a): nach 10 die Kuestenstadt, nach 20 die Vulkaninsel (Dorf und Erdwaerme-Kraftwerk, zuletzt glueht der Krater auf), nach 30 die
-/// Stadt mit dem Rechenzentrum am Ufer, das zuerst hochfaehrt.
+/// Stadt mit dem Rechenzentrum am Ufer, das zuerst hochfaehrt, nach 40 (Weisung ARK-88) der grosse Abschluss: der Waechter steht friedlich im Hafen, hebt die
+/// Hand, und von ihr springt das Signal in Boegen zu allen Staedten am Horizont.
 /// </summary>
 public sealed partial class Kueste : Node3D
 {
@@ -32,8 +33,8 @@ public sealed partial class Kueste : Node3D
     private readonly string _art;
     private int _angegangen;
 
-    /// <param name="landschaft">Landschaft des letzten Abschnitts: <c>feuergrund</c> = Vulkaninsel, <c>hafen</c> = Stadt mit Rechenzentrum, sonst Kuestenstadt.</param>
-    public Kueste(string landschaft = "kueste") => _art = landschaft switch { "feuergrund" => "insel", "hafen" => "stadt", _ => "kueste" };
+    /// <param name="landschaft">Landschaft des letzten Abschnitts: <c>feuergrund</c> = Vulkaninsel, <c>hafen</c> = Stadt mit Rechenzentrum, <c>stadt</c> = Waechter im Hafen und das ganze Netz, sonst Kuestenstadt.</param>
+    public Kueste(string landschaft = "kueste") => _art = landschaft switch { "feuergrund" => "insel", "hafen" => "stadt", "stadt" => "netz", _ => "kueste" };
 
     private bool Insel => _art == "insel";
     private Vector3[] Weg => Insel ? WegInsel : WegKueste;
@@ -57,23 +58,26 @@ public sealed partial class Kueste : Node3D
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-38, 28, 0), LightColor = Color.FromHtml("#a9c8ff"), LightEnergy = 0.35f, ShadowEnabled = false });
         AddChild(_kamera);
         _kamera.MakeCurrent();
-        var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader") };
-        AddChild(new MeshInstance3D { Mesh = GD.Load<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), MaterialOverride = stoff });
-        if (_art != "kueste")
+        var stoff = ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>(Ordner + "stoffe/stoff.gdshader") });
+        AddChild(new Einzeln(ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), stoff));
+        if (Netz)
+        {
+            WaechterBauen(stoff);
+        }
+        if (_art is "insel" or "stadt")
         {
             // nach 20 das Kraftwerk im Dorf, nach 30 das Rechenzentrum hinter der Landestation (je ein Aufruf)
-            AddChild(new MeshInstance3D
+            AddChild(new Einzeln(ArkadeFesthalten.Laden<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), stoff)
             {
-                Mesh = GD.Load<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), MaterialOverride = stoff,
                 Position = Insel ? RechtsImDorf : HinterDerStation, Scale = Insel ? Vector3.One * 1.4f : Vector3.One,
             });
         }
-        _scharen["haus"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/haus.res"), stoff, 40);
-        _scharen["funke"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/funke.res"), stoff, 400);
+        _scharen["haus"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/haus.res"), stoff, 40);
+        _scharen["funke"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/funke.res"), stoff, 400);
         // die weisse Muffe nimmt jede Farbe an, daraus ist hier das Kabel
-        _scharen["muffe"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/muffe.res"), stoff, 90);
-        _scharen["blase"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/blase.res"), stoff, 90);
-        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/licht.gdshader") }, 60, mitForm: true);
+        _scharen["muffe"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/muffe.res"), stoff, 90);
+        _scharen["blase"] = new Schar(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/blase.res"), stoff, Netz ? 480 : 90);
+        _scharen["licht"] = new Schar(ArkadeFesthalten.Halten(new QuadMesh { Size = Vector2.One }), ArkadeFesthalten.Halten(new ShaderMaterial { Shader = ArkadeFesthalten.Laden<Shader>(Ordner + "stoffe/licht.gdshader") }), 60, mitForm: true);
         foreach (var s in _scharen.Values)
         {
             AddChild(s);
@@ -228,6 +232,10 @@ public sealed partial class Kueste : Node3D
                 var vor = new Vector3(Mathf.Cos(winkel) * seite, 0.02f, 0) * 26f;
                 _scharen["licht"].Dazu(new Transform3D(new Basis(vor, Vector3.Up * 5f, Vector3.Back), Turmlicht + (vor / 2)), new Color(1f, 0.93f, 0.7f, 0.34f * turm * Mathf.Abs(Mathf.Cos(winkel))), new Color(1, 0, 0, 0));
             }
+        }
+        if (Netz)
+        {
+            NetzZeigen();
         }
         foreach (var s in _scharen.Values)
         {

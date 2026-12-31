@@ -94,6 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           soll='android (APK, nur arm64-v8a, Testsignatur)
+          arkade (Pakete einmal bauen)
           pakete (linux-x64)
           pakete (osx-arm64)
           pakete (osx-x64)

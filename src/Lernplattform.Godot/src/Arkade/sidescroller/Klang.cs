@@ -38,12 +38,19 @@ public sealed partial class Klang(float laut, float musik) : Node
         [Ereignis.BossKommt] = "boss_kommt", [Ereignis.BossTreffer] = "boss_treffer", [Ereignis.BossBesiegt] = "boss_besiegt", [Ereignis.RissLeuchtet] = "riss", [Ereignis.SchlotGlueht] = "brodeln",
         [Ereignis.Ausbruch] = "ausbruch", [Ereignis.DeckelGegriffen] = "greifen", [Ereignis.DeckelFaellt] = "stein", [Ereignis.SchlotZu] = "schlot_zu", [Ereignis.FaengerNaht] = "faenger", [Ereignis.Maul] = "maul",
         [Ereignis.Geblendet] = "geblendet", [Ereignis.SchlagWarnt] = "schlag_warnt", [Ereignis.Schlag] = "schlag", [Ereignis.ArmLos] = "arm_los", [Ereignis.Tinte] = "tinte", [Ereignis.AugenAuf] = "augen_auf",
+        // die 15 Tiere (ARK-62): Warnung, Stupser, Greifen, Platzen, Zurueckweichen mit vorhandenen Toenen (ein Tier ist keine Maschine: kein neues Getoese)
+        [Ereignis.TierWarnt] = "schlag_warnt", [Ereignis.TierStupst] = "abprall", [Ereignis.TierGegriffen] = "greifen", [Ereignis.BlasePlatzt] = "bims",
+        [Ereignis.RingGeschluckt] = "verheddert", [Ereignis.TierZurueck] = "krabbe",
+        // versunkene Stadt ab Abschnitt 31 (Plan SS-22): die Gefahren aus Stein leuchten nicht, man hoert sie
+        [Ereignis.SaeuleWarnt] = "grollen", [Ereignis.SaeuleFaellt] = "fallen", [Ereignis.SaeuleSchlag] = "schlag", [Ereignis.TorWarnt] = "steintor", [Ereignis.TorFaehrt] = "steintor",
+        [Ereignis.KugelPoltert] = "rollen", [Ereignis.SpiegelGedreht] = "spiegel", [Ereignis.GesichtWarnt] = "schlag_warnt", [Ereignis.GesichtStoesst] = "dampf", [Ereignis.SiegelGetroffen] = "glied",
+        [Ereignis.SiegelAuf] = "arm_los", [Ereignis.Benommen] = "geblendet", [Ereignis.KernGegriffen] = "greifen", [Ereignis.KernFaellt] = "stein",
     };
 
     /// <summary>Gefahr-Spur je grossem Gegner (ab Abschnitt 11 hat jeder seine eigene, Plan SS-12 Abschnitt 4).</summary>
     private static readonly IReadOnlyDictionary<string, string> GefahrJeGegner = new Dictionary<string, string>
     {
-        ["eisberg"] = "7_eisberg", ["feuerberg"] = "7_feuerberg", ["faenger"] = "7_faenger", ["krake"] = "7_krake",
+        ["eisberg"] = "7_eisberg", ["feuerberg"] = "7_feuerberg", ["lichtfaenger"] = "7_faenger", ["krake"] = "7_krake", ["waechter"] = "7_waechter",
     };
     private string _gefahr = "7_gefahr";
 
@@ -51,22 +58,22 @@ public sealed partial class Klang(float laut, float musik) : Node
     {
         foreach (var name in Zu.Values.Distinct().Append("geflickt"))
         {
-            _toene[name] = GD.Load<AudioStream>(Ordner + name + ".res");
+            _toene[name] = ArkadeFesthalten.Laden<AudioStream>(Ordner + name + ".res");
         }
         foreach (var s in _stimmen)
         {
             s.VolumeDb = Mathf.LinearToDb(laut);
             AddChild(s);
         }
-        _brummen.Stream = GD.Load<AudioStream>(Ordner + "brummen.res");
-        _flicken.Stream = GD.Load<AudioStream>(Ordner + "flicken.res");
+        _brummen.Stream = ArkadeFesthalten.Laden<AudioStream>(Ordner + "brummen.res");
+        _flicken.Stream = ArkadeFesthalten.Laden<AudioStream>(Ordner + "flicken.res");
         _flicken.VolumeDb += Mathf.LinearToDb(laut);
         AddChild(_brummen);
         AddChild(_flicken);
         _brummen.Play();
         for (var i = 0; i < Spuren.Length; i++)
         {
-            _spuren.SetSyncStream(i, GD.Load<AudioStream>($"{Ordner}musik_{Spuren[i]}.res"));
+            _spuren.SetSyncStream(i, ArkadeFesthalten.Laden<AudioStream>($"{Ordner}musik_{Spuren[i]}.res"));
             _spuren.SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(1e-3f, _spurLaut[i])));
         }
         _musik.Stream = _spuren;
@@ -106,7 +113,7 @@ public sealed partial class Klang(float laut, float musik) : Node
         if (spur != _gefahr && IsInsideTree())
         {
             _gefahr = spur;
-            _spuren.SetSyncStream(Spuren.Length - 1, GD.Load<AudioStream>($"{Ordner}musik_{spur}.res"));
+            _spuren.SetSyncStream(Spuren.Length - 1, ArkadeFesthalten.Laden<AudioStream>($"{Ordner}musik_{spur}.res"));
             if (_musik.Playing)
             {
                 // die Wiedergabe uebernimmt eine neue Spur erst beim Start; zu Beginn eines Abschnitts ist kaum etwas zu hoeren
@@ -115,11 +122,17 @@ public sealed partial class Klang(float laut, float musik) : Node
         }
     }
 
-    public void Spielen(Ereignis e)
+    /// <param name="fern">Weit hinten in der Stadt: leise, damit man es nicht mit der Gefahr am eigenen Kabel verwechselt.</param>
+    public void Spielen(Ereignis e, bool fern = false)
     {
         if (e is Ereignis.Geflickt or Ereignis.Notgeflickt)
         {
             _an = Math.Min(Spuren.Length - 1, _an + 1);
+        }
+        // beim Waechter beginnt die Musik klein, mit jedem Treffer kommt eine Spur dazu (Plan SS-22)
+        if (_gefahr == "7_waechter" && e is (Ereignis.BossKommt or Ereignis.SiegelAuf or Ereignis.BossTreffer))
+        {
+            _an = e == Ereignis.BossKommt ? 1 : Math.Min(Spuren.Length - 1, _an + 1);
         }
         if (e == Ereignis.Geflickt)
         {
@@ -133,7 +146,7 @@ public sealed partial class Klang(float laut, float musik) : Node
             {
                 (_folge, _an) = (0, Math.Max(1, _an - 1));
             }
-            Ton(name, 1f);
+            Ton(name, 1f, fern ? 0.3f : 1f);
         }
     }
 
@@ -145,10 +158,10 @@ public sealed partial class Klang(float laut, float musik) : Node
         }
     }
 
-    private void Ton(string name, float hoehe)
+    private void Ton(string name, float hoehe, float leise = 1f)
     {
         var s = _stimmen[_naechste++ % _stimmen.Length];
-        (s.Stream, s.PitchScale) = (_toene[name], hoehe);
+        (s.Stream, s.PitchScale, s.VolumeDb) = (_toene[name], hoehe, Mathf.LinearToDb(laut * leise));
         s.Play();
     }
 }

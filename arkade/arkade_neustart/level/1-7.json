@@ -1,0 +1,62 @@
+{
+ "name": "1-7 Großes Tor", "startX": 1, "startY": 0, "abgrund": -14, "waffen": [0], "ping": true,
+ "orte": [
+  {"art": "schleuse", "von": -10, "bis": 20, "boden": 0, "decke": 8},
+  {"art": "kran", "von": 20, "bis": 70, "boden": 0, "decke": 0},
+  {"art": "lager", "von": 70, "bis": 92, "boden": 0, "decke": 9},
+  {"art": "verlade", "von": 92, "bis": 132, "boden": -5, "decke": 0},
+  {"art": "kanzel", "von": 132, "bis": 168, "boden": -5, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 24, "y": 0},
+  {"von": 28, "bis": 34, "y": 0},
+  {"von": 49, "bis": 58, "y": 1},
+  {"von": 63.5, "bis": 92, "y": 0},
+  {"von": 92, "bis": 168, "y": -5}
+ ],
+ "bahnen": [
+  {"x": 38, "y": 0.5, "breite": 4.4, "dx": 6.5, "dy": 0.6, "dauer": 2.6, "pause": 1, "art": "container"}
+ ],
+ "kisten": [
+  {"x": 14, "y": 0, "breit": 2, "hoch": 1},
+  {"x": 78, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 84, "y": 0, "breit": 2, "hoch": 2}
+ ],
+ "sperren": [
+  {"art": "schott", "von": 131, "bis": 132.4, "unten": -5, "oben": 2, "gruppe": "riese"},
+  {"art": "balken", "von": 130.8, "bis": 132.6, "unten": 2, "oben": 14},
+  {"art": "tor", "von": 81.6, "bis": 82.4, "unten": 0, "oben": 4, "gruppe": "a"},
+  {"art": "balken", "von": 81.1, "bis": 82.9, "unten": 4, "oben": 14}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 8, "bis": 13, "y": 0},
+  {"art": "auge", "von": 24, "bis": 29, "y": 4.6},
+  {"art": "krabbler", "von": 51, "bis": 56, "y": 1},
+  {"art": "auge", "von": 59, "bis": 63, "y": 5.6},
+  {"art": "krabbler", "von": 70, "bis": 76, "y": 0},
+  {"art": "sicherung", "von": 80.8, "bis": 80.8, "y": 1.35, "gruppe": "a"},
+  {"art": "riese", "von": 92, "bis": 131, "y": -5, "salve": 3}
+ ],
+ "dinge": [
+  {"art": "karte", "x": 26, "y": 3.4},
+  {"art": "karte", "x": 41, "y": 5},
+  {"art": "pult", "x": 67, "y": 0},
+  {"art": "karte", "x": 84.5, "y": 2},
+  {"art": "pult", "x": 89, "y": 0},
+  {"art": "wissen", "x": 73.0, "y": 3.6},
+  {"art": "schalter", "x": 152, "y": -5}
+ ],
+ "zellen": [
+  {"x": 14.5, "y": 2, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 29.5, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 38, "y": 2.6, "anzahl": 5, "dx": 1.4, "dy": 0},
+  {"x": 59.5, "y": 3.4, "anzahl": 3, "dx": 1.1, "dy": 0},
+  {"x": 74.5, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 94, "y": -1, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 136, "y": -4.2, "anzahl": 6, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 4, "nach": "pult2", "holo": 87.8},
+  {"dauer": 4, "x": 94}
+ ]
+}

@@ -24,6 +24,12 @@ public sealed record LevelTexte
 
     /// <summary>Eintrag ins Einsatzbuch am Ende einer Welt; leer = keiner.</summary>
     public string Einsatzbuch { get; init; } = "";
+
+    /// <summary>
+    /// Weisung ARK-92: „Start“ heisst auch ein Knopf am Controller, und kein Text im Spiel nennt eine Taste. Im Titel von 5-Bonus ist aber der Tag gemeint, an
+    /// dem NULL zum ersten Mal lief. Ausgenommen ist nur diese ganze Zeichenkette, nur als Titel und nur in diesem Level, nie das Wort allein.
+    /// </summary>
+    public static bool TitelMeintKeineTaste(string kennung, string titel) => kennung == "5-Bonus" && titel == "5-Bonus Der erste Start";
 }
 
 /// <summary>

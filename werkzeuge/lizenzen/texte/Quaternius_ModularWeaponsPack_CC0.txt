@@ -1,0 +1,5 @@
+Quelle: Paketseite https://quaternius.com/packs/medievalweapons.html (Quaternius), abgerufen am 30.12.2026, SHA-256 der Seite 0926a57210719032048e45259d886faa8c175f7ffb1ba0dc0573be833cc705ea. Die Seite heisst heute "Modular Weapons Pack" (Weapons, Medieval Fantasy; frueher "Medieval Weapons Pack") und nennt woertlich "License CC0". Verwendet wird nur das Schwert (Sword.fbx, unveraendert) im Arkade-Spiel Laternenwacht (arkade/arkade_laternenwacht/LIESMICH.md). Hinweis: Die allgemeine Lizenzseite https://quaternius.com/license.html zeigt seit 28.08.2026 eine eigene Lizenz von Quaternius (Quaternius Asset License, QAL v1.0); dieses Paket nennt auf seiner eigenen Seite weiterhin CC0. Verwendet wird nur der schon genutzte Stand; neue Quaternius-Teile kommen nicht dazu.
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

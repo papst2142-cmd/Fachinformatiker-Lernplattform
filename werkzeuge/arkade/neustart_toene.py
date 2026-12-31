@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Berechnet Musik 2 bis 5 und die Klaenge der Welt 3 fuer das Automatenspiel "Neustart", ohne fremde Aufnahmen.
+"""Berechnet Musik 2 bis 7 und die Klaenge der Welten 3 bis 5 fuer das Automatenspiel "Neustart", ohne fremde Aufnahmen.
 
-  python3 -I werkzeuge/arkade/neustart_toene.py <Zielordner>      (braucht numpy und ffmpeg)
+  python3 -I werkzeuge/arkade/neustart_toene.py <Zielordner> [Name ...]      (braucht numpy und ffmpeg; mit Namen nur diese Stuecke)
 
 Musikstuecke sind nahtlose Schleifen: Jeder Ton, der ueber das Ende hinaus klingt, wird am Anfang weitergerechnet.
 """
@@ -227,6 +227,63 @@ def neustart():
     return s.spur
 
 
+def aussenhuelle():
+    """Welt 4: weit und schwebend ueber der Stadt, lydisch, Glocken und viel Luft; der Bass geht langsam weiter."""
+    s = Stueck(84, 16)
+    folge = ["F2 C3 G3 A3", "G2 D3 G3 H3", "E2 H2 E3 G3", "A2 C3 E3 A3", "F2 C3 F3 A3", "G2 D3 F3 H3", "C2 E3 G3 D4", "C2 E3 G3 C4"]
+    weise = [(0, 2, "E5"), (2, 1, "C5"), (3, 1, "D5"), (4, 3, "H4"), (8, 2, "G4"), (10, 1, "H4"), (11, 1, "D5"), (12, 3.5, "C5"), (16, 1.5, "A4"), (17.5, 0.5, "C5"), (18, 2, "F5"),
+             (20, 1.5, "E5"), (21.5, 0.5, "D5"), (22, 2, "H4"), (24, 4, "D5"), (28, 3.5, "G5")]
+    for takt in range(16):
+        bass, *klang = folge[takt % 8].split()
+        for bei, dauer in ((0, 1.6), (2.5, 1.2)):
+            s.ton(takt * 4 + bei, dauer, bass, "bass", 0.24)
+        for name in klang:
+            s.ton(takt * 4, 4, name, "flaeche", 0.085)
+        for i, j in enumerate((0, 2, 1, 2, 0, 1, 2, 1)):
+            s.ton(takt * 4 + i / 2, 0.5, klang[j][:-1] + str(int(klang[j][-1]) + (2 if i % 4 == 1 else 1)), "zupf", 0.10)
+        s.schlagzeug(takt * 4, "tief", 0.34)
+        if takt >= 8:
+            s.schlagzeug(takt * 4 + 2.5, "tief", 0.24)
+            for bei in (1, 3):
+                s.schlagzeug(takt * 4 + bei, "holz", 0.07)
+        for i in range(4):
+            s.schlagzeug(takt * 4 + i + 0.5, "zisch", 0.04)
+    for bei, dauer, name in weise:
+        s.ton(bei, dauer, name, "glocke", 0.24)
+        s.ton(32 + bei, dauer, name, "glocke", 0.22)
+        s.ton(32 + bei, dauer, name[:-1] + str(int(name[-1]) - 1), "blech", 0.055)
+    return s.spur
+
+
+def gedanken():
+    """Welt 5: in den Gedanken von NULL, a-Moll, ein zaehlendes Muster aus zwei Toenen, das nie ganz aufhoert."""
+    s = Stueck(112, 16)
+    folge = ["A1 A3 C4 E4", "A1 A3 C4 E4", "F1 A3 C4 F4", "F1 A3 C4 F4", "D2 A3 D4 F4", "D2 A3 D4 F4", "E2 H3 E4 Gis4", "E2 H3 D4 Gis4"]
+    # die Null ist der tiefe, die Eins der hohe Ton: Takt fuer Takt zaehlt er binaer weiter
+    weise = [(0, 1.5, "E5"), (1.5, 0.5, "D5"), (2, 2, "C5"), (4, 1.5, "A4"), (6, 1.5, "C5"), (8, 1.5, "F5"), (9.5, 0.5, "E5"), (10, 2, "D5"), (12, 3, "C5"),
+             (16, 1.5, "D5"), (17.5, 0.5, "E5"), (18, 2, "F5"), (20, 1.5, "A5"), (22, 1.5, "F5"), (24, 1.5, "E5"), (26, 1.5, "H4"), (28, 3, "Gis4")]
+    for takt in range(16):
+        bass, *klang = folge[takt % 8].split()
+        for bei in (0, 1.5, 3):
+            s.ton(takt * 4 + bei, 0.8, bass, "bass", 0.32)
+        for i in range(16):
+            eins = (takt >> (3 - i % 4)) & 1
+            s.ton(takt * 4 + i / 4, 0.25, klang[2 if eins else 0][:-1] + str(int(klang[2 if eins else 0][-1]) + (1 if eins else 0)), "zupf", 0.13 if i % 4 == 0 else 0.085)
+        for name in klang:
+            s.ton(takt * 4, 4, name[:-1] + str(int(name[-1]) - 1), "flaeche", 0.055)
+        for bei in (0, 2):
+            s.schlagzeug(takt * 4 + bei, "tief", 0.46)
+        for bei in (1, 3):
+            s.schlagzeug(takt * 4 + bei, "holz", 0.16)
+        s.schlagzeug(takt * 4 + 3.5, "metall", 0.06)
+        for i in range(4):
+            s.schlagzeug(takt * 4 + i + 0.5, "zisch", 0.05)
+    for bei, dauer, name in weise:
+        s.ton(32 + bei, dauer, name, "glocke", 0.2)
+        s.ton(32 + bei, dauer, name[:-1] + str(int(name[-1]) - 1), "blech", 0.07)
+    return s.spur
+
+
 # ---------- Klaenge ----------
 
 def klaenge():
@@ -244,6 +301,17 @@ def klaenge():
         "armzielt": huelle((gleiten(0.55, 330, 660) + 0.5 * gleiten(0.55, 662, 1324)) * wabern(0.55, 15), 0.02, 0.6) * 0.27,
         "armschlaegt": mischen(huelle(rauschen(0.3, 500, 3000), 0.05, 0.12) * 0.4, spaeter(schlag(0.6, 140, 34, 0.15), 0.06), spaeter(huelle(gleiten(0.5, 990, 960) + 0.6 * gleiten(0.5, 1490, 1440), 0.001, 0.12) * 0.22, 0.06)),
         "sicherungaus": mischen(huelle(rauschen(0.35, 1500, 8000), 0.001, 0.06) * 0.5, huelle(gleiten(1.2, 440, 55) + 0.5 * gleiten(1.2, 884, 110), 0.003, 0.5) * 0.45),
+        "sonnensturm": mischen(huelle(rauschen(1.6, 500, 6000) * np.minimum(1, zeit(1.6) / 0.9), 0.3, 0.9) * 0.75, huelle(gleiten(1.6, 180, 620) + 0.4 * gleiten(1.6, 364, 1246), 0.5, 0.8) * 0.34),
+        "meteor": mischen(schlag(0.8, 150, 30, 0.18), huelle(rauschen(0.7, 90, 1800), 0.001, 0.12) * 0.8, spaeter(huelle(rauschen(0.6, 1500, 6000), 0.02, 0.18) * 0.22, 0.06)),
+        "bitwechsel": mischen(huelle(gleiten(0.12, 520, 520), 0.002, 0.03) * 0.3, spaeter(huelle(gleiten(0.14, 1040, 1040), 0.002, 0.04) * 0.24, 0.05)),
+        "knopf": mischen(schlag(0.12, 300, 160, 0.03) * 0.5, spaeter(huelle(gleiten(0.3, 784, 784) + 0.4 * gleiten(0.3, 1568, 1568), 0.004, 0.1) * 0.28, 0.05)),
+        "farbe": stufen(660, 990) * 0.26,
+        "umkehr": mischen(huelle(gleiten(0.55, 240, 900) + 0.4 * gleiten(0.55, 900, 240), 0.03, 0.3) * 0.3, huelle(rauschen(0.5, 600, 3500), 0.1, 0.2) * 0.16),
+        "schleife": mischen(huelle(gleiten(0.35, 440, 330), 0.01, 0.14) * 0.38, spaeter(huelle(gleiten(0.35, 440, 330), 0.01, 0.14) * 0.25, 0.2), spaeter(huelle(gleiten(0.35, 440, 330), 0.01, 0.14) * 0.14, 0.4)),
+        "blume": stufen(784, 988, 1175, 1568) * 0.26,
+        "paketzerfaellt": mischen(huelle(rauschen(0.4, 1200, 7000) * wabern(0.4, 27), 0.002, 0.12) * 0.36, huelle(gleiten(0.4, 700, 160) * wabern(0.4, 22), 0.002, 0.14) * 0.26),
+        "wagenab": mischen(schlag(0.4, 160, 70, 0.09) * 0.6, spaeter(huelle(gleiten(0.9, 90, 260) + 0.5 * gleiten(0.9, 182, 524), 0.15, 0.6) * 0.3, 0.08), spaeter(huelle(rauschen(0.8, 1500, 5000), 0.2, 0.4) * 0.12, 0.1)),
+        "greifertreffer": mischen(schlag(0.3, 520, 240, 0.06) * 0.5, huelle(gleiten(0.4, 1320, 1240) + 0.5 * gleiten(0.4, 1985, 1900), 0.001, 0.08) * 0.28, huelle(rauschen(0.12, 1500, 7000), 0.001, 0.03) * 0.4),
         "nullaus": mischen(huelle(gleiten(2.4, 260, 24) + 0.6 * gleiten(2.4, 390, 36) + 0.3 * gleiten(2.4, 780, 72), 0.01, 1.3) * 0.5, huelle(rauschen(2.2, 80, 700), 0.05, 0.9) * 0.3),
     }
 
@@ -254,15 +322,20 @@ def schreiben(ziel, name, x, rate, guete):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    for nr, stueck in ((2, gewaechshaus), (3, reaktor), (4, erinnerung), (5, neustart)):
+    nur = sys.argv[2:]
+    for nr, stueck in ((2, gewaechshaus), (3, reaktor), (4, erinnerung), (5, neustart), (6, aussenhuelle), (7, gedanken)):
+        if nur and f"musik{nr}" not in nur:
+            continue
         x = stueck()
         x = x / np.sqrt(np.mean(x ** 2)) * 10 ** (MUSIK_DB / 20)
         x = np.tanh(x * 1.1) / 1.1  # Spitzen weich begrenzen
         schreiben(sys.argv[1], f"musik{nr}", x, MUSIKRATE, 2)
         print(f"musik{nr}: {len(x) / MUSIKRATE:.1f} s, Spitze {np.abs(x).max():.2f}")
     for name, x in klaenge().items():
+        if nur and name not in nur:
+            continue
         schreiben(sys.argv[1], name, x / max(1, np.abs(x).max()) * KLANG_SPITZE, RATE, 3)
 
 

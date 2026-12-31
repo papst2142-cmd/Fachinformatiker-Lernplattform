@@ -18,6 +18,9 @@ public static class ArkadeBelegung
     public const string Stehen = "arkade_stehen", Ausruestung = "arkade_ausruestung", Kraefte = "arkade_kraefte", Karte = "arkade_karte";
     public const string ZielLinks = "arkade_ziel_links", ZielRechts = "arkade_ziel_rechts", ZielHoch = "arkade_ziel_hoch", ZielRunter = "arkade_ziel_runter";
 
+    /// <summary>Strategie-Spiele (Weisung ARK-86, Wunsch aus AEB-23): Kamera naeher und weiter, naechste Welle rufen, Spieltempo umschalten.</summary>
+    public const string ZoomRein = "arkade_zoom_rein", ZoomRaus = "arkade_zoom_raus", Welle = "arkade_welle", Tempo = "arkade_tempo";
+
     /// <summary>Nur fuer Schilder: „zielen“ ist keine Aktion, die Maus zielt mit ihrem Ort.</summary>
     public const string MausZielen = "maus_zielen";
 
@@ -50,6 +53,10 @@ public static class ArkadeBelegung
         (ZielRechts, ["Right"], ""),
         (ZielHoch, ["Up"], ""),
         (ZielRunter, ["Down"], ""),
+        (ZoomRein, ["OemPlus"], "Steuerkreuz hoch"),
+        (ZoomRaus, ["OemMinus"], "Steuerkreuz runter"),
+        (Welle, ["F"], "Y"),
+        (Tempo, ["Tab"], "Back"),
     ];
 
     /// <summary>Stick-Richtungen: Aktion, Godot <c>JoyAxis</c> (Zahl), Vorzeichen. Der linke Stick geht, der rechte zielt.</summary>
@@ -80,11 +87,11 @@ public static class ArkadeBelegung
     public static bool NenntTaste(string text, IEnumerable<string> namen) =>
         namen.Any(n => n.Length > 0 && Regex.IsMatch(text, $@"(?<!\w){Regex.Escape(n)}(?!\w)", RegexOptions.CultureInvariant));
 
-    /// <summary>Godot <c>JoyButton</c> (Zahl) zum Knopfnamen.</summary>
+    /// <summary>Godot <c>JoyButton</c> (Zahl) zum Knopfnamen; das Steuerkreuz auch mit vollem Namen, weil „Hoch“ allein ein gewoehnliches Wort ist (<see cref="NenntTaste"/>).</summary>
     public static int? Knopfnummer(string knopf) => knopf switch
     {
         "A" => 0, "B" => 1, "X" => 2, "Y" => 3, "Back" => 4, "Start" => 6, "LS" => 7, "RS" => 8, "LB" => 9, "RB" => 10,
-        "Hoch" => 11, "Runter" => 12, "Links" => 13, "Rechts" => 14, _ => null,
+        "Hoch" or "Steuerkreuz hoch" => 11, "Runter" or "Steuerkreuz runter" => 12, "Links" => 13, "Rechts" => 14, _ => null,
     };
 
     /// <summary>Knopfname zu Godots <c>JoyButton</c> (Umkehrung von <see cref="Knopfnummer"/>).</summary>
@@ -125,4 +132,27 @@ public static class ArkadeBelegung
         var betrag = Math.Abs(wert);
         return betrag <= Totzone ? 0 : Math.Sign(wert) * Math.Min(1, (betrag - Totzone) / (1 - Totzone));
     }
+
+    /// <summary>Ab diesem Ausschlag (nach der Totzone) hat ein Zielstick eine Richtung; darunter federt er nur zurueck.</summary>
+    public const float ZieltAb = 0.25f;
+
+    /// <summary>Ab diesem Ausschlag (nach der Totzone) ist der Zielstick auf dem Bildschirm „gezogen“ und schießt auch.</summary>
+    public const float GezogenAb = 0.5f;
+
+    /// <summary>
+    /// Zielstick (Weisung ARK-86): die Totzone gilt fuer den ganzen Ausschlag, nicht je Achse. Je Achse schluckte sie die kleinere Achse und bog
+    /// jede Richtung nahe an waagerecht und senkrecht um bis zu 11 Grad; so bleibt die Richtung genau die des Daumens. Laenge 0 bis 1.
+    /// </summary>
+    public static (float X, float Y) StickOhneTotzone(float x, float y)
+    {
+        var lang = MathF.Sqrt((x * x) + (y * y));
+        var neu = OhneTotzone(lang);
+        return neu <= 0 ? (0, 0) : (x / lang * neu, y / lang * neu);
+    }
+
+    /// <summary>
+    /// Ist das ein echter Controller? Am PC nur Geraete, die Godot kennt (sonst zaehlt auch Fremdes mit Achsen). Android meldet selbst nur
+    /// Gamepads; ein dort unbekanntes Modell bekommt von Godot die Standard-Belegung und gilt trotzdem als „nicht bekannt“ (ARK-86a).
+    /// </summary>
+    public static bool EchtesGamepad(bool bekannt, bool android) => bekannt || android;
 }

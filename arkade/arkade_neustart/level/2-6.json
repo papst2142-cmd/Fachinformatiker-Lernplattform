@@ -1,0 +1,77 @@
+{
+ "name": "2-6 Samenspeicher", "waffen": [0, 1], "startX": 1, "startY": 0, "abgrund": -9, "ping": true, "rutschen": true, "bewuchs": true,
+ "orte": [
+  {"art": "beete", "von": -10, "bis": 22, "boden": 0, "decke": 9},
+  {"art": "samenspeicher", "von": 22, "bis": 150, "boden": 0, "decke": 0},
+  {"art": "glashaus", "von": 150, "bis": 174, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 174, "bis": 218, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 46, "y": 0},
+  {"von": 50, "bis": 96, "y": 0},
+  {"von": 100, "bis": 218, "y": 0}
+ ],
+ "platten": [
+  {"x": 30, "y": 2.4, "breite": 4},
+  {"x": 36, "y": 4.6, "breite": 4},
+  {"x": 64, "y": 2.4, "breite": 4},
+  {"x": 70, "y": 4.6, "breite": 4},
+  {"x": 76, "y": 6.8, "breite": 4},
+  {"x": 112, "y": 2.4, "breite": 4},
+  {"x": 118, "y": 4.6, "breite": 4},
+  {"x": 132, "y": 2.4, "breite": 4}
+ ],
+ "kisten": [
+  {"x": 12, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 58, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 90, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 140, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 186, "y": 0, "breit": 1, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "wand", "von": 98, "bis": 99.2, "unten": 0, "oben": 4},
+  {"art": "balken", "von": 97.6, "bis": 99.60000000000001, "unten": 4, "oben": 14},
+  {"art": "wand", "von": 146, "bis": 147.2, "unten": 0, "oben": 4},
+  {"art": "balken", "von": 145.6, "bis": 147.6, "unten": 4, "oben": 14}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 20, "bis": 27, "y": 0, "salve": 2},
+  {"art": "auge", "von": 40, "bis": 46, "y": 7},
+  {"art": "krabbler", "von": 66, "bis": 74, "y": 0, "salve": 3},
+  {"art": "schilddrohne", "von": 80, "bis": 86, "y": 1.4},
+  {"art": "auge", "von": 80, "bis": 88, "y": 7.6},
+  {"art": "krabbler", "von": 120, "bis": 128, "y": 0, "salve": 3},
+  {"art": "schilddrohne", "von": 120, "bis": 128, "y": 7.4},
+  {"art": "krabbler", "von": 188, "bis": 196, "y": 0, "salve": 3},
+  {"art": "auge", "von": 200, "bis": 206, "y": 5.4}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 5, "y": 0},
+  {"art": "karte", "x": 36, "y": 4.6},
+  {"art": "pult", "x": 54, "y": 0},
+  {"art": "karte", "x": 72, "y": 4.6},
+  {"art": "pult", "x": 104, "y": 0},
+  {"art": "wissen", "x": 118, "y": 4.6},
+  {"art": "truhe", "x": 132, "y": 2.4},
+  {"art": "pult", "x": 152, "y": 0},
+  {"art": "karte", "x": 186.5, "y": 1},
+  {"art": "schalter", "x": 208, "y": 0}
+ ],
+ "zellen": [
+  {"x": 14, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 29, "y": 3.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 60, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 63, "y": 3.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 75, "y": 7.6, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 92, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 108, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 115.2, "y": 5.4, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 142, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 160, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 180, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 3.6, "nach": "pult2"},
+  {"dauer": 3.4, "nach": "pult3", "holo": 108}
+ ]
+}

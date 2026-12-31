@@ -47,6 +47,12 @@
    "sorte": "zapfen"
   },
   {
+   "meter": 69.7,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 73.6,
    "art": "bruch"
   },
@@ -98,6 +104,11 @@
   {
    "meter": 150,
    "art": "krabbe"
+  },
+  {
+   "meter": 159.0,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 162.9,
@@ -153,6 +164,12 @@
    "sorte": "zapfen"
   },
   {
+   "meter": 246.3,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
+  },
+  {
    "meter": 251.6,
    "art": "bruch"
   },
@@ -185,13 +202,13 @@
   }
  ],
  "kulisse": {
+  "ferne": "eis",
   "zufall": 211,
   "wasser": "#2f86a8",
   "sand": "#c8d4dc",
   "dichte": {
    "eisfels": 34,
    "fels": 20,
-   "eisberg_fern": 7,
    "gras": 6
   },
   "landschaft": "nordmeer",

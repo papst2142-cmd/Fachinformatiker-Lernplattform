@@ -165,6 +165,80 @@ public sealed record Werte
     public int ArmTreffer { get; init; }
     public float SchlagPause { get; init; }
     public float SchlagWarnung { get; init; }
+    /// <summary>Tiere ab ARK-62: Warnung, Pause zwischen zwei Angriffen, so lange bleibt ein vertriebenes Tier zurueck.</summary>
+    public float TierWarnung { get; init; }
+    public float TierPause { get; init; }
+    public float TierZurueck { get; init; }
+    /// <summary>Muraene und Viperfisch: so weit schnellen sie vor.</summary>
+    public float MuraeneWeite { get; init; }
+    public float ViperWeite { get; init; }
+    /// <summary>Kugelfisch: so nah blaeht er sich auf, so lange dauert das.</summary>
+    public float KugelNah { get; init; }
+    public float KugelBlaeht { get; init; }
+    public float BarrakudaWarnung { get; init; }
+    public float BarrakudaTempo { get; init; }
+    public float RobbeTempo { get; init; }
+    public float RobbeStoss { get; init; }
+    public float RobbeDauer { get; init; }
+    public float HaiTempo { get; init; }
+    public float HaiDauer { get; init; }
+    /// <summary>Loewenmaehne: so lange bleiben die Faeden nach einem Schallring oben, so lange wachsen sie wieder herab.</summary>
+    public float MaehneZu { get; init; }
+    public float MaehneWaechst { get; init; }
+    public float GlutHoch { get; init; }
+    public float SchneckeTempo { get; init; }
+    /// <summary>Spuckfisch: alle so viele Sekunden eine Glutblase, so lange fliegt sie bis zum Ziel.</summary>
+    public float SpuckTakt { get; init; }
+    public float SpuckFlug { get; init; }
+    /// <summary>Staatsqualle: halbe Hoehe der Luecke, so lange bleibt ein Riss offen.</summary>
+    public float StaatsLuecke { get; init; }
+    public float StaatsRiss { get; init; }
+    /// <summary>So viel Fahrt bleibt mit Muell in der Schraube (0 bis 1).</summary>
+    public float MuellFahrt { get; init; }
+    public float KormoranWarnung { get; init; }
+    public float KormoranTempo { get; init; }
+    /// <summary>Wollhandkrabben: Tempo, alle so viele Sekunden graben sie einen Bruch frei.</summary>
+    public float WollTempo { get; init; }
+    public float WollReisst { get; init; }
+
+    // ---------- Versunkene Stadt ab Abschnitt 31 (Plan SS-22) ----------
+
+    /// <summary>Saeule: so lange grollt sie vorher, so lange faellt sie, so hoch ist sie; in einer Reihe laengere Warnung und Abstand von Saeule zu Saeule.</summary>
+    public float SaeuleWarnung { get; init; }
+    public float SaeuleFaellt { get; init; }
+    public float SaeuleHoch { get; init; }
+    public float ReiheWarnung { get; init; }
+    public float ReiheAbstand { get; init; }
+    /// <summary>Steintor: ganzer Takt, so lange faehrt die Platte, so lange rieselt vorher Staub, Hoehe der Platte.</summary>
+    public float TorUmlauf { get; init; }
+    public float TorFaehrt { get; init; }
+    public float TorWarnung { get; init; }
+    public float TorPlatte { get; init; }
+    /// <summary>Steinkugel: so lange poltert sie die Stufen herab, Tempo ueber das Kabel, Radius, Hoehe ihrer Spruenge.</summary>
+    public float KugelPoltert { get; init; }
+    public float KugelTempo { get; init; }
+    public float KugelRadius { get; init; }
+    public float KugelSprung { get; init; }
+    /// <summary>Spiegel: von hier bis hier (Meter rechts von ihm) liegt sein Licht auf dem Kabel.</summary>
+    public float SpiegelVon { get; init; }
+    public float SpiegelBis { get; init; }
+    /// <summary>Steingesicht: ganzer Takt, davon Warnung und Stoss, Reichweite und Schub des Wassers.</summary>
+    public float GesichtUmlauf { get; init; }
+    public float GesichtWarnung { get; init; }
+    public float GesichtAn { get; init; }
+    public float GesichtWeite { get; init; }
+    public float GesichtKraft { get; init; }
+    /// <summary>Schallringe, bis ein gelbes Siegel zerspringt (kleiner Steinwaechter und der grosse).</summary>
+    public int SiegelTreffer { get; init; }
+    /// <summary>Krebs im Tongefaess: Tempo, nach so vielen Sekunden am Kabel schneidet er es auf. Rochen: Steigtempo.</summary>
+    public float KrebsTempo { get; init; }
+    public float KrebsSchneidet { get; init; }
+    public float RochenTempo { get; init; }
+    /// <summary>Waechter: alle so viele Sekunden faellt ein Stein aus dem Tempel; so lange ist er benommen, so weit muss der Stein aus der Brust, so viel Fahrt bleibt dabei.</summary>
+    public float TruemmerPause { get; init; }
+    public float KernFrist { get; init; }
+    public float KernWeg { get; init; }
+    public float KernFahrt { get; init; }
 
     public static Werte Lesen(string json) => Daten.Lesen<Werte>(json);
 }
@@ -201,8 +275,11 @@ public sealed record Vorkommen
     public bool Schwingt { get; init; }
     /// <summary>Nur Stroemung: lenkt auch Schallringe ab (Gasblasen-Saeule).</summary>
     public bool Lenkt { get; init; }
-    /// <summary>Welche Sorte: beim Fallen <c>zapfen</c> oder <c>container</c>, beim Sog <c>welle</c>, <c>schraube</c> oder <c>bagger</c>, beim Boss <c>eisberg</c>, <c>feuerberg</c>, <c>lichtfaenger</c> oder <c>krake</c>.</summary>
+    /// <summary>Welche Sorte: beim Fallen <c>zapfen</c> oder <c>container</c>, beim Sog <c>welle</c>, <c>schraube</c> oder <c>bagger</c>, beim Boss <c>eisberg</c>, <c>feuerberg</c>, <c>lichtfaenger</c>, <c>krake</c> oder <c>waechter</c>,
+    /// bei der Saeule <c>einzeln</c> oder <c>reihe</c>, beim Steingesicht <c>links</c> oder <c>rechts</c> (dorthin stoesst es).</summary>
     public string Sorte { get; init; } = "";
+    /// <summary>Nur Saeule, Tor, Kugel und Gesicht: steht weit hinter dem Kabel und schadet nicht; so zeigt sich jede neue Gefahr zuerst.</summary>
+    public bool Fern { get; init; }
 }
 
 /// <summary>Eine Mission (ein Abschnitt der Reise, am Tag oder bei Nacht) als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>). Jede Datei dort steht auf der Seekarte.</summary>
@@ -233,14 +310,18 @@ public sealed record Abschnitt
     public Kulissenplan Kulisse { get; init; } = new();
 
     public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "ventil", "bohrer", "stroemung", "knaeuel", "hinweis",
-        "faellt", "eisfinger", "kiel", "bims", "koeder", "sog", "boss" };
+        "faellt", "eisfinger", "kiel", "bims", "koeder", "sog", "boss", "tier", "saeule", "tor", "kugel", "spiegel", "gesicht", "steinwaechter" };
 
     /// <summary>Erlaubte Sorten je Art.</summary>
     public static readonly IReadOnlyDictionary<string, string[]> Sorten = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         ["faellt"] = ["zapfen", "container"],
         ["sog"] = ["welle", "schraube", "bagger"],
-        ["boss"] = ["eisberg", "feuerberg", "lichtfaenger", "krake"],
+        ["boss"] = ["eisberg", "feuerberg", "lichtfaenger", "krake", "waechter"],
+        ["tier"] = ["muraene", "kugelfisch", "barrakuda", "robbe", "hai", "maehne", "glutaal", "eisenschnecke", "spuckfisch", "viperfisch", "schleimaal", "staatsqualle", "muell", "kormoran", "wollkrabbe",
+            "krebs", "feuerfisch", "rochen"],
+        ["saeule"] = ["einzeln", "reihe"],
+        ["gesicht"] = ["links", "rechts"],
     };
 
     public bool Nacht => Licht != "tag";
@@ -287,6 +368,10 @@ public sealed record Abschnitt
             {
                 throw new InvalidDataException($"Abschnitt: vereist/schwingt nur beim Bruch, lenkt nur bei der Stroemung (Meter {v.Meter})");
             }
+            if (v.Fern && v.Art is not ("saeule" or "tor" or "kugel" or "gesicht"))
+            {
+                throw new InvalidDataException($"Abschnitt: fern gibt es nur bei Saeule, Tor, Kugel und Gesicht (Meter {v.Meter})");
+            }
             if (v.Art == "knaeuel" ? v.Kabel <= 0 : v.Kabel != 0)
             {
                 throw new InvalidDataException($"Abschnitt: Kabel bei Meter {v.Meter} passen nicht (nur beim Knaeuel, mindestens eins)");
@@ -309,14 +394,16 @@ public sealed record Kulissenplan
     public string Sand { get; init; } = "#e0d6a4";
     /// <summary>Modell der Dampfventile: <c>ventil</c> oder <c>schlot</c>.</summary>
     public string Ventil { get; init; } = "ventil";
-    /// <summary>Modell der Bohrer: <c>bohrer</c> oder <c>geroell</c>; Bild verdeckter Brueche: <c>tang</c> oder <c>rauch</c>; Bild der Stroemung: leer oder <c>blasen</c>.</summary>
+    /// <summary>Modell der Bohrer: <c>bohrer</c> oder <c>geroell</c>; Bild verdeckter Brueche: <c>tang</c> oder <c>rauch</c> oder <c>platte</c>; Bild der Stroemung: leer oder <c>blasen</c>.</summary>
     public string Bohrer { get; init; } = "bohrer";
     public string Versteck { get; init; } = "tang";
     public string Stroemung { get; init; } = "";
     /// <summary>Modell des Ziels am Ende des Abschnitts; ohne Angabe der Verstaerker.</summary>
     public string Ziel { get; init; } = "verstaerker";
-    /// <summary>Landschaft (Bild und Ton): <c>kueste</c> (1 bis 10), <c>nordmeer</c>, <c>feuergrund</c>, <c>abgrund</c>, <c>hafen</c>.</summary>
+    /// <summary>Landschaft (Bild und Ton): <c>kueste</c> (1 bis 10), <c>nordmeer</c>, <c>feuergrund</c>, <c>abgrund</c>, <c>hafen</c>, <c>stadt</c>.</summary>
     public string Landschaft { get; init; } = "kueste";
+    /// <summary>Bild der Fernsicht: <c>bilder/ferne_&lt;name&gt;.png</c> (Weisung ARK-104).</summary>
+    public string Ferne { get; init; } = "riff";
     public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }

@@ -97,6 +97,46 @@ public sealed class ArkadePaketTests : IDisposable
         Assert.Equal(ArkadeStatus.Beschaedigt, Status());
     }
 
+    /// <summary>
+    /// A 1.68.4 (EE-W56c, Ursache am Handy): eine LEERE Kopie (0 Byte, wie sie <c>DirAccess.CopyAbsolute</c> auf Android aus der APK
+    /// anlegte) gilt nie als stimmend, ebenso falsche Groesse oder Pruefsumme; nur die echte Datei stimmt. Die Pruefung beim Start meldet
+    /// die leere Datei weiter als beschaedigt (keine Lockerung).
+    /// </summary>
+    [Fact]
+    public void Kopie_LeerOderFalsch_StimmtNie()
+    {
+        var heil = Pck(dateien: (Szene, 0));
+        Schreiben(heil);
+        var kopf = File.ReadAllText(Path.Combine(_ordner, ArkadePaket.KopfDatei));
+        var pck = Path.Combine(_ordner, ArkadePaket.InhaltDatei);
+        Assert.Null(ArkadePaket.KopieStimmt(pck, heil.Length, kopf));
+        Assert.StartsWith("Groesse", ArkadePaket.KopieStimmt(pck, heil.Length + 1, kopf), StringComparison.Ordinal);
+        var falsch = (byte[])heil.Clone();
+        falsch[^1] ^= 1;
+        File.WriteAllBytes(pck, falsch);
+        Assert.StartsWith("Pruefsumme", ArkadePaket.KopieStimmt(pck, heil.Length, kopf), StringComparison.Ordinal);
+        File.WriteAllBytes(pck, []);
+        Assert.StartsWith("Groesse 0", ArkadePaket.KopieStimmt(pck, 0, kopf), StringComparison.Ordinal);
+        Assert.StartsWith("Groesse 0", ArkadePaket.KopieStimmt(pck, heil.Length, kopf), StringComparison.Ordinal);
+        Assert.NotNull(ArkadePaket.KopieStimmt(pck, heil.Length, "{kaputt"));
+        Assert.Equal(ArkadeStatus.Beschaedigt, Status());
+    }
+
+    /// <summary>A 1.68.4 (EE-W56c): die APK-Kopie laeuft nie wieder ueber <c>DirAccess.CopyAbsolute</c> und prueft jede Kopie.</summary>
+    [Fact]
+    public void ApkKopie_OhneCopyAbsolute_MitPruefung()
+    {
+        var wurzel = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(wurzel, "Directory.Build.props")))
+        {
+            wurzel = Path.GetDirectoryName(wurzel)!;
+        }
+        var apk = File.ReadAllText(Path.Combine(wurzel, "src", "Lernplattform.Godot", "Lernen", "ArkadeApk.cs"));
+        Assert.DoesNotContain("DirAccess.CopyAbsolute(", apk, StringComparison.Ordinal);
+        Assert.Contains("ArkadePaket.KopieStimmt(ziel, laenge, kopf)", apk, StringComparison.Ordinal);
+        Assert.Contains("new FileInfo(inhaltZiel).Length == laenge", apk, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("project.binary", 0)]
     [InlineData("arkade/arkade_y/start.tscn", 0)]
@@ -146,6 +186,20 @@ public sealed class ArkadePaketTests : IDisposable
         }
     }
 
+    /// <summary>ARK-86, AEB-23: in einem Strategie-Spiel stoeren sich Zoom, Welle, Tempo, Kamera, Bauen und Pause weder auf Tasten noch am Controller.</summary>
+    [Fact]
+    public void Strategie_AbWerkOhneDoppelteBelegung()
+    {
+        string[] spielt = [ArkadeBelegung.Links, ArkadeBelegung.Rechts, ArkadeBelegung.Hoch, ArkadeBelegung.Runter, ArkadeBelegung.ZoomRein, ArkadeBelegung.ZoomRaus,
+            ArkadeBelegung.Welle, ArkadeBelegung.Tempo, ArkadeBelegung.Pause, ArkadeBelegung.Kraft1, ArkadeBelegung.Kraft2, ArkadeBelegung.Schiessen];
+        var lage = ArkadeBelegung.Aufgaben.Where(a => spielt.Contains(a.Id)).ToList();
+        Assert.Equal(spielt.Length, lage.Count);
+        Assert.Empty(ArkadeBelegung.Doppelt(lage.Select(a => (a.Id, a.Tasten.Append(a.Knopf)))));
+        Assert.All(lage.Where(a => a.Id is ArkadeBelegung.ZoomRein or ArkadeBelegung.ZoomRaus), a => Assert.NotNull(ArkadeBelegung.Knopfnummer(a.Knopf)));
+        // Gegenprobe: Bauen auf F stieße mit „Welle rufen“ zusammen
+        Assert.Single(ArkadeBelegung.Doppelt(lage.Select(a => (a.Id, a.Tasten.Append(a.Knopf))).Append(("Bauen", ["F"]))));
+    }
+
     /// <summary>Weisung ARK-4: je Lage hat eine Taste nur eine Aufgabe. Zwei Wege zum selben Ergebnis sind erlaubt.</summary>
     [Fact]
     public void Doppelt_FindetZweiAufgabenAufEinerTaste()
@@ -170,4 +224,32 @@ public sealed class ArkadePaketTests : IDisposable
     [InlineData(-0.6f, -0.5f)]
     [InlineData(1f, 1f)]
     public void Totzone_DanachStufenlos(float ein, float aus) => Assert.Equal(aus, ArkadeBelegung.OhneTotzone(ein), 4);
+
+    /// <summary>Weisung ARK-86: der Zielstick zielt rundum genau dorthin, wohin der Daumen ihn zieht. Gegenprobe: Totzone je Achse biegt die Richtung.</summary>
+    [Fact]
+    public void Zielstick_BiegtKeineRichtung()
+    {
+        var alt = 0.0;
+        for (var grad = 0; grad < 360; grad++)
+        {
+            var (s, c) = MathF.SinCos(grad * MathF.PI / 180);
+            foreach (var lang in new[] { 0.5f, 0.95f })
+            {
+                double Ab((float X, float Y) v) => Math.Abs(Math.IEEERemainder((Math.Atan2(v.Y, v.X) * 180 / Math.PI) - grad, 360));
+                Assert.True(Ab(ArkadeBelegung.StickOhneTotzone(c * lang, s * lang)) < 0.01, $"{grad} Grad");
+                alt = Math.Max(alt, Ab((ArkadeBelegung.OhneTotzone(c * lang), ArkadeBelegung.OhneTotzone(s * lang))));
+            }
+        }
+        Assert.True(alt > 10, $"{alt}");
+        Assert.Equal((0f, 0f), ArkadeBelegung.StickOhneTotzone(0.14f, -0.14f));
+        Assert.Equal((0f, 1f), ArkadeBelegung.StickOhneTotzone(0, 1));
+    }
+
+    /// <summary>Weisung ARK-86a: am Android-Tablet zaehlt jeder Controller, auch einer, den Godot nicht mit Namen kennt; am PC nur bekannte (ARK-80).</summary>
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    public void Gamepad_AmTabletAuchUnbekannteModelle(bool bekannt, bool android, bool zaehlt) =>
+        Assert.Equal(zaehlt, ArkadeBelegung.EchtesGamepad(bekannt, android));
 }
