@@ -479,7 +479,13 @@ internal sealed partial class Figur : Node3D
             var kippen = new Transform3D(new Basis(Vector3.Back, _nr == Gewehr ? Mathf.DegToRad(Gekippt) * _geduckt : 0), Vector3.Zero);
             _griff.Transform = (hand * _handAmGriff.Inverse() * kippen).InterpolateWith(_griff.Transform, _zielt);
             // auf dem Weg vom Tragen an die Schulter fuehrt der Arm sie seitlich am Kopf vorbei; geradewegs streifte sie den Helm (P12-1154c Frage 4)
-            _griff.Position += ebene * (_nr == Gewehr ? AmArmVorbeiGewehr : lang ? AmArmVorbei : new(-AmKopfVorbei, 0, 0)) * (4 * _zielt * (1 - _zielt));
+            // steil nach unten haengt links der Oberarm: dorthin weicht sie dann nicht aus, sie ginge bis 34 mm durch ihn (ARK-151)
+            var vorbei = _nr == Gewehr ? AmArmVorbeiGewehr : lang ? AmArmVorbei * new Vector3(1 - Unten, 1, 1) : new(-AmKopfVorbei, 0, 0);
+            // kurz vor dem Anschlag ist sie schon wieder dicht am Koerper: weiter vorn streckte sie den rechten Arm, der Unterarm streifte ihr hinteres Ende (bis 4,5 mm);
+            // nur das Maschinengewehr der Frau bleibt im weiten Bogen, sonst ginge sein Schaft an ihrem Oberarm entlang (bis 13 mm)
+            var weit = _frau && _nr == Gewehr;
+            var bogen = 4 * _zielt * (1 - _zielt);
+            _griff.Position += ebene * vorbei * (lang && _zielt > 0.5f && !weit ? bogen * bogen * bogen : bogen);
             _griff.Position += AmKopfFrei(l.WaffeNr) * Math.Min(1, 12 * (1 - _zielt));
             // weiter, als der rechte Arm reicht, geht sie dabei nicht weg: sonst laege die Hand neben dem Griff
             Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
@@ -490,7 +496,7 @@ internal sealed partial class Figur : Node3D
             var weg = ellenbogen - ((Hier("upperarm_r") + hand.Origin) / 2);
             _ellenbogen[0].Position = (ellenbogen + (weg.Normalized() * 0.5f)).Lerp(_ellenbogen[0].Position, _zielt);
             // auf halbem Weg geht er nach außen, sonst streift das hintere Ende der Waffe den Unterarm
-            _ellenbogen[0].Position += ebene * new Vector3(-EllenbogenVorbei * 4 * _zielt * (1 - _zielt), 0, 0);
+            _ellenbogen[0].Position += ebene * new Vector3(-(weit ? 3 : EllenbogenVorbei) * (_zielt < 0.5f ? 4 * _zielt * (1 - _zielt) : Math.Min(1, 10 * (1 - _zielt))), 0, 0);
         }
         // Gegenprobe: bis JR-43 lag die linke Hand um die rechte wie in der Bewegung der Herstellerfigur, bei den langen Waffen am Schaft
         _links.Transform = !HaendeAlt ? haende.Links
@@ -509,7 +515,8 @@ internal sealed partial class Figur : Node3D
             var hin = Math.Min(1, _zielt / HandDa);
             var aussen = (w.Stuetze is null ? new Vector3(0.55f, 0, 0.83f) : Vector3.Right) * (VonAussen * MathF.Pow(1 - Zugreifen, ErstZuletztNah));
             var hand = getragen.InterpolateWith((_griff.Transform * _links.Transform.Translated(aussen)).Orthonormalized(), hin);
-            hand.Origin += new Basis(Vector3.Up, _seitlich * _zielt) * new Vector3(AmKoerperLinks, 0, AmKoerperVorbei) * (4 * hin * (1 - hin));
+            // beim Zielen nach oben lehnt sich der Oberkoerper zurueck, der Bauch kommt der Hand entgegen (bis 13 mm): dann im weiteren Bogen
+            hand.Origin += new Basis(Vector3.Up, _seitlich * _zielt) * new Vector3(AmKoerperLinks, 0, AmKoerperVorbei) * (4 * hin * (1 - hin) * (1 + (0.6f * Math.Clamp(Mathf.RadToDeg(_hoehe) / 60, 0, 1))));
             hand.Origin = schulter + (hand.Origin - schulter).LimitLength(_armLang);
             _links.Transform = _griff.Transform.AffineInverse() * hand;
             var weg = ellenbogen - ((schulter + getragen.Origin) / 2);
@@ -620,10 +627,10 @@ internal sealed partial class Figur : Node3D
         _skelett.SetBonePoseRotation(hals, (eltern.Inverse() * dreh * _skelett.GetBoneGlobalPose(hals).Basis.GetRotationQuaternion()).Normalized());
     }
 
-    private const float KopfSucht = 16, KopfSuchtSeitlich = 14;
+    private const float KopfSucht = 16, KopfSuchtSeitlich = 16;
 
     /// <summary>So weit (Meter) liegt der Schaft hoechstens neben der Mitte der Augen, ehe sich der Hals zu ihm neigt: ohne und mit Helm.</summary>
-    private const float WangeAb = 0.115f, HelmAb = 0.2f;
+    private const float WangeAb = 0.108f, HelmAb = 0.2f;
 
     /// <summary>Hoechster Punkt jeder Waffe (Visier oder Korn) im Raum des Griffs.</summary>
     private readonly List<float> _visierOben = [];
@@ -711,7 +718,7 @@ internal sealed partial class Figur : Node3D
     private readonly float _armGebeugt;
 
     /// <summary>Dasselbe an der Pistole: beide Arme zeigen fast gestreckt nach vorn (ARK-150), die Schulter geht nur mit, wenn sie sonst ganz gestreckt waeren (rund 160 Grad am Ellenbogen).</summary>
-    private const float ArmPistole = 0.985f;
+    private const float ArmPistole = 0.99f;
 
     private static readonly (string Von, string Bis, float Dick)[] Koerper =
     [
@@ -825,10 +832,10 @@ internal sealed partial class Figur : Node3D
     /// <summary>Mitte des Kopfs vom Kopfgelenk aus und wie weit (Meter) Helm und Haar von ihr reichen.</summary>
     private static readonly Vector3 KopfMitte = new(0, 0.09f, 0.012f);
 
-    private const float HelmWeit = 0.18f, KopfWeit = 0.15f;
+    private const float HelmWeit = 0.19f, KopfWeit = 0.165f;
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
-    private const float EllenbogenVorbei = 1.8f;
+    private const float EllenbogenVorbei = 2.2f;
 
     private void Rutschen(float wieviel)
     {
