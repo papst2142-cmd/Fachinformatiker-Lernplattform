@@ -18,7 +18,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <param name="SinktHoch">So weit sinkt der Drehpunkt beim Zielen senkrecht nach oben, damit der Kolben in der Schultertasche bleibt.</param>
 /// <param name="ZurueckTief">So weit nimmt sie die Waffe beim Zielen nach unten zurueck. Liegt der Kolben schon geradeaus ganz an der Schulter, ginge er sonst in die Brust.</param>
 /// <param name="VorHoch">So weit rueckt die Waffe beim Zielen senkrecht nach oben nach vorn, damit der Kolben nicht in Brust und Kopf geht.</param>
-public readonly record struct Waffenhaltung(float Vorn, float Anschlag, float Seite, float SeiteHoch, float SeiteTief, float SeiteSteil, float GedrehtTief, (float Aussen, float Vorn) Rechts, (float Aussen, float Vorn) Links, float SinktHoch = 0, float ZurueckTief = Zielhaltung.ZurueckHoechstens, float VorHoch = 0)
+/// <param name="Spaet">Je groeßer, desto spaeter setzen SinktHoch und VorHoch ein: bei 45 Grad soll der Kolben noch in der Schultertasche liegen.</param>
+public readonly record struct Waffenhaltung(float Vorn, float Anschlag, float Seite, float SeiteHoch, float SeiteTief, float SeiteSteil, float GedrehtTief, (float Aussen, float Vorn) Rechts, (float Aussen, float Vorn) Links, float SinktHoch = 0, float ZurueckTief = Zielhaltung.ZurueckHoechstens, float VorHoch = 0, float Spaet = Zielhaltung.HinaufSpaet)
 {
     /// <summary>Haltung dieser Figur fuer die Waffe mit dieser Nummer (0 Pistole, 1 Schrotflinte, 2 Maschinengewehr; wie in <c>werte.json</c> und <c>haende.json</c>).</summary>
     public static Waffenhaltung Fuer(bool frau, bool anzug, int waffe) => (waffe, frau, anzug) switch
@@ -30,7 +31,7 @@ public readonly record struct Waffenhaltung(float Vorn, float Anschlag, float Se
         (1, false, true) => new(0.014f, 1.464f, 0.171f, 0.232f, 0.281f, 0.435f, 0.441f, (1.009f, 1.204f), (-0.278f, 3.395f), 0.05f, 0.085f, 0.055f),
         (1, false, false) => new(0.018f, 1.438f, 0.211f, 0.247f, 0.275f, 0.4f, 0.313f, (0.485f, 0.664f), (-0.041f, 2.266f), 0.044f, 0.087f, 0.1f),
         (1, true, true) => new(0.033f, 1.379f, 0.098f, 0.172f, 0.18f, 0.315f, 0.306f, (0.802f, 1.151f), (-0.031f, 3.152f), 0.075f, -0.01f, 0.186f),
-        (1, true, false) => new(0.037f, 1.322f, 0.155f, 0.165f, 0.199f, 0.225f, 0.446f, (1.28f, 1.389f), (-0.183f, 1.512f), 0.08f, 0.035f, 0.14f),
+        (1, true, false) => new(0.037f, 1.322f, 0.155f, 0.165f, 0.199f, 0.225f, 0.446f, (1.28f, 1.389f), (-0.183f, 1.512f), 0.08f, 0.035f, 0.14f, 4),
         (_, false, true) => new(0.037f, 1.467f, 0.129f, 0.118f, 0.342f, 0.4f, 0.378f, (0.598f, 0.382f), (1.165f, 0.442f)),
         (_, false, false) => new(0.11f, 1.425f, 0.123f, 0.106f, 0.33f, 0.34f, 0.34f, (0.4f, -0.184f), (0.817f, 0.6f)),
         (_, true, true) => new(-0.017f, 1.288f, 0.038f, 0.141f, 0.233f, 0.411f, 0.449f, (0.27f, 0.418f), (0.661f, 0.224f)),

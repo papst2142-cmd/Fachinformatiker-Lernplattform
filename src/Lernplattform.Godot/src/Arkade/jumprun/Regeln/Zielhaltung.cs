@@ -10,7 +10,7 @@ public sealed class Zielhaltung
 {
     private readonly (float X, float Y) _unten, _erstes, _zweites, _schulter;
     private readonly bool _starr;
-    private readonly float _vorn, _kolben, _sinkt, _zurueck, _vorHoch;
+    private readonly float _vorn, _kolben, _sinkt, _zurueck, _vorHoch, _spaet;
 
     /// <param name="unten">Unterstes Gelenk des Rueckens (steht beim Zielen fest).</param>
     /// <param name="mitte">Mittleres Gelenk, aufrecht gemessen.</param>
@@ -22,7 +22,8 @@ public sealed class Zielhaltung
     /// <param name="sinkt">So weit sinkt der Drehpunkt beim Zielen senkrecht nach oben mit der Schulter (<see cref="Waffenhaltung.SinktHoch"/>).</param>
     /// <param name="zurueck">So weit nimmt sie die Waffe nach unten hoechstens zurueck (<see cref="Waffenhaltung.ZurueckTief"/>).</param>
     /// <param name="vorHoch">So weit rueckt der Drehpunkt beim Zielen senkrecht nach oben nach vorn (<see cref="Waffenhaltung.VorHoch"/>).</param>
-    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false, float anschlag = Lauf.Anschlag, float vorn = 0, float kolben = 0, float sinkt = 0, float zurueck = ZurueckHoechstens, float vorHoch = 0)
+    /// <param name="spaet">Wie spaet beides einsetzt (<see cref="Waffenhaltung.Spaet"/>).</param>
+    public Zielhaltung((float X, float Y) unten, (float X, float Y) mitte, (float X, float Y) oben, bool starr = false, float anschlag = Lauf.Anschlag, float vorn = 0, float kolben = 0, float sinkt = 0, float zurueck = ZurueckHoechstens, float vorHoch = 0, float spaet = HinaufSpaet)
     {
         _starr = starr;
         _vorn = vorn;
@@ -30,6 +31,7 @@ public sealed class Zielhaltung
         _sinkt = sinkt;
         _zurueck = zurueck;
         _vorHoch = vorHoch;
+        _spaet = spaet;
         _unten = unten;
         _erstes = (mitte.X - unten.X, mitte.Y - unten.Y);
         _zweites = (oben.X - mitte.X, oben.Y - mitte.Y);
@@ -86,7 +88,10 @@ public sealed class Zielhaltung
     /// Liegt der Kolben geradeaus dicht an der Schulter, braucht er steil nach oben etwas mehr Platz nach vorn, sonst geht er in Brust und Kopf.
     /// Ergebnis: 0 geradeaus und nach unten, 1 senkrecht nach oben.
     /// </summary>
-    private float Hinauf(float hoehe) => _starr || hoehe <= 0 ? 0 : MathF.Pow(MathF.Sin(Math.Min(hoehe, MathF.PI / 2)), 1.4f);
+    private float Hinauf(float hoehe) => _starr || hoehe <= 0 ? 0 : MathF.Pow(MathF.Sin(Math.Min(hoehe, MathF.PI / 2)), _spaet);
+
+    /// <summary>So spaet setzen das Sinken und das Vorruecken ein, wenn die Figur nichts anderes braucht (<see cref="Waffenhaltung.Spaet"/>).</summary>
+    public const float HinaufSpaet = 1.4f;
 
     private const float FuesseAb = 50, FuesseGanz = 80;
 
