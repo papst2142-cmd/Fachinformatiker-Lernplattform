@@ -472,7 +472,7 @@ internal sealed partial class Figur : Node3D
                 // die Bewegungen kennen keine Waffe: mit geradem Handgelenk laege ihr hinteres Ende im Unterarm (nach dem Stampfen 2 bis 6 mm, P12-1154e).
                 // Beim Rutschen haelt die Hand sie schon waagerecht
                 var k = _skelett.FindBone("hand_r");
-                var tragen = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion() * Tragehand;
+                var tragen = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion() * (_nr == Gewehr ? TragehandGewehr : Tragehand);
                 _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(tragen, 1 - _geduckt));
             }
             var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
@@ -482,9 +482,9 @@ internal sealed partial class Figur : Node3D
             // steil nach unten haengt links der Oberarm: dorthin weicht sie dann nicht aus, sie ginge bis 34 mm durch ihn (ARK-151)
             var vorbei = _nr == Gewehr ? AmArmVorbeiGewehr : lang ? AmArmVorbei * new Vector3(1 - Unten, 1, 1) : new(-AmKopfVorbei, 0, 0);
             // kurz vor dem Anschlag ist sie schon wieder dicht am Koerper: weiter vorn streckte sie den rechten Arm, der Unterarm streifte ihr hinteres Ende (bis 4,5 mm);
-            // nur bei der Frau bleibt das Maschinengewehr im weiten Bogen und auf dem letzten Stueck die Schrotflinte, wenn sie nach unten zielt: sonst ginge der Schaft an ihrem Oberarm entlang
-            // (bis 13 mm)
-            var eng = !_frau ? 3 : _nr == Gewehr ? 0.4f : Mathf.Lerp(3, 1.3f, Math.Clamp((-Mathf.RadToDeg(_hoehe) - 20) / 13, 0, 1) * Math.Clamp((_zielt - 0.78f) / 0.1f, 0, 1));
+            // nur bei der Frau bleibt sie im weiteren Bogen (Maschinengewehr immer, Schrotflinte auf dem letzten Stueck, wenn sie nach unten zielt): sonst ginge der Schaft an ihrem
+            // Oberarm entlang (bis 13 mm)
+            var eng = !_frau ? 3 : Mathf.Lerp(_nr == Gewehr ? 1 : 3, _nr == Gewehr ? 0.4f : 1.3f, Math.Clamp((-Mathf.RadToDeg(_hoehe) - 20) / 13, 0, 1) * (_nr == Gewehr ? 1 : Math.Clamp((_zielt - 0.78f) / 0.1f, 0, 1)));
             var bogen = 4 * _zielt * (1 - _zielt);
             _griff.Position += ebene * vorbei * (lang && _zielt > 0.5f ? MathF.Pow(bogen, eng) : bogen);
             _griff.Position += AmKopfFrei(l.WaffeNr) * Math.Min(1, 12 * (1 - _zielt));
@@ -527,6 +527,9 @@ internal sealed partial class Figur : Node3D
 
     /// <summary>Rechtes Handgelenk, wenn sie die Waffe nur traegt, gegen die Grundhaltung: 18 Grad geknickt, 10 Grad gedreht. Damit sind Unterarm und Waffe bei Mann und Frau frei.</summary>
     private static readonly Quaternion Tragehand = new Quaternion(Vector3.Back, Mathf.DegToRad(-18)) * new Quaternion(Vector3.Up, Mathf.DegToRad(10));
+
+    /// <summary>Das Maschinengewehr reicht weiter hinter die Hand: sie ist staerker geknickt.</summary>
+    private static readonly Quaternion TragehandGewehr = new Quaternion(Vector3.Back, Mathf.DegToRad(-32)) * new Quaternion(Vector3.Up, Mathf.DegToRad(10));
 
     /// <summary>So weit (Meter) vor und links neben der geraden Linie geht die linke Hand auf halbem Weg an die Waffe, von der Brust aus.</summary>
     private const float AmKoerperVorbei = 0.28f, AmKoerperLinks = 0.16f;
@@ -784,9 +787,9 @@ internal sealed partial class Figur : Node3D
     /// Das Maschinengewehr traegt oben ein hohes Visier: es lag beim Rutschen dauernd 26 mm im Helm. Darum haelt die Hand es tiefer und kippt es um
     /// <see cref="Gekippt"/> Grad um seinen Lauf, das Visier vom Kopf weg (ARK-145).
     /// </summary>
-    private static readonly Dictionary<string, Vector3> RutschhaltungGewehr = new() { ["upperarm_r"] = new(-0.9f, -0.6f, 0.15f), ["lowerarm_r"] = new(0.75f, -0.5f, 0.65f) };
+    private static readonly Dictionary<string, Vector3> RutschhaltungGewehr = new() { ["upperarm_r"] = new(-0.9f, -0.6f, 0.15f), ["lowerarm_r"] = new(0.6f, -0.55f, 0.65f) };
 
-    private const float Gekippt = -55;
+    private const float Gekippt = -48;
 
     /// <summary>Nummer des Maschinengewehrs in <c>werte.json</c>.</summary>
     private const int Gewehr = 2;
@@ -800,7 +803,7 @@ internal sealed partial class Figur : Node3D
     /// Bei den langen Waffen geht sie stattdessen vor die Brust und nach vorn: ihr Schaft liegt sonst auf dem ganzen Weg im rechten Arm (bis 58 mm, Maschinengewehr
     /// und Schrotflinte beim Rutschen und Stampfen, ARK-148).
     /// </summary>
-    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.1f), AmArmVorbeiGewehr = new(0.04f, 0, 0.12f);
+    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.1f), AmArmVorbeiGewehr = new(0.04f, -0.08f, 0.12f);
 
     /// <summary>
     /// So weit (Meter) und dorthin muss die Waffe, damit sie beim Tragen und beim Anlegen nicht im Kopf oder Helm steckt: beim Rutschen lag das Maschinengewehr
@@ -858,7 +861,7 @@ internal sealed partial class Figur : Node3D
     /// <summary>Mitte des Kopfs vom Kopfgelenk aus und wie weit (Meter) Helm und Haar von ihr reichen.</summary>
     private static readonly Vector3 KopfMitte = new(0, 0.09f, 0.012f);
 
-    private const float HelmWeit = 0.198f, KopfWeit = 0.165f, HaarWeit = 0.18f;
+    private const float HelmWeit = 0.208f, KopfWeit = 0.18f, HaarWeit = 0.19f;
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
     private const float EllenbogenVorbei = 3;
