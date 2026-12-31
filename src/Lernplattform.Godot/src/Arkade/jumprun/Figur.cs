@@ -32,6 +32,7 @@ internal sealed partial class Figur : Node3D
     private Transform3D _handAmGriff = Transform3D.Identity;
     private readonly SkeletonModifier3D[] _greifen = [];
     private readonly Node3D[] _ellenbogen = new Node3D[2];
+    private readonly Unterarm[] _unterarme = new Unterarm[2];
     private readonly Quaternion _nachFigur = Quaternion.Identity;
     private readonly Transform3D _linksAmSchaft;
     private readonly int[] _schluesselbein = [];
@@ -266,6 +267,8 @@ internal sealed partial class Figur : Node3D
             arm.SetEndBoneName(0, "hand_" + seite);
             arm.SetTargetNode(0, arm.GetPathTo(ziel));
             arm.SetPoleNode(0, arm.GetPathTo(ellenbogen));
+            var unterarm = _unterarme[i] = new Unterarm(_skelett, seite, ziel) { Name = "Unterarm_" + seite };
+            _skelett.AddChild(unterarm);
             var hand = new CopyTransformModifier3D { Name = "Hand_" + seite };
             _skelett.AddChild(hand);
             hand.SetSettingCount(1);
@@ -275,7 +278,7 @@ internal sealed partial class Figur : Node3D
             hand.SetCopyPosition(0, false);
             hand.SetCopyScale(0, false);
             hand.SetCopyRotation(0, true);
-            greifen.AddRange([arm, hand]);
+            greifen.AddRange([arm, unterarm, hand]);
         }
         _greifen = [.. greifen];
         _spieler.Play("Idle");
@@ -836,10 +839,14 @@ internal sealed partial class Figur : Node3D
 
     private (float Dreh, float Knick) Verdreht(string hand)
     {
-        var k = _skelett!.FindBone(hand);
-        var q = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion().Inverse() * (_skelett.GetBoneGlobalPose(_skelett.GetBoneParent(k)).Basis.GetRotationQuaternion().Inverse() * _skelett.GetBoneGlobalPose(k).Basis.GetRotationQuaternion());
-        var dreh = Mathf.RadToDeg(2 * MathF.Atan2(q.Y, q.W)) * (hand.EndsWith("_l", StringComparison.Ordinal) ? 1 : -1);
-        return (Mathf.PosMod(dreh + 270, 360) - 270, Mathf.RadToDeg(2 * MathF.Acos(Math.Min(1, new Vector2(q.Y, q.W).Length()))));
+        var (k, links) = (_skelett!.FindBone(hand), hand.EndsWith("_l", StringComparison.Ordinal));
+        var ruhe = _skelett.GetBoneRest(k).Basis.GetRotationQuaternion();
+        var (arm, dort) = (_skelett.GetBoneGlobalPose(_skelett.GetBoneParent(k)).Basis.GetRotationQuaternion(), _skelett.GetBoneGlobalPose(k).Basis.GetRotationQuaternion());
+        // der Unterarm hat die Hand schon ein Stueck mitgedreht: fuer den Menschen zaehlt beides zusammen
+        var mit = _unterarme[links ? 1 : 0].Mitgedreht;
+        arm *= new Quaternion(Vector3.Up, Mathf.DegToRad(mit) * (links ? -1 : 1));
+        var q = ruhe.Inverse() * (arm.Inverse() * dort);
+        return (Unterarm.Drehung(ruhe, arm, dort, links), Mathf.RadToDeg(2 * MathF.Acos(Math.Min(1, new Vector2(q.Y, q.W).Length()))));
     }
 
     private readonly List<(int Teil, int Ecke, string Knochen)> _handHaut = [];
