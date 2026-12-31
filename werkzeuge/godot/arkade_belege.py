@@ -353,7 +353,16 @@ def verlassen(kennung):
             # Erstes Fenster mancher Spiele hat keinen Ausgang (Lauf 52880208540: Laternenwacht Figurenwahl, Mechs Steuerungs-
             # Fenster): wie ein Mensch erst weiter ins Spiel, dann Pause/Zurueck. Steht als Mangel des Spiels in der Meldung.
             vor = [w for w in VORSTUFE.get(kennung, ()) if finde(ws, w, 0.85)]
-            if vor:
+            beide, waechter = finde(ws, "Beide", 0.85), finde(ws, "Wächter", 0.85)
+            if not vor and kennung == "arkade_laternenwacht" and beide and waechter:
+                # goldener Knopf "Weiter" (dunkle Schrift auf Gold) wird nicht gelesen (Lauf 52891410467): er steht mittig zwischen
+                # dem Namen "Wächter" und der Zeile "Beide spielen sich gleich" (Bild Lauf 52880208540)
+                bx, by = beide[0]
+                ziel = (bx, by - (by - min(y for _, y in waechter)) * 0.45)
+                beleg("verlassen", kennung, "erstes Fenster ohne Ausgang, tippe Weiter (Lage)", ziel, "dann Zurueck")
+                tippen(*ziel)
+                time.sleep(3)
+            elif vor:
                 beleg("verlassen", kennung, "erstes Fenster ohne Ausgang, tippe", vor[0], "dann Zurueck")
                 tippen(*finde(ws, vor[0], 0.85)[0])
                 time.sleep(3)
