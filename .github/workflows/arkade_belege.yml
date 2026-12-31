@@ -104,9 +104,12 @@ jobs:
             adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
             adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
             adb shell wm size 1080x2340; adb shell wm density 450; adb shell wm user-rotation lock 0; sleep 4
-            python3 -I werkzeuge/godot/arkade_belege.py android s24 io.github.papst2142cmd.lernplattform aus
+            # beide Geraete immer pruefen (Lauf 52857116126 brach nach dem Handy ab), danach rot, wenn eins FEHLER hat
+            # (der Emulator-Schritt fuehrt jede Zeile einzeln aus: Ergebnis darum ueber Dateien)
+            mkdir -p aus; python3 -I werkzeuge/godot/arkade_belege.py android s24 io.github.papst2142cmd.lernplattform aus; echo $? > aus/rc_s24.txt
             adb shell wm size 800x1280; adb shell wm density 213; adb shell wm user-rotation lock 1; sleep 4
-            python3 -I werkzeuge/godot/arkade_belege.py android lenovo io.github.papst2142cmd.lernplattform aus
+            python3 -I werkzeuge/godot/arkade_belege.py android lenovo io.github.papst2142cmd.lernplattform aus; echo $? > aus/rc_lenovo.txt
+            test "$(cat aus/rc_s24.txt)$(cat aus/rc_lenovo.txt)" = "00"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -71,7 +71,7 @@ def app_start(zusatz=()):
         env = dict(os.environ, XDG_DATA_HOME=daten, HOME=daten, LERNPLATTFORM_TON="aus")
         _prozess = subprocess.Popen(["stdbuf", "-oL", "-eL", PROGRAMM, "--resolution", "1280x800", "--position", "0,0", *zusatz], stdout=open(LOG, "a"),
                                     stderr=subprocess.STDOUT, env=env)
-    return warte(r"LERNPROBE (bereit seite=start|seite=start)", 90)
+    return warte(r"LERNPROBE (bereit seite=start|seite=start|kopf start)", 90)
 
 
 def app_hart_beenden():
@@ -250,8 +250,9 @@ def x_oben_rechts(pfad):   # das kleine X: dunkle bzw. abweichende Bildpunkte im
     from PIL import Image
     b = Image.open(pfad).convert("RGB")
     w, h = b.size
-    x0, y1 = int(w * 0.88), int(h * 0.09)
-    feld = b.crop((x0, 0, w, y1))
+    # Android: oben liegt die Statusleiste (Akku, Netz); ohne den Abstand traf Lauf 52857116126 das Akku-Symbol (1058, 33)
+    x0, y0, y1 = int(w * 0.88), (int(h * 0.045) if ART == "android" else 0), int(h * 0.095 if ART == "android" else h * 0.09)
+    feld = b.crop((x0, y0, w, y1))
     grund = max(feld.getcolors(feld.width * feld.height), key=lambda c: c[0])[1]
     pkt = [(x, y) for y in range(feld.height) for x in range(feld.width)
            if sum(abs(a - c) for a, c in zip(feld.getpixel((x, y)), grund)) > 60]
@@ -263,7 +264,7 @@ def x_oben_rechts(pfad):   # das kleine X: dunkle bzw. abweichende Bildpunkte im
     rechts = [q for q in pkt if q[0] > max(xs) - feld.width // 3]
     xs = [q[0] for q in rechts]
     ys = [q[1] for q in rechts]
-    return x0 + (min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2
+    return x0 + (min(xs) + max(xs)) // 2, y0 + (min(ys) + max(ys)) // 2
 
 
 # ---------- Schritte ----------
@@ -274,8 +275,12 @@ def zur_arkade():
     k = knoepfe(p)
     # Das Wort "Arkade" steht dreimal auf der Karte (Kopfzeile, Titel, Knopf); nur der Knopf wirkt (Lauf 52846806654: PC tippte
     # auf den Titel, die Seite blieb). Darum der Akzent-Knopf, der einem Wort "Arkade" am naechsten liegt.
+    # Handy hoch (Lauf 52857116126) traf so den Knopf "Spielen": die Startseite hat genau drei Knoepfe Lernen, Spielen, Arkade;
+    # Arkade ist in jeder Anordnung (nebeneinander oder untereinander) der letzte in Lesereihenfolge.
+    lese = sorted(k, key=lambda q: (q[1] // 60, q[0]))
     paare = sorted(((abs(kx - tx) + abs(ky - ty), (kx, ky)) for tx, ty in t for kx, ky in k))
-    ziel = paare[0][1] if paare else (max(t, key=lambda q: q[1]) if t else (k[-1] if k else None))
+    ziel = lese[-1] if len(lese) == 3 else (paare[0][1] if paare else (max(t, key=lambda q: q[1]) if t else None))
+    beleg("startseite knoepfe", len(lese))
     if not ziel:
         beleg("FEHLER Knopf Arkade nicht gefunden")
         return False
