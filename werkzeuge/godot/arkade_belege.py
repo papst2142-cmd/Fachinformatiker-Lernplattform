@@ -434,6 +434,42 @@ def verlassen_geste(kennung):
     return bild_holen(f"{kennung}_nach_geste"), ("Zurueck-Geste" if ok else None)
 
 
+def fensterliste():
+    # Lauf 52978112727 (Laternenwacht): das einzige Fenster (pid stimmt) hatte KEIN WM_DELETE_WINDOW in WM_PROTOCOLS, Drachen
+    # im neuen Prozess schon. Godot setzt WM_PROTOCOLS nur einmal beim Anlegen des Fensters (display_server_x11.cpp
+    # XSetWMProtocols). Wann es fehlt, zeigt diese Liste an mehreren Stellen (Start, je Spiel vor dem Tippen, nach 10 s):
+    # je Fenster Prozessnummer, Sichtbarkeit, alle Atome von WM_PROTOCOLS und der Name.
+    from Xlib import X, display
+    d = display.Display()
+    wm_del, pid_atom, prot_atom = d.intern_atom("WM_DELETE_WINDOW"), d.intern_atom("_NET_WM_PID"), d.intern_atom("WM_PROTOCOLS")
+    liste, ziel = [], []
+    try:
+        kinder = d.screen().root.query_tree().children
+    except Exception as e:
+        return ["wurzel_fehler=" + type(e).__name__], []
+    for w in kinder:
+        try:
+            p = w.get_full_property(pid_atom, X.AnyPropertyType)
+            roh = w.get_full_property(prot_atom, X.AnyPropertyType)
+            atome = ",".join(d.get_atom_name(a) for a in roh.value) if roh else "fehlt"
+            prot = w.get_wm_protocols() or ()
+            name = w.get_wm_name() or ""
+            sicht = w.get_attributes().map_state
+            liste.append(f"{w.id:#x}:pid={int(p.value[0]) if p else '-'}:sicht={sicht}:del={'ja' if wm_del in prot else 'nein'}"
+                         f":prot={atome}:{str(name)[:30]}")
+            if wm_del in prot:
+                ziel.append(w)
+        except Exception as e:
+            liste.append(f"{w.id:#x}:fehler={type(e).__name__}")
+    return liste, ziel
+
+
+def fenster_zeigen(anlass):
+    if ART != "android":
+        liste, _ = fensterliste()
+        beleg("fensterliste", anlass, " ".join(liste) or "keine")
+
+
 def fenster_x(anlass):
     # EE-W57 Punkt 2: am PC das Fenster-X (WM_DELETE_WINDOW an das Fenster des Programms, wie der Knopf in der Titelleiste)
     from Xlib import X, display, protocol
@@ -469,22 +505,7 @@ def fenster_x(anlass):
         # Lauf 52967024902 (Laternenwacht): wieder fenster=0. Ursache sichtbar machen: alle Fenster der Wurzel mit
         # Prozessnummer, Name und WM_DELETE ins Protokoll; unter Xvfb laeuft nur unser Programm, darum dann das einzige
         # Fenster mit WM_DELETE nehmen (wie der Knopf der Titelleiste, der auch nur das Fenster kennt)
-        liste = []
-        try:
-            kinder = d.screen().root.query_tree().children
-        except Exception as e:
-            kinder = []
-            liste.append("wurzel_fehler=" + type(e).__name__)
-        for w in kinder:
-            try:
-                p = w.get_full_property(pid_atom, X.AnyPropertyType)
-                prot = w.get_wm_protocols() or ()
-                name = w.get_wm_name() or ""
-                liste.append(f"{w.id:#x}:pid={int(p.value[0]) if p else '-'}:del={'ja' if wm_del in prot else 'nein'}:{str(name)[:30]}")
-                if wm_del in prot:
-                    ziel.append(w)
-            except Exception as e:
-                liste.append(f"{w.id:#x}:fehler={type(e).__name__}")
+        liste, ziel = fensterliste()
         beleg("fenster_x", anlass, "ohne_pid prozess=" + str(_prozess.pid if _prozess else None), "lebt=" + ("ja" if laeuft() else "nein"),
               "fenster:", " ".join(liste) or "keine")
         if len(ziel) > 1:
@@ -492,7 +513,7 @@ def fenster_x(anlass):
     merken()
     for w in ziel[:1]:
         w.send_event(protocol.event.ClientMessage(window=w, client_type=wm_prot, data=(32, [wm_del, X.CurrentTime, 0, 0, 0])))
-        d.flush()
+        w.display.flush()   # Fenster aus fensterliste() haengen an einer eigenen Verbindung
     z = warte(r"LERNPROBE fenster_x programm_ende", 15)
     code = None
     try:
@@ -569,6 +590,7 @@ def laeuft_spiel():
 
 
 def spiel_probe(kennung, wort):
+    fenster_zeigen(kennung + " vor_start")
     v = Video(kennung)
     time.sleep(1)
     ziel = karte_suchen(wort)
@@ -604,6 +626,7 @@ def spiel_probe(kennung, wort):
     weg = warte(r"lade_hinweis=weg kennung=" + kennung, 90)
     time.sleep(10)
     zehn = bild_holen(f"{kennung}_2_nach_10s")
+    fenster_zeigen(kennung + " nach_10s")
     pause, wort_v = verlassen_geste(kennung) if ART == "android" else verlassen(kennung)
     time.sleep(3)
     liste = bild_holen(f"{kennung}_3_liste")
@@ -664,6 +687,7 @@ def main():
     app_hart_beenden()
     # S) je Spiel
     app_start()
+    fenster_zeigen("nach_app_start")
     time.sleep(2)
     zur_arkade()
     for kennung, wort in SPIELE:
