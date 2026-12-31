@@ -706,7 +706,7 @@ internal sealed partial class Figur : Node3D
     /// Bei den langen Waffen geht sie stattdessen vor die Brust und nach vorn: ihr Schaft liegt sonst auf dem ganzen Weg im rechten Arm (bis 58 mm, Maschinengewehr
     /// und Schrotflinte beim Rutschen und Stampfen, ARK-148).
     /// </summary>
-    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.12f), AmArmVorbeiGewehr = new(0.05f, 0, 0.12f);
+    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.12f), AmArmVorbeiGewehr = new(0.04f, 0, 0.12f);
 
     /// <summary>
     /// So weit (Meter) und dorthin muss die Waffe, damit sie beim Tragen und beim Anlegen nicht im Kopf oder Helm steckt: beim Rutschen lag das Maschinengewehr
