@@ -712,6 +712,7 @@ public sealed partial class Neustart
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHULTER {(_schulterFehler.Max() < 0.005f ? "gut" : "FEHLER")}: Rueckengelenke hoechstens {_schulterFehler.Max() * 1000:0.0} mm neben der Regel"));
             GD.Print(Handmessung.Bericht(l.WaffeNr, _handGriffe));
             GD.Print(Handmessung.BerichtFrei(l.WaffeNr, _handGriffeFrei));
+            GD.Print(Handmessung.BerichtUm(l.WaffeNr, _handGriffe, _handGriffeFrei));
             string Rumpf(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.Eingedrueckt)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad{(tief.Max() > 0 ? $", zu {_anlegen[tief.IndexOf(tief.Max())] * 100:0} Prozent angelegt" : "")}");
             GD.Print($"RUMPF {(_linksImRumpf.Concat(_rechtsImRumpf).Max() * 1000 <= Handmessung.Eingedrueckt ? "gut" : "FEHLER")}: Unterarm oder Hand steckt im Oberkoerper (ueber 8 mm), links {Rumpf(_linksImRumpf)}; rechts {Rumpf(_rechtsImRumpf)}");
             string Arm(List<float> tief) => string.Create(CultureInfo.InvariantCulture, $"in {tief.Count(x => x * 1000 > Handmessung.ArmFrei)} von {tief.Count} Bildern, tiefste {tief.Max() * 1000:0.0} mm bei {_rumpfGrade[tief.IndexOf(tief.Max())]:0} Grad{(tief.Max() > 0 ? $", zu {_anlegen[tief.IndexOf(tief.Max())] * 100:0} Prozent angelegt" : "")}");

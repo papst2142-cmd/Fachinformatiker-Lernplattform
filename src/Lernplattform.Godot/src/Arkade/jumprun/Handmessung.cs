@@ -16,7 +16,10 @@ public sealed class Handmessung
     /// <param name="Flaeche">Abstand der Handflaeche.</param>
     /// <param name="Tief">So tief steckt die Haut hoechstens in der Waffe.</param>
     /// <param name="Herum">So viele der drei hinteren Finger enden auf der anderen Seite der Waffe (bei der linken Hand oberhalb der Unterkante).</param>
-    public sealed record Seite(float Flaeche, float[] Finger, float Tief, int Herum);
+    /// <param name="Spitze">Je Finger (Daumen bis kleiner Finger) Abstand der Fingerkuppe (Endglied) zur Waffe, an der Pistole links auch zur rechten Hand.</param>
+    /// <param name="Durch">Je Finger: so tief (mm) geht die gerade Linie vom Grundglied zur Kuppe durch die Waffe (links an der Pistole auch durch die rechte Hand).
+    /// Liegt die Waffe in der gekruemmten Hand, geht diese Linie durch sie hindurch; bei einer offenen Hand neben der Waffe nicht.</param>
+    public sealed record Seite(float Flaeche, float[] Finger, float Tief, int Herum, float[] Spitze, float[] Durch);
 
     private static readonly string[] Namen = ["thumb", "index", "middle", "ring", "pinky"];
 
@@ -285,9 +288,11 @@ public sealed class Handmessung
         return ([.. punkte.Select(p => weg[platz[p]])], [.. punkte.Select(p => tief[platz[p]])]);
     }
 
-    public Griff Messen(int waffe, Node3D griff, Node3D modell, (string Knochen, Vector3 Ort)[] haut)
+    /// <param name="rechteHand">Dreiecke der Haut (oder des Handschuhs) der rechten Hand im Raum des Griffs: an der Pistole greift die linke Hand um sie.</param>
+    public Griff Messen(int waffe, Node3D griff, Node3D modell, (string Knochen, Vector3 Ort)[] haut, Vector3[] rechteHand)
     {
-        var (weg, tief) = Abstaende(Dreiecke(waffe, griff, modell), [.. haut.Select(h => h.Ort)]);
+        var dreiecke = Dreiecke(waffe, griff, modell);
+        var (weg, tief) = Abstaende(dreiecke, [.. haut.Select(h => h.Ort)]);
         Seite Hand(string s)
         {
             float Nah(Func<string, bool> welche, bool auchRechteHand)
@@ -319,8 +324,22 @@ public sealed class Handmessung
                 var mitte = spitze.Summe / Math.Max(1, spitze.Zahl);
                 herum += (s == "_r" ? mitte.X > 0.01f : umDieRechte || mitte.Y > -0.012f) ? 1 : 0;
             }
+            // ARK-152: umschliessen die Finger die Waffe? Kuppe liegt an, und die Linie Grundglied -> Kuppe geht durch die Waffe
+            Vector3 Mitte(string knochen)
+            {
+                var (summe, zahl) = haut.Where(h => h.Knochen == knochen).Aggregate((Summe: Vector3.Zero, Zahl: 0), (a, h) => (a.Summe + h.Ort, a.Zahl + 1));
+                return summe / Math.Max(1, zahl);
+            }
+            var kuppen = Namen.Select(f => Nah(k => k == $"{f}_03{s}", umDieRechte)).ToArray();
+            var durch = Namen.Select(f =>
+            {
+                var (von, bis) = (Mitte($"{f}_01{s}"), Mitte($"{f}_03{s}"));
+                Vector3[] linie = [.. Enumerable.Range(0, Linie + 1).Select(i => von.Lerp(bis, i / (float)Linie))];
+                var tiefste = Abstaende(dreiecke, linie).Tief.Max();
+                return umDieRechte && rechteHand.Length > 0 ? Math.Max(tiefste, Abstaende(rechteHand, linie).Tief.Max()) : tiefste;
+            }).ToArray();
             return new(Nah(k => k == "hand" + s, umDieRechte), [.. Namen.Select(f => Nah(k => Vorn(k, f), umDieRechte))],
-                haut.Select((h, i) => h.Knochen.EndsWith(s, StringComparison.Ordinal) ? tief[i] : 0).Max(), herum);
+                haut.Select((h, i) => h.Knochen.EndsWith(s, StringComparison.Ordinal) ? tief[i] : 0).Max(), herum, kuppen, durch);
         }
         var abzug = haut.Where(h => h.Knochen.StartsWith("index", StringComparison.Ordinal) && h.Knochen.EndsWith("_r", StringComparison.Ordinal)).Min(h => h.Ort.DistanceTo(Abzuege[waffe])) * 1000;
         return new(Hand("_r"), Hand("_l"), abzug);
@@ -366,6 +385,42 @@ public sealed class Handmessung
             $"{name} Flaeche {griffe.Max(g => s(g).Flaeche):0.0} mm, Finger {string.Join(" ", Enumerable.Range(0, 5).Select(i => griffe.Max(g => s(g).Finger[i]).ToString("0.0", CultureInfo.InvariantCulture)))} mm, eingedrueckt {griffe.Max(g => s(g).Tief):0.0} mm, herum {griffe.Min(g => s(g).Herum)} von 3");
         var schlecht = griffe.Count(g => !Sitzt(g));
         return string.Create(CultureInfo.InvariantCulture, $"HAENDE {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {griffe.Count} gemessenen Bildern sitzt eine Hand nicht; hoechstens {Eine("rechts", g => g.Rechts)}, Zeigefinger zum Abzug {griffe.Max(g => g.Abzug):0.0} mm; {Eine("links", g => g.Links)}");
+    }
+
+    /// <summary>Punkte auf der Linie Grundglied -> Kuppe (je rund 3 mm).</summary>
+    private const int Linie = 24;
+
+    /// <summary>
+    /// ARK-152 (Fund Nico/Chat 31.12.2026: ohne Handschuh lag die vordere Hand offen neben dem Vorderschaft, die Finger standen gestreckt in der Luft). Bis JR-47
+    /// zaehlte links als „herum“, wenn die Kuppe hoeher lag als die Unterkante; das erfuellt auch ein gestreckter Finger neben der Waffe. Jetzt: die Kuppe liegt
+    /// hoechstens <see cref="Weg"/> mm an, und die Linie vom Grundglied zur Kuppe geht mindestens <see cref="DurchMindestens"/> mm durch die Waffe (die Waffe liegt
+    /// in der gekruemmten Hand). Rechts Mittel-, Ring- und kleiner Finger (der Zeigefinger liegt am Abzug), links alle vier; der Daumen liegt mit der Kuppe an.
+    /// An der Pistole greift die linke Hand um die rechte: dort zaehlt auch die rechte Hand.
+    /// </summary>
+    public const float DurchMindestens = 3;
+
+    private static IEnumerable<int> UmFinger(bool rechts) => rechts ? [2, 3, 4] : [1, 2, 3, 4];
+
+    public static bool Umschliesst(Seite s, bool rechts) => s.Spitze[0] <= Weg && UmFinger(rechts).All(f => s.Spitze[f] <= Weg && s.Durch[f] >= DurchMindestens);
+
+    /// <param name="frei">Bilder, in denen nur die rechte Hand die Waffe traegt (die linke ist unterwegs).</param>
+    public static string BerichtUm(int waffe, IReadOnlyCollection<Griff> angelegt, IReadOnlyCollection<Griff> frei)
+    {
+        if (angelegt.Count == 0)
+        {
+            return "UMSCHLIESSEN FEHLER: nichts gemessen";
+        }
+        var alle = angelegt.Select(g => (g.Rechts, Links: (Seite?)g.Links)).Concat(frei.Select(g => (g.Rechts, Links: (Seite?)null))).ToList();
+        var schlecht = alle.Count(g => !Umschliesst(g.Rechts, true) || (g.Links is { } l && !Umschliesst(l, false)));
+        string Eine(string name, bool rechts, IEnumerable<Seite> seiten)
+        {
+            var s = seiten.ToList();
+            var finger = Enumerable.Range(0, 5).Select(f => f == 0 || UmFinger(rechts).Contains(f)
+                ? string.Create(CultureInfo.InvariantCulture, $"{Namen[f]} Kuppe bis {s.Max(x => x.Spitze[f]):0.0} mm{(f == 0 ? "" : $" durch mindestens {s.Min(x => x.Durch[f]):0.0} mm")}")
+                : null).Where(t => t is not null);
+            return $"{name} ({s.Count(x => !Umschliesst(x, rechts))} Bilder offen): {string.Join(", ", finger)}";
+        }
+        return string.Create(CultureInfo.InvariantCulture, $"UMSCHLIESSEN {(schlecht == 0 ? "gut" : "FEHLER")}: Waffe {waffe}, in {schlecht} von {alle.Count} Bildern umschliesst eine Hand die Waffe nicht (Kuppe hoechstens {Weg} mm weg, Linie Grundglied-Kuppe mindestens {DurchMindestens} mm durch die Waffe); {Eine("rechts", true, alle.Select(g => g.Rechts))}; {Eine("links", false, angelegt.Select(g => g.Links))}");
     }
 
     /// <summary>Handflaeche und Mittel- und Ringfinger liegen an, die Finger greifen herum, der Zeigefinger ist am Abzug, nichts steckt in der Waffe.</summary>

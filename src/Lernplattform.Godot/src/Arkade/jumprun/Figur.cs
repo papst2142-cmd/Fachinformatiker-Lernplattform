@@ -1161,7 +1161,7 @@ internal sealed partial class Figur : Node3D
         if (_handBild++ % HandJedes == 0 && _waffen.FindIndex(n => n.Visible) is >= 0 and var waffe)
         {
             var amGriffHaut = _griff.GlobalTransform.AffineInverse();
-            (LetzterGriff, LetzterGriffFrei) = (_handmessung.Messen(waffe, _griff, _waffen[waffe], [.. _handHaut.Select(p => (p.Knochen, amGriffHaut * Ecke((p.Teil, p.Ecke))))]), _zielt < 0.999f);
+            (LetzterGriff, LetzterGriffFrei) = (_handmessung.Messen(waffe, _griff, _waffen[waffe], [.. _handHaut.Select(p => (p.Knochen, amGriffHaut * Ecke((p.Teil, p.Ecke))))], [.. _handDreiecke[1].Select(e => amGriffHaut * Ecke(e))]), _zielt < 0.999f);
         }
         var arme = _unterarm.Select(Ecke).ToArray();
         var koepfe = _kopf.Select(Ecke).ToArray();
