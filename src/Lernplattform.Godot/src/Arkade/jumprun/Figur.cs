@@ -480,7 +480,7 @@ internal sealed partial class Figur : Node3D
             _griff.Transform = (hand * _handAmGriff.Inverse() * kippen).InterpolateWith(_griff.Transform, _zielt);
             // auf dem Weg vom Tragen an die Schulter fuehrt der Arm sie seitlich am Kopf vorbei; geradewegs streifte sie den Helm (P12-1154c Frage 4)
             _griff.Position += ebene * (_nr == Gewehr ? AmArmVorbeiGewehr : lang ? AmArmVorbei : new(-AmKopfVorbei, 0, 0)) * (4 * _zielt * (1 - _zielt));
-            _griff.Position += AmKopfFrei(l.WaffeNr) * Math.Min(1, 5 * Math.Min(_zielt, 1 - _zielt));
+            _griff.Position += AmKopfFrei(l.WaffeNr) * Math.Min(1, 12 * (1 - _zielt));
             // weiter, als der rechte Arm reicht, geht sie dabei nicht weg: sonst laege die Hand neben dem Griff
             Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
             var streck = (_griff.Transform * _handAmGriff.Origin) - Hier("upperarm_r");
@@ -497,6 +497,7 @@ internal sealed partial class Figur : Node3D
             : w.Stuetze is { } s ? _linksAmSchaft.Translated(new(0, s[1] * w.Groesse, s[0] * w.Groesse))
             : _linksGrund;
         Nachreichen();
+        _unterarme[1].Frei = _zielt < 0.99f && !HaendeAlt ? 1 - Zugreifen : 0;
         if (_zielt < 0.99f && !HaendeAlt)
         {
             // die linke Hand geht vor dem Koerper von der Bewegung an die Waffe: geradewegs ging der Arm beim Zielen nach unten durch die Brust
