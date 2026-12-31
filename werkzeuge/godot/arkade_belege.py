@@ -222,6 +222,14 @@ def woerter(pfad):
     return aus
 
 
+def woerter_lage(pfad):
+    # Artefakte sind im Container der Auswertung nicht ladbar und die Bilder im Protokoll klein: darum die gelesenen Woerter mit
+    # Lage (volle Aufloesung) ins Protokoll, wenn ein Schritt scheitert
+    from PIL import Image
+    ws = woerter(pfad)
+    beleg("woerter", os.path.basename(pfad), Image.open(pfad).size, " ".join(f"{w}@{x},{y}" for w, x, y in ws)[:1500])
+
+
 def finde(ws, wort, schwelle=0.8):
     treffer = [(x, y) for t, x, y in ws if t and difflib.SequenceMatcher(None, t.lower(), wort.lower()).ratio() >= schwelle]
     return treffer
@@ -345,13 +353,13 @@ def karte_suchen(wort):
                 breite = Image.open(p).size[0]
                 unten = [k for k in knoepfe(p) if k[1] > ty - 20 and abs(k[0] - tx) < breite * 0.22]
                 sp = [q for q in finde(ws, "Spielen") if q[1] > ty - 20 and abs(q[0] - tx) < breite * 0.22]
-                # Tablet quer (Lauf 52902068228): "Mechs" startete Aeterna A. Darum gilt ein Knopf nur, wenn ueber ihm in derselben
-                # Spalte als naechster Titel der eigene steht (sonst gehoert er zu einer anderen Karte; dann weiter rollen)
-                titel = [(x, y, w2) for _, w2 in SPIELE for x, y in finde(ws, w2, 0.75)]
+                # Tablet quer (Lauf 52902068228): "Mechs" startete Aeterna A (der eigene Knopf lag unter dem Bildrand). Darum gilt ein
+                # Knopf nur, wenn zwischen dem eigenen Titel und ihm in derselben Spalte kein anderer Titel steht (sonst gehoert er zu
+                # einer anderen Karte; dann weiter rollen). Lauf 52909394708 (PC): "naechster Titel ueber dem Knopf" war zu streng.
+                titel = [(x, y) for _, w2 in SPIELE if w2 != wort for x, y in finde(ws, w2, 0.75)]
 
                 def eigener(q):
-                    ueber = [(q[1] - y, w2) for x, y, w2 in titel if y < q[1] + 20 and abs(x - q[0]) < breite * 0.22]
-                    return bool(ueber) and min(ueber)[1] == wort
+                    return not any(ty + 15 < y < q[1] - 5 and abs(x - q[0]) < breite * 0.22 for x, y in titel)
                 kand = sorted([q for q in unten + sp if eigener(q)], key=lambda q: (q[1] - ty) + abs(q[0] - tx))
                 if kand:
                     return kand[0]
@@ -380,6 +388,7 @@ def verlassen(kennung):
                 tippen(*t[0])
                 if warte(r"LERNPROBE arkade ende=" + kennung, 10):
                     return p, wort
+                woerter_lage(bild_holen(f"{kennung}_nach_{wort}{versuch}"))
                 break
         else:
             # Erstes Fenster mancher Spiele hat keinen Ausgang (Lauf 52880208540: Laternenwacht Figurenwahl, Mechs Steuerungs-
@@ -427,6 +436,7 @@ def spiel_probe(kennung, wort):
     ziel = karte_suchen(wort)
     if not ziel:
         beleg("spiel", kennung, "FEHLER Karte nicht gefunden")
+        woerter_lage(bild_holen(f"{kennung}_liste_ohne_karte"))
         v.ende()
         return
     merken()
@@ -460,6 +470,7 @@ def spiel_probe(kennung, wort):
         # Spiel nicht verlassen: als FEHLER zaehlen, Programm hart beenden und neu bis zur Liste, damit die naechsten Spiele
         # trotzdem geprueft werden (kein Wiederholen desselben Schritts)
         beleg("spiel", kennung, "FEHLER nicht verlassen, Programm neu bis zur Liste")
+        woerter_lage(pause)
         app_hart_beenden()
         app_start()
         time.sleep(2)
@@ -521,8 +532,10 @@ def main():
     if ART == "android":
         pfad = f"/data/data/{PKG}/files/arkade_pakete/arkade_neustart/spiel.pck"
         # Lauf 52902068228: danach paket=Bereit; ob das Byte geschrieben war, stand nicht im Protokoll -> Pruefsumme vorher/nachher
-        vor = adb("sh", "-c", f"ls -l {pfad}; sha256sum {pfad}").strip()
-        aus = adb("sh", "-c", f"printf 'Z' | dd of={pfad} bs=1 seek=4096 count=1 conv=notrunc; sha256sum {pfad}").strip()
+        # SELBSTFUND Lauf 52909394708: adb shell setzt alle Teile zu EINER Zeile zusammen; "sh -c printf ..." fuehrte nur "printf"
+        # aus (ls zeigte "/"), das Byte wurde in keinem Lauf geschrieben -> paket=Bereit war richtig. Jetzt die Zeile als Ganzes.
+        vor = adb(f"ls -l {pfad}; sha256sum {pfad}").strip()
+        aus = adb(f"printf Z | dd of={pfad} bs=1 seek=4096 count=1 conv=notrunc 2>&1; sha256sum {pfad}").strip()
         beleg("fehlerweg: ein Byte von spiel.pck (Neustart) im Datenordner veraendert; vorher:", vor.replace("\n", " | "),
               "nachher:", aus.replace("\n", " | "))
     else:
