@@ -426,7 +426,7 @@ internal sealed partial class Figur : Node3D
             // die Finger schließen sich um diese Waffe; die rechte Hand traegt sie auch beim Rutschen, Stampfen und Haften und laesst nie los
             foreach (var (k, um) in _haende[l.WaffeNr].Finger)
             {
-                var fest = _skelett.GetBoneName(k).EndsWith("_r", StringComparison.Ordinal) ? 1 : Zugreifen;
+                var fest = _skelett.GetBoneName(k).EndsWith("_r", StringComparison.Ordinal) ? 1 : Zugreifen * Zugreifen;
                 _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(um, fest));
             }
         }
@@ -500,7 +500,7 @@ internal sealed partial class Figur : Node3D
             // sie kommt offen von links neben die Waffe (an der Pistole von links vorn, sonst knickte das Handgelenk) und greift erst dort zu; auf dem
             // geraden Weg gingen ihre Finger bis 39 mm durch die Waffe und der Aermel bis 68 mm durch die Brust (P12-1154d)
             var hin = Math.Min(1, _zielt / HandDa);
-            var aussen = (w.Stuetze is null ? new Vector3(0.55f, 0, 0.83f) : Vector3.Right) * (VonAussen * (1 - Zugreifen));
+            var aussen = (w.Stuetze is null ? new Vector3(0.55f, 0, 0.83f) : Vector3.Right) * (VonAussen * MathF.Pow(1 - Zugreifen, ErstZuletztNah));
             var hand = getragen.InterpolateWith((_griff.Transform * _links.Transform.Translated(aussen)).Orthonormalized(), hin);
             hand.Origin += new Basis(Vector3.Up, _seitlich * _zielt) * new Vector3(AmKoerperLinks, 0, AmKoerperVorbei) * (4 * hin * (1 - hin));
             hand.Origin = schulter + (hand.Origin - schulter).LimitLength(_armLang);
@@ -514,10 +514,13 @@ internal sealed partial class Figur : Node3D
     private static readonly Quaternion Tragehand = new Quaternion(Vector3.Back, Mathf.DegToRad(-18)) * new Quaternion(Vector3.Up, Mathf.DegToRad(10));
 
     /// <summary>So weit (Meter) vor und links neben der geraden Linie geht die linke Hand auf halbem Weg an die Waffe, von der Brust aus.</summary>
-    private const float AmKoerperVorbei = 0.28f, AmKoerperLinks = 0.1f;
+    private const float AmKoerperVorbei = 0.28f, AmKoerperLinks = 0.16f;
 
     /// <summary>Beim Anteil <see cref="HandDa"/> des Wegs an die Schulter ist die linke Hand so weit (Meter) neben der Waffe angekommen; den Rest greift sie zu.</summary>
     private const float VonAussen = 0.15f, HandDa = 0.8f;
+
+    /// <summary>Unter 1 bleibt die Hand beim Zugreifen laenger neben der Waffe: mit 1 gingen die halb geschlossenen Finger ein Bild lang bis 21 mm durch die Pistole.</summary>
+    private const float ErstZuletztNah = 0.35f;
 
     /// <summary>So weit (0 bis 1) hat die linke Hand schon zugegriffen; vorher bleiben ihre Finger offen.</summary>
     private float Zugreifen => Math.Clamp((_zielt - HandDa) / (1 - HandDa), 0, 1);
@@ -706,7 +709,7 @@ internal sealed partial class Figur : Node3D
     /// Bei den langen Waffen geht sie stattdessen vor die Brust und nach vorn: ihr Schaft liegt sonst auf dem ganzen Weg im rechten Arm (bis 58 mm, Maschinengewehr
     /// und Schrotflinte beim Rutschen und Stampfen, ARK-148).
     /// </summary>
-    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.12f), AmArmVorbeiGewehr = new(0.04f, 0, 0.12f);
+    private static readonly Vector3 AmArmVorbei = new(0.1f, 0, 0.1f), AmArmVorbeiGewehr = new(0.04f, 0, 0.12f);
 
     /// <summary>
     /// So weit (Meter) und dorthin muss die Waffe, damit sie beim Tragen und beim Anlegen nicht im Kopf oder Helm steckt: beim Rutschen lag das Maschinengewehr
