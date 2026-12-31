@@ -329,6 +329,10 @@ public partial class LernStart
         _arkadeHinweis!.Text = text;
         _arkadeHinweis.Visible = true;
         var grund = ausnahme ?? LernArkadeStart.LetzterGrund ?? "ohne Grund";
+        if (ausnahme is null && LernArkadeStart.LetzterBefund is { Status: ArkadeStatus.Beschaedigt })
+        {
+            ArkadeApk.Verwerfen(pakete, spiel.Kennung, grund);   // Android: kaputte Kopie im Datenordner beim naechsten Start neu
+        }
         ArkadeDienst.LetzterStartfehler = spiel.Kennung + ": " + text + " Grund: " + grund;
         ArkadeDienst.Laufbuch.Protokoll(spiel.Kennung, "Startfehler: " + grund, DateTime.Now);
         StartFehlerZeigen(spiel, text, grund);

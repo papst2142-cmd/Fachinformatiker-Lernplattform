@@ -562,11 +562,13 @@ def main():
     if ART != "android":
         shutil.move(pfad + ".sicher", pfad)
     else:
-        # Reparatur: beim naechsten Oeffnen der Liste stimmt die Kopie nicht mehr (Groesse gleich, SHA-256 anders) -> neu kopiert
+        # Reparatur: die Tafel verwirft die kaputte Kopie (Zeile "apk arkade_neustart verworfen"), beim naechsten Oeffnen der Liste
+        # wird neu aus der APK kopiert (Zeile "apk arkade_neustart kopiert=Ok")
         app_start()
         zur_arkade()
         r = [z for z in neue_probezeilen() if "apk arkade_neustart" in z]
-        beleg("fehlerweg reparatur:", r[-1] if r else "keine Zeile")
+        ok = bool(r) and "kopiert=Ok" in r[-1]
+        beleg("fehlerweg reparatur:", ("" if ok else "FEHLER ") + (r[-1] if r else "keine Zeile"))
         app_hart_beenden()
     if _prozess is not None and ART == "android":
         _prozess.kill()

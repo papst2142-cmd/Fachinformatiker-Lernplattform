@@ -61,6 +61,24 @@ internal static class ArkadeApk
         return ziel;
     }
 
+    /// <summary>
+    /// A 1.68.4 (EE-W56c, Beleg Lauf 52909394708 ff.): <see cref="Bereitstellen"/> vergleicht nur Kopf und Groesse (der volle SHA-256 bei
+    /// jedem Oeffnen kostete Zeit). Eine Kopie gleicher Groesse mit falschem Inhalt hiesse so fuer immer "vorhanden", auch nach einem
+    /// Update mit gleichem Paket. Darum: nennt die Pruefung beim Start (<see cref="ArkadePaket.Pruefen"/>, unveraendert streng) die
+    /// Kopie im Datenordner beschaedigt, wird ihr Kopf geloescht; das naechste Bereitstellen (spaetestens beim naechsten "Spielen")
+    /// kopiert das Paket neu aus der APK. Nur fuer den Datenordner, nie fuer Pakete im Programmordner (PC, Mac).
+    /// </summary>
+    public static void Verwerfen(string pakete, string kennung, string grund)
+    {
+        var ziel = ProjectSettings.GlobalizePath(Ziel);
+        if (Path.GetFullPath(pakete).TrimEnd('/') != Path.GetFullPath(ziel).TrimEnd('/'))
+        {
+            return;
+        }
+        File.Delete(Path.Combine(ziel, kennung, ArkadePaket.KopfDatei));
+        GD.Print($"LERNPROBE arkade apk {kennung} verworfen grund={grund}");
+    }
+
     /// <summary>Groesse einer Datei in der APK ueber Godots <c>FileAccess</c> (-1 = nicht lesbar).</summary>
     private static long Laenge(string quelle)
     {
