@@ -690,9 +690,9 @@ internal sealed partial class Figur : Node3D
     /// Das Maschinengewehr traegt oben ein hohes Visier: es lag beim Rutschen dauernd 26 mm im Helm. Darum haelt die Hand es tiefer und kippt es um
     /// <see cref="Gekippt"/> Grad um seinen Lauf, das Visier vom Kopf weg (ARK-145).
     /// </summary>
-    private static readonly Dictionary<string, Vector3> RutschhaltungGewehr = new() { ["upperarm_r"] = new(-0.9f, -0.6f, 0.1f), ["lowerarm_r"] = new(0.75f, -0.3f, 0.65f) };
+    private static readonly Dictionary<string, Vector3> RutschhaltungGewehr = new() { ["upperarm_r"] = new(-0.9f, -0.6f, 0.15f), ["lowerarm_r"] = new(0.75f, -0.5f, 0.65f) };
 
-    private const float Gekippt = -50;
+    private const float Gekippt = -55;
 
     /// <summary>Nummer des Maschinengewehrs in <c>werte.json</c>.</summary>
     private const int Gewehr = 2;
@@ -754,7 +754,7 @@ internal sealed partial class Figur : Node3D
     /// <summary>Mitte des Kopfs vom Kopfgelenk aus und wie weit (Meter) Helm und Haar von ihr reichen.</summary>
     private static readonly Vector3 KopfMitte = new(0, 0.09f, 0.012f);
 
-    private const float HelmWeit = 0.18f, KopfWeit = 0.13f;
+    private const float HelmWeit = 0.18f, KopfWeit = 0.15f;
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
     private const float EllenbogenVorbei = 1.8f;
