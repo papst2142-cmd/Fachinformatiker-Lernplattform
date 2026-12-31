@@ -358,7 +358,9 @@ def verlassen(kennung):
                 # goldener Knopf "Weiter" (dunkle Schrift auf Gold) wird nicht gelesen (Lauf 52891410467): er steht mittig zwischen
                 # dem Namen "Wächter" und der Zeile "Beide spielen sich gleich" (Bild Lauf 52880208540)
                 bx, by = beide[0]
-                ziel = (bx, by - (by - min(y for _, y in waechter)) * 0.45)
+                # waagrecht die Mitte zwischen "Wächter" und "Wächterin" (Lauf 52902068228: x von "Beide" lag links neben dem Knopf)
+                xs = [x for x, _ in waechter]
+                ziel = ((min(xs) + max(xs)) / 2 if max(xs) - min(xs) > 50 else bx, by - (by - min(y for _, y in waechter)) * 0.45)
                 beleg("verlassen", kennung, "erstes Fenster ohne Ausgang, tippe Weiter (Lage)", ziel, "dann Zurueck")
                 tippen(*ziel)
                 time.sleep(3)
