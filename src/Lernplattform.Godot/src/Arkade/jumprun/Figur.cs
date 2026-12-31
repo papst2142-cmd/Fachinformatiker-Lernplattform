@@ -482,10 +482,11 @@ internal sealed partial class Figur : Node3D
             // steil nach unten haengt links der Oberarm: dorthin weicht sie dann nicht aus, sie ginge bis 34 mm durch ihn (ARK-151)
             var vorbei = _nr == Gewehr ? AmArmVorbeiGewehr : lang ? AmArmVorbei * new Vector3(1 - Unten, 1, 1) : new(-AmKopfVorbei, 0, 0);
             // kurz vor dem Anschlag ist sie schon wieder dicht am Koerper: weiter vorn streckte sie den rechten Arm, der Unterarm streifte ihr hinteres Ende (bis 4,5 mm);
-            // nur das Maschinengewehr der Frau bleibt im weiten Bogen, sonst ginge sein Schaft an ihrem Oberarm entlang (bis 13 mm)
-            var weit = _frau && _nr == Gewehr;
+            // nur bei der Frau bleibt das Maschinengewehr im weiten Bogen und auf dem letzten Stueck die Schrotflinte, wenn sie nach unten zielt: sonst ginge der Schaft an ihrem Oberarm entlang
+            // (bis 13 mm)
+            var eng = !_frau ? 3 : _nr == Gewehr ? 0.4f : Mathf.Lerp(3, 1.3f, Math.Clamp((-Mathf.RadToDeg(_hoehe) - 20) / 13, 0, 1) * Math.Clamp((_zielt - 0.78f) / 0.1f, 0, 1));
             var bogen = 4 * _zielt * (1 - _zielt);
-            _griff.Position += ebene * vorbei * (lang && _zielt > 0.5f && !weit ? bogen * bogen * bogen : bogen);
+            _griff.Position += ebene * vorbei * (lang && _zielt > 0.5f ? MathF.Pow(bogen, eng) : bogen);
             _griff.Position += AmKopfFrei(l.WaffeNr) * Math.Min(1, 12 * (1 - _zielt));
             // weiter, als der rechte Arm reicht, geht sie dabei nicht weg: sonst laege die Hand neben dem Griff
             Vector3 Hier(string name) => _skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone(name)).Origin;
@@ -677,8 +678,10 @@ internal sealed partial class Figur : Node3D
     /// </summary>
     private void Nachreichen()
     {
-        Vorgehen(_schluesselbein[0], "upperarm_r", _handAmGriff.Origin, _haltung[_nr].SchulterRechts);
-        Vorgehen(_schluesselbein[1], "upperarm_l", _links.Position, _haltung[_nr].SchulterVor);
+        // an der Pistole drueckt der Rueckstoß zuerst die Schultern zurueck, dann erst knicken die Ellenbogen ein (sonst bis 10 Grad schon bei 7 mm Rueckstoß)
+        var zurueck = Lang ? 0 : ImRueckstoss * SchulterGibtNach * Math.Clamp((Mathf.RadToDeg(_hoehe) + 60) / 30, 0, 1);
+        Vorgehen(_schluesselbein[0], "upperarm_r", _handAmGriff.Origin, _haltung[_nr].SchulterRechts - zurueck);
+        Vorgehen(_schluesselbein[1], "upperarm_l", _links.Position, _haltung[_nr].SchulterVor - zurueck);
         // reicht es noch nicht, fasst die Hand am Schaft ein Stueck weiter hinten an (Strecke Schulter bis Handgelenk = gestreckter Arm)
         var schulter = _griff.Transform.AffineInverse() * (_skelettHier * _skelett!.GetBoneGlobalPose(_skelett.FindBone("upperarm_l")).Origin);
         var ab = _links.Position - schulter;
@@ -689,6 +692,9 @@ internal sealed partial class Figur : Node3D
             _links.Position = new(_links.Position.X, _links.Position.Y, schulter.Z + MathF.Sqrt(quer));
         }
     }
+
+    /// <summary>So viel (Bogenmaß je Meter Rueckstoß) weichen die Schultern an der Pistole zurueck; steil nach unten nicht, der linke Arm laege sonst im Oberkoerper.</summary>
+    private const float SchulterGibtNach = 8;
 
     /// <summary>So weit (Meter) fasst die linke Hand deshalb weiter hinten an als ihr Griff; fuer die Probe.</summary>
     public float LinksZurueck { get; private set; }
@@ -852,7 +858,7 @@ internal sealed partial class Figur : Node3D
     /// <summary>Mitte des Kopfs vom Kopfgelenk aus und wie weit (Meter) Helm und Haar von ihr reichen.</summary>
     private static readonly Vector3 KopfMitte = new(0, 0.09f, 0.012f);
 
-    private const float HelmWeit = 0.19f, KopfWeit = 0.165f, HaarWeit = 0.18f;
+    private const float HelmWeit = 0.198f, KopfWeit = 0.165f, HaarWeit = 0.18f;
 
     /// <summary>So weit (Meter) geht dabei der Zielpunkt des rechten Ellenbogens nach außen.</summary>
     private const float EllenbogenVorbei = 3;

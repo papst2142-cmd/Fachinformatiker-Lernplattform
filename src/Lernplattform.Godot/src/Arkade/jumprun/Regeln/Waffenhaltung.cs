@@ -39,7 +39,7 @@ public readonly record struct Waffenhaltung(float Vorn, float Anschlag, float Se
         (_, false, true) => new(0.199f, 1.49f, 0.092f, 0.093f, 0.104f, 0.436f, 0.188f, (0.35f, 0.983f), (0.493f, 2.386f), 0.011f, -0.02f, 0.007f, 2.69f, (6.943f, -9.604f, -8), 0.35f, 0.259f, -0.249f),
         (_, false, false) => new(0.176f, 1.528f, 0.052f, 0.086f, 0.124f, 0.453f, 0.217f, (0.006f, 0.468f), (-0.144f, 0.548f), 0.033f, -0.011f, 0.014f, 3.903f, (9.508f, -3.072f, 8), 0.333f, 0.071f, -0.35f),
         (_, true, true) => new(0.108f, 1.321f, 0.104f, 0.051f, 0.052f, 0.385f, 0.16f, (0.012f, 1.368f), (0.692f, 1.081f), 0.035f, 0.009f, 0.04f, 1.397f, (10, -6.875f, -3.139f), 0.008f, 0.517f, -0.039f),
-        (_, true, false) => new(0.126f, 1.348f, 0.025f, 0.093f, 0.126f, 0.337f, 0.123f, (0.147f, 1.175f), (-0.997f, 3.378f), 0.044f, -0.019f, 0.037f, 2.898f, (10, -4.849f, 1.706f), 0.273f, 0.097f, -0.239f),
+        (_, true, false) => new(0.126f, 1.344f, 0.045f, 0.093f, 0.106f, 0.337f, 0.123f, (0.147f, 1.175f), (-0.997f, 3.378f), 0.044f, -0.019f, 0.037f, 2.898f, (10, -4.849f, 1.706f), 0.273f, 0.097f, -0.239f),
     };
 
     /// <summary>Ganz zugewandt ist die Figur der Waffe ab so viel Grad nach unten; ab <see cref="SteilAb"/> Grad rueckt die Waffe neben den Koerper.</summary>
