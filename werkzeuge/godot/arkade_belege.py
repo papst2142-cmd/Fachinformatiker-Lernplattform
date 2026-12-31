@@ -465,6 +465,30 @@ def fenster_x(anlass):
                     ziel.append(w)
             except Exception:
                 pass
+    if not ziel:
+        # Lauf 52967024902 (Laternenwacht): wieder fenster=0. Ursache sichtbar machen: alle Fenster der Wurzel mit
+        # Prozessnummer, Name und WM_DELETE ins Protokoll; unter Xvfb laeuft nur unser Programm, darum dann das einzige
+        # Fenster mit WM_DELETE nehmen (wie der Knopf der Titelleiste, der auch nur das Fenster kennt)
+        liste = []
+        try:
+            kinder = d.screen().root.query_tree().children
+        except Exception as e:
+            kinder = []
+            liste.append("wurzel_fehler=" + type(e).__name__)
+        for w in kinder:
+            try:
+                p = w.get_full_property(pid_atom, X.AnyPropertyType)
+                prot = w.get_wm_protocols() or ()
+                name = w.get_wm_name() or ""
+                liste.append(f"{w.id:#x}:pid={int(p.value[0]) if p else '-'}:del={'ja' if wm_del in prot else 'nein'}:{str(name)[:30]}")
+                if wm_del in prot:
+                    ziel.append(w)
+            except Exception as e:
+                liste.append(f"{w.id:#x}:fehler={type(e).__name__}")
+        beleg("fenster_x", anlass, "ohne_pid prozess=" + str(_prozess.pid if _prozess else None), "lebt=" + ("ja" if laeuft() else "nein"),
+              "fenster:", " ".join(liste) or "keine")
+        if len(ziel) > 1:
+            ziel = []
     merken()
     for w in ziel[:1]:
         w.send_event(protocol.event.ClientMessage(window=w, client_type=wm_prot, data=(32, [wm_del, X.CurrentTime, 0, 0, 0])))
