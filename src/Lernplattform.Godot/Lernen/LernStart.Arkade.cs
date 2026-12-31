@@ -95,6 +95,14 @@ public partial class LernStart
     /// <summary>Von der Arkade-Seite zurueck zum Startbildschirm; false = die Arkade-Seite war nicht offen.</summary>
     private bool ArkadeZurueck()
     {
+        // A 1.68.4 (EE-W54a/56a, Lauf 52868144895): waehrend ein Spiel laedt oder laeuft, ist die Liste verborgen; die Zurueck-Geste
+        // fiel darum bis Beenden() durch und schloss am Handy die ganze App (alle 6 Spiele, Handy und Tablet). Die Geste gehoert dann
+        // dem Spiel (Pause, soweit es sie kennt); die App bleibt offen.
+        if (_arkadeLaeuft is not null || _ladeHinweis is not null)
+        {
+            GD.Print("LERNPROBE arkade zurueck_taste im_spiel app_bleibt");
+            return true;
+        }
         if (!ArkadeSichtbar)
         {
             return false;

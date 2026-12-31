@@ -322,9 +322,13 @@ def karte_suchen(wort):
             t = finde(ws, wort, 0.75)
             if t:
                 tx, ty = t[0]
-                unten = [k for k in knoepfe(p) if k[1] > ty - 20]
-                sp = [q for q in finde(ws, "Spielen") if q[1] > ty - 20]
-                kand = sorted(unten + sp, key=lambda q: q[1] - ty)
+                # nur der Knopf derselben Karte: darunter UND in derselben Spalte (Tablet quer, Lauf 52868144895: "Lichtleiter"
+                # traf den Knopf der Karte links daneben = Neustart)
+                from PIL import Image
+                breite = Image.open(p).size[0]
+                unten = [k for k in knoepfe(p) if k[1] > ty - 20 and abs(k[0] - tx) < breite * 0.22]
+                sp = [q for q in finde(ws, "Spielen") if q[1] > ty - 20 and abs(q[0] - tx) < breite * 0.22]
+                kand = sorted(unten + sp, key=lambda q: (q[1] - ty) + abs(q[0] - tx))
                 if kand:
                     return kand[0]
             rollen(hoch=richtung)
