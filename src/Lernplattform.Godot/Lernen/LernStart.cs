@@ -1295,7 +1295,14 @@ public partial class LernStart : Control
         });
         var texte = AppStil.Stapel(2);
         texte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        texte.AddChild(AppStil.Text(titel, AppStil.Mittel, true, F("text")));
+        var titelText = AppStil.Text(titel, AppStil.Mittel, true, F("text"));
+        // A 1.68.4 (Layoutpruefung voller Lauf 1828: "Laternenwacht" bei Schrift extra gross/riesig mitten im Wort getrennt): der Titel ist
+        // mindestens so breit wie sein laengstes Wort, die Karte waechst dann mit und der Umbruch stellt weniger Karten in eine Reihe
+        var schrift = titelText.GetThemeFont("font");
+        var groesse = titelText.GetThemeFontSize("font_size");
+        var wort = titel.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => schrift.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X).DefaultIfEmpty(0).Max();
+        titelText.CustomMinimumSize = new Vector2(Mathf.Ceil(wort) + 1, 0);
+        texte.AddChild(titelText);
         if (zeile.Length > 0)   // A 1.68.4: Arkade-Karten tragen nur Name und "Testfassung" (im Kopf), keine zweite Zeile
         {
             texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
