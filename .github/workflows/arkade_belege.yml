@@ -129,7 +129,7 @@ jobs:
           path: bau
       - name: Xvfb, xdotool, tesseract, ffmpeg
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil tesseract-ocr tesseract-ocr-deu ffmpeg xdotool imagemagick xvfb \
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil python3-xlib tesseract-ocr tesseract-ocr-deu ffmpeg xdotool imagemagick xvfb \
             libgl1 mesa-vulkan-drivers > /dev/null
           tar -C "$RUNNER_TEMP" -xf bau/linux.tar
       - name: Belege am PC

@@ -772,6 +772,8 @@ public partial class LernStart : Control
         {
             if (what == (int)NotificationWMCloseRequest)
             {
+                // EE-W57 Punkt 2 (Beleg): das Fenster-X beendet das Programm sauber, auch waehrend ein Arkade-Spiel laeuft
+                GD.Print("LERNPROBE fenster_x programm_ende arkade=" + (_arkadeKennung ?? "keins"));
                 GodotEnde.Beenden(GetTree());
             }
             else if (what == (int)NotificationApplicationPaused)
@@ -798,6 +800,10 @@ public partial class LernStart : Control
                 rundgang.Ueberspringen();
                 return;
             }
+            if (ArkadeGesteImSpiel())
+            {
+                return;
+            }
             GD.Print("LERNPROBE zurueck_taste seite=" + (LernenSichtbar ? "lernen" : "start"));
             EineSeiteZurueck();
         }
@@ -811,15 +817,14 @@ public partial class LernStart : Control
 
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
     /// <summary>
-    /// A 1.68.4: Zurueck-Geste im Programm (ohne App). Laedt oder laeuft ein Arkade-Spiel, gehoert sie dem Spiel (Pause, wo es eine
-    /// hat), die App bleibt offen. Ist der Lern-Start verborgen (Stadt offen), entscheidet die Stadt (Haupt). Sonst wie bisher die
+    /// A 1.68.4: Zurueck-Geste im Programm (ohne App). Laeuft ein Arkade-Spiel, fuehrt sie zur Arkade-Liste zurueck
+    /// (<see cref="ArkadeGesteImSpiel"/>, EE-W57 Punkt 1), die App bleibt offen. Ist der Lern-Start verborgen (Stadt offen), entscheidet die Stadt (Haupt). Sonst wie bisher die
     /// Godot-Vorgabe: Programmende, jetzt ueber die eine Stelle GodotEnde.
     /// </summary>
     private void ProgrammZurueckGeste()
     {
-        if (_arkadeLaeuft is not null || _ladeHinweis is not null)
+        if (ArkadeGesteImSpiel())
         {
-            GD.Print("LERNPROBE arkade zurueck_taste im_spiel app_bleibt");
             return;
         }
         if (StadtImProzess.Aktiv || !IsVisibleInTree())

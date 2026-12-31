@@ -5,8 +5,13 @@
 #   arkade_belege.py pc <programm> <aus>                Linux-Export unter Xvfb (xdotool, import, ffmpeg)
 # Ablauf je Geraet:
 #   X) Start, kleines X oben rechts auf der Startuebersicht: Zeile "knopf programm_beenden", danach kein Prozess mehr.
-#   S) je Spiel der Arkade-Liste: Arkade -> Karte suchen (rollen) -> Spielen -> Ladehinweis -> 10 s -> Zurueck/Esc (Pause) ->
-#      Verlassen -> wieder die Liste. Video je Spiel.
+#   S) je Spiel der Arkade-Liste: Arkade -> Karte suchen (rollen) -> Spielen -> Ladehinweis -> 10 s -> verlassen -> wieder die
+#      Liste. Video je Spiel. EE-W57: Handy und Tablet verlassen per Zurueck-Geste (App-Rueckweg, Zeile
+#      "zurueck_taste im_spiel -> liste" je Spiel); PC per Esc (Pause) -> Verlassen, ohne Ausgang (Mangel des Spiels) das Fenster-X
+#      (WM_DELETE_WINDOW): Zeile "fenster_x programm_ende", Prozess endet mit Code 0. Rollen: echtes Wischen (input swipe 900 ms),
+#      jedes Ende eines Bildlaufs meldet die App (Zeile "arkade rollen wert="); bringt es die Karte nicht ins Bild, Rueckfall mit
+#      Godots EnsureControlVisible (Neustart mit Schalter --arkade-karte <kennung>), der Grund steht im Protokoll.
+#   N) Gegenprobe EE-W57 (nur Tablet): Schalter --arkade-geste-aus = Stand vor dem App-Rueckweg -> Laternenwacht bleibt stecken.
 #   G) Gegenprobe Absturz-Marke: nach sauberem Ende Programm hart beenden, Neustart: KEIN Hinweis.
 #   A) absichtlicher Absturz: Spiel laeuft, Programm hart beenden (am force-stop bzw. kill -9), Neustart: Hinweis, "Später".
 #   F) Fehlerweg: Paket des Spiels Neustart nach dem Oeffnen der Liste veraendert -> Tafel mit dem neuen Satz; danach repariert.
@@ -60,7 +65,11 @@ def log_start():
 def app_start(zusatz=()):
     global _prozess, _lese
     log_start()
-    if ART == "android":
+    if ART == "android" and zusatz:
+        # Schalter am Handy im Start-Zusatz ee_args (ProbeArgumente; Godot 4.8 entfernt die Befehlszeile bei Start von aussen)
+        akt = adb("cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", PKG).strip().splitlines()[-1].strip()
+        adb("am", "start", "-n", akt, "--es", "ee_args", ",".join(zusatz))
+    elif ART == "android":
         adb("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     else:
         daten = os.path.join(AUS, "daten_pc")
@@ -339,7 +348,12 @@ def zur_arkade():
     return bool(ok)
 
 
-def karte_suchen(wort):
+ROLLEN = {}   # je Spiel: Zahl der Wischzuege und der Zeilen "arkade rollen wert=" (Ursache, wenn das Rollen nicht wirkt)
+
+
+def karte_suchen(wort, kennung=None, rueckfall=True):
+    kennung = kennung or next(k for k, w in SPIELE if w == wort)
+    zuege, enden = 0, []
     for richtung in (True, False):
         for _ in range(9):
             p = bild_holen("liste")
@@ -362,9 +376,73 @@ def karte_suchen(wort):
                     return not any(ty + 15 < y < q[1] - 5 and abs(x - q[0]) < breite * 0.22 for x, y in titel)
                 kand = sorted([q for q in unten + sp if eigener(q)], key=lambda q: (q[1] - ty) + abs(q[0] - tx))
                 if kand:
+                    if zuege:
+                        beleg("rollen", kennung, "wischzuege", zuege, "bildlauf_enden", len(enden), "werte", ",".join(enden[-4:]))
                     return kand[0]
+            merken_rollen = len(zeilen())
             rollen(hoch=richtung)
-    return None
+            zuege += 1
+            enden += [z.split("wert=")[-1].strip() for z in zeilen()[merken_rollen:] if "LERNPROBE arkade rollen wert=" in z]
+    ROLLEN[kennung] = (zuege, enden)
+    beleg("rollen", kennung, "Karte nach", zuege, "Wischzuegen nicht im Bild; bildlauf_enden", len(enden), "werte", ",".join(enden[-6:]),
+          "-> Ursache:", "das Wischen rollt die Liste nicht (keine Zeile der App)" if not enden else "die Liste rollt, die Texterkennung findet Titel/Knopf nicht")
+    woerter_lage(bild_holen(f"{kennung}_liste_ohne_karte"))
+    if not rueckfall:
+        return None
+    # Rueckfall mit Godots eigenem Mittel: Neustart, Arkade, die App rollt selbst bis zur Karte (EnsureControlVisible)
+    app_hart_beenden()
+    app_start(("--arkade-karte", kennung))
+    time.sleep(2)
+    zur_arkade()
+    z = warte(r"LERNPROBE arkade karte_gezeigt kennung=" + kennung, 20)
+    time.sleep(1.5)
+    beleg("rollen", kennung, "rueckfall EnsureControlVisible:", z[z.index("LERNPROBE"):] if z else "FEHLER keine Zeile karte_gezeigt")
+    return karte_suchen(wort, kennung, rueckfall=False)
+
+
+def verlassen_geste(kennung):
+    # EE-W57 Punkt 1/3: am Handy und Tablet verlaesst die Zurueck-Geste jedes Spiel ueber den App-Rueckweg (ohne Spielcode)
+    merken()
+    zurueck()
+    z = warte(r"LERNPROBE arkade zurueck_taste im_spiel", 10)
+    ende = warte(r"LERNPROBE arkade ende=" + kennung, 10)
+    zeile = z[z.index("LERNPROBE"):].strip() if z else "keine Zeile"
+    ok = bool(z) and "-> liste" in z and bool(ende)
+    beleg("verlassen", kennung, "zurueck_taste im_spiel -> liste" if ok else "FEHLER Zurueck-Geste ohne Rueckweg:", zeile)
+    return bild_holen(f"{kennung}_nach_geste"), ("Zurueck-Geste" if ok else None)
+
+
+def fenster_x(anlass):
+    # EE-W57 Punkt 2: am PC das Fenster-X (WM_DELETE_WINDOW an das Fenster des Programms, wie der Knopf in der Titelleiste)
+    from Xlib import X, display, protocol
+    d = display.Display()
+    wm_del, wm_prot, pid_atom = d.intern_atom("WM_DELETE_WINDOW"), d.intern_atom("WM_PROTOCOLS"), d.intern_atom("_NET_WM_PID")
+    ziel = []
+
+    def suche(w):
+        try:
+            p = w.get_full_property(pid_atom, X.AnyPropertyType)
+            if p and _prozess and int(p.value[0]) == _prozess.pid and wm_del in (w.get_wm_protocols() or ()):
+                ziel.append(w)
+            for k in w.query_tree().children:
+                suche(k)
+        except Exception:
+            pass
+    suche(d.screen().root)
+    merken()
+    for w in ziel[:1]:
+        w.send_event(protocol.event.ClientMessage(window=w, client_type=wm_prot, data=(32, [wm_del, X.CurrentTime, 0, 0, 0])))
+        d.flush()
+    z = warte(r"LERNPROBE fenster_x programm_ende", 15)
+    code = None
+    try:
+        code = _prozess.wait(timeout=30)
+    except Exception:
+        pass
+    ok = bool(ziel) and bool(z) and code == 0
+    beleg("fenster_x", anlass, "fenster=" + str(len(ziel)), (z[z.index("LERNPROBE"):].strip() if z else "keine Zeile"),
+          "code=" + str(code), "sauber" if ok else "FEHLER nicht sauber")
+    return ok
 
 
 def verlassen(kennung):
@@ -447,7 +525,7 @@ def spiel_probe(kennung, wort):
     weg = warte(r"lade_hinweis=weg kennung=" + kennung, 90)
     time.sleep(10)
     zehn = bild_holen(f"{kennung}_2_nach_10s")
-    pause, wort_v = verlassen(kennung)
+    pause, wort_v = verlassen_geste(kennung) if ART == "android" else verlassen(kennung)
     time.sleep(3)
     liste = bild_holen(f"{kennung}_3_liste")
     v.ende()
@@ -466,7 +544,17 @@ def spiel_probe(kennung, wort):
           "ladehinweis_weg=" + ("ja" if weg else "nein"), "verlassen=" + (wort_v or "nein"), "prozess=" + ("ja" if laeuft() else "nein"))
     for b in (lade, zehn, pause, liste):
         ausgeben("BILD", b)
-    if not wort_v or laeuft_spiel():
+    if ART != "android" and (not wort_v or laeuft_spiel()) and start:
+        # EE-W57 Punkt 2: PC-Spiel ohne funktionierenden Ausgang = Mangel des Spiels (Liste in der Meldung); das Fenster-X beendet
+        # die App sauber, dann Neustart bis zur Liste
+        beleg("spiel", kennung, "MANGEL des Spiels: kein Ausgang am PC, Fenster-X")
+        woerter_lage(pause)
+        if not fenster_x(kennung):
+            app_hart_beenden()
+        app_start()
+        time.sleep(2)
+        zur_arkade()
+    elif not wort_v or laeuft_spiel():
         # Spiel nicht verlassen: als FEHLER zaehlen, Programm hart beenden und neu bis zur Liste, damit die naechsten Spiele
         # trotzdem geprueft werden (kein Wiederholen desselben Schritts)
         beleg("spiel", kennung, "FEHLER nicht verlassen, Programm neu bis zur Liste")
@@ -569,6 +657,31 @@ def main():
         r = [z for z in neue_probezeilen() if "apk arkade_neustart" in z]
         ok = bool(r) and "kopiert=Ok" in r[-1]
         beleg("fehlerweg reparatur:", ("" if ok else "FEHLER ") + (r[-1] if r else "keine Zeile"))
+        app_hart_beenden()
+    # N) Gegenprobe EE-W57 (Tablet): ohne App-Rueckweg bleibt Laternenwacht stecken (rot)
+    if GERAET == "lenovo":
+        # am Ende, weil das steckende Spiel hart beendet wird (Absturz-Marke bliebe sonst fuer die Gegenprobe G liegen)
+        app_hart_beenden()
+        app_start(("--arkade-geste-aus",))
+        time.sleep(2)
+        zur_arkade()
+        ziel = karte_suchen("Laternenwacht", rueckfall=False)
+        if ziel:
+            merken()
+            tippen(*ziel)
+            warte(r"lade_hinweis=weg kennung=arkade_laternenwacht", 90)
+            time.sleep(10)
+            merken()
+            zurueck()
+            g = warte(r"zurueck_taste im_spiel app_bleibt gegenprobe", 10)
+            e = warte(r"LERNPROBE arkade ende=arkade_laternenwacht", 15)
+            beleg("gegenprobe ohne App-Rueckweg: laternenwacht", "zeile=" + ("ja" if g else "nein"),
+                  "steckt=" + ("nein (FEHLER: Gegenprobe greift nicht)" if e or not g else "ja (rot wie erwartet)"))
+            if e or not g:
+                beleg("FEHLER Gegenprobe")
+            ausgeben("BILD", bild_holen("gegenprobe_laternenwacht_steckt"))
+        else:
+            beleg("FEHLER Gegenprobe: Karte Laternenwacht nicht gefunden")
         app_hart_beenden()
     if _prozess is not None and ART == "android":
         _prozess.kill()

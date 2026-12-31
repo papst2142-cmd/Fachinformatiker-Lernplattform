@@ -71,6 +71,35 @@ public partial class LernStart
         }
         GD.Print("LERNPROBE seite=arkade");
         _ = ArkadeKartenPruefen();
+        if (Wert("--arkade-karte") is { } kennung)
+        {
+            _ = ArkadeKarteZeigen(kennung);
+        }
+    }
+
+    /// <summary>Kennung des Spiels an seiner Karte (Meta), fuer <see cref="ArkadeKarteZeigen"/>.</summary>
+    private const string KarteKennung = "arkade_kennung";
+
+    private ScrollContainer? _arkadeRollen;
+
+    /// <summary>
+    /// Nur Probe (Schalter <c>--arkade-karte &lt;kennung&gt;</c>, Weisung EE-W57 Punkt 3): rollt die Arkade-Liste mit Godots eigenem
+    /// Mittel (<see cref="ScrollContainer.EnsureControlVisible"/>) bis zur Karte dieses Spiels; Rueckfall der Belege, wenn das Wischen
+    /// die Karte nicht ins Bild bringt. Kein Bedienelement, die Liste sieht aus wie sonst.
+    /// </summary>
+    private async Task ArkadeKarteZeigen(string kennung)
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var karte = _arkadeKarten.Select(k => k.Karte).FirstOrDefault(k => IsInstanceValid(k) && k.GetMeta(KarteKennung, "").AsString() == kennung);
+        if (karte is null || _arkadeRollen is null)
+        {
+            GD.Print("LERNPROBE FEHLER arkade karte_gezeigt kennung=" + kennung + " (keine Karte)");
+            return;
+        }
+        _arkadeRollen.EnsureControlVisible(karte);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GD.Print($"LERNPROBE arkade karte_gezeigt kennung={kennung} wert={_arkadeRollen.ScrollVertical}");
     }
 
     private async Task ArkadeKartenPruefen()
@@ -122,6 +151,39 @@ public partial class LernStart
         return true;
     }
 
+    /// <summary>
+    /// A 1.68.4 (Weisung EE-W57 Punkt 1, EE-W54a Punkt 3 "jedes Spiel start- und verlassbar"): der App-eigene Rueckweg aus JEDEM
+    /// Arkade-Spiel, unabhaengig vom Spielcode. Die Zurueck-Geste (Handy, Tablet) im laufenden Spiel geht denselben Weg wie das Ende
+    /// des Spiels (<c>Rueckweg</c> aus <see cref="SpielStarten_"/>: Buehne frei, die Szene verlaesst den Baum, das Laufbuch notiert
+    /// das saubere Ende, Skala zurueck) und zeigt wieder die Arkade-Liste; die App bleibt offen. Waehrend das Spiel noch laedt, tut
+    /// die Geste nichts (die App bleibt offen, das Laden laeuft zu Ende). Nur die Geste, nicht Escape am PC (Escape gehoert der
+    /// Pause der Spiele). false = kein Arkade-Spiel offen.
+    /// </summary>
+    private bool ArkadeGesteImSpiel()
+    {
+        if (_arkadeLaeuft is not null && _args.Contains("--arkade-geste-aus"))
+        {
+            // nur Gegenprobe der Belege (EE-W57 Punkt 3): der Stand vor Punkt 1, die Geste gehoert dem Spiel
+            GD.Print("LERNPROBE arkade zurueck_taste im_spiel app_bleibt gegenprobe");
+            return true;
+        }
+        if (_arkadeLaeuft is { } laeuft)
+        {
+            GD.Print("LERNPROBE arkade zurueck_taste im_spiel -> liste kennung=" + _arkadeKennung);
+            laeuft.Rueckweg();
+            return true;
+        }
+        if (_ladeHinweis is not null)
+        {
+            GD.Print("LERNPROBE arkade zurueck_taste im_spiel laedt app_bleibt");
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Kennung des laufenden Arkade-Spiels (fuer die Zeilen der Probe), null = keins.</summary>
+    private string? _arkadeKennung;
+
     private Control ArkadeSeiteBauen()
     {
         var p = _palette;
@@ -131,6 +193,9 @@ public partial class LernStart
         flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         flaeche.AddChild(rollen);
+        _arkadeRollen = rollen;
+        // EE-W57 Punkt 3 (Belege): jedes Ende eines Bildlaufs steht im Protokoll, damit die Probe sieht, ob ein Wischen gewirkt hat
+        rollen.ScrollEnded += () => GD.Print($"LERNPROBE arkade rollen wert={rollen.ScrollVertical} max={(int)rollen.GetVScrollBar().MaxValue}");
         var rand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (var seite in (string[])["left", "right", "top", "bottom"])
         {
@@ -169,7 +234,9 @@ public partial class LernStart
             knopf.Disabled = !da;
             knopf.Pressed += () => _ = SpielStartenMitHinweis(spiel, pakete);
             erster ??= da ? knopf : null;
-            karten.AddChild(StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Art, ArkadeListe.KartenBild(pakete, spiel)));
+            var karte = StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Art, ArkadeListe.KartenBild(pakete, spiel));
+            karte.SetMeta(KarteKennung, spiel.Kennung);
+            karten.AddChild(karte);
             GD.Print("LERNPROBE arkade spiel=" + spiel.Kennung + " paket=" + (da ? "da" : "fehlt"));
         }
         stapel.AddChild(karten);
@@ -299,7 +366,10 @@ public partial class LernStart
                 return;   // schon zurueck (Spielende und Probe zugleich)
             }
             _arkadeLaeuft = null;
+            _arkadeKennung = null;
             buehne.QueueFree();
+            // EE-W57 Punkt 1: ein Spiel, das die Maus versteckt oder gefangen hat, gibt sie auf jedem Rueckweg wieder frei
+            Input.MouseMode = Input.MouseModeEnum.Visible;
             SkalaFuer(fremd: false);
             _arkadeSeite!.Visible = true;
             GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=arkade");
@@ -311,6 +381,7 @@ public partial class LernStart
             if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
             {
                 _arkadeLaeuft = (buehne, Rueckweg);
+                _arkadeKennung = spiel.Kennung;
                 return;
             }
         }
