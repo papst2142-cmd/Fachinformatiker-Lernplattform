@@ -275,18 +275,35 @@ def x_oben_rechts(pfad):   # das kleine X: dunkle bzw. abweichende Bildpunkte im
 
 
 # ---------- Schritte ----------
+def spaeter_tippen(p, ws, anlass):
+    # Absturz-Hinweis: "Später" (nie "Senden"; Lauf 52868144895 tippte sonst Senden). Liest tesseract "Später" nicht, liegt der
+    # umrandete Knopf rechts neben dem Akzent-Knopf "Senden" (Bild Lauf 52868144895); ohne beides Esc/Zurueck.
+    sp = finde(ws, "Später", 0.8)
+    se = finde(ws, "Senden", 0.8)
+    k = knoepfe(p)
+    if sp:
+        beleg(anlass, "tippe Später")
+        tippen(*sp[0])
+    elif k and (se or len(k) == 1):
+        from PIL import Image
+        w = Image.open(p).size[0]
+        kx, ky = min(k, key=lambda q: abs(q[0] - se[0][0]) + abs(q[1] - se[0][1])) if se else k[0]
+        beleg(anlass, "Wort Später nicht erkannt, tippe rechts neben Senden")
+        tippen(kx + w * (0.085 if w > 1000 and ART != "android" else 0.25), ky)
+    else:
+        beleg(anlass, "Esc/Zurueck (Escape = letzter Knopf = Später)")
+        zurueck()
+
+
 def zur_arkade():
     p = bild_holen("start")
     ws = woerter(p)
-    sp = finde(ws, "Später", 0.8)
-    if len(knoepfe(p)) != 3:
-        # Absturz-Hinweis vom letzten harten Ende steht noch: "Später" (nie "Senden"; Lauf 52868144895 tippte sonst Senden);
-        # ohne erkanntes Wort Esc/Zurueck (Dialoge: Escape = letzter Knopf = Später)
-        beleg("startseite ohne drei Knoepfe (Absturz-Hinweis?),", "tippe Später" if sp else "Esc/Zurueck")
-        if sp:
-            tippen(*sp[0])
-        else:
-            zurueck()
+    for _ in range(3):
+        # Absturz-Hinweis vom letzten harten Ende steht noch (Lauf 52902068228, Handy: zaehlte drei Knoepfe nicht, Esc/Zurueck
+        # schloss den Hinweis nicht -> alle weiteren Spiele "Karte nicht gefunden"): erst den Hinweis an seinen Woertern erkennen
+        if len(knoepfe(p)) == 3 and not finde(ws, "Später", 0.8) and not finde(ws, "Senden", 0.8):
+            break
+        spaeter_tippen(p, ws, "startseite ohne drei Knoepfe (Absturz-Hinweis?),")
         time.sleep(2)
         p = bild_holen("start")
         ws = woerter(p)
@@ -328,7 +345,14 @@ def karte_suchen(wort):
                 breite = Image.open(p).size[0]
                 unten = [k for k in knoepfe(p) if k[1] > ty - 20 and abs(k[0] - tx) < breite * 0.22]
                 sp = [q for q in finde(ws, "Spielen") if q[1] > ty - 20 and abs(q[0] - tx) < breite * 0.22]
-                kand = sorted(unten + sp, key=lambda q: (q[1] - ty) + abs(q[0] - tx))
+                # Tablet quer (Lauf 52902068228): "Mechs" startete Aeterna A. Darum gilt ein Knopf nur, wenn ueber ihm in derselben
+                # Spalte als naechster Titel der eigene steht (sonst gehoert er zu einer anderen Karte; dann weiter rollen)
+                titel = [(x, y, w2) for _, w2 in SPIELE for x, y in finde(ws, w2, 0.75)]
+
+                def eigener(q):
+                    ueber = [(q[1] - y, w2) for x, y, w2 in titel if y < q[1] + 20 and abs(x - q[0]) < breite * 0.22]
+                    return bool(ueber) and min(ueber)[1] == wort
+                kand = sorted([q for q in unten + sp if eigener(q)], key=lambda q: (q[1] - ty) + abs(q[0] - tx))
                 if kand:
                     return kand[0]
             rollen(hoch=richtung)
@@ -336,6 +360,14 @@ def karte_suchen(wort):
 
 
 def verlassen(kennung):
+    # Lichtleiter am Handy (Lauf 52902068228): "Grafik wird vorbereitet" stand nach 10 s noch (Software-Grafik des Emulators);
+    # die Zurueck-Geste davor wirkt nicht. Darum die Vorbereitung des Spiels selbst abwarten (hoechstens 90 s).
+    for _ in range(30):
+        if not finde(woerter(bild_holen(f"{kennung}_vorbereitung")), "vorbereitet", 0.85):
+            break
+        time.sleep(3)
+    else:
+        beleg("verlassen", kennung, "nach 90 s noch 'Grafik wird vorbereitet'")
     zurueck()
     time.sleep(2)
     for versuch in range(4):
@@ -368,6 +400,13 @@ def verlassen(kennung):
                 beleg("verlassen", kennung, "erstes Fenster ohne Ausgang, tippe", vor[0], "dann Zurueck")
                 tippen(*finde(ws, vor[0], 0.85)[0])
                 time.sleep(3)
+            elif finde(ws, "Pause", 0.85):
+                # Aeterna am Tablet (Lauf 52902068228): die Zurueck-Geste wirkt im Spiel nicht (Mangel des Spiels), der Knopf
+                # "Pause" oeffnet das Menue mit "Verlassen"
+                beleg("verlassen", kennung, "Zurueck wirkt nicht, tippe Pause")
+                tippen(*finde(ws, "Pause", 0.85)[0])
+                time.sleep(2)
+                continue
             else:
                 beleg("verlassen", kennung, "kein Knopf erkannt, Woerter:", " ".join(w for w, _, _ in ws)[:300])
             zurueck()
@@ -472,29 +511,20 @@ def main():
     p = bild_holen("absturz_hinweis")
     ausgeben("BILD", p)
     beleg("absturz hinweis=" + (z.split("absturz_erkannt=")[-1].strip() if z else "nein"))
-    t = finde(woerter(p), "Später", 0.8)
     if z:
         merken()
-        k = knoepfe(p)
-        if t:
-            tippen(*t[0])
-        elif len(k) == 1:
-            # "Später" ist der umrandete Knopf rechts neben dem Akzent-Knopf "Senden" (Bild Lauf 52868144895)
-            from PIL import Image
-            w = Image.open(p).size[0]
-            beleg("absturz: Wort Später nicht erkannt, tippe rechts neben Senden")
-            tippen(k[0][0] + w * (0.085 if w > 1000 and ART != "android" else 0.25), k[0][1])
-        else:
-            beleg("absturz: Wort Später nicht erkannt, Esc/Zurueck (Escape = letzter Knopf = Später)")
-            zurueck()
+        spaeter_tippen(p, woerter(p), "absturz:")
         w = warte(r"absturz_hinweis wahl=", 10)
         beleg("absturz wahl=" + (w.split("wahl=")[-1].strip() if w else "nein"))
     # F) Fehlerweg: Paket nach dem Oeffnen der Liste veraendert -> Tafel
     zur_arkade()
     if ART == "android":
         pfad = f"/data/data/{PKG}/files/arkade_pakete/arkade_neustart/spiel.pck"
-        adb("sh", "-c", f"printf 'Z' | dd of={pfad} bs=1 seek=4096 count=1 conv=notrunc 2>/dev/null; sha256sum {pfad}")
-        beleg("fehlerweg: ein Byte von spiel.pck (Neustart) im Datenordner veraendert")
+        # Lauf 52902068228: danach paket=Bereit; ob das Byte geschrieben war, stand nicht im Protokoll -> Pruefsumme vorher/nachher
+        vor = adb("sh", "-c", f"ls -l {pfad}; sha256sum {pfad}").strip()
+        aus = adb("sh", "-c", f"printf 'Z' | dd of={pfad} bs=1 seek=4096 count=1 conv=notrunc; sha256sum {pfad}").strip()
+        beleg("fehlerweg: ein Byte von spiel.pck (Neustart) im Datenordner veraendert; vorher:", vor.replace("\n", " | "),
+              "nachher:", aus.replace("\n", " | "))
     else:
         pfad = os.path.join(os.path.dirname(PROGRAMM), "arkade", "arkade_neustart", "spiel.pck")
         shutil.copy(pfad, pfad + ".sicher")
