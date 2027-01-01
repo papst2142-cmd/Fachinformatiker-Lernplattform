@@ -316,6 +316,8 @@ public partial class LernStart
             // zwei Bilder: der Hinweis ist sicher auf dem Bildschirm, bevor das Laden den Faden belegt
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            // A 1.69.1 (EE-W62i Auflage 4, F10): Aufrufe der App allein mit Ladehinweis (vor dem Spiel), zum Vergleich mit den Bildern danach
+            var appAllein = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
             if (QuerNoetig())
             {
                 // A 1.69.1 (EE-39a F9, EE-W62e): am Handy aus dem Hochformat erst quer anfordern und auf das quer gemeldete Fenster
@@ -324,6 +326,10 @@ public partial class LernStart
                 await QuerAbwarten(spiel.Kennung);
             }
             SpielStarten_(spiel, pakete);
+            if (_arkadeLaeuft is not null)
+            {
+                _ = StartaufrufeMessen(spiel.Kennung, appAllein);
+            }
             if (_arkadeLaeuft is not null && IsInstanceValid(hinweis))
             {
                 MoveChild(hinweis, -1);   // ueber der Buehne des Spiels, bis dessen erstes Bild steht
@@ -340,6 +346,44 @@ public partial class LernStart
             _ladeHinweis = null;
             GD.Print($"LERNPROBE arkade lade_hinweis=weg kennung={spiel.Kennung} laeuft={(_arkadeLaeuft is not null ? "ja" : "nein")} ms={Time.GetTicksMsec() - t}");
         }
+    }
+
+    /// <summary>
+    /// A 1.69.1 (EE-W62i Auflage 4, F10: "55 Aufrufe beim Laden"): die ersten 240 Bilder nach dem Start eines Spiels in der App je Bild die
+    /// Aufrufe des ganzen Fensters (Godot <c>TotalDrawCallsInFrame</c>) und welche Teile der App dabei sichtbar sind (Ladehinweis, Arkade-Liste,
+    /// Start, Lernseite). Eine Zeile <c>LERNPROBE arkade startaufrufe</c> mit dem Hoechstwert mit und ohne Ladehinweis und der Zahl der Bilder
+    /// ueber 32 (Arkade-Grenze); damit ist belegt, ob die App-Oberflaeche in die Grenze des Spiels zaehlt. Nur lesen, nichts wird langsamer.
+    /// </summary>
+    private async Task StartaufrufeMessen(string kennung, long appAllein)
+    {
+        long mitHinweis = 0, ohneHinweis = 0;
+        int ueber = 0, bilder = 0, ersterUeber = -1;
+        var appTeile = "";
+        for (var i = 0; i < 240 && _arkadeLaeuft is not null; i++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var a = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            var hinweis = _ladeHinweis is { } h && IsInstanceValid(h) && h.Visible;
+            bilder++;
+            if (hinweis)
+            {
+                mitHinweis = Math.Max(mitHinweis, a);
+            }
+            else
+            {
+                ohneHinweis = Math.Max(ohneHinweis, a);
+            }
+            if (a > 32)
+            {
+                ueber++;
+                if (ersterUeber < 0)
+                {
+                    ersterUeber = i;
+                    appTeile = $"hinweis={(hinweis ? 1 : 0)} liste={(_arkadeSeite is { Visible: true } ? 1 : 0)} start={(_start is { Visible: true } ? 1 : 0)} lernen={(_lernSeite is { Visible: true } ? 1 : 0)}";
+                }
+            }
+        }
+        GD.Print($"LERNPROBE arkade startaufrufe kennung={kennung} bilder={bilder} app_mit_hinweis_vor_spiel={appAllein} hoechstens_mit_hinweis={mitHinweis} hoechstens_ohne_hinweis={ohneHinweis} ueber32={ueber} erstes_ueber={ersterUeber} {appTeile}".TrimEnd());
     }
 
     private Control LadeHinweisBauen(string titel)

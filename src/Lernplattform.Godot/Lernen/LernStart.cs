@@ -56,6 +56,13 @@ public partial class LernStart : Control
         // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
         var ersterStart = !_prozessGestartet;
         _prozessGestartet = true;
+        if (ersterStart)
+        {
+            // A 1.69.1 (EE-W62i Auflage 4, F10): ohne Tonkarte (CI-Rechner) meldet Godots ALSA-Treiber beim Start "ERR_CANT_OPEN"
+            // (snd_pcm_open scheitert, vor jedem Code der App) und nimmt dann selbst den stillen Treiber "Dummy". Diese Zeile sagt,
+            // welcher Treiber spielt; die Proben starten ohne Ton mit --audio-driver Dummy, dann steht kein Fehler im Protokoll.
+            GD.Print("LERNPROBE ton treiber=" + AudioServer.GetDriverName() + " geraet=" + AudioServer.OutputDevice);
+        }
         if (!StartSzene.LernStartBleibt(ersterStart, OS.GetCmdlineArgs(), ProbeArgumente.Lesen(), GodotSpiel.Haupt.LernProbeGewuenscht()))
         {
             _weiterZurStadt = true;
@@ -325,6 +332,7 @@ public partial class LernStart : Control
             _appOrdner = null;
             GetTree().ChangeSceneToFile("res://Haupt.tscn");
         };
+        _spielenKnopf = spielen;   // EE-W62h 11: auch die Home-Probe tippt ihn (StadtProbeWeiter prueft selbst, ob eine Stadt-Probe laeuft)
         if (StadtProbeRunden() > 0)
         {
             // Eine Engine U5 A1: Probe "zwei Wechsel, ein Prozess" (mit --ende-nach endet jede Runde der Stadt von selbst)
@@ -335,7 +343,7 @@ public partial class LernStart : Control
                 spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
         }
-        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe)
+        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe || HomeProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }

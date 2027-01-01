@@ -1,5 +1,6 @@
 using Godot;
 using Lernplattform.Core.Hilfe;
+using Lernplattform.GodotTeil;
 using Lernplattform.GodotLernen.Seiten;
 using Lernplattform.Programm;
 
@@ -23,6 +24,62 @@ public partial class LernStart
     /// denn jeder Schalter dort fuehrt zu den Proben bzw. zur Stadt, StartSzene).
     /// </summary>
     private static bool HauptwegProbe => System.Environment.GetEnvironmentVariable("LERNPLATTFORM_HAUPTWEG_PROBE") == "1";
+
+    /// <summary>
+    /// EE-W62h 11 (A 1.69.1): Probe des Rueckwegs im echten Programm (Hauptweg, ohne Schalter): mit <c>LERNPLATTFORM_HOME_PROBE=1</c>
+    /// Lernen -> Knopf "Spiel" der Seitenwahl -> Home -> Spielen -> Escape in der Stadt -> Home -> Arkade -> Zurueck -> Home.
+    /// Je Schritt eine Zeile <c>HOMEPROBE schritt=... home=ja|nein</c>, am Ende <c>HOMEPROBE fertig fehler=n</c> und Programmende.
+    /// </summary>
+    private static bool HomeProbe => System.Environment.GetEnvironmentVariable("LERNPLATTFORM_HOME_PROBE") == "1";
+
+    private bool HomeSichtbar => _start is { Visible: true } && IsVisibleInTree() && _lernSeite is not { Visible: true } && !ArkadeSichtbar;
+
+    private async Task HomeProbeAsync(Seitenwahl wahl)
+    {
+        var fehler = 0;
+        async Task Bilder(int n)
+        {
+            for (var i = 0; i < n; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        }
+        void Schritt(string name, bool ok)
+        {
+            fehler += ok ? 0 : 1;
+            GD.Print($"HOMEPROBE schritt={name} home={(HomeSichtbar ? "ja" : "nein")} ok={(ok ? "ja" : "nein")}");
+        }
+        await Bilder(30);
+        Schritt("lernbereich_offen", LernenSichtbar);
+        wahl.Zeige(SpielTeil.Seite);   // der Knopf "Spiel" der Seitenwahl (Seitenleiste bzw. untere Leiste)
+        await Bilder(5);
+        Schritt("lernbereich_knopf_spiel", HomeSichtbar && !StadtImProzess.Aktiv);
+        _spielenKnopf?.EmitSignal(BaseButton.SignalName.Pressed);
+        var t = Time.GetTicksMsec();
+        while (!StadtImProzess.Aktiv && Time.GetTicksMsec() - t < 10_000)
+        {
+            await Bilder(1);
+        }
+        Schritt("spiel_offen", StadtImProzess.Aktiv && !IsVisibleInTree());
+        // Escape in der Stadt (Tastatur), bis der Start wieder da ist; waehrend des Ladens nimmt die Stadt keine Eingabe
+        while (StadtImProzess.Aktiv && Time.GetTicksMsec() - t < 180_000)
+        {
+            await Bilder(60);
+            Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true });
+            await Bilder(1);
+            Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = false });
+        }
+        await Bilder(10);
+        Schritt("spiel_escape", !StadtImProzess.Aktiv && HomeSichtbar);
+        ArkadeZeigen();
+        await Bilder(10);
+        Schritt("arkade_offen", ArkadeSichtbar);
+        EineSeiteZurueck();
+        await Bilder(5);
+        Schritt("arkade_zurueck", HomeSichtbar);
+        GD.Print("HOMEPROBE fertig fehler=" + fehler);
+        GodotEnde.Beenden(GetTree());
+    }
 
     /// <summary>
     /// U6 (EE-W34, Job M3): Update wie die App, die UpdateDienst.Starten mit ihrem ersten Bild ruft. Im Programm ist das erste Bild
@@ -68,6 +125,10 @@ public partial class LernStart
         AddChild(rahmen);
         SeiteZeigen(lernen: true);
         GD.Print("HAUPTWEG seitenwahl dashboard");
+        if (HomeProbe)
+        {
+            _ = HomeProbeAsync(wahl);
+        }
         await StartAblaufAsync(wahl);
     }
 

@@ -27,7 +27,7 @@ PY
 }
 for k in "${!KNOPF[@]}"; do
   d=$(mktemp -d); log="$AUS/$k.log"
-  LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus timeout 120 "$GODOT" --path "$PROJ" --resolution 1280x720 --position 0,0 --rendering-driver opengl3 \
+  LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus timeout 120 "$GODOT" --path "$PROJ" --resolution 1280x720 --position 0,0 --rendering-driver opengl3 --audio-driver Dummy \
     res://Lernen/LernStart.tscn -- --lernstart --arkade --arkade-in-mess-probe --arkade-pakete "$PAKETE" --arkade-start "$k" --arkade-sekunden 60 > "$log" 2>&1 &
   pid=$!
   s=$SECONDS; until grep -q "LERNPROBE arkade start=$k" "$log" 2>/dev/null || [ $((SECONDS - s)) -ge 60 ]; do sleep 1; done
@@ -42,7 +42,15 @@ for k in "${!KNOPF[@]}"; do
   xdotool click 5 click 5 click 5; sleep 3; foto "$AUS/${k}_d.png"
   echo "GESAMT_EINGABE $k rad anders=$(anders "$AUS/${k}_c.png" "$AUS/${k}_d.png")"
   for x in a b c d; do klein "$AUS/${k}_$x.png" "eingabe_${k}_$x"; done
-  grep -E "LERNPROBE (arkade|skala)|TAFEL|Exception|ERROR" "$log" | cut -c1-240 | head -n 12 | sed "s/^/GESAMT_ZEILE $k: /"
+  grep -E "LERNPROBE (arkade|skala|ton)|TAFEL|Exception|ERROR" "$log" | cut -c1-300 | head -n 20 | sed "s/^/GESAMT_ZEILE $k: /"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; rm -rf "$d"
 done
+# EE-W62h 11 (A 1.69.1): Rueckweg zum Home-Bildschirm im echten Programm (Hauptweg ohne Schalter): Lernbereich -> Knopf Spiel -> Home ->
+# Spielen -> Escape in der Stadt -> Home -> Arkade -> Zurueck -> Home (LernStart.Hauptweg.cs HomeProbeAsync)
+d=$(mktemp -d); log="$AUS/home_probe.log"
+LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus LERNPLATTFORM_HOME_PROBE=1 LERNPLATTFORM_TESTKARTE="$(realpath tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt)" \
+  timeout 300 "$GODOT" --path "$PROJ" --resolution 1280x720 --position 0,0 --rendering-driver opengl3 --audio-driver Dummy res://Lernen/LernStart.tscn > "$log" 2>&1
+echo "GESAMT_HOME rc=$?"
+grep -E "HOMEPROBE|HAUPTWEG|LERNPROBE (home|seite|ton)|STADT (ende|zurueck_eingabe)|ERROR|Exception" "$log" | cut -c1-300 | head -n 40 | sed "s/^/GESAMT_ZEILE home: /"
+rm -rf "$d"
 echo "GESAMT_ENDE spiele_pc"
