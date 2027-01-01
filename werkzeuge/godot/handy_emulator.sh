@@ -30,7 +30,16 @@ set -uo pipefail
 apk=$1; pkg=$2; aus=$3; alt_apk=${4:-}; alt_pkg=${5:-}
 mkdir -p "$aus"
 FEHLER=()
-fehler() { echo "FEHLER: $1"; FEHLER+=("$1"); }
+fehler() { echo "FEHLER: $1"; FEHLER+=("$1"); systemfenster; }
+# A 1.69.1 (Lauf 53198656082): ein fremdes Systemfenster ("Pixel Launcher isn't responding", ANR des Launchers im Emulator) lag
+# ueber der App und nahm jedes Tippen, Wischen und die Zurueck-Taste; alle Finger-Schritte wurden rot, ohne dass die Probe den Grund
+# nannte (sichtbar nur im Bild s24_neu_arkade_markiert). Bei jedem Fehler einmal nachsehen: liegt ein ANR-Fenster oben, nennt die Zeile
+# "URSACHE systemfenster: ..." es (Fehler bleibt rot, nichts wird geschlossen oder ausgeblendet).
+systemfenster() {
+  local w; w=$(adb shell dumpsys window windows 2>/dev/null | tr -d '\r' | grep -m1 -oE "Application (Not Responding|Error): [A-Za-z0-9_.]+" || true)
+  [ -n "$w" ] && echo "URSACHE systemfenster: $w liegt ueber der App (Tippen/Wischen/Zurueck erreichen die App nicht)"
+  return 0
+}
 SEITEN="dashboard pruefung learn mehr teil1 b1 b2 wiso teil2 cards quiz notebook calc progress ap1scenarios scenarios testproject abschluss help search settings"
 
 adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"

@@ -76,7 +76,12 @@ internal static class FunktionsProbe
             // Lauf 53192957445: Zustand VOR dem Klick lesen; ein Knopf, der die Seite neu baut, ist danach freigegeben
             // (ObjectDisposedException in k.Disabled hielt die Probe an, Seite lief bis zur Zeitgrenze 1500 s)
             var gesperrt = k is BaseButton { Disabled: true };
-            var schonGewaehlt = k is BaseButton { ToggleMode: true, ButtonPressed: true };
+            var schonGewaehlt = k is BaseButton { ToggleMode: true, ButtonPressed: true } || Vorfahren(k).OfType<PillenReihe>().Any(r => r.IstGewaehlt(k));
+            // gewaehlter Reiter/gewaehlte Pille wie die App (SegmentLeiste/PillenReihe haengen an die aktive Haelfte keinen Klick): ein Knopf
+            // ohne jede Verbindung an "pressed"/"toggled"/"gui_input" ist bewusst ohne Wirkung; die Zeile nennt das ("ohne_handler")
+            var ohneHandler = k is BaseButton && k.GetSignalConnectionList(BaseButton.SignalName.Pressed).Count == 0
+                && k.GetSignalConnectionList(BaseButton.SignalName.Toggled).Count == 0 && k.GetSignalConnectionList(Control.SignalName.GuiInput).Count == 0
+                && k.GetSignalConnectionList(BaseButton.SignalName.ButtonDown).Count == 0;
             try
             {
             for (var n = k.GetParent(); n is not null; n = n.GetParent())
@@ -108,7 +113,7 @@ internal static class FunktionsProbe
                 ohne++;
             }
             GD.Print("FUNKTION " + id + " " + nr + " " + (was.Length > 0 ? "wirkt " : "OHNE_WIRKUNG ") + text + " (" + (was.Length > 0 ? was : "nichts") + ")"
-                + (gesperrt ? " gesperrt" : "") + (schonGewaehlt ? " schon_gewaehlt" : ""));
+                + (gesperrt ? " gesperrt" : "") + (schonGewaehlt ? " schon_gewaehlt" : "") + (ohneHandler ? " ohne_handler" : ""));
             }
             catch (Exception ex)
             {
@@ -128,7 +133,7 @@ internal static class FunktionsProbe
 
     /// <summary>
     /// Sichtbare Knoepfe des Seiteninhalts in Baum-Reihenfolge (ohne Seitenleiste und Kopfzeile des Rahmens): jeder BaseButton und jede
-    /// anklickbare Flaeche ohne Knopf-Klasse (Kacheln der Seiten "Lernen"/"Mehr", Bilder der Formen: Zeiger-Hand und MouseFilter Stop).
+    /// anklickbare Flaeche ohne Knopf-Klasse (Kacheln der Seiten "Lernen"/"Mehr", Bilder der Formen: Zeiger-Hand und MouseFilter nicht Ignore).
     /// Lauf 53192957445: nur BaseButton fand auf "learn" und "mehr" 0 Knoepfe, obwohl dort Kacheln stehen.
     /// </summary>
     private static List<Control> Knoepfe(Node seite)
@@ -142,7 +147,9 @@ internal static class FunktionsProbe
                 {
                     liste.Add(b);
                 }
-                else if (c is Control f and not BaseButton && f.IsVisibleInTree() && f.MouseFilter == Control.MouseFilterEnum.Stop
+                // Kacheln sind PanelContainer mit MouseFilter Pass (Godot-Vorgabe, GuiInput kommt trotzdem an): jede Flaeche, die Eingaben
+                // annimmt (nicht Ignore) und die Zeiger-Hand zeigt (lokal ff543ea: mit "nur Stop" fand "learn" 0 Knoepfe)
+                else if (c is Control f and not BaseButton && f.IsVisibleInTree() && f.MouseFilter != Control.MouseFilterEnum.Ignore
                     && f.MouseDefaultCursorShape == Control.CursorShape.PointingHand)
                 {
                     liste.Add(f);
@@ -163,6 +170,14 @@ internal static class FunktionsProbe
         }
         t = t.Replace('\n', ' ');
         return (t.Length > 60 ? t[..60] : t).Length == 0 ? "[" + b.GetType().Name + "]" : (t.Length > 60 ? t[..60] : t);
+    }
+
+    private static IEnumerable<Node> Vorfahren(Node n)
+    {
+        for (var v = n.GetParent(); v is not null; v = v.GetParent())
+        {
+            yield return v;
+        }
     }
 
     private static IEnumerable<Node> Nachfahren(Node n)

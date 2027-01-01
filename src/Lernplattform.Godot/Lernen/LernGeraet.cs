@@ -38,6 +38,7 @@ internal static class LernGeraet
     private static int _bilder;
     private static bool _beobachtet;
     private static bool? _randNurGroesse;
+    private static string _randZeile = "";
 
     private static bool Android => OS.GetName() == "Android";
 
@@ -165,6 +166,15 @@ internal static class LernGeraet
             var s = DisplayServer.GetDisplaySafeArea();
             _sicher = s;
             (l, o, r, u) = GeraetAnsicht.Raender(Aktuell, new Flaeche(0, 0, fenster.X, fenster.Y), new Flaeche(s.Position.X, s.Position.Y, s.Size.X, s.Size.Y));
+            // A 1.69.1 (Lauf 53198656082, S24 quer: Seite 14 statt 68 Bildpunkte ueber dem Fensterende, Navigationsleiste 68): jede neue
+            // Lage als Zeile, damit die Probe Fenster, sichere Flaeche und Rand vergleichen kann (nur bei Aenderung, nur Android)
+            var text = "RAND fenster=" + fenster.X + "x" + fenster.Y + " sicher=" + s.Position.X + "," + s.Position.Y + "," + s.Size.X + "," + s.Size.Y
+                + " rand=" + l + "," + o + "," + r + "," + u + " bereich=" + (Aktuell == Bereich.Lernen ? "lernen" : "spiel");
+            if (text != _randZeile)
+            {
+                _randZeile = text;
+                GD.Print(text);
+            }
         }
         var k = Math.Max(0.01f, w.GetWindow().ContentScaleFactor);
         w.OffsetLeft = (float)(l / k);
@@ -215,7 +225,13 @@ internal static class LernGeraet
         var funde = GeraetAnsicht.Schnitte(teile, sperr, new Flaeche(ansicht.X, ansicht.Y, fenster.Size.X * k, fenster.Size.Y * k));
         GD.Print("AUSSPARUNG anlass=" + anlass + (spiel ? " bereich=spiel" : "") + " schnitt=" + funde.Count + " geprueft=" + teile.Count
             + " hoch=" + (bild.H > bild.B ? "ja" : "nein") + " tablet=" + (Tablet ? "ja" : "nein") + " sperr=" + string.Join(";", sperr)
-            + " " + zeile + string.Concat(funde.Take(5).Select(f => " fund=" + f.Name + "@" + f.Teil)));
+            + " " + zeile + " sicher_godot=" + SicherText() + " " + _randZeile.Replace("RAND ", "").Replace("fenster=", "rand_fenster=").Replace("sicher=", "rand_sicher=").Replace("rand=", "rand_werte=").Replace("bereich=", "rand_bereich=") + string.Concat(funde.Take(5).Select(f => " fund=" + f.Name + "@" + f.Teil)));
+    }
+
+    private static string SicherText()
+    {
+        var s = DisplayServer.GetDisplaySafeArea();
+        return s.Position.X + "," + s.Position.Y + "," + s.Size.X + "," + s.Size.Y;
     }
 
     /// <summary>Sichtbare Teile in Bildpunkten des Bildschirms, beschnitten auf Eltern mit ClipContents und das Fenster.</summary>
