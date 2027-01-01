@@ -56,6 +56,7 @@ internal static class LernProgramm
         Zustand.Starten();
         // wie App.axaml.cs: Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
         Diagnosedienst.Starten(Zustand.Werte);
+        GeraetGodot.Einrichten();   // A 1.69.1 (EE-39a F5): Geraet und Hardware im Bericht (Tablet ist Tablet)
         if (!OperatingSystem.IsAndroid())
         {
             // U6 (EE-W34): Update am PC ueber Velopack im Godot-Programm (vorher Lernplattform.Desktop/Program.cs)

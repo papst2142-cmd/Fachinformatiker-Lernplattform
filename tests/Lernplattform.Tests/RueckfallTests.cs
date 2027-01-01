@@ -1,0 +1,141 @@
+using System.Text.RegularExpressions;
+using Lernplattform.Core.Diagnose;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// A 1.69.1 (Fehler-Patch, Weisung EE-W62g "Rueckfall-Tests fuer Uraltfehler", EE-W62i Auflage 2): je Fund, der mit dem Umzug nach
+/// Godot (A 1.68.0) zurueckkam oder schon lange bestand, ein Test, der mit dem alten Verhalten rot ist (Gegenprobe im Test selbst).
+/// Die Liste aller frueher behobenen Fehler der alten App, die beim Umzug verloren gehen konnten, steht mit der Pruefung je Eintrag
+/// in der Meldung EE-39b (Anlage Rueckfall-Liste).
+/// </summary>
+public sealed class RueckfallTests
+{
+    private static string Wurzel()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "Directory.Build.props")))
+        {
+            d = d.Parent;
+        }
+        return d!.FullName;
+    }
+
+    private static string Lies(params string[] teile) => File.ReadAllText(Path.Combine([Wurzel(), .. teile]));
+
+    /// <summary>
+    /// F1 (Rueckfall seit A 1.68.0, alte App: ShortEdges): beide Android-Vorlagen zeichnen bis an den Rand, damit der Streifen neben
+    /// der Kamera-Aussparung den Hintergrund der App zeigt und nie den weissen Fenstergrund. Gegenprobe: die Vorlage bis A 1.69.0.
+    /// </summary>
+    [Fact]
+    public void F1_Android_ZeichnetBisAnDenRand()
+    {
+        static int An(string cfg) => Regex.Matches(cfg, @"^screen/edge_to_edge=true$", RegexOptions.Multiline).Count;
+        var cfg = Lies("src", "Lernplattform.Godot", "export_presets.cfg");
+        Assert.Equal(2, An(cfg));
+        Assert.DoesNotMatch(new Regex(@"^screen/edge_to_edge=false$", RegexOptions.Multiline), cfg);
+        var alt = cfg.Replace("screen/edge_to_edge=true", "screen/edge_to_edge=false", StringComparison.Ordinal);
+        Assert.Equal(0, An(alt));
+    }
+
+    /// <summary>
+    /// F1: die eine Stelle fuer den sicheren Rand: mit Leisten und Aussparung (S24 quer, Loch links 136 px, Navigation rechts 63 px)
+    /// haelt die Lernplattform genau diesen Abstand; das Spiel zeichnet bis an den Rand. Gegenprobe: ohne sichere Flaeche kein Rand.
+    /// </summary>
+    [Fact]
+    public void F1_SichererRand_LernenJa_SpielNein()
+    {
+        var fenster = new Flaeche(0, 0, 2340, 1080);
+        var sicher = new Flaeche(136, 0, 2340 - 136 - 63, 1080);
+        Assert.Equal((136.0, 0.0, 63.0, 0.0), GeraetAnsicht.Raender(Bereich.Lernen, fenster, sicher));
+        Assert.Equal((0.0, 0.0, 0.0, 0.0), GeraetAnsicht.Raender(Bereich.Spiel, fenster, sicher));
+        Assert.Equal((0.0, 0.0, 0.0, 0.0), GeraetAnsicht.Raender(Bereich.Lernen, fenster, new Flaeche(0, 0, 0, 0)));
+    }
+
+    /// <summary>F2 (seit A 1.68.0): waehrend ein Arkade-Spiel laeuft, laesst die Wurzel Maus und Finger durch; Gegenprobe faengt.</summary>
+    [Fact]
+    public void F2_WurzelDurchlaessigNurImSpiel()
+    {
+        Assert.True(EingabeWeg.WurzelDurchlaessig(spielLaeuft: true, gegenprobe: false));
+        Assert.False(EingabeWeg.WurzelDurchlaessig(spielLaeuft: false, gegenprobe: false));
+        Assert.False(EingabeWeg.WurzelDurchlaessig(spielLaeuft: true, gegenprobe: true));
+        var quelle = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Arkade.cs");
+        Assert.Contains("WurzelFuerSpiel(laeuft: true);", quelle, StringComparison.Ordinal);
+        Assert.Contains("WurzelFuerSpiel(laeuft: false);", quelle, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// F9: am Handy im Hochformat wird vor dem Bau eines Spiels auf das quer gemeldete Fenster gewartet; PC, Tablet und ein schon
+    /// queres Fenster warten nie. Gegenprobe (Stand bis A 1.69.0) wartet nie.
+    /// </summary>
+    [Fact]
+    public void F9_SpielErstNachDemDrehen()
+    {
+        Assert.True(EingabeWeg.QuerAbwarten(android: true, tablet: false, 1080, 2340, gegenprobe: false));
+        Assert.False(EingabeWeg.QuerAbwarten(android: true, tablet: false, 2340, 1080, gegenprobe: false));
+        Assert.False(EingabeWeg.QuerAbwarten(android: true, tablet: true, 800, 1280, gegenprobe: false));
+        Assert.False(EingabeWeg.QuerAbwarten(android: false, tablet: false, 720, 1280, gegenprobe: false));
+        Assert.False(EingabeWeg.QuerAbwarten(android: true, tablet: false, 1080, 2340, gegenprobe: true));
+        Assert.True(EingabeWeg.IstQuer(2340, 1080));
+        Assert.False(EingabeWeg.IstQuer(1080, 1080));
+    }
+
+    /// <summary>
+    /// F4 (Rueckfall seit A 1.68.0): die Messdateien des Lernteils schreibt das Godot-Programm (bis A 1.69.0 nur die alte App, der
+    /// Bericht zeigte alte Werte). Gegenprobe: ohne die neue Stelle schreibt im Godot-Programm niemand die Dateien.
+    /// </summary>
+    [Fact]
+    public void F4_GodotSchreibtDieMessdateienDesLernteils()
+    {
+        var godot = Directory.GetFiles(Path.Combine(Wurzel(), "src", "Lernplattform.Godot"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + ".godot" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .ToDictionary(f => f, File.ReadAllText);
+        static bool Schreibt(IReadOnlyDictionary<string, string> dateien, string name) =>
+            dateien.Values.Any(t => t.Contains(name + ".DateiName", StringComparison.Ordinal) && t.Contains("File.WriteAllText", StringComparison.Ordinal));
+        Assert.True(Schreibt(godot, nameof(ScrollBildZeiten)));
+        Assert.True(Schreibt(godot, nameof(SeitenwechselZeiten)));
+        var ohne = godot.Where(p => !p.Key.EndsWith("LernMessung.cs", StringComparison.Ordinal)).ToDictionary(p => p.Key, p => p.Value);
+        Assert.False(Schreibt(ohne, nameof(ScrollBildZeiten)));
+        Assert.False(Schreibt(ohne, nameof(SeitenwechselZeiten)));
+    }
+
+    /// <summary>
+    /// F5 / P12-506 (Rueckfall seit A 1.68.0): ein Tablet ist im Bericht ein Tablet. Lenovo TB311FU (1280 x 800, Dichte 240 = 533 dp,
+    /// Dichte 213 = 601 dp), Tab A9+ (1920 x 1200, 240 = 800 dp); S24 Ultra (384 dp) bleibt Handy. Gegenprobe: ohne Haken (Stand
+    /// bis A 1.69.0) war jedes Android-Geraet "Handy"; mit der alten Grenze 600 dp war das Lenovo bei Dichte 240 ein "Handy".
+    /// </summary>
+    [Fact]
+    public void F5_TabletIstTablet_HandyBleibtHandy()
+    {
+        int? Dp(string zeilen, int b, int h, int dpi) => GeraetAngaben.KleinsteBreiteDp(GeraetAngaben.Lesen(zeilen), b, h, dpi);
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, Dp("sw_dp=533\n", 0, 0, 0)));
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, Dp("", 1280, 800, 240)));
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, Dp("", 1280, 800, 213)));
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, Dp("sw_dp=800\n", 1920, 1200, 240)));
+        Assert.Equal("Handy", Hardware.GeraetArt(false, Dp("sw_dp=384\n", 1080, 2340, 450)));
+        Assert.Equal("Handy", Hardware.GeraetArt(false, null));                 // Gegenprobe: kein Haken
+        Assert.Equal(GeraetAnsicht.TabletAbDp, Hardware.TabletAbDp);            // eine Regel fuer Ansicht und Bericht
+        var w = GeraetAngaben.Lesen("hersteller=LENOVO\nmodell=TB311FU\nrelease=14\napi=34\nsoc_hersteller=Mediatek\nleer=\n");
+        Assert.Equal("LENOVO", GeraetAngaben.Text(w, "hersteller"));
+        Assert.Equal(34, GeraetAngaben.Zahl(w, "api"));
+        Assert.Null(GeraetAngaben.Text(w, "leer"));
+        var quelle = Lies("src", "Lernplattform.Godot", "Lernen", "LernProgramm.cs");
+        Assert.Contains("GeraetGodot.Einrichten();", quelle, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// F6 (seit A 1.58.1): die Kopfzeile der Stadt bekommt die Dreiecke aus Godot, nie fest 0. Gegenprobe: die Zeile bis A 1.69.0.
+    /// </summary>
+    [Fact]
+    public void F6_DreieckeNieFestNull()
+    {
+        var quelle = Lies("src", "Lernplattform.Godot", "src", "Haupt.SpielHud.cs");
+        var alt = new Regex(@"hud\.Kopf\(spiel, \(bilder, 0, aufrufe\)");
+        Assert.DoesNotMatch(alt, quelle);
+        Assert.Contains("RenderingInfo.TotalPrimitivesInFrame", quelle, StringComparison.Ordinal);
+        Assert.Matches(alt, "HudKopfSetzen(hud.Kopf(spiel, (bilder, 0, aufrufe), HudGrafik()));");
+        Assert.Contains("Dreiecke", Lernplattform.Core.Spiel.Probe.Leistungsanzeige.Zeile(60, 123_456, 30), StringComparison.Ordinal);
+        Assert.Contains("TotalPrimitivesInFrame", Lies("src", "Lernplattform.Godot", "Lernen", "LernMessung.cs"), StringComparison.Ordinal);
+    }
+}

@@ -349,10 +349,13 @@ public partial class Haupt
         // Kopfzeile (Probezeile mit Bilder/s, mit der Option „Leistungsanzeige“ die Aufrufe): Text nur bei einer Aenderung
         var bilder = Mathf.RoundToInt(Engine.GetFramesPerSecond());
         var aufrufe = hud.Werte.Leistung ? (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame) : 0;
+        // A 1.69.1 (EE-39a F6, EE-W62g 2): Dreiecke aus Godot (bis A 1.69.0 seit A 1.58.1 fest 0 uebergeben); auf Tausend gerundet
+        // fuer den Vergleich, damit der Text nicht jedes Bild neu gesetzt wird
+        var dreiecke = hud.Werte.Leistung ? (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame) : 0;
         var jeBild = Arg("--hud-je-bild");
-        if (_hudStand.KopfGeaendert(spiel, bilder, aufrufe, hud.Werte.Leistung, HudGrafik().Length > 0) || jeBild)
+        if (_hudStand.KopfGeaendert(spiel, bilder, aufrufe, hud.Werte.Leistung, HudGrafik().Length > 0, dreiecke / 1000) || jeBild)
         {
-            HudKopfSetzen(hud.Kopf(spiel, (bilder, 0, aufrufe), HudGrafik()));
+            HudKopfSetzen(hud.Kopf(spiel, (bilder, dreiecke, aufrufe), HudGrafik()));
         }
         // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App)
         // Umstieg Godot (GU-02, L5, Sammelliste 550): wie die App jeder neue Text ganz (nicht beim Einrichten, dort kein Hinweis oben)

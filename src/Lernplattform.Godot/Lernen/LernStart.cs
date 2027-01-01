@@ -744,6 +744,9 @@ public partial class LernStart : Control
         }
     }
 
+    /// <summary>A 1.69.1: Ort fuer die Messdatei (gezeigte Seite), gesetzt von den Seiten.</summary>
+    internal static string? SeitenOrt { get; set; }
+
     private void SkalaFuer(bool fremd)
     {
         GetWindow().ContentScaleFactor = fremd ? 1f : _skala;
@@ -762,6 +765,7 @@ public partial class LernStart : Control
     public override void _Input(InputEvent e)
     {
         FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
+        LernMessung.Eingabe(e);     // A 1.69.1 (EE-39a F4): Scrollen fuer lernteil_bilder.log (nur lesen)
         if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;
@@ -1047,6 +1051,10 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Process(double delta)
     {
+        if (Visible)
+        {
+            LernMessung.Bild(this, SeitenOrt ?? "lernen");   // A 1.69.1 (EE-39a F4/F6): Messdateien und Messanzeige aus Godot
+        }
         if (_appOrdner is not null)
         {
             _sekunde += delta;

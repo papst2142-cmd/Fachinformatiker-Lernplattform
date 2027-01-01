@@ -23,6 +23,7 @@ public sealed class HudStand
     private bool _kopfDa;
     private object? _kopfStand, _kopfStadt, _kopfVerlauf;
     private int _kopfAnzahl, _kopfBilder, _kopfAufrufe;
+    private long _kopfDreiecke;
     private long _kopfTag;
     private long? _kopfFesteUhr;
     private bool _kopfGrafik;
@@ -31,20 +32,21 @@ public sealed class HudStand
     /// true = die Kopfzeile ist neu zu schreiben: der Spielstand (Tag und Uhr kommen aus seinen Ereignissen), die feste Uhr, die
     /// Bilder/s der Probezeile oder (nur mit der Option „Leistungsanzeige“) die Aufrufe haben sich geaendert. Sonst bleibt der Text.
     /// </summary>
-    public bool KopfGeaendert(StadtSpiel spiel, int bilderJeSekunde, int aufrufe, bool mitLeistung, bool mitGrafik)
+    public bool KopfGeaendert(StadtSpiel spiel, int bilderJeSekunde, int aufrufe, bool mitLeistung, bool mitGrafik, long dreieckeTausend = 0)
     {
         var stand = spiel.Ablauf.Stand;
         var verlauf = stand.Verlauf;
         aufrufe = mitLeistung ? aufrufe : 0;
+        dreieckeTausend = mitLeistung ? dreieckeTausend : 0;
         bilderJeSekunde = mitLeistung || mitGrafik ? bilderJeSekunde : 0;
         if (_kopfDa && ReferenceEquals(_kopfStand, stand) && ReferenceEquals(_kopfVerlauf, verlauf) && _kopfAnzahl == verlauf.Count
             && _kopfTag == stand.Tag && ReferenceEquals(_kopfStadt, spiel.Stadt) && _kopfFesteUhr == Tageslicht.FesteUhr
-            && _kopfBilder == bilderJeSekunde && _kopfAufrufe == aufrufe && _kopfGrafik == mitGrafik)
+            && _kopfBilder == bilderJeSekunde && _kopfAufrufe == aufrufe && _kopfDreiecke == dreieckeTausend && _kopfGrafik == mitGrafik)
         {
             return false;
         }
         (_kopfDa, _kopfStand, _kopfVerlauf, _kopfAnzahl, _kopfTag, _kopfStadt, _kopfFesteUhr) = (true, stand, verlauf, verlauf.Count, stand.Tag, spiel.Stadt, Tageslicht.FesteUhr);
-        (_kopfBilder, _kopfAufrufe, _kopfGrafik) = (bilderJeSekunde, aufrufe, mitGrafik);
+        (_kopfBilder, _kopfAufrufe, _kopfGrafik, _kopfDreiecke) = (bilderJeSekunde, aufrufe, mitGrafik, dreieckeTausend);
         return true;
     }
 

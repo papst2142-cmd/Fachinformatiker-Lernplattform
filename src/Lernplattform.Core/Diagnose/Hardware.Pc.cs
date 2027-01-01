@@ -17,8 +17,13 @@ public static partial class Hardware
 {
     // -- T1: Tablet oder Handy ---------------------------------------------------------------------------------------------
 
-    /// <summary>Kleinste Breite, ab der ein Android-Geraet als Tablet gilt (dp, wie die Regel von Android fuer sw600dp).</summary>
-    public const int TabletAbDp = 600;
+    /// <summary>
+    /// Kleinste Breite, ab der ein Android-Geraet als Tablet gilt (dp). A 1.69.1 (Meldung EE-39a F5, Rueckfall-Test "Tablet ist
+    /// Tablet"): dieselbe Grenze wie die Ansicht des Programms (<c>GeraetAnsicht.TabletAbDp</c> = 520), nicht mehr 600 (Android sw600dp):
+    /// Nicos Lenovo TB311FU (1280 x 800) hat bei Dichte 240 nur 533 dp und zeigt die Lernplattform als Tablet; der Bericht nannte es
+    /// "Handy". Groesste Handys liegen bei rund 480 dp.
+    /// </summary>
+    public const int TabletAbDp = 520;
 
     /// <summary>Android: kleinste Breite des Bildschirms in dp (Configuration.SmallestScreenWidthDp), von der App gesetzt; sonst null.</summary>
     public static Func<int?>? KleinsteBreiteDp { get; set; }
