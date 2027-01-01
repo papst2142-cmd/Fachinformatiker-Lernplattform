@@ -53,11 +53,15 @@ jobs:
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
           (cd src/Lernplattform.Godot && bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT" && dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u)
       - name: Werkzeuge (xvfb, Vulkan ohne Grafikchip, Pillow)
-        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers python3-pil > /dev/null
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers python3-pil xdotool imagemagick x11-apps > /dev/null
       - name: Arkade-Pakete
         run: GODOT="$GODOT" xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/arkade_pakete.sh "$RUNNER_TEMP/arkade_pakete"
-      - name: Gesamtpruefung PC
+      # Rundgang 1 (jeder Bildschirm) lief in 53120648845; von Hand mit runde=1 wieder
+      - name: Gesamtpruefung PC, Bildschirme
+        if: github.event_name == 'workflow_dispatch'
         run: ARKADE_PAKETE="$RUNNER_TEMP/arkade_pakete" xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/godot/gesamtpruefung_pc.sh "$GODOT" src/Lernplattform.Godot ausgabe/gesamt_pc
+      - name: Gesamtpruefung PC, Arkade-Spiele bedienen (Maus, Taste, Rad)
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash werkzeuge/godot/gesamtpruefung_spiele_pc.sh "$GODOT" src/Lernplattform.Godot "$RUNNER_TEMP/arkade_pakete" ausgabe/gesamt_pc/spiele
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -203,7 +207,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0 -skin 1080x2340
-          script: bash werkzeuge/godot/gesamtpruefung_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator/gesamt
+          script: bash werkzeuge/godot/gesamtpruefung_spiele_emulator.sh apk/Lernplattform_Programm_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator/spiele
       - uses: actions/upload-artifact@v7
         if: always()
         with:

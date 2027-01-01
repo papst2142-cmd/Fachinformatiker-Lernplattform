@@ -1,0 +1,72 @@
+#!/bin/bash
+# Weisung EE-W62b/c/e/f (Gesamtpruefung, Matrix, nur Befund): jedes Arkade-Spiel in der ECHTEN App (eine Godot-APK) im Emulator am S24
+# (quer, Loch links; hoch) und am Lenovo in echter Groesse (1920x1200, quer): Bild nach dem Start (ganz sichtbar?), Zeilen
+# "LERNPROBE skala_fenster" und die Tafel-Zeile des Spiels, dann ein Finger-Tipp (adb input tap) auf den ersten Knopf der Starttafel
+# (Ort relativ wie am PC 1280x720) und ein zweites Bild; Anteil geaenderter Bildpunkte als GESAMT_EINGABE. Dazu die Stadt nach dem vollen
+# Laden (30 s) quer mit der Kamera-Aussparung der gleichen Drehung (Bedienelemente unter dem Loch?).
+#   gesamtpruefung_spiele_emulator.sh <apk> <paket> <aus>
+set -uo pipefail
+apk=$1; pkg=$2; aus=$3; mkdir -p "$aus"
+declare -A KNOPF=([arkade_neustart]="640 365" [arkade_lichtleiter]="507 477" [arkade_laternenwacht]="640 573" [arkade_mechs]="640 619" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 568")
+adb install -r "$apk" > "$aus/install.txt" 2>&1; grep -q "^Success" "$aus/install.txt" || { cat "$aus/install.txt"; exit 1; }
+akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n 1 | tr -d '\r')
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+for o in com.android.internal.display.cutout.emulation.hole com.android.internal.display.cutout.emulation.emu01; do
+  adb shell cmd overlay list | tr -d '\r' | grep -q "$o" && { adb shell cmd overlay enable-exclusive --category "$o" > /dev/null 2>&1; break; }
+done
+adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
+drehen() { adb shell wm user-rotation lock "$1" > /dev/null 2>&1 || adb shell settings put system user_rotation "$1" > /dev/null 2>&1; }
+strom="$aus/strom.txt"
+starte_strom() { adb logcat -c; adb logcat -v brief godot:I '*:S' > "$strom" 2>/dev/null & strom_pid=$!; }
+stoppe_strom() { kill "$strom_pid" 2>/dev/null; wait "$strom_pid" 2>/dev/null; }
+log() { tr -d '\r' < "$strom" 2>/dev/null; }
+warten() { local s=$SECONDS; until log | grep -q -- "$1"; do [ $((SECONDS - s)) -ge "$2" ] && return 1; sleep 1; done; }
+neu_start() { adb shell am force-stop "$pkg" > /dev/null 2>&1; sleep 2; starte_strom; adb shell am start -n "$akt" --es ee_args "$1" > /dev/null 2>&1; }
+bild() { adb exec-out screencap -p > "$aus/$1.png" 2>/dev/null; python3 -I - "$aus/$1.png" "$1" "${2:-}" <<'PY'
+import sys, base64, io
+from PIL import Image, ImageDraw
+p, name, z = sys.argv[1:4]
+w = dict(t.split("=", 1) for t in z.split() if "=" in t)
+im = Image.open(p).convert("RGB"); d = ImageDraw.Draw(im)
+for r in (w.get("aussparung") or "").split(";"):
+    q = r.split(",")
+    if len(q) == 4:
+        x, y, b, h = map(float, q); d.rectangle([x, y, x + b - 1, y + h - 1], outline=(255, 0, 0), width=5)
+k = im.copy(); k.thumbnail((640, 640)); b = io.BytesIO(); k.save(b, "JPEG", quality=70)
+print("GESAMT_BILD %s %dx%d %s" % (name, im.width, im.height, base64.b64encode(b.getvalue()).decode("ascii")))
+PY
+}
+anders() { python3 -I - "$aus/$1.png" "$aus/$2.png" <<'PY'
+import sys
+from PIL import Image, ImageChops
+a, b = (Image.open(p).convert("L").resize((320, 180)) for p in sys.argv[1:3])
+print("%.1f" % (100.0 * sum(1 for v in ImageChops.difference(a, b).getdata() if v > 24) / (320 * 180)))
+PY
+}
+for lage in "s24 1080x2340 450 1" "s24 1080x2340 450 0" "lenovo 1200x1920 240 1"; do
+  set -- $lage; g=$1; groesse=$2; dichte=$3; r=$4
+  adb shell wm size "$groesse"; adb shell wm density "$dichte"; drehen "$r"; sleep 5
+  neu_start "--lernstart"; warten "STARTSEITE bereit" 180; loch=$(log | grep 'AUSSPARUNG anlass=start ' | tail -n 1); stoppe_strom
+  drehen 1; sleep 3   # Spiele und Stadt laufen quer
+  for k in "${!KNOPF[@]}"; do
+    neu_start "--lernstart,--arkade,--arkade-start,$k,--arkade-sekunden,70"
+    if warten "LERNPROBE arkade start=$k" 90; then
+      sleep 14; n="${g}_${r}_$k"; bild "${n}_a" "$loch"
+      log | grep -E "LERNPROBE (skala|arkade)|TAFEL|GERAET" | cut -c1-260 | tail -n 8 | sed "s/^/GESAMT_ZEILE $n: /"
+      set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
+      bw=$1; bh=$2; set -- ${KNOPF[$k]}
+      x=$(( $1 * bw / 1280 )); y=$(( $2 * bh / 720 ))
+      adb shell input tap "$x" "$y"; sleep 3; bild "${n}_b" "$loch"
+      echo "GESAMT_EINGABE $n finger_tipp $x,$y anders=$(anders "${n}_a" "${n}_b")"
+    else
+      echo "GESAMT_FUND $g $r $k: Spiel nicht gestartet"
+    fi
+    stoppe_strom
+  done
+  neu_start "--lernstart,--stadt-runden,1,--rueckweg-warten,60"
+  if warten "LADEFOLGE fertig\|LADEFOLGE menue_gezeichnet" 600; then sleep 30; bild "${g}_${r}_stadt_voll" "$loch"; fi
+  stoppe_strom
+  drehen 0
+done
+adb shell wm size reset; adb shell wm density reset
+echo "GESAMT_ENDE spiele_emulator"
