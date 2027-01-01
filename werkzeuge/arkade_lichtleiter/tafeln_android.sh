@@ -17,7 +17,8 @@ for i in $(seq 90); do adb logcat -d | grep -q "ARKADE arkade_lichtleiter\|LERNP
 sleep 60; foto 1_titel
 # "Riff" liegt links unter der Seekarte (Anteil der Bildflaeche wie am PC: 507/1280, 440/720)
 adb shell input tap $((W*507/1280)) $((H*440/720)); sleep 15; foto 2_nach_finger
-adb shell input keyevent 66; sleep 15; foto 3_nach_enter
+# ohne Fokus wirkt das erste Enter nicht: Pfeil runter und hoch setzt den Fokus auf "Riff", dann Enter
+adb shell input keyevent 66; sleep 4; adb shell input keyevent 20; sleep 1; adb shell input keyevent 19; sleep 1; adb shell input keyevent 66; sleep 15; foto 3_nach_enter
 sleep 6; foto 4_spaeter
 adb logcat -d > "$AUS/${N}_logcat.txt"
 grep -a -i "godot" "$AUS/${N}_logcat.txt" | grep -a -i "vulkan\|opengl\|error\|schild\|ARKADE\|LERNPROBE\|shader\|blit\|drawable" | head -80
