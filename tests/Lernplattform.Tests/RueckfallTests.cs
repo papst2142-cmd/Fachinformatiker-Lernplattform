@@ -138,4 +138,26 @@ public sealed class RueckfallTests
         Assert.Contains("Dreiecke", Lernplattform.Core.Spiel.Probe.Leistungsanzeige.Zeile(60, 123_456, 30), StringComparison.Ordinal);
         Assert.Contains("TotalPrimitivesInFrame", Lies("src", "Lernplattform.Godot", "Lernen", "LernMessung.cs"), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Fund Teil 81 (falsches Gruen der Proben): die Probe <c>--arkade-start</c> startet ein Spiel auf demselben Weg wie der Knopf
+    /// "Spielen" (<c>SpielStartenMitHinweis</c>: Ladehinweis, am Handy erst quer, Startaufrufe). Bis 1.69.1 rief sie
+    /// <c>SpielStarten_</c> direkt, dann pruefte keine Probe Fehler 9 (Tafel vor dem Querdrehen) und F10 (Aufrufe beim Laden).
+    /// Gegenprobe: der alte Aufruf ist rot.
+    /// </summary>
+    [Fact]
+    public void ArkadeProbe_GehtDenWegDesKnopfs()
+    {
+        static bool Richtig(string quelle)
+        {
+            var m = Regex.Match(quelle, @"private async Task ArkadeProbe\([^)]*\)\s*\{(?<rumpf>[\s\S]*?)if \(_arkadeLaeuft is not");
+            return m.Success && m.Groups["rumpf"].Value.Contains("await SpielStartenMitHinweis(spiel, ArkadePakete());", StringComparison.Ordinal)
+                && !m.Groups["rumpf"].Value.Contains("SpielStarten_(", StringComparison.Ordinal);
+        }
+        var quelle = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Arkade.cs");
+        Assert.True(Richtig(quelle));
+        Assert.Contains("knopf.Pressed += () => _ = SpielStartenMitHinweis(spiel, pakete);", quelle, StringComparison.Ordinal);
+        var alt = quelle.Replace("await SpielStartenMitHinweis(spiel, ArkadePakete());", "SpielStarten_(spiel, ArkadePakete());", StringComparison.Ordinal);
+        Assert.False(Richtig(alt));
+    }
 }

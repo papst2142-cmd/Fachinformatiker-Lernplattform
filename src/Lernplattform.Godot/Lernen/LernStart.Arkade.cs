@@ -259,7 +259,10 @@ public partial class LernStart
     /// EE-W15: mit <c>--arkade-zurueck</c> danach "Zurueck" der Liste (aus der App = zurueck in die App).</summary>
     private async Task ArkadeProbe(ArkadeSpielEintrag spiel, string? bild, double sekunden)
     {
-        SpielStarten_(spiel, ArkadePakete());
+        // A 1.69.1 (EE-W62i, Fund Teil 81): die Probe geht denselben Weg wie der Knopf "Spielen" (Ladehinweis, am Handy erst quer,
+        // Messung der Startaufrufe); bis 1.69.1 rief sie SpielStarten_ direkt: keine Zeile lade_hinweis=weg (Emulator meldete
+        // "Ladehinweis nach 120 s noch da"), keine Zeile startaufrufe, und Fehler 9 (Tafel vor dem Querdrehen) war so nicht pruefbar
+        await SpielStartenMitHinweis(spiel, ArkadePakete());
         if (_arkadeLaeuft is not { } laeuft)
         {
             GD.Print("LERNPROBE FEHLER arkade probe: " + spiel.Kennung + " startet nicht");
