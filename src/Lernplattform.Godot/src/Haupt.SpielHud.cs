@@ -674,6 +674,34 @@ public partial class Haupt
         }
     }
 
+    /// <summary>
+    /// EE-W62h 10: welche Eingabe gerade echt benutzt wird (am PC Tastatur/Maus oder Controller), fuer die Schilder im Spiel. Gleiche Regeln
+    /// wie die Arkade (<see cref="Arkade.ArkadeGeraet"/>): nur Tasten einer echten Tastatur (<see cref="Arkade.ArkadeGeraet.IstTastatur"/>),
+    /// aus Fingern nachgebildete Mausereignisse zaehlen nicht, ein Stick erst ab halbem Ausschlag. Handy und Tablet zeigen ohnehin Finger-Knoepfe.
+    /// </summary>
+    private void HudEingabeArt(InputEvent e)
+    {
+        if (_hud is not { Daumen: false } hud)
+        {
+            return;
+        }
+        bool? controller = e switch
+        {
+            InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation } => null,
+            InputEventJoypadButton { Pressed: true } => true,
+            InputEventJoypadMotion j when Math.Abs(j.AxisValue) > 0.5f => true,
+            InputEventKey { Pressed: true } k when Arkade.ArkadeGeraet.IstTastatur(k.Keycode, DisplayServer.HasHardwareKeyboard()) => false,
+            InputEventMouseButton { Pressed: true } => false,
+            InputEventMouseMotion m when m.Relative.Length() > Arkade.ArkadeGeraet.MausWeg => false,
+            _ => null,
+        };
+        if (controller is { } neu && neu != hud.Controller)
+        {
+            hud.Controller = neu;
+            GD.Print("LERNPROBE eingabe_art=" + (neu ? "controller" : "tastatur"));
+        }
+    }
+
     /// <summary>Eingabe nach der Tafel (Haken aus P2-C): Taste F (Handeln) und H (Hinweis) nach der Tastenbelegung der Optionen.</summary>
     partial void HudEingabe(InputEvent e, ref bool verbraucht)
     {

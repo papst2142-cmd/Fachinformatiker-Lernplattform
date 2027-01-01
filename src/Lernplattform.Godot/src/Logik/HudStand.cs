@@ -57,7 +57,7 @@ public sealed class HudStand
     private int _anzahl;
     private long _tag;
     private float _x, _z;
-    private bool _geht, _imFreien, _einrichten, _koerperMoeglich, _auswahl;
+    private bool _geht, _imFreien, _einrichten, _koerperMoeglich, _auswahl, _controller;
     private Koerperhaltung _koerper;
     private HinweisOben.Stufe _hinweisStufe;
     private Rahmen _rahmen;
@@ -70,7 +70,7 @@ public sealed class HudStand
     /// Lagen abhaengen: Spielstand (Ereignisse, Tag; daraus Ort und Uhr), Stadt, Knoepfe und Raum des Kerns, Stelle der Figur (nur
     /// drinnen ohne Gehen: davon haengt allein „Zur Stadt“ am Ausgang ab; Betreten, Warten und Einrichten haengen am Ort des
     /// Spielstands und gibt es nur ohne Gehen), Gehen,
-    /// frei in der Stadt, Platz, Einrichten, Haltung, Zeile, Stufe und Text des Hinweises, offene Auswahl und den
+    /// frei in der Stadt, Platz, Einrichten, Haltung, Zeile, Stufe und Text des Hinweises, offene Auswahl, die Eingabe (Controller oder Tastatur, EE-W62h 10) und den
     /// <paramref name="rahmen"/> der Oberflaeche. Legt keine Objekte an.
     /// </summary>
     public bool Geaendert(StadtSpiel spiel, SpielHud hud, in Rahmen rahmen)
@@ -86,13 +86,14 @@ public sealed class HudStand
             && ReferenceEquals(_ansicht, innen?.Ansicht) && ReferenceEquals(_platz, spiel.MeinPlatz) && ReferenceEquals(_zeile, spiel.Zeile)
             && _geht == spiel.Geht && (spiel.Geht || innen is null || (_x == spiel.FigurX && _z == spiel.FigurZ)) && _imFreien == spiel.ImFreien && _einrichten == spiel.Einrichten
             && _koerperMoeglich == koerperMoeglich && _koerper == koerper && _hinweisStufe == stufe
-            && ReferenceEquals(_hinweisText, hud.HinweisText) && _auswahl == hud.AuswahlOffen && _rahmen == rahmen)
+            && ReferenceEquals(_hinweisText, hud.HinweisText) && _auswahl == hud.AuswahlOffen && _rahmen == rahmen && _controller == hud.Controller)
         {
             return false;
         }
         (_da, _stand, _verlauf, _anzahl, _tag, _stadt, _knoepfe, _innen) = (true, stand, verlauf, verlauf.Count, stand.Tag, spiel.Stadt, spiel.Knoepfe, innen);
         (_ansicht, _platz, _zeile, _x, _z, _geht, _imFreien, _einrichten) = (innen?.Ansicht, spiel.MeinPlatz, spiel.Zeile, spiel.FigurX, spiel.FigurZ, spiel.Geht, spiel.ImFreien, spiel.Einrichten);
         (_koerperMoeglich, _koerper, _hinweisStufe, _hinweisText, _auswahl, _rahmen) = (koerperMoeglich, koerper, stufe, hud.HinweisText, hud.AuswahlOffen, rahmen);
+        _controller = hud.Controller;
         Neu++;
         return true;
     }
