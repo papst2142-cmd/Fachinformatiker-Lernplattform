@@ -17,6 +17,25 @@ public sealed partial class ArkadeSchild : Node3D
     /// <param name="Klein">Zweite, kleinere Zeile.</param>
     public sealed record Zeile(string Text, IReadOnlyList<string> Aufgaben, string Klein = "");
 
+    /// <summary>
+    /// Ein Schriftzeichen einer gemalten Tafel: Ort in Bildpunkten, Farbe, Schrift, Groesse und Nummer des Zeichens bei Godots Schrift (daraus die Seite im Schriftbild)
+    /// und dort Ecke (x, y) und Bildpunkte je Bildpunkt der Tafel (z).
+    /// </summary>
+    public readonly record struct Schriftzeichen(Rect2 Wo, Color Farbe, Rid Schrift, Vector2I Groesse, long Glyphe, Vector3 Bildort);
+
+    /// <summary>
+    /// Eine fertig gemalte Tafel fuer die Selbstpruefung eines Spiels: Bild, Masse, Schriftzeichen, Formen, Grund- und Rahmenfarbe, Groesse des Schriftbilds und
+    /// Breite seines Abstandsfelds (wie die Rechnung sie bekommt).
+    /// </summary>
+    public sealed record Gemalt(DrawableTexture2D Bild, Vector2I Mass, IReadOnlyList<Schriftzeichen> Zeichen, IReadOnlyList<Rect2> Formen, Color Grund, Color Rahmen,
+        float Schriftbild, float Reichweite);
+
+    /// <summary>
+    /// Meldet jede fertig gemalte Tafel (Weisung ARK-157 F2: Selbstpruefung liest sie einmal zurueck). Ohne Empfaenger kostet es nichts; wer sich anmeldet, meldet sich
+    /// beim Verlassen wieder ab.
+    /// </summary>
+    public static event Action<Gemalt>? Bemalt;
+
     private const float JeMeter = 160, Rand = 0.2f, Hoch = 0.72f, HochKlein = 0.42f;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly IReadOnlyList<Zeile> _zeilen = [];
@@ -140,6 +159,7 @@ public sealed partial class ArkadeSchild : Node3D
         render_mode blend_premul_alpha;
         uniform sampler2D schrift : filter_linear, repeat_disable;
         uniform highp sampler2D tabelle : filter_nearest, repeat_disable;
+        uniform float schriftbild;
         uniform vec2 tafel;
         uniform ivec2 felder;
         uniform vec3 grund;
@@ -150,8 +170,14 @@ public sealed partial class ArkadeSchild : Node3D
         // Bildpunkte der Tafel je Bildpunkt der Verkleinerungsstufe
         uniform float weich;
 
+        // ein Wert = ein Bildpunkt RGBA8 (Festkomma 16.16 mit Versatz 32768), ein Eintrag = vier Bildpunkte: Bytes kommen auf jedem Chip genau an
+        float wert(int i) {
+            uvec4 b = uvec4(round(texelFetch(tabelle, ivec2(i & (4 * BREIT - 1), i / (4 * BREIT)), 0) * 255.0));
+            return float(b.b | (b.a << 8u)) - 32768.0 + float(b.r | (b.g << 8u)) / 65536.0;
+        }
+
         vec4 eintrag(int nr) {
-            return texelFetch(tabelle, ivec2(nr & (BREIT - 1), nr / BREIT), 0);
+            return vec4(wert(4 * nr), wert(4 * nr + 1), wert(4 * nr + 2), wert(4 * nr + 3));
         }
 
         float voll(float abstand) {
@@ -191,7 +217,7 @@ public sealed partial class ArkadeSchild : Node3D
                 vec4 wo = eintrag(nr);
                 vec4 bildort = eintrag(nr + 1);
                 vec2 ort = hier - wo.xy;
-                vec3 f = textureLod(schrift, bildort.xy + ort * bildort.z, 0.0).rgb;
+                vec3 f = textureLod(schrift, (bildort.xy + ort * bildort.z) / schriftbild, 0.0).rgb;
                 float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
                 vec2 drin = step(vec2(0.0), ort) * step(ort, wo.zw);
                 bild = mix(bild, vec4(farben[int(bildort.w)], 1.0), clamp(d * max(reichweite / (bildort.z * weich), 1.0) + 0.5, 0.0, 1.0) * drin.x * drin.y);
@@ -237,7 +263,7 @@ public sealed partial class ArkadeSchild : Node3D
 
         private readonly List<(Rect2 Wo, Color Farbe)> _dahinter = [];
         private readonly List<Stueck> _formen = [];
-        private readonly List<(Rid Seite, Stueck Teil)> _zeichen = [];
+        private readonly List<(Rid Seite, Stueck Teil, (Rid Schrift, Vector2I Groesse, long Glyphe) Herkunft)> _zeichen = [];
         private float _schriftbild = 1;
         private readonly List<Color> _farben = [];
         private readonly Font _schrift = ArkadeFlaeche.Schrift(ThemeDB.FallbackFont);
@@ -292,7 +318,7 @@ public sealed partial class ArkadeSchild : Node3D
                         // Bildpunkte im Schriftbild je Bildpunkt der Tafel; vom leeren Rand des Zeichens bleibt nur der Saum fuer die weiche Kante
                         var je = uv.Size.X / wo.Size.X;
                         var weg = Math.Max(0, (Reichweite / 2 / je) - Saum);
-                        _zeichen.Add((seite, new(wo.Grow(-weg), farbe, 0, new((uv.Position.X / bild) + (weg * je / bild), (uv.Position.Y / bild) + (weg * je / bild), je / bild, Nummer(farbe)))));
+                        _zeichen.Add((seite, new(wo.Grow(-weg), farbe, 0, new(uv.Position.X + (weg * je), uv.Position.Y + (weg * je), je, Nummer(farbe))), (font, mass, nr)));
                         _schriftbild = bild;
                     }
                     x += g["advance"].AsSingle();
@@ -447,7 +473,8 @@ public sealed partial class ArkadeSchild : Node3D
                 rechnung.SetShaderParameter("felder", Felder);
                 rechnung.SetShaderParameter("grund", new Vector3(Grund.R, Grund.G, Grund.B));
                 rechnung.SetShaderParameter("rahmen", new Vector3(Tuerkis.R, Tuerkis.G, Tuerkis.B));
-                rechnung.SetShaderParameter("reichweite", Reichweite / _schriftbild);
+                rechnung.SetShaderParameter("reichweite", Reichweite);
+                rechnung.SetShaderParameter("schriftbild", _schriftbild);
                 rechnung.SetShaderParameter("farben", _farben.Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
                 rechnung.SetShaderParameter("tabelle", Tabelle([.. i == 0 ? _formen : [], .. seiten.Count > 0 ? seiten[i].Select(z => z.Teil) : []]));
                 if (seiten.Count > 0)
@@ -470,6 +497,11 @@ public sealed partial class ArkadeSchild : Node3D
             for (var stufe = 1; stufe <= Scharf; stufe++)
             {
                 Rechnen(stufe);
+            }
+            if (Bemalt is { } melden)
+            {
+                melden(new(bild, mass, [.. _zeichen.Select(z => new Schriftzeichen(z.Teil.Wo, _farben[(int)z.Teil.Ecken.A], z.Herkunft.Schrift, z.Herkunft.Groesse, z.Herkunft.Glyphe,
+                    new(z.Teil.Ecken.R, z.Teil.Ecken.G, z.Teil.Ecken.B)))], [.. _formen.Select(f => f.Wo)], Grund, Tuerkis, _schriftbild, Reichweite));
             }
             return bild;
         }
@@ -535,8 +567,34 @@ public sealed partial class ArkadeSchild : Node3D
             var zahlen = new Color[(kopf.Count + folge.Count + Breit - 1) / Breit * Breit];
             kopf.CopyTo(zahlen);
             folge.CopyTo(zahlen, kopf.Count);
-            var daten = Image.CreateFromData(Breit, zahlen.Length / Breit, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(zahlen));
+            var daten = Image.CreateFromData(4 * Breit, zahlen.Length / Breit, false, Image.Format.Rgba8, Bytes(zahlen));
             return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)));
+        }
+
+        /// <summary>
+        /// Die Tabelle als Bytes, je Wert ein Bildpunkt RGBA8 (Festkomma 16.16, Versatz 32768; Weisung ARK-157). Bis A 1.69.0 war sie ein Gleitkomma-Bild (RGBA32F):
+        /// Godot macht daraus unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still halbe Genauigkeit (RGBA16F, drivers/gles3/storage/texture_storage.cpp),
+        /// dann stimmen Orte und Nummern nicht mehr und die Schrift zerfaellt (Lenovo mit OpenGL, Meldung SS-38a). Bytes kommen auf jedem Chip genau an.
+        /// </summary>
+        internal static byte[] Bytes(IReadOnlyList<Color> zahlen)
+        {
+            var bytes = new byte[zahlen.Count * 16];
+            for (var i = 0; i < zahlen.Count; i++)
+            {
+                var c = zahlen[i];
+                foreach (var (n, v) in new[] { (0, c.R), (1, c.G), (2, c.B), (3, c.A) })
+                {
+                    var fest = (long)Math.Round(((double)v + 32768) * 65536);
+                    if (fest < 0 || fest > uint.MaxValue)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(zahlen), v, "Tafel: Wert ausserhalb -32768 bis 32767 passt nicht in die Tabelle");
+                    }
+                    var u = (uint)fest;
+                    var o = (i * 16) + (n * 4);
+                    (bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]) = ((byte)u, (byte)(u >> 8), (byte)(u >> 16), (byte)(u >> 24));
+                }
+            }
+            return bytes;
         }
     }
 }

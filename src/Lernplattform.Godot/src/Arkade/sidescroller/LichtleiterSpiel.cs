@@ -36,6 +36,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private bool _zaehlen;
     private bool _hinweisFalsch;
     private SchilderPruefung? _pruefung;
+    /// <summary>Liest jede Tafel einmal nach dem Malen zurueck und schreibt das Ergebnis in den Arkade-Bericht (Weisung ARK-157 F2).</summary>
+    private TafelSelbstpruefung? _selbst;
     private double _zaehlZeit;
     private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
     private Viewport.Msaa _kantenVorher;
@@ -89,6 +91,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1])
             : _missionen.FindIndex(m => m.Abschnitt.Nummer == Math.Min(Erreicht(), Reise.Stationen)));
         _zaehlen = angaben.Contains("--zaehlen");
+        _selbst = new TafelSelbstpruefung(Kontext.Protokoll ?? (z => GD.Print(z)));
         _pruefung = _zaehlen ? new SchilderPruefung(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/boot.res").GetFaces()) : null;
         if (_zaehlen)
         {
@@ -131,6 +134,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     public override void _ExitTree()
     {
+        _selbst?.Dispose();
+        _selbst = null;
         if (_anzeige is not null)
         {
             Input.JoyConnectionChanged -= ControllerWechsel;
@@ -256,7 +261,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         if (_tafel < _welt.Schilder.Anzahl)
         {
+            // nur hier, beim Laden hinter dem Startbild, prueft die Selbstpruefung: nie waehrend des Spiels
+            _selbst?.An = true;
             _welt.Schilder.Beschriften(_tafel++, Geraet.Jetzt);
+            _selbst?.An = false;
         }
     }
 
