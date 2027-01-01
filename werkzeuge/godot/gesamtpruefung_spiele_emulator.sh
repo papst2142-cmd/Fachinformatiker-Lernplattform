@@ -69,7 +69,17 @@ for lage in "s24 1080x2340 450 1" "s24 1080x2340 450 0" "lenovo 1200x1920 240 1"
     stoppe_strom
   done
   neu_start "--lernstart,--stadt-runden,1,--rueckweg-warten,60"
-  if warten "LADEFOLGE fertig\|LADEFOLGE menue_gezeichnet" 600; then sleep 30; bild "${g}_${r}_stadt_voll" "$loch"; fi
+  # Runde 2: "menue_gezeichnet" ist die Seite Spielstaende, nicht die Stadt. Jetzt wie ein Mensch "Starten" (Platz 1) antippen,
+  # Ort aus den Bildern von Runde 2 (S24 quer / Lenovo quer), dann auf die fertige Stadt warten
+  if warten "LADEFOLGE menue_gezeichnet" 600; then
+    sleep 5; bild "${g}_${r}_spielstaende" "$loch"
+    set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))"); bw=$1; bh=$2
+    if [ "$g" = s24 ]; then x=$(( bw * 133 / 1000 )); y=$(( bh * 841 / 1000 )); else x=$(( bw * 261 / 1000 )); y=$(( bh * 430 / 1000 )); fi
+    adb shell input tap "$x" "$y"
+    # die Stadt ist vor dem Menue schon geladen (Haupt.LadeFolge.cs); nach "Starten" folgt die Figur-Anlage bzw. die Stadt
+    sleep 20; bild "${g}_${r}_nach_starten" "$loch"; echo "GESAMT_EINGABE ${g}_${r}_spielstaende finger_tipp $x,$y anders=$(anders "${g}_${r}_spielstaende" "${g}_${r}_nach_starten")"
+    log | grep -E "GERAET bereich=spiel|LADEFOLGE zustand" | tail -n 4 | cut -c1-220 | sed "s/^/GESAMT_ZEILE ${g}_${r}_stadt: /"
+  fi
   stoppe_strom
   drehen 0
 done
