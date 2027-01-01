@@ -14,7 +14,7 @@ akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.
 adb shell am start -n "$akt" --es ee_args "--lernstart,--arkade,--arkade-start,arkade_lichtleiter,--arkade-sekunden,600"
 foto() { adb exec-out screencap -p > "$AUS/${N}_$1.png"; echo "FOTO $N $1 $(stat -c %s "$AUS/${N}_$1.png")"; }
 for i in $(seq 90); do adb logcat -d | grep -q "ARKADE arkade_lichtleiter\|LERNPROBE arkade paket=Bereit" && break; sleep 2; done
-sleep 25; foto 1_titel
+sleep 60; foto 1_titel
 # "Riff" liegt links unter der Seekarte (Anteil der Bildflaeche wie am PC: 507/1280, 440/720)
 adb shell input tap $((W*507/1280)) $((H*440/720)); sleep 15; foto 2_nach_finger
 adb shell input keyevent 66; sleep 15; foto 3_nach_enter
