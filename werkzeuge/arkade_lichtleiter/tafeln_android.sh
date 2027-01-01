@@ -20,6 +20,8 @@ if [ "$ART" = finger ]; then
   adb shell am start -n "$akt" --es ee_args "--lernstart,--arkade,--arkade-start,arkade_lichtleiter,--arkade-sekunden,600,--wiedergabe,/data/local/tmp/still.txt,--mission,01_riff,--ab,2"
   for i in $(seq 90); do adb logcat -d | grep -q "ARKADE arkade_lichtleiter\|LERNPROBE arkade paket=Bereit" && break; sleep 2; done
   sleep 45; foto 1_finger; sleep 10; foto 2_finger_spaeter
+  # Bildschirmfoto am Geraet = Ein/Aus + Leiser: nur die Leiser-Taste schicken (EE-W62h 10, Verdacht: sie schaltet die Schilder auf Tastatur)
+  adb shell input keyevent 25; sleep 8; foto 3_nach_leiser_taste
   adb logcat -d > "$AUS/${N}_logcat.txt"
   grep -a "SCHILDPRUEFUNG\|LERNPROBE\|RGBAFloat\|Exception" "$AUS/${N}_logcat.txt" | cut -c1-400 | head -40
 else
