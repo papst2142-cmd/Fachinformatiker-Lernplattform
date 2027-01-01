@@ -81,6 +81,14 @@ for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
       fi
       adb shell input tap "$x" "$y"; sleep 3; bild "${n}_b" "$loch"
       echo "GESAMT_EINGABE $n finger_tipp $x,$y stelle=$quelle anders=$(anders "${n}_a" "${n}_b")"
+      # EE-W62i Auflage 3 (F9): Drehen MITTEN im Spiel (quer 90 -> quer 270 und zurueck): das Spiel laeuft weiter, jede neu gebaute
+      # Tafel liegt ganz im Bild (TAFELNEU ... ergebnis=im_bild, Lichtleiter ARK-159), Bild danach
+      if [ "$k" = arkade_lichtleiter ]; then
+        drehen 3; sleep 5; bild "${n}_gedreht" "$loch"; drehen 1; sleep 5
+        lebt=$(adb shell pidof "$pkg" | tr -d '\r')
+        echo "GESAMT_ZEILE $n: drehen_im_spiel laeuft=$([ -n "$lebt" ] && echo ja || echo nein) $(log | grep -c 'TAFELNEU.*ergebnis=im_bild') im_bild $(log | grep -c 'TAFELNEU.*RAGT_HINAUS') ragt_hinaus"
+        log | grep -E "TAFELNEU|AUSSPARUNG anlass=arkade_spiel" | tail -n 4 | cut -c1-300 | sed "s/^/GESAMT_ZEILE $n: /"
+      fi
       # A 1.69.1 F10 (wie gesamtpruefung_spiele_pc.sh): Zeile startaufrufe nach 240 Bildern und Aussparung im Spiel eigens lesen
       warten "LERNPROBE arkade startaufrufe kennung=$k" 60 || echo "GESAMT_FUND $g $r $k: keine Zeile startaufrufe nach 60 s"
       log | grep -E "LERNPROBE arkade startaufrufe|AUSSPARUNG anlass=arkade_spiel" | cut -c1-300 | tail -n 3 | sed "s/^/GESAMT_ZEILE $n: /"
