@@ -1233,12 +1233,18 @@ public partial class LernStart : Control
         flaeche.SetAnchorsPreset(LayoutPreset.FullRect);
         flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         // EE-W3: wie die Seiten der App ueber die ganze Breite, Rand 16 rundum, oben beginnend (vorher mittig hoechstens 760 breit)
-        var mitte = new MarginContainer();
+        var mitte = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (var seite in (string[])["left", "right", "top", "bottom"])
         {
             mitte.AddThemeConstantOverride("margin_" + seite, 16);
         }
-        flaeche.AddChild(mitte);
+        // A 1.69.1 (Lauf 53198656082, S24 quer): der Startbildschirm braucht am Handy quer mehr Hoehe als die sichere Flaeche (Karten
+        // 998 statt 944 Bildpunkte) und ragte ohne Bildlauf unter die Navigationsleiste; wie die Arkade-Liste und jede Seite der App
+        // rollt er jetzt, wenn der Platz nicht reicht (passt alles, sieht er unveraendert aus)
+        var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        flaeche.AddChild(rollen);
+        rollen.AddChild(mitte);
+        AppStil.RandNebenLeiste(rollen, mitte);   // Leiste ueber dem rechten Rand wie jede Seite: gleiche Kartenbreite
         var stapel = AppStil.Stapel(14);
         stapel.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         mitte.AddChild(stapel);

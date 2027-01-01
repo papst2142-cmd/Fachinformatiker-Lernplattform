@@ -224,6 +224,21 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// A 1.69.1 (Lauf 53198656082, S24 quer: Waechter schnitt=7, Karten des Startbildschirms 998 statt 944 Bildpunkte hoch, Ende unter
+    /// der Navigationsleiste): der Startbildschirm liegt wie die Arkade-Liste in einem Bildlauf (ScrollContainer, Leiste ueber dem
+    /// rechten Rand), reicht der Platz nicht, rollt er statt ueber den sicheren Rand zu ragen. Gegenprobe: ohne Bildlauf rot.
+    /// </summary>
+    [Fact]
+    public void Startbildschirm_RolltStattUeberDenRandZuRagen()
+    {
+        static bool Richtig(string g) =>
+            Regex.IsMatch(g, @"private Control StartBildschirm\([\s\S]*?var rollen = new ScrollContainer \{ HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled \};\s*flaeche.AddChild\(rollen\);\s*rollen.AddChild\(mitte\);\s*AppStil.RandNebenLeiste\(rollen, mitte\);");
+        var start = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.cs");
+        Assert.True(Richtig(start));
+        Assert.False(Richtig(Regex.Replace(start, @"flaeche.AddChild\(rollen\);\s*rollen.AddChild\(mitte\);", "flaeche.AddChild(mitte);")));
+    }
+
+    /// <summary>
     /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
     /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
     /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.

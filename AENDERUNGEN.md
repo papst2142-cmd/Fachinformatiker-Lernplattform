@@ -13,6 +13,7 @@ Fehlerbehebung: Die App lässt sich auf allen Geräten wieder sicher bedienen, z
 - „Bericht senden“ nennt das Gerät wieder richtig: ein Tablet wird als Tablet gemeldet.
 - Am PC schaltet die Taste F11 (oder die eigene Taste aus den Optionen) wieder überall zwischen Fenster und Vollbild um, auch in der Stadt und in den Arkade-Spielen. Strg+F öffnet auf jeder Lernseite wieder die Suche.
 - Im Vollbild verlässt die Escape-Taste zuerst das Vollbild, im Lernbereich, in der Arkade-Liste und in der Stadt, wie in der alten App. In einem Arkade-Spiel öffnet Escape weiter die Pause.
+- Am Handy im Querformat ragt der Startbildschirm nicht mehr unter die Navigationsleiste: Reicht der Platz nicht, lässt er sich wie die anderen Seiten rollen.
 - Unter Linux startet das Spiel auch auf Rechnern ohne Tongerät. Die Diagnose nennt dann „Ton: kein Gerät“.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
