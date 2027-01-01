@@ -47,6 +47,14 @@ internal static class FunktionsProbe
             {
                 anzahl = knoepfe.Count;
                 GD.Print("FUNKTION START " + id + " knoepfe=" + anzahl);
+                if (anzahl == 0)
+                {
+                    // Lauf 53192957445: eine Seite ohne Knopf ist ein Fund, keine Zeile "FEHLT" fuer Knopf 0
+                    GD.Print("FUNKTION " + id + " KEIN_KNOPF (Seite hat nichts zum Klicken)");
+                    ohne++;
+                    rahmen.QueueFree();
+                    break;
+                }
             }
             if (nr >= knoepfe.Count)
             {
@@ -65,6 +73,12 @@ internal static class FunktionsProbe
                 await Bild(baum);
                 continue;
             }
+            // Lauf 53192957445: Zustand VOR dem Klick lesen; ein Knopf, der die Seite neu baut, ist danach freigegeben
+            // (ObjectDisposedException in k.Disabled hielt die Probe an, Seite lief bis zur Zeitgrenze 1500 s)
+            var gesperrt = k is BaseButton { Disabled: true };
+            var schonGewaehlt = k is BaseButton { ToggleMode: true, ButtonPressed: true };
+            try
+            {
             for (var n = k.GetParent(); n is not null; n = n.GetParent())
             {
                 if (n is ScrollContainer s)
@@ -94,7 +108,14 @@ internal static class FunktionsProbe
                 ohne++;
             }
             GD.Print("FUNKTION " + id + " " + nr + " " + (was.Length > 0 ? "wirkt " : "OHNE_WIRKUNG ") + text + " (" + (was.Length > 0 ? was : "nichts") + ")"
-                + (k.Disabled ? " gesperrt" : ""));
+                + (gesperrt ? " gesperrt" : "") + (schonGewaehlt ? " schon_gewaehlt" : ""));
+            }
+            catch (Exception ex)
+            {
+                // nie still: der Fehler steht als eigene Zeile in der Liste und zaehlt als Knopf ohne Wirkung (Fund)
+                GD.Print("FUNKTION " + id + " " + nr + " FEHLER " + text + " (" + ex.GetType().Name + ": " + ex.Message.Replace('\n', ' ') + ")");
+                ohne++;
+            }
             Aufraeumen(baum);
             rahmen.QueueFree();
             await Bild(baum);
@@ -105,10 +126,14 @@ internal static class FunktionsProbe
 
     private static SignalAwaiter Bild(SceneTree baum) => baum.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
 
-    /// <summary>Sichtbare Knoepfe des Seiteninhalts in Baum-Reihenfolge (ohne Seitenleiste und Kopfzeile des Rahmens).</summary>
-    private static List<BaseButton> Knoepfe(Node seite)
+    /// <summary>
+    /// Sichtbare Knoepfe des Seiteninhalts in Baum-Reihenfolge (ohne Seitenleiste und Kopfzeile des Rahmens): jeder BaseButton und jede
+    /// anklickbare Flaeche ohne Knopf-Klasse (Kacheln der Seiten "Lernen"/"Mehr", Bilder der Formen: Zeiger-Hand und MouseFilter Stop).
+    /// Lauf 53192957445: nur BaseButton fand auf "learn" und "mehr" 0 Knoepfe, obwohl dort Kacheln stehen.
+    /// </summary>
+    private static List<Control> Knoepfe(Node seite)
     {
-        var liste = new List<BaseButton>();
+        var liste = new List<Control>();
         void Suchen(Node n)
         {
             foreach (var c in n.GetChildren())
@@ -117,6 +142,11 @@ internal static class FunktionsProbe
                 {
                     liste.Add(b);
                 }
+                else if (c is Control f and not BaseButton && f.IsVisibleInTree() && f.MouseFilter == Control.MouseFilterEnum.Stop
+                    && f.MouseDefaultCursorShape == Control.CursorShape.PointingHand)
+                {
+                    liste.Add(f);
+                }
                 Suchen(c);
             }
         }
@@ -124,7 +154,7 @@ internal static class FunktionsProbe
         return liste;
     }
 
-    private static string Name(BaseButton b)
+    private static string Name(Control b)
     {
         var t = b is Button k && k.Text.Length > 0 ? k.Text : b.AccessibilityName.Length > 0 ? b.AccessibilityName : b.TooltipText;
         if (t.Length == 0)
