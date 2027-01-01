@@ -58,14 +58,22 @@ internal sealed partial class OptionenSeite
 
     private static string _tonZeile = "Ton: Spiel noch nicht geöffnet";
 
+    /// <summary>Gleich <c>StarterRegel.TonGeraetUmgebung</c> (der Starter setzt sie, Wert <c>keins</c>).</summary>
+    public const string TonGeraetUmgebung = "LERNPLATTFORM_TON_GERAET";
+
+    /// <summary>Zeile „Ton“ des Berichts: ohne Tongeraet „Ton: kein Gerät“, sonst Ausgabe und Rate.</summary>
+    public static string TonZeile(string geraet, string ausgabe, int rate) =>
+        geraet == "keins" ? "Ton: kein Gerät (ohne Ton gestartet)"
+            : "Ton: Godot-Ausgabe " + ausgabe + ", " + rate.ToString(System.Globalization.CultureInfo.InvariantCulture) + " Hz";
+
     /// <summary>Im Oberflaechen-Faden: was der Bericht im Hintergrund liest (Bildschirm, Tonausgabe).</summary>
     private static void BerichtWerteMerken()
     {
         HardwareDienst.BildschirmMerken();
         try
         {
-            _tonZeile = "Ton: Godot-Ausgabe " + AudioServer.OutputDevice + ", "
-                + ((int)AudioServer.GetMixRate()).ToString(System.Globalization.CultureInfo.InvariantCulture) + " Hz";
+            // A 1.69.1 (EE-W62j F3 a): der Starter fand unter Linux kein Tongeraet und startete Godot mit dem stillen Treiber
+            _tonZeile = TonZeile(OS.GetEnvironment(TonGeraetUmgebung), AudioServer.OutputDevice, (int)AudioServer.GetMixRate());
         }
         catch (Exception)
         {

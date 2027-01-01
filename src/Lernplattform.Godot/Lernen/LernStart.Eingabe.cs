@@ -54,6 +54,14 @@ public partial class LernStart
             GetViewport().SetInputAsHandled();
             return;
         }
+        if (LernVollbild.EscImVollbild(e) && _arkadeLaeuft is null && Seiten.Dialoge.Offen == 0 && RundgangEbene.Offen is null)
+        {
+            // A 1.69.1 (EE-W62j F4 a): im Vollbild verlaesst Escape erst das Vollbild wie die alte App (P8-56)
+            GD.Print("LERNPROBE eingabe esc=vollbild_aus");
+            LernVollbild.Umschalten();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e.IsAction("ui_cancel"))
         {
             // nur wenn es eine Seite zurueck gibt (Escape beendet nie das Programm); dann wie die Zurueck-Taste

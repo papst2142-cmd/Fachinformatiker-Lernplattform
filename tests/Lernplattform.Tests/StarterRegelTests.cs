@@ -66,4 +66,36 @@ public class StarterRegelTests
         Assert.Contains("StarterDienst=\"*res://src/Start/StarterDienst.cs\"", File.ReadAllText(Path.Combine(godot, "project.godot")),
             StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62j F3 a): unter Linux ohne Tongeraet startet der Starter Godot gleich mit dem stillen Treiber (kein
+    /// ERR_CANT_OPEN im Protokoll), mit Tongeraet, unter Windows/Mac und bei schon gewaehltem Treiber nie. Gegenprobe: ein Starter, der
+    /// nie still startet (Stand bis 19c0503), erfuellt den ersten Fall nicht.
+    /// </summary>
+    [Fact]
+    public void OhneTongeraet_StillerTreiber_SonstNie()
+    {
+        string[] keine = [];
+        Assert.True(StarterRegel.StillerTon(linux: true, snd: null, keine));
+        Assert.True(StarterRegel.StillerTon(linux: true, snd: ["/dev/snd/seq", "/dev/snd/timer"], keine));
+        Assert.False(StarterRegel.StillerTon(linux: true, snd: ["/dev/snd/controlC0", "/dev/snd/pcmC0D0p"], keine));
+        Assert.False(StarterRegel.StillerTon(linux: false, snd: null, keine));
+        Assert.False(StarterRegel.StillerTon(linux: true, snd: null, ["--audio-driver", "PulseAudio"]));
+        Assert.False(StarterRegel.StillerTon(linux: true, snd: null, ["--audio-driver=ALSA"]));
+        static bool Alt(bool linux, IEnumerable<string>? snd, IReadOnlyList<string> args) => false;
+        Assert.NotEqual(StarterRegel.StillerTon(true, null, keine), Alt(true, null, keine));
+
+        var ordner = new DirectoryInfo(AppContext.BaseDirectory);
+        while (ordner is not null && !File.Exists(Path.Combine(ordner.FullName, "Directory.Build.props")))
+        {
+            ordner = ordner.Parent;
+        }
+        var programm = File.ReadAllText(Path.Combine(ordner!.FullName, "src", "Lernplattform.Starter", "Program.cs"));
+        Assert.Matches(@"if \(StarterRegel.StillerTon\(OperatingSystem.IsLinux\(\), TonEintraege\(\), args\)\)\s*\{\s*start.ArgumentList.Add\(""--audio-driver""\);\s*start.ArgumentList.Add\(""Dummy""\);", programm);
+        // die Treiberwahl steht vor den Argumenten des Aufrufs (Godot liest Engine-Schalter nur vor "--")
+        Assert.True(programm.IndexOf("StarterRegel.StillerTon(", StringComparison.Ordinal) < programm.IndexOf("foreach (var a in args)", StringComparison.Ordinal));
+        var diagnose = File.ReadAllText(Path.Combine(ordner.FullName, "src", "Lernplattform.Godot", "Lernen", "Seiten", "OptionenSeite.Diagnose.cs"));
+        Assert.Contains("TonGeraetUmgebung = \"" + StarterRegel.TonGeraetUmgebung + "\";", diagnose, StringComparison.Ordinal);
+        Assert.Contains("geraet == \"" + StarterRegel.KeinTongeraet + "\" ? \"Ton: kein Gerät (ohne Ton gestartet)\"", diagnose, StringComparison.Ordinal);
+    }
 }

@@ -709,6 +709,14 @@ public partial class Haupt
         {
             return;
         }
+        if (_anordnen is null && !OperatingSystem.IsAndroid() && GodotLernen.LernVollbild.EscImVollbild(k))
+        {
+            // A 1.69.1 (EE-W62j F4 a): im Vollbild verlaesst Escape erst das Vollbild wie die alte App (P8-56), erst dann zurueck
+            GD.Print("STADT esc=vollbild_aus");
+            GodotLernen.LernVollbild.Umschalten();
+            verbraucht = true;
+            return;
+        }
         if (k is { Pressed: true, Echo: false, Keycode: Key.Escape } && _anordnen is null)
         {
             // EE-W62h 11: Escape im Spiel (keine Tafel, kein Handy offen) wie die Zurueck-Geste: speichern und zum Home-Bildschirm

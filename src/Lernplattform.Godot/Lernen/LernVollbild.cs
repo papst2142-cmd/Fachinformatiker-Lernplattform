@@ -74,6 +74,15 @@ internal static class LernVollbild
         && GodotEngine.KameraTasten.Name(OS.GetKeycodeString(k.Keycode)) is { } name
         && Core.Spiel.Probe.Tastenbelegung.Aktuell.AufgabeFuer(name) == Core.Spiel.Probe.Tastenbelegung.Vollbild;
 
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62j F4 a, alte App P8-56 <c>MainView.EscVollbild</c>): Escape ohne Strg/Alt/Umschalt verlaesst zuerst das
+    /// Vollbild; erst ohne Vollbild geht Escape eine Seite zurueck (Lernteil, Arkade-Liste) bzw. aus der Stadt. Arkade-Spiele behalten
+    /// Escape = Pause. Gegenprobe <c>--eingabeprobe-ohne-loesung</c>: aus (Escape blaettert auch im Vollbild zurueck, Stand bis 19c0503).
+    /// </summary>
+    public static bool EscImVollbild(InputEvent e) =>
+        Dauerhaft && !GodotSpiel.Haupt.EingabeOhneLoesung
+        && e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape, CtrlPressed: false, AltPressed: false, ShiftPressed: false, MetaPressed: false };
+
     /// <summary>Taste: umschalten und speichern wie der Schalter der Optionen (alte App <c>Vollbild.Umschalten</c>).</summary>
     public static void Umschalten()
     {

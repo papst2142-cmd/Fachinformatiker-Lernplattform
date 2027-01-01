@@ -85,4 +85,25 @@ public sealed class ArkadeLernstandTests
         Assert.True(austausch > zurueck, "Weiche muss vor AustauschStart und dem Aufbau der Stadt stehen");
         Assert.DoesNotContain("SpielAnbindung", haupt[ready..zurueck], StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62j F1 a): die Probe nimmt genau die zwei Messdateien des Lernteils aus, ihre Namen aus den Konstanten
+    /// (kein fest geschriebener Name, keine weitere Ausnahme); die Lernstand-Datei und die Einstellungen sind nie darunter.
+    /// </summary>
+    [Fact]
+    public void Probe_NimmtNurDieZweiMessdateienAus()
+    {
+        var skript = File.ReadAllText(Path.Combine(Wurzel, "werkzeuge", "godot", "arkade_lernstand.sh"));
+        Assert.Contains("Diagnose/ScrollBildZeiten.cs", skript, StringComparison.Ordinal);
+        Assert.Contains("Diagnose/SeitenwechselZeiten.cs", skript, StringComparison.Ordinal);
+        Assert.Contains("[ \"${#MESS[@]}\" = 2 ]", skript, StringComparison.Ordinal);
+        Assert.Contains("if [ \"$f\" = \"${MESS[0]}\" ] || [ \"$f\" = \"${MESS[1]}\" ]; then continue; fi", skript, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(skript, "continue"));
+        foreach (var name in new[] { Core.Diagnose.ScrollBildZeiten.DateiName, Core.Diagnose.SeitenwechselZeiten.DateiName })
+        {
+            Assert.DoesNotContain(name, skript, StringComparison.Ordinal);
+            Assert.NotEqual(Core.Daten.Lernstand.DateiName, name);
+            Assert.NotEqual(Core.Daten.Einstellungen.DateiName, name);
+        }
+    }
 }

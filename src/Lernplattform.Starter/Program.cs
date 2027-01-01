@@ -69,6 +69,14 @@ internal static class Program
         {
             start.ArgumentList.Add("--headless");
         }
+        // A 1.69.1 (EE-W62j F3 a): unter Linux ohne Tongeraet gleich still starten (sonst ERR_CANT_OPEN im Protokoll)
+        if (StarterRegel.StillerTon(OperatingSystem.IsLinux(), TonEintraege(), args))
+        {
+            start.ArgumentList.Add("--audio-driver");
+            start.ArgumentList.Add("Dummy");
+            start.Environment[StarterRegel.TonGeraetUmgebung] = StarterRegel.KeinTongeraet;
+            Zeile(probe, "STARTER kein Tongeraet: --audio-driver Dummy");
+        }
         foreach (var a in args)
         {
             start.ArgumentList.Add(a);
@@ -147,6 +155,19 @@ internal static class Program
         }
         catch (IOException)
         {
+        }
+    }
+
+    /// <summary>Eintraege in <c>/dev/snd</c> (null, wenn der Ordner fehlt oder nicht lesbar ist).</summary>
+    private static List<string>? TonEintraege()
+    {
+        try
+        {
+            return Directory.Exists("/dev/snd") ? Directory.EnumerateFileSystemEntries("/dev/snd").ToList() : null;
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 }

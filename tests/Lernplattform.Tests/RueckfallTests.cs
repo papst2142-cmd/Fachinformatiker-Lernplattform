@@ -222,4 +222,24 @@ public sealed class RueckfallTests
         Assert.False(Richtig(geraet.Replace("wurzel.GetTree().ProcessFrame += Beobachten;", "", StringComparison.Ordinal)));
         Assert.False(Richtig(Regex.Replace(geraet, @"PruefenNachBild\(w, nr\);", "Pruefen(w, \"nachgefuehrt\");")));
     }
+
+    /// <summary>
+    /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
+    /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
+    /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.
+    /// </summary>
+    [Fact]
+    public void EscImVollbild_VerlaesstErstDasVollbild()
+    {
+        static bool Richtig(string vollbild, string eingabe, string hud) =>
+            Regex.IsMatch(vollbild, @"public static bool EscImVollbild\(InputEvent e\) =>\s*Dauerhaft && !GodotSpiel.Haupt.EingabeOhneLoesung\s*&& e is InputEventKey \{ Pressed: true, Echo: false, Keycode: Key.Escape")
+            && Regex.IsMatch(eingabe, @"if \(LernVollbild.EscImVollbild\(e\) && _arkadeLaeuft is null && Seiten.Dialoge.Offen == 0 && RundgangEbene.Offen is null\)\s*\{[^}]*LernVollbild.Umschalten\(\);[^}]*return;\s*\}\s*if \(e.IsAction\(""ui_cancel""\)\)")
+            && Regex.IsMatch(hud, @"GodotLernen.LernVollbild.EscImVollbild\(k\)\)\s*\{[^}]*GodotLernen.LernVollbild.Umschalten\(\);[^}]*return;\s*\}\s*if \(k is \{ Pressed: true, Echo: false, Keycode: Key.Escape \} && _anordnen is null\)");
+        var vollbild = Lies("src", "Lernplattform.Godot", "Lernen", "LernVollbild.cs");
+        var eingabe = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Eingabe.cs");
+        var hud = Lies("src", "Lernplattform.Godot", "src", "Haupt.SpielHud.cs");
+        Assert.True(Richtig(vollbild, eingabe, hud));
+        Assert.False(Richtig(vollbild, eingabe.Replace("LernVollbild.EscImVollbild(e) && ", "false && ", StringComparison.Ordinal), hud));
+        Assert.False(Richtig(vollbild, eingabe, hud.Replace("GodotLernen.LernVollbild.EscImVollbild(k)", "false", StringComparison.Ordinal)));
+    }
 }
