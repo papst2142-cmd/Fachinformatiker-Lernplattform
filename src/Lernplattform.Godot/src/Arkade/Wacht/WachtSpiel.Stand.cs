@@ -113,7 +113,7 @@ public sealed partial class WachtSpiel
     {
         var j = _stand.Jetzt;
         _tafel.Liste(T("tafel"), j is null ? T("stand_fertig") : Wo(j), [.. j is null ? [] : new (string, System.Action)[] { (T("weiterspielen"), Weiterspielen) },
-            (T("waehlen"), () => Dungeonwahl(Weitertafel)), (T("neu"), Starttafel)]);
+            (T("waehlen"), () => Dungeonwahl(Weitertafel)), (T("neu"), Starttafel), .. Ausgang is { } raus ? [raus] : System.Array.Empty<(string, System.Action)>()]);
     }
 
     private void Dungeonwahl(System.Action zurueck) => _tafel.Dungeonwahl(T("waehlen"), T("waehlen_text"),

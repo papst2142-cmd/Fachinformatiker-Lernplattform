@@ -243,7 +243,7 @@ public sealed partial class WachtTafel : Control
         v.AddChild(t);
     }
 
-    public void Start(string titel, Func<IReadOnlyList<Zeile>> zeilen, Func<string> fuss, string los, Action tun)
+    public void Start(string titel, Func<IReadOnlyList<Zeile>> zeilen, Func<string> fuss, string los, Action tun, (string Text, Action Tun)? raus = null)
     {
         _neu = () =>
         {
@@ -252,9 +252,8 @@ public sealed partial class WachtTafel : Control
             v.AddChild(Steuerung(zeilen(), 27, true));
             v.AddChild(Fuss(fuss(), 19));
             var k = Knopf(los, tun, true);
-            k.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             k.CustomMinimumSize = new Vector2(G(260), 0);
-            v.AddChild(k);
+            v.AddChild(Reihe(k, raus));
             k.GrabFocus();
         };
         _neu();
@@ -336,7 +335,7 @@ public sealed partial class WachtTafel : Control
     }
 
     /// <summary>Wer traegt die Laterne? Zwei Bilder der Figuren (Skizze 01_b), Pfeiltasten, Maus oder Controller waehlen, dann Weiter.</summary>
-    public void Figurwahl(string titel, string fuss, (string Name, Texture2D Bild)[] wahl, int vorher, string weiter, Action<int> tun)
+    public void Figurwahl(string titel, string fuss, (string Name, Texture2D Bild)[] wahl, int vorher, string weiter, Action<int> tun, (string Text, Action Tun)? raus = null)
     {
         var gewaehlt = vorher;
         _neu = () =>
@@ -367,9 +366,9 @@ public sealed partial class WachtTafel : Control
                 if (i == gewaehlt) { Callable.From(() => { if (IsInstanceValid(k) && k.IsInsideTree() && GetViewport().GuiGetFocusOwner() is null) { k.GrabFocus(); } }).CallDeferred(); }
             }
             var w = Knopf(weiter, () => tun(gewaehlt), true);
-            w.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             w.CustomMinimumSize = new Vector2(G(260), 0);
-            v.AddChild(w);
+            var reihe = Reihe(w, raus);
+            v.AddChild(reihe);
             // Godot sucht den Nachbarn nach Abstand und spraenge vom Mann nach rechts auf Weiter: die Reihe steht fest
             var figuren = h.GetChildren().OfType<Button>().ToArray();
             for (var i = 0; i < figuren.Length; i++)
@@ -378,10 +377,27 @@ public sealed partial class WachtTafel : Control
                 figuren[i].FocusNeighborRight = figuren[i].GetPathTo(figuren[Math.Min(figuren.Length - 1, i + 1)]);
                 figuren[i].FocusNeighborBottom = figuren[i].GetPathTo(w);
             }
-            w.FocusNeighborTop = w.GetPathTo(figuren[gewaehlt]);
+            foreach (var unten in reihe.GetChildren().OfType<Button>()) { unten.FocusNeighborTop = unten.GetPathTo(figuren[gewaehlt]); }
             v.AddChild(Fuss(fuss, 18));
         };
         _neu();
+    }
+
+    /// <summary>
+    /// Der Hauptknopf einer Tafel vor dem Spiel (Weiter, Los) mittig, rechts daneben der Ausgang aus dem Spiel (Weisung ARK-154: vor dem ersten Lauf
+    /// gibt es noch keine Pause, darum braucht jede Tafel davor ihren eigenen Weg zurueck zur Arkade-Liste). Ohne <paramref name="raus"/> wie bisher.
+    /// </summary>
+    private HBoxContainer Reihe(Button haupt, (string Text, Action Tun)? raus)
+    {
+        var h = Abstand(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, "separation", G(32));
+        h.AddChild(haupt);
+        if (raus is { } r)
+        {
+            var k = Knopf(r.Text, r.Tun, false);
+            k.CustomMinimumSize = new Vector2(G(260), 0);
+            h.AddChild(k);
+        }
+        return h;
     }
 
     /// <summary>Kleine Tafel mit untereinander stehenden Knoepfen (Weiterspielen, Dungeon waehlen, Neu beginnen).</summary>

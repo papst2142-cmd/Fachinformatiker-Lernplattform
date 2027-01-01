@@ -17,6 +17,25 @@ public sealed partial class ArkadeSchild : Node3D
     /// <param name="Klein">Zweite, kleinere Zeile.</param>
     public sealed record Zeile(string Text, IReadOnlyList<string> Aufgaben, string Klein = "");
 
+    /// <summary>
+    /// Ein Schriftzeichen einer gemalten Tafel: Ort in Bildpunkten, Farbe, Schrift, Groesse und Nummer des Zeichens bei Godots Schrift (daraus die Seite im Schriftbild)
+    /// und dort Ecke (x, y) und Bildpunkte je Bildpunkt der Tafel (z).
+    /// </summary>
+    public readonly record struct Schriftzeichen(Rect2 Wo, Color Farbe, Rid Schrift, Vector2I Groesse, long Glyphe, Vector3 Bildort);
+
+    /// <summary>
+    /// Eine fertig gemalte Tafel fuer die Selbstpruefung eines Spiels: Bild, Masse, Schriftzeichen, Formen, Grund- und Rahmenfarbe, Groesse des Schriftbilds und
+    /// Breite seines Abstandsfelds (wie die Rechnung sie bekommt).
+    /// </summary>
+    public sealed record Gemalt(DrawableTexture2D Bild, Vector2I Mass, IReadOnlyList<Schriftzeichen> Zeichen, IReadOnlyList<Rect2> Formen, Color Grund, Color Rahmen,
+        float Schriftbild, float Reichweite);
+
+    /// <summary>
+    /// Meldet jede fertig gemalte Tafel (Weisung ARK-157 F2: Selbstpruefung liest sie einmal zurueck). Ohne Empfaenger kostet es nichts; wer sich anmeldet, meldet sich
+    /// beim Verlassen wieder ab.
+    /// </summary>
+    public static event Action<Gemalt>? Bemalt;
+
     private const float JeMeter = 160, Rand = 0.2f, Hoch = 0.72f, HochKlein = 0.42f;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly IReadOnlyList<Zeile> _zeilen = [];
@@ -139,7 +158,8 @@ public sealed partial class ArkadeSchild : Node3D
         shader_type texture_blit;
         render_mode blend_premul_alpha;
         uniform sampler2D schrift : filter_linear, repeat_disable;
-        uniform highp sampler2D tabelle : filter_nearest, repeat_disable;
+        uniform highp usampler2D tabelle : filter_nearest, repeat_disable;
+        uniform float schriftbild;
         uniform vec2 tafel;
         uniform ivec2 felder;
         uniform vec3 grund;
@@ -150,8 +170,14 @@ public sealed partial class ArkadeSchild : Node3D
         // Bildpunkte der Tafel je Bildpunkt der Verkleinerungsstufe
         uniform float weich;
 
-        vec4 eintrag(int nr) {
+        // ganze Zahlen (RGBA16UI) kommen auf jedem Chip genau an; ein Eintrag = ein Bildpunkt, je Wert 16 Bit mit festem Massstab (Tafel.Satz)
+        uvec4 roh(int nr) {
             return texelFetch(tabelle, ivec2(nr & (BREIT - 1), nr / BREIT), 0);
+        }
+
+        // Orte, Groessen und Ecken in Bildpunkten: Achtel, Versatz 4096
+        vec4 ort(int nr) {
+            return vec4(roh(nr)) / 8.0 - 4096.0;
         }
 
         float voll(float abstand) {
@@ -165,14 +191,14 @@ public sealed partial class ArkadeSchild : Node3D
             vec4 bild = darueber ? vec4(0.0) : vec4(mix(grund, rahmen, voll(2.0 - vom_rand) * voll(vom_rand - 8.0)), 1.0);
             // wo die Teile dieses Felds stehen, wie viele Formen und wie viele Schriftzeichen; zwei Schleifen, damit jeder Bildpunkt nur rechnet, was dort liegt
             ivec2 feld = clamp(ivec2(hier / FELD), ivec2(0), felder - 1);
-            vec4 liste = eintrag(feld.y * felder.x + feld.x);
+            vec4 liste = vec4(roh(feld.y * felder.x + feld.x));
             int nr = int(liste.x);
             int formen = nr + int(liste.y);
             int ende = formen + int(liste.z);
             for (; nr < formen; nr += 3) {
-                vec4 wo = eintrag(nr);
-                vec4 farbe = eintrag(nr + 1);
-                vec4 ecken = eintrag(nr + 2);
+                vec4 wo = ort(nr);
+                vec4 farbe = vec4(roh(nr + 1)) / 8192.0;
+                vec4 ecken = ort(nr + 2);
                 vec2 halb = wo.zw * 0.5 - SAUM;
                 vec2 p = hier - wo.xy - wo.zw * 0.5;
                 float deckt;
@@ -188,10 +214,10 @@ public sealed partial class ArkadeSchild : Node3D
                 bild = mix(bild, vec4(farbe.rgb, 1.0), deckt);
             }
             for (; nr < ende; nr += 2) {
-                vec4 wo = eintrag(nr);
-                vec4 bildort = eintrag(nr + 1);
+                vec4 wo = ort(nr);
+                vec4 bildort = vec4(roh(nr + 1)) / vec4(8.0, 8.0, 8192.0, 1.0);
                 vec2 ort = hier - wo.xy;
-                vec3 f = textureLod(schrift, bildort.xy + ort * bildort.z, 0.0).rgb;
+                vec3 f = textureLod(schrift, (bildort.xy + ort * bildort.z) / schriftbild, 0.0).rgb;
                 float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
                 vec2 drin = step(vec2(0.0), ort) * step(ort, wo.zw);
                 bild = mix(bild, vec4(farben[int(bildort.w)], 1.0), clamp(d * max(reichweite / (bildort.z * weich), 1.0) + 0.5, 0.0, 1.0) * drin.x * drin.y);
@@ -237,7 +263,7 @@ public sealed partial class ArkadeSchild : Node3D
 
         private readonly List<(Rect2 Wo, Color Farbe)> _dahinter = [];
         private readonly List<Stueck> _formen = [];
-        private readonly List<(Rid Seite, Stueck Teil)> _zeichen = [];
+        private readonly List<(Rid Seite, Stueck Teil, (Rid Schrift, Vector2I Groesse, long Glyphe) Herkunft)> _zeichen = [];
         private float _schriftbild = 1;
         private readonly List<Color> _farben = [];
         private readonly Font _schrift = ArkadeFlaeche.Schrift(ThemeDB.FallbackFont);
@@ -292,7 +318,7 @@ public sealed partial class ArkadeSchild : Node3D
                         // Bildpunkte im Schriftbild je Bildpunkt der Tafel; vom leeren Rand des Zeichens bleibt nur der Saum fuer die weiche Kante
                         var je = uv.Size.X / wo.Size.X;
                         var weg = Math.Max(0, (Reichweite / 2 / je) - Saum);
-                        _zeichen.Add((seite, new(wo.Grow(-weg), farbe, 0, new((uv.Position.X / bild) + (weg * je / bild), (uv.Position.Y / bild) + (weg * je / bild), je / bild, Nummer(farbe)))));
+                        _zeichen.Add((seite, new(wo.Grow(-weg), farbe, 0, new(uv.Position.X + (weg * je), uv.Position.Y + (weg * je), je, Nummer(farbe))), (font, mass, nr)));
                         _schriftbild = bild;
                     }
                     x += g["advance"].AsSingle();
@@ -447,7 +473,8 @@ public sealed partial class ArkadeSchild : Node3D
                 rechnung.SetShaderParameter("felder", Felder);
                 rechnung.SetShaderParameter("grund", new Vector3(Grund.R, Grund.G, Grund.B));
                 rechnung.SetShaderParameter("rahmen", new Vector3(Tuerkis.R, Tuerkis.G, Tuerkis.B));
-                rechnung.SetShaderParameter("reichweite", Reichweite / _schriftbild);
+                rechnung.SetShaderParameter("reichweite", Reichweite);
+                rechnung.SetShaderParameter("schriftbild", _schriftbild);
                 rechnung.SetShaderParameter("farben", _farben.Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
                 rechnung.SetShaderParameter("tabelle", Tabelle([.. i == 0 ? _formen : [], .. seiten.Count > 0 ? seiten[i].Select(z => z.Teil) : []]));
                 if (seiten.Count > 0)
@@ -470,6 +497,15 @@ public sealed partial class ArkadeSchild : Node3D
             for (var stufe = 1; stufe <= Scharf; stufe++)
             {
                 Rechnen(stufe);
+            }
+            if (Bemalt is { } melden)
+            {
+                static float O(float v) => Gelesen(v, Ort.X, OrtVersatz);
+                melden(new(bild, mass, [.. _zeichen.Select(z => new Schriftzeichen(
+                    new(O(z.Teil.Wo.Position.X), O(z.Teil.Wo.Position.Y), O(z.Teil.Wo.Size.X), O(z.Teil.Wo.Size.Y)), _farben[(int)z.Teil.Ecken.A],
+                    z.Herkunft.Schrift, z.Herkunft.Groesse, z.Herkunft.Glyphe,
+                    new(Gelesen(z.Teil.Ecken.R, Bildort.X, 0), Gelesen(z.Teil.Ecken.G, Bildort.Y, 0), Gelesen(z.Teil.Ecken.B, Bildort.Z, 0))))],
+                    [.. _formen.Select(f => f.Wo)], Grund, Tuerkis, _schriftbild, Reichweite));
             }
             return bild;
         }
@@ -512,31 +548,64 @@ public sealed partial class ArkadeSchild : Node3D
                 }
             }
             var verschiedene = new Dictionary<string, int>();
-            var (kopf, folge) = (new List<Color>(), new List<Color>());
+            var (kopf, folge) = (new List<ushort>(), new List<ushort>());
             foreach (var l in listen)
             {
                 var name = string.Join(' ', l);
                 if (!verschiedene.TryGetValue(name, out var ab))
                 {
-                    verschiedene[name] = ab = listen.Length + folge.Count;
+                    verschiedene[name] = ab = listen.Length + (folge.Count / 4);
                     foreach (var (wo, farbe, art, ecken) in l.Select(t => teile[t]))
                     {
-                        folge.Add(new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y));
+                        Satz(folge, new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y), Ort, OrtVersatz);
                         if (art > 0)
                         {
-                            folge.Add(new(farbe.R, farbe.G, farbe.B, art));
+                            Satz(folge, new(farbe.R, farbe.G, farbe.B, art), Farbe, 0);
+                            Satz(folge, ecken, Ort, OrtVersatz);
                         }
-                        folge.Add(ecken);
+                        else
+                        {
+                            Satz(folge, ecken, Bildort, 0);
+                        }
                     }
                 }
                 var formen = l.Count(t => teile[t].Art > 0);
-                kopf.Add(new(ab, 3 * formen, 2 * (l.Count - formen), 0));
+                Satz(kopf, new(ab, 3 * formen, 2 * (l.Count - formen), 0), Vector4.One, 0);
             }
-            var zahlen = new Color[(kopf.Count + folge.Count + Breit - 1) / Breit * Breit];
+            var eintraege = (kopf.Count + folge.Count) / 4;
+            var zahlen = new ushort[(eintraege + Breit - 1) / Breit * Breit * 4];
             kopf.CopyTo(zahlen);
             folge.CopyTo(zahlen, kopf.Count);
-            var daten = Image.CreateFromData(Breit, zahlen.Length / Breit, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(zahlen));
+            var daten = Image.CreateFromData(Breit, zahlen.Length / 4 / Breit, false, Image.Format.Rgba16I, System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>(zahlen).ToArray());
             return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)));
         }
+
+        /// <summary>Massstab der Eintraege (wie in der Rechnung): Orte, Groessen und Ecken in Achteln eines Bildpunkts mit Versatz, Farbe und Art in 8192steln,
+        /// im Schriftbild Ort in Achteln, Massstab in 8192steln, Nummer der Farbe ganz.</summary>
+        private static readonly Vector4 Ort = new(8, 8, 8, 8), Farbe = new(8192, 8192, 8192, 8192), Bildort = new(8, 8, 8192, 1);
+        private const float OrtVersatz = 4096;
+
+        /// <summary>
+        /// Ein Eintrag der Tabelle: vier ganze Zahlen zu 16 Bit (Bild RGBA16I, bei OpenGL ES GL_RGBA16UI, bei Vulkan R16G16B16A16_UINT), ein Bildpunkt je Eintrag,
+        /// so liest die Rechnung je Eintrag genau einmal wie frueher (Weisung ARK-157). Bis A 1.69.0 war die Tabelle ein Gleitkomma-Bild (RGBA32F): Godot macht daraus
+        /// unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still halbe Genauigkeit (RGBA16F, drivers/gles3/storage/texture_storage.cpp), dann stimmen Orte und
+        /// Nummern nicht mehr und die Schrift zerfaellt (Nicos Lenovo, Mali mit OpenGL, Meldung SS-38a). Ganze Zahlen wandelt Godot nie um. Was nicht hineinpasst,
+        /// ist ein klarer Fehler, nie still abgeschnitten.
+        /// </summary>
+        private static void Satz(List<ushort> liste, Color wert, Vector4 skala, float versatz)
+        {
+            foreach (var (v, k) in new[] { (wert.R, skala.X), (wert.G, skala.Y), (wert.B, skala.Z), (wert.A, skala.W) })
+            {
+                var ganz = Math.Round(((double)v + versatz) * k);
+                if (ganz < 0 || ganz > ushort.MaxValue)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(wert), v, $"Tafel: Wert passt nicht in die Tabelle (Massstab {k}, Versatz {versatz})");
+                }
+                liste.Add((ushort)ganz);
+            }
+        }
+
+        /// <summary>Der Wert, wie ihn die Rechnung aus der Tabelle liest (fuer die Selbstpruefung: Soll genau wie gemalt).</summary>
+        private static float Gelesen(float v, float skala, float versatz) => (float)((Math.Round(((double)v + versatz) * skala) / skala) - versatz);
     }
 }

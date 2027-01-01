@@ -76,7 +76,58 @@ public partial class Wirt : Control
             Belegenprobe(Wert("--belegenprobe-alt"));
             return;
         }
+        if (Hat("--geraetprobe"))
+        {
+            Geraetprobe(Hat("--geraetprobe-alt"));
+            return;
+        }
         Startbild();
+    }
+
+    /// <summary>
+    /// EE-W62h 10 (Nicos Lenovo ohne Tastatur zeigte WASD): ein Schild am Touch-Geraet zeigt nur Finger-Bedienung, bis wirklich eine Tastatur, Maus oder ein Controller
+    /// benutzt wird; Lautstaerke (Bildschirmfoto = Ein/Aus + Leiser), Zurueck-Geste, Medientasten und aus Fingern erzeugte Mausereignisse schalten nicht um; ohne
+    /// angeschlossene Tastatur zaehlt keine Taste. Ein Wechsel zeigt sofort die neue Bedienung. <c>--geraetprobe-alt</c> = Gegenprobe: statt der Leiser-Taste
+    /// kommt ein W, das muss als Fehler auffallen.
+    /// </summary>
+    private void Geraetprobe(bool alt)
+    {
+        var falsch = 0;
+        void Pruefen(string was, bool gut, string ist)
+        {
+            falsch += gut ? 0 : 1;
+            GD.Print($"GERAETPROBE {(gut ? "gut" : "FEHLER")}: {was} ({ist})");
+        }
+        ArkadeEingabe.Einrichten();
+        var geraet = new ArkadeGeraet(true);
+        var schild = new ArkadeSchild(geraet, [new("Schießen", [ArkadeBelegung.Schiessen]), new("Springen", [ArkadeBelegung.Springen])]);
+        AddChild(geraet);
+        AddChild(schild);
+        string Zeigt() => $"{geraet.Jetzt}: " + string.Join(", ", schild.Gezeigt.Select(z => $"{z.Form} {z.Text}"));
+        bool NurFinger() => geraet.Jetzt == ArkadeGeraet.Art.Finger && schild.Gezeigt.Count > 0 && schild.Gezeigt.All(z => z.Form == ArkadeZeichenForm.Wort);
+        bool Tasten() => geraet.Jetzt == ArkadeGeraet.Art.Tastatur && schild.Gezeigt.Any(z => z.Form is ArkadeZeichenForm.Taste or ArkadeZeichenForm.MausLinks or ArkadeZeichenForm.MausRechts);
+        void Taste(Key k) => geraet._Input(ArkadeFesthalten.Halten(new InputEventKey { Keycode = k, Pressed = true }));
+        Pruefen("Start am Touch-Geraet: nur Finger", NurFinger(), Zeigt());
+        foreach (var k in alt ? [Key.W] : new[] { Key.Volumedown, Key.Volumeup, Key.Back, Key.Mediaplay })
+        {
+            Taste(k);
+            Pruefen($"Taste {k} (hat auch ein Tablet ohne Tastatur): bleibt Finger", NurFinger(), Zeigt());
+        }
+        geraet._Input(ArkadeFesthalten.Halten(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Device = (int)InputEvent.DeviceIdEmulation }));
+        Pruefen("Maus aus dem Finger erzeugt: bleibt Finger", NurFinger(), Zeigt());
+        Pruefen("ohne angeschlossene Tastatur zaehlt keine Taste (W, A, Leertaste)",
+            !ArkadeGeraet.IstTastatur(Key.W, false) && !ArkadeGeraet.IstTastatur(Key.A, false) && !ArkadeGeraet.IstTastatur(Key.Space, false), "IstTastatur(…, false)");
+        Pruefen("mit Tastatur zaehlen W und Leertaste, Leiser nie", ArkadeGeraet.IstTastatur(Key.W, true) && ArkadeGeraet.IstTastatur(Key.Space, true)
+            && !ArkadeGeraet.IstTastatur(Key.Volumedown, true), "IstTastatur(…, true)");
+        // am PC meldet Godot immer eine Tastatur: ein W schaltet sofort auf Tasten
+        Taste(Key.W);
+        Pruefen("echte Taste W: sofort Tasten", Tasten(), Zeigt());
+        geraet._Input(ArkadeFesthalten.Halten(new InputEventScreenTouch { Pressed = true }));
+        Pruefen("Finger: sofort wieder nur Finger", NurFinger(), Zeigt());
+        geraet._Input(ArkadeFesthalten.Halten(new InputEventJoypadButton { Pressed = true }));
+        Pruefen("Controller-Knopf: sofort Controller", geraet.Jetzt == ArkadeGeraet.Art.Controller && schild.Gezeigt.Any(z => z.Form == ArkadeZeichenForm.Knopf), Zeigt());
+        GD.Print($"GERAETPROBE fertig, {falsch} FEHLER");
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>
