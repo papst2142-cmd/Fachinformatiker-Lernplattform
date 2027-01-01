@@ -383,6 +383,10 @@ public partial class LernStart
                 }
             }
         }
+        if (_arkadeLaeuft is not null)
+        {
+            LernGeraet.Pruefen(this, "arkade_spiel=" + kennung, spiel: true);   // A 1.69.1 (EE-39a Plan 1): Waechter auch im Arkade-Spiel
+        }
         GD.Print($"LERNPROBE arkade startaufrufe kennung={kennung} bilder={bilder} app_mit_hinweis_vor_spiel={appAllein} hoechstens_mit_hinweis={mitHinweis} hoechstens_ohne_hinweis={ohneHinweis} ueber32={ueber} erstes_ueber={ersterUeber} {appTeile}".TrimEnd());
     }
 

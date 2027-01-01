@@ -147,10 +147,12 @@ internal static class LernGeraet
     /// <summary>
     /// Waechter (EE-W49a Punkt 4): alle sichtbaren Teile der Lernplattform (auf ihre sichtbare Flaeche beschnitten) gegen Kamera-Aussparung
     /// und sichtbare Systemleisten. Zeile <c>AUSSPARUNG anlass=... schnitt=&lt;n&gt; geprueft=&lt;m&gt; hoch=ja|nein ...</c>.
+    /// A 1.69.1 (EE-39a Plan 1, EE-W62a): derselbe Waechter auch fuer Stadt und Arkade (<paramref name="spiel"/> = true: die Bedienelemente
+    /// der Stadt bzw. die Tafeln des Arkade-Spiels); bis A 1.69.0 pruefte er nur die Lernplattform. Die Zeile nennt dann <c>bereich=spiel</c>.
     /// </summary>
-    public static void Pruefen(Control wurzel, string anlass)
+    public static void Pruefen(Control wurzel, string anlass, bool spiel = false)
     {
-        if (!Android || Aktuell != Bereich.Lernen || Plugin is not { } plugin)
+        if (!Android || (!spiel && Aktuell != Bereich.Lernen) || Plugin is not { } plugin || !GodotObject.IsInstanceValid(wurzel) || !wurzel.IsInsideTree())
         {
             return;
         }
@@ -166,7 +168,7 @@ internal static class LernGeraet
         var teile = new List<(string, Flaeche)>();
         Sammeln(wurzel, fenster, teile, ansicht, k);
         var funde = GeraetAnsicht.Schnitte(teile, sperr, new Flaeche(ansicht.X, ansicht.Y, fenster.Size.X * k, fenster.Size.Y * k));
-        GD.Print("AUSSPARUNG anlass=" + anlass + " schnitt=" + funde.Count + " geprueft=" + teile.Count
+        GD.Print("AUSSPARUNG anlass=" + anlass + (spiel ? " bereich=spiel" : "") + " schnitt=" + funde.Count + " geprueft=" + teile.Count
             + " hoch=" + (bild.H > bild.B ? "ja" : "nein") + " tablet=" + (Tablet ? "ja" : "nein") + " sperr=" + string.Join(";", sperr)
             + " " + zeile + string.Concat(funde.Take(5).Select(f => " fund=" + f.Name + "@" + f.Teil)));
     }

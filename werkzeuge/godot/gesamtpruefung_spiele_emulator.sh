@@ -67,7 +67,7 @@ for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
       adb shell dumpsys window | tr -d '\r' | grep -q "Application Not Responding\|isn't responding" && echo "GESAMT_ZEILE ${g} ${k}: System-Dialog ANR offen (Emulator), geschlossen"
       adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
       sleep 6; n="${g}_${r}_$k"; bild "${n}_a" "$loch"
-      log | grep -E "LERNPROBE (skala|arkade)|TAFEL|GERAET" | cut -c1-260 | tail -n 8 | sed "s/^/GESAMT_ZEILE $n: /"
+      log | grep -E "LERNPROBE (skala|arkade)|TAFEL|GERAET|AUSSPARUNG anlass=arkade_spiel" | cut -c1-300 | tail -n 10 | sed "s/^/GESAMT_ZEILE $n: /"
       set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
       bw=$1; bh=$2; set -- ${KNOPF[$k]}
       x=$(( $1 * bw / 1280 )); y=$(( $2 * bh / 720 ))
@@ -88,7 +88,7 @@ for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
     adb shell input tap "$x" "$y"
     # die Stadt ist vor dem Menue schon geladen (Haupt.LadeFolge.cs); nach "Starten" folgt die Figur-Anlage bzw. die Stadt
     sleep 20; bild "${g}_${r}_nach_starten" "$loch"; echo "GESAMT_EINGABE ${g}_${r}_spielstaende finger_tipp $x,$y anders=$(anders "${g}_${r}_spielstaende" "${g}_${r}_nach_starten")"
-    log | grep -E "GERAET bereich=spiel|LADEFOLGE zustand" | tail -n 4 | cut -c1-220 | sed "s/^/GESAMT_ZEILE ${g}_${r}_stadt: /"
+    log | grep -E "GERAET bereich=spiel|LADEFOLGE zustand|AUSSPARUNG anlass=stadt" | tail -n 5 | cut -c1-300 | sed "s/^/GESAMT_ZEILE ${g}_${r}_stadt: /"
   fi
   stoppe_strom
   drehen 0

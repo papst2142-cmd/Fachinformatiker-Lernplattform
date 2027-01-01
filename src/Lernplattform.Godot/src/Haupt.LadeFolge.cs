@@ -50,6 +50,11 @@ public partial class Haupt
         {
             _ladeFertig = true;
             LeistenPruefen("stadt");   // GU-45cp Frage 1 a
+            // A 1.69.1 (EE-39a Plan 1): Waechter Kamera-Aussparung auch fuer die Bedienelemente der Stadt (nach dem Setzen der Leisten)
+            if (_hudWurzel is { } hw)
+            {
+                GetTree().CreateTimer(1.5, processAlways: true).Timeout += () => GodotLernen.LernGeraet.Pruefen(hw, "stadt", spiel: true);
+            }
             StartAbschnitt("fertig geladen");
             // die erwartete Ladezeit des naechsten Starts misst bis hierher (der Ring des Startbilds laeuft bis hierher)
             LadezeitMerken();
