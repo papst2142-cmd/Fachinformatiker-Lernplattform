@@ -160,4 +160,45 @@ public sealed class RueckfallTests
         var alt = quelle.Replace("await SpielStartenMitHinweis(spiel, ArkadePakete());", "SpielStarten_(spiel, ArkadePakete());", StringComparison.Ordinal);
         Assert.False(Richtig(alt));
     }
+
+    /// <summary>
+    /// Rueckfall seit A 1.68.0 (Fund Teil 82, EE-W62i Auflage 2): die alte App schaltete mit der Taste „Vollbild ein und aus“ (Standard
+    /// F11) auf jeder Seite um und speicherte wie der Schalter (MainView, Phase 8 W8). Godot hatte dafuer keinen Empfaenger. Jetzt haengt
+    /// <c>VollbildTaste</c> an der Wurzel (gilt in Lernen, Stadt und Arkade-Spiel), wird beim Lern-Start angemeldet, schaltet ueber
+    /// <c>LernVollbild.Umschalten</c> (speichert ueber <c>Zustand.Aendere</c>), ein belegter Controller-Knopf wirkt gleich, und die
+    /// Tastenbelegung gilt schon beim Lern-Start. Gegenprobe: ohne Anmeldung ist der Test rot.
+    /// </summary>
+    [Fact]
+    public void Vollbildtaste_InJedemBereich()
+    {
+        static bool Richtig(string eingabe, string vollbild, string controller) =>
+            eingabe.Contains("VollbildTaste.Anmelden(GetTree().Root)", StringComparison.Ordinal)
+            && eingabe.Contains("Tastenbelegung.Aktuell = Tastenbelegung.Lesen(werte);", StringComparison.Ordinal)
+            && Regex.IsMatch(vollbild, @"class VollbildTaste : Node[\s\S]*ProcessMode = ProcessModeEnum.Always[\s\S]*_UnhandledInput[\s\S]*LernVollbild.Umschalten\(\)")
+            && Regex.IsMatch(vollbild, @"public static void Umschalten\(\)[\s\S]*Zustand.Aendere\(w => VollbildWahl.Wert\(w, neu\)\)[\s\S]*DauerhaftSetzen\(neu\)")
+            && Regex.IsMatch(controller, @"case Tastenbelegung.Vollbild when gedrueckt:\s*//[^\n]*\n\s*GodotLernen.LernVollbild.Umschalten\(\);");
+        var eingabe = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Eingabe.cs");
+        var vollbild = Lies("src", "Lernplattform.Godot", "Lernen", "LernVollbild.cs");
+        var controller = Lies("src", "Lernplattform.Godot", "src", "Haupt.Controller.cs");
+        Assert.True(Richtig(eingabe, vollbild, controller));
+        Assert.False(Richtig(eingabe.Replace("VollbildTaste.Anmelden(GetTree().Root)", "", StringComparison.Ordinal), vollbild, controller));
+        Assert.False(Richtig(eingabe, vollbild, controller.Replace("case Tastenbelegung.Vollbild when gedrueckt:", "", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// Rueckfall seit A 1.68.0 (Fund Teil 82): Strg+F oeffnete in der alten App auf jeder Lernseite die Suche (MainView), ausser ein
+    /// Fenster oder der Rundgang war offen. Jetzt derselbe Weg wie die Lupe (<c>Oeffnen("search")</c>). Gegenprobe: ohne Aufruf rot.
+    /// </summary>
+    [Fact]
+    public void StrgF_OeffnetDieSuche()
+    {
+        static bool Richtig(string eingabe, string rahmen) =>
+            Regex.IsMatch(eingabe, @"LernRahmen.IstSuchTaste\(e\) && _lernSeite is LernRahmen rahmen && rahmen.IsVisibleInTree\(\) && Seiten.Dialoge.Offen == 0 && RundgangEbene.Offen is null\)\s*\{[^}]*rahmen.SucheOeffnen\(\);")
+            && rahmen.Contains("Keycode: Key.F, CtrlPressed: true", StringComparison.Ordinal)
+            && rahmen.Contains("public void SucheOeffnen() => Oeffnen?.Invoke(\"search\");", StringComparison.Ordinal);
+        var eingabe = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Eingabe.cs");
+        var rahmen = Lies("src", "Lernplattform.Godot", "Lernen", "LernRahmen.cs");
+        Assert.True(Richtig(eingabe, rahmen));
+        Assert.False(Richtig(eingabe.Replace("rahmen.SucheOeffnen();", "", StringComparison.Ordinal), rahmen));
+    }
 }

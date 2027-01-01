@@ -8,6 +8,7 @@ Fehlerbehebung: Die App lässt sich auf allen Geräten wieder sicher bedienen, z
 - Auf schwächeren Tablets passt die Stadt ihre Bildschärfe jetzt sanft in kleinen Schritten an, statt zwischen zwei Stufen hin und her zu springen. Die Bildrate bleibt voll, und die Eingabe reagiert schneller.
 - Die Leistungsanzeige zeigt überall echte Werte, auch die Zahl der Dreiecke in der Kopfzeile. Der Lernteil schreibt seine Messdateien wieder.
 - „Bericht senden“ nennt das Gerät wieder richtig: ein Tablet wird als Tablet gemeldet.
+- Am PC schaltet die Taste F11 (oder die eigene Taste aus den Optionen) wieder überall zwischen Fenster und Vollbild um, auch in der Stadt und in den Arkade-Spielen. Strg+F öffnet auf jeder Lernseite wieder die Suche.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
 

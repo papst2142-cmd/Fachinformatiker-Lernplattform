@@ -208,6 +208,13 @@ public partial class LernStart : Control
                 Programm.Zustand.Aendere(merker);
                 Programm.Zustand.OffenNeu();
             }
+            // A 1.69.1 (EE-W62i Auflage 1): Funktionsprobe, jeder Knopf der Seite einmal echt geklickt (FunktionsProbe.cs)
+            if (_args.Contains("--funktionsprobe") && Wert("--seite") is { } probeSeite)
+            {
+                await FunktionsProbe.LaufAsync(this, probeSeite, _palette, r => _lernSeite = r);
+                GodotEnde.Beenden(GetTree());
+                return;
+            }
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {

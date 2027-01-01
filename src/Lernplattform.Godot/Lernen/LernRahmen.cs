@@ -774,6 +774,13 @@ internal sealed partial class LernRahmen : HBoxContainer
         t.Wort.AddThemeColorOverride("font_color", F(aktiv ? "text" : "muted"));
     }
 
+    /// <summary>A 1.69.1 (Rueckfall): Strg+F wie in der alten App (MainView: Strg+F zeigt die Suche).</summary>
+    public static bool IstSuchTaste(InputEvent e) =>
+        e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F, CtrlPressed: true, AltPressed: false, ShiftPressed: false, MetaPressed: false };
+
+    /// <summary>Die Suche oeffnen wie die Lupe oben.</summary>
+    public void SucheOeffnen() => Oeffnen?.Invoke("search");
+
     private Button Symbolknopf(Texture2D bild, string name, string id, bool melden = true)
     {
         var k = new Button

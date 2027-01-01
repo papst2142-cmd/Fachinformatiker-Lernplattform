@@ -244,6 +244,10 @@ public partial class Haupt
             case Tastenbelegung.Hinweis when gedrueckt:
                 hud.HinweisTippen(spiel);
                 break;
+            case Tastenbelegung.Vollbild when gedrueckt:
+                // A 1.69.1 (EE-W62i Auflage 1, Matrix): ein belegter Knopf fuer „Vollbild ein und aus“ wirkt wie die Taste (ging bis A 1.69.0 ins Leere)
+                GodotLernen.LernVollbild.Umschalten();
+                break;
             case Controllerbelegung.Zurueck when gedrueckt:
                 // EE-W62h 11: im Spiel (nichts offen) wie die Zurueck-Geste: speichern und zum Home-Bildschirm
                 GD.Print("STADT zurueck_eingabe art=controller");

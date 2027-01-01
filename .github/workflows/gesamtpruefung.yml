@@ -25,6 +25,45 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
 
 jobs:
+  funktion:
+    # A 1.69.1 (EE-W62i Auflage 1): jeder Knopf jeder Lernseite einmal echt geklickt (werkzeuge/godot/gesamtpruefung_funktion.sh)
+    name: funktion (jeder Knopf jeder Lernseite, PC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger, Import und Bau
+        run: |
+          set -euo pipefail
+          dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+          (cd src/Lernplattform.Godot && bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT" && dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u)
+      - name: Werkzeuge (xvfb, Vulkan ohne Grafikchip)
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers > /dev/null
+      - name: Funktionsprobe jeder Lernseite
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash werkzeuge/godot/gesamtpruefung_funktion.sh "$GODOT" src/Lernplattform.Godot ausgabe/gesamt_funktion
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gesamt-funktion
+          path: ausgabe/gesamt_funktion/
+          if-no-files-found: warn
+
   pc:
     name: pc (jeder Bildschirm, 2 Groessen x 2 Skalen, 6 Arkade-Spiele)
     runs-on: ubuntu-latest

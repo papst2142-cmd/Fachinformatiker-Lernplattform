@@ -267,6 +267,8 @@ public partial class Haupt
         EpSticktest(44.5, 0, links, r, "E");
         // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C11 ueber Godots echten Weg (Input.ParseInputEvent)
         var ende = EpControllerPlanen(48);
+        // A 1.69.1 (EE-W62i Auflage 1): Teil M, jede Aufgabe der Tastenbelegung als Taste und als Controller-Knopf mit Wirkung im Kern
+        ende = EpMatrixPlanen(ende, o.Id);
         _epPlan.Add((ende, () =>
         {
             var zeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);

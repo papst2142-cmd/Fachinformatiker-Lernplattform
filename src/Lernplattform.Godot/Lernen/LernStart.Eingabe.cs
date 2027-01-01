@@ -21,6 +21,8 @@ public partial class LernStart
     {
         // nach dem Anfang von _Ready (dort steht der Datenordner aus der App fest)
         Callable.From(ControllerBelegungLesen).CallDeferred();
+        // A 1.69.1 (EE-W62i Auflage 2): die Vollbild-Taste gilt in jedem Bereich (Lernen, Stadt, Arkade-Spiel)
+        Callable.From(() => VollbildTaste.Anmelden(GetTree().Root)).CallDeferred();
     }
 
     private static void ControllerBelegungLesen()
@@ -31,13 +33,25 @@ public partial class LernStart
             return;
         }
         var daten = Lernplattform.Core.Daten.Ablage.Datenordner();
-        GodotSpiel.Haupt.ControllerLesen(daten, LernEinstellungen.Lesen(daten) ?? []);
+        var werte = LernEinstellungen.Lesen(daten) ?? [];
+        // A 1.69.1 (EE-W62i Auflage 2, Rueckfall): auch die Tastenbelegung schon beim Lern-Start (eigene Taste fuer Vollbild gilt
+        // auf jeder Seite wie in der alten App, nicht erst nach dem ersten Besuch der Stadt)
+        Tastenbelegung.Aktuell = Tastenbelegung.Lesen(werte);
+        GodotSpiel.Haupt.ControllerLesen(daten, werte);
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
         if (GodotSpiel.Haupt.EingabeOhneLoesung || !e.IsPressed() || e.IsEcho() || !IsVisibleInTree())
         {
+            return;
+        }
+        if (LernRahmen.IstSuchTaste(e) && _lernSeite is LernRahmen rahmen && rahmen.IsVisibleInTree() && Seiten.Dialoge.Offen == 0 && RundgangEbene.Offen is null)
+        {
+            // A 1.69.1 (Rueckfall seit A 1.68.0): Strg+F oeffnet die Suche auf jeder Lernseite wie die alte App (MainView)
+            GD.Print("LERNPROBE eingabe suche=strg_f");
+            rahmen.SucheOeffnen();
+            GetViewport().SetInputAsHandled();
             return;
         }
         if (e.IsAction("ui_cancel"))

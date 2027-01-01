@@ -120,6 +120,23 @@ internal static class SeitenProbe
     }
 
     /// <summary>Nach dem Laden der Seite (Dashboard: Werte gerechnet) einige Bilder warten, dann das Bild speichern.</summary>
+    /// <summary>A 1.69.1 (Funktionsprobe): warten, bis jede Seite im Rahmen geladen ist (wie am Anfang von <see cref="BildAsync"/>).</summary>
+    public static async Task GeladenAsync(Node wirt, Control rahmen)
+    {
+        foreach (var g in AlleSeiten(rahmen).OfType<ISeiteGeladen>())
+        {
+            await g.Geladen;
+        }
+        await wirt.ToSignal(wirt.GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (_zusatz == "alle")
+        {
+            foreach (var o in AlleSeiten(rahmen).OfType<OptionenSeite>())
+            {
+                o.AllesAufklappen();
+            }
+        }
+    }
+
     public static async Task BildAsync(Node wirt, Control rahmen, string datei)
     {
         var baum = wirt.GetTree();
