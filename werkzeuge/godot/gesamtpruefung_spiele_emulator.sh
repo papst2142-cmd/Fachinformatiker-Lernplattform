@@ -46,11 +46,15 @@ a, b = (Image.open(p).convert("L").resize((320, 180)) for p in sys.argv[1:3])
 print("%.1f" % (100.0 * sum(1 for v in ImageChops.difference(a, b).getdata() if v > 24) / (320 * 180)))
 PY
 }
-for lage in "s24 1080x2340 450 1" "s24 1080x2340 450 0" "lenovo 1200x1920 240 1"; do
+# Runde 4: Nicos Geraet ist ein S24 Ultra (Bericht: S928B, Lern-Skala 2,62 statt 1,89 im Emulator mit 450): Dichte 624 nachstellen
+for lage in "s24u 1080x2340 624 1" "s24 1080x2340 450 1" "lenovo 1200x1920 240 1"; do
   set -- $lage; g=$1; groesse=$2; dichte=$3; r=$4
   adb shell wm size "$groesse"; adb shell wm density "$dichte"; drehen "$r"; sleep 5
-  neu_start "--lernstart"; warten "STARTSEITE bereit" 180; loch=$(log | grep 'AUSSPARUNG anlass=start ' | tail -n 1); stoppe_strom
+  neu_start "--lernstart"; warten "STARTSEITE bereit" 180; sleep 2; loch=$(log | grep 'AUSSPARUNG anlass=start ' | tail -n 1); stoppe_strom
+  echo "GESAMT_ZEILE ${g}_start: $(log | grep -E 'LERNPROBE skala ' | tail -n 1 | cut -c1-160)"
   drehen 1; sleep 3   # Spiele und Stadt laufen quer
+  # weisser Rand neben dem Loch (Runde 1): wie legt Android das Fenster um die Aussparung? (layoutInDisplayCutoutMode, Fensterhintergrund)
+  adb shell dumpsys window windows | tr -d '\r' | grep -iE "mCurrentFocus|cutout|LayoutInDisplayCutoutMode|mFrame=|fl=|ty=BASE" | head -n 12 | sed "s/^/GESAMT_ZEILE ${g}_fenster: /"
   for k in "${!KNOPF[@]}"; do
     neu_start "--lernstart,--arkade,--arkade-start,$k,--arkade-sekunden,70"
     if warten "LERNPROBE arkade start=$k" 90; then
@@ -74,7 +78,7 @@ for lage in "s24 1080x2340 450 1" "s24 1080x2340 450 0" "lenovo 1200x1920 240 1"
   if warten "LADEFOLGE menue_gezeichnet" 600; then
     sleep 5; bild "${g}_${r}_spielstaende" "$loch"
     set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))"); bw=$1; bh=$2
-    if [ "$g" = s24 ]; then x=$(( bw * 133 / 1000 )); y=$(( bh * 841 / 1000 )); else x=$(( bw * 261 / 1000 )); y=$(( bh * 430 / 1000 )); fi
+    if [ "${g#s24}" != "$g" ]; then x=$(( bw * 133 / 1000 )); y=$(( bh * 841 / 1000 )); else x=$(( bw * 261 / 1000 )); y=$(( bh * 430 / 1000 )); fi
     adb shell input tap "$x" "$y"
     # die Stadt ist vor dem Menue schon geladen (Haupt.LadeFolge.cs); nach "Starten" folgt die Figur-Anlage bzw. die Stadt
     sleep 20; bild "${g}_${r}_nach_starten" "$loch"; echo "GESAMT_EINGABE ${g}_${r}_spielstaende finger_tipp $x,$y anders=$(anders "${g}_${r}_spielstaende" "${g}_${r}_nach_starten")"
