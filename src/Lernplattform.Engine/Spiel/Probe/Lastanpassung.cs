@@ -23,6 +23,15 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// <item>Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 2): Bilder mit Laden (Vorladen beim Betreten, Hochladen von Netzen,
 /// Einsetzen des Spielstands) zaehlen nicht als Last: sie gehen weder als zu spaet noch als puenktlich in die Rechnung ein
 /// (A9+ und S24 schalteten in A 1.43.0 bis A 1.46.0 beim Betreten auf 75 % und erst 13 s spaeter zurueck).</item>
+/// <item>A 1.69.1 (Fehler-Patch, Meldung EE-39a F3, Weisung EE-W62i F3 a, Nico 01.01.2027 11:51 "weich statt harter Stufe"):
+/// mit <see cref="Weich"/> (das Godot-Programm) gibt es keine 75-%-Stufe und keinen halben Takt mehr. Die Aufloesung des 3D-Bilds
+/// gleitet in Schritten von <see cref="WeichSchritt"/> % zwischen <see cref="WeichMindestens"/> % und der Stufe; der Takt bleibt immer
+/// voll. Gemessen wird gedaempft (Mittel mit Zeitkonstante <see cref="WeichDaempfungSekunden"/>): Bildabstand und, wo das Geraet sie
+/// meldet, die Zeit der Grafikkarte. Hinunter, wenn das Mittel ueber dem Takt liegt (hoechstens alle <see cref="WeichRunterSekunden"/>);
+/// hinauf nur, wenn auch die naechste Stufe noch sicher in den Takt passt und seit dem letzten zu spaeten Bild die Ruhezeit
+/// vergangen ist (Hysterese); faellt es nach einem Schritt hinauf binnen <see cref="RueckfallSekunden"/> wieder, verdoppelt sich die
+/// Ruhezeit (hoechstens <see cref="RuheHoechstens"/>). Bis A 1.69.0 sprang das Godot-Programm nach 5 s Last auf halben Takt und
+/// nach 5 s Ruhe zurueck, ohne Bremse (Lenovo 20 Wechsel in 168 s, <c>LastanpassungTests.Weich_Lenovo_...</c>).</item>
 /// </list>
 /// Jede Umschaltung steht mit Zeit und Grund in <see cref="Wechsel"/> (fuer den Bericht).
 /// </summary>
@@ -78,6 +87,63 @@ public sealed class Lastanpassung
 
     /// <summary>Bilder je Sekunde hoechstens bei grosser Waerme.</summary>
     public const int BilderKlein = Grafikstufen.BilderNiedrig;
+
+    /// <summary>A 1.69.1 (EE-39a F3): kleinste Aufloesung der weichen Anpassung in Prozent (Weisung EE-W62i F3 a: 100 bis 60 %).</summary>
+    public const int WeichMindestens = 60;
+
+    /// <summary>A 1.69.1: Schritt der weichen Anpassung in Prozentpunkten.</summary>
+    public const int WeichSchritt = 5;
+
+    /// <summary>A 1.69.1: Zeitkonstante des gedaempften Mittels (Bildabstand, Grafikkarte) in Sekunden.</summary>
+    public const double WeichDaempfungSekunden = 0.5;
+
+    /// <summary>A 1.69.1: hoechstens alle so viele Sekunden ein Schritt hinunter.</summary>
+    public const double WeichRunterSekunden = 0.5;
+
+    /// <summary>A 1.69.1: hoechstens alle so viele Sekunden ein Schritt hinauf.</summary>
+    public const double WeichHochSekunden = 2;
+
+    /// <summary>A 1.69.1: hinunter, wenn der gedaempfte Bildabstand ueber diesem Vielfachen des Takts liegt.</summary>
+    public const double WeichRunterAb = 1.2;
+
+    /// <summary>A 1.69.1: hinunter, wenn die gedaempfte Zeit der Grafikkarte ueber diesem Anteil des Takts liegt.</summary>
+    public const double WeichGpuRunterAb = 0.95;
+
+    /// <summary>A 1.69.1: hinauf nur, wenn die Grafikkarte auch mit der naechsten Stufe hoechstens diesen Anteil des Takts braucht.</summary>
+    public const double WeichGpuHochBis = 0.8;
+
+    /// <summary>A 1.69.1: hinauf ohne Zeit der Grafikkarte nur, wenn der gedaempfte Bildabstand hoechstens so viele Takte ist.</summary>
+    public const double WeichHochBis = 1.05;
+
+    private bool _weich;
+    private int _weichProzent = 100;
+    private double _weichAbstand = -1;
+    private double _weichGpu = -1;
+    private double _weichGpuZeit = double.NegativeInfinity;
+    private double _weichZeit = double.NegativeInfinity;
+    private double _weichRunter = double.NegativeInfinity;
+    private double _weichHoch = double.NegativeInfinity;
+
+    /// <summary>
+    /// A 1.69.1 (EE-39a F3): weiche Anpassung (nur Aufloesung, Takt voll). Das Godot-Programm setzt sie; die alte App nutzt die Stufen
+    /// wie bisher. Umschalten setzt alles zurueck.
+    /// </summary>
+    public bool Weich
+    {
+        get => _weich;
+        set
+        {
+            if (_weich == value)
+            {
+                return;
+            }
+            _weich = value;
+            Zuruecksetzen();
+        }
+    }
+
+    /// <summary>A 1.69.1: Aufloesung der weichen Anpassung jetzt (Prozent, 100 = die Stufe gilt).</summary>
+    public int WeichProzent => _weichProzent;
 
     private bool _last;
     private int _zuSpaet;
@@ -137,7 +203,7 @@ public sealed class Lastanpassung
     }
 
     /// <summary>Wegen Last gerade 75 %.</summary>
-    public bool Last => An && _last;
+    public bool Last => An && (_weich ? _weichProzent < 100 : _last);
 
     /// <summary>Welle Ruckeln 2: wegen Dauerlast gerade halber Takt.</summary>
     public bool HalberTakt => An && _halb;
@@ -179,6 +245,16 @@ public sealed class Lastanpassung
             return stufe;
         }
         var w = stufe;
+        if (_weich)
+        {
+            // A 1.69.1: nur die Aufloesung gleitet, der Takt bleibt voll (auch bei Waerme keine Bildbremse); Waerme wie bisher 75 %
+            var p = Math.Min(w.Aufloesung, _weichProzent);
+            if (_waermeKlein)
+            {
+                p = Math.Min(p, AufloesungKlein);
+            }
+            return w with { Aufloesung = p };
+        }
         if ((_last || _waermeKlein) && w.Aufloesung > AufloesungKlein)
         {
             w = w with { Aufloesung = AufloesungKlein };
@@ -254,6 +330,16 @@ public sealed class Lastanpassung
         _sollMs = sollMs;
         _bilderGesamt++;
         var spaet = abstandMs > sollMs * ZuSpaetAb;
+        if (_weich)
+        {
+            if (spaet)
+            {
+                _zuSpaetGesamt++;
+                _letztesZuSpaet = jetzt;
+            }
+            WeichBild(jetzt, abstandMs, sollMs);
+            return;
+        }
         if (double.IsNegativeInfinity(_fensterBeginn))
         {
             _fensterBeginn = jetzt;
@@ -351,8 +437,59 @@ public sealed class Lastanpassung
         {
             return;
         }
+        if (_weich)
+        {
+            var a = double.IsNegativeInfinity(_weichGpuZeit) || _weichGpu < 0 ? 1 : Daempfung(jetzt - _weichGpuZeit);
+            _weichGpu = _weichGpu < 0 ? ms : _weichGpu + (a * (ms - _weichGpu));
+            _weichGpuZeit = jetzt;
+            return;
+        }
         FensterAuffrischen(jetzt);
         _gpu.Enqueue((jetzt, ms));
+    }
+
+    /// <summary>Anteil des neuen Werts im gedaempften Mittel nach <paramref name="dt"/> Sekunden.</summary>
+    private static double Daempfung(double dt) => 1 - Math.Exp(-Math.Max(0, dt) / WeichDaempfungSekunden);
+
+    /// <summary>A 1.69.1 (EE-39a F3): ein Bild in der weichen Anpassung (siehe Klassenbeschreibung).</summary>
+    private void WeichBild(double jetzt, double abstandMs, double sollMs)
+    {
+        var a = _weichAbstand < 0 || double.IsNegativeInfinity(_weichZeit) ? 1 : Daempfung(jetzt - _weichZeit);
+        _weichAbstand = _weichAbstand < 0 ? abstandMs : _weichAbstand + (a * (abstandMs - _weichAbstand));
+        _weichZeit = jetzt;
+        // die Zeit der Grafikkarte gilt nur, solange sie frisch gemeldet wird (Geraete ohne Zeitabfrage melden nie)
+        var gpu = jetzt - _weichGpuZeit <= 1 ? _weichGpu : -1;
+        var zuLangsam = _weichAbstand > sollMs * WeichRunterAb || (gpu >= 0 && gpu > sollMs * WeichGpuRunterAb);
+        if (zuLangsam)
+        {
+            if (_weichProzent > WeichMindestens && jetzt - _weichRunter >= WeichRunterSekunden)
+            {
+                if (jetzt - _weichHoch < RueckfallSekunden)
+                {
+                    _ruhe = Math.Min(_ruhe * 2, RuheHoechstens);   // Daempfung: der letzte Schritt hinauf war zu viel
+                }
+                _weichProzent = Math.Max(WeichMindestens, _weichProzent - WeichSchritt);
+                _weichRunter = jetzt;
+                Merken(jetzt, string.Create(CultureInfo.InvariantCulture,
+                    $"Last (Bildabstand {_weichAbstand:0.0} ms{(gpu >= 0 ? $", GPU {gpu:0.0} ms" : "")} bei {sollMs:0.0} ms Takt): Auflösung {_weichProzent} %"));
+            }
+            return;
+        }
+        if (_weichProzent >= 100 || jetzt - _letztesZuSpaet < _ruhe || jetzt - _weichRunter < _ruhe || jetzt - _weichHoch < WeichHochSekunden)
+        {
+            return;
+        }
+        var naechste = Math.Min(100, _weichProzent + WeichSchritt);
+        var passt = gpu >= 0
+            ? gpu * (naechste * naechste) / (double)(_weichProzent * _weichProzent) <= sollMs * WeichGpuHochBis
+            : _weichAbstand <= sollMs * WeichHochBis;
+        if (!passt)
+        {
+            return;
+        }
+        _weichProzent = naechste;
+        _weichHoch = jetzt;
+        Merken(jetzt, string.Create(CultureInfo.InvariantCulture, $"Last geringer: Auflösung {_weichProzent} %"));
     }
 
     /// <summary>Grund fuer Dauerlast im Fenster (null = keine): Anteil zu spaeter Bilder oder Zeit der Grafikkarte.</summary>
@@ -412,6 +549,13 @@ public sealed class Lastanpassung
         _waermeKlein = false;
         _waermeBilder = false;
         _waermeZuletzt = double.NegativeInfinity;
+        _weichProzent = 100;
+        _weichAbstand = -1;
+        _weichGpu = -1;
+        _weichGpuZeit = double.NegativeInfinity;
+        _weichZeit = double.NegativeInfinity;
+        _weichRunter = double.NegativeInfinity;
+        _weichHoch = double.NegativeInfinity;
     }
 
     /// <summary>Zeile fuer den Bericht.</summary>
@@ -422,6 +566,12 @@ public sealed class Lastanpassung
             return "Anpassung an Wärme und Last: aus";
         }
         var waerme = _waerme < 0 ? "nicht verfügbar" : _waerme.ToString(CultureInfo.InvariantCulture);
+        if (_weich)
+        {
+            var weich = string.Create(CultureInfo.InvariantCulture,
+                $"Anpassung an Wärme und Last: an (weich, nur Auflösung, Takt voll); jetzt {(Warm ? Math.Min(_weichProzent, AufloesungKlein) : _weichProzent)} %; Wärmestatus {waerme}; Takt-Treue {_bilderGesamt - _zuSpaetGesamt} von {_bilderGesamt} Bildern im Takt{(_ladenGesamt > 0 ? $" (dazu {_ladenGesamt} Bilder mit Laden, zählen nicht)" : "")}; Wechsel {_wechselGesamt}");
+            return _wechsel.Count > 0 ? weich + (_wechselGesamt > 5 ? " (die letzten 5: " : " (") + string.Join("; ", _wechsel.TakeLast(5)) + ")" : weich;
+        }
         var text = string.Create(CultureInfo.InvariantCulture,
             $"Anpassung an Wärme und Last: an; jetzt {(Last || Warm ? "75 %" : "wie die Stufe")}{(Heiss ? ", höchstens 30 Bilder" : "")}{(HalberTakt ? ", höchstens " + HalbBilder + " Bilder (halber Takt)" : "")}; Wärmestatus {waerme}; Takt-Treue {_bilderGesamt - _zuSpaetGesamt} von {_bilderGesamt} Bildern im Takt{(_ladenGesamt > 0 ? $" (dazu {_ladenGesamt} Bilder mit Laden, zählen nicht)" : "")}; Wechsel {_wechselGesamt}");
         return _wechsel.Count > 0 ? text + (_wechselGesamt > 5 ? " (die letzten 5: " : " (") + string.Join("; ", _wechsel.TakeLast(5)) + ")" : text;

@@ -50,6 +50,7 @@ project/assembly_name="Lernplattform.Godot"
 
 [input_devices]
 
+buffering/agile_event_flushing=true
 pointing/emulate_touch_from_mouse=false
 
 [rendering]

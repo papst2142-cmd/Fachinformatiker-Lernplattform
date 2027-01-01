@@ -13,7 +13,8 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
-    private readonly Lastanpassung _anpassung = new() { An = false };
+    // A 1.69.1 (EE-39a F3, EE-W62i F3 a): weich, nur die Aufloesung gleitet, der Takt bleibt voll
+    private readonly Lastanpassung _anpassung = new() { An = false, Weich = true };
     private bool _anpassungGeprueft;
     private int _anpassungBilder = -1;
     private bool _anpassungOption = true;

@@ -200,4 +200,24 @@ public sealed class GodotEingabeTests
         // Gegenprobe: mit der Grenze der App (16 KB) fehlte das Ende
         Assert.True(Encoding.UTF8.GetByteCount(text) > BildZeiten.DateiMax);
     }
+
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62i F3 a, Lenovo-Bericht "Stick 365 ms"): die Zeit bis Wirkung zaehlt ab dem Aufsetzen und enthaelt den
+    /// Weg des Daumens bis zum Ausschlag 0,3. Der Bericht trennt jetzt den Teil des Programms (ab dem ersten Bild mit Ausschlag).
+    /// Daumen 300 ms unterwegs, Wirkung ein Bild nach dem Ausschlag: gesamt 316 ms, Programm 16 ms.
+    /// </summary>
+    [Fact]
+    public void Stick_ZeitBisWirkung_TrenntDaumenwegUndProgramm()
+    {
+        var m = new Eingabemessung();
+        for (var t = 0; t <= 320; t += 4)
+        {
+            var ausschlag = t < 300 ? 0.2 * t / 300 : 0.9;
+            m.Bild(t, true, ausschlag, t >= 316, false, 0, false, 0, false);
+        }
+        m.Bild(400, false, 0, false, false, 0, false, 0, false);
+        var zeile = m.Zeilen(0)[1];
+        Assert.Contains("bis Wirkung 316/316/316 ms", zeile, StringComparison.Ordinal);
+        Assert.Contains("Programm ab Ausschlag 0.3 16/16/16 ms", zeile, StringComparison.Ordinal);
+    }
 }

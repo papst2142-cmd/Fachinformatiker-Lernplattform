@@ -34,8 +34,12 @@ public sealed class Eingabemessung
     private sealed class StickZahlen
     {
         public readonly long[] Fach = new long[Bis + 1];
+
+        /// <summary>A 1.69.1 (EE-W62i F3 a): Zeit vom ersten Bild mit Ausschlag ab <see cref="AusschlagAb"/> bis zur Wirkung (der Teil
+        /// des Programms; die Zeit davor ist der Weg des Daumens bis zum Ausschlag).</summary>
+        public readonly long[] FachProgramm = new long[Bis + 1];
         public long Stoesse, OhneWirkung, Bilder;
-        public double AbMs = -1, SummeAusschlag, MaxAusschlag;
+        public double AbMs = -1, AusschlagMs = -1, SummeAusschlag, MaxAusschlag;
         public bool Gewirkt, Gedrueckt;
 
         public void Bild(double jetztMs, bool aktiv, double ausschlag, bool wirkung)
@@ -46,13 +50,17 @@ public sealed class Eingabemessung
                 {
                     OhneWirkung++;
                 }
-                (AbMs, Gewirkt, Gedrueckt) = (-1, false, false);
+                (AbMs, AusschlagMs, Gewirkt, Gedrueckt) = (-1, -1, false, false);
                 return;
             }
             if (AbMs < 0)
             {
-                (AbMs, Gewirkt, Gedrueckt) = (jetztMs, false, false);
+                (AbMs, AusschlagMs, Gewirkt, Gedrueckt) = (jetztMs, -1, false, false);
                 Stoesse++;
+            }
+            if (AusschlagMs < 0 && ausschlag >= AusschlagAb)
+            {
+                AusschlagMs = jetztMs;
             }
             Bilder++;
             SummeAusschlag += ausschlag;
@@ -62,6 +70,7 @@ public sealed class Eingabemessung
             {
                 Gewirkt = true;
                 Fach[(int)Math.Clamp(Math.Round(jetztMs - AbMs), 0, Bis)]++;
+                FachProgramm[(int)Math.Clamp(Math.Round(jetztMs - AusschlagMs), 0, Bis)]++;
             }
         }
 
@@ -72,18 +81,19 @@ public sealed class Eingabemessung
             {
                 n += x;
             }
-            var zeiten = n == 0 ? "-" : Anteil(0.5, n) + "/" + Anteil(0.95, n) + "/" + Anteil(1, n);
+            var zeiten = n == 0 ? "-" : Anteil(Fach, 0.5, n) + "/" + Anteil(Fach, 0.95, n) + "/" + Anteil(Fach, 1, n);
+            var programm = n == 0 ? "-" : Anteil(FachProgramm, 0.5, n) + "/" + Anteil(FachProgramm, 0.95, n) + "/" + Anteil(FachProgramm, 1, n);
             return string.Create(CultureInfo.InvariantCulture,
-                $"  {name}: {Stoesse} mal, bis Wirkung {zeiten} ms ({n} mit Wirkung), ganz ohne Wirkung {OhneWirkung} mal, Ausschlag Mittel {(Bilder > 0 ? SummeAusschlag / Bilder : 0):0.00} hoechster {MaxAusschlag:0.00}");
+                $"  {name}: {Stoesse} mal, bis Wirkung {zeiten} ms ({n} mit Wirkung; davon Programm ab Ausschlag {AusschlagAb:0.0} {programm} ms), ganz ohne Wirkung {OhneWirkung} mal, Ausschlag Mittel {(Bilder > 0 ? SummeAusschlag / Bilder : 0):0.00} hoechster {MaxAusschlag:0.00}");
         }
 
-        private string Anteil(double anteil, long n)
+        private static string Anteil(long[] fach, double anteil, long n)
         {
             var ziel = Math.Max(1, (long)Math.Ceiling(n * anteil));
             long summe = 0;
-            for (var i = 0; i < Fach.Length; i++)
+            for (var i = 0; i < fach.Length; i++)
             {
-                summe += Fach[i];
+                summe += fach[i];
                 if (summe >= ziel)
                 {
                     return i.ToString(CultureInfo.InvariantCulture);
@@ -157,7 +167,7 @@ public sealed class Eingabemessung
     /// (<see cref="KameraFuehrung.VerloreneLoslassen"/>).</summary>
     public IReadOnlyList<string> Zeilen(int nummerNeu) =>
     [
-        "Eingabe im Spiel (Zeit bis Wirkung = Stick erscheint bis erstes Bild, in dem die Figur geht bzw. die Kamera dreht; Mitte/95 %/hoechste in ms; ohne Wirkung = Stick gedrueckt, aber nichts bewegte sich):",
+        "Eingabe im Spiel (Zeit bis Wirkung = Stick erscheint bis erstes Bild, in dem die Figur geht bzw. die Kamera dreht; Programm = ab dem ersten Bild mit Ausschlag bis zur Wirkung, der Rest ist der Weg des Daumens; Mitte/95 %/hoechste in ms; ohne Wirkung = Stick gedrueckt, aber nichts bewegte sich):",
         _links.Zeile("Stick links (gehen)"),
         _rechts.Zeile("Stick rechts (umsehen)"),
         string.Create(CultureInfo.InvariantCulture, $"  Runde Knoepfe: gedrueckt {_knopfGedrueckt}, getippt {_knopfGetippt}"),
