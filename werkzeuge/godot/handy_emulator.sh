@@ -175,6 +175,36 @@ anteil = 100.0 * anders / max(1, len(pa))
 print("UEBER_TASTATUR %s gleich=%s tastatur_oben=%d band=%d..%d anders=%.2f%%" % (name, "ja" if anteil <= 2.0 else "nein", oben, box[1], box[3], anteil))
 PY
 }
+# A 1.69.0 (EE-W60 H): Kamera-Aussparung (Feld aussparung= der Zeile, rot) und Bildflaeche der App (ansicht=, gruen) ins Bild zeichnen
+markieren() {   # markieren <bild.png> <ziel.png> <AUSSPARUNG-zeile>
+  python3 -I - "$1" "$2" "$3" <<'PY'
+import sys
+from PIL import Image, ImageDraw
+quelle, ziel, zeile = sys.argv[1:4]
+werte = dict(t.split("=", 1) for t in zeile.split() if "=" in t)
+def rechtecke(w):
+    aus = []
+    for r in (w or "").split(";"):
+        z = r.split(",")
+        if len(z) == 4:
+            try: aus.append([float(x) for x in z])
+            except ValueError: pass
+    return aus
+im = Image.open(quelle).convert("RGB"); d = ImageDraw.Draw(im)
+for x, y, b, h in rechtecke(werte.get("ansicht")):
+    d.rectangle([x, y, x + b - 1, y + h - 1], outline=(0, 220, 0), width=4)
+loecher = rechtecke(werte.get("aussparung"))
+for x, y, b, h in loecher:
+    d.rectangle([x, y, x + b - 1, y + h - 1], outline=(255, 0, 0), width=5)
+im.save(ziel)
+print("MARKIERT %s aussparung=%s ansicht=%s" % (ziel, werte.get("aussparung", "-"), werte.get("ansicht", "-")))
+# Artefakte sind fuer CC nicht ladbar: verkleinert (480 breit, JPEG) als eine Zeile ins Job-Log, Beleg fuer die Meldung
+import base64, io
+k = im.copy(); k.thumbnail((480, 1040))
+puffer = io.BytesIO(); k.save(puffer, "JPEG", quality=80)
+print("MARKIERT_BILD %s %s" % (ziel.rsplit("/", 1)[-1], base64.b64encode(puffer.getvalue()).decode("ascii")))
+PY
+}
 # Lupe wie ein Mensch antippen (Zeile "LUPE knopf ... lage x y"); setzt lupe_x, lupe_y und z (Zeile "SUCHE nach_lupe ...")
 lupe_tippen() {   # lupe_tippen <zusatz-args> ; Rueckgabe 1 ohne Lupe oder ohne Suche
   z=""
@@ -283,6 +313,38 @@ for g in s24 lenovo; do
     fi
     stoppe_strom
   done
+
+  # H) A 1.69.0 (Weisung EE-W60 H, Lehre 21 aus EE-W49): die Arkade-Liste (Startuebersicht > "Arkade") mit Kamera-Aussparung. Tor wie
+  # bei den Lernseiten: "AUSSPARUNG anlass=arkade schnitt=0" (Kopfzeile "Arkade", "Zurueck" und jede Karte nie unter Aussparung oder
+  # Leiste), Handy hoch. Beleg: Bild mit eingezeichneter Aussparung (rot) und Bildflaeche der App (gruen), <geraet>_neu_arkade_markiert.png,
+  # verkleinert auch als Zeile MARKIERT_BILD (base64) im Job-Log.
+  neu_start "--lernstart,--arkade"
+  if warten "AUSSPARUNG anlass=arkade " 150; then
+    set -- $(foto "$aus/${g}_neu_arkade.png")
+    [ "$1" = "$soll_bild" ] || fehler "$g Arkade: Bild $1, soll $soll_bild"
+    z=$(letzte "AUSSPARUNG anlass=arkade ")
+    pruef_zeile "$g arkade" "$z" "$soll_hoch"
+    markieren "$aus/${g}_neu_arkade.png" "$aus/${g}_neu_arkade_markiert.png" "$z" || fehler "$g: Bild der Arkade-Liste nicht markiert (Beleg fehlt)"
+  else
+    fehler "$g: Arkade-Liste nicht bereit (keine Zeile AUSSPARUNG anlass=arkade)"; log | grep -E "LERNPROBE arkade|FEHLER|Exception" | tail -n 5
+  fi
+  stoppe_strom
+  # Gegenprobe (Handy): ohne sicheren Rand (--aussparung-gegenprobe, Stand bis A 1.68.1) muss der Waechter die Arkade-Liste unter der
+  # Aussparung melden (schnitt>0), sonst saehe er den Fehler nicht; Bild ebenso markiert (<geraet>_gegenprobe_arkade_markiert.png)
+  if [ "$g" = s24 ]; then
+    neu_start "--lernstart,--arkade,--aussparung-gegenprobe"
+    if warten "AUSSPARUNG anlass=arkade " 150; then
+      foto "$aus/${g}_gegenprobe_arkade.png" > /dev/null
+      z=$(letzte "AUSSPARUNG anlass=arkade ")
+      echo "Gegenprobe arkade: ${z:0:400}"
+      if echo "$z" | grep -qE " schnitt=[1-9]"; then echo "GEGENPROBE arkade: Teile unter der Aussparung erkannt (rot wie verlangt)"
+      else fehler "Gegenprobe arkade nicht erkannt (schnitt=0 ohne sicheren Rand)"; fi
+      markieren "$aus/${g}_gegenprobe_arkade.png" "$aus/${g}_gegenprobe_arkade_markiert.png" "$z" || fehler "$g: Bild der Arkade-Liste nicht markiert (Beleg fehlt)"
+    else
+      fehler "$g: Gegenprobe Arkade-Liste nicht bereit"
+    fi
+    stoppe_strom
+  fi
 
   # G) A 1.68.3 (Weisung EE-W52, Nico 30.12.: "egal wo mit dem Finger hoch oder runter wischen"): Wischen wie ein Mensch. Die neue
   # App nennt einen Knopf mitten im sichtbaren Teil der Seite (Zeile "WISCH ziel <id> knopf|flaeche ... x y b h lage x y"), die Probe

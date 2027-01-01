@@ -21,9 +21,10 @@ public static class BekanntRot
     /// Ab dieser Version muss die Liste leer sein. A 1.65.0 (Weisung P12-958, Nico 16.12.2026 22:30 MEZ: Kleidung kommt jetzt in
     /// A 1.66.0): Frist von 1.65.0 auf 1.66.0, sonst nichts an der Liste. Weisung GU-11 (GU-05 Frage = a, Nico verschiebt die
     /// Kleidung auf A 1.68.0): Frist auf 1.68.0; die Liste waechst nie, kein Eintrag dazu. Weisung EE-W43/GU-45ct (Nico 28.12.2026
-    /// 22:05 MEZ: der Umbau-Patch wird A 1.68.0): Frist auf 1.69.0, sonst nichts an der Liste.
+    /// 22:05 MEZ: der Umbau-Patch wird A 1.68.0): Frist auf 1.69.0, sonst nichts an der Liste. A 1.69.0 (Nico 29.12.2026 10:34,
+    /// Weisung EE-W47a): die Liste hat beim Bau noch 20 Eintraege, Frist auf 1.70.0, sonst nichts an der Liste.
     /// </summary>
-    public const string Bis = "1.69.0";
+    public const string Bis = "1.70.0";
 
     private static readonly Regex Zahl = new(@"(?<![A-Za-z_\d.])\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
 

@@ -103,6 +103,56 @@ public partial class Haupt
 
     private int _ladeFertigBild;
 
+    private int _zeichnungNr;
+    private int _zeichnungNachFertig;
+    private bool _zeichnungAn;
+
+    /// <summary>
+    /// A 1.69.0 (Weisung EE-W59/EE-W60 Punkt B, Wackler Lauf 1836 <c>ladefolge_002</c> 0,3 s nach dem Spielstart): je wirklich
+    /// gezeichnetem Bild ab dem Spielstart eine Zeile <c>LADEZEICHNUNG nr=.. uhr=.. startbild=.. deckkraft=.. fenster=bxh sicht=bxh
+    /// vorn=..</c>. Godot meldet das fertige Bild mit dem Signal <see cref="RenderingServer.FramePostDraw"/> (kein eigener Zeitgeber);
+    /// <c>werkzeuge/godot/ladefolge.py</c> legt jede Aufnahme neben diese Zeilen und sagt, ob die App im Aufnahmefenster selbst etwas
+    /// anderes als das Startbild gezeichnet hat oder die Aufnahme mitten im Wechsel liegt. Nur Protokoll, nur aus der App, endet 30
+    /// Bilder nach "fertig" und dem ersten Menuebild.
+    /// </summary>
+    private void LadeZeichnungAn()
+    {
+        if (_zeichnungAn || !AusApp)
+        {
+            return;
+        }
+        _zeichnungAn = true;
+        _zeichnungNr = 0;
+        _zeichnungNachFertig = 0;
+        RenderingServer.FramePostDraw += LadeZeichnungMelden;
+    }
+
+    private void LadeZeichnungMelden()
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            RenderingServer.FramePostDraw -= LadeZeichnungMelden;
+            _zeichnungAn = false;
+            return;
+        }
+        // bis 30 Bilder nach "fertig" UND nach dem ersten Menuebild (Grenze der Bildfolge); im alten Weg der Gegenprobe kommt
+        // "fertig" vor dem Menue, die Zeilen muessen die Bilder bis zur Grenze decken
+        if (_ladeFertig && _menueGemeldet && ++_zeichnungNachFertig > 30)
+        {
+            RenderingServer.FramePostDraw -= LadeZeichnungMelden;
+            _zeichnungAn = false;
+            return;
+        }
+        _zeichnungNr++;
+        var grund = _startbild?.GetChildCount() > 0 && _startbild.GetChild(0) is Control g ? g : null;
+        var vorn = string.Join(",", GetTree().Root.GetChildren().Where(c => c is CanvasItem { Visible: true } or CanvasLayer { Visible: true }).Select(c => c.Name.ToString()));
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        GD.Print(string.Create(inv, $"LADEZEICHNUNG nr={_zeichnungNr} uhr={DateTime.UtcNow:HH:mm:ss.fff} gezeichnet={Engine.GetFramesDrawn()} ")
+            + string.Create(inv, $"startbild={(_startbild is null ? "nein" : _startbild.Visible ? "ja" : "unsichtbar")} deckkraft={(grund is null ? -1 : grund.Modulate.A):0.00} ")
+            + string.Create(inv, $"fenster={DisplayServer.WindowGetSize().X}x{DisplayServer.WindowGetSize().Y} sicht={GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0} ")
+            + $"zustand={(_ladeName.Length > 0 ? _ladeName : "-")} vorn={(vorn.Length > 0 ? vorn : "-")}");
+    }
+
     /// <summary>Vor <see cref="Node._UnhandledInput"/>: gesperrte Eingabe zaehlen (nur Tasten, Finger, Maustasten).</summary>
     private void LadeEingabeGesperrt(InputEvent e)
     {

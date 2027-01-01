@@ -236,7 +236,7 @@ public partial class LernStart
             knopf.Disabled = !da;
             knopf.Pressed += () => _ = SpielStartenMitHinweis(spiel, pakete);
             erster ??= da ? knopf : null;
-            var karte = StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Art, ArkadeListe.KartenBild(pakete, spiel));
+            var karte = StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Schild, ArkadeListe.KartenBild(pakete, spiel));
             karte.SetMeta(KarteKennung, spiel.Kennung);
             karten.AddChild(karte);
             GD.Print("LERNPROBE arkade spiel=" + spiel.Kennung + " paket=" + (da ? "da" : "fehlt"));

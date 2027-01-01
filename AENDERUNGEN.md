@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.69.0
+Die Arkade in der Startübersicht ist jetzt ein fester Bereich der App: alle sechs Arkade-Spiele lassen sich am PC, Tablet und Handy starten und wieder verlassen.
+
+- In der Arkade stehen weiter alle sechs Spiele: Neustart, Lichtleiter, Laternenwacht, Schweiß, Stahl und Mechs, Pfade von Aeterna und Die Drachen. Der Hinweis „Testfassung“ auf einer Karte verschwindet, sobald ein Spiel ohne bekannten Mangel fertig geprüft ist. Heute tragen ihn noch alle sechs.
+- Die Liste der Arkade passt auf jede Fenstergröße: am PC sind auch bei kleinem Fenster und großer Anzeige alle Knöpfe „Spielen“ sichtbar oder per Rollen erreichbar, am Handy liegen die Kopfzeile „Arkade“ und „Zurück“ nie unter der Kamera-Aussparung.
+- Richtigstellung zu A 1.68.4: Die Zurück-Geste am Handy und Tablet führt während eines Arkade-Spiels zurück zur Arkade-Liste (nicht in die Pause des Spiels, wie dort beschrieben).
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.68.4
 Neu in der Arkade: alle sechs Arkade-Spiele zum Ausprobieren, und ein Spiel, das nicht starten kann, sagt jetzt klar warum.
 
