@@ -261,10 +261,19 @@ public sealed partial class WachtSpiel : ArkadeSpiel
                 _bild.Runde(_welt);
             }
             if (_stand.Jetzt is null && _stand.Anfaenge.Count == 0) { Starttafel(); } else { Weitertafel(); }
-        });
+        }, Ausgang);
     }
 
-    private void Starttafel() => _tafel.Start(T("tafel"), () => Zeilen(), Fuss, T("los"), Los);
+    private void Starttafel() => _tafel.Start(T("tafel"), () => Zeilen(), Fuss, T("los"), Los, Ausgang);
+
+    /// <summary>
+    /// Weisung ARK-154: Figurwahl, Starttafel und Weitertafel kommen vor dem ersten Lauf, dort gibt es noch keine Pause; am PC fehlte darum jeder
+    /// Weg aus dem Spiel (Escape tut dort nichts, die Zurueck-Geste der App gibt es nur am Handy und Tablet). Jetzt hat jede dieser Tafeln
+    /// „Verlassen“, derselbe Weg wie in der Pause (<see cref="Verlassen"/> -> <see cref="ArkadeSpiel.Beenden"/> -> Signal Beendet -> die App
+    /// zeigt wieder die Arkade-Liste). Vor dem ersten Lauf wird dabei nichts gespeichert und kein Versuch gezaehlt. Gegenprobe
+    /// <c>--wacht-ohne-ausgang</c>: der Stand vor ARK-154 (kein Knopf).
+    /// </summary>
+    private (string, Action)? Ausgang => Hat("--wacht-ohne-ausgang") ? null : (T("verlassen"), Verlassen);
 
     private void Tastentafel()
     {
