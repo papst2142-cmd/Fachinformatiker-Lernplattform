@@ -21,6 +21,7 @@ public partial class Haupt
     private Core.Spiel.HinweisOben.Stufe _emHinweis;
     private DisplayServer.WindowMode _emFenster;
     private bool _emSprang;
+    private double _emWeg;
 
     /// <summary>Godot-Taste zum Namen der Tastenbelegung (Umkehrung von <see cref="KameraTasten.Name"/>).</summary>
     private static Key EmGodotTaste(string name)
@@ -63,6 +64,7 @@ public partial class Haupt
         _emHinweis = _hud!.HinweisStufe;
         _emFenster = DisplayServer.WindowGetMode();
         _emSprang = false;
+        _emWeg = 0;
     }
 
     private static string EmName(string aufgabe, bool controller) =>
@@ -78,6 +80,14 @@ public partial class Haupt
             for (var s = 0.1; s < pruefen; s += 0.1)
             {
                 _epPlan.Add((t + s, () => _emSprang |= _kern!.Spiel!.Springt));
+            }
+        }
+        if (aufgabe is Tastenbelegung.GehVor or Tastenbelegung.GehZurueck or Tastenbelegung.GehLinks or Tastenbelegung.GehRechts)
+        {
+            // groesster Abstand waehrend des Haltens zaehlt (vor dem Haus steht die Wand nah, wie C1)
+            for (var s = 0.1; s < pruefen; s += 0.1)
+            {
+                _epPlan.Add((t + s, () => _emWeg = Math.Max(_emWeg, EpAbstand(EpFigur(), _emOrt))));
             }
         }
         _epPlan.Add((t + halten, () => { if (controller) { EmKnopf(aufgabe, false); } else { EmTaste(aufgabe, false); } }));
@@ -117,8 +127,9 @@ public partial class Haupt
             var c = controller;
             EmFall(ref t, Tastenbelegung.DrehLinks, c, EmDrehtLinks, EmKamera);
             EmFall(ref t, Tastenbelegung.DrehRechts, c, EmDrehtLinks, EmKamera);
-            EmFall(ref t, Tastenbelegung.Naeher, c, () => _kameraFuehrung!.Aktuell.Abstand < _emAbst - 0.01f, EmKamera);
+            // erst weiter weg, dann naeher: am naechsten Abstand (7 m) fuehrt "naeher" in die Ich-Sicht statt den Abstand zu verkleinern
             EmFall(ref t, Tastenbelegung.Weiter, c, () => _kameraFuehrung!.Aktuell.Abstand > _emAbst + 0.01f, EmKamera);
+            EmFall(ref t, Tastenbelegung.Naeher, c, () => _kameraFuehrung!.Aktuell.Abstand < _emAbst - 0.01f, EmKamera);
             EmFall(ref t, Tastenbelegung.Steiler, c, () => Math.Abs(_kameraFuehrung!.Aktuell.Neigung - _emNeig) >= 0.5f, EmKamera);
             EmFall(ref t, Tastenbelegung.Flacher, c, () => Math.Abs(_kameraFuehrung!.Aktuell.Neigung - _emNeig) >= 0.5f, EmKamera);
             EmFall(ref t, Tastenbelegung.IchSicht, c, () => _kameraFuehrung!.Aktuell.IchZiel >= 1f, () => "Ich-Sicht Ziel " + _kameraFuehrung!.Aktuell.IchZiel);
@@ -154,12 +165,12 @@ public partial class Haupt
             t += 8;
             EmFall(ref t, Tastenbelegung.Handeln, c, () => sp.ImInnenraum, () => "Handlung vor der Tuer, im Innenraum " + sp.ImInnenraum, halten: 0.15, pruefen: 2.5);
             _epPlan.Add((t, () => { EpLog("M: hinaus (" + sp.ImInnenraum + ")"); sp.Verlassen(); }));
-            t += 2;
+            t += 4;
             if (!c)
             {
                 foreach (var a in new[] { Tastenbelegung.GehVor, Tastenbelegung.GehZurueck, Tastenbelegung.GehLinks, Tastenbelegung.GehRechts })
                 {
-                    EmFall(ref t, a, c, () => EpAbstand(EpFigur(), _emOrt) >= 0.3, () => string.Create(CultureInfo.InvariantCulture, $"Figur ging {EpAbstand(EpFigur(), _emOrt):0.00} m (mindestens 0,30)"), halten: 0.9, pruefen: 1.1);
+                    EmFall(ref t, a, c, () => _emWeg >= 0.3, () => string.Create(CultureInfo.InvariantCulture, $"Figur ging hoechstens {_emWeg:0.00} m (mindestens 0,30)"), halten: 1.5, pruefen: 1.7);
                 }
             }
             // Vollbild zuletzt (aendert das Fenster), zweimal: an und wieder aus
