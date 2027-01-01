@@ -478,8 +478,8 @@ PY
   if [ "$g" = lenovo ]; then
     if lupe_tippen ",--leiste-ueber-tastatur"; then
       echo "$g gegenprobe seite ueber tastatur: ${z:0:400}"
-      su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px.*/\1 \2/p'); set -- $su
-      if [ -n "${2:-}" ] && [ "$1" -lt $(( $2 - 2 )) ]; then echo "GEGENPROBE seite ueber tastatur: Seite endet an der Tastatur (rot wie verlangt)"
+      su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px, sicher_unten ([0-9]+) px.*/\1 \3/p'); set -- $su
+      if [ -n "${2:-}" ] && [ "$2" -gt 0 ] && [ "$1" -lt $(( $2 - 2 )) ]; then echo "GEGENPROBE seite ueber tastatur: Seite endet an der Tastatur (rot wie verlangt)"
       else fehler "$g Gegenprobe Seite ueber Tastatur nicht erkannt (${su:-keine Zeile})"; fi
       foto "$aus/${g}_gegenprobe_lupe.png" > /dev/null
     else
@@ -498,8 +498,10 @@ PY
     # Tablet (Lauf 52761461413): das Band-Bild unterscheidet Gegenprobe und echten Stand nicht (beide 4,62 %, Ursache Lage der Schrift,
     # nicht die Seite). Tor daher auch ueber die Zeile: die Seite reicht wie alt bis zum Fensterende (seite_unten >= fenster - 2), die
     # Gegenprobe --leiste-ueber-tastatur endet an der Tastatur (nur Tablet: am Handy endet die Seite ueber der unteren Leiste)
-    su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px.*/\1 \2/p')
-    set -- $su; [ "$g" != lenovo ] || { [ -n "${2:-}" ] && [ "$1" -ge $(( $2 - 2 )) ]; } || fehler "$g Suche: Seite endet nicht am Fensterende wie alt (${su:-keine Zeile})"
+    # A 1.69.1 (F1 edge_to_edge, Lauf 53192966531): das Fenster reicht bis unter die Taskleiste (Lenovo fenster 800, Taskleiste 80);
+    # das Fensterende wie alt ist jetzt das Ende der sicheren Flaeche (sicher_unten, bis A 1.69.0 polsterte Godot genau darum), gleich streng
+    su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px, sicher_unten ([0-9]+) px.*/\1 \3/p')
+    set -- $su; [ "$g" != lenovo ] || { [ -n "${2:-}" ] && [ "$2" -gt 0 ] && [ "$1" -ge $(( $2 - 2 )) ]; } || fehler "$g Suche: Seite endet nicht am Ende der sicheren Flaeche wie alt am Fensterende (${su:-keine Zeile})"
     echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
   else
     fehler "$g Suche: Lupe nicht genannt oder nach dem Antippen keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5

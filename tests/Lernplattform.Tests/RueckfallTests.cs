@@ -201,4 +201,25 @@ public sealed class RueckfallTests
         Assert.True(Richtig(eingabe, rahmen));
         Assert.False(Richtig(eingabe.Replace("rahmen.SucheOeffnen();", "", StringComparison.Ordinal), rahmen));
     }
+
+    /// <summary>
+    /// Rueckfall durch F1 (Fund Lauf 53192966531, handy_emulator S24 gedreht: Seite unter der Navigationsleiste): bis A 1.69.0 polsterte
+    /// Godot selbst bei jeder Aenderung der Einsaetze (edge_to_edge=false); seit edge_to_edge=true folgt der Rand der Lernplattform der
+    /// sicheren Flaeche nur, wenn LernGeraet sie beobachtet (nicht nur bei neuer Fenstergroesse), und der Waechter prueft erst, wenn die
+    /// Container neu geordnet sind. Gegenprobe: ohne Beobachtung oder mit Pruefen im selben Bild rot.
+    /// </summary>
+    [Fact]
+    public void RandFolgtDerSicherenFlaeche()
+    {
+        static bool Richtig(string g) =>
+            g.Contains("wurzel.GetTree().ProcessFrame += Beobachten;", StringComparison.Ordinal)
+            && Regex.IsMatch(g, @"private static void Beobachten\(\)[\s\S]*DisplayServer.GetDisplaySafeArea\(\) != _sicher\)\s*\{\s*Nachfuehren\(\);")
+            && Regex.IsMatch(g, @"var s = DisplayServer.GetDisplaySafeArea\(\);\s*_sicher = s;")
+            && Regex.IsMatch(g, @"RandSetzen\(w\);\s*//[^\n]*\n\s*PruefenNachBild\(w, nr\);")
+            && Regex.IsMatch(g, @"PruefenNachBild\(Control w, int nr\)[\s\S]*ProcessFrame\);[\s\S]*ProcessFrame\);[\s\S]*Pruefen\(w, ""nachgefuehrt""\);");
+        var geraet = Lies("src", "Lernplattform.Godot", "Lernen", "LernGeraet.cs");
+        Assert.True(Richtig(geraet));
+        Assert.False(Richtig(geraet.Replace("wurzel.GetTree().ProcessFrame += Beobachten;", "", StringComparison.Ordinal)));
+        Assert.False(Richtig(Regex.Replace(geraet, @"PruefenNachBild\(w, nr\);", "Pruefen(w, \"nachgefuehrt\");")));
+    }
 }

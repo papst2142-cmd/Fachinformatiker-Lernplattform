@@ -34,6 +34,10 @@ internal static class LernGeraet
     private static Control? _wurzel;
     private static bool? _tablet;
     private static int _pruefung;
+    private static Rect2I _sicher;
+    private static int _bilder;
+    private static bool _beobachtet;
+    private static bool? _randNurGroesse;
 
     private static bool Android => OS.GetName() == "Android";
 
@@ -66,6 +70,11 @@ internal static class LernGeraet
         {
             _wurzel = wurzel;
             wurzel.GetViewport().SizeChanged += () => Callable.From(Nachfuehren).CallDeferred();
+            if (!_beobachtet)
+            {
+                _beobachtet = true;
+                wurzel.GetTree().ProcessFrame += Beobachten;
+            }
         }
         if (!Android)
         {
@@ -87,6 +96,29 @@ internal static class LernGeraet
         Nachfuehren();
     }
 
+    /// <summary>
+    /// A 1.69.1 (Fund Lauf 53192966531, S24 gedreht: Seite 54 Bildpunkte unter der Navigationsleiste): seit <c>edge_to_edge=true</c>
+    /// (F1) polstert Godot den DecorView nicht mehr bei jeder Aenderung der Einsaetze (Godot.kt <c>enableEdgeToEdge(true)</c>: der
+    /// Einsatz-Lauscher setzt nur noch die Tastaturhoehe). Android meldet die Leisten nach dem Drehen erst nach der neuen Fenstergroesse,
+    /// darum reichte <c>SizeChanged</c> allein nicht. Hier folgt der Rand der sicheren Flaeche selbst: alle 10 Bilder (nur Android, nur
+    /// Lernplattform) ein Blick auf <see cref="DisplayServer.GetDisplaySafeArea"/>, bei Aenderung <see cref="Nachfuehren"/>.
+    /// Gegenprobe (nur Probe) <c>--rand-nur-groesse</c>: Rand nur bei neuer Fenstergroesse wie bis 15b2932.
+    /// </summary>
+    private static void Beobachten()
+    {
+        if (!Android || Aktuell != Bereich.Lernen || ++_bilder % 10 != 0 || _wurzel is null || !GodotObject.IsInstanceValid(_wurzel)
+            || (_randNurGroesse ??= Arg(RandNurGroesseGegenprobe)))
+        {
+            return;
+        }
+        if (DisplayServer.GetDisplaySafeArea() != _sicher)
+        {
+            Nachfuehren();
+        }
+    }
+
+    public const string RandNurGroesseGegenprobe = "--rand-nur-groesse";
+
     /// <summary>Nach Drehen, Leisten-Wechsel oder neuem Fenster: Rand neu setzen, dann (verzoegert) pruefen.</summary>
     private static void Nachfuehren()
     {
@@ -106,9 +138,21 @@ internal static class LernGeraet
             if (nr == _pruefung && GodotObject.IsInstanceValid(w))
             {
                 RandSetzen(w);
-                Pruefen(w, "nachgefuehrt");
+                // die Container ordnen ihre Kinder erst im naechsten Bild neu: erst danach pruefen (sonst misst der Waechter die alte Lage)
+                PruefenNachBild(w, nr);
             }
         };
+    }
+
+    private static async void PruefenNachBild(Control w, int nr)
+    {
+        var baum = w.GetTree();
+        await w.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+        await w.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+        if (nr == _pruefung && GodotObject.IsInstanceValid(w) && w.IsInsideTree())
+        {
+            Pruefen(w, "nachgefuehrt");
+        }
     }
 
     /// <summary>Sicherer Rand der Lernplattform (nur Lernen; im Spiel 0, damit Stadt und Arkade bis an den Rand reichen).</summary>
@@ -119,6 +163,7 @@ internal static class LernGeraet
         {
             var fenster = DisplayServer.WindowGetSize();
             var s = DisplayServer.GetDisplaySafeArea();
+            _sicher = s;
             (l, o, r, u) = GeraetAnsicht.Raender(Aktuell, new Flaeche(0, 0, fenster.X, fenster.Y), new Flaeche(s.Position.X, s.Position.Y, s.Size.X, s.Size.Y));
         }
         var k = Math.Max(0.01f, w.GetWindow().ContentScaleFactor);
