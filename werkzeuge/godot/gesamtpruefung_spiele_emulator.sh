@@ -71,8 +71,16 @@ for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
       set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
       bw=$1; bh=$2; set -- ${KNOPF[$k]}
       x=$(( $1 * bw / 1280 )); y=$(( $2 * bh / 720 ))
+      # ARK-158 (Laeufe 53181547457/53192957445: aus der PC-Lage umgerechnet traf der Tipp beim Lichtleiter neben den Knopf, anders=0.0):
+      # nennt die App die Mitte des ersten Knopfs des Spiels (LERNPROBE arkade knopf), tippt der Finger genau dort; sonst die Tabelle
+      quelle=tabelle
+      if warten "LERNPROBE arkade knopf kennung=$k" 15; then
+        km=$(log | grep "LERNPROBE arkade knopf kennung=$k" | tail -n 1 | sed -nE 's/.* mitte=([0-9]+),([0-9]+) .*/\1 \2/p')
+        if [ -n "$km" ]; then set -- $km; x=$1; y=$2; quelle=app; fi
+        echo "GESAMT_ZEILE $n: $(log | grep "LERNPROBE arkade knopf kennung=$k" | tail -n 1 | cut -c1-200)"
+      fi
       adb shell input tap "$x" "$y"; sleep 3; bild "${n}_b" "$loch"
-      echo "GESAMT_EINGABE $n finger_tipp $x,$y anders=$(anders "${n}_a" "${n}_b")"
+      echo "GESAMT_EINGABE $n finger_tipp $x,$y stelle=$quelle anders=$(anders "${n}_a" "${n}_b")"
       # A 1.69.1 F10 (wie gesamtpruefung_spiele_pc.sh): Zeile startaufrufe nach 240 Bildern und Aussparung im Spiel eigens lesen
       warten "LERNPROBE arkade startaufrufe kennung=$k" 60 || echo "GESAMT_FUND $g $r $k: keine Zeile startaufrufe nach 60 s"
       log | grep -E "LERNPROBE arkade startaufrufe|AUSSPARUNG anlass=arkade_spiel" | cut -c1-300 | tail -n 3 | sed "s/^/GESAMT_ZEILE $n: /"

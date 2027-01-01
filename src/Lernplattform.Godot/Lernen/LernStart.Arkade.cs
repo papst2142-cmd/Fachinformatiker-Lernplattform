@@ -268,6 +268,7 @@ public partial class LernStart
             GD.Print("LERNPROBE FEHLER arkade probe: " + spiel.Kennung + " startet nicht");
             return;
         }
+        _ = KnopfNennen(spiel.Kennung, laeuft.Buehne);
         await ToSignal(GetTree().CreateTimer(sekunden), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"LERNPROBE arkade laeuft={spiel.Kennung} knoten={laeuft.Buehne.GetChildCount()} bilder_je_s={Engine.GetFramesPerSecond():0}");
         if (bild is not null)
@@ -350,6 +351,47 @@ public partial class LernStart
             }
             _ladeHinweis = null;
             GD.Print($"LERNPROBE arkade lade_hinweis=weg kennung={spiel.Kennung} laeuft={(_arkadeLaeuft is not null ? "ja" : "nein")} ms={Time.GetTicksMsec() - t}");
+        }
+    }
+
+    /// <summary>
+    /// A 1.69.1 (ARK-158 Finger-Beleg, Laeufe 53181547457/53192957445: der Fingertipp der Emulator-Probe auf den Lichtleiter traf aus der
+    /// PC-Lage umgerechnet neben den Knopf): 5 s nach dem Start nennt die Probe den ersten sichtbaren, freien Knopf des Spiels mit seiner
+    /// Mitte in Bildpunkten des Fensters (<c>LERNPROBE arkade knopf kennung=... text=... mitte=x,y</c>, ohne Knopf <c>knopf=keiner</c>);
+    /// die Emulator-Probe tippt genau dort wie ein Finger. Nur lesen, aendert nichts am Spiel.
+    /// </summary>
+    private async Task KnopfNennen(string kennung, Control buehne)
+    {
+        await ToSignal(GetTree().CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(buehne))
+        {
+            return;
+        }
+        BaseButton? Suchen(Node n)
+        {
+            foreach (var c in n.GetChildren())
+            {
+                if (c is BaseButton b && b.IsVisibleInTree() && !b.Disabled && b.MouseFilter != MouseFilterEnum.Ignore && b.Size.X > 1 && b.Size.Y > 1)
+                {
+                    return b;
+                }
+                if (Suchen(c) is { } tiefer)
+                {
+                    return tiefer;
+                }
+            }
+            return null;
+        }
+        if (Suchen(buehne) is { } knopf)
+        {
+            var mitte = TippProbe.Bildpunkte(knopf).GetCenter();
+            var (fx, fy) = LernGeraet.FensterLage();
+            var text = knopf is Button { Text.Length: > 0 } t ? t.Text : knopf.GetChildCount() > 0 && knopf.GetChild(0) is Label l ? l.Text : knopf.Name.ToString();
+            GD.Print($"LERNPROBE arkade knopf kennung={kennung} mitte={(int)mitte.X + fx},{(int)mitte.Y + fy} text={text.Replace(' ', '_')}");
+        }
+        else
+        {
+            GD.Print($"LERNPROBE arkade knopf kennung={kennung} knopf=keiner");
         }
     }
 
