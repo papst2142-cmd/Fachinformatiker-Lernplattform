@@ -89,12 +89,13 @@ internal sealed class TafelSelbstpruefung : IDisposable
     private static string Gleitkomma()
     {
         const float Wert = 1234.5678f;
-        var quelle = Image.CreateEmpty(1, 1, false, Image.Format.Rgbaf);
+        // alles Neue festgehalten wie in ArkadeSchild (die Speicherbereinigung darf es nicht mitten im Aufruf wegraeumen)
+        var quelle = ArkadeFesthalten.Halten(Image.CreateEmpty(1, 1, false, Image.Format.Rgbaf));
         quelle.SetPixel(0, 0, new Color(Wert, 0, 0, 1));
-        var tabelle = ImageTexture.CreateFromImage(quelle);
-        var rechnung = new ShaderMaterial
+        var tabelle = ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(quelle)));
+        var rechnung = ArkadeFesthalten.Halten(new ShaderMaterial
         {
-            Shader = new Shader
+            Shader = ArkadeFesthalten.Halten(new Shader
             {
                 Code = """
                     shader_type texture_blit;
@@ -104,10 +105,10 @@ internal sealed class TafelSelbstpruefung : IDisposable
                         COLOR0 = abs(w - 1234.5678) < 0.01 ? vec4(1.0) : vec4(0.0, 0.0, 0.0, 1.0);
                     }
                     """,
-            },
-        };
+            }),
+        });
         rechnung.SetShaderParameter("tabelle", tabelle);
-        var bild = new DrawableTexture2D();
+        var bild = ArkadeFesthalten.Halten(new DrawableTexture2D());
         bild.Setup(1, 1, DrawableTexture2D.DrawableFormat.Rgba8, Colors.Black, false);
         bild.BlitRect(new(0, 0, 1, 1), null, null, 0, rechnung);
         var ergebnis = bild.GetImage();
