@@ -310,6 +310,8 @@ public partial class LernStart
             return;
         }
         var t = Time.GetTicksMsec();
+        // A 1.69.1 (F10): Aufrufe des zuletzt gezeichneten Bildes = Arkade-Liste allein, vor dem Ladehinweis (nur lesen)
+        var listeAllein = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
         var hinweis = LadeHinweisBauen(spiel.Titel);
         _ladeHinweis = hinweis;
         AddChild(hinweis);
@@ -331,7 +333,7 @@ public partial class LernStart
             SpielStarten_(spiel, pakete);
             if (_arkadeLaeuft is not null)
             {
-                _ = StartaufrufeMessen(spiel.Kennung, appAllein);
+                _ = StartaufrufeMessen(spiel.Kennung, listeAllein, appAllein);
             }
             if (_arkadeLaeuft is not null && IsInstanceValid(hinweis))
             {
@@ -357,12 +359,14 @@ public partial class LernStart
     /// Start, Lernseite). Eine Zeile <c>LERNPROBE arkade startaufrufe</c> mit dem Hoechstwert mit und ohne Ladehinweis und der Zahl der Bilder
     /// ueber 32 (Arkade-Grenze); damit ist belegt, ob die App-Oberflaeche in die Grenze des Spiels zaehlt. Nur lesen, nichts wird langsamer.
     /// </summary>
-    private async Task StartaufrufeMessen(string kennung, long appAllein)
+    private async Task StartaufrufeMessen(string kennung, long listeAllein, long appAllein)
     {
+        // bis 240 Bilder, hoechstens 30 s: auch ein Spiel mit wenigen Bildern je Sekunde (llvmpipe) bekommt seine Zeile
+        var ende = Time.GetTicksMsec() + 30_000;
         long mitHinweis = 0, ohneHinweis = 0;
         int ueber = 0, bilder = 0, ersterUeber = -1;
         var appTeile = "";
-        for (var i = 0; i < 240 && _arkadeLaeuft is not null; i++)
+        for (var i = 0; i < 240 && _arkadeLaeuft is not null && Time.GetTicksMsec() < ende; i++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             var a = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
@@ -390,7 +394,7 @@ public partial class LernStart
         {
             LernGeraet.Pruefen(this, "arkade_spiel=" + kennung, spiel: true);   // A 1.69.1 (EE-39a Plan 1): Waechter auch im Arkade-Spiel
         }
-        GD.Print($"LERNPROBE arkade startaufrufe kennung={kennung} bilder={bilder} app_mit_hinweis_vor_spiel={appAllein} hoechstens_mit_hinweis={mitHinweis} hoechstens_ohne_hinweis={ohneHinweis} ueber32={ueber} erstes_ueber={ersterUeber} {appTeile}".TrimEnd());
+        GD.Print($"LERNPROBE arkade startaufrufe kennung={kennung} bilder={bilder} liste_allein={listeAllein} app_mit_hinweis_vor_spiel={appAllein} hoechstens_mit_hinweis={mitHinweis} hoechstens_ohne_hinweis={ohneHinweis} ueber32={ueber} erstes_ueber={ersterUeber} {appTeile}".TrimEnd());
     }
 
     private Control LadeHinweisBauen(string titel)
