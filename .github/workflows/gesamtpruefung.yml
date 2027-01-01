@@ -7,7 +7,7 @@ name: gesamtpruefung
 
 on:
   push:
-    branches: ["claude/project-thread-ibt3qx"]
+    branches: ["claude/project-thread-ibt3qx", "claude/project-thread-48hrp8"]
     paths: ["werkzeuge/godot/gesamtpruefung_*.sh", ".github/workflows/gesamtpruefung.yml"]
   workflow_dispatch:
 

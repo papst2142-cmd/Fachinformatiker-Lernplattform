@@ -316,6 +316,13 @@ public partial class LernStart
             // zwei Bilder: der Hinweis ist sicher auf dem Bildschirm, bevor das Laden den Faden belegt
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (QuerNoetig())
+            {
+                // A 1.69.1 (EE-39a F9, EE-W62e): am Handy aus dem Hochformat erst quer anfordern und auf das quer gemeldete Fenster
+                // warten; bis A 1.69.0 baute das Spiel im selben Bild, der Lichtleiter rechnete seine Tafel mit der Hoehe des hohen Fensters
+                SkalaFuer(fremd: true);
+                await QuerAbwarten(spiel.Kennung);
+            }
             SpielStarten_(spiel, pakete);
             if (_arkadeLaeuft is not null && IsInstanceValid(hinweis))
             {
@@ -369,6 +376,7 @@ public partial class LernStart
             }
             _arkadeLaeuft = null;
             _arkadeKennung = null;
+            WurzelFuerSpiel(laeuft: false);
             buehne.QueueFree();
             // EE-W57 Punkt 1: ein Spiel, das die Maus versteckt oder gefangen hat, gibt sie auf jedem Rueckweg wieder frei
             Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -384,6 +392,7 @@ public partial class LernStart
             {
                 _arkadeLaeuft = (buehne, Rueckweg);
                 _arkadeKennung = spiel.Kennung;
+                WurzelFuerSpiel(laeuft: true);
                 return;
             }
         }
@@ -410,6 +419,22 @@ public partial class LernStart
         ArkadeDienst.Laufbuch.Protokoll(spiel.Kennung, "Startfehler: " + grund, DateTime.Now);
         StartFehlerZeigen(spiel, text, grund);
         GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start") + " tafel=sichtbar");
+    }
+
+    /// <summary>Gegenprobe zu <see cref="WurzelFuerSpiel"/>: die Wurzel faengt Maus und Finger auch waehrend des Spiels (Stand bis A 1.69.0).</summary>
+    public const string WurzelStopGegenprobe = "--arkade-wurzel-stop";
+
+    /// <summary>
+    /// A 1.69.1 (EE-39a F2, Weisung EE-W62c, AEB-38): der Lern-Start ist ein Control mit dem Maus-Filter "Stop" und liegt ueber der
+    /// Buehne. Er nahm jeden Klick und jeden Finger als seine Eingabe an, darum kamen sie nie im <c>_UnhandledInput</c> der Spiele an
+    /// (Lichtleiter-Tafel, Aeterna B "Los geht's", Laternenwacht-Klickort). Waehrend ein Spiel laeuft, ist die Wurzel durchlaessig
+    /// (<see cref="EingabeWeg.WurzelDurchlaessig"/>), wie im Test-Wirt (<c>arkade/wirt/Wirt.cs</c>); zurueck in der Liste wieder "Stop".
+    /// </summary>
+    private void WurzelFuerSpiel(bool laeuft)
+    {
+        var durch = EingabeWeg.WurzelDurchlaessig(laeuft, ProbeArgumente.Lesen().Contains(WurzelStopGegenprobe) || OS.GetCmdlineArgs().Contains(WurzelStopGegenprobe));
+        MouseFilter = durch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        GD.Print("LERNPROBE arkade wurzel=" + (durch ? "durchlaessig" : "stop") + " laeuft=" + (laeuft ? "ja" : "nein"));
     }
 
     /// <summary>Die Tafel des letzten gescheiterten Starts (fuer die Probe), null = keine offen.</summary>

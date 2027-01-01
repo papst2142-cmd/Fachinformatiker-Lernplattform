@@ -11,8 +11,11 @@ namespace Lernplattform.GodotLernen;
 /// <see cref="DisplayServer.WindowSetMode"/> blendet die Leisten aus oder ein, <see cref="DisplayServer.GetDisplaySafeArea"/> nennt die
 /// Flaeche ohne Kamera-Aussparung) und der Waechter "kein Text und kein Knopf unter Kamera-Aussparung oder Systemleisten" (Zeile
 /// <c>AUSSPARUNG ...</c>, ausgewertet von <c>werkzeuge/godot/handy_emulator.sh</c>).
-/// <para>Godot bietet: Fenstermodus (mit sichtbaren Leisten legt Godot sein Bild selbst neben Leisten und Aussparung, Godot.kt
-/// <c>enableEdgeToEdge(false)</c>), sichere Flaeche und Aussparungen. Godot bietet nicht: die Ausrichtung "Unspecified" der alten App
+/// <para>Godot bietet: Fenstermodus, Zeichnen bis an den Rand (<c>screen/edge_to_edge=true</c> im Export, seit A 1.69.1) und die
+/// sichere Flaeche (<c>GetDisplaySafeArea</c> = ohne Leisten und Aussparung, Godot <c>GodotIO.getDisplaySafeArea</c>). A 1.69.1 (EE-39a F1,
+/// EE-W62a): bis A 1.69.0 stand <c>edge_to_edge=false</c>, Godot polsterte den DecorView, und der Streifen neben der Aussparung zeigte
+/// den weissen Fenstergrund. Jetzt zeichnet Godot bis an den Rand (Grund = Loeschfarbe = Hintergrund der App), und
+/// <see cref="RandSetzen"/> haelt die Lernplattform allein aus der sicheren Flaeche (eine Stelle fuer alle Seiten). Godot bietet nicht: die Ausrichtung "Unspecified" der alten App
 /// (Godots <c>ScreenSetOrientation</c> macht aus SENSOR "fullUser" und aus SENSOR_LANDSCAPE "userLandscape"); darum ruft das Plugin
 /// <c>setRequestedOrientation</c> mit genau den Werten der alten App.</para>
 /// Gegenproben (nur Probe): <c>--ausrichtung-gegenprobe</c> = Lernplattform fest quer wie bis A 1.68.1; <c>--aussparung-gegenprobe</c> =

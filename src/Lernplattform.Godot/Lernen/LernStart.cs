@@ -703,6 +703,47 @@ public partial class LernStart : Control
     /// A 1.68.2 (EE-W46 b): die Stadt und die Arkade-Spiele liegen im selben Fenster, haben aber eigene Groessen und liefen bis A 1.68.1
     /// immer mit Skala 1; nur die Lernseiten rechnen mit der Geraete-Skala. <paramref name="fremd"/> = Stadt oder Spiel beginnt.
     /// </summary>
+    /// <summary>Gegenprobe zu <see cref="QuerAbwarten"/>: Spiel sofort bauen wie bis A 1.69.0 (Fenster noch hoch).</summary>
+    public const string QuerGegenprobe = "--quer-nicht-abwarten";
+
+    /// <summary>A 1.69.1 (EE-39a F9): am Handy im Hochformat vor dem Bau eines Spiels auf das Drehen warten? (Regel <see cref="EingabeWeg.QuerAbwarten"/>)</summary>
+    private bool QuerNoetig()
+    {
+        var f = GetWindow().Size;
+        return EingabeWeg.QuerAbwarten(OS.GetName() == "Android", LernGeraet.Tablet, f.X, f.Y,
+            ProbeArgumente.Lesen().Contains(QuerGegenprobe) || OS.GetCmdlineArgs().Contains(QuerGegenprobe));
+    }
+
+    /// <summary>
+    /// A 1.69.1 (EE-39a F9, Weisung EE-W62e/EE-W62i Auflage 3): quer ist angefordert (<see cref="SkalaFuer"/>); warten, bis Godot das
+    /// quer gemeldete Fenster hat (Signal <c>SizeChanged</c> des Fensters, Breite &gt; Hoehe), hoechstens <see cref="EingabeWeg.QuerWartenMs"/>.
+    /// Danach ein Bild mehr, damit Godot die neue Groesse an alle Teile gegeben hat. Zeile <c>LERNPROBE quer_gewartet ...</c>; ohne
+    /// Drehen in der Zeit eine Fehlerzeile (kein stilles Weiter).
+    /// </summary>
+    private async Task QuerAbwarten(string was)
+    {
+        var t = Time.GetTicksMsec();
+        var fenster = GetWindow();
+        while (!EingabeWeg.IstQuer(fenster.Size.X, fenster.Size.Y) && Time.GetTicksMsec() - t < EingabeWeg.QuerWartenMs)
+        {
+            var zeit = GetTree().CreateTimer(0.25, processAlways: true);
+            var fertig = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Weiter() => fertig.TrySetResult();
+            fenster.SizeChanged += Weiter;
+            zeit.Timeout += Weiter;
+            await fertig.Task;
+            fenster.SizeChanged -= Weiter;
+        }
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        var quer = EingabeWeg.IstQuer(fenster.Size.X, fenster.Size.Y);
+        GD.Print("LERNPROBE quer_gewartet was=" + was + " quer=" + (quer ? "ja" : "nein") + " fenster=" + fenster.Size.X + "x" + fenster.Size.Y
+            + " ms=" + (Time.GetTicksMsec() - t));
+        if (!quer)
+        {
+            GD.PushError("Spielstart " + was + ": Fenster nach " + EingabeWeg.QuerWartenMs + " ms nicht quer (" + fenster.Size.X + "x" + fenster.Size.Y + ")");
+        }
+    }
+
     private void SkalaFuer(bool fremd)
     {
         GetWindow().ContentScaleFactor = fremd ? 1f : _skala;
