@@ -170,7 +170,9 @@ public partial class Haupt
             {
                 foreach (var a in new[] { Tastenbelegung.GehVor, Tastenbelegung.GehZurueck, Tastenbelegung.GehLinks, Tastenbelegung.GehRechts })
                 {
-                    EmFall(ref t, a, c, () => _emWeg >= 0.3, () => string.Create(CultureInfo.InvariantCulture, $"Figur ging hoechstens {_emWeg:0.00} m (mindestens 0,30)"), halten: 1.5, pruefen: 1.7);
+                    // Lauf 53198656082: auf dem CI-Rechner (Software-Grafik) kam die Figur in 1,5 s in jede Richtung 0,26-0,29 m weit
+                    // (sie ging, die Strecke reichte knapp nicht); jetzt 4 s gehalten, die Mindeststrecke 0,30 m bleibt
+                    EmFall(ref t, a, c, () => _emWeg >= 0.3, () => string.Create(CultureInfo.InvariantCulture, $"Figur ging hoechstens {_emWeg:0.00} m (mindestens 0,30)"), halten: 4, pruefen: 4.2);
                 }
             }
             // Vollbild zuletzt (aendert das Fenster), zweimal: an und wieder aus
