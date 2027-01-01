@@ -7,7 +7,7 @@
 #   gesamtpruefung_spiele_pc.sh <godot> <projekt> <pakete> <aus>    (unter xvfb-run -s "-screen 0 1280x720x24", Fenster im Vollbild)
 set -uo pipefail
 GODOT=$1; PROJ=$2; PAKETE=$3; AUS=$(realpath -m "$4"); mkdir -p "$AUS"
-declare -A KNOPF=([arkade_neustart]="640 365" [arkade_lichtleiter]="507 477" [arkade_laternenwacht]="640 573" [arkade_mechs]="640 619" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 568")
+declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="508 436" [arkade_laternenwacht]="640 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
 foto() { import -window root "$1" 2>/dev/null || xwd -root -silent | convert xwd:- "$1"; }
 anders() { python3 -I - "$1" "$2" <<'PY'
 import sys
