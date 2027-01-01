@@ -359,7 +359,7 @@ public sealed partial class Meereswelt : Node3D
         var links = r.Links + weiter;
         var mitte = links + (r.Werte.FeldBreite / 2);
         KameraStellen(r, mitte);
-        Schilder.Zeigen(_kamera, SchildOben / 720f * GetViewport().GetVisibleRect().Size.Y);
+        Schilder.Zeigen(_kamera, SchildOben * Anzeige.Einheit(GetViewport().GetVisibleRect().Size));
         foreach (var s in _scharen.Values)
         {
             s.Leeren();
@@ -393,13 +393,15 @@ public sealed partial class Meereswelt : Node3D
         var tan = Mathf.Tan(Mathf.DegToRad(_kamera.Fov / 2));
         // von oben: Anzeige, Streifen der Schilder, das Boot an seiner hoechsten Stelle, das Kabel; unten am Bildschirm noch Stick und Knoepfe
         var boot = r.Werte.FeldHoehe - r.Werte.PlatzOben + 1.95f;
-        const float Oben = (SchildOben + Schilder.Hoch + 6) / 720f;
-        var hoch = Finger ? boot / (1 - Oben - 0.235f) : (boot + 1.7f) / (1 - Oben);
+        // schmaler als 4:3 (hoch gehalten) sind Anzeige, Schilder und Sticks nach der Breite bemessen (Anzeige.Einheit) und belegen weniger von der Hoehe
+        var schmal = Mathf.Min(1f, bild.X * 0.75f / Mathf.Max(1f, bild.Y));
+        var oben = (SchildOben + Schilder.Hoch + 6) / 720f * schmal;
+        var hoch = Finger ? boot / (1 - oben - (0.235f * schmal)) : (boot + 1.7f) / (1 - oben);
         // das ganze Feld muss passen, in der Hoehe und in der Breite (schmale Fenster ruecken weiter weg)
         var weit = Mathf.Max(hoch / 2 / tan, r.Werte.FeldBreite / 2 / tan / (bild.X / Mathf.Max(1f, bild.Y)));
         var sicht = weit * tan * 2;
         _halb = sicht / 2 * bild.X / Mathf.Max(1f, bild.Y);
-        _kamera.Position = new Vector3(mitte, boot + ((Oben - 0.5f) * sicht) + _abschnitt.Grund(mitte) - _abschnitt.Tiefer, weit);
+        _kamera.Position = new Vector3(mitte, boot + ((oben - 0.5f) * sicht) + _abschnitt.Grund(mitte) - _abschnitt.Tiefer, weit);
     }
 
     private void KabelZeigen(Regeln r, float weiter)

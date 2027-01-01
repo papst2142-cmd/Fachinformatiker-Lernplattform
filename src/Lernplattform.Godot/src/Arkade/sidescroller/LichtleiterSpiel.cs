@@ -92,6 +92,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             : _missionen.FindIndex(m => m.Abschnitt.Nummer == Math.Min(Erreicht(), Reise.Stationen)));
         _zaehlen = angaben.Contains("--zaehlen");
         _selbst = new TafelSelbstpruefung(Kontext.Protokoll ?? (z => GD.Print(z)));
+        // ARK-159: jede fuer eine neue Bildgroesse neu gebaute Tafel steht mit Lage und Ergebnis im Arkade-Bericht (nur bei einem Groessenwechsel, nie je Bild)
+        _anzeige.Nachgebaut += Kontext.Protokoll ?? (z => GD.Print(z));
+        _anzeige.NieNachbauen = angaben.Contains("--tafel-nie-neu");
         _pruefung = _zaehlen ? new SchilderPruefung(ArkadeFesthalten.Laden<Mesh>(Ordner + "modelle/boot.res").GetFaces()) : null;
         if (_zaehlen)
         {
