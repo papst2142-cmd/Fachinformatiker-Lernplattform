@@ -73,7 +73,6 @@ public partial class Haupt
     /// <summary>Druck (kurz oder gehalten) und Pruefung der Wirkung danach.</summary>
     private void EmFall(ref double t, string aufgabe, bool controller, Func<bool> wirkung, Func<string> wert, double halten = 0.15, double pruefen = 0.8)
     {
-        var name = EmName(aufgabe, controller);
         _epPlan.Add((t, () => { EmMerken(); if (controller) { EmKnopf(aufgabe, true); } else { EmTaste(aufgabe, true); } }));
         if (aufgabe == Tastenbelegung.Springen)
         {
@@ -91,7 +90,8 @@ public partial class Haupt
             }
         }
         _epPlan.Add((t + halten, () => { if (controller) { EmKnopf(aufgabe, false); } else { EmTaste(aufgabe, false); } }));
-        _epPlan.Add((t + pruefen, () => EpPruefen(wirkung(), name + ", " + wert() + " | " + EpZustand())));
+        // Name erst beim Pruefen: die Probe-Knoepfe (Hinein, Steiler, Flacher, Kriechen, Vollbild) sind beim Planen noch nicht belegt
+        _epPlan.Add((t + pruefen, () => EpPruefen(wirkung(), EmName(aufgabe, controller) + ", " + wert() + " | " + EpZustand())));
         t += pruefen + 0.4;
     }
 
