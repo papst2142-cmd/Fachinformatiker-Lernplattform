@@ -7,7 +7,7 @@
 #   gesamtpruefung_spiele_emulator.sh <apk> <paket> <aus>
 set -uo pipefail
 apk=$1; pkg=$2; aus=$3; mkdir -p "$aus"
-declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="508 436" [arkade_laternenwacht]="640 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
+declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="772 436" [arkade_laternenwacht]="540 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
 adb install -r "$apk" > "$aus/install.txt" 2>&1; grep -q "^Success" "$aus/install.txt" || { cat "$aus/install.txt"; exit 1; }
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n 1 | tr -d '\r')
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
@@ -73,6 +73,9 @@ for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
       x=$(( $1 * bw / 1280 )); y=$(( $2 * bh / 720 ))
       adb shell input tap "$x" "$y"; sleep 3; bild "${n}_b" "$loch"
       echo "GESAMT_EINGABE $n finger_tipp $x,$y anders=$(anders "${n}_a" "${n}_b")"
+      # A 1.69.1 F10 (wie gesamtpruefung_spiele_pc.sh): Zeile startaufrufe nach 240 Bildern und Aussparung im Spiel eigens lesen
+      warten "LERNPROBE arkade startaufrufe kennung=$k" 60 || echo "GESAMT_FUND $g $r $k: keine Zeile startaufrufe nach 60 s"
+      log | grep -E "LERNPROBE arkade startaufrufe|AUSSPARUNG anlass=arkade_spiel" | cut -c1-300 | tail -n 3 | sed "s/^/GESAMT_ZEILE $n: /"
     else
       echo "GESAMT_FUND $g $r $k: Spiel nicht gestartet"
     fi
