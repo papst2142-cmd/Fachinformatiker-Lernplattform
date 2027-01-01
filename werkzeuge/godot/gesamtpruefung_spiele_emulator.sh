@@ -47,12 +47,15 @@ print("%.1f" % (100.0 * sum(1 for v in ImageChops.difference(a, b).getdata() if 
 PY
 }
 # Runde 4: Nicos Geraet ist ein S24 Ultra (Bericht: S928B, Lern-Skala 2,62 statt 1,89 im Emulator mit 450): Dichte 624 nachstellen
-for lage in "s24u 1080x2340 624 1" "s24 1080x2340 450 1" "lenovo 1200x1920 240 1"; do
+# Runde 5 (Fehler 9): Dichte 624 aenderte nichts (Runde 4). Neuer Verdacht: Nico startet aus der Lernplattform HOCH, das Spiel baut seine
+# Tafel, bevor Android das Fenster quer gedreht hat (Lichtleiter Anzeige.cs:84 Mass = sichtbare Hoehe/720: hoch 2340/720 = 3,25 statt quer 1,5,
+# also 2,2-mal zu gross). Die Runden 2-4 drehten VOR dem Start quer und konnten das nicht zeigen. Lage "s24h": KEIN Drehen vor dem Spiel.
+for lage in "s24h 1080x2340 450 0" "s24 1080x2340 450 1"; do
   set -- $lage; g=$1; groesse=$2; dichte=$3; r=$4
   adb shell wm size "$groesse"; adb shell wm density "$dichte"; drehen "$r"; sleep 5
   neu_start "--lernstart"; warten "STARTSEITE bereit" 180; sleep 2; loch=$(log | grep 'AUSSPARUNG anlass=start ' | tail -n 1); stoppe_strom
   echo "GESAMT_ZEILE ${g}_start: $(log | grep -E 'LERNPROBE skala ' | tail -n 1 | cut -c1-160)"
-  drehen 1; sleep 3   # Spiele und Stadt laufen quer
+  if [ "$g" != s24h ]; then drehen 1; sleep 3; fi   # Spiele und Stadt laufen quer; s24h: die App dreht selbst (wie bei Nico)
   # weisser Rand neben dem Loch (Runde 1): wie legt Android das Fenster um die Aussparung? (layoutInDisplayCutoutMode, Fensterhintergrund)
   adb shell dumpsys window windows | tr -d '\r' | grep -iE "mCurrentFocus|cutout|LayoutInDisplayCutoutMode|mFrame=|fl=|ty=BASE" | head -n 12 | sed "s/^/GESAMT_ZEILE ${g}_fenster: /"
   for k in "${!KNOPF[@]}"; do
@@ -60,6 +63,9 @@ for lage in "s24u 1080x2340 624 1" "s24 1080x2340 450 1" "lenovo 1200x1920 240 1
     if warten "LERNPROBE arkade start=$k" 90; then
       # erst wenn das Spiel geladen ist (Ladehinweis weg), nicht nach fester Zeit (EE-W62d F3 a)
       warten "lade_hinweis=weg kennung=$k" 120 || echo "GESAMT_FUND $g $r $k: Ladehinweis nach 120 s noch da"
+      # Runde 4: System-Dialog "... isn't responding" (Launcher des Emulators, wie Belege 19) lag ueber den Bildern: schliessen und zaehlen
+      adb shell dumpsys window | tr -d '\r' | grep -q "Application Not Responding\|isn't responding" && echo "GESAMT_ZEILE ${g} ${k}: System-Dialog ANR offen (Emulator), geschlossen"
+      adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
       sleep 6; n="${g}_${r}_$k"; bild "${n}_a" "$loch"
       log | grep -E "LERNPROBE (skala|arkade)|TAFEL|GERAET" | cut -c1-260 | tail -n 8 | sed "s/^/GESAMT_ZEILE $n: /"
       set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
