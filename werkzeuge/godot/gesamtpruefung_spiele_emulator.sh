@@ -15,6 +15,9 @@ for o in com.android.internal.display.cutout.emulation.hole com.android.internal
   adb shell cmd overlay list | tr -d '\r' | grep -q "$o" && { adb shell cmd overlay enable-exclusive --category "$o" > /dev/null 2>&1; break; }
 done
 adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
+# Runde 2 zeigte ueber jedem Spiel den System-Hinweis "Viewing full screen" (einmalig je Geraet, am echten Geraet nach dem ersten Mal weg):
+# als bestaetigt setzen, sonst faengt er den Finger-Tipp ab
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
 drehen() { adb shell wm user-rotation lock "$1" > /dev/null 2>&1 || adb shell settings put system user_rotation "$1" > /dev/null 2>&1; }
 strom="$aus/strom.txt"
 starte_strom() { adb logcat -c; adb logcat -v brief godot:I '*:S' > "$strom" 2>/dev/null & strom_pid=$!; }
@@ -51,7 +54,9 @@ for lage in "s24 1080x2340 450 1" "s24 1080x2340 450 0" "lenovo 1200x1920 240 1"
   for k in "${!KNOPF[@]}"; do
     neu_start "--lernstart,--arkade,--arkade-start,$k,--arkade-sekunden,70"
     if warten "LERNPROBE arkade start=$k" 90; then
-      sleep 14; n="${g}_${r}_$k"; bild "${n}_a" "$loch"
+      # erst wenn das Spiel geladen ist (Ladehinweis weg), nicht nach fester Zeit (EE-W62d F3 a)
+      warten "lade_hinweis=weg kennung=$k" 120 || echo "GESAMT_FUND $g $r $k: Ladehinweis nach 120 s noch da"
+      sleep 6; n="${g}_${r}_$k"; bild "${n}_a" "$loch"
       log | grep -E "LERNPROBE (skala|arkade)|TAFEL|GERAET" | cut -c1-260 | tail -n 8 | sed "s/^/GESAMT_ZEILE $n: /"
       set -- $(adb exec-out screencap -p | python3 -I -c "import sys,struct; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
       bw=$1; bh=$2; set -- ${KNOPF[$k]}
