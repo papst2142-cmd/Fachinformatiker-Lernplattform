@@ -1,5 +1,19 @@
 # Änderungen
 
+## A 1.69.1
+Fehlerbehebung: Die App lässt sich auf allen Geräten wieder sicher bedienen, zeigt nur die Bedienung, die wirklich angeschlossen ist, und führt aus Lernbereich und Spiel zurück zum Startbildschirm.
+
+- Am Handy liegt kein Text und kein Knopf mehr unter der Kamera-Aussparung, im Hoch- und im Querformat. Der Rand daneben ist dunkel wie der Hintergrund der App.
+- In allen Arkade-Spielen wirken Maus und Finger wieder auf die Knöpfe im Spiel. Bisher fing die App die Klicks ab, bevor sie das Spiel erreichten.
+- Arkade-Spiele, die am Handy aus dem Hochformat gestartet werden, warten, bis das Bild quer steht, und sind dann ganz zu sehen. Der Knopf „Spielen“ ist wieder erreichbar.
+- Hinweise und Tastenschilder zeigen nur noch die Bedienung, die wirklich benutzt wird: am Tablet ohne Tastatur die Finger-Bedienung statt Tasten wie WASD, am PC die Tasten und beim Spielen mit dem Controller dessen Knöpfe. Wechselt man mitten im Spiel, wechseln die Schilder sofort.
+- Zurück zum Startbildschirm: Der Knopf „Spiel“ im Lernbereich führt jetzt zum Startbildschirm, von dort geht es ins Spiel oder in die Arkade. „Zurück“ im Spiel (das X oben rechts, die Zurück-Geste, die Escape-Taste oder am Controller „Zurück“) speichert und führt sofort zum Startbildschirm.
+- Auf schwächeren Tablets passt die Stadt ihre Bildschärfe jetzt sanft in kleinen Schritten an, statt zwischen zwei Stufen hin und her zu springen. Die Bildrate bleibt voll, und die Eingabe reagiert schneller.
+- Die Leistungsanzeige zeigt überall echte Werte, auch die Zahl der Dreiecke in der Kopfzeile. Der Lernteil schreibt seine Messdateien wieder.
+- „Bericht senden“ nennt das Gerät wieder richtig: ein Tablet wird als Tablet gemeldet.
+- Lernstand, Einstellungen und Spielstände bleiben erhalten.
+- Updates laufen wie gewohnt über „Jetzt aktualisieren“.
+
 ## A 1.69.0
 Die Arkade in der Startübersicht ist jetzt ein fester Bereich der App: alle sechs Arkade-Spiele lassen sich am PC, Tablet und Handy starten und wieder verlassen.
 

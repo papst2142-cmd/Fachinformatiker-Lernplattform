@@ -7,7 +7,7 @@
 #   gesamtpruefung_spiele_pc.sh <godot> <projekt> <pakete> <aus>    (unter xvfb-run -s "-screen 0 1280x720x24", Fenster im Vollbild)
 set -uo pipefail
 GODOT=$1; PROJ=$2; PAKETE=$3; AUS=$(realpath -m "$4"); mkdir -p "$AUS"
-declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="508 436" [arkade_laternenwacht]="640 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
+declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="772 436" [arkade_laternenwacht]="540 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
 foto() { import -window root "$1" 2>/dev/null || xwd -root -silent | convert xwd:- "$1"; }
 anders() { python3 -I - "$1" "$2" <<'PY'
 import sys
@@ -32,6 +32,8 @@ for k in "${!KNOPF[@]}"; do
   pid=$!
   s=$SECONDS; until grep -q "LERNPROBE arkade start=$k" "$log" 2>/dev/null || [ $((SECONDS - s)) -ge 60 ]; do sleep 1; done
   sleep 14
+  # die Zeile startaufrufe kommt nach 240 Bildern (llvmpipe: einige Bilder je Sekunde); bis 60 s darauf warten
+  s=$SECONDS; until grep -q "LERNPROBE arkade startaufrufe" "$log" 2>/dev/null || [ $((SECONDS - s)) -ge 60 ]; do sleep 2; done
   foto "$AUS/${k}_0.png"; sleep 2; foto "$AUS/${k}_a.png"
   echo "GESAMT_EINGABE $k ruhe anders=$(anders "$AUS/${k}_0.png" "$AUS/${k}_a.png")"
   set -- ${KNOPF[$k]}
@@ -42,7 +44,9 @@ for k in "${!KNOPF[@]}"; do
   xdotool click 5 click 5 click 5; sleep 3; foto "$AUS/${k}_d.png"
   echo "GESAMT_EINGABE $k rad anders=$(anders "$AUS/${k}_c.png" "$AUS/${k}_d.png")"
   for x in a b c d; do klein "$AUS/${k}_$x.png" "eingabe_${k}_$x"; done
-  grep -E "LERNPROBE (arkade|skala|ton)|TAFEL|Exception|ERROR" "$log" | cut -c1-300 | head -n 20 | sed "s/^/GESAMT_ZEILE $k: /"
+  grep -E "LERNPROBE (arkade|skala|ton)|TAFEL|Exception|ERROR" "$log" | grep -v "startaufrufe" | cut -c1-300 | head -n 20 | sed "s/^/GESAMT_ZEILE $k: /"
+  # A 1.69.1 F10: Aufrufe beim Start in der App (Zeile nach 240 Bildern, LernStart.Arkade.cs StartaufrufeMessen)
+  grep -E "LERNPROBE arkade startaufrufe|AUSSPARUNG" "$log" | cut -c1-300 | sed "s/^/GESAMT_ZEILE $k: /"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; rm -rf "$d"
 done
 # EE-W62h 11 (A 1.69.1): Rueckweg zum Home-Bildschirm im echten Programm (Hauptweg ohne Schalter): Lernbereich -> Knopf Spiel -> Home ->
