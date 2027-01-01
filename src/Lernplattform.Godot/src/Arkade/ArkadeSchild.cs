@@ -158,7 +158,7 @@ public sealed partial class ArkadeSchild : Node3D
         shader_type texture_blit;
         render_mode blend_premul_alpha;
         uniform sampler2D schrift : filter_linear, repeat_disable;
-        uniform highp sampler2D tabelle : filter_nearest, repeat_disable;
+        uniform highp usampler2D tabelle : filter_nearest, repeat_disable;
         uniform float schriftbild;
         uniform vec2 tafel;
         uniform ivec2 felder;
@@ -170,14 +170,14 @@ public sealed partial class ArkadeSchild : Node3D
         // Bildpunkte der Tafel je Bildpunkt der Verkleinerungsstufe
         uniform float weich;
 
-        // ein Wert = ein Bildpunkt RGBA8 (Festkomma 16.16 mit Versatz 32768), ein Eintrag = vier Bildpunkte: Bytes kommen auf jedem Chip genau an
-        float wert(int i) {
-            uvec4 b = uvec4(round(texelFetch(tabelle, ivec2(i & (4 * BREIT - 1), i / (4 * BREIT)), 0) * 255.0));
-            return float(b.b | (b.a << 8u)) - 32768.0 + float(b.r | (b.g << 8u)) / 65536.0;
+        // ganze Zahlen (RGBA16UI) kommen auf jedem Chip genau an; ein Eintrag = ein Bildpunkt, je Wert 16 Bit mit festem Massstab (Tafel.Satz)
+        uvec4 roh(int nr) {
+            return texelFetch(tabelle, ivec2(nr & (BREIT - 1), nr / BREIT), 0);
         }
 
-        vec4 eintrag(int nr) {
-            return vec4(wert(4 * nr), wert(4 * nr + 1), wert(4 * nr + 2), wert(4 * nr + 3));
+        // Orte, Groessen und Ecken in Bildpunkten: Achtel, Versatz 4096
+        vec4 ort(int nr) {
+            return vec4(roh(nr)) / 8.0 - 4096.0;
         }
 
         float voll(float abstand) {
@@ -191,14 +191,14 @@ public sealed partial class ArkadeSchild : Node3D
             vec4 bild = darueber ? vec4(0.0) : vec4(mix(grund, rahmen, voll(2.0 - vom_rand) * voll(vom_rand - 8.0)), 1.0);
             // wo die Teile dieses Felds stehen, wie viele Formen und wie viele Schriftzeichen; zwei Schleifen, damit jeder Bildpunkt nur rechnet, was dort liegt
             ivec2 feld = clamp(ivec2(hier / FELD), ivec2(0), felder - 1);
-            vec4 liste = eintrag(feld.y * felder.x + feld.x);
+            vec4 liste = vec4(roh(feld.y * felder.x + feld.x));
             int nr = int(liste.x);
             int formen = nr + int(liste.y);
             int ende = formen + int(liste.z);
             for (; nr < formen; nr += 3) {
-                vec4 wo = eintrag(nr);
-                vec4 farbe = eintrag(nr + 1);
-                vec4 ecken = eintrag(nr + 2);
+                vec4 wo = ort(nr);
+                vec4 farbe = vec4(roh(nr + 1)) / 8192.0;
+                vec4 ecken = ort(nr + 2);
                 vec2 halb = wo.zw * 0.5 - SAUM;
                 vec2 p = hier - wo.xy - wo.zw * 0.5;
                 float deckt;
@@ -214,8 +214,8 @@ public sealed partial class ArkadeSchild : Node3D
                 bild = mix(bild, vec4(farbe.rgb, 1.0), deckt);
             }
             for (; nr < ende; nr += 2) {
-                vec4 wo = eintrag(nr);
-                vec4 bildort = eintrag(nr + 1);
+                vec4 wo = ort(nr);
+                vec4 bildort = vec4(roh(nr + 1)) / vec4(8.0, 8.0, 8192.0, 1.0);
                 vec2 ort = hier - wo.xy;
                 vec3 f = textureLod(schrift, (bildort.xy + ort * bildort.z) / schriftbild, 0.0).rgb;
                 float d = max(min(f.r, f.g), min(max(f.r, f.g), f.b)) - 0.5;
@@ -500,8 +500,12 @@ public sealed partial class ArkadeSchild : Node3D
             }
             if (Bemalt is { } melden)
             {
-                melden(new(bild, mass, [.. _zeichen.Select(z => new Schriftzeichen(z.Teil.Wo, _farben[(int)z.Teil.Ecken.A], z.Herkunft.Schrift, z.Herkunft.Groesse, z.Herkunft.Glyphe,
-                    new(z.Teil.Ecken.R, z.Teil.Ecken.G, z.Teil.Ecken.B)))], [.. _formen.Select(f => f.Wo)], Grund, Tuerkis, _schriftbild, Reichweite));
+                static float O(float v) => Gelesen(v, Ort.X, OrtVersatz);
+                melden(new(bild, mass, [.. _zeichen.Select(z => new Schriftzeichen(
+                    new(O(z.Teil.Wo.Position.X), O(z.Teil.Wo.Position.Y), O(z.Teil.Wo.Size.X), O(z.Teil.Wo.Size.Y)), _farben[(int)z.Teil.Ecken.A],
+                    z.Herkunft.Schrift, z.Herkunft.Groesse, z.Herkunft.Glyphe,
+                    new(Gelesen(z.Teil.Ecken.R, Bildort.X, 0), Gelesen(z.Teil.Ecken.G, Bildort.Y, 0), Gelesen(z.Teil.Ecken.B, Bildort.Z, 0))))],
+                    [.. _formen.Select(f => f.Wo)], Grund, Tuerkis, _schriftbild, Reichweite));
             }
             return bild;
         }
@@ -544,57 +548,64 @@ public sealed partial class ArkadeSchild : Node3D
                 }
             }
             var verschiedene = new Dictionary<string, int>();
-            var (kopf, folge) = (new List<Color>(), new List<Color>());
+            var (kopf, folge) = (new List<ushort>(), new List<ushort>());
             foreach (var l in listen)
             {
                 var name = string.Join(' ', l);
                 if (!verschiedene.TryGetValue(name, out var ab))
                 {
-                    verschiedene[name] = ab = listen.Length + folge.Count;
+                    verschiedene[name] = ab = listen.Length + (folge.Count / 4);
                     foreach (var (wo, farbe, art, ecken) in l.Select(t => teile[t]))
                     {
-                        folge.Add(new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y));
+                        Satz(folge, new(wo.Position.X, wo.Position.Y, wo.Size.X, wo.Size.Y), Ort, OrtVersatz);
                         if (art > 0)
                         {
-                            folge.Add(new(farbe.R, farbe.G, farbe.B, art));
+                            Satz(folge, new(farbe.R, farbe.G, farbe.B, art), Farbe, 0);
+                            Satz(folge, ecken, Ort, OrtVersatz);
                         }
-                        folge.Add(ecken);
+                        else
+                        {
+                            Satz(folge, ecken, Bildort, 0);
+                        }
                     }
                 }
                 var formen = l.Count(t => teile[t].Art > 0);
-                kopf.Add(new(ab, 3 * formen, 2 * (l.Count - formen), 0));
+                Satz(kopf, new(ab, 3 * formen, 2 * (l.Count - formen), 0), Vector4.One, 0);
             }
-            var zahlen = new Color[(kopf.Count + folge.Count + Breit - 1) / Breit * Breit];
+            var eintraege = (kopf.Count + folge.Count) / 4;
+            var zahlen = new ushort[(eintraege + Breit - 1) / Breit * Breit * 4];
             kopf.CopyTo(zahlen);
             folge.CopyTo(zahlen, kopf.Count);
-            var daten = Image.CreateFromData(4 * Breit, zahlen.Length / Breit, false, Image.Format.Rgba8, Bytes(zahlen));
+            var daten = Image.CreateFromData(Breit, zahlen.Length / 4 / Breit, false, Image.Format.Rgba16I, System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>(zahlen).ToArray());
             return ArkadeFesthalten.Halten(ImageTexture.CreateFromImage(ArkadeFesthalten.Halten(daten)));
         }
 
+        /// <summary>Massstab der Eintraege (wie in der Rechnung): Orte, Groessen und Ecken in Achteln eines Bildpunkts mit Versatz, Farbe und Art in 8192steln,
+        /// im Schriftbild Ort in Achteln, Massstab in 8192steln, Nummer der Farbe ganz.</summary>
+        private static readonly Vector4 Ort = new(8, 8, 8, 8), Farbe = new(8192, 8192, 8192, 8192), Bildort = new(8, 8, 8192, 1);
+        private const float OrtVersatz = 4096;
+
         /// <summary>
-        /// Die Tabelle als Bytes, je Wert ein Bildpunkt RGBA8 (Festkomma 16.16, Versatz 32768; Weisung ARK-157). Bis A 1.69.0 war sie ein Gleitkomma-Bild (RGBA32F):
-        /// Godot macht daraus unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still halbe Genauigkeit (RGBA16F, drivers/gles3/storage/texture_storage.cpp),
-        /// dann stimmen Orte und Nummern nicht mehr und die Schrift zerfaellt (Lenovo mit OpenGL, Meldung SS-38a). Bytes kommen auf jedem Chip genau an.
+        /// Ein Eintrag der Tabelle: vier ganze Zahlen zu 16 Bit (Bild RGBA16I, bei OpenGL ES GL_RGBA16UI, bei Vulkan R16G16B16A16_UINT), ein Bildpunkt je Eintrag,
+        /// so liest die Rechnung je Eintrag genau einmal wie frueher (Weisung ARK-157). Bis A 1.69.0 war die Tabelle ein Gleitkomma-Bild (RGBA32F): Godot macht daraus
+        /// unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still halbe Genauigkeit (RGBA16F, drivers/gles3/storage/texture_storage.cpp), dann stimmen Orte und
+        /// Nummern nicht mehr und die Schrift zerfaellt (Nicos Lenovo, Mali mit OpenGL, Meldung SS-38a). Ganze Zahlen wandelt Godot nie um. Was nicht hineinpasst,
+        /// ist ein klarer Fehler, nie still abgeschnitten.
         /// </summary>
-        internal static byte[] Bytes(IReadOnlyList<Color> zahlen)
+        private static void Satz(List<ushort> liste, Color wert, Vector4 skala, float versatz)
         {
-            var bytes = new byte[zahlen.Count * 16];
-            for (var i = 0; i < zahlen.Count; i++)
+            foreach (var (v, k) in new[] { (wert.R, skala.X), (wert.G, skala.Y), (wert.B, skala.Z), (wert.A, skala.W) })
             {
-                var c = zahlen[i];
-                foreach (var (n, v) in new[] { (0, c.R), (1, c.G), (2, c.B), (3, c.A) })
+                var ganz = Math.Round(((double)v + versatz) * k);
+                if (ganz < 0 || ganz > ushort.MaxValue)
                 {
-                    var fest = (long)Math.Round(((double)v + 32768) * 65536);
-                    if (fest < 0 || fest > uint.MaxValue)
-                    {
-                        throw new ArgumentOutOfRangeException(nameof(zahlen), v, "Tafel: Wert ausserhalb -32768 bis 32767 passt nicht in die Tabelle");
-                    }
-                    var u = (uint)fest;
-                    var o = (i * 16) + (n * 4);
-                    (bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]) = ((byte)u, (byte)(u >> 8), (byte)(u >> 16), (byte)(u >> 24));
+                    throw new ArgumentOutOfRangeException(nameof(wert), v, $"Tafel: Wert passt nicht in die Tabelle (Massstab {k}, Versatz {versatz})");
                 }
+                liste.Add((ushort)ganz);
             }
-            return bytes;
         }
+
+        /// <summary>Der Wert, wie ihn die Rechnung aus der Tabelle liest (fuer die Selbstpruefung: Soll genau wie gemalt).</summary>
+        private static float Gelesen(float v, float skala, float versatz) => (float)((Math.Round(((double)v + versatz) * skala) / skala) - versatz);
     }
 }

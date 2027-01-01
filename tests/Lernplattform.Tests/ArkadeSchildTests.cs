@@ -157,10 +157,10 @@ public sealed class ArkadeSchildTests
 
     /// <summary>
     /// Weisung ARK-157 (Meldung SS-38a): keine Gleitkomma-Bilder in der Tafel. Godot macht aus RGBA32F unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still
-    /// halbe Genauigkeit (RGBA16F), dann zerfiel die Schrift (Lenovo mit OpenGL). Die Tabelle steht in Bytes (RGBA8), die auf jedem Chip genau ankommen.
+    /// halbe Genauigkeit (RGBA16F), dann zerfiel die Schrift (Lenovo mit OpenGL). Die Tabelle steht in ganzen Zahlen (RGBA16I), die Godot nie umwandelt.
     /// </summary>
     internal static bool OhneGleitkommaBild(string text) =>
-        !Regex.IsMatch(text, @"Image\.Format\.R(g|gb|gba)?[fh]\b") && text.Contains("Image.Format.Rgba8, Bytes(zahlen)", StringComparison.Ordinal);
+        !Regex.IsMatch(text, @"Image\.Format\.R(g|gb|gba)?[fh]\b") && text.Contains("Image.Format.Rgba16I,", StringComparison.Ordinal);
 
     [Fact]
     public void Tabelle_OhneGleitkommaBild() => Assert.True(OhneGleitkommaBild(Lesen("ArkadeSchild.cs")));
@@ -169,8 +169,7 @@ public sealed class ArkadeSchildTests
     [Fact]
     public void Gegenprobe_GleitkommaTabelle()
     {
-        var text = Lesen("ArkadeSchild.cs").Replace("Image.CreateFromData(4 * Breit, zahlen.Length / Breit, false, Image.Format.Rgba8, Bytes(zahlen))",
-            "Image.CreateFromData(Breit, zahlen.Length / Breit, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(zahlen))", StringComparison.Ordinal);
+        var text = Lesen("ArkadeSchild.cs").Replace("Image.Format.Rgba16I,", "Image.Format.Rgbaf,", StringComparison.Ordinal);
         Assert.NotEqual(Lesen("ArkadeSchild.cs"), text);
         Assert.False(OhneGleitkommaBild(text));
     }
