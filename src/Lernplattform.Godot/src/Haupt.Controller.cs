@@ -244,6 +244,11 @@ public partial class Haupt
             case Tastenbelegung.Hinweis when gedrueckt:
                 hud.HinweisTippen(spiel);
                 break;
+            case Controllerbelegung.Zurueck when gedrueckt:
+                // EE-W62h 11: im Spiel (nichts offen) wie die Zurueck-Geste: speichern und zum Home-Bildschirm
+                GD.Print("STADT zurueck_eingabe art=controller");
+                Zurueck();
+                break;
             case Controllerbelegung.Zurueck:
                 break;
             default:

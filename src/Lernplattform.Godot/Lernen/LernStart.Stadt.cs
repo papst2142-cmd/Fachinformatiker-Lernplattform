@@ -93,6 +93,8 @@ public partial class LernStart
             Callable.From(() => LernWegOeffnen(weg, StadtOeffnen)).CallDeferred();
             return;
         }
+        // EE-W62h 11: "Zurueck" aus dem Spiel fuehrt immer zum Home-Bildschirm, auch wenn die Stadt aus dem Lernbereich kam
+        HomeZeigen("spiel");
         Callable.From(() => StadtZurueckGezeigt(r)).CallDeferred();
     }
 

@@ -308,8 +308,9 @@ public partial class LernStart : Control
         _ = ArkadeDienst.AbsturzFragen(this, _palette);
         if (_appOrdner is null)
         {
-            // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
-            SpielTeil.Oeffnen = StadtOeffnen;
+            // EE-W62h 11 (Nico 01.01.): der Knopf im Lernbereich, der bisher die Stadt oeffnete (Seite "game"), fuehrt zum Home-Bildschirm
+            // (Spielen | Arkade | Lernen); von dort Spiel oder Arkade. Bis A 1.69.0: SpielTeil.Oeffnen = StadtOeffnen.
+            SpielTeil.Oeffnen = () => HomeZeigen("lernbereich");
         }
         spielen.Pressed += () =>
         {
@@ -895,6 +896,27 @@ public partial class LernStart : Control
             return;
         }
         Beenden();
+    }
+
+    /// <summary>
+    /// EE-W62h 11: zum Home-Bildschirm (Startbildschirm mit Spielen, Arkade, Lernen). Aus dem Lernbereich (Knopf "Spiel") und nach
+    /// "Zurueck" aus der Stadt; ein offener Rueckweg aus der Stadt in den Lernteil gilt danach nicht mehr. false = kein Home da (Probe).
+    /// </summary>
+    private bool HomeZeigen(string von)
+    {
+        if (_start is null)
+        {
+            GD.Print("LERNPROBE home von=" + von + " da=nein");
+            return false;
+        }
+        _lernZurueck = null;
+        if (_lernSeite is not null)
+        {
+            _lernSeite.Visible = false;
+        }
+        _start.Visible = true;
+        GD.Print("LERNPROBE home von=" + von + " da=ja");
+        return true;
     }
 
     private void SeiteZeigen(bool lernen)

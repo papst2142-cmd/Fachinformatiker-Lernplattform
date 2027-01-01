@@ -709,6 +709,14 @@ public partial class Haupt
         {
             return;
         }
+        if (k is { Pressed: true, Echo: false, Keycode: Key.Escape } && _anordnen is null)
+        {
+            // EE-W62h 11: Escape im Spiel (keine Tafel, kein Handy offen) wie die Zurueck-Geste: speichern und zum Home-Bildschirm
+            GD.Print("STADT zurueck_eingabe art=tastatur");
+            Zurueck();
+            verbraucht = true;
+            return;
+        }
         var taste = HudTaste(k);
         if (hud.HaltungTaste(taste) is { } haltung)
         {
