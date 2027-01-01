@@ -7,7 +7,7 @@
 #   gesamtpruefung_spiele_emulator.sh <apk> <paket> <aus>
 set -uo pipefail
 apk=$1; pkg=$2; aus=$3; mkdir -p "$aus"
-declare -A KNOPF=([arkade_neustart]="640 365" [arkade_lichtleiter]="507 477" [arkade_laternenwacht]="640 573" [arkade_mechs]="640 619" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 568")
+declare -A KNOPF=([arkade_neustart]="640 332" [arkade_lichtleiter]="508 436" [arkade_laternenwacht]="640 536" [arkade_mechs]="640 584" [arkade_aeterna_a]="1224 688" [arkade_aeterna_b]="640 524")
 adb install -r "$apk" > "$aus/install.txt" 2>&1; grep -q "^Success" "$aus/install.txt" || { cat "$aus/install.txt"; exit 1; }
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n 1 | tr -d '\r')
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
