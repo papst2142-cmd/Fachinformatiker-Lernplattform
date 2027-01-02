@@ -175,7 +175,14 @@ public partial class LernStart
             var leiste = Knoepfe(rahmen).Where(b => !rahmen.Seite.IsAncestorOf(b)).ToList();
             Schritt("leiste_erreichbar", leiste.Count > 0 && leiste.All(lern.ContainsKey),
                 $"knoepfe={leiste.Count} erreicht={leiste.Count(lern.ContainsKey)} fehlt={Fehlend(lern, leiste)}");
-            await Foto(lern, leiste.FirstOrDefault(b => FunktionsProbe.Feldname(b).Contains("Karteikarten", StringComparison.Ordinal)), "2_leiste_karteikarten");
+            // A 1.69.1 (Fund Controller-Bilder): die Seitenleiste zeichnet keinen eigenen Fokusring; der Ring der Ebene FokusRahmen
+            // muss um das Feld liegen, auf dem der Controller steht
+            var karten = leiste.FirstOrDefault(b => FunktionsProbe.Feldname(b).Contains("Karteikarten", StringComparison.Ordinal));
+            var gegangen = karten is not null && lern.TryGetValue(karten, out var kartenWeg) && await FunktionsProbe.WegGehen(baum, karten, kartenWeg);
+            await Bilder(3);
+            Schritt("fokus_ring", gegangen && FokusRahmen.OhneEigenenRing(karten!) && FokusRahmen.Aktiv?.Feld == karten,
+                "feld=" + (karten is null ? "-" : FunktionsProbe.Feldname(karten)));
+            await Foto(lern, karten, "2_leiste_karteikarten");
             await Foto(lern, lern.Keys.FirstOrDefault(c => rahmen.Seite.IsAncestorOf(c)), "3_seite_erstes_feld");
             var seiteVorher = rahmen.Seite;
             var optionen = leiste.FirstOrDefault(b => FunktionsProbe.Feldname(b).Contains("Optionen", StringComparison.Ordinal));

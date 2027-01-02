@@ -373,6 +373,28 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// Weisung EE-W62k, Fund Controller-Bilder: Felder ohne eigenen Fokusring (Seitenleiste, Klappkarten, Auswahlkreise, Schalter)
+    /// bekommen nach Controller oder Tastatur den Ring der App von einer Ebene ueber allem (<c>FokusRahmen</c>), nach Maus oder Finger
+    /// nicht, nie ueber einem laufenden Arkade-Spiel; die Controller-Probe im echten Programm prueft ihn (Schritt "fokus_ring").
+    /// Gegenprobe: ohne Ebene, ohne Bedingung oder ohne Probe-Schritt rot.
+    /// </summary>
+    [Fact]
+    public void Controller_FokusRingUeberall()
+    {
+        static bool Richtig(string fokus, string rahmen, string probe) =>
+            fokus.Contains("ebene.AddChild(new FokusRahmen(() => _palette, () => !_zeigerZuletzt && _arkadeLaeuft is null && IsVisibleInTree()));", StringComparison.Ordinal)
+            && rahmen.Contains("!c.HasThemeStylebox(\"focus\") || c.GetThemeStylebox(\"focus\") is StyleBoxEmpty;", StringComparison.Ordinal)
+            && rahmen.Contains("DrawStyleBox(AppStil.FokusRing(_palette(), flaeche), _lage);", StringComparison.Ordinal)
+            && probe.Contains("Schritt(\"fokus_ring\"", StringComparison.Ordinal);
+        var t = (Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Fokus.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "FokusRahmen.cs"),
+            Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.ControllerProbe.cs"));
+        Assert.True(Richtig(t.Item1, t.Item2, t.Item3));
+        Assert.False(Richtig(t.Item1.Replace("!_zeigerZuletzt && ", "", StringComparison.Ordinal), t.Item2, t.Item3));
+        Assert.False(Richtig(t.Item1, t.Item2.Replace("DrawStyleBox(AppStil.FokusRing", "DrawRect(AppStil.FokusRing", StringComparison.Ordinal), t.Item3));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3.Replace("Schritt(\"fokus_ring\"", "Schritt(\"x\"", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
     /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
     /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
     /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.

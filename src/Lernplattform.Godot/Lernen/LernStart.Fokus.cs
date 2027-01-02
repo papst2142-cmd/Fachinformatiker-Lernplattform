@@ -37,6 +37,11 @@ public partial class LernStart
         {
             return;
         }
+        // Ring fuer Felder ohne eigenen Fokusring (FokusRahmen.cs), ueber allen Ebenen (Fenster 50, Rundgang 40); nie ueber einem
+        // laufenden Arkade-Spiel
+        var ebene = new CanvasLayer { Layer = 120, Name = "FokusRahmen" };
+        ebene.AddChild(new FokusRahmen(() => _palette, () => !_zeigerZuletzt && _arkadeLaeuft is null && IsVisibleInTree()));
+        AddChild(ebene);
         GetViewport().GuiFocusChanged += c =>
         {
             if (_zeigerZuletzt || !IsInstanceValid(c))
