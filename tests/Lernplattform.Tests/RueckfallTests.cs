@@ -239,6 +239,22 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// Layoutpruefung Lauf 53265278592 (schmal 384x832 ab Schrift "gross", Regel 6): seit der Startbildschirm rollt, lag das X
+    /// "Programm beenden" oben rechts mit 2 Bildpunkten unter seiner Scrollleiste. Bei sichtbarer Leiste rueckt es links neben sie.
+    /// Gegenprobe: ohne das Nachfuehren rot (die Layoutprobe mit --leiste-alt zeigt den Fund).
+    /// </summary>
+    [Fact]
+    public void StartBeenden_LiegtNieUnterDerScrollleiste()
+    {
+        static bool Richtig(string g) =>
+            Regex.IsMatch(g, @"huelle.AddChild\(BeendenKnopf\(rollen\)\);")
+            && Regex.IsMatch(g, @"private Button BeendenKnopf\(ScrollContainer rollen\)[\s\S]*?var leiste = rollen.GetVScrollBar\(\);\s*void Lage\(\) => k.OffsetRight = leiste.Visible && !AppStil.LeisteAltFuerGegenprobe \? -leiste.Size.X : -4;\s*leiste.VisibilityChanged \+= Lage;\s*leiste.Resized \+= Lage;\s*Lage\(\);");
+        var start = Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.cs");
+        Assert.True(Richtig(start));
+        Assert.False(Richtig(start.Replace("leiste.VisibilityChanged += Lage;", "")));
+    }
+
+    /// <summary>
     /// Funktionsprobe Lauf 53222447574 (Optionen, Schalter Vollbild): die Karte Vollbild meldet sich am statischen Ereignis
     /// <c>LernVollbild.Geaendert</c> an und beim Verlassen des Baums wieder ab; sonst rief jeder Wechsel (Schalter oder F11) die
     /// freigegebene Optionen-Seite einer frueheren Oeffnung auf (ObjectDisposedException). Die Update-Suche zeigt nach dem Warten nichts

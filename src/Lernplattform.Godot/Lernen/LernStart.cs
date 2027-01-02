@@ -1319,7 +1319,7 @@ public partial class LernStart : Control
         huelle.AddChild(flaeche);
         if (ZurueckZurAppKnopf() is not { } knopf)
         {
-            huelle.AddChild(BeendenKnopf());
+            huelle.AddChild(BeendenKnopf(rollen));
             return huelle;
         }
         huelle.AddChild(knopf);
@@ -1341,7 +1341,7 @@ public partial class LernStart : Control
     /// Liegt in der Logo-Zeile (Rand 16 oben und rechts, mittig zur Zeile) und damit wie die ganze Startuebersicht in der sicheren
     /// Flaeche (nie unter der Kamera-Aussparung).
     /// </summary>
-    private Button BeendenKnopf()
+    private Button BeendenKnopf(ScrollContainer rollen)
     {
         var name = Lernplattform.Core.Texte.Navigation.ProgrammBeenden;
         var k = new Button
@@ -1359,6 +1359,15 @@ public partial class LernStart : Control
         k.SetAnchorsPreset(LayoutPreset.TopRight);
         k.GrowHorizontal = GrowDirection.Begin;
         k.OffsetRight = -4;   // Rand 16 bis zum Symbol: 4 Rand + 12 Innenabstand der Flaeche
+        // A 1.69.1 (Lauf 53265278592, Layoutpruefung Regel 6): seit der Startbildschirm rollt (2c22010), steht seine Scrollleiste
+        // (6 breit) am rechten Rand, wenn der Platz nicht reicht (schmal 384x832 ab Schrift "gross"); das X lag dann mit 2 Bildpunkten
+        // unter ihr (ein Tipp dort traf die Leiste). Sichtbare Leiste: das X rueckt links neben sie (Symbol 18 statt 16 vom Rand),
+        // sonst unveraendert; Gegenprobe --leiste-alt wie AppStil.RandNebenLeiste
+        var leiste = rollen.GetVScrollBar();
+        void Lage() => k.OffsetRight = leiste.Visible && !AppStil.LeisteAltFuerGegenprobe ? -leiste.Size.X : -4;
+        leiste.VisibilityChanged += Lage;
+        leiste.Resized += Lage;
+        Lage();
         k.OffsetTop = 16 + 34 / 2 - 24;
         k.Pressed += () =>
         {
