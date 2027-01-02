@@ -24,4 +24,22 @@ public static class StarterRegel
     /// <summary>Uebergabe-Datei im Datenordner, je Starter eigene (Prozessnummer), damit ein liegen gebliebener Rest nie gilt.</summary>
     public static string UebergabePfad(string datenordner, int pid) =>
         Path.GetFullPath(Path.Combine(datenordner, "starter-" + pid.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".uebergabe"));
+
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62j F3 a): Umgebung fuer das Godot-Programm, wenn der Starter ohne Tongeraet mit dem stillen Treiber
+    /// startet (Wert <see cref="KeinTongeraet"/>); die Diagnose zeigt dann „Ton: kein Gerät“.
+    /// </summary>
+    public const string TonGeraetUmgebung = "LERNPLATTFORM_TON_GERAET";
+
+    public const string KeinTongeraet = "keins";
+
+    /// <summary>
+    /// Unter Linux ohne Tongeraet (kein <c>/dev/snd</c> oder darin kein <c>pcm…</c>-Geraet): Godots ALSA-Treiber schriebe beim Start
+    /// „ERR_CANT_OPEN“ ins Protokoll (snd_pcm_open scheitert, vor jedem Code der App) und naehme dann selbst den stillen Treiber.
+    /// Dann startet der Starter Godot gleich mit <c>--audio-driver Dummy</c>. Windows und Mac nie; ein vom Aufrufer schon gewaehlter
+    /// Treiber bleibt. <paramref name="snd"/> = Eintraege in <c>/dev/snd</c> oder null, wenn der Ordner fehlt.
+    /// </summary>
+    public static bool StillerTon(bool linux, IEnumerable<string>? snd, IReadOnlyList<string> args) =>
+        linux && !args.Any(a => a == "--audio-driver" || a.StartsWith("--audio-driver=", StringComparison.Ordinal))
+        && (snd is null || !snd.Any(n => Path.GetFileName(n).StartsWith("pcm", StringComparison.Ordinal)));
 }

@@ -31,6 +31,11 @@ internal sealed partial class OptionenSeite
             knopf.Disabled = true;
             UpdateZeile(zeile, UpdateTexte.Suche, "text_dim");
             var ergebnis = await UpdateDienst.VonHandAsync();
+            // A 1.69.1 (Funktionsprobe Lauf 53222447574): Seite waehrend der Suche verlassen = Knopf und Zeile freigegeben, nichts mehr zeigen
+            if (!IsInstanceValid(knopf) || !IsInstanceValid(zeile))
+            {
+                return;
+            }
             knopf.Disabled = false;
             switch (ergebnis)
             {

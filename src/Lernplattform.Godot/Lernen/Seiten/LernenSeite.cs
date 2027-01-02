@@ -164,13 +164,11 @@ internal sealed partial class LernenSeite : ScrollContainer
                     kachel.AcceptEvent();
                     _oeffnen(eintrag.Id);
                     break;
-                case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter or Key.Space }:
-                    kachel.AcceptEvent();
-                    _oeffnen(eintrag.Id);
-                    break;
             }
         };
         kachel.MouseExited += () => gedrueckt = false;
+        // A 1.69.1 (EE-W62k): Controller und Tastatur wie ein Knopf (Fokusring, ui_accept)
+        Klickflaeche.Bedienbar(kachel, p, 16, () => _oeffnen(eintrag.Id));
         return kachel;
     }
 }

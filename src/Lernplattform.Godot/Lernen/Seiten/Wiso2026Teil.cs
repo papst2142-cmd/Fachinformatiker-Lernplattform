@@ -401,15 +401,21 @@ internal sealed class Wiso2026Teil
         rahmen.AddChild(reihe);
         if (!Bewertet)
         {
+            void Waehlen()
+            {
+                _bogen.Waehlen(a.Nummer, option);
+                Geaendert?.Invoke(_bogen);
+                Callable.From(() => Zeigen(ReiterAufgaben, a.Nummer)).CallDeferred();
+            }
             rahmen.GuiInput += e =>
             {
                 if (FingerWischen.Tippen(e))   // EE-W52: Wischen ist kein Tippen
                 {
-                    _bogen.Waehlen(a.Nummer, option);
-                    Geaendert?.Invoke(_bogen);
-                    Callable.From(() => Zeigen(ReiterAufgaben, a.Nummer)).CallDeferred();
+                    Waehlen();
                 }
             };
+            // A 1.69.1 (EE-W62k): Controller und Tastatur wie ein Knopf (vorher ohne Fokus, nur Maus und Finger)
+            Klickflaeche.Bedienbar(rahmen, _p, 12, Waehlen);
         }
         return rahmen;
     }

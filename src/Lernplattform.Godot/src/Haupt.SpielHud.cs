@@ -349,10 +349,13 @@ public partial class Haupt
         // Kopfzeile (Probezeile mit Bilder/s, mit der Option „Leistungsanzeige“ die Aufrufe): Text nur bei einer Aenderung
         var bilder = Mathf.RoundToInt(Engine.GetFramesPerSecond());
         var aufrufe = hud.Werte.Leistung ? (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame) : 0;
+        // A 1.69.1 (EE-39a F6, EE-W62g 2): Dreiecke aus Godot (bis A 1.69.0 seit A 1.58.1 fest 0 uebergeben); auf Tausend gerundet
+        // fuer den Vergleich, damit der Text nicht jedes Bild neu gesetzt wird
+        var dreiecke = hud.Werte.Leistung ? (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame) : 0;
         var jeBild = Arg("--hud-je-bild");
-        if (_hudStand.KopfGeaendert(spiel, bilder, aufrufe, hud.Werte.Leistung, HudGrafik().Length > 0) || jeBild)
+        if (_hudStand.KopfGeaendert(spiel, bilder, aufrufe, hud.Werte.Leistung, HudGrafik().Length > 0, dreiecke / 1000) || jeBild)
         {
-            HudKopfSetzen(hud.Kopf(spiel, (bilder, 0, aufrufe), HudGrafik()));
+            HudKopfSetzen(hud.Kopf(spiel, (bilder, dreiecke, aufrufe), HudGrafik()));
         }
         // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App)
         // Umstieg Godot (GU-02, L5, Sammelliste 550): wie die App jeder neue Text ganz (nicht beim Einrichten, dort kein Hinweis oben)
@@ -671,11 +674,55 @@ public partial class Haupt
         }
     }
 
+    /// <summary>
+    /// EE-W62h 10: welche Eingabe gerade echt benutzt wird (am PC Tastatur/Maus oder Controller), fuer die Schilder im Spiel. Gleiche Regeln
+    /// wie die Arkade (<see cref="Arkade.ArkadeGeraet"/>): nur Tasten einer echten Tastatur (<see cref="Arkade.ArkadeGeraet.IstTastatur"/>),
+    /// aus Fingern nachgebildete Mausereignisse zaehlen nicht, ein Stick erst ab halbem Ausschlag. Handy und Tablet zeigen ohnehin Finger-Knoepfe.
+    /// </summary>
+    private void HudEingabeArt(InputEvent e)
+    {
+        if (_hud is not { Daumen: false } hud)
+        {
+            return;
+        }
+        bool? controller = e switch
+        {
+            InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation } => null,
+            InputEventJoypadButton { Pressed: true } => true,
+            InputEventJoypadMotion j when Math.Abs(j.AxisValue) > 0.5f => true,
+            InputEventKey { Pressed: true } k when Arkade.ArkadeGeraet.IstTastatur(k.Keycode, DisplayServer.HasHardwareKeyboard()) => false,
+            InputEventMouseButton { Pressed: true } => false,
+            InputEventMouseMotion m when m.Relative.Length() > Arkade.ArkadeGeraet.MausWeg => false,
+            _ => null,
+        };
+        if (controller is { } neu && neu != hud.Controller)
+        {
+            hud.Controller = neu;
+            GD.Print("LERNPROBE eingabe_art=" + (neu ? "controller" : "tastatur"));
+        }
+    }
+
     /// <summary>Eingabe nach der Tafel (Haken aus P2-C): Taste F (Handeln) und H (Hinweis) nach der Tastenbelegung der Optionen.</summary>
     partial void HudEingabe(InputEvent e, ref bool verbraucht)
     {
         if (_hud is not { } hud || _kern?.Spiel is not { } spiel || TafelOffen || HudHandyOffen || e is not InputEventKey k)
         {
+            return;
+        }
+        if (_anordnen is null && !OperatingSystem.IsAndroid() && GodotLernen.LernVollbild.EscImVollbild(k))
+        {
+            // A 1.69.1 (EE-W62j F4 a): im Vollbild verlaesst Escape erst das Vollbild wie die alte App (P8-56), erst dann zurueck
+            GD.Print("STADT esc=vollbild_aus");
+            GodotLernen.LernVollbild.Umschalten();
+            verbraucht = true;
+            return;
+        }
+        if (k is { Pressed: true, Echo: false, Keycode: Key.Escape } && _anordnen is null)
+        {
+            // EE-W62h 11: Escape im Spiel (keine Tafel, kein Handy offen) wie die Zurueck-Geste: speichern und zum Home-Bildschirm
+            GD.Print("STADT zurueck_eingabe art=tastatur");
+            Zurueck();
+            verbraucht = true;
             return;
         }
         var taste = HudTaste(k);

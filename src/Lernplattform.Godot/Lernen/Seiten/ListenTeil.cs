@@ -285,13 +285,14 @@ internal sealed partial class ListenTeil : VBoxContainer
         }
         zeile.GuiInput += e =>
         {
-            if (FingerWischen.Tippen(e)   // EE-W52: Wischen ist kein Tippen
-                || e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter or Key.Space })
+            if (FingerWischen.Tippen(e))   // EE-W52: Wischen ist kein Tippen
             {
                 zeile.AcceptEvent();
                 _gewaehlt(position);
             }
         };
+        // A 1.69.1 (EE-W62k): Controller und Tastatur wie ein Knopf (Fokusring, ui_accept; vorher nur Enter/Leertaste)
+        Klickflaeche.Bedienbar(zeile, _p, 12, () => _gewaehlt(position));
         return zeile;
     }
 

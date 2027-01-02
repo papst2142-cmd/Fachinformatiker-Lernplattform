@@ -145,6 +145,12 @@ internal sealed partial class FarbRegler : Control
                     AcceptEvent();
                 }
                 break;
+            // A 1.69.1 (EE-W62k): Steuerkreuz/Stick links/rechts +-1 wie die Pfeiltasten (Fund Funktionsprobe Controller: der Regler war
+            // erreichbar, aber mit dem Controller nicht zu verstellen); hoch/runter fuehrt den Fokus weiter
+            case InputEventJoypadButton or InputEventJoypadMotion when e.IsActionPressed("ui_left", true) || e.IsActionPressed("ui_right", true):
+                Melden(Reglerspur.Schritt(_kanal, _wert, e.IsActionPressed("ui_right", true) ? 1 : -1));
+                AcceptEvent();
+                break;
         }
     }
 

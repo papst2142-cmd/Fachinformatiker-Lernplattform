@@ -158,9 +158,11 @@ internal sealed partial class Seitenwahl
                 return;
             }
             Aktuell = ziel;
+            LernStart.SeitenOrt = ziel;
             // U3 (GU 73): eingebettet die Huelle mit dem Rahmen-Kopf, Brotkrumen der Haelfte, Markierung mit Herkunft wie die App
             var (zeigen, kopf, markiert, eltern) = Einbetten(ziel, seite);
             _rahmen.SeiteSetzen(zeigen, KopfBreit(kopf), markiert, KopfSchmal(kopf), eltern);
+            _zuletztGebaut = gebaut;
             Gezeigt(seite, gebaut, fachbereich);
             PruefungGezeigt(seite, gebaut);
         }
@@ -169,17 +171,23 @@ internal sealed partial class Seitenwahl
             Core.Diagnose.Haenger.Vorgang(vorgang);
         }
         Core.Diagnose.Haenger.Seite(ziel);
-        if (Programm.Diagnosedienst.Messung.Aktiv)
-        {
-            // Leistungsmessung: Seitenwechsel bis die Seite gezeichnet ist (messart 2); ohne Messung wartet nichts
-            _ = SeiteGezeichnetAsync(_rahmen, vorher, ziel, uhr);
-        }
+        // Leistungsmessung: Seitenwechsel bis die Seite gezeichnet ist (messart 2); A 1.69.1 (EE-39a F4): immer fuer
+        // seitenwechsel.log (wie die alte App), eine Wartestelle auf das naechste Bild, kein Zusatzbild
+        _ = SeiteGezeichnetAsync(_rahmen, vorher, ziel, uhr, _zuletztGebaut, uhr.Elapsed.TotalMilliseconds);
     }
 
-    private static async Task SeiteGezeichnetAsync(Node rahmen, string vorher, string ziel, System.Diagnostics.Stopwatch uhr)
+    private bool _zuletztGebaut;
+
+    private static async Task SeiteGezeichnetAsync(Node rahmen, string vorher, string ziel, System.Diagnostics.Stopwatch uhr, bool gebaut, double zeigeMs)
     {
         await rahmen.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        Programm.Diagnosedienst.Seite(vorher, ziel, uhr.Elapsed.TotalMilliseconds);
+        var bild = uhr.Elapsed.TotalMilliseconds;
+        if (Programm.Diagnosedienst.Messung.Aktiv)
+        {
+            Programm.Diagnosedienst.Seite(vorher, ziel, bild);
+        }
+        LernMessung.Seite(vorher, ziel, gebaut, gebaut ? zeigeMs : 0, zeigeMs, bild,
+            (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
     }
 
     /// <summary>Nach dem Zeigen wie MainView.Zeige der App (Auffrischen, Fokus).</summary>

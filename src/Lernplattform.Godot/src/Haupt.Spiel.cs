@@ -374,6 +374,7 @@ public partial class Haupt
             GetViewport().SetInputAsHandled();
             return;
         }
+        HudEingabeArt(e);
         if (e is InputEventKey { Pressed: false } k && GehAufgabe(k) is { } a)
         {
             _gehTasten.Remove(a);

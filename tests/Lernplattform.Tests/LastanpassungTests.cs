@@ -309,4 +309,78 @@ public sealed class LastanpassungTests
         b.Waerme(0, 6);
         Assert.NotEqual(Grafikstufen.Mittel, b.Anwenden(Grafikstufen.Mittel));
     }
+
+    /// <summary>
+    /// A 1.69.1 (Meldung EE-39a F3, Weisung EE-W62i F3 a): Lenovo-Szenario nachgerechnet. Die Grafikkarte braucht bei 100 % 24 ms je
+    /// Bild (waechst mit der Flaeche, also mit dem Quadrat der Aufloesung), der Bildschirm zeigt im 60-Hz-Raster, 168 s lang wie im
+    /// Bericht. Weich: hoechstens ein paar Schritte am Anfang, danach steht die Aufloesung, nie halber Takt, nie Bildbremse, nie unter
+    /// 60 %. Gegenprobe: dieselbe Last mit der alten Stufen-Regel (Stand bis A 1.69.0) wechselt laufend (Flattern).
+    /// </summary>
+    [Fact]
+    public void Weich_Lenovo_OhneFlattern_GegenprobeAltFlattert()
+    {
+        var (neu, neuPct, neuBremse, neuSpaetAb20) = Lenovo(weich: true);
+        var (alt, _, _, _) = Lenovo(weich: false);
+        Assert.True(neu.WechselGesamt <= 8, "weich: " + neu.WechselGesamt + " Wechsel (" + string.Join("; ", neu.Wechsel) + ")");
+        Assert.Equal(0, neuBremse);                       // Takt immer voll
+        Assert.InRange(neuPct.Min(), Lastanpassung.WeichMindestens, 100);
+        // nach 20 s steht die Aufloesung: kein Schritt mehr, kaum noch ein zu spaetes Bild
+        Assert.Single(neuPct.Skip(20 * 60).Distinct());
+        Assert.True(neuSpaetAb20 < 0.01, "zu spaet ab 20 s: " + neuSpaetAb20);
+        // nach dem Einpendeln (ab 20 s): weich kein einziger Wechsel, die alte Regel wechselt weiter hin und her
+        Assert.Equal(0, WechselAb20(neu));
+        Assert.True(WechselAb20(alt) >= 4, "alte Regel ab 20 s: " + WechselAb20(alt) + " (" + string.Join("; ", alt.Wechsel) + ")");
+    }
+
+    private static int WechselAb20(Lastanpassung a) =>
+        a.Wechsel.Count(w => double.Parse(w.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) >= 20);
+
+    private static (Lastanpassung A, List<int> Prozent, int Bremse, double SpaetAb20) Lenovo(bool weich)
+    {
+        var a = new Lastanpassung { Weich = weich };
+        var zufall = new Random(1691);
+        var prozent = new List<int>();
+        var (t, bremse, spaet, ab20) = (0.0, 0, 0, 0);
+        var stufe = Grafikstufen.Mittel with { Aufloesung = 100, BilderHoechstens = 0 };
+        while (t < 168)
+        {
+            var w = a.Anwenden(stufe);
+            var p = w.Aufloesung / 100.0;
+            var gpu = 24 * p * p * (0.92 + (0.16 * zufall.NextDouble()));
+            var soll = w.BilderHoechstens > 0 ? 1000.0 / w.BilderHoechstens : Takt;
+            bremse += w.BilderHoechstens > 0 ? 1 : 0;
+            var abstand = Math.Ceiling(Math.Max(gpu, soll) / Takt - 1e-9) * Takt;
+            t += abstand / 1000;
+            a.Bild(t, abstand, soll);
+            a.Gpu(t, gpu);
+            prozent.Add(w.Aufloesung);
+            if (t >= 20)
+            {
+                ab20++;
+                spaet += abstand > soll * Lastanpassung.ZuSpaetAb ? 1 : 0;
+            }
+        }
+        return (a, prozent, bremse, ab20 > 0 ? spaet / (double)ab20 : 0);
+    }
+
+    /// <summary>A 1.69.1: weich ohne Zeit der Grafikkarte (Geraete ohne Zeitabfrage): nur der Bildabstand; geht hinunter und bleibt.</summary>
+    [Fact]
+    public void Weich_OhneGpu_NurBildabstand_UndAusAendertNichts()
+    {
+        var a = new Lastanpassung { Weich = true };
+        var t = Bilder(a, 0, 600, Takt * 2);   // 20 s jedes Bild doppelt so lang
+        Assert.True(a.WeichProzent < 100);
+        Assert.True(a.Last);
+        Assert.Equal(0, a.Anwenden(Grafikstufen.Mittel with { BilderHoechstens = 0 }).BilderHoechstens);
+        Assert.Contains("weich", a.Text(), StringComparison.Ordinal);
+        // wieder im Takt: erst nach der Ruhezeit Schritt fuer Schritt hinauf bis 100 %
+        Bilder(a, t, 60 * 120, Takt);
+        Assert.Equal(100, a.WeichProzent);
+        Assert.False(a.Last);
+        // Anpassung aus: immer genau die Stufe
+        a.An = false;
+        Bilder(a, t + 200, 600, Takt * 2);
+        Assert.Equal(Grafikstufen.Mittel, a.Anwenden(Grafikstufen.Mittel));
+        Assert.Equal("Anpassung an Wärme und Last: aus", a.Text());
+    }
 }

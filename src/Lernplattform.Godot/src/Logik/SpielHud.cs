@@ -63,6 +63,24 @@ public sealed class SpielHud
     /// <summary>Handy und Tablet: runde Knoepfe am Daumen; sonst PC.</summary>
     public bool Daumen { get; }
 
+    /// <summary>
+    /// EE-W62h 10 (Hinweise nur fuer die echte Eingabe): zuletzt wurde am PC mit dem Controller gespielt. Dann zeigen Tastenschilder und
+    /// die Anzeige „F: …“ den Controller-Knopf der <see cref="Controllerbelegung"/> statt der Taste; Tastatur oder Maus schalten zurueck.
+    /// Setzt nur <c>Haupt</c> (<c>HudEingabeArt</c>) aus dem echten Ereignis; die Belegung selbst bleibt unveraendert.
+    /// </summary>
+    public bool Controller { get; set; }
+
+    /// <summary>Schild einer Aufgabe am PC: Controller-Knopf (bei <see cref="Controller"/>) oder Taste; null = nichts belegt.</summary>
+    public string? Schild(string aufgabe)
+    {
+        if (Controller && Controllerbelegung.Aufgaben.Any(a => a.Id == aufgabe))
+        {
+            var knopf = Controllerbelegung.Aktuell.Knopf(aufgabe);
+            return knopf.Length > 0 ? knopf : null;
+        }
+        return _o.Tasten.Tasten(aufgabe).Count > 0 ? _o.Tasten.AnzeigeFuer(aufgabe) : null;
+    }
+
     // ---------- eigene Anordnung der Knoepfe (Luecke L4 Teil 1, Umstieg Godot) ----------
 
     /// <summary>
@@ -250,7 +268,7 @@ public sealed class SpielHud
         {
             return null;
         }
-        var taste = _o.Tasten.Tasten(Tastenbelegung.Handeln).Count > 0 ? _o.Tasten.AnzeigeFuer(Tastenbelegung.Handeln) : null;
+        var taste = Schild(Tastenbelegung.Handeln);
         return taste is null ? h.Name : string.Format(CultureInfo.InvariantCulture, SpielProbeTexte.HandlungTaste, taste, h.Name);
     }
 
@@ -547,7 +565,7 @@ public sealed class SpielHud
         var (g, k) = Daumen ? HaltungKnopf.Groessen(breite, hoehe) : HaltungKnopf.GroessenTasten;
         double D(KnopfAnordnung.Knopf kn, double standard) => mitEigener ? KnopfAnordnung.Durchmesser(kn, b, eigene![kn].Prozent) : standard;
         var koerper = spiel.Koerper;
-        string? Taste(string aufgabe) => Daumen ? null : _o.Tasten.Tasten(aufgabe).Count > 0 ? _o.Tasten.AnzeigeFuer(aufgabe) : "–";
+        string? Taste(string aufgabe) => Daumen ? null : Schild(aufgabe) ?? "–";
         var liste = new List<HaltungBild>
         {
             new(HaltungKnopf.Knopf.Springen, new Rund(l.Springen.X, l.Springen.Y, D(KnopfAnordnung.Knopf.Springen, g)), "springen", false,

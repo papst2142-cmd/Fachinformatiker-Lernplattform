@@ -30,7 +30,16 @@ set -uo pipefail
 apk=$1; pkg=$2; aus=$3; alt_apk=${4:-}; alt_pkg=${5:-}
 mkdir -p "$aus"
 FEHLER=()
-fehler() { echo "FEHLER: $1"; FEHLER+=("$1"); }
+fehler() { echo "FEHLER: $1"; FEHLER+=("$1"); systemfenster; }
+# A 1.69.1 (Lauf 53198656082): ein fremdes Systemfenster ("Pixel Launcher isn't responding", ANR des Launchers im Emulator) lag
+# ueber der App und nahm jedes Tippen, Wischen und die Zurueck-Taste; alle Finger-Schritte wurden rot, ohne dass die Probe den Grund
+# nannte (sichtbar nur im Bild s24_neu_arkade_markiert). Bei jedem Fehler einmal nachsehen: liegt ein ANR-Fenster oben, nennt die Zeile
+# "URSACHE systemfenster: ..." es (Fehler bleibt rot, nichts wird geschlossen oder ausgeblendet).
+systemfenster() {
+  local w; w=$(adb shell dumpsys window windows 2>/dev/null | tr -d '\r' | grep -m1 -oE "Application (Not Responding|Error): [A-Za-z0-9_.]+" || true)
+  [ -n "$w" ] && echo "URSACHE systemfenster: $w liegt ueber der App (Tippen/Wischen/Zurueck erreichen die App nicht)"
+  return 0
+}
 SEITEN="dashboard pruefung learn mehr teil1 b1 b2 wiso teil2 cards quiz notebook calc progress ap1scenarios scenarios testproject abschluss help search settings"
 
 adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
@@ -478,8 +487,8 @@ PY
   if [ "$g" = lenovo ]; then
     if lupe_tippen ",--leiste-ueber-tastatur"; then
       echo "$g gegenprobe seite ueber tastatur: ${z:0:400}"
-      su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px.*/\1 \2/p'); set -- $su
-      if [ -n "${2:-}" ] && [ "$1" -lt $(( $2 - 2 )) ]; then echo "GEGENPROBE seite ueber tastatur: Seite endet an der Tastatur (rot wie verlangt)"
+      su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px, sicher_unten ([0-9]+) px.*/\1 \3/p'); set -- $su
+      if [ -n "${2:-}" ] && [ "$2" -gt 0 ] && [ "$1" -lt $(( $2 - 2 )) ]; then echo "GEGENPROBE seite ueber tastatur: Seite endet an der Tastatur (rot wie verlangt)"
       else fehler "$g Gegenprobe Seite ueber Tastatur nicht erkannt (${su:-keine Zeile})"; fi
       foto "$aus/${g}_gegenprobe_lupe.png" > /dev/null
     else
@@ -498,8 +507,10 @@ PY
     # Tablet (Lauf 52761461413): das Band-Bild unterscheidet Gegenprobe und echten Stand nicht (beide 4,62 %, Ursache Lage der Schrift,
     # nicht die Seite). Tor daher auch ueber die Zeile: die Seite reicht wie alt bis zum Fensterende (seite_unten >= fenster - 2), die
     # Gegenprobe --leiste-ueber-tastatur endet an der Tastatur (nur Tablet: am Handy endet die Seite ueber der unteren Leiste)
-    su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px.*/\1 \2/p')
-    set -- $su; [ "$g" != lenovo ] || { [ -n "${2:-}" ] && [ "$1" -ge $(( $2 - 2 )) ]; } || fehler "$g Suche: Seite endet nicht am Fensterende wie alt (${su:-keine Zeile})"
+    # A 1.69.1 (F1 edge_to_edge, Lauf 53192966531): das Fenster reicht bis unter die Taskleiste (Lenovo fenster 800, Taskleiste 80);
+    # das Fensterende wie alt ist jetzt das Ende der sicheren Flaeche (sicher_unten, bis A 1.69.0 polsterte Godot genau darum), gleich streng
+    su=$(echo "$z" | sed -nE 's/.*seite_unten (-?[0-9]+) px, fenster ([0-9]+) px, sicher_unten ([0-9]+) px.*/\1 \3/p')
+    set -- $su; [ "$g" != lenovo ] || { [ -n "${2:-}" ] && [ "$2" -gt 0 ] && [ "$1" -ge $(( $2 - 2 )) ]; } || fehler "$g Suche: Seite endet nicht am Ende der sicheren Flaeche wie alt am Fensterende (${su:-keine Zeile})"
     echo "$z" | grep -qE "Hoehe [1-9]" || { warten "SUCHE diagnose" 20 || true; letzte "SUCHE diagnose" | sed 's/^/  /'; }
   else
     fehler "$g Suche: Lupe nicht genannt oder nach dem Antippen keine Suche"; log | grep -E "LUPE|SUCHE|SEITEN|Exception" | tail -n 5

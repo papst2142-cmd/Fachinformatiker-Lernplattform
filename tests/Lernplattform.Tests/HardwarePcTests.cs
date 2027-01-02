@@ -13,12 +13,16 @@ public class HardwarePcTests
     private const long Gb = 1024L * 1024 * 1024;
 
     [Fact]
-    public void T1_Tablet_AbKleinsterBreite600dp_SonstHandy()
+    public void T1_Tablet_AbKleinsterBreite520dp_SonstHandy()
     {
         Assert.Equal("Tablet", Hardware.GeraetArt(false, 800));   // Tab A9+: 1920 × 1200 bei 240 dpi = 800 dp
-        Assert.Equal("Tablet", Hardware.GeraetArt(false, 600));
+        // A 1.69.1 (EE-39a F5, P12-506): eine Grenze mit der Ansicht des Programms (GeraetAnsicht.TabletAbDp = 520); bis A 1.69.0 600,
+        // dann meldete der Bericht das Lenovo TB311FU (533 dp) als Handy, waehrend das Programm es als Tablet zeigte
+        Assert.Equal(GodotTeil.GeraetAnsicht.TabletAbDp, (double)Hardware.TabletAbDp);
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, 533));
+        Assert.Equal("Tablet", Hardware.GeraetArt(false, 520));
         // Gegenprobe: knapp darunter, Handy (S24 Ultra 412 dp) und unbekannt bleiben „Handy“, PC bleibt „PC“
-        Assert.Equal("Handy", Hardware.GeraetArt(false, 599));
+        Assert.Equal("Handy", Hardware.GeraetArt(false, 519));
         Assert.Equal("Handy", Hardware.GeraetArt(false, 412));
         Assert.Equal("Handy", Hardware.GeraetArt(false, null));
         Assert.Equal("PC", Hardware.GeraetArt(true, 800));

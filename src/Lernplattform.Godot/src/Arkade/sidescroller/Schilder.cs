@@ -80,7 +80,7 @@ public sealed partial class Schilder : Node3D
         var bild = kamera.GetViewport().GetVisibleRect().Size;
         // Meter in der Tiefe der Schilder je Bildpunkt; die Kamera behaelt ihre Hoehe, darum stehen die Tafeln still
         var jePunkt = 2 * Mathf.Tan(Mathf.DegToRad(kamera.Fov / 2)) * (kamera.Position.Z - Tiefe) / bild.Y;
-        var gross = Hoch * bild.Y / 720f * jePunkt / (_hoehe + (2 * Rahmen));
+        var gross = Hoch * Anzeige.Einheit(bild) * jePunkt / (_hoehe + (2 * Rahmen));
         var mitte = kamera.Position.Y + (((bild.Y / 2) - oben) * jePunkt) - (((_hoehe / 2) + Rahmen) * gross);
         for (var i = 0; i < _alle.Count; i++)
         {

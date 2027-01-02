@@ -23,6 +23,7 @@ public sealed class HudStand
     private bool _kopfDa;
     private object? _kopfStand, _kopfStadt, _kopfVerlauf;
     private int _kopfAnzahl, _kopfBilder, _kopfAufrufe;
+    private long _kopfDreiecke;
     private long _kopfTag;
     private long? _kopfFesteUhr;
     private bool _kopfGrafik;
@@ -31,20 +32,21 @@ public sealed class HudStand
     /// true = die Kopfzeile ist neu zu schreiben: der Spielstand (Tag und Uhr kommen aus seinen Ereignissen), die feste Uhr, die
     /// Bilder/s der Probezeile oder (nur mit der Option „Leistungsanzeige“) die Aufrufe haben sich geaendert. Sonst bleibt der Text.
     /// </summary>
-    public bool KopfGeaendert(StadtSpiel spiel, int bilderJeSekunde, int aufrufe, bool mitLeistung, bool mitGrafik)
+    public bool KopfGeaendert(StadtSpiel spiel, int bilderJeSekunde, int aufrufe, bool mitLeistung, bool mitGrafik, long dreieckeTausend = 0)
     {
         var stand = spiel.Ablauf.Stand;
         var verlauf = stand.Verlauf;
         aufrufe = mitLeistung ? aufrufe : 0;
+        dreieckeTausend = mitLeistung ? dreieckeTausend : 0;
         bilderJeSekunde = mitLeistung || mitGrafik ? bilderJeSekunde : 0;
         if (_kopfDa && ReferenceEquals(_kopfStand, stand) && ReferenceEquals(_kopfVerlauf, verlauf) && _kopfAnzahl == verlauf.Count
             && _kopfTag == stand.Tag && ReferenceEquals(_kopfStadt, spiel.Stadt) && _kopfFesteUhr == Tageslicht.FesteUhr
-            && _kopfBilder == bilderJeSekunde && _kopfAufrufe == aufrufe && _kopfGrafik == mitGrafik)
+            && _kopfBilder == bilderJeSekunde && _kopfAufrufe == aufrufe && _kopfDreiecke == dreieckeTausend && _kopfGrafik == mitGrafik)
         {
             return false;
         }
         (_kopfDa, _kopfStand, _kopfVerlauf, _kopfAnzahl, _kopfTag, _kopfStadt, _kopfFesteUhr) = (true, stand, verlauf, verlauf.Count, stand.Tag, spiel.Stadt, Tageslicht.FesteUhr);
-        (_kopfBilder, _kopfAufrufe, _kopfGrafik) = (bilderJeSekunde, aufrufe, mitGrafik);
+        (_kopfBilder, _kopfAufrufe, _kopfGrafik, _kopfDreiecke) = (bilderJeSekunde, aufrufe, mitGrafik, dreieckeTausend);
         return true;
     }
 
@@ -55,7 +57,7 @@ public sealed class HudStand
     private int _anzahl;
     private long _tag;
     private float _x, _z;
-    private bool _geht, _imFreien, _einrichten, _koerperMoeglich, _auswahl;
+    private bool _geht, _imFreien, _einrichten, _koerperMoeglich, _auswahl, _controller;
     private Koerperhaltung _koerper;
     private HinweisOben.Stufe _hinweisStufe;
     private Rahmen _rahmen;
@@ -68,7 +70,7 @@ public sealed class HudStand
     /// Lagen abhaengen: Spielstand (Ereignisse, Tag; daraus Ort und Uhr), Stadt, Knoepfe und Raum des Kerns, Stelle der Figur (nur
     /// drinnen ohne Gehen: davon haengt allein „Zur Stadt“ am Ausgang ab; Betreten, Warten und Einrichten haengen am Ort des
     /// Spielstands und gibt es nur ohne Gehen), Gehen,
-    /// frei in der Stadt, Platz, Einrichten, Haltung, Zeile, Stufe und Text des Hinweises, offene Auswahl und den
+    /// frei in der Stadt, Platz, Einrichten, Haltung, Zeile, Stufe und Text des Hinweises, offene Auswahl, die Eingabe (Controller oder Tastatur, EE-W62h 10) und den
     /// <paramref name="rahmen"/> der Oberflaeche. Legt keine Objekte an.
     /// </summary>
     public bool Geaendert(StadtSpiel spiel, SpielHud hud, in Rahmen rahmen)
@@ -84,13 +86,14 @@ public sealed class HudStand
             && ReferenceEquals(_ansicht, innen?.Ansicht) && ReferenceEquals(_platz, spiel.MeinPlatz) && ReferenceEquals(_zeile, spiel.Zeile)
             && _geht == spiel.Geht && (spiel.Geht || innen is null || (_x == spiel.FigurX && _z == spiel.FigurZ)) && _imFreien == spiel.ImFreien && _einrichten == spiel.Einrichten
             && _koerperMoeglich == koerperMoeglich && _koerper == koerper && _hinweisStufe == stufe
-            && ReferenceEquals(_hinweisText, hud.HinweisText) && _auswahl == hud.AuswahlOffen && _rahmen == rahmen)
+            && ReferenceEquals(_hinweisText, hud.HinweisText) && _auswahl == hud.AuswahlOffen && _rahmen == rahmen && _controller == hud.Controller)
         {
             return false;
         }
         (_da, _stand, _verlauf, _anzahl, _tag, _stadt, _knoepfe, _innen) = (true, stand, verlauf, verlauf.Count, stand.Tag, spiel.Stadt, spiel.Knoepfe, innen);
         (_ansicht, _platz, _zeile, _x, _z, _geht, _imFreien, _einrichten) = (innen?.Ansicht, spiel.MeinPlatz, spiel.Zeile, spiel.FigurX, spiel.FigurZ, spiel.Geht, spiel.ImFreien, spiel.Einrichten);
         (_koerperMoeglich, _koerper, _hinweisStufe, _hinweisText, _auswahl, _rahmen) = (koerperMoeglich, koerper, stufe, hud.HinweisText, hud.AuswahlOffen, rahmen);
+        _controller = hud.Controller;
         Neu++;
         return true;
     }

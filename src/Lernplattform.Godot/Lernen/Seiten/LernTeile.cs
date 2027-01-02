@@ -216,6 +216,9 @@ internal sealed partial class PillenReihe : MarginContainer
     /// <summary>Pillen.Text der App: Text einer Pille.</summary>
     public string Text(string wert) => _pillen.FirstOrDefault(x => x.Wert == wert).Knopf?.Text ?? "";
 
+    /// <summary>A 1.69.1 (Funktionsprobe): ist <paramref name="knopf"/> die gerade gewaehlte Pille (ein Tippen darauf aendert nichts, wie die App).</summary>
+    internal bool IstGewaehlt(Control knopf) => _pillen.Any(x => x.Knopf == knopf && x.Wert == Wert);
+
     public void Waehle(string wert)
     {
         Wert = wert;

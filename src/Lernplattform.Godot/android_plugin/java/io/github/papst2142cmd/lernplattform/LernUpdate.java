@@ -429,6 +429,71 @@ public class LernUpdate extends GodotPlugin {
     }
 
     /**
+     * A 1.69.1 (Fehler-Patch, Meldung EE-39a F5, Weisung P12-506): Rohwerte fuer "Geraet und Hardware" im Bericht, wie
+     * GeraetZusatz.cs der alten App (Hersteller, Modell, Android, Chip, kleinste Breite, Bildschirm, Energie). Godot selbst liefert
+     * nur Modell, Version und Chip (OS.get_model_name, get_version, get_processor_name), nicht Hersteller, kleinste Breite in dp,
+     * Waerme und Akku. Nie Geraetename, Seriennummer oder eine Kennung. Zeilen "schluessel=wert", unbekannt = leer.
+     */
+    @UsedByGodot
+    public String geraet() {
+        StringBuilder b = new StringBuilder();
+        zeile(b, "hersteller", Build.MANUFACTURER);
+        zeile(b, "modell", Build.MODEL);
+        zeile(b, "release", Build.VERSION.RELEASE);
+        zeile(b, "api", String.valueOf(Build.VERSION.SDK_INT));
+        if (Build.VERSION.SDK_INT >= 31) {
+            zeile(b, "soc_hersteller", Build.SOC_MANUFACTURER);
+            zeile(b, "soc_modell", Build.SOC_MODEL);
+        }
+        zeile(b, "hardware", Build.HARDWARE);
+        Activity a = getActivity();
+        if (a != null) {
+            try {
+                android.content.res.Configuration c = a.getResources().getConfiguration();
+                zeile(b, "sw_dp", String.valueOf(c.smallestScreenWidthDp));
+                zeile(b, "schrift", String.valueOf(c.fontScale));
+                zeile(b, "quer", c.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? "ja" : "nein");
+                zeile(b, "dpi", String.valueOf(a.getResources().getDisplayMetrics().densityDpi));
+                if (Build.VERSION.SDK_INT >= 30 && a.getDisplay() != null) {
+                    android.view.Display d = a.getDisplay();
+                    android.view.Display.Mode m = d.getMode();
+                    zeile(b, "breite", String.valueOf(m.getPhysicalWidth()));
+                    zeile(b, "hoehe", String.valueOf(m.getPhysicalHeight()));
+                    zeile(b, "hz", String.valueOf(d.getRefreshRate()));
+                    float hoechstens = 0;
+                    for (android.view.Display.Mode x : d.getSupportedModes()) {
+                        hoechstens = Math.max(hoechstens, x.getRefreshRate());
+                    }
+                    zeile(b, "hz_max", String.valueOf(hoechstens));
+                }
+            } catch (RuntimeException e) {
+                // unbekannt: der Bericht geht trotzdem
+            }
+            try {
+                android.os.PowerManager p = (android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE);
+                if (p != null) {
+                    zeile(b, "sparen", p.isPowerSaveMode() ? "ja" : "nein");
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        zeile(b, "waerme", String.valueOf(p.getCurrentThermalStatus()));
+                    }
+                }
+                android.os.BatteryManager k = (android.os.BatteryManager) a.getSystemService(Context.BATTERY_SERVICE);
+                if (k != null) {
+                    zeile(b, "akku", String.valueOf(k.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)));
+                    zeile(b, "laedt", k.isCharging() ? "ja" : "nein");
+                }
+            } catch (RuntimeException e) {
+                // unbekannt
+            }
+        }
+        return b.toString();
+    }
+
+    private static void zeile(StringBuilder b, String schluessel, String wert) {
+        b.append(schluessel).append('=').append(wert == null ? "" : wert.replace('\n', ' ')).append('\n');
+    }
+
+    /**
      * A 1.68.2 (EE-W49a Punkte 3/4): was Android gerade zeigt, in Bildpunkten des Bildschirms, fuer den Waechter "kein Text unter
      * Kamera-Aussparung oder Systemleisten": "gewuenscht=<RequestedOrientation> dreh=<0..3> bildschirm=0,0,b,h ansicht=x,y,b,h
      * (Godots Bildflaeche) leisten=links,oben,rechts,unten (nur sichtbare Leisten) status=ja|nein navigation=ja|nein

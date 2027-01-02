@@ -92,7 +92,7 @@ public partial class Haupt
         var f = _kameraFuehrung!;
         var sp = _kern!.Spiel!;
         return string.Create(CultureInfo.InvariantCulture,
-            $"Finger {f.FingerGemerkt}, Stick links {(f.StickZustand.Links is null ? "nein" : "ja")}, rechts {(f.StickZustand.Rechts is null ? "nein" : "ja")}, Ich {f.Aktuell.IchZiel:0.00}, Tafel {TafelOffen}, Handy {HudHandyOffen}, Figur {sp.FigurX:0.0}/{sp.FigurZ:0.0}");
+            $"Finger {f.FingerGemerkt}, Stick links {(f.StickZustand.Links is null ? "nein" : "ja")}, rechts {(f.StickZustand.Rechts is null ? "nein" : "ja")}, Ich {f.Aktuell.IchZiel:0.00}, Tafel {TafelOffen}, Handy {HudHandyOffen}, Figur {sp.FigurX:0.0}/{sp.FigurZ:0.0} Blick {sp.FigurRichtung:0}, Fokus {(GetViewport().GuiGetFocusOwner() is { } fo ? fo.GetType().Name + ":" + fo.Name : "-")}");
     }
 
     private double _epWeg;
@@ -267,6 +267,8 @@ public partial class Haupt
         EpSticktest(44.5, 0, links, r, "E");
         // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C11 ueber Godots echten Weg (Input.ParseInputEvent)
         var ende = EpControllerPlanen(48);
+        // A 1.69.1 (EE-W62i Auflage 1): Teil M, jede Aufgabe der Tastenbelegung als Taste und als Controller-Knopf mit Wirkung im Kern
+        ende = EpMatrixPlanen(ende, o.Id);
         _epPlan.Add((ende, () =>
         {
             var zeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);

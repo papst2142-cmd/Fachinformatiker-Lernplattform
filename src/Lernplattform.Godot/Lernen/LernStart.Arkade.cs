@@ -259,12 +259,16 @@ public partial class LernStart
     /// EE-W15: mit <c>--arkade-zurueck</c> danach "Zurueck" der Liste (aus der App = zurueck in die App).</summary>
     private async Task ArkadeProbe(ArkadeSpielEintrag spiel, string? bild, double sekunden)
     {
-        SpielStarten_(spiel, ArkadePakete());
+        // A 1.69.1 (EE-W62i, Fund Teil 81): die Probe geht denselben Weg wie der Knopf "Spielen" (Ladehinweis, am Handy erst quer,
+        // Messung der Startaufrufe); bis 1.69.1 rief sie SpielStarten_ direkt: keine Zeile lade_hinweis=weg (Emulator meldete
+        // "Ladehinweis nach 120 s noch da"), keine Zeile startaufrufe, und Fehler 9 (Tafel vor dem Querdrehen) war so nicht pruefbar
+        await SpielStartenMitHinweis(spiel, ArkadePakete());
         if (_arkadeLaeuft is not { } laeuft)
         {
             GD.Print("LERNPROBE FEHLER arkade probe: " + spiel.Kennung + " startet nicht");
             return;
         }
+        _ = KnopfNennen(spiel.Kennung, laeuft.Buehne);
         await ToSignal(GetTree().CreateTimer(sekunden), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"LERNPROBE arkade laeuft={spiel.Kennung} knoten={laeuft.Buehne.GetChildCount()} bilder_je_s={Engine.GetFramesPerSecond():0}");
         if (bild is not null)
@@ -307,6 +311,8 @@ public partial class LernStart
             return;
         }
         var t = Time.GetTicksMsec();
+        // A 1.69.1 (F10): Aufrufe des zuletzt gezeichneten Bildes = Arkade-Liste allein, vor dem Ladehinweis (nur lesen)
+        var listeAllein = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
         var hinweis = LadeHinweisBauen(spiel.Titel);
         _ladeHinweis = hinweis;
         AddChild(hinweis);
@@ -316,7 +322,20 @@ public partial class LernStart
             // zwei Bilder: der Hinweis ist sicher auf dem Bildschirm, bevor das Laden den Faden belegt
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            // A 1.69.1 (EE-W62i Auflage 4, F10): Aufrufe der App allein mit Ladehinweis (vor dem Spiel), zum Vergleich mit den Bildern danach
+            var appAllein = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            if (QuerNoetig())
+            {
+                // A 1.69.1 (EE-39a F9, EE-W62e): am Handy aus dem Hochformat erst quer anfordern und auf das quer gemeldete Fenster
+                // warten; bis A 1.69.0 baute das Spiel im selben Bild, der Lichtleiter rechnete seine Tafel mit der Hoehe des hohen Fensters
+                SkalaFuer(fremd: true);
+                await QuerAbwarten(spiel.Kennung);
+            }
             SpielStarten_(spiel, pakete);
+            if (_arkadeLaeuft is not null)
+            {
+                _ = StartaufrufeMessen(spiel.Kennung, listeAllein, appAllein);
+            }
             if (_arkadeLaeuft is not null && IsInstanceValid(hinweis))
             {
                 MoveChild(hinweis, -1);   // ueber der Buehne des Spiels, bis dessen erstes Bild steht
@@ -333,6 +352,91 @@ public partial class LernStart
             _ladeHinweis = null;
             GD.Print($"LERNPROBE arkade lade_hinweis=weg kennung={spiel.Kennung} laeuft={(_arkadeLaeuft is not null ? "ja" : "nein")} ms={Time.GetTicksMsec() - t}");
         }
+    }
+
+    /// <summary>
+    /// A 1.69.1 (ARK-158 Finger-Beleg, Laeufe 53181547457/53192957445: der Fingertipp der Emulator-Probe auf den Lichtleiter traf aus der
+    /// PC-Lage umgerechnet neben den Knopf): 5 s nach dem Start nennt die Probe den ersten sichtbaren, freien Knopf des Spiels mit seiner
+    /// Mitte in Bildpunkten des Fensters (<c>LERNPROBE arkade knopf kennung=... text=... mitte=x,y</c>, ohne Knopf <c>knopf=keiner</c>);
+    /// die Emulator-Probe tippt genau dort wie ein Finger. Nur lesen, aendert nichts am Spiel.
+    /// </summary>
+    private async Task KnopfNennen(string kennung, Control buehne)
+    {
+        await ToSignal(GetTree().CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(buehne))
+        {
+            return;
+        }
+        BaseButton? Suchen(Node n)
+        {
+            foreach (var c in n.GetChildren())
+            {
+                if (c is BaseButton b && b.IsVisibleInTree() && !b.Disabled && b.MouseFilter != MouseFilterEnum.Ignore && b.Size.X > 1 && b.Size.Y > 1)
+                {
+                    return b;
+                }
+                if (Suchen(c) is { } tiefer)
+                {
+                    return tiefer;
+                }
+            }
+            return null;
+        }
+        if (Suchen(buehne) is { } knopf)
+        {
+            var mitte = TippProbe.Bildpunkte(knopf).GetCenter();
+            var (fx, fy) = LernGeraet.FensterLage();
+            var text = knopf is Button { Text.Length: > 0 } t ? t.Text : knopf.GetChildCount() > 0 && knopf.GetChild(0) is Label l ? l.Text : knopf.Name.ToString();
+            GD.Print($"LERNPROBE arkade knopf kennung={kennung} mitte={(int)mitte.X + fx},{(int)mitte.Y + fy} text={text.Replace(' ', '_')}");
+        }
+        else
+        {
+            GD.Print($"LERNPROBE arkade knopf kennung={kennung} knopf=keiner");
+        }
+    }
+
+    /// <summary>
+    /// A 1.69.1 (EE-W62i Auflage 4, F10: "55 Aufrufe beim Laden"): die ersten 240 Bilder nach dem Start eines Spiels in der App je Bild die
+    /// Aufrufe des ganzen Fensters (Godot <c>TotalDrawCallsInFrame</c>) und welche Teile der App dabei sichtbar sind (Ladehinweis, Arkade-Liste,
+    /// Start, Lernseite). Eine Zeile <c>LERNPROBE arkade startaufrufe</c> mit dem Hoechstwert mit und ohne Ladehinweis und der Zahl der Bilder
+    /// ueber 32 (Arkade-Grenze); damit ist belegt, ob die App-Oberflaeche in die Grenze des Spiels zaehlt. Nur lesen, nichts wird langsamer.
+    /// </summary>
+    private async Task StartaufrufeMessen(string kennung, long listeAllein, long appAllein)
+    {
+        // bis 240 Bilder, hoechstens 30 s: auch ein Spiel mit wenigen Bildern je Sekunde (llvmpipe) bekommt seine Zeile
+        var ende = Time.GetTicksMsec() + 30_000;
+        long mitHinweis = 0, ohneHinweis = 0;
+        int ueber = 0, bilder = 0, ersterUeber = -1;
+        var appTeile = "";
+        for (var i = 0; i < 240 && _arkadeLaeuft is not null && Time.GetTicksMsec() < ende; i++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var a = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            var hinweis = _ladeHinweis is { } h && IsInstanceValid(h) && h.Visible;
+            bilder++;
+            if (hinweis)
+            {
+                mitHinweis = Math.Max(mitHinweis, a);
+            }
+            else
+            {
+                ohneHinweis = Math.Max(ohneHinweis, a);
+            }
+            if (a > 32)
+            {
+                ueber++;
+                if (ersterUeber < 0)
+                {
+                    ersterUeber = i;
+                    appTeile = $"hinweis={(hinweis ? 1 : 0)} liste={(_arkadeSeite is { Visible: true } ? 1 : 0)} start={(_start is { Visible: true } ? 1 : 0)} lernen={(_lernSeite is { Visible: true } ? 1 : 0)}";
+                }
+            }
+        }
+        if (_arkadeLaeuft is not null)
+        {
+            LernGeraet.Pruefen(this, "arkade_spiel=" + kennung, spiel: true);   // A 1.69.1 (EE-39a Plan 1): Waechter auch im Arkade-Spiel
+        }
+        GD.Print($"LERNPROBE arkade startaufrufe kennung={kennung} bilder={bilder} liste_allein={listeAllein} app_mit_hinweis_vor_spiel={appAllein} hoechstens_mit_hinweis={mitHinweis} hoechstens_ohne_hinweis={ohneHinweis} ueber32={ueber} erstes_ueber={ersterUeber} {appTeile}".TrimEnd());
     }
 
     private Control LadeHinweisBauen(string titel)
@@ -369,6 +473,7 @@ public partial class LernStart
             }
             _arkadeLaeuft = null;
             _arkadeKennung = null;
+            WurzelFuerSpiel(laeuft: false);
             buehne.QueueFree();
             // EE-W57 Punkt 1: ein Spiel, das die Maus versteckt oder gefangen hat, gibt sie auf jedem Rueckweg wieder frei
             Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -384,6 +489,7 @@ public partial class LernStart
             {
                 _arkadeLaeuft = (buehne, Rueckweg);
                 _arkadeKennung = spiel.Kennung;
+                WurzelFuerSpiel(laeuft: true);
                 return;
             }
         }
@@ -410,6 +516,22 @@ public partial class LernStart
         ArkadeDienst.Laufbuch.Protokoll(spiel.Kennung, "Startfehler: " + grund, DateTime.Now);
         StartFehlerZeigen(spiel, text, grund);
         GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start") + " tafel=sichtbar");
+    }
+
+    /// <summary>Gegenprobe zu <see cref="WurzelFuerSpiel"/>: die Wurzel faengt Maus und Finger auch waehrend des Spiels (Stand bis A 1.69.0).</summary>
+    public const string WurzelStopGegenprobe = "--arkade-wurzel-stop";
+
+    /// <summary>
+    /// A 1.69.1 (EE-39a F2, Weisung EE-W62c, AEB-38): der Lern-Start ist ein Control mit dem Maus-Filter "Stop" und liegt ueber der
+    /// Buehne. Er nahm jeden Klick und jeden Finger als seine Eingabe an, darum kamen sie nie im <c>_UnhandledInput</c> der Spiele an
+    /// (Lichtleiter-Tafel, Aeterna B "Los geht's", Laternenwacht-Klickort). Waehrend ein Spiel laeuft, ist die Wurzel durchlaessig
+    /// (<see cref="EingabeWeg.WurzelDurchlaessig"/>), wie im Test-Wirt (<c>arkade/wirt/Wirt.cs</c>); zurueck in der Liste wieder "Stop".
+    /// </summary>
+    private void WurzelFuerSpiel(bool laeuft)
+    {
+        var durch = EingabeWeg.WurzelDurchlaessig(laeuft, ProbeArgumente.Lesen().Contains(WurzelStopGegenprobe) || OS.GetCmdlineArgs().Contains(WurzelStopGegenprobe));
+        MouseFilter = durch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        GD.Print("LERNPROBE arkade wurzel=" + (durch ? "durchlaessig" : "stop") + " laeuft=" + (laeuft ? "ja" : "nein"));
     }
 
     /// <summary>Die Tafel des letzten gescheiterten Starts (fuer die Probe), null = keine offen.</summary>

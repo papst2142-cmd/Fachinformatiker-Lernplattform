@@ -154,4 +154,23 @@ public sealed class ArkadeSchildTests
         Assert.Contains("Schild(\"die rechte Maustaste\"", wirt, StringComparison.Ordinal);
         Assert.Contains("Schild(\"Y am Controller\"", wirt, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Weisung ARK-157 (Meldung SS-38a): keine Gleitkomma-Bilder in der Tafel. Godot macht aus RGBA32F unter OpenGL ES ohne <c>GL_OES_texture_float_linear</c> still
+    /// halbe Genauigkeit (RGBA16F), dann zerfiel die Schrift (Lenovo mit OpenGL). Die Tabelle steht in ganzen Zahlen (RGBA16I), die Godot nie umwandelt.
+    /// </summary>
+    internal static bool OhneGleitkommaBild(string text) =>
+        !Regex.IsMatch(text, @"Image\.Format\.R(g|gb|gba)?[fh]\b") && text.Contains("Image.Format.Rgba16I,", StringComparison.Ordinal);
+
+    [Fact]
+    public void Tabelle_OhneGleitkommaBild() => Assert.True(OhneGleitkommaBild(Lesen("ArkadeSchild.cs")));
+
+    /// <summary>So war es bis A 1.69.0.</summary>
+    [Fact]
+    public void Gegenprobe_GleitkommaTabelle()
+    {
+        var text = Lesen("ArkadeSchild.cs").Replace("Image.Format.Rgba16I,", "Image.Format.Rgbaf,", StringComparison.Ordinal);
+        Assert.NotEqual(Lesen("ArkadeSchild.cs"), text);
+        Assert.False(OhneGleitkommaBild(text));
+    }
 }

@@ -16,6 +16,10 @@ L=$(dirname "$(realpath "$0")")/leckpruefung.py
 G=$1; aus=$(realpath -m "$3")
 if [ "$2" = "-" ]; then G=$(realpath "$G"); p=$(dirname "$G"); pfad=(); else p=$(realpath "$2"); pfad=(--path .); fi
 a="$aus/austausch/godot"; rm -rf "$aus"; mkdir -p "$a"
+# A 1.69.1 (Lauf 53217717090, 02.01.2027): festes Spieldatum wie lauf.sh (LERNPLATTFORM_DATUM, Festzeit.Datum) statt Uhr des Runners;
+#   sonst fehlt ausserhalb einer Festzeit die Fest-Deko, es liegt kein Modell im Band der Schere und die Pruefung "Modelle" (im Band > 0)
+#   wird rot, ohne dass sich am Programm etwas geaendert hat. 2026-12-08 = Datum der Uebergabe unten (Weihnachten, Deko mit Geschenken).
+export LERNPLATTFORM_DATUM=2026-12-08
 printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"starttest"}' > "$a/uebergabe.json"
 rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"
 runde() { # $1 Name, $2 weitere Schalter (GU-15 Schritt 2: Runde 1 rechnet die Stadt, dort auch die Teilbau-Probe)

@@ -34,7 +34,7 @@ public partial class LernStart
 
     private static ulong _zurueckAb;
 
-    private void StadtOeffnen()
+    private async void StadtOeffnen()
     {
         var daten = Lernplattform.Core.Daten.Ablage.Datenordner();
         var u = StadtImProzess.UebergabeFuer(LernEinstellungen.Lesen(daten), OS.GetName() == "Android", AppVersionText(), _palette.Farben);
@@ -48,6 +48,10 @@ public partial class LernStart
             + " weg=" + (tauschen ? "tauschen" : "behalten") + " " + Speicher());
         var szene = GD.Load<PackedScene>(StadtSzene);
         SkalaFuer(fremd: true);   // A 1.68.2: die Stadt wie bisher mit Skala 1
+        if (QuerNoetig())
+        {
+            await QuerAbwarten("stadt");   // A 1.69.1 (EE-39a F9): erst bauen, wenn das Fenster quer ist
+        }
         if (tauschen)
         {
             baum.ChangeSceneToPacked(szene);
@@ -89,6 +93,8 @@ public partial class LernStart
             Callable.From(() => LernWegOeffnen(weg, StadtOeffnen)).CallDeferred();
             return;
         }
+        // EE-W62h 11: "Zurueck" aus dem Spiel fuehrt immer zum Home-Bildschirm, auch wenn die Stadt aus dem Lernbereich kam
+        HomeZeigen("spiel");
         Callable.From(() => StadtZurueckGezeigt(r)).CallDeferred();
     }
 

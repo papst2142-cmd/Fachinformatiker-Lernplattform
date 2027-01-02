@@ -132,7 +132,10 @@ internal static class TippProbe
             // seit 35cc41c+1: die Leiste bleibt im Rahmen stehen wie in der alten App, "ja" heisst ein Teil von ihr liegt ueber der
             // Oberkante der Tastatur (sichtbar), "nein" verdeckt oder ausgeblendet
             + ", leiste_unten " + (LeisteUeberTastatur(rahmen, hoehe) ? "ja" : "nein") + ", seite_unten " + (int)Bildpunkte(rahmen.Seite).End.Y
-            + " px, fenster " + DisplayServer.WindowGetSize().Y + " px");
+            + " px, fenster " + DisplayServer.WindowGetSize().Y + " px"
+            // A 1.69.1 (F1 edge_to_edge): das Fenster reicht jetzt bis unter die Leisten; das alte Fensterende ist das Ende der sicheren
+            // Flaeche (Godot polsterte bis A 1.69.0 den DecorView um genau diese Einsaetze)
+            + ", sicher_unten " + DisplayServer.GetDisplaySafeArea().End.Y + " px");
         if (hoehe > 0)
         {
             return;

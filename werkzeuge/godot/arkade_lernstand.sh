@@ -4,7 +4,8 @@
 # arkade im Austausch <Datenordner>/godot/, Godot startet die Hauptszene mit --austausch (wie GodotStart der App), die Arkade-Liste
 # oeffnet, das Spiel startet wie der Knopf "Spielen", laeuft einige Sekunden, kommt zur Liste zurueck, "Zurueck" fuehrt in die App
 # (Ende-Datei, Programmende). Vorher und nachher: Pruefsumme (SHA-256), Groesse und Aenderungszeit (ns) jeder Datei im Datenordner
-# ausser dem Austausch godot/ (den schreibt der Godot-Teil immer: Lebt, Ende, Startprotokoll). Jede Abweichung, jede neue und jede
+# ausser dem Austausch godot/ (den schreibt der Godot-Teil immer: Lebt, Ende, Startprotokoll) und den zwei Messdateien des Lernteils
+# (seit A 1.69.1, EE-W62j F1 a). Jede Abweichung, jede neue und jede
 # fehlende Datei ist rot. Seit EE-W22 Antwort 3 zeigt die Mess-Probe der App keine Arkade; diese Probe schaltet sie mit
 # --arkade-in-mess-probe (nur CI, ArkadeListe.ProbeSchalter) wieder ein, damit der Beleg denselben Weg behaelt. Gegenprobe (--gegenprobe): nach dem Lauf schreibt das Skript selbst eine Zeile in den Lernstand; dann
 # MUSS die Pruefung rot sein, sonst ist sie blind.
@@ -23,8 +24,15 @@ printf '{"darstellung":"hell"}\n' > "$D/daten/einstellungen.json"
 printf '{"format":1,"stufe":"mittel","datum":"2026-12-25","geraet":"PC","app_version":"1.67.7","lern_probe":"hell|blau|weiss","arkade":true}\n' \
   > "$D/daten/godot/uebergabe.json"
 
+# A 1.69.1 (Weisung EE-W62j F1 a): ausgenommen sind genau die zwei Messdateien des Lernteils (wie in der alten App im Datenordner,
+# kein Lernstand); ihre Namen kommen aus den Konstanten DateiName von ScrollBildZeiten und SeitenwechselZeiten, alles andere bleibt streng
+MESS=($(sed -nE 's/.*const string DateiName = "([^"]+)".*/\1/p' "$WURZEL/src/Lernplattform.Core/Diagnose/ScrollBildZeiten.cs" \
+  "$WURZEL/src/Lernplattform.Core/Diagnose/SeitenwechselZeiten.cs"))
+[ "${#MESS[@]}" = 2 ] || { echo "FEHLER: Namen der Messdateien nicht gefunden (${MESS[*]:-keine})"; exit 1; }
+echo "Ausgenommen (Messdateien des Lernteils): ${MESS[*]}"
 stand() {
   (cd "$D/daten" && find . -path ./godot -prune -o -type f -printf '%P\n' | LC_ALL=C sort | while read -r f; do
+    if [ "$f" = "${MESS[0]}" ] || [ "$f" = "${MESS[1]}" ]; then continue; fi
     printf '%s %s %s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$(stat -c %s "$f")" "$(stat -c %.9Y "$f")" "$f"
   done)
 }
@@ -56,7 +64,7 @@ if [ "$GEGEN" = "--gegenprobe" ]; then
   python3 -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('create table if not exists gegenprobe(x)'); c.execute('insert into gegenprobe values(1)'); c.commit(); c.close()" "$D/daten/lernplattform.db"
 fi
 stand > "$D/nachher.txt"
-echo "Datenordner ohne godot/: $(wc -l < "$D/vorher.txt") Dateien vorher, $(wc -l < "$D/nachher.txt") nachher"
+echo "Datenordner ohne godot/ und Messdateien: $(wc -l < "$D/vorher.txt") Dateien vorher, $(wc -l < "$D/nachher.txt") nachher"
 cat "$D/nachher.txt"
 if ! diff "$D/vorher.txt" "$D/nachher.txt"; then
   echo "LERNSTAND GESCHRIEBEN: Datenordner hat sich geaendert (siehe diff)"

@@ -195,9 +195,9 @@ public sealed partial class WachtSpiel
         foreach (var frau in new[] { false, true })
         {
             yield return new($"Figurwahl ({(frau ? "Waechterin" : "Waechter")} vorgewaehlt)", () => { Frisch(false); _frau = frau; Figurwahl(); foreach (var v in _vorschau) { v.Bild.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled; } },
-                (i, text) => i < 2 ? () => Tafelknoepfe() is { Count: 3 } k && k[i].ButtonPressed && !k[1 - i].ButtonPressed : text == T("weiter") ? () => Titel("tafel")() && _frau == frau : null, false);
+                (i, text) => i < 2 ? () => Tafelknoepfe() is { Count: 4 } k && k[i].ButtonPressed && !k[1 - i].ButtonPressed : text == T("weiter") ? () => Titel("tafel")() && _frau == frau : text == T("verlassen") ? Ende() : null, false);
         }
-        yield return new("Starttafel", () => { Frisch(false); Starttafel(); }, (_, text) => text == T("los") ? Spiel : null, false);
+        yield return new("Starttafel", () => { Frisch(false); Starttafel(); }, (_, text) => text == T("los") ? Spiel : text == T("verlassen") ? Ende() : null, false);
         yield return new("Pause", () => { Frisch(); Pause(); }, (_, text) => text == T("weiter") ? Spiel : text == T("bestenliste") ? Titel("bestenliste") : text == T("waehlen") ? Titel("waehlen")
             : text == T("befreien") ? () => Spiel() && _raum.Plan!.Tueren.Any(t => WachtRaum.HinterDerTuer(t)is var p && (p - _welt.Ort).Length() < 0.4f)
             : text == T("tasten") && _mit != "finger" ? () => Titel("tasten")() && Steht(T("tasten_fuss")) : text == T("neu") ? Neulauf() : text == T("verlassen") ? Ende() : null, true);
@@ -212,7 +212,7 @@ public sealed partial class WachtSpiel
         var anfang = new WachtLaufstand(_startzahl, 0, 1, -1, 0, [], [], [], [], 0, 100, 4, 0, new WachtBesitz().Merken(), []);
         void Drei() => _stand = WachtSpielstand.Leer.Mit(anfang, true).Mit(anfang with { Nummer = 2 }, true).Mit(anfang with { Abschnitt = 1, Besucht = [0, 1], Raum = 1 }, true);
         yield return new("Weiterspielen", () => { Frisch(false); Drei(); Weitertafel(); }, (_, text) => text == T("weiterspielen") ? () => Titel("tafel")() && (_dungeon.Abschnitt, _raumNr) == (1, 1)
-            : text == T("waehlen") ? Titel("waehlen") : text == T("neu") ? () => Tafelknoepfe() is [{ } los] && los.Text == T("los") : null, false);
+            : text == T("waehlen") ? Titel("waehlen") : text == T("neu") ? () => Tafelknoepfe() is [{ } los, { } raus] && los.Text == T("los") && raus.Text == T("verlassen") : text == T("verlassen") ? Ende() : null, false);
         yield return new("Dungeon waehlen", () => { Frisch(); Drei(); Pause(); Dungeonwahl(Pausetafel); }, (i, text) => text == T("zurueck") ? Titel("pause")
             : i < 3 ? () => Spiel() && (_dungeon.Abschnitt, _dungeon.Nummer) == new[] { (0, 1), (0, 2), (1, 1) }[i] : null, true);
         yield return new("Gefallen", () => { Frisch(); (_ende, _nachEnde) = (true, 3); }, (_, text) => text == T("neu") ? Neulauf() : text == T("verlassen") ? Ende() : null, false);

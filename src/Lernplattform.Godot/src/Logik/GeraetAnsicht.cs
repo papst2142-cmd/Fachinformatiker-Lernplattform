@@ -77,8 +77,9 @@ public static class GeraetAnsicht
 
     /// <summary>
     /// Raender (links, oben, rechts, unten), um die die Lernplattform von der sicheren Flaeche wegbleibt: im Vollbild (Leisten aus)
-    /// liefert Godot die Flaeche ohne Kamera-Aussparung (<c>DisplayServer.GetDisplaySafeArea</c>); mit sichtbaren Leisten legt Godot sein
-    /// Bild schon selbst neben Leisten und Aussparung (Rand 0). Im Spiel nie (die Stadt zeichnet bis an den Rand wie die alte App).
+    /// liefert Godot die Flaeche ohne Kamera-Aussparung (<c>DisplayServer.GetDisplaySafeArea</c>); seit A 1.69.1 (Export
+    /// <c>edge_to_edge=true</c>, EE-39a F1) mit sichtbaren Leisten die Flaeche ohne Leisten und Aussparung. Im Spiel nie (die Stadt
+    /// zeichnet bis an den Rand wie die alte App).
     /// </summary>
     public static (double Links, double Oben, double Rechts, double Unten) Raender(Bereich bereich, Flaeche fenster, Flaeche sicher)
     {

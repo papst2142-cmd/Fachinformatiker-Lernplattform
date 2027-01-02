@@ -56,6 +56,13 @@ public partial class LernStart : Control
         // EE-W29 Punkt 2: Hauptszene ist der Startbildschirm; ohne Lern-Wunsch sofort weiter zur Stadt, bevor hier etwas gebaut wird
         var ersterStart = !_prozessGestartet;
         _prozessGestartet = true;
+        if (ersterStart)
+        {
+            // A 1.69.1 (EE-W62i Auflage 4, F10): ohne Tonkarte (CI-Rechner) meldet Godots ALSA-Treiber beim Start "ERR_CANT_OPEN"
+            // (snd_pcm_open scheitert, vor jedem Code der App) und nimmt dann selbst den stillen Treiber "Dummy". Diese Zeile sagt,
+            // welcher Treiber spielt; die Proben starten ohne Ton mit --audio-driver Dummy, dann steht kein Fehler im Protokoll.
+            GD.Print("LERNPROBE ton treiber=" + AudioServer.GetDriverName() + " geraet=" + AudioServer.OutputDevice);
+        }
         if (!StartSzene.LernStartBleibt(ersterStart, OS.GetCmdlineArgs(), ProbeArgumente.Lesen(), GodotSpiel.Haupt.LernProbeGewuenscht()))
         {
             _weiterZurStadt = true;
@@ -201,6 +208,13 @@ public partial class LernStart : Control
                 Programm.Zustand.Aendere(merker);
                 Programm.Zustand.OffenNeu();
             }
+            // A 1.69.1 (EE-W62i Auflage 1): Funktionsprobe, jeder Knopf der Seite einmal echt geklickt (FunktionsProbe.cs)
+            if (_args.Contains("--funktionsprobe") && Wert("--seite") is { } probeSeite)
+            {
+                await FunktionsProbe.LaufAsync(this, probeSeite, _palette, r => _lernSeite = r, _args.Contains("--funktionsprobe-controller"));
+                GodotEnde.Beenden(GetTree());
+                return;
+            }
             // U2 (EE-W31): Seiten-Probe fuer die Bildpaare (SeitenProbe.cs)
             if (Wert("--seite") is { } seitenId && SeitenProbe.Bauen(seitenId, _palette, () => GodotEnde.Beenden(GetTree())) is { } rahmen)
             {
@@ -308,8 +322,9 @@ public partial class LernStart : Control
         _ = ArkadeDienst.AbsturzFragen(this, _palette);
         if (_appOrdner is null)
         {
-            // U5 (GU 69): "Spielen" aus der Seitenwahl (Seite "game") oeffnet dieselbe Stadt im selben Prozess
-            SpielTeil.Oeffnen = StadtOeffnen;
+            // EE-W62h 11 (Nico 01.01.): der Knopf im Lernbereich, der bisher die Stadt oeffnete (Seite "game"), fuehrt zum Home-Bildschirm
+            // (Spielen | Arkade | Lernen); von dort Spiel oder Arkade. Bis A 1.69.0: SpielTeil.Oeffnen = StadtOeffnen.
+            SpielTeil.Oeffnen = () => HomeZeigen("lernbereich");
         }
         spielen.Pressed += () =>
         {
@@ -324,6 +339,7 @@ public partial class LernStart : Control
             _appOrdner = null;
             GetTree().ChangeSceneToFile("res://Haupt.tscn");
         };
+        _spielenKnopf = spielen;   // EE-W62h 11: auch die Home-Probe tippt ihn (StadtProbeWeiter prueft selbst, ob eine Stadt-Probe laeuft)
         if (StadtProbeRunden() > 0)
         {
             // Eine Engine U5 A1: Probe "zwei Wechsel, ein Prozess" (mit --ende-nach endet jede Runde der Stadt von selbst)
@@ -334,9 +350,14 @@ public partial class LernStart : Control
                 spielen.CallDeferred(BaseButton.MethodName.EmitSignal, BaseButton.SignalName.Pressed);
             }
         }
-        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe)
+        else if (messen || _args.Contains("--lernen") || LayoutProbe || HauptwegProbe || HomeProbe)
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+        else if (ControllerProbe)
+        {
+            // A 1.69.1 (EE-W62k): nur Controller bedient Startbildschirm, Arkade-Liste und Lernbereich (LernStart.ControllerProbe.cs)
+            Callable.From(() => { _ = ControllerProbeAsync(); }).CallDeferred();
         }
         else if (_args.Contains("--lern-eingabeprobe"))
         {
@@ -703,6 +724,50 @@ public partial class LernStart : Control
     /// A 1.68.2 (EE-W46 b): die Stadt und die Arkade-Spiele liegen im selben Fenster, haben aber eigene Groessen und liefen bis A 1.68.1
     /// immer mit Skala 1; nur die Lernseiten rechnen mit der Geraete-Skala. <paramref name="fremd"/> = Stadt oder Spiel beginnt.
     /// </summary>
+    /// <summary>Gegenprobe zu <see cref="QuerAbwarten"/>: Spiel sofort bauen wie bis A 1.69.0 (Fenster noch hoch).</summary>
+    public const string QuerGegenprobe = "--quer-nicht-abwarten";
+
+    /// <summary>A 1.69.1 (EE-39a F9): am Handy im Hochformat vor dem Bau eines Spiels auf das Drehen warten? (Regel <see cref="EingabeWeg.QuerAbwarten"/>)</summary>
+    private bool QuerNoetig()
+    {
+        var f = GetWindow().Size;
+        return EingabeWeg.QuerAbwarten(OS.GetName() == "Android", LernGeraet.Tablet, f.X, f.Y,
+            ProbeArgumente.Lesen().Contains(QuerGegenprobe) || OS.GetCmdlineArgs().Contains(QuerGegenprobe));
+    }
+
+    /// <summary>
+    /// A 1.69.1 (EE-39a F9, Weisung EE-W62e/EE-W62i Auflage 3): quer ist angefordert (<see cref="SkalaFuer"/>); warten, bis Godot das
+    /// quer gemeldete Fenster hat (Signal <c>SizeChanged</c> des Fensters, Breite &gt; Hoehe), hoechstens <see cref="EingabeWeg.QuerWartenMs"/>.
+    /// Danach ein Bild mehr, damit Godot die neue Groesse an alle Teile gegeben hat. Zeile <c>LERNPROBE quer_gewartet ...</c>; ohne
+    /// Drehen in der Zeit eine Fehlerzeile (kein stilles Weiter).
+    /// </summary>
+    private async Task QuerAbwarten(string was)
+    {
+        var t = Time.GetTicksMsec();
+        var fenster = GetWindow();
+        while (!EingabeWeg.IstQuer(fenster.Size.X, fenster.Size.Y) && Time.GetTicksMsec() - t < EingabeWeg.QuerWartenMs)
+        {
+            var zeit = GetTree().CreateTimer(0.25, processAlways: true);
+            var fertig = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Weiter() => fertig.TrySetResult();
+            fenster.SizeChanged += Weiter;
+            zeit.Timeout += Weiter;
+            await fertig.Task;
+            fenster.SizeChanged -= Weiter;
+        }
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        var quer = EingabeWeg.IstQuer(fenster.Size.X, fenster.Size.Y);
+        GD.Print("LERNPROBE quer_gewartet was=" + was + " quer=" + (quer ? "ja" : "nein") + " fenster=" + fenster.Size.X + "x" + fenster.Size.Y
+            + " ms=" + (Time.GetTicksMsec() - t));
+        if (!quer)
+        {
+            GD.PushError("Spielstart " + was + ": Fenster nach " + EingabeWeg.QuerWartenMs + " ms nicht quer (" + fenster.Size.X + "x" + fenster.Size.Y + ")");
+        }
+    }
+
+    /// <summary>A 1.69.1: Ort fuer die Messdatei (gezeigte Seite), gesetzt von den Seiten.</summary>
+    internal static string? SeitenOrt { get; set; }
+
     private void SkalaFuer(bool fremd)
     {
         GetWindow().ContentScaleFactor = fremd ? 1f : _skala;
@@ -721,6 +786,13 @@ public partial class LernStart : Control
     public override void _Input(InputEvent e)
     {
         FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
+        FokusEingabe(e);            // A 1.69.1 (EE-W62k): letzte Eingabe Zeiger oder Controller/Tastatur (nur lesen)
+        LernMessung.Eingabe(e);     // A 1.69.1 (EE-39a F4): Scrollen fuer lernteil_bilder.log (nur lesen)
+        if (ListeZuerst(e))         // A 1.69.1 (EE-W62k): hoch/runter bleibt in der Bildlauf-Liste, solange dort noch ein Feld kommt
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;
@@ -850,6 +922,27 @@ public partial class LernStart : Control
             return;
         }
         Beenden();
+    }
+
+    /// <summary>
+    /// EE-W62h 11: zum Home-Bildschirm (Startbildschirm mit Spielen, Arkade, Lernen). Aus dem Lernbereich (Knopf "Spiel") und nach
+    /// "Zurueck" aus der Stadt; ein offener Rueckweg aus der Stadt in den Lernteil gilt danach nicht mehr. false = kein Home da (Probe).
+    /// </summary>
+    private bool HomeZeigen(string von)
+    {
+        if (_start is null)
+        {
+            GD.Print("LERNPROBE home von=" + von + " da=nein");
+            return false;
+        }
+        _lernZurueck = null;
+        if (_lernSeite is not null)
+        {
+            _lernSeite.Visible = false;
+        }
+        _start.Visible = true;
+        GD.Print("LERNPROBE home von=" + von + " da=ja");
+        return true;
     }
 
     private void SeiteZeigen(bool lernen)
@@ -1006,6 +1099,11 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Process(double delta)
     {
+        FokusSperre();   // A 1.69.1 (EE-W62k): bei offenem Fenster oder Rundgang kein Fokus auf der Seite darunter
+        if (Visible)
+        {
+            LernMessung.Bild(this, SeitenOrt ?? "lernen");   // A 1.69.1 (EE-39a F4/F6): Messdateien und Messanzeige aus Godot
+        }
         if (_appOrdner is not null)
         {
             _sekunde += delta;
@@ -1147,12 +1245,18 @@ public partial class LernStart : Control
         flaeche.SetAnchorsPreset(LayoutPreset.FullRect);
         flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         // EE-W3: wie die Seiten der App ueber die ganze Breite, Rand 16 rundum, oben beginnend (vorher mittig hoechstens 760 breit)
-        var mitte = new MarginContainer();
+        var mitte = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (var seite in (string[])["left", "right", "top", "bottom"])
         {
             mitte.AddThemeConstantOverride("margin_" + seite, 16);
         }
-        flaeche.AddChild(mitte);
+        // A 1.69.1 (Lauf 53198656082, S24 quer): der Startbildschirm braucht am Handy quer mehr Hoehe als die sichere Flaeche (Karten
+        // 998 statt 944 Bildpunkte) und ragte ohne Bildlauf unter die Navigationsleiste; wie die Arkade-Liste und jede Seite der App
+        // rollt er jetzt, wenn der Platz nicht reicht (passt alles, sieht er unveraendert aus)
+        var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        flaeche.AddChild(rollen);
+        rollen.AddChild(mitte);
+        AppStil.RandNebenLeiste(rollen, mitte);   // Leiste ueber dem rechten Rand wie jede Seite: gleiche Kartenbreite
         var stapel = AppStil.Stapel(14);
         stapel.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         mitte.AddChild(stapel);
@@ -1215,7 +1319,7 @@ public partial class LernStart : Control
         huelle.AddChild(flaeche);
         if (ZurueckZurAppKnopf() is not { } knopf)
         {
-            huelle.AddChild(BeendenKnopf());
+            huelle.AddChild(BeendenKnopf(rollen));
             return huelle;
         }
         huelle.AddChild(knopf);
@@ -1237,7 +1341,7 @@ public partial class LernStart : Control
     /// Liegt in der Logo-Zeile (Rand 16 oben und rechts, mittig zur Zeile) und damit wie die ganze Startuebersicht in der sicheren
     /// Flaeche (nie unter der Kamera-Aussparung).
     /// </summary>
-    private Button BeendenKnopf()
+    private Button BeendenKnopf(ScrollContainer rollen)
     {
         var name = Lernplattform.Core.Texte.Navigation.ProgrammBeenden;
         var k = new Button
@@ -1255,6 +1359,15 @@ public partial class LernStart : Control
         k.SetAnchorsPreset(LayoutPreset.TopRight);
         k.GrowHorizontal = GrowDirection.Begin;
         k.OffsetRight = -4;   // Rand 16 bis zum Symbol: 4 Rand + 12 Innenabstand der Flaeche
+        // A 1.69.1 (Lauf 53265278592, Layoutpruefung Regel 6): seit der Startbildschirm rollt (2c22010), steht seine Scrollleiste
+        // (6 breit) am rechten Rand, wenn der Platz nicht reicht (schmal 384x832 ab Schrift "gross"); das X lag dann mit 2 Bildpunkten
+        // unter ihr (ein Tipp dort traf die Leiste). Sichtbare Leiste: das X rueckt links neben sie (Symbol 18 statt 16 vom Rand),
+        // sonst unveraendert; Gegenprobe --leiste-alt wie AppStil.RandNebenLeiste
+        var leiste = rollen.GetVScrollBar();
+        void Lage() => k.OffsetRight = leiste.Visible && !AppStil.LeisteAltFuerGegenprobe ? -leiste.Size.X : -4;
+        leiste.VisibilityChanged += Lage;
+        leiste.Resized += Lage;
+        Lage();
         k.OffsetTop = 16 + 34 / 2 - 24;
         k.Pressed += () =>
         {

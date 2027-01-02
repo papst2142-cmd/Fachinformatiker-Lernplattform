@@ -67,7 +67,8 @@ public sealed partial class ArkadeGeraet : Node
             case InputEventMouseButton { Pressed: true }:
                 MausAn();
                 break;
-            case InputEventKey { Pressed: true }:
+            // EE-W62h 10: nur Tasten einer echten Tastatur; Lautstaerke (auch das Bildschirmfoto am Tablet = Ein/Aus + Leiser), Zurueck-Geste und Medientasten nicht
+            case InputEventKey { Pressed: true } k when IstTastatur(k.Keycode, DisplayServer.HasHardwareKeyboard()):
                 Wechseln(Art.Tastatur);
                 break;
             // ARK-80: eine stehende Achse (ausgeschalteter Controller) zaehlt nicht und schaltet nicht auf Controller um
@@ -86,6 +87,16 @@ public sealed partial class ArkadeGeraet : Node
                 break;
         }
     }
+
+    /// <summary>
+    /// Zaehlt diese Taste als Tastatur (Schilder zeigen dann Tasten)? Nicht, wenn keine Tastatur angeschlossen ist (Android/iOS: Godot weiss es, sonst immer eine da),
+    /// und nie fuer Tasten, die auch ein Tablet ohne Tastatur hat oder schickt: Lautstaerke, Zurueck, Medien, Start-Tasten (EE-W62h 10: Nicos Lenovo zeigte WASD).
+    /// </summary>
+    public static bool IstTastatur(Key taste, bool tastaturDa) => tastaturDa && taste is not (Key.None or Key.Unknown or Key.Volumedown or Key.Volumeup or Key.Volumemute
+        or Key.Back or Key.Forward or Key.Menu or Key.Homepage or Key.Search or Key.Standby or Key.Refresh or Key.Stop or Key.Favorites or Key.Openurl
+        or Key.Mediaplay or Key.Mediastop or Key.Mediaprevious or Key.Medianext or Key.Mediarecord or Key.Launchmail or Key.Launchmedia
+        or Key.Launch0 or Key.Launch1 or Key.Launch2 or Key.Launch3 or Key.Launch4 or Key.Launch5 or Key.Launch6 or Key.Launch7 or
+        Key.Launch8 or Key.Launch9 or Key.Launcha or Key.Launchb or Key.Launchc or Key.Launchd or Key.Launche or Key.Launchf);
 
     private void MausAn()
     {

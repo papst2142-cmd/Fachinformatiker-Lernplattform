@@ -81,7 +81,13 @@ public sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    private float Mass => Mathf.Max(0.6f, GetViewport().GetVisibleRect().Size.Y / 720f);
+    private float Mass => Mathf.Max(0.6f, Einheit(GetViewport().GetVisibleRect().Size));
+
+    /// <summary>
+    /// Bildpunkte je Bildschirmeinheit (720 = ganze Hoehe bei 16:9): nach der Hoehe, aber auf Bildern schmaler als 4:3 (Handy hoch, schmales Fenster) nach der Breite,
+    /// damit Tafeln, Leiste und Schilder ganz ins Bild passen (ARK-159). Fuer 4:3 und breiter ist es genau die Hoehe / 720 wie vorher.
+    /// </summary>
+    public static float Einheit(Vector2 bild) => Mathf.Min(bild.Y / 720f, bild.X / 960f);
 
     public bool Finger
     {
@@ -186,6 +192,92 @@ public sealed partial class Anzeige : CanvasLayer
         _sticks.Legen(links, _stickLinks.Ruhe, rechts, _stickRechts.Ruhe, StickGross * m);
         (_greifarmOrt, _echolotOrt) = (new Vector2(bild.X - rand.Rechts - (290 * m), bild.Y - (78 * m)), new Vector2(bild.X - rand.Rechts - (420 * m), bild.Y - (78 * m)));
         FingerZeigen();
+        // eine offene Tafel wurde fuer die alte Groesse gebaut (ARK-159: hoch gestartet, dann gedreht): einmal je Bild neu bauen, auch beim Ziehen am Fenster
+        if (_tafel.Visible && _aufbau.Count > 0 && _gebautFuer != bild && !_nachbauGeplant)
+        {
+            _nachbauGeplant = true;
+            Callable.From(Nachbauen).CallDeferred();
+        }
+    }
+
+    /// <summary>
+    /// Wie die offene Tafel gebaut wurde, in der Reihenfolge der Aufrufe (Tafel, dazu die Seekarte): aendert sich die Groesse des Bilds, baut
+    /// <see cref="Nachbauen"/> sie damit fuer das neue Mass neu. Nur die Anzeige wird neu gebaut, das Spiel merkt davon nichts (kein Zaehlen, kein Speichern).
+    /// </summary>
+    private readonly List<Action> _aufbau = [];
+    private Vector2 _gebautFuer;
+    private bool _nachbauGeplant, _nachbau;
+    private int _karteGewaehlt;
+
+    /// <summary>Nach jedem Neubau der offenen Tafel fuer eine neue Bildgroesse: Bild, Mass, Lage der Tafel und ob sie mit allen Knoepfen ganz im Bild liegt.</summary>
+    public event Action<string>? Nachgebaut;
+
+    /// <summary>Nur fuer die Gegenprobe: die Tafel bleibt so, wie sie fuer die erste Groesse gebaut wurde (der Fehler vor ARK-159).</summary>
+    public bool NieNachbauen { get; set; }
+
+    private void Neu(Action bau)
+    {
+        _aufbau.Clear();
+        _aufbau.Add(bau);
+        bau();
+    }
+
+    private void Nachbauen()
+    {
+        _nachbauGeplant = false;
+        var bild = GetViewport().GetVisibleRect().Size;
+        if (!_tafel.Visible || _aufbau.Count == 0 || _gebautFuer == bild || NieNachbauen)
+        {
+            return;
+        }
+        // was der Spieler an der Tafel schon getan hat, bleibt: Rahmen, neue Aufschrift (Helligkeit), gedrueckter Knopf
+        var vorher = AlleKnoepfe().ToList();
+        var texte = vorher.Select(b => b.GetChild<Label>(0).Text).ToList();
+        var (fokus, gedrueckt, erster) = (vorher.FindIndex(b => b.HasFocus()), _gedrueckt is null ? -1 : vorher.IndexOf(_gedrueckt), _erster is null ? -1 : vorher.IndexOf(_erster));
+        var beginn = System.Diagnostics.Stopwatch.GetTimestamp();
+        _nachbau = true;
+        try
+        {
+            foreach (var bau in _aufbau.ToList())
+            {
+                bau();
+            }
+        }
+        finally
+        {
+            _nachbau = false;
+        }
+        var neu = AlleKnoepfe().ToList();
+        if (neu.Count == vorher.Count)
+        {
+            for (var i = 0; i < neu.Count; i++)
+            {
+                neu[i].GetChild<Label>(0).Text = texte[i];
+            }
+            (_gedrueckt, _erster) = (gedrueckt >= 0 ? neu[gedrueckt] : _gedrueckt, erster >= 0 ? neu[erster] : _erster);
+            if (fokus >= 0)
+            {
+                neu[fokus].GrabFocus();
+            }
+        }
+        if (Nachgebaut is not null)
+        {
+            NachgebautMelden(bild, System.Diagnostics.Stopwatch.GetElapsedTime(beginn));
+        }
+    }
+
+    private async void NachgebautMelden(Vector2 bild, TimeSpan dauer)
+    {
+        // erst im naechsten Bild hat Godot die neue Tafel angeordnet
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!_tafel.Visible || GetViewport().GetVisibleRect().Size != bild)
+        {
+            return;
+        }
+        var (passt, wo, _) = TafelImBild();
+        Nachgebaut?.Invoke(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"TAFELNEU bild={bild.X:0}x{bild.Y:0} mass={Mass:0.00} tafel={wo.Position.X:0},{wo.Position.Y:0},{wo.Size.X:0}x{wo.Size.Y:0} knoepfe={KnopfKnoten().Count()} ergebnis={(passt ? "im_bild" : "RAGT_HINAUS")} bau_us={dauer.TotalMicroseconds:0}"));
     }
 
     private const float StickGross = 170, KnopfRadius = 58;
@@ -312,7 +404,7 @@ public sealed partial class Anzeige : CanvasLayer
 
     /// <param name="zusatz">Steht unter den Zeilen, vor den Knoepfen (die Uebersicht der eingebauten Teile bei der Teile-Wahl, ARK-54).</param>
     public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control>? zusatz, bool mitBedienung, params Tafelknopf[][] reihen) =>
-        TafelZeigen(titel, zeilen, TextGross, zusatz, mitBedienung, reihen);
+        Neu(() => TafelZeigen(titel, zeilen, TextGross, zusatz, mitBedienung, reihen));
 
     private void TafelZeigen(string titel, IReadOnlyList<string> zeilen, float schrift, Func<float, float, Control>? zusatz, bool mitBedienung, Tafelknopf[][] reihen)
     {
@@ -341,6 +433,7 @@ public sealed partial class Anzeige : CanvasLayer
             spalte.AddChild(Bedienung(m));
         }
         var knopfSpalte = spalte;
+        _gebautFuer = GetViewport().GetVisibleRect().Size;
         var knoepfe = KnopfReihen(knopfSpalte, Breite, m, reihen);
         // Waere die Tafel hoeher als das Bild (lange Liste eingebauter Teile vor der Teile-Wahl, ARK-51), stehen Text und Knoepfe
         // nebeneinander: jede Zeile und jeder Knopf bleibt ganz im Bild und in voller Schriftgroesse lesbar.
@@ -368,8 +461,8 @@ public sealed partial class Anzeige : CanvasLayer
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
         _knoepfe = knoepfe;
-        // die Lesezeit gehoert zur Wissen-Karte, nicht zur Tafel danach
-        _gesperrtBis = 0;
+        // die Lesezeit gehoert zur Wissen-Karte, nicht zur Tafel danach (beim Neubau derselben Tafel bleibt sie)
+        _gesperrtBis = _nachbau ? _gesperrtBis : 0;
         RahmenFuehren();
         _erster = knoepfe.FirstOrDefault();
         _erster?.GrabFocus();
@@ -432,9 +525,13 @@ public sealed partial class Anzeige : CanvasLayer
     /// Ergebnis mit Bestenliste (Weisung ARK-88): Ueberschrift, darunter links die Zeilen und rechts die Liste, darunter die Knoepfe ueber die ganze Breite.
     /// Nach jedem Abschnitt gleich gross, egal wie viele Zeilen es sind (feste Groesse, ARK-59).
     /// </summary>
-    public void ErgebnisZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control> liste, params Tafelknopf[] knoepfe)
+    public void ErgebnisZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control> liste, params Tafelknopf[] knoepfe) =>
+        Neu(() => ErgebnisBauen(titel, zeilen, liste, knoepfe));
+
+    private void ErgebnisBauen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control> liste, Tafelknopf[] knoepfe)
     {
         const float Luecke = 26;
+        _gebautFuer = GetViewport().GetVisibleRect().Size;
         foreach (var k in _tafel.GetChildren())
         {
             _tafel.RemoveChild(k);
@@ -442,16 +539,17 @@ public sealed partial class Anzeige : CanvasLayer
         }
         var m = Mass;
         _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
-        // auf schmalen Bildern (4:3) werden beide Haelften schmaler, die Zeilen brechen dann um
-        var halb = Mathf.Min(Breite, ((TafelPlatz.X / m) - Luecke) / 2);
-        var ganz = (2 * halb) + Luecke;
+        // auf schmalen Bildern (4:3) werden beide Haelften schmaler, die Zeilen brechen dann um; noch schmaler (hoch gehalten, ARK-159) steht die Liste unter den Zeilen
+        var untereinander = GetViewport().GetVisibleRect().Size is var bild && bild.X * 0.75f < bild.Y;
+        var halb = untereinander ? Mathf.Min(Breite, TafelPlatz.X / m) : Mathf.Min(Breite, ((TafelPlatz.X / m) - Luecke) / 2);
+        var ganz = untereinander ? halb : (2 * halb) + Luecke;
         var spalte = Spalte(m);
         spalte.AddThemeConstantOverride("separation", (int)(20 * m));
         spalte.CustomMinimumSize = new Vector2(ganz * m, 0);
         _tafel.AddChild(spalte);
         _textSpalte = spalte;
         spalte.AddChild(Text(titel, 40 * m, Hell));
-        var neben = new HBoxContainer();
+        BoxContainer neben = untereinander ? new VBoxContainer() : new HBoxContainer();
         neben.AddThemeConstantOverride("separation", (int)(Luecke * m));
         spalte.AddChild(neben);
         var links = Spalte(m);
@@ -485,18 +583,24 @@ public sealed partial class Anzeige : CanvasLayer
     private ulong _gesperrtBis;
 
     /// <summary>Eigene Karte "Hast du schon gewusst?" (ARK-62 Frage 1 a) mit neutralem Wissens-Zeichen (Gluehbirne) und grosser Schrift; die Knoepfe nehmen erst nach 1 s einen Druck an.</summary>
-    public void WissenZeigen(string kopf, string satz, params Tafelknopf[][] reihen)
+    public void WissenZeigen(string kopf, string satz, params Tafelknopf[][] reihen) => Neu(() => WissenBauen(kopf, satz, reihen));
+
+    private void WissenBauen(string kopf, string satz, Tafelknopf[][] reihen)
     {
         // die grosse Schrift gleich beim Aufbau: nur so stimmt die Rechnung, ob die Karte ins Bild passt
         TafelZeigen(kopf, [satz], 30, (m, b) => Kabelbild(150 * m), false, reihen);
         var knoepfe = _knoepfe;
-        // erst nach 1 s bereit (nicht Disabled: dessen eigener Kasten kostet je Knopf einen Zeichenaufruf), so lange blass
-        _gesperrtBis = Time.GetTicksMsec() + 1000;
+        // erst nach 1 s bereit (nicht Disabled: dessen eigener Kasten kostet je Knopf einen Zeichenaufruf), so lange blass; ein Neubau verlaengert das nicht
+        _gesperrtBis = _nachbau ? _gesperrtBis : Time.GetTicksMsec() + 1000;
+        if (_gesperrtBis <= Time.GetTicksMsec())
+        {
+            return;
+        }
         foreach (var k in knoepfe)
         {
             k.Modulate = new Color(1, 1, 1, 0.4f);
         }
-        GetTree().CreateTimer(1.0).Timeout += () =>
+        GetTree().CreateTimer((_gesperrtBis - Time.GetTicksMsec()) / 1000.0).Timeout += () =>
         {
             foreach (var k in knoepfe.Where(GodotObject.IsInstanceValid))
             {
@@ -664,6 +768,19 @@ public sealed partial class Anzeige : CanvasLayer
     /// </summary>
     /// <param name="meerWaehlen">Blaettert zu einem der vier Meere (je eine Seite mit zehn Stationen).</param>
     public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen, Action<int> meerWaehlen)
+    {
+        _karteGewaehlt = gewaehlt;
+        void Merken(int welche)
+        {
+            _karteGewaehlt = welche;
+            waehlen(welche);
+        }
+        // beim Neubau gilt die Station, die zuletzt gewaehlt wurde
+        _aufbau.Add(() => KarteBauen(missionen, _karteGewaehlt, geschafft, offen, Merken, meerWaehlen));
+        KarteBauen(missionen, gewaehlt, geschafft, offen, Merken, meerWaehlen);
+    }
+
+    private void KarteBauen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen, Action<int> meerWaehlen)
     {
         var m = Mass;
         var meer = Reise.Meer(missionen[gewaehlt].Nummer);
