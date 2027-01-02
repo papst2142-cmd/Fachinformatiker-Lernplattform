@@ -27,12 +27,17 @@ public sealed partial class StadtSpiel
     /// <summary>
     /// Welle Nachladen A 0.82.0 (nur Start-Test, Leistungsprobe und Bilder): die Figur draussen an (<paramref name="x"/>,
     /// <paramref name="z"/>) stellen, ohne Weg, ohne Ereignis, ohne Spielzeit (nur Darstellung, wie <see cref="Ansehen"/>).
+    /// <paramref name="blick"/> (A 1.69.1, Eingabe-Probe Teil M): auch die Blickrichtung setzen (null = bleibt).
     /// </summary>
-    public void HinstellenFuerTests(float x, float z)
+    public void HinstellenFuerTests(float x, float z, float? blick = null)
     {
         WegLeeren();
         FigurX = x;
         FigurZ = z;
+        if (blick is { } b)
+        {
+            FigurRichtung = b;
+        }
         Geaendert?.Invoke();
     }
 }

@@ -22,6 +22,7 @@ public partial class Haupt
     private DisplayServer.WindowMode _emFenster;
     private bool _emSprang;
     private double _emWeg;
+    private (float X, float Z, float Blick) _emStart;
 
     /// <summary>Godot-Taste zum Namen der Tastenbelegung (Umkehrung von <see cref="KameraTasten.Name"/>).</summary>
     private static Key EmGodotTaste(string name)
@@ -121,7 +122,7 @@ public partial class Haupt
             sp.GeheZu(ort);
         }));
         t += 8;
-        _epPlan.Add((t - 0.5, () => EpLog("M: vor dem Haus " + ort + ", " + EpZustand())));
+        _epPlan.Add((t - 0.5, () => { _emStart = (sp.FigurX, sp.FigurZ, sp.FigurRichtung); EpLog("M: vor dem Haus " + ort + ", " + EpZustand()); }));
         foreach (var controller in new[] { false, true })
         {
             var c = controller;
@@ -129,9 +130,15 @@ public partial class Haupt
             {
                 // Laeufe 53265278592/53271621819: nach den Gehtasten stand die Figur fuer den Controller-Durchgang woanders (CI 22.0/18.8,
                 // lokal 21.8/18.7, je nach Bildtakt); dort ist fuer Kriechen mit Blick 150-255 Grad kein Platz ("Hier ist zum Kriechen kein
-                // Platz.", Kern richtig). Beide Durchgaenge beginnen darum an derselben Stelle vor dem Haus.
-                _epPlan.Add((t, () => { EpLog("M: zurueck vor das Haus " + ort); sp.GeheZu(ort); }));
-                t += 8;
+                // Platz.", Kern richtig). GeheZu(ort) half nicht (Lauf 53279698887: "schon hier", 22.1/18.8 Blick 141). Beide Durchgaenge
+                // beginnen darum an genau derselben Stelle mit demselben Blick wie der Tasten-Durchgang.
+                _epPlan.Add((t, () =>
+                {
+                    var (x, z, blick) = _emStart;
+                    EpLog(string.Create(CultureInfo.InvariantCulture, $"M: zurueck an die Stelle des Tasten-Durchgangs {x:0.00}/{z:0.00} Blick {blick:0}"));
+                    sp.HinstellenFuerTests(x, z, blick);
+                }));
+                t += 2;
                 _epPlan.Add((t - 0.5, () => EpLog("M: vor dem Haus " + ort + " (Controller), " + EpZustand())));
             }
             EmFall(ref t, Tastenbelegung.DrehLinks, c, EmDrehtLinks, EmKamera);
