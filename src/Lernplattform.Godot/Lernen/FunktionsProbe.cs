@@ -376,9 +376,43 @@ internal static class FunktionsProbe
             await Bild(baum);
         }
         await Bild(baum);
-        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 40 && Plan(hier, ziel) is { Count: > 0 } rest)
+        // Kanten, die hier anders fuehrten als in der Breitensuche, meidet der weitere Weg (sonst im Kreis: "Deine Antwort" runter
+        // fuehrte einmal zu "Nächste Karte", einmal zu "Zurück"; von dort geht es rechts weiter)
+        var gemieden = new HashSet<(int, JoyButton)>();
+        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 40 && Plan(hier, ziel, gemieden) is { Count: > 0 } rest)
         {
+            var von = Nummer(hier);
             Knopf(rest[0]);
+            druecke++;
+            await Bild(baum);
+            await Bild(baum);
+            await Bild(baum);
+            if (Kanten.TryGetValue(von, out var aus) && aus.TryGetValue(rest[0], out var soll)
+                && (vp.GuiGetFocusOwner() is not { } jetzt || Nummer(jetzt) != soll))
+            {
+                gemieden.Add((von, rest[0]));
+            }
+        }
+        // kein bekannter Weg mehr (die Seite sieht nach einem frueheren Knopf anders aus, etwa die Projektliste nach dem Oeffnen):
+        // nach Sicht steuern wie ein Mensch, Richtung zum Ziel zuerst; jede Richtung je Feld hoechstens einmal
+        var versucht = new HashSet<(Control, JoyButton)>();
+        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 80)
+        {
+            var a = hier.GetGlobalRect();
+            var b = ziel.GetGlobalRect();
+            var dy = b.GetCenter().Y - a.GetCenter().Y;
+            var dx = b.GetCenter().X - a.GetCenter().X;
+            var senkrecht = b.Position.Y >= a.End.Y - 1 || b.End.Y <= a.Position.Y + 1;
+            var reihe = senkrecht
+                ? new[] { dy > 0 ? JoyButton.DpadDown : JoyButton.DpadUp, dx > 0 ? JoyButton.DpadRight : JoyButton.DpadLeft, dx > 0 ? JoyButton.DpadLeft : JoyButton.DpadRight, dy > 0 ? JoyButton.DpadUp : JoyButton.DpadDown }
+                : new[] { dx > 0 ? JoyButton.DpadRight : JoyButton.DpadLeft, dy > 0 ? JoyButton.DpadDown : JoyButton.DpadUp, dy > 0 ? JoyButton.DpadUp : JoyButton.DpadDown, dx > 0 ? JoyButton.DpadLeft : JoyButton.DpadRight };
+            var richtung = reihe.Cast<JoyButton?>().FirstOrDefault(k => !versucht.Contains((hier, k!.Value)));
+            if (richtung is null)
+            {
+                break;
+            }
+            versucht.Add((hier, richtung.Value));
+            Knopf(richtung.Value);
             druecke++;
             await Bild(baum);
             await Bild(baum);
@@ -411,7 +445,7 @@ internal static class FunktionsProbe
     private static int Nummer(Control c) => Fokussierbar(c.GetTree().Root).ToList().IndexOf(c);
 
     /// <summary>Kuerzester Weg von <paramref name="vonFeld"/> nach <paramref name="zielFeld"/> ueber die bekannten Kanten, null = keiner.</summary>
-    private static List<JoyButton>? Plan(Control vonFeld, Control zielFeld)
+    private static List<JoyButton>? Plan(Control vonFeld, Control zielFeld, HashSet<(int, JoyButton)> gemieden)
     {
         var von = Nummer(vonFeld);
         var ziel = Nummer(zielFeld);
@@ -436,7 +470,7 @@ internal static class FunktionsProbe
             }
             foreach (var (k, v) in aus)
             {
-                if (gesehen.Add(v))
+                if (!gemieden.Contains((u, k)) && gesehen.Add(v))
                 {
                     vor[v] = (u, k);
                     schlange.Enqueue(v);

@@ -71,6 +71,17 @@ public partial class LernStart
             await Bilder(3);
             return true;
         }
+        // Bilder fuer die Optik-Pruefung (nur mit LERNPLATTFORM_CONTROLLER_BILDER=<ordner>): Fokus per Steuerkreuz auf dem Feld, dann Bild
+        async Task Foto(Dictionary<Control, List<JoyButton>> graph, Control? ziel, string name)
+        {
+            if (System.Environment.GetEnvironmentVariable("LERNPLATTFORM_CONTROLLER_BILDER") is not { Length: > 0 } ordner
+                || ziel is null || !graph.TryGetValue(ziel, out var weg) || !await FunktionsProbe.WegGehen(baum, ziel, weg))
+            {
+                return;
+            }
+            await Bilder(5);
+            Speichern(System.IO.Path.Combine(ordner, name + ".png"));
+        }
         string Fehlend(Dictionary<Control, List<JoyButton>> graph, List<BaseButton> alle) =>
             string.Join(",", alle.Where(b => !graph.ContainsKey(b)).Select(b => FunktionsProbe.Feldname(b)).Take(8));
 
@@ -80,6 +91,7 @@ public partial class LernStart
         var startKnoepfe = _start is null ? [] : Knoepfe(_start);
         Schritt("start_erreichbar", startKnoepfe.Count > 0 && startKnoepfe.All(start.ContainsKey),
             $"knoepfe={startKnoepfe.Count} erreicht={startKnoepfe.Count(start.ContainsKey)} fehlt={Fehlend(start, startKnoepfe)}");
+        await Foto(start, _lernenKnopf, "1_start_lernen");
         // 2 Arkade-Liste (nur wenn der Startbildschirm sie anbietet)
         var arkade = startKnoepfe.FirstOrDefault(b => b is Button { Text: "Arkade" });
         if (arkade is not null)
@@ -163,6 +175,8 @@ public partial class LernStart
             var leiste = Knoepfe(rahmen).Where(b => !rahmen.Seite.IsAncestorOf(b)).ToList();
             Schritt("leiste_erreichbar", leiste.Count > 0 && leiste.All(lern.ContainsKey),
                 $"knoepfe={leiste.Count} erreicht={leiste.Count(lern.ContainsKey)} fehlt={Fehlend(lern, leiste)}");
+            await Foto(lern, leiste.FirstOrDefault(b => FunktionsProbe.Feldname(b).Contains("Karteikarten", StringComparison.Ordinal)), "2_leiste_karteikarten");
+            await Foto(lern, lern.Keys.FirstOrDefault(c => rahmen.Seite.IsAncestorOf(c)), "3_seite_erstes_feld");
             var seiteVorher = rahmen.Seite;
             var optionen = leiste.FirstOrDefault(b => FunktionsProbe.Feldname(b).Contains("Optionen", StringComparison.Ordinal));
             Schritt("optionen_gedrueckt", await Druecken(lern, optionen));

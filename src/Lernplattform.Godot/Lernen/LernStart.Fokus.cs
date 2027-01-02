@@ -94,6 +94,10 @@ public partial class LernStart
         {
             return false;
         }
+        if (InDerReihe(e))
+        {
+            return true;
+        }
         var runter = e.IsActionPressed("ui_down", true);
         // Felder, die hoch/runter selbst brauchen (Text, Listen, Regler), behalten die Taste
         if ((!runter && !e.IsActionPressed("ui_up", true)) || GetViewport().GuiGetFocusOwner() is not { } feld
@@ -121,6 +125,49 @@ public partial class LernStart
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// "Links"/"rechts" bleibt in der Reihe: liegt in dieser Richtung ein Feld auf derselben Hoehe (in derselben Bildlauf-Liste, sonst
+    /// auf derselben Seite), Godots Nachbar aber nicht in dieser Reihe, bekommt das naechste Feld der Reihe den Fokus (Fund
+    /// Controller-Probe: unter der Projektliste sprang "rechts" vom Pfeil "←" in die Liste, der Pfeil "→" war nie erreichbar).
+    /// </summary>
+    private bool InDerReihe(InputEvent e)
+    {
+        var rechts = e.IsActionPressed("ui_right", true);
+        if ((!rechts && !e.IsActionPressed("ui_left", true)) || GetViewport().GuiGetFocusOwner() is not { } feld
+            || feld is TextEdit or LineEdit or ItemList or Tree or Godot.Range)
+        {
+            return false;
+        }
+        Node? wurzel = null;
+        for (var n = feld.GetParent(); n is not null && wurzel is null; n = n.GetParent())
+        {
+            if (n is ScrollContainer)
+            {
+                wurzel = n;
+            }
+        }
+        wurzel ??= ArkadeSichtbar ? _arkadeSeite : LernenSichtbar ? _lernSeite : _start is { Visible: true } ? _start : null;
+        if (wurzel is null || !wurzel.IsAncestorOf(feld))
+        {
+            return false;
+        }
+        var a = feld.GetGlobalRect();
+        var reihe = Felder(wurzel).Where(c => c != feld && c.GetGlobalRect() is var r && r.Position.Y < a.End.Y - 1 && r.End.Y > a.Position.Y + 1
+            && (rechts ? r.Position.X >= a.End.X - 1 : r.End.X <= a.Position.X + 1)).ToList();
+        if (reihe.Count == 0)
+        {
+            return false;
+        }
+        var godot = feld.FindValidFocusNeighbor(rechts ? Side.Right : Side.Left);
+        if (godot is not null && reihe.Contains(godot))
+        {
+            return false;
+        }
+        var ziel = reihe.OrderBy(c => rechts ? c.GetGlobalRect().Position.X - a.End.X : a.Position.X - c.GetGlobalRect().End.X).First();
+        ziel.GrabFocus();
+        return true;
     }
 
     /// <summary>
