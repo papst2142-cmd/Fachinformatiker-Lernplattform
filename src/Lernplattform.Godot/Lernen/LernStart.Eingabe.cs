@@ -23,6 +23,8 @@ public partial class LernStart
         Callable.From(ControllerBelegungLesen).CallDeferred();
         // A 1.69.1 (EE-W62i Auflage 2): die Vollbild-Taste gilt in jedem Bereich (Lernen, Stadt, Arkade-Spiel)
         Callable.From(() => VollbildTaste.Anmelden(GetTree().Root)).CallDeferred();
+        // A 1.69.1 (EE-W62k): Fokus-Fuehrung fuer Controller und Tastatur an einer Stelle (LernStart.Fokus.cs)
+        Callable.From(FokusFuehrungAnmelden).CallDeferred();
     }
 
     private static void ControllerBelegungLesen()
@@ -71,6 +73,11 @@ public partial class LernStart
                 EineSeiteZurueck();
                 GetViewport().SetInputAsHandled();
             }
+            return;
+        }
+        if (WeiterRollen(e))
+        {
+            GetViewport().SetInputAsHandled();
             return;
         }
         if (GetViewport().GuiGetFocusOwner() is null && Richtungen.Any(r => e.IsAction(r)) && ErstesFeld() is { } feld)

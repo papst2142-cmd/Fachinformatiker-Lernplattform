@@ -2,7 +2,7 @@
 # A 1.69.1 (Weisung EE-W62i Auflage 1, EE-W62f "jede Funktion"): Funktionsprobe der Lernplattform am PC in 1280x720 (100 %): auf jeder
 # Lernseite jeden sichtbaren Knopf des Inhalts einmal echt klicken (Lernen/FunktionsProbe.cs, --funktionsprobe; vor jedem Knopf die
 # Seite frisch), Wirkung = Text, Einstellung, Fenster, Dateiwahl oder Schalter geaendert. settings zuerst aufgeklappt (:alle).
-# Zwei Durchgaenge: ohne und mit FISI-Paket. Je Knopf die Zeile FUNKTION ... als GESAMT_ZEILE, am Ende je Seite FUNKTION ENDE. Nur Befund (Matrix der Meldung), kein Tor.
+# Drei Durchgaenge: ohne und mit FISI-Paket, dann mit Paket nur per Controller, dazu die Gegenprobe des Controllers. Je Knopf die Zeile FUNKTION ... als GESAMT_ZEILE, am Ende je Seite FUNKTION ENDE. Nur Befund (Matrix der Meldung), kein Tor.
 #   gesamtpruefung_funktion.sh <godot> <projekt> <aus>     (unter xvfb-run -s "-screen 0 1280x720x24")
 set -uo pipefail
 GODOT=$1; PROJ=$2; AUS=$(realpath -m "$3"); mkdir -p "$AUS"
@@ -19,19 +19,38 @@ if [ -z "$DATEI" ]; then
 fi
 STAND=$(basename "$DATEI" .fipaket); STAND=${STAND##*_}
 echo "GESAMT_ZEILE funktion: FISI-Paket $(basename "$DATEI") Stand $STAND"
-for art in ohne_paket mit_paket; do
+# EE-W62k Punkt 4: dritter Durchgang mit FISI-Paket nur mit Controller (Steuerkreuz ueber die Fokus-Fuehrung, dann A; FunktionsProbe
+# --funktionsprobe-controller), Zeile FUNKTION ... NICHT_ERREICHT = Knopf mit dem Controller nicht erreichbar
+for art in ohne_paket mit_paket controller; do
 for s in $SEITEN; do
   n="funktion_${art}_${s/:/_}"
   d=$(mktemp -d)
-  if [ "$art" = mit_paket ]; then
+  ZUSATZ=""; [ "$art" = controller ] && ZUSATZ="--funktionsprobe-controller"
+  if [ "$art" != ohne_paket ]; then
     mkdir -p "$d/pakete/lernen_si/$STAND" && unzip -q "$DATEI" -d "$d/pakete/lernen_si/$STAND"
   fi
   LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus timeout 1500 "$GODOT" --path "$PROJ" --resolution 1280x720 --rendering-driver opengl3 \
-    res://Lernen/LernStart.tscn -- --lernstart --skala 1.0 --seite "$s" --ueberspringen --funktionsprobe > "$AUS/$n.log" 2>&1
+    res://Lernen/LernStart.tscn -- --lernstart --skala 1.0 --seite "$s" --ueberspringen --funktionsprobe $ZUSATZ > "$AUS/$n.log" 2>&1
   echo "GESAMT_ZEILE $n: Ende $?"
   grep -E "^FUNKTION|Exception" "$AUS/$n.log" | cut -c1-300 | sed "s/^/GESAMT_ZEILE $n: /"
   rm -rf "$d"
 done
+done
+# Gegenprobe EE-W62k: ohne die Fokus-Fuehrung der App (--eingabeprobe-ohne-loesung) muss der Controller auf "learn" (Kacheln: A wirkt
+# nicht) und "dashboard" (Monatsknoepfe unter dem Rand: nicht erreichbar) scheitern; bleibt sie gruen, misst die Probe nichts
+for s in learn dashboard; do
+  n="funktion_gegenprobe_$s"
+  d=$(mktemp -d); mkdir -p "$d/pakete/lernen_si/$STAND" && unzip -q "$DATEI" -d "$d/pakete/lernen_si/$STAND"
+  LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus timeout 1500 "$GODOT" --path "$PROJ" --resolution 1280x720 --rendering-driver opengl3 \
+    res://Lernen/LernStart.tscn -- --lernstart --skala 1.0 --seite "$s" --ueberspringen --funktionsprobe --funktionsprobe-controller \
+    --eingabeprobe-ohne-loesung > "$AUS/$n.log" 2>&1
+  ende=$(grep -E "^FUNKTION ENDE" "$AUS/$n.log" | head -1)
+  echo "GESAMT_ZEILE $n: $ende"
+  case "$ende" in
+    *" ohne=0 "*|"") echo "GESAMT_ZEILE $n: FEHLER Gegenprobe ohne Fokus-Fuehrung nicht rot" ;;
+    *) echo "GESAMT_ZEILE $n: Gegenprobe rot wie erwartet" ;;
+  esac
+  rm -rf "$d"
 done
 rm -rf "$PAKET"
 echo "GESAMT_ENDE funktion"

@@ -23,11 +23,14 @@ internal static class FunktionsProbe
     /// <summary>Texte, die das Programm oder die Seite verlassen (nicht in dieser Probe: Home-Probe, Arkade- und Stadt-Proben).</summary>
     private static readonly string[] Verlassen = ["beenden", "spielen", "stadt", "arkade", "zur app", "neu starten", "programm"];
 
-    public static async Task LaufAsync(Node wirt, string id, Palette p, Action<Control> setzen)
+    public static async Task LaufAsync(Node wirt, string id, Palette p, Action<Control> setzen, bool controller = false)
     {
         var baum = wirt.GetTree();
         var anzahl = -1;
-        var (wirkt, ohne, aus) = (0, 0, 0);
+        var (wirkt, ohne, aus, nichtErreicht) = (0, 0, 0, 0);
+        // EE-W62k Punkt 4: mit --funktionsprobe-controller wird jeder Knopf nur mit Controller-Ereignissen erreicht und ausgeloest
+        // (Steuerkreuz ueber die Fokus-Fuehrung von Godot, dann A); die Wege sucht ein erster Bau der Seite (Wege.cs unten)
+        var wege = controller ? await WegeSuchenAsync(wirt, id, p, setzen) : null;
         for (var nr = 0; anzahl < 0 || nr < anzahl; nr++)
         {
             if (SeitenProbe.Bauen(id, p, () => GD.Print("FUNKTION beenden_gedrueckt")) is not { } rahmen)
@@ -97,17 +100,37 @@ internal static class FunktionsProbe
             }
             await Bild(baum);
             await Bild(baum);
-            var vorher = Abdruck(baum);
+            var vorher = wege is null ? Abdruck(baum) : null;   // mit Controller erst nach dem Weg (der Weg selbst aendert nichts)
+            if (wege is not null)
+            {
+                // Weg aus dem ersten Bau nachspielen: Fokus weg, dann nur Steuerkreuz; erreicht er den Knopf nicht, ist das ein Fund
+                if (!wege.TryGetValue(nr, out var weg) || !await WegGehenAsync(baum, k, weg))
+                {
+                    GD.Print("FUNKTION " + id + " " + nr + " NICHT_ERREICHT " + text + " (Controller: " + (weg is null ? "kein Weg" : "Weg " + WegText(weg) + " endet bei "
+                        + (k.GetViewport().GuiGetFocusOwner() is { } f ? Name(f) : "nichts")) + ")");
+                    ohne++;
+                    nichtErreicht++;
+                    Aufraeumen(baum);
+                    Frei(wirt, vorhanden);
+                    await Bild(baum);
+                    continue;
+                }
+                vorher = Abdruck(baum);
+                Knopf(JoyButton.A);
+            }
+            else
+            {
             var mitte = TippProbe.Bildpunkte(k).GetCenter();
             Input.ParseInputEvent(new InputEventMouseButton { Position = mitte, GlobalPosition = mitte, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
             await Bild(baum);
             Input.ParseInputEvent(new InputEventMouseButton { Position = mitte, GlobalPosition = mitte, ButtonIndex = MouseButton.Left, Pressed = false });
+            }
             for (var i = 0; i < 8; i++)
             {
                 await Bild(baum);
             }
             var nachher = Abdruck(baum);
-            var was = Unterschied(vorher, nachher);
+            var was = Unterschied(vorher!, nachher);
             if (was.Length > 0)
             {
                 wirkt++;
@@ -130,7 +153,7 @@ internal static class FunktionsProbe
             await Bild(baum);
             await Bild(baum);
         }
-        GD.Print($"FUNKTION ENDE {id} knoepfe={anzahl} wirkt={wirkt} ohne={ohne} ausgelassen={aus}");
+        GD.Print($"FUNKTION ENDE {id} knoepfe={anzahl} wirkt={wirkt} ohne={ohne} ausgelassen={aus}" + (wege is null ? "" : $" nicht_erreicht={nichtErreicht} eingabe=controller"));
     }
 
     /// <summary>Alles freigeben, was seit dem Bau der Seite unter <paramref name="wirt"/> haengt (der Rahmen oder ein von der App neu gebauter).</summary>
@@ -303,5 +326,110 @@ internal static class FunktionsProbe
             Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true });
             Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = false });
         }
+    }
+
+    // ---------- EE-W62k: Controller-Wege (nur Steuerkreuz und A, Godot-Fokus-Fuehrung) ----------
+
+    private static readonly JoyButton[] Kreuz = [JoyButton.DpadDown, JoyButton.DpadUp, JoyButton.DpadRight, JoyButton.DpadLeft];
+
+    private static void Knopf(JoyButton k)
+    {
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = k, Pressed = true, Device = 0 });
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = k, Pressed = false, Device = 0 });
+    }
+
+    private static string WegText(List<JoyButton> weg) => weg.Count == 0 ? "-" : string.Join("", weg.Select(k => k switch
+    {
+        JoyButton.DpadDown => "v",
+        JoyButton.DpadUp => "^",
+        JoyButton.DpadRight => ">",
+        _ => "<",
+    }));
+
+    /// <summary>Fokus weg, dann der Weg nur mit dem Steuerkreuz (erster Druck setzt den Fokus aufs erste Feld); steht der Fokus am Ende auf <paramref name="ziel"/>?</summary>
+    private static async Task<bool> WegGehenAsync(SceneTree baum, Control ziel, List<JoyButton> weg)
+    {
+        ziel.GetViewport().GuiReleaseFocus();
+        await Bild(baum);
+        foreach (var k in weg)
+        {
+            Knopf(k);
+            await Bild(baum);
+            await Bild(baum);
+        }
+        await Bild(baum);
+        return ziel.GetViewport().GuiGetFocusOwner() == ziel;
+    }
+
+    /// <summary>
+    /// Erster Bau der Seite: Breitensuche ueber die Fokus-Fuehrung. Start = Fokus weg, Steuerkreuz unten (setzt den Fokus aufs erste
+    /// Feld); von jedem erreichten Feld aus jede Richtung des Steuerkreuzes als echtes Ereignis. Ergebnis je Knopf-Nummer der kuerzeste
+    /// Weg (Folge von Steuerkreuz-Druecken ab dem Start). Ein Knopf ohne Weg ist mit Controller nicht erreichbar (Fund).
+    /// </summary>
+    private static async Task<Dictionary<int, List<JoyButton>>> WegeSuchenAsync(Node wirt, string id, Palette p, Action<Control> setzen)
+    {
+        var baum = wirt.GetTree();
+        var wege = new Dictionary<int, List<JoyButton>>();
+        if (SeitenProbe.Bauen(id, p, () => { }) is not { } rahmen)
+        {
+            return wege;
+        }
+        var vorhanden = wirt.GetChildren().ToHashSet();
+        setzen(rahmen);
+        wirt.AddChild(rahmen);
+        await SeitenProbe.GeladenAsync(wirt, rahmen);
+        for (var i = 0; i < 10; i++)
+        {
+            await Bild(baum);
+        }
+        var knoepfe = Knoepfe(rahmen is LernRahmen r ? r.Seite : rahmen);
+        var vp = rahmen.GetViewport();
+        vp.GuiReleaseFocus();
+        await Bild(baum);
+        Knopf(JoyButton.DpadDown);
+        await Bild(baum);
+        await Bild(baum);
+        var felder = 0;
+        if (vp.GuiGetFocusOwner() is { } start)
+        {
+            var weg = new Dictionary<Control, List<JoyButton>> { [start] = [JoyButton.DpadDown] };
+            var schlange = new Queue<Control>([start]);
+            while (schlange.Count > 0 && weg.Count < 600)
+            {
+                var u = schlange.Dequeue();
+                foreach (var k in Kreuz)
+                {
+                    if (!GodotObject.IsInstanceValid(u) || !u.IsVisibleInTree())
+                    {
+                        break;
+                    }
+                    u.GrabFocus();
+                    await Bild(baum);
+                    Knopf(k);
+                    await Bild(baum);
+                    await Bild(baum);
+                    if (vp.GuiGetFocusOwner() is { } v && !weg.ContainsKey(v))
+                    {
+                        weg[v] = [.. weg[u], k];
+                        schlange.Enqueue(v);
+                    }
+                }
+            }
+            felder = weg.Count;
+            for (var i = 0; i < knoepfe.Count; i++)
+            {
+                if (weg.TryGetValue(knoepfe[i], out var w))
+                {
+                    wege[i] = w;
+                }
+            }
+        }
+        GD.Print("FUNKTION WEGE " + id + " felder=" + felder + " erreicht=" + wege.Count + " von " + knoepfe.Count
+            + (vp.GuiGetFocusOwner() is null && felder == 0 ? " (kein Fokus nach Steuerkreuz)" : ""));
+        Aufraeumen(baum);
+        Frei(wirt, vorhanden);
+        await Bild(baum);
+        await Bild(baum);
+        return wege;
     }
 }

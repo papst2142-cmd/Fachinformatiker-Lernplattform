@@ -211,7 +211,7 @@ public partial class LernStart : Control
             // A 1.69.1 (EE-W62i Auflage 1): Funktionsprobe, jeder Knopf der Seite einmal echt geklickt (FunktionsProbe.cs)
             if (_args.Contains("--funktionsprobe") && Wert("--seite") is { } probeSeite)
             {
-                await FunktionsProbe.LaufAsync(this, probeSeite, _palette, r => _lernSeite = r);
+                await FunktionsProbe.LaufAsync(this, probeSeite, _palette, r => _lernSeite = r, _args.Contains("--funktionsprobe-controller"));
                 GodotEnde.Beenden(GetTree());
                 return;
             }
@@ -781,6 +781,7 @@ public partial class LernStart : Control
     public override void _Input(InputEvent e)
     {
         FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
+        FokusEingabe(e);            // A 1.69.1 (EE-W62k): letzte Eingabe Zeiger oder Controller/Tastatur (nur lesen)
         LernMessung.Eingabe(e);     // A 1.69.1 (EE-39a F4): Scrollen fuer lernteil_bilder.log (nur lesen)
         if (e is InputEventScreenTouch { Pressed: true } t)
         {

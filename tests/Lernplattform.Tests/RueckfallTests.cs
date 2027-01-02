@@ -272,14 +272,43 @@ public sealed class RueckfallTests
             && Regex.IsMatch(probe, @"case PillenReihe r when r.IsVisibleInTree\(\):\s*wahl.Append\(r.Wert\)")
             && probe.Contains("if (a.Wahl != b.Wahl)", StringComparison.Ordinal)
             && skript.Contains("paket_release.py lernen-bauen lernen_si", StringComparison.Ordinal)
-            && Regex.IsMatch(skript, @"for art in ohne_paket mit_paket; do")
+            && Regex.IsMatch(skript, @"for art in ohne_paket mit_paket controller; do")
             && skript.Contains("unzip -q \"$DATEI\" -d \"$d/pakete/lernen_si/$STAND\"", StringComparison.Ordinal);
         var probe = Lies("src", "Lernplattform.Godot", "Lernen", "FunktionsProbe.cs");
         var skript = Lies("werkzeuge", "godot", "gesamtpruefung_funktion.sh");
         Assert.True(Richtig(probe, skript));
         Assert.False(Richtig(probe.Replace("RundgangEbene.Offen?.Ueberspringen();", "", StringComparison.Ordinal), skript));
         Assert.False(Richtig(probe.Replace("if (a.Wahl != b.Wahl)", "if (false)", StringComparison.Ordinal), skript));
-        Assert.False(Richtig(probe, skript.Replace("ohne_paket mit_paket", "ohne_paket", StringComparison.Ordinal)));
+        Assert.False(Richtig(probe, skript.Replace("ohne_paket mit_paket controller", "ohne_paket", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// Weisung EE-W62k (Controller ueberall): (1) Kacheln, Listen- und Antwortzeilen loesen mit <c>ui_accept</c> aus (Controller "Handeln",
+    /// Enter, Leertaste) ueber <c>Klickflaeche</c>, nicht mit einer eigenen Tastenabfrage (Fund: Kacheln "Lernen" nahmen den Fokus, A wirkte
+    /// nicht); (2) "hoch"/"runter" ohne Ziel im sichtbaren Teil fuehrt den Fokus zum naechsten Feld der Liste (Fund: Dashboard
+    /// "Vorheriger Monat" nie erreichbar); (3) die Funktionsprobe hat den Controller-Durchgang und seine Gegenprobe. Gegenprobe: ohne je
+    /// eine Stelle rot.
+    /// </summary>
+    [Fact]
+    public void Controller_BedientJedeFlaeche()
+    {
+        static bool Richtig(string klick, string lernen, string liste, string wiso, string fokus, string eingabe, string skript) =>
+            klick.Contains("e.IsActionPressed(\"ui_accept\")", StringComparison.Ordinal)
+            && lernen.Contains("Klickflaeche.Bedienbar(kachel,", StringComparison.Ordinal) && !lernen.Contains("Key.Enter", StringComparison.Ordinal)
+            && liste.Contains("Klickflaeche.Bedienbar(zeile,", StringComparison.Ordinal) && !liste.Contains("Key.Enter", StringComparison.Ordinal)
+            && wiso.Contains("Klickflaeche.Bedienbar(rahmen,", StringComparison.Ordinal)
+            && fokus.Contains("foreach (var c in Felder(s))", StringComparison.Ordinal)
+            && Regex.IsMatch(eingabe, @"if \(WeiterRollen\(e\)\)\s*\{\s*GetViewport\(\).SetInputAsHandled\(\);")
+            && skript.Contains("--funktionsprobe-controller \\\n    --eingabeprobe-ohne-loesung", StringComparison.Ordinal);
+        var t = (Lies("src", "Lernplattform.Godot", "Lernen", "Klickflaeche.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "LernenSeite.cs"),
+            Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "ListenTeil.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "Wiso2026Teil.cs"),
+            Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Fokus.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Eingabe.cs"),
+            Lies("werkzeuge", "godot", "gesamtpruefung_funktion.sh"));
+        Assert.True(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6, t.Item7));
+        Assert.False(Richtig(t.Item1.Replace("ui_accept", "ui_select", StringComparison.Ordinal), t.Item2, t.Item3, t.Item4, t.Item5, t.Item6, t.Item7));
+        Assert.False(Richtig(t.Item1, t.Item2.Replace("Klickflaeche.Bedienbar(kachel,", "//", StringComparison.Ordinal), t.Item3, t.Item4, t.Item5, t.Item6, t.Item7));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6.Replace("if (WeiterRollen(e))", "if (false)", StringComparison.Ordinal), t.Item7));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6, t.Item7.Replace("--eingabeprobe-ohne-loesung", "", StringComparison.Ordinal)));
     }
 
     /// <summary>

@@ -103,7 +103,15 @@ internal sealed partial class DashboardSeite : ScrollContainer, ISeiteGeladen
         // Karten bleiben stehen, wenn ein Neurechnen nichts ergibt
         if (werte is not null || _letzte is null)
         {
-            Callable.From(() => Aufbauen(werte)).CallDeferred();
+            // A 1.69.1 (Funktionsprobe, Lauf 53229810377: ObjectDisposedException in Aufbauen): wurde die Seite verlassen, waehrend
+            // die Werte noch gerechnet wurden, ist sie schon freigegeben; dann nichts mehr aufbauen
+            Callable.From(() =>
+            {
+                if (IsInstanceValid(this) && IsInstanceValid(_liste))
+                {
+                    Aufbauen(werte);
+                }
+            }).CallDeferred();
         }
     }
 
