@@ -35,6 +35,10 @@ internal static class FunktionsProbe
                 GD.Print("FUNKTION FEHLER " + id + " Seite fehlt");
                 return;
             }
+            // Lauf 53222447574 (settings:alle Knopf 3 "Anwendungsentwicklung"): der Wechsel der Fachrichtung baut die Seite neu und gibt den
+            // Rahmen frei; rahmen.QueueFree() warf dann ObjectDisposedException, die Probe stand bis zur Zeitgrenze. Darum nach jedem Knopf
+            // alles freigeben, was seit dem Bau der Seite unter dem Wirt haengt (auch ein neu gebauter Rahmen), nie einen freigegebenen Knoten
+            var vorhanden = wirt.GetChildren().ToHashSet();
             setzen(rahmen);
             wirt.AddChild(rahmen);
             await SeitenProbe.GeladenAsync(wirt, rahmen);
@@ -52,7 +56,7 @@ internal static class FunktionsProbe
                     // Lauf 53192957445: eine Seite ohne Knopf ist ein Fund, keine Zeile "FEHLT" fuer Knopf 0
                     GD.Print("FUNKTION " + id + " KEIN_KNOPF (Seite hat nichts zum Klicken)");
                     ohne++;
-                    rahmen.QueueFree();
+                    Frei(wirt, vorhanden);
                     break;
                 }
             }
@@ -60,7 +64,7 @@ internal static class FunktionsProbe
             {
                 GD.Print("FUNKTION " + id + " " + nr + " FEHLT (Seite hat jetzt " + knoepfe.Count + " Knoepfe)");
                 ohne++;
-                rahmen.QueueFree();
+                Frei(wirt, vorhanden);
                 continue;
             }
             var k = knoepfe[nr];
@@ -69,7 +73,7 @@ internal static class FunktionsProbe
             {
                 GD.Print("FUNKTION " + id + " " + nr + " ausgelassen " + text + " (verlaesst die Seite, eigene Probe)");
                 aus++;
-                rahmen.QueueFree();
+                Frei(wirt, vorhanden);
                 await Bild(baum);
                 continue;
             }
@@ -122,11 +126,23 @@ internal static class FunktionsProbe
                 ohne++;
             }
             Aufraeumen(baum);
-            rahmen.QueueFree();
+            Frei(wirt, vorhanden);
             await Bild(baum);
             await Bild(baum);
         }
         GD.Print($"FUNKTION ENDE {id} knoepfe={anzahl} wirkt={wirkt} ohne={ohne} ausgelassen={aus}");
+    }
+
+    /// <summary>Alles freigeben, was seit dem Bau der Seite unter <paramref name="wirt"/> haengt (der Rahmen oder ein von der App neu gebauter).</summary>
+    private static void Frei(Node wirt, HashSet<Node> vorhanden)
+    {
+        foreach (var n in wirt.GetChildren())
+        {
+            if (!vorhanden.Contains(n) && GodotObject.IsInstanceValid(n) && !n.IsQueuedForDeletion())
+            {
+                n.QueueFree();
+            }
+        }
     }
 
     private static SignalAwaiter Bild(SceneTree baum) => baum.ToSignal(baum, SceneTree.SignalName.ProcessFrame);

@@ -186,7 +186,22 @@ internal sealed partial class OptionenSeite
                 VollbildNeu();
             }
         };
-        LernVollbild.Geaendert += () => Callable.From(VollbildNeu).CallDeferred();
+        // A 1.69.1 (Funktionsprobe Lauf 53222447574): abmelden, wenn die Karte den Baum verlaesst (wie AbgleichDienst/UpdateDienst); sonst
+        // riefen F11 oder der Schalter die freigegebene Seite einer frueheren Oeffnung auf (ObjectDisposedException brach die Kette ab)
+        void Neu() => Callable.From(() =>
+        {
+            if (IsInstanceValid(this) && IsInstanceValid(schalter))
+            {
+                VollbildNeu();
+            }
+        }).CallDeferred();
+        LernVollbild.Geaendert += Neu;
+        panel.TreeExiting += () => LernVollbild.Geaendert -= Neu;
+        panel.TreeEntered += () =>
+        {
+            LernVollbild.Geaendert -= Neu;
+            LernVollbild.Geaendert += Neu;
+        };
         _vollbild = schalter;
         panel.AddChild(schalter);
         panel.AddChild(new LernText(TonTexte.VollbildSatz, AppStil.Klein, false, AppStil.F(_p, "muted")));

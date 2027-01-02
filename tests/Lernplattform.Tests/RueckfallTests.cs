@@ -239,6 +239,26 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// Funktionsprobe Lauf 53222447574 (Optionen, Schalter Vollbild): die Karte Vollbild meldet sich am statischen Ereignis
+    /// <c>LernVollbild.Geaendert</c> an und beim Verlassen des Baums wieder ab; sonst rief jeder Wechsel (Schalter oder F11) die
+    /// freigegebene Optionen-Seite einer frueheren Oeffnung auf (ObjectDisposedException). Die Update-Suche zeigt nach dem Warten nichts
+    /// mehr, wenn die Seite inzwischen verlassen wurde. Gegenprobe: ohne Abmelden oder ohne Pruefung rot.
+    /// </summary>
+    [Fact]
+    public void OptionenSeite_MeldetSichBeimVerlassenAb()
+    {
+        static bool Richtig(string aussehen, string updates) =>
+            Regex.IsMatch(aussehen, @"LernVollbild.Geaendert \+= Neu;\s*panel.TreeExiting \+= \(\) => LernVollbild.Geaendert -= Neu;")
+            && !aussehen.Contains("LernVollbild.Geaendert += () =>", StringComparison.Ordinal)
+            && Regex.IsMatch(updates, @"await UpdateDienst.VonHandAsync\(\);\s*//[^\n]*\n\s*if \(!IsInstanceValid\(knopf\) \|\| !IsInstanceValid\(zeile\)\)\s*\{\s*return;");
+        var aussehen = Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "OptionenSeite.Aussehen.cs");
+        var updates = Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "OptionenSeite.Updates.cs");
+        Assert.True(Richtig(aussehen, updates));
+        Assert.False(Richtig(aussehen.Replace("panel.TreeExiting += () => LernVollbild.Geaendert -= Neu;", "", StringComparison.Ordinal), updates));
+        Assert.False(Richtig(aussehen, updates.Replace("!IsInstanceValid(knopf) || !IsInstanceValid(zeile)", "false", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
     /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
     /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
     /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.

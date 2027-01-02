@@ -14,6 +14,7 @@ Fehlerbehebung: Die App lässt sich auf allen Geräten wieder sicher bedienen, z
 - Am PC schaltet die Taste F11 (oder die eigene Taste aus den Optionen) wieder überall zwischen Fenster und Vollbild um, auch in der Stadt und in den Arkade-Spielen. Strg+F öffnet auf jeder Lernseite wieder die Suche.
 - Im Vollbild verlässt die Escape-Taste zuerst das Vollbild, im Lernbereich, in der Arkade-Liste und in der Stadt, wie in der alten App. In einem Arkade-Spiel öffnet Escape weiter die Pause.
 - Am Handy im Querformat ragt der Startbildschirm nicht mehr unter die Navigationsleiste: Reicht der Platz nicht, lässt er sich wie die anderen Seiten rollen.
+- Der Schalter „Vollbild“ in den Optionen zeigt wieder zuverlässig den richtigen Stand, auch nachdem die Optionen schon einmal geöffnet waren; die Suche nach Updates stört nicht mehr, wenn man die Seite währenddessen verlässt.
 - Unter Linux startet das Spiel auch auf Rechnern ohne Tongerät. Die Diagnose nennt dann „Ton: kein Gerät“.
 - Lernstand, Einstellungen und Spielstände bleiben erhalten.
 - Updates laufen wie gewohnt über „Jetzt aktualisieren“.
