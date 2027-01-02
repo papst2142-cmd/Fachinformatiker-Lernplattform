@@ -92,7 +92,7 @@ public partial class Haupt
         var f = _kameraFuehrung!;
         var sp = _kern!.Spiel!;
         return string.Create(CultureInfo.InvariantCulture,
-            $"Finger {f.FingerGemerkt}, Stick links {(f.StickZustand.Links is null ? "nein" : "ja")}, rechts {(f.StickZustand.Rechts is null ? "nein" : "ja")}, Ich {f.Aktuell.IchZiel:0.00}, Tafel {TafelOffen}, Handy {HudHandyOffen}, Figur {sp.FigurX:0.0}/{sp.FigurZ:0.0}, Fokus {(GetViewport().GuiGetFocusOwner() is { } fo ? fo.GetType().Name + ":" + fo.Name : "-")}");
+            $"Finger {f.FingerGemerkt}, Stick links {(f.StickZustand.Links is null ? "nein" : "ja")}, rechts {(f.StickZustand.Rechts is null ? "nein" : "ja")}, Ich {f.Aktuell.IchZiel:0.00}, Tafel {TafelOffen}, Handy {HudHandyOffen}, Figur {sp.FigurX:0.0}/{sp.FigurZ:0.0} Blick {sp.FigurRichtung:0}, Fokus {(GetViewport().GuiGetFocusOwner() is { } fo ? fo.GetType().Name + ":" + fo.Name : "-")}");
     }
 
     private double _epWeg;

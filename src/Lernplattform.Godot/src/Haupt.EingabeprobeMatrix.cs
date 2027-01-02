@@ -125,6 +125,15 @@ public partial class Haupt
         foreach (var controller in new[] { false, true })
         {
             var c = controller;
+            if (c)
+            {
+                // Laeufe 53265278592/53271621819: nach den Gehtasten stand die Figur fuer den Controller-Durchgang woanders (CI 22.0/18.8,
+                // lokal 21.8/18.7, je nach Bildtakt); dort ist fuer Kriechen mit Blick 150-255 Grad kein Platz ("Hier ist zum Kriechen kein
+                // Platz.", Kern richtig). Beide Durchgaenge beginnen darum an derselben Stelle vor dem Haus.
+                _epPlan.Add((t, () => { EpLog("M: zurueck vor das Haus " + ort); sp.GeheZu(ort); }));
+                t += 8;
+                _epPlan.Add((t - 0.5, () => EpLog("M: vor dem Haus " + ort + " (Controller), " + EpZustand())));
+            }
             EmFall(ref t, Tastenbelegung.DrehLinks, c, EmDrehtLinks, EmKamera);
             EmFall(ref t, Tastenbelegung.DrehRechts, c, EmDrehtLinks, EmKamera);
             // erst weiter weg, dann naeher: am naechsten Abstand (7 m) fuehrt "naeher" in die Ich-Sicht statt den Abstand zu verkleinern
@@ -136,10 +145,10 @@ public partial class Haupt
             EmFall(ref t, Tastenbelegung.IchSicht, c, () => _kameraFuehrung!.Aktuell.IchZiel <= 0f, () => "nochmal: Ich-Sicht Ziel " + _kameraFuehrung!.Aktuell.IchZiel);
             EmFall(ref t, Tastenbelegung.Springen, c, () => _emSprang, () => "Sprung gesehen " + _emSprang);
             t += 1;
-            EmFall(ref t, Tastenbelegung.Ducken, c, () => sp.Koerper != _emKoerper, () => $"Haltung {_emKoerper} -> {sp.Koerper}", pruefen: 1.5);
-            EmFall(ref t, Tastenbelegung.Ducken, c, () => sp.Koerper == Core.Spiel.Probe.Koerperhaltung.Stehen, () => $"nochmal: Haltung {_emKoerper} -> {sp.Koerper}", pruefen: 1.5);
-            EmFall(ref t, Tastenbelegung.Kriechen, c, () => sp.Koerper != _emKoerper, () => $"Haltung {_emKoerper} -> {sp.Koerper}", pruefen: 2);
-            EmFall(ref t, Tastenbelegung.Kriechen, c, () => sp.Koerper == Core.Spiel.Probe.Koerperhaltung.Stehen, () => $"nochmal: Haltung {_emKoerper} -> {sp.Koerper}", pruefen: 2.5);
+            EmFall(ref t, Tastenbelegung.Ducken, c, () => sp.Koerper != _emKoerper, () => $"Haltung {_emKoerper} -> {sp.Koerper} ({sp.HaltungHinweis})", pruefen: 1.5);
+            EmFall(ref t, Tastenbelegung.Ducken, c, () => sp.Koerper == Core.Spiel.Probe.Koerperhaltung.Stehen, () => $"nochmal: Haltung {_emKoerper} -> {sp.Koerper} ({sp.HaltungHinweis})", pruefen: 1.5);
+            EmFall(ref t, Tastenbelegung.Kriechen, c, () => sp.Koerper != _emKoerper, () => $"Haltung {_emKoerper} -> {sp.Koerper} ({sp.HaltungHinweis})", pruefen: 2);
+            EmFall(ref t, Tastenbelegung.Kriechen, c, () => sp.Koerper == Core.Spiel.Probe.Koerperhaltung.Stehen, () => $"nochmal: Haltung {_emKoerper} -> {sp.Koerper} ({sp.HaltungHinweis})", pruefen: 2.5);
             EmFall(ref t, Tastenbelegung.Hinweis, c, () => _hud!.HinweisStufe != _emHinweis, () => $"Hinweis {_emHinweis} -> {_hud!.HinweisStufe} ({_hud.HinweisText.Length} Zeichen)");
             EmFall(ref t, Tastenbelegung.Auftraege, c, () => HudHandyOffen, () => "Spiel-Handy offen " + HudHandyOffen, pruefen: 1.2);
             if (c)
