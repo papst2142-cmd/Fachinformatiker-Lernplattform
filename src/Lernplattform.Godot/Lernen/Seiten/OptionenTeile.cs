@@ -174,7 +174,10 @@ internal sealed partial class Zahlfeld : PanelContainer
             var t = AppStil.F(p, "text").ToHtml(false);
             var k = new Button
             {
-                CustomMinimumSize = new Vector2(33, 0), FocusMode = FocusModeEnum.None, IconAlignment = HorizontalAlignment.Center,
+                // A 1.69.1 (EE-W62k): mit dem Controller erreichbar (Fund Funktionsprobe Controller: die Pfeile des Tagesziels hatten
+                // keinen Weg; im Textfeld davor gibt es ohne Tastatur keine Eingabe). Maus und Finger wie bisher.
+                CustomMinimumSize = new Vector2(33, 0), FocusMode = FocusModeEnum.All, IconAlignment = HorizontalAlignment.Center,
+                AccessibilityName = name + (richtung > 0 ? " erhöhen" : " verringern"),
                 Icon = LernSymbol.AusSvg($"<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='{pfad}' fill='none' stroke='#{t}' stroke-width='1.2'/></svg>", "zahl" + richtung + t),
             };
             // die Knoepfe liegen wie in der App noch einmal mit der Fluent-Flaeche ueber dem Feld (dunkel: dunkler)

@@ -344,6 +344,35 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// Weisung EE-W62k, Fund Gesamtpruefung Lauf 53246676666 (Optionen per Controller 80 von 127 nicht erreicht): ein waagerechter
+    /// Regler und ein Textfeld geben hoch/runter des Controllers an die Fokus-Fuehrung der Liste (sonst sprang "hoch" am oberen Rand in
+    /// die Kopfleiste, aus dem hohen Ergebnisfeld der Sicherungspruefung ging es nicht hinaus), der Farbregler
+    /// laesst sich mit dem Steuerkreuz links/rechts verstellen, die Pfeile des Zahlfelds (Tagesziel) nehmen den Fokus, und die
+    /// Funktionsprobe verstellt Regler wie ein Mensch mit links/rechts. Gegenprobe: ohne einen der Teile rot.
+    /// </summary>
+    [Fact]
+    public void Controller_ReglerUndZahlfeld()
+    {
+        static bool Richtig(string fokus, string farbe, string teile, string probe) =>
+            fokus.Contains("return senkrecht ? feld is not HSlider : feld is not VSlider;", StringComparison.Ordinal)
+            && fokus.Contains("|| BrauchtSelbst(feld, e, senkrecht: true))", StringComparison.Ordinal)
+            && fokus.Contains("|| BrauchtSelbst(feld, e, senkrecht: false))", StringComparison.Ordinal)
+            && fokus.Contains("return !senkrecht || e is InputEventKey;", StringComparison.Ordinal)
+            && fokus.Contains("return !senkrecht && e is InputEventKey;", StringComparison.Ordinal)
+            && farbe.Contains("case InputEventJoypadButton or InputEventJoypadMotion when e.IsActionPressed(\"ui_left\", true) || e.IsActionPressed(\"ui_right\", true):", StringComparison.Ordinal)
+            && teile.Contains("CustomMinimumSize = new Vector2(33, 0), FocusMode = FocusModeEnum.All,", StringComparison.Ordinal)
+            && probe.Contains("k is Seiten.FarbRegler ? JoyButton.DpadRight : JoyButton.A", StringComparison.Ordinal);
+        var t = (Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Fokus.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "FarbRegler.cs"),
+            Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "OptionenTeile.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "FunktionsProbe.cs"));
+        Assert.True(Richtig(t.Item1, t.Item2, t.Item3, t.Item4));
+        Assert.False(Richtig(t.Item1.Replace("feld is not HSlider", "true", StringComparison.Ordinal), t.Item2, t.Item3, t.Item4));
+        Assert.False(Richtig(t.Item1.Replace("return !senkrecht && e is InputEventKey;", "return true;", StringComparison.Ordinal), t.Item2, t.Item3, t.Item4));
+        Assert.False(Richtig(t.Item1, t.Item2.Replace("case InputEventJoypadButton or InputEventJoypadMotion", "case InputEventJoypadButton", StringComparison.Ordinal), t.Item3, t.Item4));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3.Replace("FocusMode = FocusModeEnum.All,", "FocusMode = FocusModeEnum.None,", StringComparison.Ordinal), t.Item4));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4.Replace("JoyButton.DpadRight : JoyButton.A", "JoyButton.A : JoyButton.A", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
     /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
     /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
     /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.

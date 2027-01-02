@@ -126,7 +126,8 @@ internal static class FunktionsProbe
                     continue;
                 }
                 vorher = Abdruck(baum);
-                Knopf(JoyButton.A);
+                // ein Regler wird wie von einem Menschen mit links/rechts verstellt (A tut dort nichts), sonst A
+                Knopf(k is Godot.Range rg ? (rg.Value >= rg.MaxValue ? JoyButton.DpadLeft : JoyButton.DpadRight) : k is Seiten.FarbRegler ? JoyButton.DpadRight : JoyButton.A);
             }
             else
             {
@@ -360,7 +361,11 @@ internal static class FunktionsProbe
     /// Fokus weg, dann der Weg nur mit dem Steuerkreuz (erster Druck setzt den Fokus aufs erste Feld); steht der Fokus am Ende auf
     /// <paramref name="ziel"/>? Wie ein Mensch, der auf den Rahmen schaut: landet der Fokus anderswo (die Richtungssuche haengt vom
     /// Bildlauf-Stand ab, der in der Breitensuche ein anderer war), geht es von dort auf dem kuerzesten bekannten Weg weiter
-    /// (Kanten der letzten Breitensuche), hoechstens 40 Druecke. Nur Steuerkreuz, kein GrabFocus: ein Feld ohne Weg bleibt ein Fund.
+    /// (Kanten der letzten Breitensuche). Druecke hoechstens Weg plus so viele wie die Seite Felder hat (Plan, mindestens 40), nach Sicht
+    /// Weg plus doppelt so viele (mindestens 80; Lauf 53246676666, Optionen: nach "Maximal" ist die Seite viel laenger als im ersten Bau, der nachgespielte
+    /// Weg endete weit unter dem Ziel und der Weg nach Sicht ging Feld fuer Feld richtig hoch, brach aber bei festen 80 Druecken ab;
+    /// jede Richtung je Feld hoechstens einmal bleibt die Sperre gegen Kreise). Nur Steuerkreuz, kein GrabFocus: ein Feld ohne Weg
+    /// bleibt ein Fund.
     /// </summary>
     private static async Task<bool> WegGehenAsync(SceneTree baum, Control ziel, List<JoyButton> weg)
     {
@@ -379,7 +384,8 @@ internal static class FunktionsProbe
         // Kanten, die hier anders fuehrten als in der Breitensuche, meidet der weitere Weg (sonst im Kreis: "Deine Antwort" runter
         // fuehrte einmal zu "Nächste Karte", einmal zu "Zurück"; von dort geht es rechts weiter)
         var gemieden = new HashSet<(int, JoyButton)>();
-        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 40 && Plan(hier, ziel, gemieden) is { Count: > 0 } rest)
+        var felder = Fokussierbar(ziel.GetTree().Root).Count(c => c.IsVisibleInTree());
+        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < Math.Max(40, weg.Count + felder) && Plan(hier, ziel, gemieden) is { Count: > 0 } rest)
         {
             var von = Nummer(hier);
             Knopf(rest[0]);
@@ -396,7 +402,7 @@ internal static class FunktionsProbe
         // kein bekannter Weg mehr (die Seite sieht nach einem frueheren Knopf anders aus, etwa die Projektliste nach dem Oeffnen):
         // nach Sicht steuern wie ein Mensch, Richtung zum Ziel zuerst; jede Richtung je Feld hoechstens einmal
         var versucht = new HashSet<(Control, JoyButton)>();
-        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 80)
+        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < Math.Max(80, weg.Count + 2 * felder))
         {
             var a = hier.GetGlobalRect();
             var b = ziel.GetGlobalRect();

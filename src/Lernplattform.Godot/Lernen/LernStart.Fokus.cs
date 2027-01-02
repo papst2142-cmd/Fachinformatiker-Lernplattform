@@ -99,9 +99,9 @@ public partial class LernStart
             return true;
         }
         var runter = e.IsActionPressed("ui_down", true);
-        // Felder, die hoch/runter selbst brauchen (Text, Listen, Regler), behalten die Taste
+        // Felder, die hoch/runter selbst brauchen (Text, Listen, senkrechte Regler), behalten die Taste (BrauchtSelbst)
         if ((!runter && !e.IsActionPressed("ui_up", true)) || GetViewport().GuiGetFocusOwner() is not { } feld
-            || feld is TextEdit or LineEdit or ItemList or Tree or Godot.Range)
+            || BrauchtSelbst(feld, e, senkrecht: true))
         {
             return false;
         }
@@ -128,6 +128,42 @@ public partial class LernStart
     }
 
     /// <summary>
+    /// Braucht das Feld diese Richtung selbst (dann fuehrt nicht diese Stelle den Fokus weiter)? Listen beide Richtungen, Textfelder
+    /// nur die Tastatur (siehe unten);
+    /// ein waagerechter Regler (Godot <see cref="HSlider"/>, <see cref="Seiten.FarbRegler"/>) nur links/rechts, ein senkrechter nur
+    /// hoch/runter (Fund Funktionsprobe Controller, Optionen: von "Gesamt" oder "Blickfeld Ich-Sicht" am oberen Rand sprang "hoch" in
+    /// die Kopfleiste, alles darueber war mit dem Steuerkreuz nicht mehr erreichbar). Der Farbregler nimmt wie in der App auch die
+    /// Pfeile hoch/runter der Tastatur; hoch/runter am Controller fuehrt weiter.
+    /// </summary>
+    private static bool BrauchtSelbst(Control feld, InputEvent e, bool senkrecht)
+    {
+        if (feld is ItemList or Tree)
+        {
+            return true;
+        }
+        // Textfelder brauchen die Pfeile nur von der Tastatur (Schreibmarke), ein einzeiliges auch dort nicht hoch/runter; das
+        // Steuerkreuz fuehrt weiter (Funde: "Repository" oben am Rand sprang mit "hoch" in die Kopfleiste, aus dem Ergebnisfeld der
+        // Sicherungspruefung, hoeher als die Liste, ging es gar nicht mehr hinaus)
+        if (feld is TextEdit)
+        {
+            return e is InputEventKey;
+        }
+        if (feld is LineEdit)
+        {
+            return !senkrecht && e is InputEventKey;
+        }
+        if (feld is Seiten.FarbRegler)
+        {
+            return !senkrecht || e is InputEventKey;
+        }
+        if (feld is Godot.Range)
+        {
+            return senkrecht ? feld is not HSlider : feld is not VSlider;
+        }
+        return false;
+    }
+
+    /// <summary>
     /// "Links"/"rechts" bleibt in der Reihe: liegt in dieser Richtung ein Feld auf derselben Hoehe (in derselben Bildlauf-Liste, sonst
     /// auf derselben Seite), Godots Nachbar aber nicht in dieser Reihe, bekommt das naechste Feld der Reihe den Fokus (Fund
     /// Controller-Probe: unter der Projektliste sprang "rechts" vom Pfeil "←" in die Liste, der Pfeil "→" war nie erreichbar).
@@ -136,7 +172,7 @@ public partial class LernStart
     {
         var rechts = e.IsActionPressed("ui_right", true);
         if ((!rechts && !e.IsActionPressed("ui_left", true)) || GetViewport().GuiGetFocusOwner() is not { } feld
-            || feld is TextEdit or LineEdit or ItemList or Tree or Godot.Range)
+            || BrauchtSelbst(feld, e, senkrecht: false))
         {
             return false;
         }
