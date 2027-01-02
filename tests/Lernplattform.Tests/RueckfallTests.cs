@@ -259,6 +259,30 @@ public sealed class RueckfallTests
     }
 
     /// <summary>
+    /// Funktionsprobe (EE-W62f "jede Funktion", lokal 02.01.): drei blinde Stellen der Probe, die Knoepfe als "ohne Wirkung" zaehlten,
+    /// obwohl sie wirken. (1) "Rundgang starten" legt eine eigene Ebene an die Wurzel, sie muss nach dem Knopf zu (sonst fingen
+    /// help 1-13 keinen Klick). (2) Die Wahl einer Pillen-Reihe zeigt sich nur in der Farbe, sie gehoert zum Abdruck. (3) Ohne
+    /// FISI-Paket zeigt FISI nur Platzhalter: ein Durchgang laeuft mit dem Paket im Datenordner. Gegenprobe: ohne je eine Stelle rot.
+    /// </summary>
+    [Fact]
+    public void Funktionsprobe_SiehtJedeWirkung()
+    {
+        static bool Richtig(string probe, string skript) =>
+            Regex.IsMatch(probe, @"private static void Aufraeumen\(SceneTree baum\)\s*\{(\s*//[^\n]*)*\s*RundgangEbene.Offen\?.Ueberspringen\(\);")
+            && Regex.IsMatch(probe, @"case PillenReihe r when r.IsVisibleInTree\(\):\s*wahl.Append\(r.Wert\)")
+            && probe.Contains("if (a.Wahl != b.Wahl)", StringComparison.Ordinal)
+            && skript.Contains("paket_release.py lernen-bauen lernen_si", StringComparison.Ordinal)
+            && Regex.IsMatch(skript, @"for art in ohne_paket mit_paket; do")
+            && skript.Contains("unzip -q \"$DATEI\" -d \"$d/pakete/lernen_si/$STAND\"", StringComparison.Ordinal);
+        var probe = Lies("src", "Lernplattform.Godot", "Lernen", "FunktionsProbe.cs");
+        var skript = Lies("werkzeuge", "godot", "gesamtpruefung_funktion.sh");
+        Assert.True(Richtig(probe, skript));
+        Assert.False(Richtig(probe.Replace("RundgangEbene.Offen?.Ueberspringen();", "", StringComparison.Ordinal), skript));
+        Assert.False(Richtig(probe.Replace("if (a.Wahl != b.Wahl)", "if (false)", StringComparison.Ordinal), skript));
+        Assert.False(Richtig(probe, skript.Replace("ohne_paket mit_paket", "ohne_paket", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
     /// Alte App P8-56 (<c>MainView.EscVollbild</c>), Weisung EE-W62j F4 a: im Vollbild verlaesst Escape zuerst das Vollbild, in
     /// Lernteil und Arkade-Liste vor dem Zurueckblaettern, in der Stadt vor dem Weg zum Home-Bildschirm; waehrend ein Arkade-Spiel
     /// laeuft, bleibt Escape beim Spiel (Pause). Gegenprobe: ohne die Abfrage im Lern-Start oder in der Stadt rot.

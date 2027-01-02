@@ -208,13 +208,16 @@ internal static class FunktionsProbe
         }
     }
 
-    private sealed record Stand(string Texte, string Werte, int Dialoge, int Fenster, int Gedrueckt);
+    private sealed record Stand(string Texte, string Werte, int Dialoge, int Fenster, int Gedrueckt, string Wahl);
 
     private static Stand Abdruck(SceneTree baum)
     {
         var sb = new StringBuilder();
         var gedrueckt = 0;
         var fenster = 0;
+        // lokal 02.01. (notebook 7-11 "ohne Wirkung"): eine Pille zeigt ihre Wahl nur ueber Farbe und Verlauf (kein Text, kein
+        // ButtonPressed); der gewaehlte Wert jeder sichtbaren Pillen-Reihe gehoert darum zum Abdruck
+        var wahl = new StringBuilder();
         foreach (var n in Nachfahren(baum.Root))
         {
             switch (n)
@@ -224,6 +227,9 @@ internal static class FunktionsProbe
                     break;
                 case BaseButton b when b.IsVisibleInTree() && b.ButtonPressed:
                     gedrueckt++;
+                    break;
+                case PillenReihe r when r.IsVisibleInTree():
+                    wahl.Append(r.Wert).Append('\u0001');
                     break;
             }
             if (n is CanvasItem ci && !ci.IsVisibleInTree())
@@ -245,7 +251,7 @@ internal static class FunktionsProbe
             }
         }
         var werte = Programm.Zustand.Werte.ToJsonString();
-        return new Stand(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()))), werte, Dialoge.Offen, fenster, gedrueckt);
+        return new Stand(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()))), werte, Dialoge.Offen, fenster, gedrueckt, wahl.ToString());
     }
 
     private static string Unterschied(Stand a, Stand b)
@@ -271,12 +277,19 @@ internal static class FunktionsProbe
         {
             teile.Add("Schalter");
         }
+        if (a.Wahl != b.Wahl)
+        {
+            teile.Add("Wahl");
+        }
         return string.Join(", ", teile);
     }
 
     /// <summary>Offene Dateiwahl und Fenster schliessen, ohne etwas zu waehlen (wie Abbrechen).</summary>
     private static void Aufraeumen(SceneTree baum)
     {
+        // lokal 02.01. (help 1-13 "ohne Wirkung"): "Rundgang starten" legt eine eigene Ebene an die Wurzel (nicht unter den Rahmen), sie
+        // blieb liegen und fing jeden weiteren Klick ab; schliessen wie "Ueberspringen"/Esc der App
+        RundgangEbene.Offen?.Ueberspringen();
         foreach (var n in Nachfahren(baum.Root).ToList())
         {
             if (n is Window w && w != baum.Root && w.Visible)
