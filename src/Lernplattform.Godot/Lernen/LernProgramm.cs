@@ -16,6 +16,15 @@ internal static class LernProgramm
     /// <summary>true, sobald <see cref="Zustand.Starten"/> lief (einmal je Programmlauf).</summary>
     public static bool Schreibend { get; private set; }
 
+    /// <summary>
+    /// A 1.69.1 (Weisung EE-W62n, Meldung EE-39e): der Lernstand wird gleich nach <see cref="Zustand.Starten"/> im Hintergrund
+    /// geoeffnet, waehrend der Startbildschirm steht (gemessen 46-54 ms auf dem Hauptfaden, wenn das Dashboard im ersten Augenblick
+    /// gebaut wird; steht der Startbildschirm laenger, hat ihn meist schon das Laden der Inhalte geoeffnet). Der Zugriff ist
+    /// dieselbe einmalige, gesperrte Erzeugung wie bisher (<see cref="Zustand.Schreiber"/>); schlaegt sie fehl, oeffnet der Hauptfaden
+    /// beim ersten Gebrauch erneut und meldet den Fehler dort wie bisher. Die Layoutpruefung wartet hierauf (LernStart.Layout.cs).
+    /// </summary>
+    public static Task LernstandOffen { get; private set; } = Task.CompletedTask;
+
     public static void Starten()
     {
         if (Schreibend)
@@ -54,6 +63,17 @@ internal static class LernProgramm
         }
         Zustand.Fehlermeldung = text => Core.Diagnose.Fehlerprotokoll.Schreiben(text);
         Zustand.Starten();
+        LernstandOffen = Task.Run(() =>
+        {
+            try
+            {
+                _ = Zustand.Schreiber;
+            }
+            catch (Exception)
+            {
+                // nichts: der Hauptfaden oeffnet ihn beim ersten Gebrauch erneut und meldet den Fehler dort (wie bisher)
+            }
+        });
         // wie App.axaml.cs: Leistungsmessung nach dem gespeicherten Schalter (aus = keine Datei)
         Diagnosedienst.Starten(Zustand.Werte);
         GeraetGodot.Einrichten();   // A 1.69.1 (EE-39a F5): Geraet und Hardware im Bericht (Tablet ist Tablet)

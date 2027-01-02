@@ -124,6 +124,24 @@ public partial class LernStart
     /// </summary>
     private async Task SeitenLayoutLauf()
     {
+        // A 1.69.1 (Weisung EE-W62n, Nico 02.01.2027 15:43 Karte A): seite_dashboard misst wie die echte App. Dort steht zuerst der
+        // Startbildschirm "Lernen | Spielen", das Programm laedt im Hintergrund, erst der Tipp auf "Lernen" baut das Dashboard
+        // (HauptwegZeigen). Der alte Messweg (Dashboard im ersten Augenblick ohne Startbildschirm) laeuft mit --kaltstart als eigener
+        // Lauf von layoutprobe.sh und zeigt seinen Wert nur an (Zeile "kaltstart", ohne Urteil, Sammelliste 656).
+        var kaltstart = _args.Contains("--kaltstart");
+        Control? start = null;
+        if (!kaltstart)
+        {
+            start = StartBildschirm(out _, out _);
+            AddChild(start);
+            await Bild();
+            var t = SeitStart;
+            await LernProgramm.LernstandOffen;
+            await Lernplattform.Programm.Zustand.Inhalte;
+            await Lernplattform.Programm.Zustand.DashboardInhalte;
+            await Bild();
+            GD.Print($"LERNPROBE seiten nach startbildschirm: start gezeigt, laden fertig nach {(SeitStart - t).ToString("0.0", CultureInfo.InvariantCulture)} ms");
+        }
         var wahl = new Seitenwahl(_palette);
         var t0 = SeitStart;
         var rahmen = wahl.Rahmen("dashboard", () => GodotEnde.Beenden(GetTree()));
@@ -135,7 +153,18 @@ public partial class LernStart
             return;
         }
         AddChild(rahmen);
+        if (start is not null)
+        {
+            start.Visible = false;   // wie SeiteZeigen(lernen: true) nach dem Tipp auf "Lernen"
+        }
         await Bild();
+        if (kaltstart)
+        {
+            GD.Print($"LERNPROBE kaltstart seite_dashboard {(SeitStart - t0).ToString("0.0", CultureInfo.InvariantCulture)} ms (Kaltstart ohne Startbildschirm, nur Anzeige, Sammelliste 656)");
+            GD.Print("LERNPROBE layout fertig funde=0");
+            GodotEnde.Beenden(GetTree());
+            return;
+        }
         Messpunkt("seite_dashboard", SeitStart - t0);
         await SeitenGeladen(wahl);
         await LayoutPruefen("dashboard", rahmen);
