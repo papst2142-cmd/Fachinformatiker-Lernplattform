@@ -54,6 +54,76 @@ public partial class LernStart
     }
 
     /// <summary>
+    /// Fenster (Dialoge, Ebene 50) und Rundgang (Ebene 40) liegen ueber der Seite; Maus und Finger haelt dort eine dunkle Flaeche ab,
+    /// den Fokus nichts (Fund Controller-Probe: mit offenem Fenster erreichte das Steuerkreuz die Seitenleiste darunter, und A loeste
+    /// dort aus). Godot-Mittel <see cref="Control.FocusBehaviorRecursive"/>: solange eins offen ist, nimmt nichts unter dem Lern-Start
+    /// den Fokus.
+    /// </summary>
+    private void FokusSperre()
+    {
+        var gesperrt = !GodotSpiel.Haupt.EingabeOhneLoesung && (Seiten.Dialoge.Offen > 0 || RundgangEbene.Offen is not null);
+        var soll = gesperrt ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
+        if (FocusBehaviorRecursive != soll)
+        {
+            FocusBehaviorRecursive = soll;
+        }
+    }
+
+    /// <summary>Oberste Ebene mit Feldern (Fenster, Rundgang), sonst null: dort beginnt das Steuerkreuz ohne Fokus.</summary>
+    private Control? ErstesFeldOben()
+    {
+        foreach (var schicht in GetTree().Root.GetChildren().OfType<CanvasLayer>().Where(c => c.Visible).OrderByDescending(c => c.Layer))
+        {
+            if (Felder(schicht).FirstOrDefault(f => f.IsVisibleInTree()) is { } feld)
+            {
+                return feld;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Vor Godots Richtungssuche (aus _Input): steht der Fokus in einer Bildlauf-Liste und fuehrt Godots Nachbar "hoch"/"runter"
+    /// aus der Liste hinaus (oder gibt es keinen), obwohl in der Liste dahinter noch ein Feld kommt (unter dem Rand, Godot sucht nur im
+    /// sichtbaren Teil), bekommt dieses Feld den Fokus (Fund Controller-Probe: "Mein Projekt" unten in der Seitenleiste war nie
+    /// erreichbar, "runter" sprang von "Testprojekte" zu "Hilfe"). true = behandelt.
+    /// </summary>
+    private bool ListeZuerst(InputEvent e)
+    {
+        if (GodotSpiel.Haupt.EingabeOhneLoesung || e is InputEventMouse || e is InputEventScreenTouch || e is InputEventScreenDrag)
+        {
+            return false;
+        }
+        var runter = e.IsActionPressed("ui_down", true);
+        // Felder, die hoch/runter selbst brauchen (Text, Listen, Regler), behalten die Taste
+        if ((!runter && !e.IsActionPressed("ui_up", true)) || GetViewport().GuiGetFocusOwner() is not { } feld
+            || feld is TextEdit or LineEdit or ItemList or Tree or Godot.Range)
+        {
+            return false;
+        }
+        for (var n = feld.GetParent(); n is not null; n = n.GetParent())
+        {
+            if (n is not ScrollContainer { VerticalScrollMode: not ScrollContainer.ScrollMode.Disabled } s)
+            {
+                continue;
+            }
+            var godot = feld.FindValidFocusNeighbor(runter ? Side.Bottom : Side.Top);
+            if (godot is not null && s.IsAncestorOf(godot))
+            {
+                return false;
+            }
+            if (Naechstes(s, feld, runter) is not { } ziel)
+            {
+                return false;
+            }
+            ziel.GrabFocus();
+            s.EnsureControlVisible(ziel);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
     /// "Hoch"/"runter" ohne Ziel im sichtbaren Teil: das naechste Feld in dieser Richtung in derselben Bildlauf-Liste (auch unter dem
     /// Rand) bekommt den Fokus und wird ins Bild gerollt; gibt es keins mehr, rollt die Liste um eine halbe Hoehe (langer Text ohne
     /// Knopf). true = behandelt.
@@ -65,7 +135,6 @@ public partial class LernStart
         {
             return false;
         }
-        var hier = feld.GetGlobalRect();
         for (var n = feld.GetParent(); n is not null; n = n.GetParent())
         {
             if (n is not ScrollContainer { VerticalScrollMode: not ScrollContainer.ScrollMode.Disabled } s)
@@ -73,22 +142,7 @@ public partial class LernStart
                 continue;
             }
             // naechstes Feld: zuerst der kleinste senkrechte Abstand, dann der kleinste waagerechte (wie Godots Richtungssuche)
-            Control? ziel = null;
-            var bestes = (float.MaxValue, float.MaxValue);
-            foreach (var c in Felder(s))
-            {
-                var r = c.GetGlobalRect();
-                var abstand = runter ? r.Position.Y - hier.End.Y : hier.Position.Y - r.End.Y;
-                if (c == feld || abstand < -1)
-                {
-                    continue;
-                }
-                var wert = (Math.Max(0, abstand), Math.Abs(r.GetCenter().X - hier.GetCenter().X));
-                if (wert.Item1 < bestes.Item1 - 0.5f || (Math.Abs(wert.Item1 - bestes.Item1) <= 0.5f && wert.Item2 < bestes.Item2))
-                {
-                    (ziel, bestes) = (c, wert);
-                }
-            }
+            var ziel = Naechstes(s, feld, runter);
             if (ziel is not null)
             {
                 ziel.GrabFocus();
@@ -104,7 +158,38 @@ public partial class LernStart
             }
             // diese Liste ist am Ende: die aeussere versuchen
         }
+        // ausserhalb jeder Liste (Fund Controller-Probe: "Programm beenden" unter den Startkarten war nie erreichbar): das naechste Feld
+        // der sichtbaren Seite in dieser Richtung
+        var seite = ArkadeSichtbar ? _arkadeSeite : LernenSichtbar ? _lernSeite : _start is { Visible: true } ? _start : null;
+        if (seite is not null && seite.IsAncestorOf(feld) && Naechstes(seite, feld, runter) is { } weiter)
+        {
+            weiter.GrabFocus();
+            return true;
+        }
         return false;
+    }
+
+    /// <summary>Naechstes Feld unter <paramref name="wurzel"/> unter (oder ueber) <paramref name="feld"/>: kleinster senkrechter, dann waagerechter Abstand.</summary>
+    private static Control? Naechstes(Node wurzel, Control feld, bool runter)
+    {
+        var hier = feld.GetGlobalRect();
+        Control? ziel = null;
+        var bestes = (float.MaxValue, float.MaxValue);
+        foreach (var c in Felder(wurzel))
+        {
+            var r = c.GetGlobalRect();
+            var abstand = runter ? r.Position.Y - hier.End.Y : hier.Position.Y - r.End.Y;
+            if (c == feld || abstand < -1)
+            {
+                continue;
+            }
+            var wert = (Math.Max(0, abstand), Math.Abs(r.GetCenter().X - hier.GetCenter().X));
+            if (wert.Item1 < bestes.Item1 - 0.5f || (Math.Abs(wert.Item1 - bestes.Item1) <= 0.5f && wert.Item2 < bestes.Item2))
+            {
+                (ziel, bestes) = (c, wert);
+            }
+        }
+        return ziel;
     }
 
     /// <summary>Sichtbare Felder mit vollem Fokus unter <paramref name="wurzel"/> (ohne gesperrte Knoepfe, wie Godots Fokus-Suche).</summary>

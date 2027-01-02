@@ -354,6 +354,11 @@ public partial class LernStart : Control
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
+        else if (ControllerProbe)
+        {
+            // A 1.69.1 (EE-W62k): nur Controller bedient Startbildschirm, Arkade-Liste und Lernbereich (LernStart.ControllerProbe.cs)
+            Callable.From(() => { _ = ControllerProbeAsync(); }).CallDeferred();
+        }
         else if (_args.Contains("--lern-eingabeprobe"))
         {
             // Eine Engine U5 A4: nur Controller-Knoepfe bedienen Start und Lernseite (LernStart.Eingabe.cs)
@@ -783,6 +788,11 @@ public partial class LernStart : Control
         FingerWischen.Eingabe(e);   // EE-W52: ein neuer Druck ist wieder ein Tippen (nur lesen, nichts behandelt)
         FokusEingabe(e);            // A 1.69.1 (EE-W62k): letzte Eingabe Zeiger oder Controller/Tastatur (nur lesen)
         LernMessung.Eingabe(e);     // A 1.69.1 (EE-39a F4): Scrollen fuer lernteil_bilder.log (nur lesen)
+        if (ListeZuerst(e))         // A 1.69.1 (EE-W62k): hoch/runter bleibt in der Bildlauf-Liste, solange dort noch ein Feld kommt
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;
@@ -1089,6 +1099,7 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Process(double delta)
     {
+        FokusSperre();   // A 1.69.1 (EE-W62k): bei offenem Fenster oder Rundgang kein Fokus auf der Seite darunter
         if (Visible)
         {
             LernMessung.Bild(this, SeitenOrt ?? "lernen");   // A 1.69.1 (EE-39a F4/F6): Messdateien und Messanzeige aus Godot

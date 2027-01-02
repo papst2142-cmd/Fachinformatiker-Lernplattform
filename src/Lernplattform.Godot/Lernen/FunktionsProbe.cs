@@ -104,6 +104,16 @@ internal static class FunktionsProbe
             if (wege is not null)
             {
                 // Weg aus dem ersten Bau nachspielen: Fokus weg, dann nur Steuerkreuz; erreicht er den Knopf nicht, ist das ein Fund
+                // ein gesperrter Knopf (Blaettern auf der einzigen Seite) braucht keinen Weg: er wirkt auch mit der Maus nicht (Zeile "gesperrt")
+                if (gesperrt && !wege.ContainsKey(nr))
+                {
+                    GD.Print("FUNKTION " + id + " " + nr + " ohne " + text + " gesperrt (Controller: kein Weg noetig)");
+                    ohne++;
+                    Aufraeumen(baum);
+                    Frei(wirt, vorhanden);
+                    await Bild(baum);
+                    continue;
+                }
                 if (!wege.TryGetValue(nr, out var weg) || !await WegGehenAsync(baum, k, weg))
                 {
                     GD.Print("FUNKTION " + id + " " + nr + " NICHT_ERREICHT " + text + " (Controller: " + (weg is null ? "kein Weg" : "Weg " + WegText(weg) + " endet bei "
@@ -346,19 +356,94 @@ internal static class FunktionsProbe
         _ => "<",
     }));
 
-    /// <summary>Fokus weg, dann der Weg nur mit dem Steuerkreuz (erster Druck setzt den Fokus aufs erste Feld); steht der Fokus am Ende auf <paramref name="ziel"/>?</summary>
+    /// <summary>
+    /// Fokus weg, dann der Weg nur mit dem Steuerkreuz (erster Druck setzt den Fokus aufs erste Feld); steht der Fokus am Ende auf
+    /// <paramref name="ziel"/>? Wie ein Mensch, der auf den Rahmen schaut: landet der Fokus anderswo (die Richtungssuche haengt vom
+    /// Bildlauf-Stand ab, der in der Breitensuche ein anderer war), geht es von dort auf dem kuerzesten bekannten Weg weiter
+    /// (Kanten der letzten Breitensuche), hoechstens 40 Druecke. Nur Steuerkreuz, kein GrabFocus: ein Feld ohne Weg bleibt ein Fund.
+    /// </summary>
     private static async Task<bool> WegGehenAsync(SceneTree baum, Control ziel, List<JoyButton> weg)
     {
-        ziel.GetViewport().GuiReleaseFocus();
+        var vp = ziel.GetViewport();
+        vp.GuiReleaseFocus();
         await Bild(baum);
+        var druecke = 0;
         foreach (var k in weg)
         {
             Knopf(k);
+            druecke++;
             await Bild(baum);
             await Bild(baum);
         }
         await Bild(baum);
-        return ziel.GetViewport().GuiGetFocusOwner() == ziel;
+        while (vp.GuiGetFocusOwner() is { } hier && hier != ziel && druecke < 40 && Plan(hier, ziel) is { Count: > 0 } rest)
+        {
+            Knopf(rest[0]);
+            druecke++;
+            await Bild(baum);
+            await Bild(baum);
+            await Bild(baum);
+        }
+        return vp.GuiGetFocusOwner() == ziel;
+    }
+
+    /// <summary>
+    /// Kanten der letzten Breitensuche: von Feld, Richtung, nach Feld; Felder als Nummer in der Baum-Reihenfolge aller fokussierbaren
+    /// Felder (<see cref="Nummer"/>), damit sie auch fuer einen Neubau derselben Seite gelten (die Funktionsprobe baut je Knopf neu).
+    /// </summary>
+    private static readonly Dictionary<int, Dictionary<JoyButton, int>> Kanten = [];
+
+    private static IEnumerable<Control> Fokussierbar(Node n)
+    {
+        foreach (var c in n.GetChildren())
+        {
+            if (c is Control { FocusMode: Control.FocusModeEnum.All } f)
+            {
+                yield return f;
+            }
+            foreach (var t in Fokussierbar(c))
+            {
+                yield return t;
+            }
+        }
+    }
+
+    private static int Nummer(Control c) => Fokussierbar(c.GetTree().Root).ToList().IndexOf(c);
+
+    /// <summary>Kuerzester Weg von <paramref name="vonFeld"/> nach <paramref name="zielFeld"/> ueber die bekannten Kanten, null = keiner.</summary>
+    private static List<JoyButton>? Plan(Control vonFeld, Control zielFeld)
+    {
+        var von = Nummer(vonFeld);
+        var ziel = Nummer(zielFeld);
+        var vor = new Dictionary<int, (int, JoyButton)>();
+        var schlange = new Queue<int>([von]);
+        var gesehen = new HashSet<int> { von };
+        while (schlange.Count > 0)
+        {
+            var u = schlange.Dequeue();
+            if (u == ziel)
+            {
+                var weg = new List<JoyButton>();
+                for (var c = ziel; c != von; c = vor[c].Item1)
+                {
+                    weg.Insert(0, vor[c].Item2);
+                }
+                return weg;
+            }
+            if (!Kanten.TryGetValue(u, out var aus))
+            {
+                continue;
+            }
+            foreach (var (k, v) in aus)
+            {
+                if (gesehen.Add(v))
+                {
+                    vor[v] = (u, k);
+                    schlange.Enqueue(v);
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>
@@ -384,44 +469,13 @@ internal static class FunktionsProbe
         }
         var knoepfe = Knoepfe(rahmen is LernRahmen r ? r.Seite : rahmen);
         var vp = rahmen.GetViewport();
-        vp.GuiReleaseFocus();
-        await Bild(baum);
-        Knopf(JoyButton.DpadDown);
-        await Bild(baum);
-        await Bild(baum);
-        var felder = 0;
-        if (vp.GuiGetFocusOwner() is { } start)
+        var weg = await FokusGraphAsync(baum, vp);
+        var felder = weg.Count;
+        for (var i = 0; i < knoepfe.Count; i++)
         {
-            var weg = new Dictionary<Control, List<JoyButton>> { [start] = [JoyButton.DpadDown] };
-            var schlange = new Queue<Control>([start]);
-            while (schlange.Count > 0 && weg.Count < 600)
+            if (weg.TryGetValue(knoepfe[i], out var w))
             {
-                var u = schlange.Dequeue();
-                foreach (var k in Kreuz)
-                {
-                    if (!GodotObject.IsInstanceValid(u) || !u.IsVisibleInTree())
-                    {
-                        break;
-                    }
-                    u.GrabFocus();
-                    await Bild(baum);
-                    Knopf(k);
-                    await Bild(baum);
-                    await Bild(baum);
-                    if (vp.GuiGetFocusOwner() is { } v && !weg.ContainsKey(v))
-                    {
-                        weg[v] = [.. weg[u], k];
-                        schlange.Enqueue(v);
-                    }
-                }
-            }
-            felder = weg.Count;
-            for (var i = 0; i < knoepfe.Count; i++)
-            {
-                if (weg.TryGetValue(knoepfe[i], out var w))
-                {
-                    wege[i] = w;
-                }
+                wege[i] = w;
             }
         }
         GD.Print("FUNKTION WEGE " + id + " felder=" + felder + " erreicht=" + wege.Count + " von " + knoepfe.Count
@@ -432,4 +486,59 @@ internal static class FunktionsProbe
         await Bild(baum);
         return wege;
     }
+
+    /// <summary>
+    /// Fokus-Graph nur mit Controller-Ereignissen: Fokus weg, Steuerkreuz unten (setzt den Fokus aufs erste Feld), dann Breitensuche:
+    /// von jedem erreichten Feld aus jede Richtung des Steuerkreuzes als echtes Ereignis. Ergebnis je erreichtem Feld der kuerzeste Weg
+    /// ab dem Start (Folge von Steuerkreuz-Druecken). Auch fuer die Controller-Probe von Startbildschirm und Arkade-Liste.
+    /// </summary>
+    internal static async Task<Dictionary<Control, List<JoyButton>>> FokusGraphAsync(SceneTree baum, Viewport vp)
+    {
+        var weg = new Dictionary<Control, List<JoyButton>>();
+        Kanten.Clear();
+        vp.GuiReleaseFocus();
+        await Bild(baum);
+        Knopf(JoyButton.DpadDown);
+        await Bild(baum);
+        await Bild(baum);
+        if (vp.GuiGetFocusOwner() is not { } start)
+        {
+            return weg;
+        }
+        weg[start] = [JoyButton.DpadDown];
+        var schlange = new Queue<Control>([start]);
+        while (schlange.Count > 0 && weg.Count < 600)
+        {
+            var u = schlange.Dequeue();
+            foreach (var k in Kreuz)
+            {
+                if (!GodotObject.IsInstanceValid(u) || !u.IsVisibleInTree())
+                {
+                    break;
+                }
+                u.GrabFocus();
+                await Bild(baum);
+                Knopf(k);
+                await Bild(baum);
+                await Bild(baum);
+                if (vp.GuiGetFocusOwner() is { } ueber && ueber != u)
+                {
+                    var nu = Nummer(u);
+                    (Kanten.TryGetValue(nu, out var aus) ? aus : Kanten[nu] = [])[k] = Nummer(ueber);
+                }
+                if (vp.GuiGetFocusOwner() is { } v && !weg.ContainsKey(v))
+                {
+                    weg[v] = [.. weg[u], k];
+                    schlange.Enqueue(v);
+                }
+            }
+        }
+        return weg;
+    }
+
+    internal static string Feldname(Control c) => Name(c);
+
+    internal static void ControllerKnopf(JoyButton k) => Knopf(k);
+
+    internal static Task<bool> WegGehen(SceneTree baum, Control ziel, List<JoyButton> weg) => WegGehenAsync(baum, ziel, weg);
 }

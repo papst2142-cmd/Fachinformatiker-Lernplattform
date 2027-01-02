@@ -67,9 +67,10 @@ public partial class LernStart
         if (e.IsAction("ui_cancel"))
         {
             // nur wenn es eine Seite zurueck gibt (Escape beendet nie das Programm); dann wie die Zurueck-Taste
-            if (_lernZurueck is not null || (_start is not null && LernenSichtbar))
+            // A 1.69.1 (EE-W62k, Fund Controller-Probe): auch aus der Arkade-Liste (vorher blieb B/Escape dort ohne Wirkung)
+            if (_lernZurueck is not null || (_start is not null && (LernenSichtbar || (ArkadeSichtbar && _arkadeLaeuft is null))))
             {
-                GD.Print("LERNPROBE eingabe zurueck seite=" + (LernenSichtbar ? "lernen" : "start"));
+                GD.Print("LERNPROBE eingabe zurueck seite=" + (LernenSichtbar ? "lernen" : ArkadeSichtbar ? "arkade" : "start"));
                 EineSeiteZurueck();
                 GetViewport().SetInputAsHandled();
             }
@@ -109,7 +110,14 @@ public partial class LernStart
             }
             return null;
         }
-        return LernenSichtbar && _lernSeite is not null ? Suchen(_lernSeite) : _start is not null ? Suchen(_start) : Suchen(this);
+        // A 1.69.1 (EE-W62k, Fund Controller-Probe): zuerst ein offenes Fenster, dann die sichtbare Seite (Arkade-Liste, Lernbereich,
+        // Startbildschirm); vorher bekam in der Arkade-Liste der verdeckte Knopf "Lernen" des Startbildschirms den Fokus
+        if ((Seiten.Dialoge.Offen > 0 || RundgangEbene.Offen is not null) && ErstesFeldOben() is { } oben)
+        {
+            return oben;
+        }
+        return ArkadeSichtbar && _arkadeSeite is not null ? Suchen(_arkadeSeite)
+            : LernenSichtbar && _lernSeite is not null ? Suchen(_lernSeite) : _start is { Visible: true } ? Suchen(_start) : Suchen(this);
     }
 
     private static string FeldName(Control c) => c.GetType().Name + (c is Button { Text.Length: > 0 } b ? ":" + b.Text : "");

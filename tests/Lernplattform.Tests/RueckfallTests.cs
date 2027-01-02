@@ -297,7 +297,7 @@ public sealed class RueckfallTests
             && lernen.Contains("Klickflaeche.Bedienbar(kachel,", StringComparison.Ordinal) && !lernen.Contains("Key.Enter", StringComparison.Ordinal)
             && liste.Contains("Klickflaeche.Bedienbar(zeile,", StringComparison.Ordinal) && !liste.Contains("Key.Enter", StringComparison.Ordinal)
             && wiso.Contains("Klickflaeche.Bedienbar(rahmen,", StringComparison.Ordinal)
-            && fokus.Contains("foreach (var c in Felder(s))", StringComparison.Ordinal)
+            && fokus.Contains("foreach (var c in Felder(wurzel))", StringComparison.Ordinal)
             && Regex.IsMatch(eingabe, @"if \(WeiterRollen\(e\)\)\s*\{\s*GetViewport\(\).SetInputAsHandled\(\);")
             && skript.Contains("--funktionsprobe-controller \\\n    --eingabeprobe-ohne-loesung", StringComparison.Ordinal);
         var t = (Lies("src", "Lernplattform.Godot", "Lernen", "Klickflaeche.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "Seiten", "LernenSeite.cs"),
@@ -309,6 +309,35 @@ public sealed class RueckfallTests
         Assert.False(Richtig(t.Item1, t.Item2.Replace("Klickflaeche.Bedienbar(kachel,", "//", StringComparison.Ordinal), t.Item3, t.Item4, t.Item5, t.Item6, t.Item7));
         Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6.Replace("if (WeiterRollen(e))", "if (false)", StringComparison.Ordinal), t.Item7));
         Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5, t.Item6, t.Item7.Replace("--eingabeprobe-ohne-loesung", "", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// Weisung EE-W62k Punkt 1/4 (Nico 01.01. 11:45 "ob mit Controller"): im echten Programm ist alles per Controller bedienbar.
+    /// Hoch/runter bleibt in einer Bildlauf-Liste, solange dort noch ein Feld kommt ("Mein Projekt" unten in der Seitenleiste), ein
+    /// offenes Fenster oder der Rundgang haelt den Fokus (die Seite darunter ist gesperrt), B schliesst die Arkade-Liste, und die Probe
+    /// im echten Programm (Hauptweg) laeuft in der Gesamtpruefung mit Gegenprobe. Gegenprobe: ohne einen der Teile rot.
+    /// </summary>
+    [Fact]
+    public void Controller_ImEchtenProgramm()
+    {
+        static bool Richtig(string start, string fokus, string eingabe, string probe, string skript) =>
+            Regex.IsMatch(start, @"if \(ListeZuerst\(e\)\)[^\n]*\n\s*\{\s*GetViewport\(\).SetInputAsHandled\(\);\s*return;")
+            && start.Contains("        FokusSperre();", StringComparison.Ordinal)
+            && start.Contains("else if (ControllerProbe)", StringComparison.Ordinal)
+            && Regex.IsMatch(fokus, @"Seiten.Dialoge.Offen > 0 \|\| RundgangEbene.Offen is not null\);\s*var soll = gesperrt \? FocusBehaviorRecursiveEnum.Disabled")
+            && fokus.Contains("if (godot is not null && s.IsAncestorOf(godot))", StringComparison.Ordinal)
+            && eingabe.Contains("(ArkadeSichtbar && _arkadeLaeuft is null)", StringComparison.Ordinal)
+            && probe.Contains("Schritt(\"leiste_erreichbar\"", StringComparison.Ordinal) && probe.Contains("Schritt(\"start_erreichbar\"", StringComparison.Ordinal)
+            && skript.Contains("LERNPLATTFORM_CONTROLLER_PROBE=1", StringComparison.Ordinal)
+            && skript.Contains("[ \"$art\" = gegenprobe ] && ZUSATZ=\"-- --eingabeprobe-ohne-loesung\"", StringComparison.Ordinal);
+        var t = (Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Fokus.cs"),
+            Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.Eingabe.cs"), Lies("src", "Lernplattform.Godot", "Lernen", "LernStart.ControllerProbe.cs"),
+            Lies("werkzeuge", "godot", "gesamtpruefung_funktion.sh"));
+        Assert.True(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5));
+        Assert.False(Richtig(t.Item1.Replace("if (ListeZuerst(e))", "if (false)", StringComparison.Ordinal), t.Item2, t.Item3, t.Item4, t.Item5));
+        Assert.False(Richtig(t.Item1.Replace("        FokusSperre();", "", StringComparison.Ordinal), t.Item2, t.Item3, t.Item4, t.Item5));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3.Replace("(ArkadeSichtbar && _arkadeLaeuft is null)", "false", StringComparison.Ordinal), t.Item4, t.Item5));
+        Assert.False(Richtig(t.Item1, t.Item2, t.Item3, t.Item4, t.Item5.Replace("LERNPLATTFORM_CONTROLLER_PROBE=1", "", StringComparison.Ordinal)));
     }
 
     /// <summary>

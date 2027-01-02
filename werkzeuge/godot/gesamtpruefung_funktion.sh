@@ -33,8 +33,34 @@ for s in $SEITEN; do
     res://Lernen/LernStart.tscn -- --lernstart --skala 1.0 --seite "$s" --ueberspringen --funktionsprobe $ZUSATZ > "$AUS/$n.log" 2>&1
   echo "GESAMT_ZEILE $n: Ende $?"
   grep -E "^FUNKTION|Exception" "$AUS/$n.log" | cut -c1-300 | sed "s/^/GESAMT_ZEILE $n: /"
+  if [ "$art" = controller ] && grep -qE "^FUNKTION ENDE .* nicht_erreicht=[1-9]" "$AUS/$n.log"; then
+    echo "GESAMT_ZEILE $n: FEHLER Knopf mit Controller nicht erreichbar"
+  fi
   rm -rf "$d"
 done
+done
+# EE-W62k Punkt 1: Controller im echten Programm (Hauptweg wie ein Nutzer, ohne Schalter): Startbildschirm (jeder Knopf erreichbar),
+# Arkade-Liste (auf, B zurueck), Lernbereich mit den Fenstern des ersten Starts (Fachrichtung, Paket-Hinweis, Rundgang), ganze
+# Seitenleiste erreichbar, Optionen per A, B bis zum Startbildschirm (LernStart.ControllerProbe.cs). Leere Update-Quelle: kein
+# Update-Fenster aus dem Netz. Gegenprobe ohne Fokus-Fuehrung muss rot sein.
+for art in echt gegenprobe; do
+  n="controller_hauptweg_$art"
+  d=$(mktemp -d); mkdir -p "$d/quelle"
+  ZUSATZ=""; [ "$art" = gegenprobe ] && ZUSATZ="-- --eingabeprobe-ohne-loesung"
+  LERNPLATTFORM_UPDATE_QUELLE="$d/quelle" LERNPLATTFORM_DATEN="$d" LERNPLATTFORM_TON=aus LERNPLATTFORM_CONTROLLER_PROBE=1 timeout 900 \
+    "$GODOT" --path "$PROJ" --resolution 1280x720 --rendering-driver opengl3 --audio-driver Dummy res://Lernen/LernStart.tscn $ZUSATZ > "$AUS/$n.log" 2>&1
+  rc=$?
+  grep -E "^CONTROLLERPROBE" "$AUS/$n.log" | cut -c1-300 | sed "s/^/GESAMT_ZEILE $n: /"
+  ende=$(grep -E "^CONTROLLERPROBE fertig" "$AUS/$n.log" | head -1)
+  if [ "$art" = echt ]; then
+    [ "$rc" = 0 ] && [ "$ende" = "CONTROLLERPROBE fertig fehler=0" ] || echo "GESAMT_ZEILE $n: FEHLER Controller im echten Programm (Ende $rc)"
+  else
+    case "$ende" in
+      "CONTROLLERPROBE fertig fehler=0"|"") echo "GESAMT_ZEILE $n: FEHLER Gegenprobe ohne Fokus-Fuehrung nicht rot" ;;
+      *) echo "GESAMT_ZEILE $n: Gegenprobe rot wie erwartet" ;;
+    esac
+  fi
+  rm -rf "$d"
 done
 # Gegenprobe EE-W62k: ohne die Fokus-Fuehrung der App (--eingabeprobe-ohne-loesung) muss der Controller auf "learn" (Kacheln: A wirkt
 # nicht) und "dashboard" (Monatsknoepfe unter dem Rand: nicht erreichbar) scheitern; bleibt sie gruen, misst die Probe nichts
